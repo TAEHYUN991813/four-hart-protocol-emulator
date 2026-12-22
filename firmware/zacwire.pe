@@ -1,0 +1,162 @@
+; ZACwire(IST TSic 206/306/506 온도 센서의 단선 출력) 수신: start bit 로 strobe 시간을 재고 각 bit 의 falling edge 뒤 그 시간에 표본을 잡아 두 packet(11 bit 온도)을 읽고 짝수 parity 와 형식을 검사하는 펌웨어
+; Source (docs/zacwire.md): ZMD AG and IST AG, "TSic Technical Notes - ZACwire Digital
+; Output", Rev. 2.3, October 17, 2006, sections 1.1 to 1.4.
+; A packet is a start bit, 8 data bits MSB first and an even parity bit; a bit window is
+; nominally 125 us (8 kHz); every bit starts with a falling edge; the start bit is high
+; for 50 % of the window, a 1 for 75 %, a 0 for 25 % (low for the rest, first). The
+; reader measures the low time of the start bit (Tstrobe), and after each later falling
+; edge takes the line Tstrobe later. A temperature is two packets, the first with 5 zero
+; bits and bits 10 to 8, the second with bits 7 to 0, half a bit window high between them.
+; The sensor drives the line push-pull and sends at 10 Hz.
+; Pin: P0 = the TSic signal (input only; the firmware never drives it).
+; Host: 0x01 = read the next whole transmission. Answer: code, first data byte, second.
+;   0xA0 read, parities even, 5 high bits 0; 0xE2 no transmission before the time-out;
+;   0xE4 an edge missing (more than 300 us) or a start bit shorter than 2 us; 0xE5 a parity
+;   is odd; 0xE6 the first byte has a 1 in bits 7 to 3; 0xE0 unknown host command.
+; A transmission is taken only after the line was high for 250 us (between transmissions;
+; inside one the line is high for at most about 156 us), so a read that starts in the
+; middle of one waits for the next.
+; Data memory: 0x00 S_TO time-out in units of 4 ms (0 = 50: 200 ms, two 10 Hz periods);
+; 0x02, 0x03 the two bytes of the last read.
+; Registers in `packet`: r0 data, r1 bit count, r2 parity bit, r3 result (0 or a code),
+; r4:r5 the 300 us edge limit, r6:r7 Tstrobe in ticks.
+.equ ZAC, 0
+.equ S_TO, 0x00
+.equ B1, 0x02
+.equ B2, 0x03
+.equ OK, 0xA0
+.equ E_CMD, 0xE0
+.equ E_TO, 0xE2
+.equ E_FRM, 0xE4
+.equ E_PAR, 0xE5
+.equ E_FMT, 0xE6
+.equ TOH, 0x61          ; 25000 units of 4 ticks: 4 ms
+.equ TOL, 0xA8
+.equ IDH, 0x18          ; 6250 ticks: 250 us
+.equ IDL, 0x6A
+.equ EDH, 0x1D          ; 7500 ticks: 300 us
+.equ EDL, 0x4C
+
+main:   rxb r4
+        cmpi r4, 0x01
+        jz rd
+        ldi r0, E_CMD
+        txb r0
+        jmp main
+rd:     ld r1, S_TO
+        cmpi r1, 0
+        jnz rd1
+        ldi r1, 50
+rd1:    ldi r2, 0
+; 1. the line high for 250 us; every 4 ms of low line, or 256 falling edges, uses one unit
+id0:    tpre 2
+        ldi r6, TOH
+        ldi r7, TOL
+        tsetr r6, r7
+        waitp.to ZAC, 1
+        jz id2
+        tpre 0
+        ldi r6, IDH
+        ldi r7, IDL
+        tsetr r6, r7
+        waitp.to ZAC, 0         ; Z = 1: no falling edge for 250 us
+        jz w0
+        djnz r2, id0
+id2:    djnz r1, id0
+        jmp tout
+; 2. the falling edge of the first start bit, in the units left
+w0:     tpre 2
+        ldi r6, TOH
+        ldi r7, TOL
+w1:     tsetr r6, r7
+        waitp.to ZAC, 0
+        jnz pk1
+        djnz r1, w1
+tout:   tpre 0
+        ldi r3, E_TO
+        ldi r0, 0
+        st r0, B1
+        st r0, B2
+        jmp fin
+; 3. the two packets
+pk1:    tpre 0
+        call packet
+        st r0, B1
+        cmpi r3, 0
+        jnz fin
+        ldi r4, EDH
+        ldi r5, EDL
+        tsetr r4, r5
+        waitp.to ZAC, 1         ; end of the parity bit and the half stop bit
+        jz frm
+        tsetr r4, r5
+        waitp.to ZAC, 0         ; start bit of the second packet
+        jz frm
+        call packet
+        st r0, B2
+        cmpi r3, 0
+        jnz fin
+        ld r0, B1
+        ldi r1, 0xF8
+        test r0, r1
+        jz fin
+        ldi r3, E_FMT
+        jmp fin
+frm:    ldi r3, E_FRM
+fin:    cmpi r3, 0
+        jnz fin1
+        ldi r3, OK
+fin1:   txb r3
+        ld r0, B1
+        txb r0
+        ld r0, B2
+        txb r0
+        jmp main
+
+; One packet from the falling edge of its start bit (seen just before the call).
+; Returns r0 = the data byte and r3 = 0, or r3 = E_FRM or E_PAR.
+packet: ldi r0, 0xFF
+        tsetr r0, r0
+        waitp.to.frz ZAC, 1     ; rising edge of the start bit; the timer stops there
+        jz pfrm
+        tgeth r6
+        tgetl r7
+        xor r6, r0
+        xor r7, r0              ; r6:r7 = 0xFFFF - count = ticks from the fall to the rise
+        cmpi r6, 0
+        jnz pk0
+        cmpi r7, 50
+        jc pfrm                 ; under 2 us: not a start bit
+pk0:    ldi r4, EDH
+        ldi r5, EDL
+        ldi r1, 8
+pb:     tsetr r4, r5
+        waitp.to ZAC, 1         ; high again (a 0 rises at 75 % of the window)
+        jz pfrm
+        tsetr r4, r5
+        waitp.to ZAC, 0         ; falling edge: the start of the bit
+        jz pfrm
+        tsetr r6, r7
+        twait                   ; Tstrobe after the falling edge
+        shin r0, ZAC
+        djnz r1, pb
+        tsetr r4, r5
+        waitp.to ZAC, 1
+        jz pfrm
+        tsetr r4, r5
+        waitp.to ZAC, 0
+        jz pfrm
+        tsetr r6, r7
+        twait
+        ldi r2, 0
+        shin r2, ZAC            ; parity bit
+        par r0                  ; C = parity of the data
+        ldi r3, 0
+        rlc r3
+        xor r3, r2              ; even over 9 bits: the parity bit equals the data's parity
+        jnz ppar
+        ret
+ppar:   ldi r3, E_PAR
+        ret
+pfrm:   ldi r3, E_FRM
+        ret

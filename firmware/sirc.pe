@@ -1,0 +1,164 @@
+; Sony SIRC 12 bit 적외선 송신기(hart 0, 40 kHz 반송파, 펄스 폭 부호)와 수신기(hart 1, 40 us 표본으로 burst 폭 판정)
+; Sony SIRC, 12-bit version (docs/ir2.md). A frame: a 2.4 ms start burst, then for each
+; of 12 bits LSB first (7 command bits, 5 address bits) a 0.6 ms space and a burst of
+; 0.6 ms (0) or 1.2 ms (1). The unit is 24 periods of the 40 kHz carrier (600 us).
+; Frames repeat every 45 ms, start to start.
+; Hart 0 drives the IR LED pin with the carrier during bursts and the envelope pin low
+; during bursts. Hart 1 decodes a receiver module's output (low during bursts) by
+; counting 40 us samples. One-chip loopback: assemble with RXIN = ENV.
+.equ IR, 0
+.equ ENV, 1
+.equ RXIN, 2
+.equ CAR, 312           ; half a carrier period in ticks: 40.06 kHz
+.equ U1, 24             ; carrier periods in the 600 us unit
+.equ U2, 48
+.equ U4, 96
+.equ FP, 75             ; frame period in units (45 ms)
+.equ FP28, 47           ; FP - 28
+.equ SMP, 1000          ; receiver sample: 40 us
+.equ S_LO, 50           ; start burst 2.0 to 2.8 ms
+.equ S_HI, 71
+.equ B_LO, 8            ; 0.32 ms: shortest unit
+.equ B_MID, 23          ; 0.92 ms: a 0 below, a 1 from here
+.equ B_HI, 41           ; 1.64 ms: longest 1
+.equ RCNT, 0x10
+.equ RCMD, 0x11
+.equ RADR, 0x12
+.equ RERR, 0x13
+.equ TFR, 0x00
+
+; ---------------- hart 0: transmitter ----------------
+; Host: command (7 bits), address (5 bits), frames n. Answer 0 after the last frame.
+; r0 bits, r1 periods, r2 command, r3 address, r4 bits left, r5..r7 pin patterns.
+        ldi r5, 1
+        ldi r6, 0
+        ldi r7, 2
+        wrp r7
+        ldi r0, 3
+        woe r0
+tcmd:   rxb r2
+        rxb r3
+        rxb r0
+        st r0, TFR
+        tset CAR
+tfr:    ldi r1, U4
+        call mark               ; start burst
+        mov r0, r2
+        ldi r4, 12
+        ldi r1, 0               ; 1 bits in this frame
+        st r1, TFR+1
+tb:     ldi r1, U1
+        call spc
+        shr r0                  ; LSB first
+        ldi r1, U1
+        jnc tb0
+        ld r1, TFR+1
+        addi r1, 1
+        st r1, TFR+1
+        ldi r1, U2
+tb0:    call mark
+        cmpi r4, 6
+        jnz tb1
+        mov r0, r3              ; after 7 command bits: the address
+tb1:    djnz r4, tb
+        ld r0, TFR+1            ; the frame took 4 + 12 + 12 + ones units: space for the
+        ldi r4, FP28            ; rest of the FP units (start to start)
+        sub r4, r0
+tg:     ldi r1, U1
+        call spc
+        djnz r4, tg
+        ld r0, TFR
+        addi r0, -1
+        st r0, TFR
+        jnz tfr
+        ldi r0, 0
+        txb r0
+        jmp tcmd
+
+; r1 carrier periods of burst or of space.
+mark:   twait
+        wrp r5
+        twait
+        wrp r6
+        djnz r1, mark
+        ret
+spc:    twait
+        wrp r7
+        twait
+        djnz r1, spc
+        ret
+
+; ---------------- hart 1: receiver ----------------
+; r0 pin xor 0, r1 samples, r2 bits left, r3 command, r4 address, r5 bit
+hart1:
+        tset SMP
+rh:     call nspc
+        call nmrk
+        cmpi r1, S_LO
+        jc  rh
+        cmpi r1, S_HI
+        jnc rh
+        ldi r2, 12
+        ldi r3, 0
+        ldi r4, 0
+rb:     call nspc
+        cmpi r1, B_LO
+        jc  rer
+        cmpi r1, B_MID
+        jnc rer                 ; the space is one unit
+        call nmrk
+        cmpi r1, B_LO
+        jc  rer
+        cmpi r1, B_HI
+        jnc rer
+        ldi r5, 0
+        cmpi r1, B_MID
+        jc  rb0
+        ldi r5, 1
+rb0:    cmpi r2, 6
+        jc  rba                 ; the last 5 bits: address
+        shr r3
+        cmpi r5, 0
+        jz  rbn
+        ldi r5, 0x40
+        or r3, r5               ; LSB first: 7 bits end in bits 6..0
+        jmp rbn
+rba:    shr r4
+        cmpi r5, 0
+        jz  rbn
+        ldi r5, 0x10
+        or r4, r5               ; 5 bits end in bits 4..0
+rbn:    djnz r2, rb
+        st r3, RCMD
+        st r4, RADR
+        ld r1, RCNT
+        addi r1, 1
+        st r1, RCNT
+        jmp rh
+rer:    ld r1, RERR
+        addi r1, 1
+        st r1, RERR
+        jmp rh
+
+; Samples while the line is low (nmrk) or high (nspc), saturating at 255; returns at the
+; first sample of the other level.
+nmrk:   ldi r1, 0
+nm1:    twait
+        ldi r0, 0
+        shin r0, RXIN
+        jnz nm2
+        addi r1, 1
+        jnc nm1
+        ldi r1, 255
+        jmp nm1
+nm2:    ret
+nspc:   ldi r1, 0
+ns1:    twait
+        ldi r0, 0
+        shin r0, RXIN
+        jz  ns2
+        addi r1, 1
+        jnc ns1
+        ldi r1, 255
+        jmp ns1
+ns2:    ret

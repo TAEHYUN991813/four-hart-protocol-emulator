@@ -1,0 +1,57 @@
+name: docs
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  docs:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - name: Build docs
+        uses: TinyTapeout/tt-gds-action/docs@ttihp27a
+        with:
+          pdk: ihp-sg13cmos5l # or ihp-sg13g2, the same as in gds.yaml
+
+  # Links, numbers and evidence of the documents; a few seconds, PyYAML the only package
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repo with its history (the ledger and the asm check read old commits)
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Links and paths of the Markdown files
+        run: python3 tools/doclinks.py
+
+      - name: PyYAML for the ledger's cross-read (the site build reads the ledger with yaml.safe_load)
+        run: |
+          python3 -c 'import yaml' 2>/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q python3-yaml; }
+          python3 -c 'import yaml; print("PyYAML", yaml.__version__)'
+
+      - name: Numbers of the documents against the ledger and its raw files
+        run: python3 tools/ledger_check.py check -q
+
+      - name: First-screen numbers computed from their raw files (the markers of README, overview and submission)
+        run: python3 tools/readme_numbers.py check -q
+
+      - name: Controls of the three document checkers (planted errors in a copy of README, docs and a raw file must fail)
+        run: python3 tools/doc_controls.py
+
+      - name: Evidence hashes and regression summaries
+        run: python3 tools/evidence_check.py check
+
+      - name: Shard plan of test_all
+        run: python3 tools/ci_shards.py check
+
+      - name: The mutation runner finds one test for every @cocotb.test decorator
+        run: python3 tools/mutation/mutrun.py list > /dev/null
+
+      - name: Every firmware file assembles to the same words with the old and the new assembler
+        run: python3 test/check_asm_compat.py

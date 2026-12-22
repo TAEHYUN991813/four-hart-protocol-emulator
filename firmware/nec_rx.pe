@@ -1,0 +1,116 @@
+; NEC 적외선 수신기: 수신 모듈 출력에서 9 ms 리더, 32 bit 펄스 거리 부호, 반복 코드를 40 us 표본으로 판정
+; NEC infrared receiver (docs/ir.md). Input: a receiver module's output, at MARK during a
+; burst (0 for the usual active-low module; 1 for the envelope of firmware/gen/nec_ir.pe).
+; Frame: leader mark 9 ms, space 4.5 ms, 32 bits LSB first (address, its inverse,
+; command, its inverse), each a 562.5 us mark and a 562.5 us (0) or 1687.5 us (1) space,
+; then a 562.5 us mark. Repeat code: mark 9 ms, space 2.25 ms, mark 562.5 us.
+; The line is sampled every SMP ticks (40 us); marks and spaces are counted in samples
+; and judged against windows. The label hart1 starts the receiver, so the file can follow
+; a transmitter on hart 0 (test_ir.py runs it after firmware/gen/nec_ir.pe).
+.equ RXIN, 2
+.equ MARK, 0
+.equ SMP, 1000          ; 40 us
+.equ NCNT, 0x18         ; frames received
+.equ NREP, 0x19         ; repeat codes received
+.equ NERR, 0x1A         ; frames that broke off after a right leader
+.equ NST, 0x1B          ; last frame: 0 address and command with their inverses,
+                        ; 1 command with its inverse, 16-bit address (extended), 2 neither
+.equ NDAT, 0x1C         ; last frame: the 4 bytes as received
+
+; r0 pin xor MARK, r1 samples, r2 bits left, r3 byte, r4 bits of the byte, r5 pointer,
+; r6 temp, r7 MARK
+hart1:
+        ldi r7, MARK
+        tset SMP
+nhunt:  call nspc               ; a space of any length, then a mark
+        call nmrk
+        cmpi r1, 200            ; leader mark 8.0 to 10.2 ms (200 to 255 samples)
+        jc nhunt
+        call nspc
+        cmpi r1, 44
+        jc nhunt
+        cmpi r1, 69             ; 1.76 to 2.72 ms: repeat code
+        jc nrep
+        cmpi r1, 87
+        jc nhunt
+        cmpi r1, 138            ; 3.48 to 5.48 ms: a frame
+        jnc nhunt
+        ldi r2, 32
+        ldi r4, 8
+        ldi r5, NDAT
+nbit:   call nmrk
+        cmpi r1, 9              ; mark 0.36 to 0.84 ms
+        jc nerr
+        cmpi r1, 22
+        jnc nerr
+        call nspc
+        cmpi r1, 9
+        jc nerr
+        shr r3
+        cmpi r1, 22             ; space 0.36 to 0.84 ms: 0
+        jc nb0
+        cmpi r1, 34
+        jc nerr
+        cmpi r1, 51             ; 1.36 to 2.0 ms: 1
+        jnc nerr
+        ldi r6, 0x80
+        or r3, r6
+nb0:    djnz r4, nb1
+        st r3, [r5]             ; LSB first: a byte after every 8 bits
+        addi r5, 1
+        ldi r4, 8
+nb1:    djnz r2, nbit
+        ; nspc ended at the falling edge of the closing mark; it need not be timed
+        ld r3, NDAT
+        ld r4, NDAT+1
+        ld r5, NDAT+2
+        ld r6, NDAT+3
+        ldi r1, 2
+        xor r5, r6
+        cmpi r5, 0xFF
+        jnz nst
+        ldi r1, 1
+        xor r3, r4
+        cmpi r3, 0xFF
+        jnz nst
+        ldi r1, 0
+nst:    st r1, NST
+        ldi r6, NCNT
+        jmp ninc
+nrep:   call nmrk
+        cmpi r1, 9
+        jc nhunt
+        cmpi r1, 22
+        jnc nhunt
+        ldi r6, NREP
+        jmp ninc
+nerr:   ldi r6, NERR
+ninc:   ld r1, [r6]
+        addi r1, 1
+        st r1, [r6]
+        jmp nhunt
+
+; Count the samples while the line is at MARK (nmrk) or not (nspc), saturating at 255;
+; returns at the first sample of the other level.
+nmrk:   ldi r1, 0
+nm1:    twait
+        ldi r0, 0
+        shin r0, RXIN
+        xor r0, r7
+        jnz nm2                 ; not at MARK: the mark is over
+        addi r1, 1
+        jnc nm1
+        ldi r1, 255
+        jmp nm1
+nm2:    ret
+nspc:   ldi r1, 0
+ns1:    twait
+        ldi r0, 0
+        shin r0, RXIN
+        xor r0, r7
+        jz ns2                  ; at MARK: the space is over
+        addi r1, 1
+        jnc ns1
+        ldi r1, 255
+        jmp ns1
+ns2:    ret

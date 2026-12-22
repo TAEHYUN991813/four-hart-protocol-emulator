@@ -1,0 +1,156 @@
+; Philips RC-5 적외선 송신기(hart 0, 36 kHz 반송파와 포락선)와 수신기(hart 1, 복조된 입력의 Manchester 해독)
+; RC-5 infrared remote control code (docs/ir.md). 14 bits, most significant first: S1 = 1,
+; S2 (1, or NOT command bit 6 for RC-5X), toggle T, address A4..A0, command C5..C0. Each
+; bit is two halves of 32 carrier cycles: 1 = no burst then burst, 0 = burst then none.
+; Hart 0 drives the IR LED pin with the 36 kHz carrier during bursts and the envelope pin
+; low during bursts (the shape a receiver module gives). Hart 1 decodes a receiver
+; module's output (low during a burst).
+; One-chip loopback: assemble with RXIN = ENV.
+.equ IR, 0              ; IR LED, high during the carrier's high halves
+.equ ENV, 1             ; envelope, low during bursts
+.equ RXIN, 2            ; receiver module output, low during bursts
+.equ CAR, 347           ; half a carrier period in ticks: 36.023 kHz, a bit is 64 x 694 ticks
+.equ RPER, 64           ; frame period in bit times (113.7 ms)
+.equ Q3H, 0x82          ; receiver: 3/4 of the nominal 1.778 ms bit, 33333 ticks
+.equ Q3L, 0x35
+.equ HBH, 0x56          ; receiver: half a bit, 22222 ticks
+.equ HBL, 0xCE
+.equ RCNT, 0x10         ; receiver results in the data memory
+.equ RADR, 0x11         ; toggle << 5 | address
+.equ RCMD, 0x12         ; command, bit 6 = NOT S2 (RC-5X)
+.equ RERR, 0x13         ; frames that broke off (no edge in the middle of a bit)
+
+; ---------------- hart 0: transmitter ----------------
+; Host: a (bit 5 toggle, bits 4..0 address), c (command 0 to 127), n (frames, 1 to 255,
+; their starts RPER bit times apart). Answer 0 after the last frame.
+; Every pin change comes one tick after a boundary of the CAR grid.
+; r0 bits left, r1 count, r2 r3 bits, r4 frames left, r5 = carrier high, r6 = carrier
+; low in a burst, r7 = no burst (as pin patterns for wrp)
+.equ THDR, 0x00         ; S1 S2 T A4..A0 of the frame being sent
+.equ TCMD, 0x01         ; C5..C0 in bits 7..2
+        ldi r5, 1               ; IR high, ENV low
+        ldi r6, 0               ; IR low, ENV low
+        ldi r7, 2               ; IR low, ENV high
+        wrp r7
+        ldi r0, 3
+        woe r0
+tcmd:   rxb r2
+        rxb r3
+        rxb r4
+        ldi r0, 0x3F
+        and r2, r0
+        ldi r0, 0x40
+        test r3, r0             ; command bit 6 set: S2 = 0 (RC-5X)
+        ldi r0, 0xC0            ; S1 = 1, S2 = 1
+        jz ts2
+        ldi r0, 0x80
+ts2:    or r2, r0
+        st r2, THDR
+        shl r3
+        shl r3
+        st r3, TCMD
+        tset CAR
+tfr:    ld r2, THDR
+        ld r3, TCMD
+        ldi r0, 14
+tb:     cmpi r0, 7
+        jc tbc                  ; the last 6 bits: command
+        shl r2
+        jmp tbs
+tbc:    shl r3
+tbs:    jc tb1
+        call burst              ; 0: burst, then none
+        call space
+        jmp tbn
+tb1:    call space              ; 1: none, then burst
+        call burst
+tbn:    djnz r0, tb
+        twait
+        wrp r7                  ; the last half's burst ends here
+        djnz r4, tgap
+        ldi r0, 0
+        txb r0
+        jmp tcmd
+; The frame took 14 x 128 periods and the twait above one more; 128 x (RPER - 14) - 1
+; here, and S1's first twait, make the frame starts RPER bit times apart.
+tgap:   ldi r0, RPER
+        addi r0, -14
+        ldi r1, 127
+tg1:    twait
+        djnz r1, tg1
+        ldi r1, 128
+        djnz r0, tg1
+        jmp tfr
+
+; Half a bit with a burst: 32 carrier cycles. Called inside the period before it,
+; returns inside its last period.
+burst:  ldi r1, 32
+bu1:    twait
+        wrp r5
+        twait
+        wrp r6
+        djnz r1, bu1
+        ret
+; Half a bit without a burst.
+space:  twait
+        wrp r7
+        ldi r1, 63
+sp1:    twait
+        djnz r1, sp1
+        ret
+
+; ---------------- hart 1: receiver ----------------
+; Waits for the first burst (the middle of S1), then for each of the other 13 bits:
+; 3/4 bit after the last mid-bit edge it reads the first half, and the edge in the
+; middle of the bit must come within half a bit more; its direction is the bit
+; (falling: 1, rising: 0). The bit time is the nominal 1.778 ms of RC-5, not the
+; transmitter's.
+; r0 bits left, r1 bit, r2 S2 T A4..A0, r3 C5..C0, r4 r5 half a bit, r6 r7 3/4 bit
+hart1:
+        ldi r4, HBH
+        ldi r5, HBL
+        ldi r6, Q3H
+        ldi r7, Q3L
+rhunt:  waitp RXIN, 1
+        waitp RXIN, 0           ; S1's burst
+        ldi r0, 13
+        ldi r2, 0
+        ldi r3, 0
+rnext:  tsetr r6, r7
+        twait
+        shin r1, RXIN           ; first half: Z = 1 is a burst, the bit is 0
+        tsetr r4, r5
+        jz rb0
+        waitp.to RXIN, 0
+        jz rerr
+        ldi r1, 1
+        jmp rgot
+rb0:    waitp.to RXIN, 1
+        jz rerr
+        ldi r1, 0
+rgot:   cmpi r0, 7
+        jc rcm
+        shl r2
+        or r2, r1
+        jmp rdn
+rcm:    shl r3
+        or r3, r1
+rdn:    djnz r0, rnext
+        ldi r1, 0x40
+        test r2, r1             ; S2
+        ldi r1, 0
+        jnz rs2
+        ldi r1, 0x40            ; S2 = 0: command bit 6 (RC-5X)
+rs2:    or r3, r1
+        st r3, RCMD
+        ldi r1, 0x3F
+        and r2, r1
+        st r2, RADR
+        ld r1, RCNT
+        addi r1, 1
+        st r1, RCNT
+        jmp rhunt
+rerr:   ld r1, RERR
+        addi r1, 1
+        st r1, RERR
+        jmp rhunt

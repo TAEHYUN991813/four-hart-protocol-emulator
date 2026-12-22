@@ -1,0 +1,246 @@
+; I2C 감시 hart: 같은 선의 SCL/SDA 를 읽기만 하며 byte 중간의 START/STOP, 한 SCL high 안의 두 번째 SDA 변화, tLOW/tHIGH/tSU;DAT 최소 위반을 세고 호스트에 알리는 펌웨어(hart 1, 다른 hart 나 바깥 장치가 구동)
+; docs/witness.md. Source: NXP UM10204 Rev. 7.0: 3.1.3 (SDA stable while SCL is high,
+; changes only while SCL is low), 3.1.4 (START and STOP: SDA changes while SCL is high),
+; 3.1.5 (a byte is 8 bits and the ACK clock), Table 10 (tLOW, tHIGH, tSU;DAT minimums).
+; Hart 1 only. Loaded alone, hart 0 halts (external bus); appended to a firmware that
+; uses hart 0 only (test: i2c_master_gen.pe), it watches that hart's own lines.
+; Pins: SCL and SDA as bit masks WSCLM, WSDAM of one rdp (default P0, P1; assemble with
+; other values for other pins). The witness never drives a pin.
+;
+; Settings (data memory, DATA_W before the run; 0 = default, Sm):
+;   0x18 WTL   tLOW minimum in ticks (default 118: 4.7 us)
+;   0x19 WTH   tHIGH minimum (default 100: 4.0 us)
+;   0x1A WTS   tSU;DAT minimum (default 7: 250 ns)
+; Counters (0x10 + code - 1, stop at 255):
+;   code 1 tLOW short, 2 tHIGH short, 3 tSU;DAT short (SDA changing in the same sample as
+;   the SCL rise counts as 0), 4 START or STOP after 1 to 8 pulses of a byte, 5 a second
+;   SDA change in one SCL high (a glitch, or a START and STOP in one clock)
+;   0x15 FIFO reports dropped, 0x16 bytes (nine pulses), 0x17 STARTs
+; Each violation is also logged as code, value (the measured ticks, or for code 4 the
+; pulses of the byte) in a ring of 8 entries at 0xE0 to 0xEF; 0x1D holds the address of
+; the next entry. With 0x1E WFIFO nonzero it also goes to the host FIFO as those two
+; bytes (only when no other hart talks to the host; dropped when the FIFO has no room).
+; Sampling: SCL and SDA are read together every 4 ticks (160 ns), so a measured time
+; can be up to 4 ticks off the bus. The timer restarts right after it is read at each
+; change; a STOP ends the count of SDA changes in the SCL high (the bus is free). The
+; timing rules apply between START and STOP; the high phase in which a START is made
+; (tHD;STA) is not a tHIGH. tSU;DAT: after an SDA change in a low the witness looks at
+; SCL 11 ticks after the change was seen and then waits for the rise with waitp.to for
+; WTSW ticks, so a rise in the window is timed to a tick (11 to 34 ticks); a rise that is
+; already there at the first look cannot be timed and is counted with the value 11. A
+; second SDA change in the window is not seen apart.
+.equ WSCL, 0            ; SCL pin number (for waitp), the bit of WSCLM
+.equ WSCLM, 0x01
+.equ WSDAM, 0x02
+.equ WM, 0x03
+.equ WC, 0x10
+.equ WC0, 0x0F         ; WC - 1
+.equ WCN, -15          ; 1 - WC
+.equ WTL, 0x18
+.equ WTH, 0x19
+.equ WTS, 0x1A
+.equ WHC, 0x1B          ; SDA changes in this SCL high
+.equ WLO, 0x1C          ; tLOW of this clock, while reporting tSU;DAT
+.equ WLI, 0x1D          ; next log entry
+.equ WFIFO, 0x1E
+.equ WLOG, 0xE0
+.equ WTSW, 24           ; tSU;DAT window, ticks
+.equ WTSD, 12           ; a setup seen as shorter than this is counted whatever WTS
+.equ WTRES, 224         ; the timer after the window, as if restarted at the SDA change
+                        ; (31 ticks before)
+
+        halt                    ; hart 0: nothing (when this file runs alone)
+; r0 timer / temp, r1 state (0xFE bus free, 0xFF after START before the first fall,
+; 0 to 8 pulses of the byte), r2 value, r3 mask, r4 low time before the last SDA change
+; (0: none) / code, r5 WSCLM, r6 last sample, r7 this sample
+hart1:  ld r0, WTL
+        cmpi r0, 0
+        jnz wi1
+        ldi r0, 118
+        st r0, WTL
+wi1:    ld r0, WTH
+        cmpi r0, 0
+        jnz wi2
+        ldi r0, 100
+        st r0, WTH
+wi2:    ld r0, WTS
+        cmpi r0, 0
+        jnz wi3
+        ldi r0, 7
+        st r0, WTS
+wi3:    ldi r0, 0
+        ldi r2, WC+8
+wi4:    addi r2, 0xFF
+        st r0, [r2]
+        cmpi r2, WC
+        jnz wi4
+        st r0, WHC
+        ldi r0, WLOG
+        st r0, WLI
+        ldi r3, WM
+        ldi r5, WSCLM
+        rdp r6
+        and r6, r3
+        ldi r1, 0xFE
+        ldi r4, 0
+        tset 255                ; counts down from 255 ticks and stops at 0
+wl:     rdp r7
+        and r7, r3
+        cmp r7, r6
+        jz wl
+        tgetl r0                ; 255 - ticks since the last change
+        tset 255                ; restart at every change
+        test r6, r5
+        jz wlow
+        test r7, r5
+        jz wfall
+; SDA changed while SCL stayed high: a START (SDA fell) or a STOP (rose).
+        ld r2, WHC
+        addi r2, 1
+        st r2, WHC
+        cmpi r2, 2
+        jc wh1
+        ldi r4, 5               ; a second change in this high
+        call wrep
+wh1:    cmpi r1, 9
+        jnc wh2                 ; bus free, or a START not followed by a fall yet
+        cmpi r1, 0
+        jz wh2                  ; at a byte boundary: repeated START or STOP is right
+        mov r2, r1
+        ldi r4, 4               ; inside a byte
+        call wrep
+wh2:    ldi r2, WSDAM
+        and r2, r7
+        jnz wstp
+        ldi r1, 0xFF            ; START
+        ld r2, WC+7
+        addi r2, 1
+        jc wnx0
+        st r2, WC+7
+wnx0:   jmp wnx
+wstp:   ldi r1, 0xFE            ; STOP: the bus is free; a START may follow in the
+        ldi r2, 0               ; same SCL high
+        st r2, WHC
+        jmp wnx
+; SCL fell: tHIGH (not the hold time of a START), one pulse.
+wfall:  ldi r4, 0
+        cmpi r1, 0xFE
+        jz wnx
+        cmpi r1, 0xFF
+        jz wf8
+        ldi r2, 255
+        sub r2, r0              ; tHIGH
+        ld r4, WTH
+        cmp r2, r4
+        jnc wf1
+        ldi r4, 2
+        call wrep
+wf1:    ldi r4, 0
+        addi r1, 1
+        cmpi r1, 9
+        jnz wnx
+        ld r2, WC+6             ; nine pulses: a byte and its ACK
+        addi r2, 1
+        jc wf8
+        st r2, WC+6
+wf8:    ldi r1, 0
+        jmp wnx
+; SCL was low.
+wlow:   test r7, r5
+        jnz wrise
+        tset WTSW               ; SDA changed with SCL low: wait for the rise
+        waitp.to WSCL, 1
+        jz wsl2
+        tgetl r2                ; SCL rose in the window
+        tset 255                ; tHIGH from here
+        ldi r7, WTSW+9
+        sub r7, r2              ; ticks from the SDA change seen to the rise (11 when SCL
+                                ; was already high at the first look)
+        mov r2, r7
+        ldi r7, 255
+        sub r7, r0              ; the low up to the SDA change
+        add r4, r7
+        jc wsr1
+        add r4, r2              ; tLOW
+        jnc wsr2
+wsr1:   ldi r4, 255
+wsr2:   rdp r7                  ; the sample after the rise
+        and r7, r3
+        ldi r0, 0
+        st r0, WHC
+        cmpi r1, 0xFE
+        jz wnx
+        cmpi r2, WTSD
+        jnc wr2                 ; tSU;DAT r2 against WTS, then tLOW r4
+        st r4, WLO              ; risen before the first look: too fast to time, counted
+        ldi r4, 3
+        call wrep
+        jmp wr5
+wsl2:   tset WTRES              ; no rise in the window: the low goes on
+        ldi r2, 255
+        sub r2, r0
+        add r4, r2              ; the low up to the SDA change
+        jnc wnx
+        ldi r4, 255
+        jmp wnx
+; SCL rose: tLOW, and tSU;DAT when SDA changed in the same sample (an earlier change in
+; this low was checked in its window).
+wrise:  ldi r2, 255
+        sub r2, r0              ; ticks since the fall, or since the last SDA change
+        add r4, r2              ; tLOW
+        jnc wr0
+        ldi r4, 255
+wr0:    ldi r0, 0
+        st r0, WHC
+        cmpi r1, 0xFE
+        jz wnx
+        mov r0, r6
+        xor r0, r7
+        cmp r0, r5
+        jz wr4                  ; only SCL changed
+        ldi r2, 0               ; SDA changed in this same sample: tSU;DAT 0
+wr2:    st r4, WLO
+        ld r4, WTS
+        cmp r2, r4
+        jnc wr5
+        ldi r4, 3
+        call wrep
+wr5:    ld r4, WLO
+wr4:    mov r2, r4              ; tLOW
+        ld r4, WTL
+        cmp r2, r4
+        jnc wr6
+        ldi r4, 1
+        call wrep
+wr6:    ldi r4, 0
+wnx:    mov r6, r7
+        jmp wl
+
+; A violation: code r4 (1 to 5), value r2: the log, its counter, the FIFO if asked.
+wrep:   ld r0, WLI
+        st r4, [r0]
+        addi r0, 1
+        st r2, [r0]
+        addi r0, 1
+        cmpi r0, WLOG+16
+        jnz wrl
+        ldi r0, WLOG
+wrl:    st r0, WLI
+        addi r4, WC0            ; counter address WC + code - 1
+        ld r0, [r4]
+        addi r0, 1
+        jc wrp1
+        st r0, [r4]
+wrp1:   addi r4, WCN            ; back to the code
+        ld r0, WFIFO
+        cmpi r0, 0
+        jz wrp3
+        txb.nb r4
+        jz wrp2
+        txb r2
+        ret
+wrp2:   ld r0, WC+5
+        addi r0, 1
+        jc wrp3
+        st r0, WC+5
+wrp3:   ret

@@ -1,0 +1,183 @@
+; Fujitsu MB85RS64V 류 64 Kbit SPI FRAM 흉내: WREN/WRDI/RDSR/WRSR/READ/WRITE/RDID, 쓰기 지연 없음, WEL 과 block protect 와 WPEN+WP, 1FFFh->0000h 감김
+; Source: Fujitsu MB85RS64V data sheet DS501-00015-4v0-E (2013): status register (WPEN bit 7,
+; bits 6-4 writable and unused, BP1 BP0 bits 3-2, WEL bit 1, bit 0 fixed 0; WEL reset after
+; WRDI and at the CS rise after a WRSR or WRITE was recognized); op-codes WREN 06h, WRDI 04h,
+; RDSR 05h, WRSR 01h, READ 03h, WRITE 02h, RDID 9Fh (04h 7Fh 03h 02h, then SO holds the last
+; bit); a CS rise inside the op-code performs nothing; READ and WRITE take a 16-bit address
+; whose upper 3 bits are ignored, data on the SCK falls, written as each 8 bits arrive,
+; address increments and rolls over from 1FFFh to 0000h; BLOCK PROTECT table (01: 1800h-
+; 1FFFh, 10: 1000h-1FFFh, 11: all); WRITING PROTECT table (WEL 0 protects everything; WEL 1,
+; WPEN 1 and WP low protect the status register); SPI mode 0 and 3; SO high impedance while
+; CS is high and while data is input.
+; Pins: P2 = SCK, P3 = SI, P4 = SO, P5 = /CS, P6 = /WP. No /HOLD.
+; Every wait for an SCK level times out after TMO ticks and then looks at /CS once (the
+; scheme of w25q.pe): /CS must stay high at least TMO + 4 ticks (1.44 us) to be seen.
+;
+; Memory: FRAM address a is ld/st address a & 0xFF: the whole 256-byte load/store space
+; (data memory and frame buffer) repeats 32 times over the 8 KB. The host fills it before
+; the run (DATA_W, FRAME_W) and reads it with DATA_R and CAP_R.
+; Registers: r6 status register, r5 the mask applied when /CS rises (FDh after WRITE or
+; WRSR: WEL reset), r4 the protect threshold (A12..A8 at or above it is protected), r3:r2
+; address, r0 data, r1 bit count, r7 scratch.
+.equ SCK, 2
+.equ SI, 3
+.equ SO, 4
+.equ CS, 5
+.equ WP, 6
+.equ TMO, 32
+
+        ldi r6, 0
+        ldi r5, 0xFF
+        ldi r4, 0x20            ; BP 00: nothing protected
+idle:   rel SO
+        waitp CS, 1
+        and r6, r5              ; WEL reset at the CS rise after WRITE or WRSR
+        ldi r5, 0xFF
+        waitp CS, 0
+        call rbyte              ; op-code; /CS high inside it: nothing performed
+        cmpi r0, 0x05
+        jz rdsr
+        cmpi r0, 0x03
+        jz read
+        cmpi r0, 0x9F
+        jz rdid
+        cmpi r0, 0x02
+        jz write
+        cmpi r0, 0x06
+        jz wren
+        cmpi r0, 0x04
+        jz wrdi
+        cmpi r0, 0x01
+        jz wrsr
+        jmp idle                ; not an op-code: ignored
+
+rdsr:   mov r0, r6              ; again and again until /CS rises
+        call tbyte
+        jmp rdsr
+
+read:   call rbyte
+        ldi r7, 0x1F            ; the upper 3 address bits are ignored
+        and r0, r7
+        mov r3, r0
+        call rbyte
+        mov r2, r0
+rd1:    ld r0, [r2]
+        addi r2, 1
+        jnc rd2
+        addi r3, 1              ; 1FFFh -> 0000h
+        and r3, r7
+rd2:    call tbyte
+        jmp rd1
+
+rdid:   ldi r0, 0x04            ; manufacturer
+        call tbyte
+        ldi r0, 0x7F            ; continuation code
+        call tbyte
+        ldi r0, 0x03            ; product ID: density 00011b (64 Kbit)
+        call tbyte
+        ldi r0, 0x02
+        call tbyte
+        waitp CS, 1             ; SO holds the last bit until /CS rises
+        jmp idle
+
+write:  ldi r5, 0xFD            ; recognized: WEL resets at the CS rise
+        call rbyte
+        ldi r7, 0x1F
+        and r0, r7
+        mov r3, r0
+        call rbyte
+        mov r2, r0
+wr1:    call rbyte              ; one data byte, written once its 8 bits are in
+        ldi r7, 2
+        test r6, r7
+        jz wr2                  ; WEL 0: protected
+        cmp r3, r4
+        jnc wr2                 ; inside the protected block
+        st r0, [r2]
+wr2:    addi r2, 1
+        jnc wr1
+        addi r3, 1
+        ldi r7, 0x1F
+        and r3, r7
+        jmp wr1
+
+wren:   ldi r7, 2
+        or r6, r7
+        jmp idle
+wrdi:   ldi r7, 0xFD
+        and r6, r7
+        jmp idle
+
+wrsr:   ldi r5, 0xFD
+        call rbyte
+        ldi r7, 2
+        test r6, r7
+        jz idle                 ; WEL 0: status register protected
+        ldi r7, 0x80
+        test r6, r7
+        jz ws1
+        shin r7, WP
+        jz idle                 ; WPEN 1 and /WP low: protected
+ws1:    ldi r7, 0xFC            ; bits 7-2 written; WEL kept, bit 0 stays 0
+        and r0, r7
+        ldi r7, 2
+        and r6, r7
+        or r6, r0
+        mov r7, r6              ; protect threshold from BP1 BP0
+        shr r7
+        shr r7
+        ldi r1, 3
+        and r7, r1
+        ldi r4, 0x20
+        cmpi r7, 0
+        jz idle
+        ldi r4, 0x18
+        cmpi r7, 1
+        jz idle
+        ldi r4, 0x10
+        cmpi r7, 2
+        jz idle
+        ldi r4, 0
+        jmp idle
+
+; One byte into r0 from SI, MSB first, on the SCK rises (mode 0 or 3).
+rbyte:  ldi r1, 8
+        tset TMO
+rb0:    waitp.to SCK, 0
+        jz rbt0
+        tset TMO
+rb1:    waitp.to SCK, 1
+        jz rbt1
+        shin r0, SI
+        tset TMO
+        djnz r1, rb0
+        ret
+rbt0:   waitp.to CS, 1          ; the timer ran out: one look at /CS
+        jnz idle
+        tset TMO
+        jmp rb0
+rbt1:   waitp.to CS, 1
+        jnz idle
+        tset TMO
+        jmp rb1
+
+; r0 out on SO, MSB first, each bit from an SCK fall.
+tbyte:  ldi r1, 8
+        tset TMO
+tb0:    waitp.to SCK, 0
+        jz tbt0
+        shout r0, SO
+        tset TMO
+tb1:    waitp.to SCK, 1
+        jz tbt1
+        tset TMO
+        djnz r1, tb0
+        ret
+tbt0:   waitp.to CS, 1
+        jnz idle
+        tset TMO
+        jmp tb0
+tbt1:   waitp.to CS, 1
+        jnz idle
+        tset TMO
+        jmp tb1

@@ -1,0 +1,382 @@
+; Maxim/Dallas DS18B20 1-Wire 온도 센서의 장치 쪽 흉내: reset/presence, ROM 명령(Read, Match, Skip, Search, Alarm Search), scratchpad 와 CRC, Convert T 변환 시간과 busy 응답, E2 복사/복원
+; Source: DS18B20 Programmable Resolution 1-Wire Digital Thermometer, Dallas
+; Semiconductor (preliminary, www.dalsemi.com): AC table (tSLOT 60 to 120 us, tLOW1 1 to
+; 15 us, tRDV 15 us, tRSTL >= 480 us, tPDHIGH 15 to 60 us, tPDLOW 60 to 240 us, tCONV
+; 93.75 / 187.5 / 375 / 750 ms for 9 to 12 bits), Table 2 (temperature format, power-on
+; 0550h = +85 C), Figure 7 and Table 3 (configuration 0 R1 R0 11111), Figure 8 (memory
+; map), the ROM and function commands and Table 4, "CRC Generation" (x^8 + x^5 + x^4 + 1).
+; Search procedure: Maxim AN187 (bit, complement, then the master's direction).
+;
+; Pin OWP (default P0): DQ, open drain. Hart 0 is the bus side, hart 1 times the
+; conversions. Times in ticks of 40 ns.
+; Slot handling: every slot starts with the master's falling edge. The chip puts its
+; bit on the line at once (a 0 is held low for 30 us), samples the line 30 us after the
+; edge (the middle of the 15 to 60 us window in which a slave samples a write slot), and
+; then waits for the line to rise. A low of 300 us or more is a reset pulse (a slot is at
+; most 120 us, a reset at least 480 us); after it ends the chip waits 30 us (tPDHIGH)
+; and pulls the line low for 120 us (tPDLOW).
+;
+; Data memory:
+;   0 to 7 ROM: family 28h, 48-bit serial (bytes 1 to 6), CRC (byte 7, computed at start)
+;   8 to 16 scratchpad (byte 16 is its CRC, recomputed whenever bytes 0 to 7 change,
+;   so a Read Scratchpad sends at once)
+;   17 to 19 E2: TH, TL, configuration
+;   20, 21 sensor input (from the host FIFO, high byte first, the 12-bit format of Table 2)
+;   22 conversion request, 23 busy, 24 alarm, 25 MAGIC (0xD5: bytes 1 to 6 and 17 to 19
+;   were written by the host; otherwise the start sets serial 01 02 03 04 05 06 and E2
+;   TH 75 C, TL 70 C, configuration 7Fh), 26, 27, 28 result waiting for the conversion end
+; Scratchpad bytes 5 to 7 "will not read out any predictable pattern": FFh, 0Ch, 10h.
+; Lower resolutions clear the insignificant bits (Table 2 text). Alarm: the result is
+; higher than TH or lower than TL of the E2 (Alarm Search text), compared as integer
+; degrees (bits 11 to 4).
+; Convert T: read slots return 0 until the conversion has ended (CONV ticks x 2.5 ms:
+; 75, 150, 300 or 600 ms, 80 % of tCONV max), then 1. Copy Scratchpad, Recall E2 and
+; Read Power Supply return 1 at once (external power, no E2 write time).
+; LOOP = 1 (for a one-chip test with another firmware on hart 0): the conversion ends at
+; once and hart 1 is not used.
+.equ OWP, 0
+.equ LOOP, 0
+.equ T30, 750           ; 30 us
+.equ T120, 3000         ; 120 us
+.equ RTH, 0x1A          ; 270 us more after the sample: reset at 300 us
+.equ RTL, 0x5E
+.equ BASEH, 0xF4        ; hart 1 base period 2.5 ms = 62500 ticks
+.equ BASEL, 0x24
+.equ CV9, 30            ; 75 ms
+.equ CV10, 60
+.equ CV11, 120
+.equ CV12, 240
+.equ ROM, 0
+.equ SP, 8
+.equ EE, 17
+.equ TINH, 20
+.equ TINL, 21
+.equ CREQ, 22
+.equ BUSY, 23
+.equ ALRM, 24
+.equ MAGIC, 25
+.equ PL, 26             ; pending result LSB, MSB, alarm
+.equ PH, 27
+.equ PA, 28
+
+        rel OWP
+        ldi r0, 0
+        st r0, BUSY
+        st r0, ALRM
+        ld r0, MAGIC
+        cmpi r0, 0xD5
+        jz dw
+        ldi r1, 1               ; serial 01 .. 06
+        ldi r2, ROM+1
+dser:   st r1, [r2]
+        addi r1, 1
+        addi r2, 1
+        cmpi r2, ROM+7
+        jnz dser
+        ldi r0, 0x4B
+        st r0, EE
+        ldi r0, 0x46
+        st r0, EE+1
+        ldi r0, 0x7F
+        st r0, EE+2
+        ldi r0, 0xD5
+        st r0, MAGIC
+dw:     ldi r0, 0x28            ; family code
+        st r0, ROM
+        ldi r6, 0
+        ldi r7, 0x8C            ; CRC-8/MAXIM, reflected
+        crcpoly r6, r7
+        crcset r6, r6
+        ldi r2, ROM
+dcr:    ld r0, [r2]
+        crc.lsb r0, 8
+        addi r2, 1
+        cmpi r2, ROM+7
+        jnz dcr
+        crcgl r0
+        st r0, ROM+7
+        ldi r0, 0x50            ; power-on +85 C
+        st r0, SP
+        ldi r0, 0x05
+        st r0, SP+1
+        ldi r0, 0xFF
+        st r0, SP+5
+        ldi r0, 0x0C
+        st r0, SP+6
+        ldi r0, 0x10
+        st r0, SP+7
+        call drec               ; E2 -> scratchpad, and its CRC
+        ldi r0, 0x05            ; sensor input 85 C until the host sends one
+        st r0, TINH
+        ldi r0, 0x50
+        st r0, TINL
+
+; Idle: every slot is ignored until a reset pulse.
+didle:  ldi r0, 0xFF
+        ldi r5, 1
+        call dx
+        jmp didle
+
+; Reset pulse seen (line low 300 us): wait for its end, then the presence pulse.
+drst:   waitp OWP, 1
+        tset T30
+        twait
+        low OWP
+        tset T120
+        twait
+        rel OWP
+        waitp OWP, 1
+        ldi r0, 0xFF            ; ROM command
+        call dx8
+        cmpi r1, 0x33
+        jz drd
+        cmpi r1, 0xCC
+        jz dfn
+        cmpi r1, 0x55
+        jz dmt
+        cmpi r1, 0xF0
+        jz dsr
+        cmpi r1, 0xEC
+        jnz didle
+        ld r0, ALRM             ; Alarm Search: only with an alarm
+        cmpi r0, 0
+        jz didle
+dsr:    ldi r2, ROM             ; Search ROM: per bit, the bit, its complement, the
+dsb:    ld r3, [r2]             ; master's bit; another bit than ours: leave
+        ldi r4, 8
+dsc:    mov r0, r3
+        ldi r5, 1
+        call dx
+        mov r0, r3
+        ldi r7, 1
+        xor r0, r7
+        ldi r5, 1
+        call dx
+        ldi r0, 0xFF
+        ldi r5, 1
+        call dx                 ; r1 bit 7 = the master's bit
+        mov r0, r3
+        shl r1
+        ldi r7, 0
+        jnc dsd
+        ldi r7, 1
+dsd:    xor r0, r7
+        ldi r7, 1
+        and r0, r7
+        jnz didle
+        shr r3
+        djnz r4, dsc
+        addi r2, 1
+        cmpi r2, ROM+8
+        jnz dsb
+        jmp dfn
+drd:    ldi r2, ROM             ; Read ROM
+drd1:   ld r0, [r2]
+        call dx8
+        addi r2, 1
+        cmpi r2, ROM+8
+        jnz drd1
+        jmp dfn
+dmt:    ldi r2, ROM             ; Match ROM: all 64 bits must be ours
+        ldi r3, 0
+dmt1:   ldi r0, 0xFF
+        call dx8
+        ld r0, [r2]
+        xor r0, r1
+        or r3, r0
+        addi r2, 1
+        cmpi r2, ROM+8
+        jnz dmt1
+        cmpi r3, 0
+        jnz didle
+
+; Function command.
+dfn:    ldi r0, 0xFF
+        call dx8
+        cmpi r1, 0xBE
+        jz drs
+        cmpi r1, 0x4E
+        jz dws
+        cmpi r1, 0x44
+        jz dcv
+        cmpi r1, 0x48
+        jz dcp
+        cmpi r1, 0xB8
+        jz drc
+        cmpi r1, 0xB4
+        jz dones
+        jmp didle
+drs:    ldi r2, SP              ; Read Scratchpad: 9 bytes (the CRC is kept up to date)
+drs2:   ld r0, [r2]
+        call dx8
+        addi r2, 1
+        cmpi r2, SP+9
+        jnz drs2
+        jmp didle
+dws:    ldi r0, 0xFF            ; Write Scratchpad: TH, TL, configuration
+        call dx8
+        st r1, SP+2
+        ldi r0, 0xFF
+        call dx8
+        st r1, SP+3
+        ldi r0, 0xFF
+        call dx8
+        ldi r0, 0x60            ; Figure 7: bits 0 to 4 read 1, bit 7 reads 0
+        and r1, r0
+        ldi r0, 0x1F
+        or r1, r0
+        st r1, SP+4
+        call dcrc
+        jmp didle
+dcp:    ld r0, SP+2             ; Copy Scratchpad
+        st r0, EE
+        ld r0, SP+3
+        st r0, EE+1
+        ld r0, SP+4
+        st r0, EE+2
+        jmp dones
+drc:    call drec               ; Recall E2
+dones:  ldi r0, 0xFF            ; read slots answer 1 until the next reset
+        ldi r5, 1
+        call dx
+        jmp dones
+
+; Convert T: the result now, into the scratchpad at the conversion end.
+dcv:    ld r0, SP+4             ; resolution mask of the LSB: 12 bits FF, 11 FE, 10 FC, 9 F8
+        ldi r1, 0xFF
+        cmpi r0, 0x60
+        jnc dcv3
+        ldi r1, 0xFE
+        cmpi r0, 0x40
+        jnc dcv3
+        ldi r1, 0xFC
+        cmpi r0, 0x20
+        jnc dcv3
+        ldi r1, 0xF8
+dcv3:   ld r0, TINL
+        and r0, r1
+        st r0, PL
+        ld r2, TINH
+        st r2, PH
+        shr r0                  ; integer degrees: TINH << 4 | TINL >> 4
+        shr r0
+        shr r0
+        shr r0
+        shl r2
+        shl r2
+        shl r2
+        shl r2
+        or r2, r0
+        ldi r1, 0x80            ; signed compare: bias the sign bits
+        xor r2, r1
+        ldi r3, 0
+        ld r0, EE               ; T > TH
+        xor r0, r1
+        cmp r0, r2
+        jnc dcv4
+        ldi r3, 1
+dcv4:   ld r0, EE+1             ; T < TL
+        xor r0, r1
+        cmp r2, r0
+        jnc dcv5
+        ldi r3, 1
+dcv5:   st r3, PA
+        ldi r0, LOOP
+        cmpi r0, 0
+        jz dcv6
+        call dfin               ; LOOP: no conversion time
+        jmp dbs
+dcv6:   ldi r0, 1
+        st r0, BUSY
+        st r0, CREQ
+dbs:    ld r0, BUSY             ; read slots: 0 while busy, then 1
+        cmpi r0, 0
+        ldi r0, 0
+        jnz dbs1
+        ldi r0, 0xFF
+dbs1:   ldi r5, 1
+        call dx
+        jmp dbs
+
+; E2 -> scratchpad bytes 2 to 4, then the CRC.
+drec:   ld r0, EE
+        st r0, SP+2
+        ld r0, EE+1
+        st r0, SP+3
+        ld r0, EE+2
+        st r0, SP+4
+        jmp dcrc
+
+; Conversion end: the pending result into the scratchpad, then the CRC.
+dfin:   ld r0, PL
+        st r0, SP
+        ld r0, PH
+        st r0, SP+1
+        ld r0, PA
+        st r0, ALRM
+; Scratchpad CRC (byte 8) over bytes 0 to 7.
+dcrc:   ldi r6, 0
+        crcset r6, r6
+        ldi r2, SP
+dcr1:   ld r0, [r2]
+        crc.lsb r0, 8
+        addi r2, 1
+        cmpi r2, SP+8
+        jnz dcr1
+        crcgl r0
+        st r0, SP+8
+        ret
+
+; r5 slots: send bit 0 of r0 first (1 = leave the line high), r0 rotates right; r1 takes
+; the line 30 us after each falling edge (LSB first, the last bit in bit 7). A low of
+; 300 us is a reset.
+dx8:    ldi r5, 8
+dx:     waitp OWP, 0
+        shout.lsb.od r0, OWP
+        tset T30
+        twait
+        shin.lsb r1, OWP
+        rel OWP
+        ldi r6, RTH
+        ldi r7, RTL
+        tsetr r6, r7
+        waitp.to OWP, 1
+        jz drst
+        djnz r5, dx
+        ret
+
+; ---------------------------------------------------------------- hart 1: conversions
+hart1:  ldi r0, 0
+        st r0, CREQ
+        ldi r1, 0x8C            ; this hart's CRC unit for dfin
+        crcpoly r0, r1
+        ldi r0, BASEH
+        ldi r1, BASEL
+        tsetr r0, r1
+dh1:    rxb.nb r0               ; sensor input from the host, high byte first
+        jz dh2
+        st r0, TINH
+        rxb r0
+        st r0, TINL
+dh2:    ld r0, CREQ
+        cmpi r0, 0
+        jz dh5
+        ld r0, SP+4             ; conversion time by resolution
+        ldi r1, CV12
+        cmpi r0, 0x60
+        jnc dh3
+        ldi r1, CV11
+        cmpi r0, 0x40
+        jnc dh3
+        ldi r1, CV10
+        cmpi r0, 0x20
+        jnc dh3
+        ldi r1, CV9
+dh3:    twait
+        djnz r1, dh3
+        call dfin
+        ldi r0, 0
+        st r0, CREQ
+        st r0, BUSY
+dh5:    twait
+        jmp dh1

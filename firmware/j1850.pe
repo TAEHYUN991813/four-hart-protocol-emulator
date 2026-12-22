@@ -1,0 +1,356 @@
+; SAE J1850 VPW 송신 node(hart 0)와 수신 node(hart 1): 64/128 us symbol, SOF 200 us, EOD, EOF, CRC-8(1Dh, 반전), bit 별 중재, In-Frame Response type 1(NB 짧은 active)
+; SAE J1850 VPW at 10.4 kbit/s (docs/j1850.md). The bus is active high: a node drives it
+; high or lets it go, and a pull-down holds it low (passive). The transmitter uses P0,
+; the receiver P1; on a board both go on the one bus wire (each only drives it high).
+; Symbols (SAE J1850 8.6.2): a 1 is a passive 128 us or an active 64 us symbol, a 0 a
+; passive 64 us or an active 128 us one; symbols alternate, the first after SOF is
+; passive; SOF is active 200 us, EOD passive 200 us, EOF passive 280 us. Bytes MSB
+; first, then the CRC: CRC-8 x^8 + x^4 + x^3 + x^2 + 1 from FFh over the bytes, sent
+; inverted (7.4.1); over the bytes and the CRC byte a receiver ends at C4h.
+;
+; Hart 0, transmitter. Host: n (1..11), the n bytes (header first); it adds the CRC,
+; waits until the bus has been passive for 300 us (IFS), sends SOF, the bytes and the
+; CRC on an 8 us grid (every symbol exact) and EOD. Arbitration: one period into every
+; passive symbol, and also nine periods into a passive 128 us one, the bus must be
+; passive; else another node is sending a dominant bit and the transmitter stops. When
+; the first byte has K (bit 3) = 0 an in-frame response follows: a normalization bit and
+; one byte (types 1 and 2, no CRC). Answer: 0 sent, 1 sent and the IFR byte, 2 lost (and
+; the number of the byte it lost in), 3 no IFR came within EOF.
+; Hart 1, receiver. It times each symbol (timer high byte in 256-tick steps): under 36.6
+; us noise, up to 98.1 us short, up to 169.8 us long, 180 us or more SOF (when active and
+; under 240 us), EOD (when passive at a byte boundary). It checks the CRC at EOD and sends
+; the host n, the bytes with the CRC, and a status (bit 0 CRC right, bit 1 IFR sent). A
+; frame with K = 0, Y (bit 2) = 1 and byte 2 equal to its address (data memory 0x00,
+; 0 = 10h) gets its IFR at 200 us of EOD: a normalization bit (active 64 us) and the
+; address as the byte.
+.equ JT, 0
+.equ JR, 1
+.equ R_ADR, 0x00
+.equ R_CNT, 0x01                ; frames received
+.equ R_BAD, 0x02                ; CRC wrong
+.equ R_IFR, 0x03                ; IFRs sent
+.equ R_SYM, 0x04                ; frames dropped for a symbol out of range
+.equ T_LOST, 0x05               ; arbitration lost
+.equ TBUF, 0xA0
+.equ RBUF, 0xC0
+
+; ---------------------------------------------------------------- hart 0: transmitter
+; r0 byte, r1 bits left, r2 periods, r3 pointer, r4 bytes left, r5 next level (1 active),
+; r6 r7 temp
+        rel JT
+        ldi r0, 0x1D            ; CRC-8 1Dh, left aligned
+        ldi r1, 0
+        crcpoly r0, r1
+tcmd:   rxb r4
+        ldi r3, TBUF
+        ldi r0, 0xFF
+        ldi r1, 0
+        crcset r0, r1
+        mov r2, r4
+tc1:    rxb r0
+        st r0, [r3]
+        crc r0, 8
+        addi r3, 1
+        djnz r2, tc1
+        crcgh r0                ; the CRC byte, inverted
+        ldi r1, 0xFF
+        xor r0, r1
+        st r0, [r3]
+        addi r4, 1
+tifs:   ldi r6, 0x1D            ; IFS: passive for 7,500 ticks
+        ldi r7, 0x4C
+        tsetr r6, r7
+        waitp.to JT, 1
+        jz tsof
+        waitp JT, 0
+        jmp tifs
+tsof:   tset 200                ; 8 us grid
+        twait
+        nop                     ; every level change three ticks after a boundary
+        nop
+        high JT                 ; SOF: 25 periods
+        ldi r2, 25
+        ldi r3, TBUF
+        ldi r5, 0               ; the first symbol is passive
+tb0:    ld r0, [r3]
+        ldi r1, 8
+; The current symbol lasts r2 periods; the next one is decided first, the level changes
+; right after the last period (three ticks after the boundary, the same for every edge).
+tb1:    shl r0                  ; C = the bit
+        ldi r6, 8
+        jnc tb2                 ; a 1: long if passive
+        cmpi r5, 0
+        jnz tb3
+        ldi r6, 16
+        jmp tb3
+tb2:    cmpi r5, 0              ; a 0: long if active
+        jz tb3
+        ldi r6, 16
+tb3:    cmpi r5, 0
+tw1:    twait
+        djnz r2, tw1
+        jz tpas
+        high JT
+        mov r2, r6
+        ldi r5, 0
+        jmp tnx
+tpas:   rel JT
+        twait                   ; one period in: the bus must have dropped
+        shin r7, JT
+        jnz tlost1
+        addi r6, -1
+        mov r2, r6
+        ldi r5, 1
+        cmpi r6, 15
+        jnz tnx
+        ldi r6, 8               ; long passive: also check at period 9
+tw2:    twait
+        djnz r6, tw2
+        shin r7, JT
+        jnz tlost
+        ldi r2, 7
+tnx:    djnz r1, tb1
+        addi r3, 1
+        addi r4, -1
+        jnz tb0
+        jz tpe                  ; (the last symbol is active)
+tpe:    twait                   ; the end of the CRC's last symbol
+        djnz r2, tpe
+        nop
+        rel JT                  ; EOD
+        twait
+        shin r7, JT
+        jnz tlostp
+        ldi r2, 24
+tpe1:   twait
+        djnz r2, tpe1
+        ldi r0, 8               ; K = 0: an IFR is expected
+        ldi r1, TBUF
+        ld r1, [r1]
+        test r1, r0
+        ldi r0, 0
+        jnz tdone
+        ldi r6, 0x07            ; NB within 80 us more (EOF at 280 us)
+        ldi r7, 0xD0
+        tsetr r6, r7
+        waitp.to JT, 1
+        ldi r0, 3
+        jz tdone
+        call tma                ; NB
+        ldi r1, 8
+        ldi r5, 0               ; the byte's first symbol is passive
+ti1:    cmpi r5, 0
+        jnz ti2
+        call tmp
+        jmp ti3
+ti2:    call tma
+ti3:    ldi r7, 0               ; short: 0, long: 1
+        cmpi r2, 1
+        jz ti4
+        ldi r7, 1
+        cmpi r2, 2
+        ldi r0, 3
+        jnz tdone               ; neither: no IFR byte
+ti4:    xor r7, r5              ; the bit = long XOR active
+        shl r4                  ; the byte, MSB first
+        or r4, r7
+        ldi r7, 1
+        xor r5, r7
+        djnz r1, ti1
+        ldi r0, 1
+        txb r0
+        mov r0, r4
+tdone:  txb r0
+        waitp JT, 0
+        jmp tcmd
+tlost1: cmpi r1, 8              ; a byte's first symbol: the bit lost was the last of
+        jnz tlost               ; the byte before
+tlostp: addi r3, -1
+tlost:  rel JT
+        ld r0, T_LOST
+        addi r0, 1
+        st r0, T_LOST
+        ldi r0, 2
+        txb r0
+        ldi r0, TBUF+1          ; the byte it lost in (1 = the first)
+        sub r3, r0
+        addi r3, 2
+        txb r3
+        jmp tcmd
+; Measure the active (tma) or passive (tmp) symbol now on the bus: r2 = 1 short, 2 long,
+; 3 180 us or more, 0 noise. r6 r7 are clobbered.
+tma:    ldi r6, 0x11            ; 4,500 ticks = 180 us
+        ldi r7, 0x94
+        tsetr r6, r7
+        waitp.to.frz JT, 0
+        jmp tmc
+tmp:    ldi r6, 0x11
+        ldi r7, 0x94
+        tsetr r6, r7
+        waitp.to.frz JT, 1
+tmc:    ldi r2, 3
+        jz tmx
+        tgeth r6
+        ldi r2, 2
+        cmpi r6, 0x08           ; R < 2048: elapsed over 98.1 us
+        jc tmx
+        ldi r2, 1
+        cmpi r6, 0x0E           ; R < 3584: over 36.6 us
+        jc tmx
+        ldi r2, 0
+tmx:    ret
+
+; ---------------------------------------------------------------- hart 1: receiver
+; r0 byte, r1 bits left, r2 class, r3 pointer, r4 level of the symbol (1 active), r5 temp,
+; r6 r7 timer
+hart1:  rel JR
+        ldi r0, 0x1D
+        ldi r1, 0
+        crcpoly r0, r1
+        ld r0, R_ADR
+        cmpi r0, 0
+        jnz ridle
+        ldi r0, 0x10
+        st r0, R_ADR
+ridle:  waitp JR, 0
+rid1:   waitp JR, 1             ; SOF?
+        call rma
+        cmpi r2, 3
+        jnz ridle
+        ldi r6, 0x05            ; and under 240 us in all: 1,500 ticks more
+        ldi r7, 0xDC
+        tsetr r6, r7
+        waitp.to JR, 0
+        jz ridle                ; a break
+        ldi r3, RBUF
+        ldi r0, 0xFF
+        ldi r1, 0
+        crcset r0, r1
+rb0:    ldi r1, 8
+        ldi r4, 0               ; a byte starts passive
+        call rmp
+        cmpi r2, 3
+        jz reod                 ; 180 us passive at a byte boundary: EOD
+        jmp rb2
+rb1:    cmpi r4, 0
+        jnz rb3
+        call rmp
+        jmp rb2
+rb3:    call rma
+rb2:    cmpi r2, 1
+        ldi r5, 0
+        jz rb4
+        cmpi r2, 2
+        jnz rsym
+        ldi r5, 1
+rb4:    xor r5, r4              ; the bit = long XOR active
+        shl r0
+        or r0, r5
+        ldi r5, 1
+        xor r4, r5
+        djnz r1, rb1
+        cmpi r3, RBUF+12
+        jnc rsym                ; more than 12 bytes
+        st r0, [r3]
+        crc r0, 8
+        addi r3, 1
+        jmp rb0
+rsym:   ld r0, R_SYM
+        addi r0, 1
+        st r0, R_SYM
+        jmp ridle
+; EOD: the CRC, the IFR, the report.
+reod:   ldi r5, 0               ; status
+        crcgh r0
+        cmpi r0, 0xC4
+        jnz re1
+        ldi r5, 1
+        ldi r6, RBUF            ; K = 0, Y = 1, target = the address: answer
+        ld r0, [r6]
+        ldi r1, 0x0C
+        and r0, r1
+        cmpi r0, 0x04
+        jnz re2
+        addi r6, 1
+        ld r0, [r6]
+        ld r1, R_ADR
+        cmp r0, r1
+        jnz re2
+        ldi r6, 0x01            ; 20 us more: the IFR starts at 200 us of EOD
+        ldi r7, 0xF4
+        tsetr r6, r7
+        twait
+        tset 200                ; 8 us grid
+        high JR                 ; NB: active 64 us
+        ldi r2, 8
+        ld r0, R_ADR
+        ldi r1, 8
+        ldi r4, 0
+ri1:    shl r0                  ; length of the next symbol
+        ldi r6, 8
+        jnc ri2
+        cmpi r4, 0
+        jnz ri3
+        ldi r6, 16
+        jmp ri3
+ri2:    cmpi r4, 0
+        jz ri3
+        ldi r6, 16
+ri3:    cmpi r4, 0
+ri4:    twait
+        djnz r2, ri4
+        jz ri5
+        high JR
+        jmp ri6
+ri5:    rel JR
+ri6:    mov r2, r6
+        ldi r6, 1
+        xor r4, r6
+        djnz r1, ri1
+ri7:    twait
+        djnz r2, ri7
+        rel JR                  ; EOF
+        ld r0, R_IFR
+        addi r0, 1
+        st r0, R_IFR
+        ldi r5, 3
+        jmp re2
+re1:    ld r0, R_BAD
+        addi r0, 1
+        st r0, R_BAD
+re2:    ld r0, R_CNT
+        addi r0, 1
+        st r0, R_CNT
+        mov r1, r3              ; n, the bytes, the status
+        addi r1, 0x40           ; - RBUF
+        txb r1
+        ldi r6, RBUF
+re3:    cmp r6, r3
+        jz re4
+        ld r0, [r6]
+        txb r0
+        addi r6, 1
+        jmp re3
+re4:    txb r5
+        jmp ridle
+; Measure the active (rma) or passive (rmp) symbol now on the bus, as tma / tmp.
+rma:    ldi r6, 0x11
+        ldi r7, 0x94
+        tsetr r6, r7
+        waitp.to.frz JR, 0
+        jmp rmc
+rmp:    ldi r6, 0x11
+        ldi r7, 0x94
+        tsetr r6, r7
+        waitp.to.frz JR, 1
+rmc:    ldi r2, 3
+        jz rmx
+        tgeth r6
+        ldi r2, 2
+        cmpi r6, 0x08
+        jc rmx
+        ldi r2, 1
+        cmpi r6, 0x0E
+        jc rmx
+        ldi r2, 0
+rmx:    ret

@@ -1,0 +1,132 @@
+; 4x4 키패드 스캔(hart 0): 행 P0..P3 를 하나씩 open drain low 로, 열 P4..P7 읽기, 전체 행렬 debounce, 직사각형(ghost) 판정, 누름/뗌 사건 호스트 보고
+; 4x4 keypad scanner on hart 0 (docs/keypad.md). Rows P0..P3 are driven low one at a time
+; (open drain: the other rows are released), columns P4..P7 are inputs with pull-ups; a
+; pressed key at row r, column c pulls column c low while row r is low.
+; One scan: for each row, drive it low, wait SETL ticks, read the columns, release it,
+; wait ROWT ticks. The four row readings (bits 0..3 = columns 0..3) form the raw matrix.
+; Ghosting: without diodes, three pressed keys on three corners of a rectangle make the
+; fourth corner read as pressed. A raw matrix in which two rows share two or more columns
+; is therefore ambiguous: the scan is dropped and counted (GHST).
+; Debounce: a raw matrix that is the same for DEB scans in a row becomes the stable
+; matrix; every key that differs from the previous stable matrix is reported to the host
+; in row order: key = 4 x row + column, press = key, release = 0x80 + key. A full host
+; FIFO drops the event and counts it (EVL); the stable matrix stays readable in STAB.
+.equ SETL, 250          ; settle time after a row goes low: 10 us
+.equ ROWH, 0x61         ; time per row after the read: 25,000 ticks (1 ms), scan 4 ms
+.equ ROWL, 0xA8
+.equ DEB, 5             ; scans with the same reading (20 ms by default)
+.equ EVN, 0x00          ; events sent
+.equ EVL, 0x01          ; events lost (FIFO full)
+.equ GHST, 0x02         ; scans dropped as ambiguous
+.equ SCN, 0x03          ; scans (mod 256)
+.equ RAW, 0x10          ; rows 0..3 of the last scan
+.equ PREV, 0x14         ; the reading being debounced
+.equ STAB, 0x18         ; stable matrix: row r bits 0..3 = columns pressed
+
+; r0 port, r1 row mask / pointer, r2 count, r3 debounce count, r4 pointer, r5, r6, r7 temp
+        ldi r0, 0
+        wrp r0                  ; all outputs 0, so an enabled row is low
+        woe r0                  ; all released
+        ldi r3, 0
+scan:   ldi r1, 1
+        ldi r4, RAW
+row:    woe r1                  ; this row low, the others released
+        tset SETL
+        twait
+        rdp r0
+        ldi r5, 0
+        woe r5                  ; release
+        ldi r5, 0xFF
+        xor r0, r5              ; low column = pressed
+        shr r0
+        shr r0
+        shr r0
+        shr r0
+        st r0, [r4]
+        addi r4, 1
+        ldi r5, ROWH
+        ldi r6, ROWL
+        tsetr r5, r6
+        twait
+        shl r1
+        cmpi r1, 0x10
+        jnz row
+        ld r0, SCN
+        addi r0, 1
+        st r0, SCN
+; Two rows sharing two columns: ambiguous.
+        ldi r1, RAW
+g1:     mov r4, r1
+g2:     addi r4, 1
+        cmpi r4, RAW+4
+        jz g3
+        ld r5, [r1]
+        ld r6, [r4]
+        and r5, r6
+        mov r6, r5
+        addi r6, -1
+        and r6, r5              ; non-zero: two or more bits in common
+        jz g2
+        ld r0, GHST
+        addi r0, 1
+        st r0, GHST
+        jmp scan
+g3:     addi r1, 1
+        cmpi r1, RAW+3
+        jnz g1
+; Debounce: the same reading DEB times.
+        ldi r1, RAW
+        ldi r4, PREV
+        ldi r2, 4
+        ldi r7, 0               ; becomes 1 when the reading differs
+d1:     ld r5, [r1]
+        ld r6, [r4]
+        cmp r5, r6
+        jz d2
+        ldi r7, 1
+        st r5, [r4]
+d2:     addi r1, 1
+        addi r4, 1
+        djnz r2, d1
+        cmpi r7, 0
+        jz d3
+        ldi r3, 0
+        jmp scan
+d3:     cmpi r3, DEB
+        jz scan                 ; stable and already reported
+        addi r3, 1
+        cmpi r3, DEB
+        jnz scan
+; Stable: report the keys that changed.
+        ldi r4, PREV
+        ldi r7, 0               ; key number
+e1:     ld r5, [r4]             ; new row
+        mov r1, r4
+        addi r1, 4              ; STAB row
+        ld r6, [r1]
+        xor r6, r5              ; changed columns
+        ldi r2, 4
+e2:     ldi r0, 0x80
+        or r0, r7               ; release ...
+        shr r5
+        jnc e3
+        mov r0, r7              ; ... or press
+e3:     shr r6
+        jnc e4
+        txb.nb r0
+        jz e5
+        ld r0, EVN
+        addi r0, 1
+        st r0, EVN
+        jmp e4
+e5:     ld r0, EVL
+        addi r0, 1
+        st r0, EVL
+e4:     addi r7, 1
+        djnz r2, e2
+        ld r5, [r4]
+        st r5, [r1]
+        addi r4, 1
+        cmpi r4, PREV+4
+        jnz e1
+        jmp scan

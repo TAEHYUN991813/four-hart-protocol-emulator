@@ -1,0 +1,214 @@
+; Philips RC-6 mode 0 적외선 송신기(hart 0, 36 kHz 반송파와 포락선)와 수신기(hart 1, 반 bit 시각의 Manchester, 두 배 길이 trailer bit)
+; RC-6 mode 0 (docs/ir2.md). A frame: leader mark 6t and space 2t, start bit 1, mode bits
+; 000, trailer bit (twice as long, the toggle), 8 control bits (address) and 8 information
+; bits (command), MSB first. A 1 is a mark then a space, a 0 a space then a mark (the
+; opposite of RC-5); t = 16 periods of the 36 kHz carrier (444 us). 6t of silence after a
+; frame (signal free time).
+; Hart 0 drives the IR LED pin with the carrier during marks and the envelope pin low
+; during marks. Hart 1 decodes a receiver module's output (low during marks).
+; One-chip loopback: assemble with RXIN = ENV.
+.equ IR, 0
+.equ ENV, 1
+.equ RXIN, 2
+.equ CAR, 347           ; half a carrier period in ticks: 36.02 kHz
+.equ T1, 16             ; carrier periods in t
+.equ T2, 32
+.equ T6, 96
+; receiver times in ticks, high and low byte (t = 11104 ticks)
+.equ R1H, 0x2B          ; 1 t
+.equ R1L, 0x60
+.equ R15H, 0x41         ; 1.5 t
+.equ R15L, 0x10
+.equ R2H, 0x56          ; 2 t
+.equ R2L, 0xC0
+.equ R25H, 0x6C         ; 2.5 t
+.equ R25L, 0x70
+.equ R3H, 0x82          ; 3 t
+.equ R3L, 0x20
+.equ R5H, 0xD8          ; 5 t
+.equ R5L, 0xE0
+.equ RCNT, 0x10         ; receiver results
+.equ RADR, 0x11
+.equ RCMD, 0x12
+.equ RTRL, 0x13         ; trailer bit (toggle)
+.equ RERR, 0x14         ; frames that broke off
+.equ RMOD, 0x15         ; frames of another mode
+.equ TTOG, 0x00
+.equ TPH, 0x01
+
+; ---------------- hart 0: transmitter ----------------
+; Host: control (address), information (command), toggle (bit 0), frames n. Answer 0
+; after the last frame. Every pin change is one tick after a boundary of the CAR grid.
+; r0 bits, r1 periods, r2 address, r3 command, r4 bits left, r5 carrier high, r6
+; carrier low in a mark, r7 no mark
+        ldi r5, 1
+        ldi r6, 0
+        ldi r7, 2
+        wrp r7
+        ldi r0, 3
+        woe r0
+tcmd:   rxb r2
+        rxb r3
+        rxb r0
+        st r0, TTOG
+        rxb r4
+        st r4, TPH+1            ; frames
+        tset CAR
+tfr:    ldi r1, T6
+        call mark               ; leader
+        ldi r1, T2
+        call spc
+        ldi r0, 0x80            ; start bit 1, mode 000
+        ldi r4, 4
+        ldi r1, 0
+        st r1, TPH
+tb:     shl r0
+        jnc tb0
+        ldi r1, T1
+        call mark
+        ldi r1, T1
+        call spc
+        jmp tbn
+tb0:    ldi r1, T1
+        call spc
+        ldi r1, T1
+        call mark
+tbn:    djnz r4, tb
+        ld r1, TPH
+        addi r1, 1
+        st r1, TPH
+        cmpi r1, 1
+        jnz tb2
+        ld r0, TTOG             ; the trailer bit: 2t halves
+        shr r0
+        jnc tt0
+        ldi r1, T2
+        call mark
+        ldi r1, T2
+        call spc
+        jmp tt1
+tt0:    ldi r1, T2
+        call spc
+        ldi r1, T2
+        call mark
+tt1:    mov r0, r2
+        ldi r4, 8
+        jmp tb
+tb2:    cmpi r1, 2
+        jnz tend
+        mov r0, r3
+        ldi r4, 8
+        jmp tb
+tend:   ldi r1, T6
+        call spc                ; signal free time
+        ld r4, TPH+1
+        addi r4, -1
+        st r4, TPH+1
+        jnz tfr
+        ldi r0, 0
+        txb r0
+        jmp tcmd
+
+; r1 carrier periods of mark (carrier on, envelope low) or of space.
+mark:   twait
+        wrp r5
+        twait
+        wrp r6
+        djnz r1, mark
+        ret
+spc:    twait
+        wrp r7
+        twait
+        djnz r1, spc
+        ret
+
+; ---------------- hart 1: receiver ----------------
+; Leader: a mark of at least 5t, then a space of at most 3t. From the start bit's middle
+; edge on, each half bit is read in its centre (1.5t after the last middle edge, 2t
+; before the trailer's 2t halves, 2.5t after them) and the middle edge must follow
+; within one more half (t, or 2t for the trailer); its direction confirms the bit.
+; r0 bits left, r1 bit, r2 mode and trailer, r3 address, r4 command, r5 r6 times
+hart1:
+rh:     waitp RXIN, 1
+        waitp RXIN, 0           ; a mark
+        ldi r5, R5H
+        ldi r6, R5L
+        tsetr r5, r6
+        waitp.to RXIN, 1
+        jnz rh                  ; shorter than 5t: no leader
+        waitp RXIN, 1
+        ldi r5, R3H
+        ldi r6, R3L
+        tsetr r5, r6
+        waitp.to RXIN, 0        ; the start bit's mark
+        jz  rh
+        ldi r5, R15H
+        ldi r6, R15L
+        tsetr r5, r6
+        waitp.to RXIN, 1        ; its middle edge
+        jz  rer
+        ldi r0, 20
+        ldi r2, 0
+rbit:   ldi r5, R15H
+        ldi r6, R15L
+        cmpi r0, 17             ; the trailer comes
+        jnz rb1
+        ldi r5, R2H
+        ldi r6, R2L
+rb1:    cmpi r0, 16             ; after the trailer
+        jnz rb2
+        ldi r5, R25H
+        ldi r6, R25L
+rb2:    tsetr r5, r6
+        twait
+        ldi r1, 0
+        shin r1, RXIN           ; 0: a mark first (1), 1: a space first (0)
+        ldi r5, R1H
+        ldi r6, R1L
+        cmpi r0, 17
+        jnz rb3
+        ldi r5, R2H
+        ldi r6, R2L
+rb3:    tsetr r5, r6
+        cmpi r1, 0
+        jnz rb0
+        waitp.to RXIN, 1        ; a 1: the middle edge rises
+        jz  rer
+        ldi r1, 1
+        jmp rbs
+rb0:    waitp.to RXIN, 0        ; a 0: it falls
+        jz  rer
+        ldi r1, 0
+rbs:    cmpi r0, 17
+        jc  rbd
+        shl r2
+        or r2, r1
+        jmp rbn
+rbd:    cmpi r0, 9
+        jc  rbc
+        shl r3
+        or r3, r1
+        jmp rbn
+rbc:    shl r4
+        or r4, r1
+rbn:    djnz r0, rbit
+        mov r1, r2
+        shr r1                  ; mode bits
+        jz  rok
+        ld r1, RMOD
+        addi r1, 1
+        st r1, RMOD
+        jmp rh
+rok:    st r3, RADR
+        st r4, RCMD
+        ldi r1, 1
+        and r2, r1
+        st r2, RTRL
+        ld r1, RCNT
+        addi r1, 1
+        st r1, RCNT
+        jmp rh
+rer:    ld r1, RERR
+        addi r1, 1
+        st r1, RERR
+        jmp rh

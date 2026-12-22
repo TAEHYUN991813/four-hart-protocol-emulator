@@ -1,0 +1,389 @@
+; KNX TP1 장치(논리 레벨, 한 핀 open-drain): 9600 bit/s, 13 bit 문자(짝수 parity), check octet(XOR 반전), ACK/NACK, 50 bit idle, 반복, 0 우세 중재
+; KNX TP1 on the logic side (docs/knx.md). One hart, one open-drain pin: a logical 0 is
+; an active pulse (the line pulled low for the first 35 us of the 104.2 us bit), a 1 is no
+; pulse. Every device reads the line, so a 0 from anyone wins (wired AND).
+; A character is a start bit 0, 8 data bits LSB first, an even parity bit, a stop bit 1
+; and 2 idle bits: 13 bit times. A standard frame is the control field 1 0 R 1 P P 0 0,
+; source address (2 octets), destination address (2), octet 6 (bit 7: group address;
+; bits 3-0: LG), LG + 1 more octets, and the check octet: the complement of the XOR of all
+; the others (odd parity of each bit column).
+; Receiving: every frame is read; a frame for the device's individual address (OWNH:OWNL,
+; octet 6 bit 7 = 0) or its group address (GRPH:GRPL, bit 7 = 1) is acknowledged 15 bit
+; times after the end of its last character: ACK 0xCC, or NACK 0x0C if a parity or check
+; error was found. Each frame read is reported to the host: one byte, the number of octets
+; with the check octet, bit 5 set if the frame had an error, bit 6 if the device sent ACK;
+; the octets are at RBUF (DATA_R).
+; Sending: host to chip (FIFO) n (7 to 22), then n octets without the check octet. The
+; device waits for 50 bit times of idle bus (53 for normal and low priority), sends with
+; the repeat flag R = 1, and waits for the acknowledgement; after NACK, BUSY or nothing it
+; repeats with R = 0, up to 3 times, after 50 bit times (150 after BUSY). A 0 on the line
+; while it sends a 1 means another device won: it stops driving, reads that frame to the
+; end (and acknowledges it if addressed), then tries again. Result to the host:
+; 0x80 | code, code 0 ACK, 1 NACK, 2 BUSY, 3 no answer (after the repetitions).
+.equ P, 0
+.equ S1M, 423           ; bit start to the sample point (17 us): 425 - 2
+.equ S2M, 448           ; sample point to the end of the pulse (35 us): 450 - 2
+.equ S3M, 1727          ; to the end of the bit (104.16 us in all): 1729 - 2
+.equ BTM, 2602          ; a whole bit: 2604 - 2
+.equ I1H, 0x0A          ; one bit: 2604 = 0x0A2C
+.equ I1L, 0x2C
+.equ RTH, 0x2D          ; next start bit within 11624 ticks of the stop bit's pulse end
+.equ RTL, 0x68          ; (3.8 bit times after the end of the stop bit; 2 is normal)
+.equ AWH, 0xD0          ; acknowledgement within 53248 ticks (20.4 bits)
+.equ AWL, 0x00
+.equ OWNH, 0
+.equ OWNL, 1
+.equ GRPH, 2
+.equ GRPL, 3
+.equ TLEN, 4            ; host frame: octets, without the check octet
+.equ HIDX, 5            ; next host octet index
+.equ TPEND, 6           ; 1: a frame waits to be sent
+.equ TREP, 7            ; repetitions left
+.equ IDLEW, 8           ; idle bits needed before sending
+.equ LOST, 9            ; 1: arbitration lost in this frame
+.equ ERR, 10            ; 1: parity or check error in this frame
+.equ RXOK, 11           ; counters
+.equ RXERR, 12
+.equ ACKS, 13
+.equ TXOK, 14
+.equ TXREP, 15
+.equ TXLOST, 16
+.equ RLEN, 17           ; octets of the frame being read
+.equ RBUF, 0xA0         ; frame read (24)
+.equ TBUF, 0xC0         ; frame to send (24)
+
+        rel P
+        ldi r0, 0x80            ; parity as a 1-bit CRC
+        ldi r1, 0
+        crcpoly r0, r1
+        ldi r0, 0
+        st r0, TPEND
+        st r0, HIDX
+; ---------------------------------------------------------------- idle: count bits, host
+idle:   ldi r6, 0
+il:     ldi r0, I1H             ; one bit
+        ldi r1, I1L
+        tsetr r0, r1
+        waitp.to P, 0
+        jnz rxf                 ; a start bit
+        cmpi r6, 250
+        jnc il1
+        addi r6, 1
+il1:    ld r0, TPEND
+        cmpi r0, 0
+        jnz il3
+        rxb.nb r1               ; host octets
+        jz il
+        ld r2, HIDX
+        cmpi r2, 0
+        jnz il2
+        st r1, TLEN
+        ldi r2, 1
+        st r2, HIDX
+        jmp il
+il2:    mov r3, r2
+        addi r3, TBUF+-1        ; TBUF + index - 1
+        st r1, [r3]
+        addi r2, 1
+        st r2, HIDX
+        ld r3, TLEN
+        addi r3, 1
+        cmp r2, r3
+        jnz il
+        ldi r2, 0
+        st r2, HIDX
+        ldi r2, 4
+        st r2, TREP             ; first try and 3 repetitions
+        ldi r2, 1
+        st r2, TPEND
+        ldi r2, 53              ; idle bits: 50, 53 for normal and low priority
+        ldi r3, TBUF
+        ld r1, [r3]
+        ldi r3, 0x04
+        test r1, r3
+        jnz il2a
+        ldi r2, 50              ; system and alarm (P bit 0 = 0)
+il2a:   st r2, IDLEW
+        jmp il
+il3:    ld r0, IDLEW
+        cmp r6, r0
+        jc il                   ; not idle long enough
+        jmp txf
+
+; ---------------------------------------------------------------- read a frame
+; r3 = 0: reading. r5 = store address, r6 = octets so far.
+rxf:    ldi r3, 0
+        ldi r0, 0
+        st r0, LOST
+        st r0, ERR
+        ldi r5, RBUF
+        ldi r6, 0
+rx1:    tset 14                 ; the bit start: 14 ticks after the edge is seen
+        ldi r0, 0xFF
+        call kchar
+rx2:    st r1, [r5]             ; joined here from txf (r1 = octet on the line)
+        addi r5, 1
+        addi r6, 1
+        cmpi r6, 1
+        jnz rx3
+        ldi r0, 0xD3            ; control field 1 0 R 1 P P 0 0?
+        and r0, r1
+        cmpi r0, 0x90
+        jnz idle                ; a single character (an acknowledgement): ignored
+        ldi r0, 23
+        st r0, RLEN
+rx3:    cmpi r6, 6
+        jnz rx4
+        ldi r0, 0x0F            ; LG: the frame is LG + 8 octets
+        and r0, r1
+        addi r0, 8
+        st r0, RLEN
+rx4:    ld r0, RLEN
+        cmp r6, r0
+        jz rxend
+        cmpi r3, 0
+        jnz txn                 ; still sending
+        ldi r0, RTH             ; reading: the next start bit
+        ldi r1, RTL
+        tsetr r0, r1
+        waitp.to P, 0
+        jnz rx1
+        jmp idle                ; the frame stopped
+; The frame has ended (the line is in the end of its last bit).
+rxend:  cmpi r3, 0
+        jnz txack               ; sent by this device: wait for the acknowledgement
+        ldi r5, RBUF            ; check octet: XOR of all octets = 0xFF
+        ldi r2, 0
+        mov r4, r6
+rx5:    ld r0, [r5]
+        xor r2, r0
+        addi r5, 1
+        djnz r4, rx5
+        cmpi r2, 0xFF
+        jz rx6
+        ldi r0, 1
+        st r0, ERR
+rx6:    ldi r5, RBUF+3          ; addressed?
+        ld r0, [r5]
+        ldi r5, RBUF+5
+        ld r1, [r5]
+        ldi r5, RBUF+4
+        ld r2, [r5]
+        ldi r4, OWNH
+        ldi r5, 0x80
+        test r1, r5
+        jz rx7
+        ldi r4, GRPH
+rx7:    ld r5, [r4]
+        cmp r0, r5
+        jnz rxno
+        addi r4, 1
+        ld r5, [r4]
+        cmp r2, r5
+        jnz rxno
+        ldi r0, 0xCC            ; addressed: ACK, or NACK after an error
+        ld r1, ERR
+        cmpi r1, 0
+        jz rx8
+        ldi r0, 0x0C
+rx8:    twait                   ; the end of the last stop bit, 16 ticks late on this grid
+        nop                     ; (14 ticks set at each start edge, 2 to see the edge)
+        tset BTM+-16
+        ldi r4, 14              ; 15 idle bit times in all
+rx9:    twait
+        nop
+        tset BTM
+        djnz r4, rx9
+        ldi r3, 1
+        call kchar              ; the acknowledgement
+        ld r0, ACKS
+        addi r0, 1
+        st r0, ACKS
+        ldi r4, 0x40
+        jmp rxr
+rxno:   ldi r4, 0
+rxr:    ld r0, ERR
+        cmpi r0, 0
+        ldi r1, RXOK
+        jz rxr1
+        ldi r0, 0x20
+        or r4, r0
+        ldi r1, RXERR
+rxr1:   ld r0, [r1]
+        addi r0, 1
+        st r0, [r1]
+        or r4, r6
+        txb.nb r4
+        ld r0, LOST
+        cmpi r0, 0
+        jz idle
+        ld r0, TXLOST           ; this frame beat ours: send ours later
+        addi r0, 1
+        st r0, TXLOST
+        jmp idle
+
+; ---------------------------------------------------------------- send a frame
+txf:    ldi r5, TBUF            ; the check octet
+        ld r4, TLEN
+        ldi r2, 0
+tx1:    ld r0, [r5]
+        xor r2, r0
+        addi r5, 1
+        djnz r4, tx1
+        ldi r0, 0xFF
+        xor r2, r0
+        st r2, [r5]
+        ldi r0, 0
+        st r0, LOST
+        st r0, ERR
+        ldi r3, 1
+        ldi r5, RBUF
+        ldi r6, 0
+        tset 16
+txn:    mov r0, r6              ; the next octet to send
+        addi r0, TBUF
+        ld r0, [r0]
+        call kchar
+        ld r0, LOST
+        cmpi r0, 0
+        jz tx2
+        ldi r3, 0               ; lost: read the rest of the winner's frame
+tx2:    cmpi r3, 0
+        jz rx2
+        twait                   ; still sending: two idle bits, the next start bit
+        nop
+        tset BTM
+        twait
+        nop
+        tset BTM
+        jmp rx2
+; Our frame is out: the acknowledgement must start within 20 bit times.
+txack:  ldi r0, AWH
+        ldi r1, AWL
+        tsetr r0, r1
+        waitp.to P, 0
+        ldi r4, 3               ; no answer
+        jz tx5
+        tset 14
+        ldi r3, 0
+        ldi r0, 0xFF
+        call kchar
+        ldi r4, 0
+        cmpi r1, 0xCC
+        jz tx5
+        ldi r4, 1
+        cmpi r1, 0x0C
+        jz tx5
+        ldi r4, 2               ; BUSY (0xC0) or anything else
+tx5:    cmpi r4, 0
+        jnz tx6
+        ld r0, TXOK
+        addi r0, 1
+        st r0, TXOK
+        jmp tx8
+tx6:    ld r0, TREP
+        addi r0, -1
+        st r0, TREP
+        jz tx8                  ; no repetitions left: report the last answer
+        ld r0, TXREP
+        addi r0, 1
+        st r0, TXREP
+        ldi r0, TBUF            ; repeat flag R = 0
+        ld r1, [r0]
+        ldi r2, 0xDF
+        and r1, r2
+        st r1, [r0]
+        ldi r0, 50
+        cmpi r4, 2
+        jnz tx7
+        ldi r0, 150
+tx7:    st r0, IDLEW
+        jmp idle
+tx8:    ldi r0, 0x80
+        or r0, r4
+        txb.nb r0
+        ldi r0, 0
+        st r0, TPEND
+        jmp idle
+
+; ---------------------------------------------------------------- one character
+; kchar: start bit, r0 LSB first, even parity, stop bit, on the timer: the bit start is
+; the next twait. r3 = 1: drive (a 0 bit pulls the line low for 35 us), r3 = 0: only read.
+; Returns r1 = the octet read on the line, after the stop bit's pulse end (S3 running).
+; Sets LOST when a 1 it sends reads 0 (and stops driving), ERR on a bad start, parity or
+; stop bit.
+kchar:  ldi r2, 0
+        crcset r2, r2
+        crc r0, 8
+        crcgh r4                ; bit 7 = even parity bit of r0
+        ldi r7, 0xFF            ; start bit level to send: 0 when driving
+        cmpi r3, 0
+        jz kc0
+        ldi r7, 0
+        jmp kc1
+kc0:    ldi r4, 0xFF            ; only reading: no parity pulse either
+kc1:    twait                   ; start bit
+        shout.od r7, P
+        tset S1M
+        twait
+        shin r7, P
+        tset S2M
+        jz kc2
+        ldi r7, 1
+        st r7, ERR              ; no start bit on the line
+kc2:    twait
+        rel P
+        tset S3M
+        ldi r2, 8
+kd:     twait
+        shout.lsb.od r0, P      ; the bit sent is now r0 bit 7
+        tset S1M
+        twait
+        shin.lsb r1, P
+        tset S2M
+        cmpi r3, 0
+        jz kd1
+        mov r7, r0
+        xor r7, r1              ; bit 7: sent 1 and read 0 (sent 0 cannot read 1)
+        shl r7
+        jnc kd1
+        ldi r7, 1
+        st r7, LOST
+        ldi r3, 0
+        ldi r0, 0xFF            ; send nothing more
+        ldi r4, 0xFF
+kd1:    twait
+        rel P
+        tset S3M
+        djnz r2, kd
+        twait                   ; parity bit
+        shout.od r4, P
+        tset S1M
+        twait
+        shin r7, P              ; parity bit read, bit 0
+        tset S2M
+        twait
+        rel P
+        tset S3M
+        ldi r2, 0
+        crcset r2, r2
+        crc r1, 8
+        crc r7, 1
+        crcgh r2                ; 0 when even
+        cmpi r2, 0
+        jz kc3
+        ldi r2, 1
+        st r2, ERR
+kc3:    twait                   ; stop bit
+        nop
+        tset S1M
+        twait
+        shin r7, P
+        tset S2M
+        jnz kc4
+        ldi r2, 1
+        st r2, ERR
+kc4:    twait
+        nop
+        tset S3M
+        ret

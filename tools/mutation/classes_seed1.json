@@ -1,0 +1,322 @@
+{
+ "pe_capture_000": {
+  "class": "equivalent",
+  "note": "last is rewritten every clock after reset and read only while armed; arming takes a host transaction or a program"
+ },
+ "pe_capture_001": {
+  "class": "equivalent",
+  "note": "dt is read only while running; the first entry after arm stores 0 and clears dt"
+ },
+ "pe_capture_003": {
+  "class": "gap",
+  "note": "a soft reset leaves the entry count at 1; STATUS byte 4 is read after soft resets but its count is not checked there"
+ },
+ "pe_capture_005": {
+  "class": "gap",
+  "note": "the prescaler starts at 1 after arm, so the tick grid moves one clock; test_capture_tick_grid_follows_arm accepts dt 10 or 11 and only checks that four arms agree"
+ },
+ "pe_capture_008": {
+  "class": "equivalent",
+  "note": "dt reset value is cleared at arm"
+ },
+ "pe_capture_010": {
+  "class": "gap",
+  "note": "the prescaler counts down: same tick rate, other phase after arm; same tolerance as pe_capture_005"
+ },
+ "pe_capture_016": {
+  "class": "gap",
+  "note": "a soft reset leaves the capture armed or running; no test soft-resets during a capture"
+ },
+ "pe_capture_020": {
+  "class": "equivalent",
+  "note": "div restarts at 0 on arm"
+ },
+ "pe_capture_026": {
+  "class": "equivalent",
+  "note": "dt is cleared again at arm"
+ },
+ "pe_core_000": {
+  "class": "unreached",
+  "note": "rdp (read all pins) is used by no firmware and no test"
+ },
+ "pe_core_018": {
+  "class": "unreached",
+  "note": "the gpo instruction is used by no firmware and no test, and no test read uo_out[7:2]"
+ },
+ "pe_core_026": {
+  "class": "unreached",
+  "note": "tset no longer clears the frozen flag; the firmwares that use waitp.frz (autobaud, uart_gen) restart the timer with tsetr"
+ },
+ "pe_core_031": {
+  "class": "unreached",
+  "note": "same as pe_core_018: the gpo register is never written by a test program"
+ },
+ "pe_core_037": {
+  "class": "gap",
+  "note": "a hart reads the other hart's frozen flag, so after waitp.frz its timer keeps running while tgeth/tgetl read it; autobaud's bit-time readout is not checked to the tick"
+ },
+ "pe_core_041": {
+  "class": "unreached",
+  "note": "capoff (like capon) is used by no firmware"
+ },
+ "pe_core_046": {
+  "class": "unreached",
+  "note": "pin_out bit 0 resets to 1; the pad is not driven (uio_oe is 0) and the first soft reset clears it, so only a test reading the raw uio_out before any soft reset would see it"
+ },
+ "pe_eth_rx_001": {
+  "class": "unreached",
+  "note": "since starts at 0 instead of 63 and saturates within 32 clocks; differs only if the line toggles in the first 32 clocks after reset"
+ },
+ "pe_eth_rx_002": {
+  "class": "unreached",
+  "note": "after a filtered frame the receiver hunts with the old alternation count, so a short preamble would pass; tests send 7-byte preambles"
+ },
+ "pe_eth_rx_009": {
+  "class": "equivalent",
+  "note": "fcs_last is cleared at the SFD before it is read"
+ },
+ "pe_eth_rx_021": {
+  "class": "unreached",
+  "note": "needs 17 instead of 16 alternating bits; counted from a rising middle edge the count is odd, so 16 never decides"
+ },
+ "pe_eth_rx_024": {
+  "class": "equivalent",
+  "note": "waddr reset value; every write sets waddr in the same clock"
+ },
+ "pe_eth_rx_025": {
+  "class": "equivalent",
+  "note": "alt set at arm is overwritten by the first middle edge, which always follows a gap"
+ },
+ "pe_eth_rx_026": {
+  "class": "equivalent",
+  "note": "bitcnt is cleared at the SFD"
+ },
+ "pe_eth_rx_029": {
+  "class": "equivalent",
+  "note": "we is 1 for the reset itself only; the write it causes stores 0 into word 0, which already holds 0"
+ },
+ "pe_eth_rx_033": {
+  "class": "unreached",
+  "note": "lastbit is unknown until the first middle edge; that edge follows a gap and does not read it unless the line was active while arming"
+ },
+ "pe_eth_rx_039": {
+  "class": "equivalent",
+  "note": "uc_ok is set at the SFD before use"
+ },
+ "pe_eth_rx_043": {
+  "class": "gap",
+  "note": "bc_ok stops following the destination: a destination ending in 0xFF passes as broadcast; the filter test only varied the last byte"
+ },
+ "pe_eth_rx_044": {
+  "class": "unreached",
+  "note": "one alternation fewer is counted; same preamble-length boundary as pe_eth_rx_021"
+ },
+ "pe_eth_rx_048": {
+  "class": "gap",
+  "note": "uc_ok stops following the destination: one matching only in its last byte passes; the filter test only varied the last byte"
+ },
+ "pe_eth_tx_016": {
+  "class": "equivalent",
+  "note": "the CRC is preset to all ones at every frame start"
+ },
+ "pe_eth_tx_028": {
+  "class": "unreached",
+  "note": "idle timer reset value: the first link pulse comes at another time; the test measures pulse spacing after the first one"
+ },
+ "pe_eth_tx_033": {
+  "class": "gap",
+  "note": "link pulse period one clock short (16 ms - 20 ns); test_eth_frame_and_link_pulses checks the 802.3 window (8 to 24 ms), not the design value"
+ },
+ "pe_fifo_001": {
+  "class": "equivalent",
+  "note": "FIFO word reset value; read only after a push has written it"
+ },
+ "pe_fifo_002": {
+  "class": "unreached",
+  "note": "write pointer resets to 3: wrong order only if the FIFO is used before the first soft reset; every flow soft-resets before running"
+ },
+ "pe_fifo_014": {
+  "class": "equivalent",
+  "note": "FIFO word reset value; read only after a push has written it"
+ },
+ "pe_fifo_015": {
+  "class": "equivalent",
+  "note": "FIFO word unknown after reset; read only after a push has written it"
+ },
+ "pe_fifo_018": {
+  "class": "equivalent",
+  "note": "FIFO word unknown after reset; read only after a push has written it"
+ },
+ "pe_fifo_020": {
+  "class": "unreached",
+  "note": "read pointer resets to 1: same as pe_fifo_002"
+ },
+ "pe_hart_regs_000": {
+  "class": "unreached",
+  "note": "carry flag reset value; differs only if a hart runs without any soft reset since power-on and branches on carry before setting it"
+ },
+ "pe_hart_regs_001": {
+  "class": "unreached",
+  "note": "a soft reset keeps the old timer value; no firmware waits on or reads the timer before setting it"
+ },
+ "pe_hart_regs_005": {
+  "class": "unreached",
+  "note": "a soft reset leaves Z set; no firmware branches on Z before an instruction sets it"
+ },
+ "pe_hart_regs_007": {
+  "class": "unreached",
+  "note": "CRC polynomial reset value; differs only if a hart runs a CRC without any soft reset since power-on and without crcpoly"
+ },
+ "pe_hart_regs_009": {
+  "class": "unreached",
+  "note": "CRC register reset value; differs only if a hart runs a CRC without any soft reset since power-on and without crcset"
+ },
+ "pe_hart_regs_011": {
+  "class": "gap",
+  "note": "both harts read as halted until the first soft reset; STATUS read before it is not checked for the halted bits"
+ },
+ "pe_hart_regs_012": {
+  "class": "equivalent",
+  "note": "a soft reset leaves the timer frozen, but the timer is 0 then and every tset/tsetr clears the flag before it counts"
+ },
+ "pe_host_spi_001": {
+  "class": "equivalent",
+  "note": "soft_rst is unknown during reset only; it is rewritten every clock after reset"
+ },
+ "pe_host_spi_005": {
+  "class": "gap",
+  "note": "RX_STATUS stops repeating after the first pair; tests read one pair"
+ },
+ "pe_host_spi_007": {
+  "class": "equivalent",
+  "note": "hi_byte reset value; PROG_W and FRAME_W always write the high byte before it is used"
+ },
+ "pe_host_spi_013": {
+  "class": "equivalent",
+  "note": "mosi_s is a two-stage synchronizer, rewritten within two clocks and sampled only at SCK edges"
+ },
+ "pe_host_spi_021": {
+  "class": "equivalent",
+  "note": "stop_r is unknown during reset only; it is rewritten every clock after reset"
+ },
+ "pe_host_spi_022": {
+  "class": "gap",
+  "note": "MISO carries a stray 1 in the last bit of every command byte; tests drop the byte shifted out during the command"
+ },
+ "pe_host_spi_042": {
+  "class": "gap",
+  "note": "PEL_R drops bit 7 of the fraction; test_pel checks the period with more than half a clock of tolerance"
+ },
+ "pe_host_spi_047": {
+  "class": "equivalent",
+  "note": "rx_cancel_r is unknown during reset only; it is rewritten every clock after reset"
+ },
+ "pe_host_spi_050": {
+  "class": "equivalent",
+  "note": "prog_addr reset value; every command that uses it loads an address first"
+ },
+ "pe_host_spi_051": {
+  "class": "gap",
+  "note": "PEL_R stops repeating after the first pair; tests read one pair"
+ },
+ "pe_pel_005": {
+  "class": "gap",
+  "note": "a launch is pending at power-on; it resolves as already passed and sets err (STATUS byte 4 bit 7) until the first soft reset; no test checked STATUS before a soft reset"
+ },
+ "pe_pel_009": {
+  "class": "gap",
+  "note": "lock is only declared at a pause of the reference clock, not after 32 regular edges; no test checks when STATUS reports lock"
+ },
+ "pe_pel_010": {
+  "class": "unreached",
+  "note": "nine fast updates instead of eight; the estimate converges a little later, within the tests' tolerance"
+ },
+ "pe_pel_014": {
+  "class": "gap",
+  "note": "a re-initialisation (period change) keeps the lock; no test changes the reference period while a launch is armed"
+ },
+ "pe_pel_016": {
+  "class": "unreached",
+  "note": "a soft reset leaves per_v set, so the first interval after it is taken as a tracked update of the old period; tests soft-reset only before the reference starts"
+ },
+ "pe_pel_024": {
+  "class": "gap",
+  "note": "lock is declared at every update but the 32nd; launches are accepted before the period settles and no test arms that early"
+ },
+ "pe_pel_030": {
+  "class": "unreached",
+  "note": "dph is not cleared after a long gap; the residue stays inside the one-clock tolerance of the pause test"
+ },
+ "pe_pel_032": {
+  "class": "unreached",
+  "note": "a re-initialised period carries a fraction of 255/256; the estimate settles within the tests' tolerance"
+ },
+ "pe_pel_037": {
+  "class": "equivalent",
+  "note": "fire_val reset value; every launch loads it at arm"
+ },
+ "pe_pel_041": {
+  "class": "gap",
+  "note": "a long interval no longer re-anchors the lock state; no test checks lock across a pause"
+ },
+ "pe_pel_042": {
+  "class": "unreached",
+  "note": "a stale lock (no reference edge for two periods) no longer cancels a pending launch; no test stops the reference with a launch pending"
+ },
+ "pe_pel_047": {
+  "class": "gap",
+  "note": "a short interval no longer drops the lock; no test checks lock after a reference glitch"
+ },
+ "pe_pel_048": {
+  "class": "unreached",
+  "note": "the /16 update rounds down instead of to nearest; the estimate settles within the tests' tolerance"
+ },
+ "pe_pel_049": {
+  "class": "unreached",
+  "note": "1/256-clock residue in dph after a gap, below the one-clock launch resolution except at a rounding boundary"
+ },
+ "pe_progmem_000": {
+  "class": "equivalent",
+  "note": "BIST tie-off; the macro and its model use the BIST pins only while A_BIST_EN is 1"
+ },
+ "pe_progmem_002": {
+  "class": "equivalent",
+  "note": "BIST tie-off; the macro and its model use the BIST pins only while A_BIST_EN is 1"
+ },
+ "pe_progmem_003": {
+  "class": "equivalent",
+  "note": "BIST tie-off; the macro and its model use the BIST pins only while A_BIST_EN is 1"
+ },
+ "pe_progmem_004": {
+  "class": "equivalent",
+  "note": "BIST tie-off; the macro and its model use the BIST pins only while A_BIST_EN is 1"
+ },
+ "pe_progmem_005": {
+  "class": "equivalent",
+  "note": "BIST tie-off; the macro and its model use the BIST pins only while A_BIST_EN is 1"
+ },
+ "pe_progmem_008": {
+  "class": "equivalent",
+  "note": "BIST tie-off; the macro and its model use the BIST pins only while A_BIST_EN is 1"
+ },
+ "project_000": {
+  "class": "equivalent",
+  "note": "falling-edge synchronizer flop: unknown during reset, rewritten one clock after it"
+ },
+ "project_008": {
+  "class": "gap",
+  "note": "uo_out[1] (core has data for the host) is inverted; no test read it"
+ },
+ "project_018": {
+  "class": "equivalent",
+  "note": "synchronizer flop reset value, rewritten one clock after reset"
+ },
+ "project_032": {
+  "class": "equivalent",
+  "note": "synchronizer flop reset value, rewritten two clocks after reset"
+ },
+ "project_038": {
+  "class": "equivalent",
+  "note": "synchronizer flop reset value, rewritten one clock after reset"
+ }
+}

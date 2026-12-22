@@ -1,0 +1,289 @@
+; IO-Link device(COM2 38.4 kbit/s 8E1): wake-up 요청 인식, M-sequence TYPE_0 읽기/쓰기, CKT/CKS 6 bit checksum, 응답 시간 tA, MasterCommand 상태 전이
+; IO-Link device on the logic side of a transceiver (docs/iolink.md). One hart.
+; Pins: RXD (from the transceiver, UART polarity: idle high), TXD (to it), TXEN (high
+; while the device drives C/Q). A UART frame is a start bit 0, 8 data bits LSB first, an
+; even parity bit and a stop bit 1, T_BIT = 651 ticks (26.04 us, 38.402 kbit/s).
+; SIO mode: the device waits for a wake-up request, seen on RXD as one low pulse of 65 to
+; 95 us (T_WU is 75 to 85 us); then it is ready at once (T_REN at most 500 us).
+; Then it answers M-sequences TYPE_0: master MC, CKT (read) or MC, CKT, OD (write); device
+; OD, CKS (read) or CKS (write). MC: bit 7 = 1 read, bits 6-5 channel (1 = page), bits 4-0
+; address. CKT bits 7-6 = 0 (TYPE_0), CKS bit 7 event = 0, bit 6 PD status = 0, bits 5-0
+; checksum: seed 0x52 XOR every octet of the message (the check octet with its checksum
+; bits 0), compressed to 6 bits. A wrong parity, stop bit, M-sequence type or checksum, or
+; an octet more than 2 T_BIT late, gets no answer (MERR). The answer's start bit comes
+; TAP + 0.5 T_BIT after the end of the master's last stop bit (tA), its octets back to back
+; (t2 = 0); TXEN rises one T_BIT before it.
+; Direct parameter page (page channel, addresses 0x00-0x1F) in data memory PAGE, filled by
+; the host before start: reads return it, writes go to 0x00 (MasterCommand), 0x01
+; (MasterCycleTime), 0x0F and 0x10-0x1F; other channels read as 0. MasterCommand 0x5A
+; (Fallback) returns to SIO after the answer; 0x97, 0x9A, 0x99 set DST to STARTUP (1),
+; PREOPERATE (2), OPERATE (3). Counters MWU, MOK, MERR.
+.equ RXD, 0
+.equ TXD, 1
+.equ TXEN, 2
+.equ TB, 651            ; T_BIT
+.equ TBH, 325
+.equ TAP, 2             ; answer TAP grid periods after the middle of the last stop bit
+.equ WUMINH, 0x06       ; 65 us = 1625 ticks
+.equ WUMINL, 0x59
+.equ WUMAXH, 0x09       ; 95 us = 2375 ticks
+.equ WUMAXL, 0x47
+.equ DST, 0             ; 0 SIO, 1 STARTUP, 2 PREOPERATE, 3 OPERATE
+.equ MWU, 1
+.equ MOK, 2
+.equ MERR, 3
+.equ MMC, 4             ; message being handled
+.equ MCKT, 5
+.equ MOD, 6
+.equ MFB, 7             ; 1: fall back to SIO after the answer
+.equ PAGE, 0xA0         ; 32 bytes
+
+        high TXD
+        low TXEN
+        ldi r0, 0x80            ; parity as a 1-bit CRC
+        ldi r1, 0
+        crcpoly r0, r1
+; ---------------------------------------------------------------- SIO: wake-up request
+sio:    ldi r0, 0
+        st r0, DST
+swu:    waitp RXD, 1
+        waitp RXD, 0            ; a low pulse begins
+        ldi r0, 0x0F
+        ldi r1, 0xFF
+        tsetr r0, r1
+        waitp.to.frz RXD, 1     ; its end, timer frozen
+        jz swu                  ; longer than 164 us
+        tgeth r0
+        tgetl r1
+        ldi r2, 0x0F            ; width = 0xFFF - count left
+        ldi r3, 0xFF
+        sub r3, r1
+        jnc w1
+        addi r2, -1
+w1:     sub r2, r0              ; r2:r3 = width in ticks
+        cmpi r2, WUMINH
+        jc swu
+        jnz w2
+        cmpi r3, WUMINL
+        jc swu
+w2:     cmpi r2, WUMAXH
+        jc w3
+        jnz swu
+        cmpi r3, WUMAXL+1
+        jnc swu
+w3:     ld r0, MWU
+        addi r0, 1
+        st r0, MWU
+        ldi r0, 1
+        st r0, DST
+; ---------------------------------------------------------------- SDCI: M-sequences
+msg:    ldi r0, 0
+        st r0, MFB
+        ldi r5, 0x0F            ; the first octet: no time-out to speak of
+        ldi r6, 0xFF
+        call rxo
+        jnz msg                 ; a bad first octet: wait for the next
+        st r0, MMC
+        call rxn
+        jnz merr
+        st r0, MCKT
+        ldi r1, 0xC0
+        and r1, r0
+        jnz merr                ; not TYPE_0
+        ld r0, MMC
+        ldi r1, 0x80
+        and r1, r0
+        jnz m1                  ; read: two octets
+        call rxn
+        jnz merr
+        st r0, MOD
+m1:     tset TB                 ; grid from the middle of the last stop bit
+        ld r0, MMC              ; checksum: 0x52 ^ MC ^ (CKT & 0xC0) [^ OD]
+        ldi r1, 0x52
+        xor r0, r1
+        ld r1, MCKT
+        ldi r2, 0xC0
+        and r1, r2
+        xor r0, r1
+        ld r1, MMC
+        ldi r2, 0x80
+        and r1, r2
+        jnz m2
+        ld r1, MOD
+        xor r0, r1
+m2:     call cks6
+        ld r1, MCKT
+        ldi r2, 0x3F
+        and r1, r2
+        cmp r0, r1
+        jnz merr
+        ld r0, MMC              ; address and channel
+        ldi r4, 0x1F
+        and r4, r0
+        ldi r3, 0x60
+        and r3, r0
+        ldi r2, 0x80
+        and r2, r0
+        jz mwr
+        ldi r0, 0               ; read
+        cmpi r3, 0x20
+        jnz m3
+        addi r4, PAGE
+        ld r0, [r4]
+m3:     st r0, MOD
+        ldi r1, 0x52            ; device checksum: 0x52 ^ OD ^ (CKS & 0xC0)
+        xor r0, r1
+        jmp mans
+mwr:    cmpi r3, 0x20
+        jnz m6                  ; other channels: ignored
+        cmpi r4, 0x02
+        jc m4                   ; 0x00, 0x01
+        cmpi r4, 0x0F
+        jc m6                   ; 0x02..0x0E: read only
+m4:     ld r0, MOD
+        mov r1, r4
+        addi r1, PAGE
+        st r0, [r1]
+        cmpi r4, 0
+        jnz m6
+        cmpi r0, 0x5A           ; MasterCommand
+        jnz m5a
+        ldi r1, 1
+        st r1, MFB
+m5a:    ldi r1, 1
+        cmpi r0, 0x97
+        jz m5
+        ldi r1, 2
+        cmpi r0, 0x9A
+        jz m5
+        ldi r1, 3
+        cmpi r0, 0x99
+        jnz m6
+m5:     st r1, DST
+m6:     ldi r0, 0x52            ; device checksum of CKS alone
+mans:   call cks6               ; r0 = CKS (event 0, PD status 0, checksum)
+        st r0, MCKT
+        ldi r6, TAP
+ma1:    twait
+        djnz r6, ma1
+        high TXEN
+        ld r0, MMC
+        ldi r1, 0x80
+        and r1, r0
+        jz ma2
+        ld r0, MOD              ; read: OD first
+        call txo
+ma2:    ld r0, MCKT
+        call txo
+        twait                   ; end of the stop bit
+        low TXEN
+        ld r0, MOK
+        addi r0, 1
+        st r0, MOK
+        ld r0, MFB
+        cmpi r0, 0
+        jz msg
+        jmp sio
+merr:   ld r0, MERR
+        addi r0, 1
+        st r0, MERR
+        jmp msg
+
+; rxn: the next octet of a message: its start bit within 2 T_BIT of the last stop bit's middle.
+rxn:    ldi r5, 0x05            ; 1302 ticks
+        ldi r6, 0x16
+; rxo: one UART octet, start bit within r5:r6 ticks. r0 = the octet, Z = 1 if the start bit
+; stays low at its middle, the parity is even and the stop bit is 1. Ends at the middle of
+; the stop bit with the period TB running.
+rxo:    tsetr r5, r6
+        waitp.to RXD, 0
+        jz rxe
+        tset TBH
+        twait
+        tset TB
+        shin r1, RXD
+        jnz rxe                 ; the start bit did not last
+        ldi r1, 8
+rx1:    twait
+        shin.lsb r0, RXD
+        djnz r1, rx1
+        twait
+        shin r1, RXD            ; parity in bit 0
+        twait
+        shin r2, RXD
+        jz rxe                  ; stop bit 0
+        ldi r2, 0
+        crcset r2, r2
+        crc r0, 8
+        crc r1, 1
+        crcgh r2                ; bit 7 = parity of the 9 bits: 0 when even
+        cmpi r2, 0
+        ret
+rxe:    ldi r2, 1
+        cmpi r2, 0
+        ret
+
+; txo: send r0 as a UART frame on the grid (each edge one tick after a boundary). Returns
+; during the stop bit.
+txo:    ldi r1, 0
+        crcset r1, r1
+        crc r0, 8
+        crcgh r1                ; bit 7 = even parity bit
+        twait
+        low TXD
+        ldi r2, 8
+tx1:    twait
+        shout.lsb r0, TXD
+        djnz r2, tx1
+        twait
+        shout r1, TXD
+        twait
+        high TXD
+        ret
+
+; cks6: r0 = the 6-bit checksum of the 8-bit XOR in r0 (A.1.6, equations A.1):
+; D5 = D7^D5^D3^D1, D4 = D6^D4^D2^D0, D3 = D7^D6, D2 = D5^D4, D1 = D3^D2, D0 = D1^D0.
+cks6:   mov r1, r0
+        shr r1
+        xor r1, r0              ; bit i = D(i) ^ D(i+1)
+        ldi r2, 0
+        crcset r2, r2
+        ldi r3, 0xAA
+        and r3, r0
+        crc r3, 8
+        crcgh r4                ; bit 7 = D7^D5^D3^D1
+        crcset r2, r2
+        ldi r3, 0x55
+        and r3, r0
+        crc r3, 8
+        crcgh r5                ; bit 7 = D6^D4^D2^D0
+        ldi r0, 0
+        ldi r2, 0x20
+        shl r4
+        jnc c1
+        or r0, r2
+c1:     shr r2
+        shl r5
+        jnc c2
+        or r0, r2
+c2:     ldi r3, 0x40
+        shr r2
+        test r1, r3
+        jz c3
+        or r0, r2
+c3:     ldi r3, 0x10
+        shr r2
+        test r1, r3
+        jz c4
+        or r0, r2
+c4:     ldi r3, 0x04
+        shr r2
+        test r1, r3
+        jz c5
+        or r0, r2
+c5:     ldi r3, 0x01
+        shr r2
+        test r1, r3
+        jz c6
+        or r0, r2
+c6:     ret

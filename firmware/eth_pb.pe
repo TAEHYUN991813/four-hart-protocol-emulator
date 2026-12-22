@@ -1,0 +1,123 @@
+; 범용 Protocol Block(pe_pblock)에 10BASE-T 송수신(Manchester 차동 쌍, 링크 펄스, 간격 분류 수신, 주소 규칙)을 설정하고 멈추는 펌웨어
+; 10BASE-T on the generic Protocol Block (docs/pblock.md), in place of pe_eth_tx and pe_eth_rx.
+; The owner hart of the unit (SU_OWN) runs this once and halts; the unit then sends and
+; receives frames by itself through line mode (the host's FRAME_W, FRAME_TX, RX_ARM, RX_STATUS, CAP_R,
+; or a hart's txframe/rxarm as owner). The line settings (prefix, CRC, TAIL) are host settings,
+; written with LINE_W after this program (docs/ethernet_pb.md, host procedure).
+;
+; Pins (uio): TD+ = P4, TD- = P5 (out, a differential pair: P5 is the complement of P4 in a
+; frame); the receive line = P6 (in, one level from an external LVDS receiver, as ui[7] was).
+;
+; Line code (IEEE 802.3 7.3.1.1): a bit cell is two halves of 50 ns, the first the complement of
+; the bit, the second the bit. Table mode, one lane as a pair, half-clock units: a unit is
+; DIVI 5 half clocks = 2.5 clocks = 50 ns, W 1 unit per half, LVL bit 0 high then low, bit 1 low
+; then high. Between frames both lines are 0 (SMP pz). After the last cell the host's TAIL
+; setting holds TD+ = 1, TD- = 0 for 6 units (300 ns, the start of TP_IDL).
+; Link pulses (setting bit 0): pe_pulse with P 800,000 clocks (16 ms), W 5 clocks (100 ns),
+; TD+ = 1, restarted at the end of a sent frame (RS_TX) and at every write to the module (RS_WR).
+; Receive: EDGE emode 2 on P6 with the old receiver's constants (pe_eth_rx.v 54, 55): a middle
+; edge 8 to 14 half clocks after the last one, an edge within 2 half clocks of a middle edge is
+; noise, 16 alternating bits before the sync ends, 18 half clocks after the last middle edge end the frame.
+; Address filter (setting bit 1): frame rule line 0, six bytes from position 0 against the
+; station address, all ones also taken, drop and hunt again on no match.
+;
+; Settings (DATA_W while the harts are stopped):
+;   0x18 CFG    bit 0 link pulses, bit 1 address filter
+;   0x19..0x1E  station address, byte 0 first (only with bit 1)
+.equ CFG, 0x18                   ; a free byte of net.pe (it uses 0x00 to 0x10 and 0x20 to 0xA0), so the two share the memory; ld reaches 0..127
+.equ MAC, 0x19
+.equ XIDX, 24                   ; page 2
+.equ XDAT, 25
+
+        halt                    ; hart 0: nothing here (it may run net.pe when combined)
+
+.org 512                        ; the owner hart (hart 1 with SU_OWN 1)
+hart1:  ldi r0, 0x46            ; txp 4 (TD+ P4, TD- P5), rxp 6, lanes driven between frames
+        pbwrite PINS, r0
+        ldi r0, 0x02            ; hm: DIVI counts half clocks
+        pbwrite CLKC, r0
+        ldi r0, 5               ; a unit = 5 half clocks = 50 ns, half a bit cell
+        pbwrite DIVI, r0
+        ldi r0, 1
+        pbwrite W00, r0
+        pbwrite W01, r0
+        pbwrite W10, r0
+        pbwrite W11, r0
+        ldi r0, 0x41            ; bit 0: high, low; bit 1: low, high (LVL codes 1, 0; 0, 1)
+        pbwrite LVL, r0
+        ldi r0, 0x40            ; pz: both lines 0 between frames
+        pbwrite SMP, r0
+        ld r1, CFG
+        ldi r0, 0x08            ; page 2: the shared sub-modules
+        pbwrite LEN, r0
+        ldi r0, 1
+        and r0, r1
+        jz no_lp
+        ldi r0, 0x06            ; pulse CTL: VAL lane 0 = 1, RS_TX, RS_WR (this write uses the
+        pbwrite XIDX, r0            ; old CTL; the writes after it each restart the count)
+        ldi r0, 0x15
+        pbwrite XDAT, r0
+        ldi r0, 0x00            ; PER0..PER2 = 800,000 = 0x0C3500, WID 5 (XDAT steps XIDX)
+        pbwrite XIDX, r0
+        ldi r0, 0x00
+        pbwrite XDAT, r0
+        ldi r0, 0x35
+        pbwrite XDAT, r0
+        ldi r0, 0x0C
+        pbwrite XDAT, r0
+        ldi r0, 5
+        pbwrite XDAT, r0            ; WID: the last write, the count is 0 here
+no_lp:  ldi r0, 2
+        and r0, r1
+        jz no_flt
+        ldi r0, 0x40            ; frame rules: VAL0..VAL5 = the station address
+        pbwrite XIDX, r0
+        ld r0, MAC
+        pbwrite XDAT, r0
+        ld r0, MAC + 1
+        pbwrite XDAT, r0
+        ld r0, MAC + 2
+        pbwrite XDAT, r0
+        ld r0, MAC + 3
+        pbwrite XDAT, r0
+        ld r0, MAC + 4
+        pbwrite XDAT, r0
+        ld r0, MAC + 5
+        pbwrite XDAT, r0
+        ldi r0, 0x48            ; MSK0..MSK5 = 0xFF
+        pbwrite XIDX, r0
+        ldi r0, 0xFF
+        pbwrite XDAT, r0
+        pbwrite XDAT, r0
+        pbwrite XDAT, r0
+        pbwrite XDAT, r0
+        pbwrite XDAT, r0
+        pbwrite XDAT, r0
+        ldi r0, 0x50            ; POS0 0, BAS0 0, CFG0 neg, rearm, drop, ones, len 6
+        pbwrite XIDX, r0
+        ldi r0, 0
+        pbwrite XDAT, r0
+        pbwrite XDAT, r0
+        ldi r0, 0xBE
+        pbwrite XDAT, r0
+no_flt: ldi r0, 0x88            ; page 3: SPVH
+        pbwrite LEN, r0
+        ldi r0, 0x60            ; SPVH se_on, se_val 1: the sync ends only on a repeated 1 (the 11 of the SFD)
+        pbwrite 25, r0
+        ldi r0, 0x80            ; page 1: edge timing
+        pbwrite LEN, r0
+        ldi r0, 16              ; ECNT n 16 alternating bits
+        pbwrite 25, r0
+        ldi r0, 8               ; MIDMIN 8 half clocks
+        pbwrite 26, r0
+        ldi r0, 14              ; MIDWIN 14
+        pbwrite 27, r0
+        ldi r0, 18              ; ENDGAP 18
+        pbwrite 28, r0
+        ldi r0, 0x82            ; EDGE emode 2, glitch 2
+        pbwrite 24, r0
+        ldi r0, 0               ; page 0, 8-bit words both ways
+        pbwrite LEN, r0
+        ldi r0, 0xAC            ; on, table mode, lanes 1 (pair), LSB first
+        pbwrite CTRL, r0
+        halt

@@ -1,0 +1,213 @@
+; SWD 호스트 일반화판: FIFO 명령으로 임의의 DP/AP 레지스터 읽기·쓰기, WAIT 재시도, FAULT·패리티 오류 보고, 라인 리셋을 하는 펌웨어 (시뮬레이션 전용)
+; Pins: P0=SWCLK (output), P1=SWDIO. Run with one hart.
+; On the FPGA board only against swd_target_gen.pe on the same chip (self test section 15,
+; bit 1110e from commit 9feda71, 2026-11-11); the read-cycle timing change of commit
+; 349139e came after that run and is checked in simulation only. Never against an MCU.
+; swd_host.pe is the DPIDR-only version.
+; The host changes SWDIO after SWCLK falling edges and samples it at the rising edge on
+; which the target changes it (the level just before that edge). Every SWCLK edge comes
+; one tick after a twait, so both phases of a cycle are HALF ticks.
+; Settings (data memory, written with DATA_W before the run):
+;   0x00, 0x01  half period of SWCLK in ticks, LSB first; 0 selects HALF
+;   0x02        WAIT retries; 0 selects RETRY
+;   0x03        idle cycles (SWDIO low) after each transfer and between retries
+; Commands (FIFO): 0x00 to 0x0F transfer, bit 0 APnDP, bit 1 RnW, bit 2 A2, bit 3 A3; a
+; write is followed by 4 data bytes, LSB first. 0x10 line reset (56 HIGH, 2 idle).
+; 0x11 JTAG-to-SWD (56 HIGH, 0xE79E, 56 HIGH, 2 idle).
+; Replies: a read gives 4 data bytes (LSB first, 0 unless ACK is OK) and a status byte,
+; a write gives the status byte, a reset gives 0x00.
+; Status: bits 2..0 ACK of the last try as received (1 OK, 2 WAIT, 4 FAULT, 7 no reply),
+; bit 3 RDATA parity error, bits 7..4 number of WAIT replies (up to 15).
+.equ CLK, 0
+.equ IO, 1
+.equ HALF, 10
+.equ RETRY, 100
+.equ H_HALF, 0x00
+.equ H_RETRY, 0x02
+.equ H_IDLE, 0x03
+.equ H_BUF, 0x04                ; 4 bytes: WDATA or RDATA
+
+        ldi r0, 0
+        ldi r1, 1
+        crcpoly r0, r1          ; crc.lsb with polynomial 1: running parity in bit 0
+        ld r6, H_HALF
+        ld r7, H_HALF+1
+        mov r0, r6
+        or r0, r7
+        jnz h1
+        ldi r6, HALF
+h1:     tsetr r7, r6
+        high CLK
+
+cmd:    rxb r5
+        ldi r1, 0x10
+        test r5, r1
+        jnz rst
+        ldi r0, 0               ; RDATA buffer = 0, parity accumulator = 0
+        st r0, H_BUF
+        st r0, H_BUF+1
+        st r0, H_BUF+2
+        st r0, H_BUF+3
+        crcset r0, r0
+        ldi r1, 0x0F            ; header: start, APnDP, RnW, A2, A3, parity, stop 0, park 1
+        mov r4, r5
+        and r4, r1
+        crc.lsb r4, 4
+        crcgl r0
+        shl r4
+        addi r4, 0x81
+        cmpi r0, 0
+        jz h2
+        addi r4, 0x20
+h2:     ldi r0, 0
+        crcset r0, r0
+        ldi r1, 2
+        test r5, r1
+        jnz h3
+        ldi r6, H_BUF           ; write: 4 data bytes from the FIFO, parity in the CRC
+        ldi r2, 4
+wl:     rxb r0
+        st r0, [r6]
+        crc.lsb r0, 8
+        addi r6, 1
+        djnz r2, wl
+h3:     ld r7, H_RETRY
+        cmpi r7, 0
+        jnz h4
+        ldi r7, RETRY
+h4:     addi r7, 1              ; tries = retries + 1
+        ldi r3, 0               ; status
+
+try:    mov r0, r4
+        ldi r1, 8
+        call wbits              ; packet request
+        twait                   ; turnaround: release on the falling edge
+        low CLK
+        rel IO
+        twait
+        high CLK
+        ldi r1, 3
+        call rbits              ; ACK[0:2] into r0 bits 5..7
+        ldi r2, 0xE0
+        and r0, r2
+        mov r2, r0              ; r2 = ACK << 5
+        cmpi r2, 0x20
+        jz aok
+        cmpi r2, 0x40
+        jz await
+        cmpi r2, 0x80
+        jz trn
+        ldi r1, 34              ; no valid ACK: back off for a possible data phase
+        call rbits
+        jmp done
+await:  cmpi r3, 0xF0           ; count the WAIT
+        jz trn
+        addi r3, 0x10
+trn:    ldi r1, 1               ; turnaround, no data phase
+        call rbits
+        jmp done
+aok:    ldi r6, H_BUF
+        ldi r1, 2
+        test r5, r1
+        jz wdat
+        ldi r7, 4               ; read: RDATA[0:31] into H_BUF
+rl:     ldi r1, 8
+        call rbits
+        st r0, [r6]
+        crc.lsb r0, 8
+        addi r6, 1
+        djnz r7, rl
+        ldi r1, 1
+        call rbits              ; parity into r0 bit 7
+        crcgl r6                ; parity of RDATA
+        shl r0                  ; C = parity bit received
+        jnc rp0
+        ldi r1, 1
+        xor r6, r1
+rp0:    shl r6                  ; mismatch: status bit 3
+        shl r6
+        shl r6
+        or r3, r6
+        ldi r1, 1
+        call rbits              ; turnaround
+        jmp done
+wdat:   ldi r1, 1
+        call rbits              ; turnaround
+        ldi r7, 4
+wd:     ld r0, [r6]
+        ldi r1, 8
+        call wbits
+        addi r6, 1
+        djnz r7, wd
+        crcgl r0
+        ldi r1, 1
+        call wbits              ; parity
+
+done:   ld r1, H_IDLE           ; idle cycles, SWDIO low
+        cmpi r1, 0
+        jz d1
+        ldi r0, 0
+        call wbits
+d1:     cmpi r2, 0x40
+        jnz reply
+        djnz r7, try            ; WAIT: try again while tries remain
+reply:  ldi r1, 2
+        test r5, r1
+        jz rs2
+        ld r0, H_BUF
+        txb r0
+        ld r0, H_BUF+1
+        txb r0
+        ld r0, H_BUF+2
+        txb r0
+        ld r0, H_BUF+3
+        txb r0
+rs2:    shr r2
+        shr r2
+        shr r2
+        shr r2
+        shr r2
+        or r3, r2
+        txb r3
+        jmp cmd
+
+; 0x10 line reset, 0x11 JTAG-to-SWD then line reset.
+rst:    ldi r0, 0xFF
+        ldi r1, 56
+        call wbits
+        shr r5
+        jnc rs1
+        ldi r0, 0x9E            ; 0xE79E, LSB first
+        ldi r1, 8
+        call wbits
+        ldi r0, 0xE7
+        ldi r1, 8
+        call wbits
+        ldi r0, 0xFF
+        ldi r1, 56
+        call wbits
+rs1:    ldi r0, 0
+        ldi r1, 2
+        call wbits
+        txb r0
+        jmp cmd
+
+; Send r1 bits of r0, LSB first: SWDIO changes after the falling edge.
+wbits:  twait
+        low CLK
+        shout.lsb r0, IO
+        twait
+        high CLK
+        djnz r1, wbits
+        ret
+
+; Read r1 bits into r0 from the top. SWCLK rises right after the twait like every other
+; edge, so both phases are HALF; the shin one tick later still reads the level SWDIO had
+; at the rising edge (the input synchronizer is two clocks behind the pin).
+rbits:  twait
+        low CLK
+        twait
+        high CLK
+        shin.lsb r0, IO
+        djnz r1, rbits
+        ret

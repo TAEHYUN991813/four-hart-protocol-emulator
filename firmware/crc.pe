@@ -1,0 +1,35 @@
+; 호스트가 보낸 메시지의 CRC 를 crc 명령으로 계산해 돌려주는 펌웨어
+; Host sends L (1 to 255), then L units of NB bits (the low NB bits of each byte). The
+; chip answers with the CRC register (hi, lo) and waits for the next message.
+; POLY and INIT are 16-bit: left aligned for MSB first (LSB = 0), the reflected
+; polynomial in the low bits for LSB first (LSB = 1). The host applies any final
+; XOR or shift. Defaults: CRC-16/CCITT, MSB first, bytes.
+.equ POLYH, 0x10
+.equ POLYL, 0x21
+.equ INITH, 0xFF
+.equ INITL, 0xFF
+.equ LSB, 0
+.equ NB, 8
+
+        ldi r0, POLYH
+        ldi r1, POLYL
+        crcpoly r0, r1
+        ldi r0, INITH
+        ldi r1, INITL
+        ldi r7, LSB
+next:   crcset r0, r1
+        rxb r2
+        cmpi r7, 0
+        jnz lsbl
+msbl:   rxb r3
+        crc r3, NB
+        djnz r2, msbl
+        jmp done
+lsbl:   rxb r3
+        crc.lsb r3, NB
+        djnz r2, lsbl
+done:   crcgh r4
+        txb r4
+        crcgl r4
+        txb r4
+        jmp next

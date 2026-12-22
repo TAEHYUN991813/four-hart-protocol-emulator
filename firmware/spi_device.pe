@@ -1,0 +1,111 @@
+; SPI mode 0 device: 4바이트 레지스터를 쓰고 읽으며 MISO 발사를 GPI 값 N tick만큼 늦추는 펌웨어
+; Pins: P2=SCK, P3=MOSI, P4=MISO, P5=CS_N (board mapping). Mode 0, MSB first.
+; Command byte (first byte after CS falls), only bit 7 is decoded:
+;   0x00 write: the next bytes go to reg0, reg1, reg2, reg3, reg0, ...
+;   0x80 read : MISO sends reg0, reg1, reg2, reg3, reg0, ... in the next bytes
+; MISO is driven low during the command byte and released while CS is high.
+; Skew: N = GPI (ui_in[7:3], 0 to 31) is read at every CS fall. Each MISO change
+; happens N ticks (N x 2 clocks) later than with N = 0.
+; End of transfer: no SCK rise for TMO ticks, then CS high.
+.equ SCK, 2
+.equ MOSI, 3
+.equ MISO, 4
+.equ CS, 5
+.equ TMO, 64
+
+        rel MISO
+        ldi r4, 0xA5            ; reg0 to reg3 reset values
+        ldi r5, 0x5A
+        ldi r6, 0xC3
+        ldi r7, 0x3C
+idle:   rel MISO
+        waitp CS, 1
+        waitp CS, 0
+        gpi r2                  ; r2 = N + 1, r3 = delay counter
+        addi r2, 1
+        mov r3, r2
+        low MISO
+        call wrise              ; command bit 7
+        shin r0, MOSI
+        jz wcmd
+
+; Read. r0 = byte being sent. Each SCK fall: wait N + 1 ticks, shift one bit out.
+        mov r0, r4
+        ldi r1, 7
+rc:     waitp SCK, 0            ; rest of the command byte
+        call wrise
+        djnz r1, rc
+        ldi r1, 8
+rb4:    waitp SCK, 0
+d4:     djnz r3, d4
+        shout r0, MISO
+        mov r3, r2
+        call wrise
+        djnz r1, rb4
+        mov r0, r5
+        ldi r1, 8
+rb5:    waitp SCK, 0
+d5:     djnz r3, d5
+        shout r0, MISO
+        mov r3, r2
+        call wrise
+        djnz r1, rb5
+        mov r0, r6
+        ldi r1, 8
+rb6:    waitp SCK, 0
+d6:     djnz r3, d6
+        shout r0, MISO
+        mov r3, r2
+        call wrise
+        djnz r1, rb6
+        mov r0, r7
+        ldi r1, 8
+rb7:    waitp SCK, 0
+d7:     djnz r3, d7
+        shout r0, MISO
+        mov r3, r2
+        call wrise
+        djnz r1, rb7
+        mov r0, r4
+        ldi r1, 8
+        jmp rb4
+
+; Write. Sample MOSI after each SCK rise.
+wcmd:   ldi r1, 7
+wc:     waitp SCK, 0
+        call wrise
+        djnz r1, wc
+wr4:    ldi r1, 8
+wb4:    waitp SCK, 0
+        call wrise
+        shin r0, MOSI
+        djnz r1, wb4
+        mov r4, r0
+        ldi r1, 8
+wb5:    waitp SCK, 0
+        call wrise
+        shin r0, MOSI
+        djnz r1, wb5
+        mov r5, r0
+        ldi r1, 8
+wb6:    waitp SCK, 0
+        call wrise
+        shin r0, MOSI
+        djnz r1, wb6
+        mov r6, r0
+        ldi r1, 8
+wb7:    waitp SCK, 0
+        call wrise
+        shin r0, MOSI
+        djnz r1, wb7
+        mov r7, r0
+        jmp wr4
+
+; Wait for an SCK rise. Every TMO ticks without one, check CS; CS high ends the transfer.
+wrise:  tset TMO
+        waitp.to SCK, 1
+        jz wto
+        ret
+wto:    waitp.to CS, 1
+        jz wrise
+        jmp idle

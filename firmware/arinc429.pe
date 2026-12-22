@@ -1,0 +1,254 @@
+; ARINC 429 송신(hart 0)과 수신(hart 1): 100/12.5 kbit/s, HI/LO 두 논리 핀의 bipolar RZ, label 역순, 홀수 parity, word 사이 4 bit null
+; ARINC 429 on the logic side of a line driver and a line receiver (docs/arinc429.md).
+; A bit is HI (a 1) or LO (a 0) for its first half and NULL for its second half. The
+; two logic pins say which: TXA high = HI, TXB high = LO, both low = NULL (the inputs of
+; a line driver); RXA/RXB are the matching outputs of a line receiver.
+; A word is 32 bits sent bit 1 first: label bits 1-8 with the label's most significant
+; bit first, then bits 9-32 least significant first; bit 32 makes the parity odd.
+; Host bytes per word, both ways: label (the octal label as a byte, 0o310 = 0xC8),
+; bits 9-16, bits 17-24, bits 25-32 (bit 9, 17, 25 in the byte's bit 0). The transmitter
+; replaces bit 32 by the odd parity bit; the receiver reports only words with odd parity.
+; Speed: data memory TSPD (transmitter) and RSPD (receiver), read once at start:
+; 0 = high speed 100 kbit/s, 1 = low speed 12.5 kbit/s.
+.equ TXA, 0
+.equ TXB, 1
+.equ RXA, 2
+.equ RXB, 3
+.equ RXM, 12            ; (1 << RXA) | (1 << RXB)
+.equ RXAM, 4            ; 1 << RXA
+.equ TB, 0              ; transmit word, data memory 0..3 (the store index is the count)
+.equ RBUF, 4            ; receive word, 4..7
+.equ TCNT, 0x10         ; words sent
+.equ ROK, 0x11          ; words reported
+.equ RPAR, 0x12         ; words with even parity, dropped
+.equ RBIT, 0x13         ; HI and LO at once, or a pulse longer than PMAX
+.equ RSHT, 0x14         ; fewer than 32 bits before a NULL of TMO
+.equ RGAP, 0x15         ; a pulse less than GAP after bit 32
+.equ PMH, 0x16          ; receiver parameters for the selected speed
+.equ PML, 0x17
+.equ TMI, 0x18
+.equ TMO, 0x19
+.equ GPI, 0x1A
+.equ GPO, 0x1B
+.equ TSPD, 0x1E
+.equ RSPD, 0x1F
+
+; ---------------------------------------------------------------- hart 0: transmitter
+; r0 temp, r1 bits being sent, r2 temp, r5 byte address, r6 bit count / NULL halves due,
+; r7 host bytes collected
+        low TXA
+        low TXB
+        ldi r0, 0x80            ; parity as a 1-bit CRC: x + 1, left aligned
+        ldi r1, 0
+        crcpoly r0, r1
+        ld r2, TSPD
+        cmpi r2, 0
+        ldi r0, 0               ; high speed: half a bit 125 ticks = 5 us
+        ldi r1, 125
+        jz ts1
+        ldi r0, 3               ; low speed: 1000 ticks = 40 us
+        ldi r1, 0xE8
+ts1:    tsetr r0, r1
+        ldi r7, 0
+        ldi r6, 8
+; NULL, one period per half bit: at least 8 halves (4 bit times) between words, host
+; bytes taken one per half bit meanwhile.
+tgap:   twait
+        cmpi r6, 0
+        jz tg1
+        addi r6, -1
+tg1:    cmpi r7, 4
+        jz tg2
+        rxb.nb r0
+        jz tg2
+        st r0, [r7]
+        addi r7, 1
+tg2:    cmpi r7, 4
+        jnz tgap
+        cmpi r6, 0
+        jnz tgap
+        ldi r0, 0
+        crcset r0, r0
+        ld r0, TB
+        crc r0, 8
+        ld r0, TB+1
+        crc r0, 8
+        ld r0, TB+2
+        crc r0, 8
+        ld r0, TB+3
+        ldi r1, 0x7F
+        and r0, r1
+        crc r0, 8
+        crcgh r1                ; bit 7 = XOR of bits 1 to 31
+        ldi r2, 0x80
+        xor r1, r2              ; bit 32: odd parity
+        and r1, r2
+        or r0, r1
+        st r0, TB+3
+        ld r1, TB
+        ldi r6, 8
+tlab:   shl r1                  ; label: most significant bit first
+        call tbit
+        djnz r6, tlab
+        ldi r5, TB+1
+tdat:   ld r1, [r5]
+        ldi r6, 8
+td1:    shr r1                  ; bits 9 to 32: least significant first
+        call tbit
+        djnz r6, td1
+        addi r5, 1
+        cmpi r5, TB+4
+        jnz tdat
+        ld r0, TCNT
+        addi r0, 1
+        st r0, TCNT
+        ldi r7, 0
+        ldi r6, 8
+        jmp tgap
+; One bit, C = its value: HI or LO for a period, then NULL. The line changes one tick
+; after each period boundary; the NULL half ends at the next boundary.
+tbit:   jc t1
+        twait
+        high TXB
+        twait
+        low TXB
+        ret
+t1:     twait
+        high TXA
+        twait
+        low TXA
+        ret
+
+; ---------------------------------------------------------------- hart 1: receiver
+; r0 pins, r1 store address, r2 byte being received, r3 RXM, r4:r5 time-out count,
+; r6 bits still due, r7 RXAM
+; Waiting loops poll both pins every 4 ticks; a time-out of n polls is r5 = n mod 256
+; (0 for 256) and r4 = the number of 256-poll rounds, so n = r5 + 256 (r4 - 1).
+hart1:  ldi r3, RXM
+        ldi r7, RXAM
+        ld r0, RSPD
+        cmpi r0, 0
+        jnz rls
+        ldi r0, 0               ; high speed: pulse at most 187 ticks (7.5 us),
+        ldi r1, 187             ; next bit within 63 polls (10 us) of a pulse's end,
+        ldi r2, 63              ; gap after bit 32 at least 125 polls (20 us)
+        ldi r4, 1
+        ldi r5, 125
+        ldi r6, 1
+        jmp rset
+rls:    ldi r0, 5               ; low speed: 1500 ticks (60 us), 500 polls (80 us),
+        ldi r1, 0xDC            ; 1000 polls (160 us)
+        ldi r2, 244
+        ldi r4, 2
+        ldi r5, 232
+        ldi r6, 4
+rset:   st r0, PMH
+        st r1, PML
+        st r2, TMI
+        st r4, TMO
+        st r5, GPI
+        st r6, GPO
+        ldi r0, 0x80
+        ldi r1, 0
+        crcpoly r0, r1
+; Hunt: a NULL of GAP polls, so that the next pulse is bit 1 of a word.
+rhunt:  ld r5, GPI
+        ld r4, GPO
+rh1:    rdp r0
+        and r0, r3
+        jnz rh2
+        djnz r5, rh1
+        djnz r4, rh1
+        jmp ridle
+rh2:    rdp r0                  ; wait for this pulse to end, then count again
+        and r0, r3
+        jnz rh2
+        jmp rhunt
+ridle:  rdp r0                  ; bit 1, no time-out
+        and r0, r3
+        jz ridle
+        ldi r6, 32
+        ldi r1, RBUF
+        jmp rgot
+rnext:  ld r5, TMI
+        ld r4, TMO
+rw:     rdp r0
+        and r0, r3
+        jnz rgot
+        djnz r5, rw
+        djnz r4, rw
+        ld r0, RSHT             ; the word stopped early
+        addi r0, 1
+        st r0, RSHT
+        jmp rhunt
+rgot:   cmp r0, r3
+        jz rbad                 ; HI and LO at once
+        cmpi r6, 25
+        jc rdat
+        shin r2, RXA            ; label bits: the first is the most significant
+        jmp rfall
+rdat:   shin.lsb r2, RXA        ; bits 9 to 32: the first is the least significant
+rfall:  ld r4, PMH
+        ld r5, PML
+        tsetr r4, r5
+        test r0, r7
+        jz rfb
+        waitp.to RXA, 0
+        jz rbad                 ; longer than PMAX
+        jmp rf1
+rfb:    waitp.to RXB, 0
+        jz rbad
+rf1:    addi r6, -1
+        ldi r0, 7
+        and r0, r6
+        jnz rnext
+        st r2, [r1]
+        addi r1, 1
+        cmpi r6, 0
+        jnz rnext
+; 32 bits: parity, then a NULL of GAP polls before the word counts.
+        ldi r0, 0
+        crcset r0, r0
+        ld r0, RBUF
+        crc r0, 8
+        ld r0, RBUF+1
+        crc r0, 8
+        ld r0, RBUF+2
+        crc r0, 8
+        ld r0, RBUF+3
+        crc r0, 8
+        ld r5, GPI
+        ld r4, GPO
+        crcgh r0
+        ldi r2, 0x80
+        test r0, r2
+        jz rpar
+rg1:    rdp r0
+        and r0, r3
+        jnz rnogap
+        djnz r5, rg1
+        djnz r4, rg1
+        ld r0, RBUF
+        txb r0
+        ld r0, RBUF+1
+        txb r0
+        ld r0, RBUF+2
+        txb r0
+        ld r0, RBUF+3
+        txb r0
+        ld r0, ROK
+        addi r0, 1
+        st r0, ROK
+        jmp ridle
+rnogap: ld r0, RGAP
+        addi r0, 1
+        st r0, RGAP
+        jmp rhunt
+rpar:   ld r0, RPAR
+        addi r0, 1
+        st r0, RPAR
+        jmp rhunt
+rbad:   ld r0, RBIT
+        addi r0, 1
+        st r0, RBIT
+        jmp rhunt

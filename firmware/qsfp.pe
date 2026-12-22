@@ -1,0 +1,284 @@
+; QSFP 모듈의 SFF-8636 관리 interface 흉내: lower page 와 upper page 00h(flat memory), 4 byte 까지의 쓰기를 STOP 에 반영, 128 byte page 안 주소 감김, page select 되돌림, 읽으면 지워지는 interrupt flag 와 IntL, ModSelL, Tx disable 핀
+; Sources: SFF-8636 Rev 2.12 (2026): 5.2.3.1 target address 1010000; 5.3.1 the address
+; counter rolls over inside the 128-byte page; 5.3.2 a write takes effect at the STOP, a
+; repeated START instead aborts it and discards its data; 5.3.3 up to four sequential data
+; words; Table 5-1 tBUF 20 us; 5.5 / Table 5-3 writable bytes, volatile and 0 at power on;
+; Table 6-1 the memory map; 6.2.2 / Table 6-3 byte 2: Flat_mem (bit 2), IntL (bit 1),
+; Data_Not_Ready (bit 0), IntL asserted at the end of power-up reset until byte 2 is read;
+; 6.2.3 flags in bytes 3-21 latch and clear when read; 6.2.8 / Table 6-13 masks in bytes
+; 100-104 for flag bytes 3-7 (the channel masks of bytes 9-21 are on page 03h, which flat
+; memory does not have); Table 6-10 byte 86 bits 3-0 Tx4..Tx1 Disable; 6.2.11 a page select
+; value that is not supported reverts to 00h; 6.3.22 / 6.3.x CC_BASE (191) and CC_EXT (223)
+; are the low 8 bits of the sums of bytes 128-190 and 192-222.
+; SFF-8679 Rev 1.9 (2025): 6.3.1 with ModSelL high the module shall not respond to or
+; acknowledge any two-wire communication; 6.3.5 IntL is an active-low open-collector output;
+; Table A-1 Deselect_Abort (bus release within 2 ms of ModSelL going high).
+;
+; Pins: P6 SCL (input), P7 SDA (open drain), P5 IntL (open drain, low = asserted), P4
+; ModSelL (input, low = selected), P0-P3 Tx1..Tx4 Disable (outputs, byte 86 bits 0-3).
+; ui[3]..ui[6] (gpi bits 0-3) are the Rx1..Rx4 LOS conditions; a 1 latches byte 3 bit 0-3.
+;
+; Memory: byte e (0 to 255) of the map is ld/st address e: lower page 00h is bytes 0-127,
+; upper page 00h bytes 128-255 (Flat_mem, no other page). The host writes the map before the
+; run (DATA_W for 0x00-0x1F and 0xA0-0xFF, FRAME_W for 0x20-0x9F). The firmware writes CC_BASE,
+; CC_EXT and byte 2 (0x04 with IntL asserted), clears the writable bytes and uses the vendor
+; specific bytes 252-255 as its write buffer.
+; Registers: r0 byte, r1 bit count, r2 address counter, r5 data words of the write, r6 1
+; while the power-up interrupt is pending, r3 r4 r7 scratch.
+.equ SCL, 6
+.equ SDA, 7
+.equ INTL, 5
+.equ MODSEL, 4
+.equ WB, 252                    ; write buffer: vendor specific bytes 252-255
+
+        rel SCL
+        rel SDA
+        rel INTL
+        low 0                   ; Tx disable outputs
+        low 1
+        low 2
+        low 3
+        ldi r2, 128             ; CC_BASE = sum of 128..190
+        ldi r1, 63
+        call cc
+        ldi r2, 192             ; CC_EXT = sum of 192..222
+        ldi r1, 31
+        call cc
+        ldi r3, 0               ; writable bytes are 0 at power on (5.5)
+        ldi r2, 86
+        ldi r1, 21
+z1:     st r3, [r2]
+        addi r2, 1
+        djnz r1, z1
+        st r3, 111
+        st r3, 112
+        ldi r2, 118
+        ldi r1, 10
+z2:     st r3, [r2]
+        addi r2, 1
+        djnz r1, z2
+        ldi r3, 0x04            ; Flat_mem, IntL asserted, Data_Not_Ready low
+        st r3, 2
+        ldi r6, 1               ; power-up interrupt until byte 2 is read
+        ldi r2, 0
+        call upd
+
+; Idle: wait for the bus to be free (SCL and SDA high), then watch for a START (SDA low
+; with SCL high) every 10 ticks while latching new Rx LOS conditions.
+idle:   rel SDA
+        ldi r4, 0xC0
+        ldi r1, 0x0F
+iw:     rdp r7
+        and r7, r4
+        cmp r7, r4
+        jnz iw
+ip:     gpi r3
+        and r3, r1
+        ld r5, 3
+        xor r5, r3
+        and r5, r3              ; LOS inputs not latched yet
+        jnz los
+        rdp r7
+        and r7, r4
+        cmp r7, r4
+        jz ip
+        cmpi r7, 0x40           ; SCL high, SDA low: START
+        jnz iw                  ; SCL low: a transfer already running, wait for the end
+start:  ldi r5, 0
+        waitp SCL, 0
+        call rxbyte
+        shin r3, MODSEL         ; Z = selected
+        jnz idle                ; ModSelL high: no ACK
+        cmpi r0, 0xA0           ; write
+        jz wr
+        cmpi r0, 0xA1           ; read
+        jz rd
+        jmp idle
+wr:     call ackb
+        call rxbyte             ; byte offset: the address counter
+        mov r2, r0
+        call ackb
+wl:     call rxbyte             ; data words, applied at the STOP
+        cmpi r5, 4
+        jz idle                 ; a fifth word: no ACK, the write is dropped
+        shin r3, MODSEL
+        jnz idle                ; deselected: abort, nothing written
+        low SDA                 ; ACK first (tVD;ACK), then buffer the word
+        mov r3, r5
+        addi r3, WB
+        st r0, [r3]
+        addi r5, 1
+        waitp SCL, 1
+        waitp SCL, 0
+        rel SDA
+        jmp wl
+
+; Each byte is fetched while SCL is high in the ACK clock before it, so its first bit
+; follows the SCL fall within a few ticks (tVD;DAT).
+rd:     low SDA                 ; ACK the read address
+        waitp SCL, 1
+rb:     shin r3, MODSEL
+        jnz rab                 ; deselected: let go of SDA
+        ld r0, [r2]
+        mov r4, r2              ; address of this byte
+        mov r3, r2              ; next: rolls over inside the 128-byte page (5.3.1)
+        addi r3, 1
+        ldi r7, 0x7F
+        and r3, r7
+        ldi r7, 0x80
+        and r2, r7
+        or r2, r3
+        waitp SCL, 0
+        call txbyte
+        cmpi r4, 2              ; byte 2 read: the power-up interrupt is acknowledged
+        jnz rb2
+        ldi r6, 0
+rb2:    cmpi r4, 3              ; bytes 3-21: latched flags, cleared once read
+        jc rb3
+        cmpi r4, 22
+        jnc rb3
+        ldi r3, 0
+        st r3, [r4]
+rb3:    waitp SCL, 1
+        shin r3, SDA            ; Z = the host ACKed
+        jz rb
+        waitp SCL, 0
+        call upd                ; NACK: the read is over
+        jmp idle
+rab:    waitp SCL, 0            ; SDA may still hold the ACK: let go with SCL low
+        jmp idle
+
+; STOP: apply the buffered data words to the writable bytes, then update the outputs.
+stop:   test r5, r5
+        jz sdone
+        ldi r3, WB
+wa:     ld r0, [r3]
+        cmpi r2, 86
+        jc wn                   ; 0-85 read-only
+        cmpi r2, 107
+        jc wy                   ; 86-106 control and masks
+        cmpi r2, 111
+        jc wn                   ; 107-110 read-only
+        cmpi r2, 113
+        jc wy                   ; 111-112
+        cmpi r2, 118
+        jz wy                   ; 118
+        cmpi r2, 127
+        jnz wn                  ; 113-117, 119-126 (password, not kept), upper page
+        ldi r0, 0               ; page select: only 00h exists, any value reverts to 00h
+wy:     st r0, [r2]
+wn:     mov r4, r2              ; next address inside the page
+        addi r4, 1
+        ldi r7, 0x7F
+        and r4, r7
+        ldi r7, 0x80
+        and r2, r7
+        or r2, r4
+        addi r3, 1
+        djnz r5, wa
+sdone:  call upd
+        jmp idle
+
+; A new Rx LOS condition (r5 = its bits): latch it in byte 3, assert IntL unless masked.
+los:    ld r3, 3
+        or r3, r5
+        st r3, 3
+        ld r3, 100
+        ldi r7, 0xFF
+        xor r3, r7
+        and r5, r3
+        jz ip
+        low INTL
+        ld r3, 2
+        ldi r7, 0xFD
+        and r3, r7
+        st r3, 2
+        jmp ip
+
+; Outputs from the map: Tx disable pins from byte 86; IntL (pin and byte 2 bit 1) asserted
+; while the power-up interrupt is pending or a flag of bytes 3-7 is set with its mask bit
+; (bytes 100-104) clear, or any flag of bytes 8-21 is set.
+upd:    ld r3, 86
+        ldi r4, 0x0F
+        and r3, r4
+        wrp r3                  ; P0-P3; the open-drain pins keep out = 0
+        mov r4, r6
+        ldi r1, 3
+up1:    ld r3, [r1]
+        cmpi r1, 8
+        jnc up2
+        mov r7, r1
+        addi r7, 97
+        ld r0, [r7]
+        ldi r7, 0xFF
+        xor r0, r7
+        and r3, r0
+up2:    or r4, r3
+        addi r1, 1
+        cmpi r1, 22
+        jnz up1
+        ld r3, 2
+        ldi r7, 0xFD
+        and r3, r7
+        test r4, r4
+        jz up3
+        low INTL
+        st r3, 2
+        ret
+up3:    rel INTL
+        ldi r7, 2
+        or r3, r7
+        st r3, 2
+        ret
+
+; Low 8 bits of the sum of the r1 bytes from r2, stored after them.
+cc:     ldi r3, 0
+cc1:    ld r4, [r2]
+        add r3, r4
+        addi r2, 1
+        djnz r1, cc1
+        st r3, [r2]
+        ret
+
+; ACK the byte just received (8th SCL fall seen), hold it through the 9th clock.
+ackb:   low SDA
+        waitp SCL, 1
+        waitp SCL, 0
+        rel SDA
+        ret
+
+; Send r0 MSB first just after an SCL fall; release SDA after the 8th fall.
+txbyte: ldi r1, 8
+tb:     shout.od r0, SDA
+        waitp SCL, 1
+        waitp SCL, 0
+        djnz r1, tb
+        rel SDA
+        ret
+
+; Receive one byte into r0 after an SCL fall. A START inside goes to start, a STOP to
+; stop; SCL and SDA are read in one sample (rdp) while SCL is high.
+rxbyte: ldi r1, 8
+rx:     waitp SCL, 1
+        shin r0, SDA
+        jz rx0
+rx1:    rdp r7                  ; SDA high: SDA low with SCL high is a START
+        shl r7
+        jnc rx1a
+        shl r7
+        jc rx1
+        jmp rxf
+rx1a:   shl r7
+        jnc rxf
+        jmp start
+rx0:    rdp r7                  ; SDA low: SDA high with SCL high is a STOP
+        shl r7
+        jc rx0a
+        shl r7
+        jc rx0
+        jmp rxf
+rx0a:   shl r7
+        jnc rxf
+        jmp stop
+rxf:    djnz r1, rx
+        ret

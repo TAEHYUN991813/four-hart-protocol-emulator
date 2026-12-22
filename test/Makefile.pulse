@@ -1,0 +1,16 @@
+# 주기 펄스 하위 모듈(pe_pulse) 단독 wrapper(tb_pe_pulse.v)로 test_pe_pulse.py 를 돌리는 Makefile
+# Usage: make -f Makefile.pulse -B [COCOTB_TEST_FILTER=<test>] [PULSE_SRC=<dir with pe_pulse.v>]
+
+SIM ?= icarus
+TOPLEVEL_LANG ?= verilog
+PULSE_SRC ?= $(PWD)/../src
+SIM_BUILD = sim_build/pulse
+VERILOG_SOURCES = $(PULSE_SRC)/pe_pulse.v $(PWD)/tb_pe_pulse.v
+TOPLEVEL = tb_pe_pulse
+COCOTB_TEST_MODULES ?= test_pe_pulse
+
+ifneq ($(NODUMP),)
+COMPILE_ARGS += -DNODUMP
+endif
+
+include $(shell cocotb-config --makefiles)/Makefile.sim

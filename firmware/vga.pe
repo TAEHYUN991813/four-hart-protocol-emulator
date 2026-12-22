@@ -1,0 +1,180 @@
+; VGA 640x480 60 Hz(VESA DMT) 동기 신호를 hart 0 이, 컬러바 또는 프레임 버퍼 화면을 hart 1 이 gpo 로 내는 펌웨어
+; Timing from VESA DMT Version 1.0, Rev. 13 (2013-02-08), section 4, page 21, "640 x 480 at
+; 60 Hz": pixel clock 25.175 MHz, H total 800 px = addressable 640 + right border 8 + front
+; porch 8 + sync 96 + back porch 40 + left border 8; V total 525 lines = addressable 480 +
+; bottom border 8 + front porch 2 + sync 2 + back porch 25 + top border 8; both syncs
+; negative. Section 3.5 (page 16): the VSYNC edges coincide with HSYNC leading edges.
+;
+; The chip has no pixel clock: one tick (40 ns) is 1.007 pixels. Every line here is 794
+; ticks (31.760 us, 31,486 Hz; DMT 800 px = 31.778 us), so a monitor that locks to it
+; makes pixels of 794/800 ticks. All positions below are from the HSYNC leading edge, in
+; clocks (20 ns); the DMT position is p * 1588 / 800 clocks on that grid.
+;   HSYNC low      0 to 190 (95 ticks; DMT 96 px = 190.56)
+;   picture        285 to 1557 (DMT 144 px = 285.84 to 784 px = 1556.24)
+;   bar k edges    285, 445, 603, 763, 921, 1079, 1239, 1397, 1557 (DMT 144 + 80k px)
+;   next line      1588 (794 ticks)
+; Hart 0 changes its pins on even clocks, hart 1 on odd ones, so together they place
+; edges on a 20 ns grid: every bar edge is within 0.84 clocks (0.42 px) of its DMT place.
+;
+; Hart 0: sync. P0 HSYNC, P1 VSYNC (wrp writes both in one clock, so the VSYNC edges are
+; in the clock of an HSYNC leading edge). A twait grid of LINE ticks: the line period is
+; exact whatever runs between the twaits; its late flag shows if anything ever took longer.
+; Frame: 2 lines VSYNC low, 33 lines back porch and top border, 480 addressable lines, 10
+; lines bottom border and front porch; a line starts at its HSYNC leading edge.
+; Hart 1: picture on gpo, uo[7:2] = R1 R0 G1 G0 B1 B0 (byte bits 5..0, 00RRGGBB). It
+; follows the sync pins (waitp through the input synchronizer, a fixed delay): it waits
+; for the end of VSYNC, skips the back porch lines and draws 480 lines of 8 cells of
+; 80 px from the byte table of the current row: a line group of 30 lines is one row.
+;
+; Data memory (host DATA_W before the run; DATA_R at any time):
+;   0x00 MODE    0: colour bars (hart 1 writes the bar colours to BARS at start);
+;                otherwise the frame buffer: 16 rows of 8 cells, byte 0x20 + 8 * row + cell
+;   0x01 FRAMES  hart 1 counts the frames it drew (mod 256)
+;   0x08..0x0F   bar colours, left to right, written by hart 1 in mode 0
+;   0x20..0x9F   frame buffer (host FRAME_W, also while the picture runs)
+.equ HS, 0
+.equ VS, 1
+.equ LINE, 794            ; ticks per line
+.equ HSD, 93              ; djnz count: HSYNC low for HSD + 2 = 95 ticks
+.equ VSL, 2               ; lines with VSYNC low
+.equ VBP, 33              ; back porch 25 + top border 8
+.equ VBPS, 32             ; hart 1 skips VBP - 1 HSYNC leading edges
+.equ VHALF, 240           ; addressable 480 = 2 x 240
+.equ VFP, 10              ; bottom border 8 + front porch 2
+.equ MODE, 0x00
+.equ FRAMES, 0x01
+.equ BARS, 0x08
+.equ FB, 0x20
+.equ ROWS, 16
+.equ ROWL, 30             ; lines per row
+.equ D0, 136              ; waitp to bar 0: 5 + D0 ticks after the waitp, clock 285
+.equ T0, 76               ; bar widths 80 79 80 79 79 80 79 80 ticks; tset W - 4
+.equ T1, 75
+.equ T2, 76
+.equ T3, 75
+.equ T4, 75
+.equ T5, 76
+.equ T6, 75
+.equ T7, 77               ; last bar: tset W - 3
+
+; ================= hart 0: HSYNC and VSYNC
+; r3 lines left, r4 pins at the line start, r5 pins after the sync, r6 delay
+        ldi r0, 3
+        wrp r0                ; both high (inactive) before they are enabled
+        woe r0                ; P0, P1 outputs; P2..P7 stay inputs
+        tset LINE
+frame:  ldi r4, 0             ; VSYNC low
+        ldi r5, 1
+        ldi r3, VSL
+        call lines
+        ldi r4, 2             ; VSYNC high
+        ldi r5, 3
+        ldi r3, VBP
+        call lines
+        ldi r3, VHALF
+        call lines
+        ldi r3, VHALF
+        call lines
+        ldi r3, VFP
+        call lines
+        jmp frame
+; r3 lines, one per twait
+lines:  twait
+        wrp r4                ; HSYNC leading edge; VSYNC = r4 bit 1
+        ldi r6, HSD
+hsw:    djnz r6, hsw
+        wrp r5                ; HSYNC trailing edge, 95 ticks later
+        djnz r3, lines
+        ret
+
+; ================= hart 1: picture
+; r0 colour, r1 count, r2 cell address, r3 lines left in the row, r4 row address,
+; r5 row step, r6 rows left, r7 first row
+hart1:  ld r0, MODE
+        test r0, r0
+        jnz p_fb
+        ldi r0, 0x3F          ; white
+        st r0, BARS
+        ldi r0, 0x3C          ; yellow
+        st r0, BARS+1
+        ldi r0, 0x0F          ; cyan
+        st r0, BARS+2
+        ldi r0, 0x0C          ; green
+        st r0, BARS+3
+        ldi r0, 0x33          ; magenta
+        st r0, BARS+4
+        ldi r0, 0x30          ; red
+        st r0, BARS+5
+        ldi r0, 0x03          ; blue
+        st r0, BARS+6
+        ldi r0, 0x00          ; black
+        st r0, BARS+7
+        ldi r7, BARS
+        ldi r5, 0             ; every row reads the same 8 bytes
+        jmp p_frm
+p_fb:   ldi r7, FB
+        ldi r5, 8
+p_frm:  waitp VS, 1
+        waitp VS, 0           ; VSYNC leading edge
+        waitp VS, 1           ; VSYNC trailing edge: first back porch line
+        ldi r1, VBPS
+p_bp:   waitp HS, 1
+        waitp HS, 0
+        djnz r1, p_bp
+        mov r4, r7
+        ldi r6, ROWS
+p_row:  ldi r3, ROWL
+p_lin:  waitp HS, 1
+        waitp HS, 0           ; HSYNC leading edge (seen 3 clocks after it)
+        mov r2, r4
+        ld r0, [r2]
+        addi r2, 1
+        tset D0
+        twait
+        gpo r0                ; bar 0
+        ld r0, [r2]
+        addi r2, 1
+        tset T0
+        twait
+        gpo r0                ; bar 1
+        ld r0, [r2]
+        addi r2, 1
+        tset T1
+        twait
+        gpo r0                ; bar 2
+        ld r0, [r2]
+        addi r2, 1
+        tset T2
+        twait
+        gpo r0                ; bar 3
+        ld r0, [r2]
+        addi r2, 1
+        tset T3
+        twait
+        gpo r0                ; bar 4
+        ld r0, [r2]
+        addi r2, 1
+        tset T4
+        twait
+        gpo r0                ; bar 5
+        ld r0, [r2]
+        addi r2, 1
+        tset T5
+        twait
+        gpo r0                ; bar 6
+        ld r0, [r2]
+        addi r2, 1
+        tset T6
+        twait
+        gpo r0                ; bar 7
+        ldi r0, 0
+        tset T7
+        twait
+        gpo r0                ; black: end of the addressable area
+        djnz r3, p_lin
+        add r4, r5            ; next row
+        djnz r6, p_row
+        ld r0, FRAMES
+        addi r0, 1
+        st r0, FRAMES
+        jmp p_frm

@@ -1,0 +1,242 @@
+; SAE J1708/J1587: hart 0 은 bus access time(10 + 2 x 우선순위 bit)을 지키고 MID 를 되읽으며 중재하는 송신기, hart 1 은 문자 간격 2 bit 로 message 를 나누고 checksum 과 J1587 PID 길이를 확인하는 수신기
+; SAE J1708 with the J1587 message layout (docs/j1708.md). The SAE documents are not
+; free; this follows two public secondary sources (Kvaser "Introduction to SAE J1708" and
+; "Introduction to SAE J1587", Wikipedia "SAE J1708"): 9600 bit/s, characters 8N1 LSB
+; first; the bus idles high and a low bit is dominant (the transceiver's driver enable
+; carries the data); a message is a MID, data and a checksum (the 8-bit sum of all its
+; bytes is 0), at most 21 bytes, with no more than two bit times between its bytes; it is
+; sent after an idle time of at least the bus access time, 10 bit times plus twice the
+; priority (1 highest .. 8); a node watches the bus while it sends the MID; a node that
+; reads a 0 for a 1 it sent finishes the MID character, sends no more and waits a bus
+; access time again (Renesas AN1990, section 5, the third source). J1587: MID 128..255, then
+; PIDs: 0..127 with one data byte, 128..191 with two, 192..253 with a count byte and that
+; many bytes, 254 manufacturer data and 255 an extended PID (both end the check here).
+; Pin: P0, the bus at logic level, open drain (pull-up).
+;
+; Hart 0, the transmitter: host packet [priority, n, n bytes (MID, data)]; the checksum
+; is added. Counts: sent, collisions (the MID lost; retried). While it waits for a host
+; byte it watches the bus, and a character that starts then is waited out to the end of
+; its stop bit, so the bus access time that follows is idle time after that character.
+; Hart 1, the receiver: a message ends when no start bit comes within 3 bit times of a
+; stop bit; report [status, n, n bytes (with the checksum)]: status 0 ok, 1 checksum, 2
+; stop bit missing, 3 more than 21 bytes (only 21 kept), 4 J1587 PID layout wrong.
+.equ BUS, 0
+.equ BTH, 0x00          ; bit time in ticks, high and low byte (0: 2604, 9600 bit/s)
+.equ BTL, 0x01
+.equ HTH, 0x02          ; half bit time (set from the bit time)
+.equ HTL, 0x03
+.equ C_SENT, 0x04
+.equ C_COL, 0x05
+.equ C_RX, 0x06         ; messages received
+.equ TPRI, 0x07         ; transmitter: priority
+.equ TN, 0x08           ; transmitter: bytes
+.equ TBUF, 0xA0         ; transmitter message (22 bytes)
+.equ RBUF, 0xC0         ; receiver message (22 bytes)
+
+; ---------------- hart 0: transmitter ----------------
+        call half
+        rel BUS
+tcmd:   call getb               ; priority, count, bytes
+        st r0, TPRI
+        call getb
+        mov r5, r0
+        st r5, TN
+        ldi r4, TBUF
+        ldi r6, 0               ; sum
+tc1:    call getb
+        st r0, [r4]
+        add r6, r0
+        addi r4, 1
+        djnz r5, tc1
+        ldi r0, 0
+        sub r0, r6              ; checksum: the sum of the message becomes 0
+        st r0, [r4]
+        ld r5, TN
+        addi r5, 1
+        st r5, TN
+; bus access: idle for 10 + 2 x priority bit times in a row, counted from the end of the
+; last character (a fall is taken as a start bit: 10 bit times to the end of its stop bit).
+; No character is in flight when the count starts: getb has waited out every character
+; that began while the packet was awaited, and after a lost MID the count starts at the
+; end of the MID character.
+tacc:   ld r7, TPRI
+        add r7, r7
+        addi r7, 10
+ta1:    ld r0, BTH
+        ld r1, BTL
+        tsetr r0, r1
+        waitp.to BUS, 0
+        jz  ta2                 ; a bit time without a fall
+        tsetr r0, r1
+        ldi r7, 10
+ta3:    twait
+        djnz r7, ta3
+        jmp tacc
+ta2:    djnz r7, ta1
+        ld r0, HTH              ; half-bit grid
+        ld r1, HTL
+        tsetr r0, r1
+        ldi r4, TBUF
+        ld r5, TN
+        ldi r6, 1               ; 1 while sending the MID
+tch:    ld r1, [r4]
+        low BUS                 ; start bit
+        twait
+        twait
+        ldi r3, 8
+tbit:   shout.lsb.od r1, BUS
+        twait
+        cmpi r6, 1
+        jnz tb4
+        shin r2, BUS            ; the MID: a 1 sent must read 1
+        jnz tb4
+        mov r2, r1
+        ldi r0, 0x80            ; the bit just sent (rotated to bit 7)
+        test r2, r0
+        jz  tb4
+        ldi r6, 2               ; lost: the MID character is finished first
+tb4:    twait
+        djnz r3, tbit
+        rel BUS                 ; stop bit
+        twait
+        twait
+        cmpi r6, 2
+        jz  tlost
+        ldi r6, 0
+        addi r4, 1
+        djnz r5, tch
+        ld r0, C_SENT
+        addi r0, 1
+        st r0, C_SENT
+        jmp tcmd
+tlost:  ld r0, C_COL
+        addi r0, 1
+        st r0, C_COL
+        jmp tacc
+; a host byte into r0. While the FIFO is empty the bus is read; a low level is the start
+; bit of a character of another node, and the next look at the FIFO is 10 bit times
+; later, at the end of its stop bit (uses r1 to r3)
+getb:   rxb.nb r0
+        jz  gb1
+        ret
+gb1:    shin r2, BUS
+        jnz getb                ; the bus is high
+        ld r1, BTH
+        ld r2, BTL
+        tsetr r1, r2
+        ldi r3, 10
+gb2:    twait
+        djnz r3, gb2
+        jmp getb
+
+; ---------------- hart 1: receiver ----------------
+hart1:  call half
+rx0:    ldi r4, RBUF
+        ldi r5, 0               ; bytes
+        ldi r7, 0               ; status
+        waitp BUS, 1
+rwait:  waitp BUS, 0            ; first start bit
+rch:    ld r0, HTH              ; middle of the start bit
+        ld r1, HTL
+        tsetr r0, r1
+        twait
+        ld r0, BTH
+        ld r1, BTL
+        tsetr r0, r1
+        ldi r3, 8
+rbit:   twait                   ; middle of each bit
+        shin.lsb r6, BUS
+        djnz r3, rbit
+        twait                   ; stop bit
+        shin r2, BUS
+        jnz rb1
+        ldi r7, 2
+rb1:    cmpi r5, 21
+        jc  rb2
+        ldi r7, 3               ; longer than 21 bytes: not kept
+        jmp rb3
+rb2:    st r6, [r4]
+        addi r4, 1
+        addi r5, 1
+rb3:    waitp BUS, 1            ; the next start bit within 3 bit times of the stop bit middle
+        ld r0, BTH
+        ld r1, BTL
+        tsetr r0, r1
+        ldi r3, 3
+rb4:    waitp.to BUS, 0
+        jnz rch
+        djnz r3, rb5
+        jmp rend
+rb5:    tsetr r0, r1
+        jmp rb4
+rend:   cmpi r7, 0              ; checksum
+        jnz rrep
+        ldi r4, RBUF
+        mov r3, r5
+        ldi r6, 0
+rs1:    ld r0, [r4]
+        add r6, r0
+        addi r4, 1
+        djnz r3, rs1
+        cmpi r6, 0
+        jz  rj
+        ldi r7, 1
+        jmp rrep
+rj:     ldi r4, RBUF+1          ; J1587: the PIDs end at the checksum
+        ldi r3, RBUF
+        add r3, r5
+        addi r3, -1             ; checksum address
+rj1:    cmp r4, r3
+        jz  rrep
+        jnc rjx                 ; past the checksum
+        ld r0, [r4]
+        cmpi r0, 254
+        jnc rrep                ; 254, 255: not checked further
+        addi r4, 2
+        cmpi r0, 128
+        jc  rj1                 ; one data byte
+        addi r4, 1
+        cmpi r0, 192
+        jc  rj1                 ; two
+        addi r4, -2             ; a count byte, then the bytes
+        ld r1, [r4]
+        cmpi r1, 20
+        jnc rjx                 ; more than a message holds
+        add r4, r1
+        addi r4, 1
+        jmp rj1
+rjx:    ldi r7, 4
+rrep:   txb r7
+        txb r5
+        ldi r4, RBUF
+        cmpi r5, 0
+        jz  rr2
+        mov r3, r5
+rr1:    ld r0, [r4]
+        txb r0
+        addi r4, 1
+        djnz r3, rr1
+rr2:    ld r0, C_RX
+        addi r0, 1
+        st r0, C_RX
+        jmp rx0
+
+; the bit time (default 2604 ticks) and the half bit time, for both harts
+half:   ld r0, BTH
+        ld r1, BTL
+        or r0, r1
+        jnz hf1
+        ldi r0, 0x0A
+        st r0, BTH
+        ldi r0, 0x2C
+        st r0, BTL
+hf1:    ld r0, BTH
+        ld r1, BTL
+        shr r1
+        shr r0                  ; C = bit 0 of the high byte
+        jnc hf2
+        ldi r2, 0x80
+        or r1, r2
+hf2:    st r0, HTH
+        st r1, HTL
+        ret

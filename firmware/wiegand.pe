@@ -1,0 +1,221 @@
+; Wiegand 26/34 bit 카드 리더(hart 0)와 출입 통제 패널(hart 1): D0/D1 펄스 송신, 패리티 계산과 검사
+; Wiegand reader and panel (docs/wiegand.md). A 0 bit is a low pulse on DATA0, a 1 bit a
+; low pulse on DATA1, both lines idle high (open drain, pulled up at the panel). Bits
+; go out most significant first: an even parity bit over the first half of the message,
+; the data, an odd parity bit over the second half.
+; One-chip loopback: assemble with D0IN = D0 and D1IN = D1.
+.equ D0, 0
+.equ D1, 1
+.equ D0IN, 2
+.equ D1IN, 3
+.equ PW, 1250           ; reader: pulse width in ticks (50 us), at most 4095
+.equ PER, 20            ; reader: pulse interval in pulse widths, edge to edge (1 ms), 3 to 255
+.equ GAP, 30            ; reader: pulse intervals of silence after a message (30 ms)
+.equ SMP, 25            ; panel: sample period in ticks (1 us)
+.equ PMIN, 10           ; panel: shortest pulse taken, in samples (10 us)
+.equ TEND, 100          ; panel: end of a message after TEND x 250 samples without a pulse (25 ms)
+.equ WB, 0x00           ; reader: the k data bytes
+.equ WCNT, 0x08         ; panel results
+.equ WN, 0x09
+.equ WST, 0x0A
+.equ WERR, 0x0B
+.equ WDAT, 0x0C         ; 8 bytes
+.equ WBUF, 0xA0         ; panel: one byte per bit received, 64 bits
+
+; ---------------- hart 0: reader ----------------
+; Host: k (3: 26-bit message, 4: 34-bit), then k bytes, first byte sent first.
+; Answer after the message and its silence: 0; k other than 3 or 4: 1, nothing sent.
+        ldi r6, 0
+        ldi r7, 1
+        crcpoly r6, r7          ; polynomial 1: the CRC register is a parity bit
+rd:     rxb r2
+        mov r4, r2
+        addi r4, -3
+        cmpi r4, 2
+        jc rdk
+        ldi r0, 1
+        txb r0
+        jmp rd
+rdk:    ldi r5, WB
+        mov r1, r2
+rdl:    rxb r0
+        st r0, [r5]
+        addi r5, 1
+        djnz r1, rdl
+        ld r0, WB
+        ld r1, WB+1
+        ld r3, WB+2
+        ld r4, WB+3
+        ldi r6, 0
+        crcset r6, r6
+        cmpi r2, 4
+        jz rd34
+        crc.lsb r1, 4           ; 26: second half = low nibble of byte 1, byte 2
+        crc.lsb r3, 8
+        crcgl r7
+        crcset r6, r6
+        crc.lsb r0, 8           ; first half = byte 0, high nibble of byte 1
+        crc.lsb r1, 8
+        crc.lsb r1, 4
+        jmp rdp
+rd34:   crc.lsb r3, 8           ; 34: second half = bytes 2 and 3
+        crc.lsb r4, 8
+        crcgl r7
+        crcset r6, r6
+        crc.lsb r0, 8           ; first half = bytes 0 and 1
+        crc.lsb r1, 8
+rdp:    crcgl r3                ; even parity bit: the first half's parity
+        tset PW
+        shr r3
+        call wbit
+        ldi r5, WB
+        mov r4, r2
+rdb:    ld r0, [r5]
+        ldi r1, 8
+rdb1:   shl r0
+        call wbit
+        djnz r1, rdb1
+        addi r5, 1
+        djnz r4, rdb
+        ldi r3, 1               ; odd parity bit: NOT the second half's parity
+        xor r3, r7
+        shr r3
+        call wbit
+        ldi r1, GAP
+rdg:    ldi r6, PER
+rdg1:   twait
+        djnz r6, rdg1
+        djnz r1, rdg
+        ldi r0, 0
+        txb r0
+        jmp rd
+
+; One bit, C = its value: a pulse of one period on DATA0 or DATA1 starting one tick after
+; a period boundary, then silence until PER periods after the pulse began.
+wbit:   jc wb1
+        twait
+        low D0
+        twait
+        rel D0
+        jmp wbg
+wb1:    twait
+        low D1
+        twait
+        rel D1
+wbg:    ldi r6, PER
+        addi r6, -2
+wbg1:   twait
+        djnz r6, wbg1
+        ret
+
+; ---------------- hart 1: panel ----------------
+; r0 pin read, r1 samples of a pulse, r2 store pointer, r3 r4 silence counters,
+; r5 bits in the message, r6 bit value (2: both lines low), r7 temp
+hart1:
+        ldi r2, WBUF
+        ldi r5, 0
+        tset SMP
+pnew:   ldi r3, 250
+        ldi r4, TEND
+ps:     twait
+        shin r0, D0IN
+        jz p0
+        shin r0, D1IN
+        jz p1
+        djnz r3, ps
+        ldi r3, 250
+        djnz r4, ps
+        cmpi r5, 0
+        jz pnew
+        jmp pmsg
+p0:     ldi r6, 0
+        jmp pw
+p1:     ldi r6, 1
+pw:     ldi r1, 0
+pw1:    addi r1, 1
+        jnc pw2
+        ldi r1, 255
+pw2:    twait
+        shin r0, D0IN
+        jz pw0
+        shin r0, D1IN
+        jz pw1
+        cmpi r6, 2              ; both lines high again: the pulse is over
+        jz perr
+        cmpi r1, PMIN
+        jc pnew                 ; too short: a glitch, ignored
+        cmpi r5, 64
+        jnc pcnt
+        st r6, [r2]
+        addi r2, 1
+pcnt:   addi r5, 1
+        jnc pnew
+        ldi r5, 255
+        jmp pnew
+pw0:    shin r0, D1IN
+        jnz pw1
+        ldi r6, 2               ; both lines low
+        jmp pw1
+perr:   ld r0, WERR
+        addi r0, 1
+        st r0, WERR
+        jmp pnew
+; End of a message: count WN, the data bits between the two parity bits packed most
+; significant first into WDAT, parity checked for 26 and 34 bits.
+pmsg:   st r5, WN
+        mov r1, r5
+        cmpi r1, 65
+        jc pm1
+        ldi r1, 64
+pm1:    addi r1, -2
+        jz pm4
+        jnc pm4                 ; fewer than 3 bits: no data bits
+        ldi r2, WBUF+1
+        ldi r3, WDAT
+        ldi r4, 8
+        ldi r0, 0
+pm2:    ld r6, [r2]
+        shl r0
+        or r0, r6
+        addi r2, 1
+        djnz r4, pm3
+        st r0, [r3]
+        addi r3, 1
+        ldi r4, 8
+        ldi r0, 0
+pm3:    djnz r1, pm2
+        cmpi r4, 8
+        jz pm4
+        st r0, [r3]             ; the last bits of a length that is not 2 + 8 k
+pm4:    ldi r7, 2
+        cmpi r5, 26
+        jz pm5
+        cmpi r5, 34
+        jnz pm8
+pm5:    mov r1, r5
+        shr r1
+        ldi r2, WBUF
+        ldi r0, 0
+pm6:    ld r6, [r2]             ; first half: even
+        xor r0, r6
+        addi r2, 1
+        djnz r1, pm6
+        mov r1, r5
+        shr r1
+        ldi r3, 1
+pm7:    ld r6, [r2]             ; second half: odd
+        xor r3, r6
+        addi r2, 1
+        djnz r1, pm7
+        ldi r7, 0
+        or r0, r3
+        jz pm8
+        ldi r7, 1
+pm8:    st r7, WST
+        ld r0, WCNT
+        addi r0, 1
+        st r0, WCNT
+        ldi r2, WBUF
+        ldi r5, 0
+        tset SMP
+        jmp pnew

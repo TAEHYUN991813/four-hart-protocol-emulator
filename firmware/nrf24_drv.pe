@@ -1,0 +1,210 @@
+; nRF24L01+ 를 SPI 로 초기화하고 한 payload 를 보내고 한 payload 를 받는 MCU 쪽 driver 펌웨어
+; nRF24L01+ driver, the MCU side (docs/nrf24.md), after the Nordic nRF24L01+ Product
+; Specification v1.0 (2008): 8.3 SPI commands (Table 20), 9.1 register map (Table 28),
+; 5.7 power on reset (Table 14), 6.1.7 timing (Table 16) and Appendix A.
+; Pins as nrf24.pe: P2 SCK, P3 MOSI, P4 MISO, P5 CSN, P6 CE, P7 IRQ (inputs MISO, IRQ).
+; SPI mode 0: MOSI set half a period before each SCK rise, MISO taken at the rise. One
+; hart. The sequence:
+;   power-on wait (D_POR ms; TPOR is at most 100 ms)
+;   CONFIG = 0Eh (EN_CRC, CRCO, PWR_UP), 5 ms (Tpd2stby at most 4.5 ms)
+;   SETUP_RETR, RF_CH, RF_SETUP = 06h (1 Mbps, 0 dBm), EN_AA = 01h, EN_RXADDR = 01h,
+;   RX_PW_P0, TX_ADDR and RX_ADDR_P0 (the same five bytes, for the ACK), FLUSH_TX,
+;   FLUSH_RX, STATUS = 70h (all flags cleared), CONFIG read back
+;   W_TX_PAYLOAD, CE high 15 us (Thce 10 us), IRQ awaited, STATUS = 70h (the STATUS
+;   before it is kept), OBSERVE_TX read, FLUSH_TX if MAX_RT was set
+;   CONFIG = 0Fh (PRX), CE high, IRQ awaited, CE low, R_RX_PAYLOAD, STATUS = 40h,
+;   FIFO_STATUS read
+; Every command starts with a CSN fall; CSN low two half periods before the first SCK
+; rise and high two half periods between commands. CE is never raised within 4 us before
+; a CSN fall (Tpece2csn).
+.equ SCK, 2
+.equ MOSI, 3
+.equ MISO, 4
+.equ CSN, 5
+.equ CE, 6
+.equ IRQ, 7
+.equ D_HP, 0x00         ; SPI half period in ticks (0: 25, 500 kHz)
+.equ D_CH, 0x01         ; RF_CH
+.equ D_RETR, 0x02       ; SETUP_RETR
+.equ D_PW, 0x03         ; payload width, 1..16
+.equ D_POR, 0x04        ; power-on wait in ms (0: 256)
+.equ D_TO, 0x05         ; IRQ wait in ms (0: 256)
+.equ D_RES, 0x06        ; bit 7 done, bit 0 no IRQ after the CE pulse, bit 1 none in PRX
+.equ D_ST, 0x07         ; STATUS of the last command
+.equ DBUF, 0x08
+.equ D_ST1, 0x09        ; STATUS before clearing, after the transmission
+.equ D_ST2, 0x0A        ; STATUS before clearing RX_DR
+.equ D_CFG, 0x0B        ; CONFIG read back
+.equ D_OBS, 0x0C        ; OBSERVE_TX after the transmission
+.equ D_FIFO, 0x0D       ; FIFO_STATUS at the end
+.equ D_ADDR, 0x10       ; five address bytes, LSByte first
+.equ DTX, 0xA0          ; payload to send
+.equ DRX, 0xB0          ; payload received
+.equ DJ, 0xC0           ; bytes received during writes (16)
+
+start:  ld r0, D_HP
+        cmpi r0, 0
+        jnz dh1
+        ldi r0, 25
+        st r0, D_HP
+dh1:    high CSN
+        low SCK
+        low CE
+        ld r5, D_POR
+        call dlyms
+        ldi r4, 0x20            ; CONFIG: EN_CRC, CRCO, PWR_UP
+        ldi r0, 0x0E
+        call wreg
+        ldi r5, 5               ; Tpd2stby (4.5 ms max)
+        call dlyms
+        ldi r4, 0x24
+        ld r0, D_RETR
+        call wreg
+        ldi r4, 0x25
+        ld r0, D_CH
+        call wreg
+        ldi r4, 0x26            ; RF_SETUP: 1 Mbps, 0 dBm
+        ldi r0, 0x06
+        call wreg
+        ldi r4, 0x21            ; EN_AA: pipe 0
+        ldi r0, 1
+        call wreg
+        ldi r4, 0x22            ; EN_RXADDR: pipe 0
+        ldi r0, 1
+        call wreg
+        ldi r4, 0x31            ; RX_PW_P0
+        ld r0, D_PW
+        call wreg
+        ldi r4, 0x30            ; TX_ADDR
+        call wadr
+        ldi r4, 0x2A            ; RX_ADDR_P0 = TX_ADDR for the ACK
+        call wadr
+        ldi r4, 0xE1
+        call cmd0
+        ldi r4, 0xE2
+        call cmd0
+        ldi r4, 0x27
+        ldi r0, 0x70
+        call wreg
+        ldi r4, 0x00
+        ldi r7, D_CFG
+        call rreg
+        ldi r4, 0xA0            ; W_TX_PAYLOAD
+        ld r5, D_PW
+        ldi r6, DTX
+        ldi r7, DJ
+        call tr
+        high CE
+        tset 375                ; 15 us, Thce 10 us
+        twait
+        low CE
+        ldi r6, 1
+        call wirq
+        ldi r4, 0x27
+        ldi r0, 0x70
+        call wreg
+        st r0, D_ST1
+        ldi r4, 0x08
+        ldi r7, D_OBS
+        call rreg
+        ld r0, D_ST1
+        ldi r1, 0x10
+        test r0, r1
+        jz  drx
+        ldi r4, 0xE1            ; MAX_RT: the payload stays, flush it
+        call cmd0
+drx:    ldi r4, 0x20            ; PRX
+        ldi r0, 0x0F
+        call wreg
+        high CE
+        ldi r6, 2
+        call wirq
+        low CE
+        ldi r4, 0x61            ; R_RX_PAYLOAD
+        ld r5, D_PW
+        ldi r6, DTX
+        ldi r7, DRX
+        call tr
+        ldi r4, 0x27
+        ldi r0, 0x40
+        call wreg
+        st r0, D_ST2
+        ldi r4, 0x17
+        ldi r7, D_FIFO
+        call rreg
+        ld r0, D_RES
+        ldi r1, 0x80
+        or r0, r1
+        st r0, D_RES
+        halt
+
+; IRQ low within D_TO ms, else D_RES |= r6
+wirq:   ld r5, D_TO
+wq0:    ldi r4, 10
+wq1:    tset 2500
+        waitp.to IRQ, 0
+        jnz wq2
+        djnz r4, wq1
+        djnz r5, wq0
+        ld r0, D_RES
+        or r0, r6
+        st r0, D_RES
+wq2:    ret
+
+dlyms:  tset 2500
+dm0:    ldi r4, 10
+dm1:    twait
+        djnz r4, dm1
+        djnz r5, dm0
+        ret
+
+; Transaction: command r4, r5 data bytes sent from [r6], received into [r7]; STATUS into
+; D_ST and r0. Entry points: rreg (one byte into [r7]), wreg (r0), wadr (D_ADDR), cmd0.
+rreg:   ldi r5, 1
+        ldi r6, DTX
+        jmp tr
+wreg:   st r0, DBUF
+        ldi r6, DBUF
+        ldi r5, 1
+        jmp trw
+wadr:   ldi r6, D_ADDR
+        ldi r5, 5
+        jmp trw
+cmd0:   ldi r5, 0
+trw:    ldi r7, DJ
+tr:     ld r0, D_HP
+        ldi r1, 0
+        tsetr r1, r0
+        low CSN
+        twait                   ; CSN to the first SCK rise: one period
+        twait
+        mov r1, r4
+        ldi r3, 8
+tc1:    shout r1, MOSI
+        twait
+        high SCK
+        shin r0, MISO
+        twait
+        low SCK
+        djnz r3, tc1
+        st r0, D_ST
+        cmpi r5, 0
+        jz  te
+td:     ld r1, [r6]
+        ldi r3, 8
+td1:    shout r1, MOSI
+        twait
+        high SCK
+        shin r0, MISO
+        twait
+        low SCK
+        djnz r3, td1
+        st r0, [r7]
+        addi r6, 1
+        addi r7, 1
+        djnz r5, td
+te:     twait
+        high CSN
+        twait                   ; CSN high time
+        ld r0, D_ST
+        ret

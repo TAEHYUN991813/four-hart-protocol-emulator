@@ -1,0 +1,260 @@
+; DShot600 ESC 명령 송신과 bidirectional DShot 의 GCR eRPM 응답 수신(run length 해독, GCR 5b/4b, checksum)을 하는 flight controller 쪽 펌웨어
+; There is no standards body text for DShot. Sources: brushlesswhoop.com "DShot and
+; Bidirectional DShot" (bit times, frame, checksums, inversion, 30 us turnaround, reply at
+; 5/4 of the bit rate, GCR table, 21-bit transition coding) and the Betaflight decoder
+; src/main/drivers/dshot_bitbang_decode.c (first bit is a start bit, 20 GCR bits, decode
+; table, reply checksum: the XOR of the four nibbles must be 0xF).
+;
+; P = DP. One frame per host command; the host sets the frame rate.
+; Host to chip (FIFO): 2 bytes, the 12-bit value high nibble first: hi (bits 11..8 in
+; bits 3..0), lo. The value is throttle << 1 | telemetry request (throttle 0 disarmed,
+; 1 to 47 commands, 48 to 2047 throttle). The chip appends the 4-bit checksum
+; (value ^ value >> 4 ^ value >> 8) & 0xF and sends the 16 bits MSB first.
+; DShot600: a bit is BIT = 42 ticks (1.68 us, 595 kbit/s; 600 kbit/s would be 41.67
+; ticks), a 1 is T1H = 31 ticks (1.24 us; nominal 1.25), a 0 is T0H = 16 ticks (0.64 us;
+; nominal 0.625). Every edge is one chip tick after a timer boundary, so the widths are
+; exact to the clock (test_dshot.py asserts them).
+;
+; BIDIR = 0: normal DShot, push-pull, idle low, each bit starts with a rising edge. No
+; answer to the host.
+; BIDIR = 1 (assemble with {"BIDIR": 1, "LEAD": 0, "TRAIL": 0xFF, "DX": 0xFF, "CX": 15}):
+; bidirectional DShot. The signal is inverted (idle high, each bit starts with
+; a falling edge) and the checksum is inverted. After the frame the chip releases DP (the
+; pull-up holds it high) and waits up to RTO ticks for the ESC's reply: 21 bits at 5/4 of
+; the bit rate (750 kbit/s, 33.3 ticks a bit), the first a start bit (low), the other 20
+; a GCR code sent as transitions (a 1 is a change of level). The chip measures the time
+; between edges and rounds it to 1, 2 or 3 reply bits (GCR has at most two 0 in a row),
+; so the ESC clock may be off by about -18 % to +16 %. Then GCR 5 bits -> nibble, 4 nibbles, and
+; the checksum. It answers 3 bytes: status, value hi, value lo (the 16 bits eeem mmmm
+; mmmm cccc: period in us = m << e):
+;   0 ok, 1 no reply within RTO, 2 a time between edges longer than 3.5 bits or more
+;   than 21 bits, 3 a 5-bit group that is no GCR code, 4 checksum wrong.
+; Value bytes are 0 for status 1 and 2.
+.equ DP, 0
+.equ BIDIR, 0
+.equ LEAD, 0xFF         ; level at the start of a bit: 0xFF high (BIDIR 0), 0 low (BIDIR 1)
+.equ TRAIL, 0           ; level after the high part: complement of LEAD
+.equ DX, 0              ; 0xFF inverts the data bits (BIDIR 1)
+.equ CX, 0              ; 15 inverts the checksum (BIDIR 1)
+.equ T0H, 16
+.equ T1H, 31
+.equ BIT, 42
+.equ PH0, 14            ; T0H - 2: tset comes two ticks after the edge
+.equ PH1, 13            ; T1H - T0H - 2
+.equ PH2, 9             ; BIT - T1H - 2
+.equ RTOH, 0x13         ; reply timeout 5000 ticks, 200 us after the frame
+.equ RTOL, 0x88
+.equ RUN, 133           ; timer per run: 4 reply bits
+.equ V1, 87             ; frozen timer >= V1: run <= 49 ticks, 1 bit (RUN + 3 - 49)
+.equ V2, 54             ; >= V2: run <= 82 ticks, 2 bits
+.equ V3, 20             ; >= V3: run <= 116 ticks, 3 bits; below: too long
+.equ RBUF, 0xA0         ; run lengths, up to 24
+.equ BITS, 0xC0         ; reply bits 1 to 21, one byte each (0 or 1)
+
+        ldi r5, LEAD
+        ldi r6, TRAIL
+        shout r6, DP            ; idle level
+        ldi r0, BIDIR
+        cmpi r0, 0
+        jz cmd
+        rel DP
+cmd:    rxb r1
+        rxb r2
+        ldi r0, 15
+        and r1, r0              ; hi nibble
+        mov r3, r2
+        shr r3
+        shr r3
+        shr r3
+        shr r3
+        mov r4, r2
+        and r4, r0
+        xor r4, r3
+        xor r4, r1              ; checksum
+        ldi r0, CX
+        xor r4, r0
+        shl r1                  ; r1 = value bits 11..4
+        shl r1
+        shl r1
+        shl r1
+        or r1, r3
+        shl r2                  ; r2 = value bits 3..0, checksum
+        shl r2
+        shl r2
+        shl r2
+        or r2, r4
+        ldi r0, DX
+        xor r1, r0
+        xor r2, r0
+        ldi r5, LEAD            ; the reply decode uses r5 and r6
+        ldi r6, TRAIL
+        tset 8                  ; first boundary a few ticks ahead
+        mov r0, r1
+        call sbyte
+        mov r0, r2
+        call sbyte
+        twait                   ; end of the last bit
+        ldi r0, BIDIR
+        cmpi r0, 0
+        jz cmd
+
+; ---------------------------------------------------------------- reply (BIDIR 1)
+        rel DP
+        ldi r0, RTOH
+        ldi r1, RTOL
+        tsetr r0, r1
+        ldi r1, 1               ; status if nothing comes
+        waitp.to DP, 0          ; start bit
+        jz rno
+        nop                     ; same 3 ticks from the edge to tset as below
+        tset RUN
+        ldi r4, RBUF
+rl:     waitp.to.frz DP, 1
+        jz rend
+        tgetl r3
+        tset RUN
+        call rcl
+        waitp.to.frz DP, 0
+        jz rend
+        tgetl r3
+        tset RUN
+        call rcl
+        jmp rl
+
+; Run length class of the frozen timer r3: 1, 2 or 3 bits, stored at [r4].
+rcl:    ldi r0, 1
+        cmpi r3, V1
+        jnc rc1
+        ldi r0, 2
+        cmpi r3, V2
+        jnc rc1
+        ldi r0, 3
+        cmpi r3, V3
+        jnc rc1
+        jmp rlong
+rc1:    st r0, [r4]
+        addi r4, 1
+        cmpi r4, RBUF+24
+        jz rlong
+        ret
+
+; Runs -> bits: each edge after the start is a 1 at the end of its run, the run's other
+; positions are 0. Position 21 (the line going back to idle) is ignored.
+rend:   ldi r5, BITS
+        ldi r6, RBUF
+p1:     cmp r6, r4
+        jz p1e
+        ld r0, [r6]
+        addi r6, 1
+        ldi r7, 0
+pz:     addi r0, 0xFF
+        jz p1o
+        st r7, [r5]
+        addi r5, 1
+        jmp pz
+p1o:    ldi r7, 1
+        st r7, [r5]
+        addi r5, 1
+        cmpi r5, BITS+22
+        jnc rlong               ; an edge after position 21
+        jmp p1
+p1e:    ldi r7, 0
+pf:     cmpi r5, BITS+20
+        jnc p2
+        st r7, [r5]
+        addi r5, 1
+        jmp pf
+; Four groups of 5 bits -> nibbles -> r1:r2.
+p2:     ldi r6, BITS
+        ldi r1, 0
+        ldi r2, 0
+        ldi r5, 4
+g:      ldi r3, 0
+        ldi r7, 5
+gb:     ld r0, [r6]
+        addi r6, 1
+        add r3, r3
+        or r3, r0
+        djnz r7, gb
+        cmpi r3, 0x10
+        jc glo
+        addi r3, 0xF0           ; 1xxxx: 10010 10011 10101 10110 10111 keep the low 4 bits
+        cmpi r3, 9
+        jz gn0
+        cmpi r3, 0x0B
+        jz gn1
+        cmpi r3, 0x0D
+        jz gn4
+        cmpi r3, 0x0A
+        jz gn8
+        cmpi r3, 0x0E
+        jz gnc
+        cmpi r3, 2
+        jc gbad
+        cmpi r3, 4
+        jz gbad
+        cmpi r3, 8
+        jnc gbad
+        jmp gok
+glo:    cmpi r3, 9              ; 0xxxx: 01001 01010 01011 01101 01110 01111 are 9 A B D E F
+        jc gbad
+        cmpi r3, 0x0C
+        jz gbad
+        jmp gok
+gn0:    ldi r3, 0
+        jmp gok
+gn1:    ldi r3, 1
+        jmp gok
+gn4:    ldi r3, 4
+        jmp gok
+gn8:    ldi r3, 8
+        jmp gok
+gnc:    ldi r3, 0x0C
+gok:    ldi r7, 4               ; r1:r2 = r1:r2 << 4 | nibble
+gs:     add r1, r1
+        add r2, r2
+        jnc gs1
+        addi r1, 1
+gs1:    djnz r7, gs
+        or r2, r3
+        djnz r5, g
+        mov r0, r1              ; checksum: XOR of the four nibbles is 0xF
+        xor r0, r2
+        mov r3, r0
+        shr r3
+        shr r3
+        shr r3
+        shr r3
+        xor r0, r3
+        ldi r3, 15
+        and r0, r3
+        cmpi r0, 15
+        ldi r0, 0
+        jz rrep
+        ldi r0, 4
+        jmp rrep
+gbad:   ldi r0, 3
+        jmp rrep
+rlong:  ldi r1, 2
+rno:    mov r0, r1
+        ldi r1, 0
+        ldi r2, 0
+rrep:   txb r0
+        txb r1
+        txb r2
+        jmp cmd
+
+; Send r0 MSB first, 8 bits. Each bit: LEAD level for T0H, the data bit until T1H, TRAIL
+; until BIT. A twait ends each part and the pin changes in the next tick.
+sbyte:  ldi r7, 8
+sb:     twait
+        shout r5, DP
+        tset PH0
+        twait
+        shout r0, DP
+        tset PH1
+        twait
+        shout r6, DP
+        tset PH2
+        djnz r7, sb
+        ret

@@ -1,0 +1,398 @@
+; i2s.pe 의 송신(hart 0) 격자를 분수 tick 생성기(tfn/tfk/tfm, twait.f)로 바꿔 48/44.1/32 kHz 를 오차 없이 내는 I2S 펌웨어
+; Differences from i2s.pe (docs/i2s.md, "Exact rates with the tick generator"): the transmitter's
+; half period of SCK is N + k/M clocks from data memory 0x10..0x15 (N hi, N lo, k hi, k lo,
+; M hi, M lo; tools/tickgen_model.best_nkm of 2 x the SCK rate) instead of HALF ticks, and
+; its waits are twait.f. HALF is still clamped and written back but sets nothing. The
+; receiver (hart 1) is the same. fs = 50 MHz / (4 x SLOT x (N + k/M)).
+; Source: NXP UM11732 "I2S bus specification", Rev. 3.0, 17 February 2022 (the Philips
+; text of February 1986, revised June 5, 1996): 3 Serial data and word select; 3.1 MSB
+; first, two's complement, the MSB of the next word one clock period after WS changes,
+; extra bits after the receiver's LSB ignored, missing bits zero; 3.2 WS = 0 left,
+; WS = 1 right; 4 Figures 2 and 3, Tables 1 to 3 timing.
+;
+; Hart 0: transmitter and controller: drives SCK, WS and SD (push-pull) and plays a
+; buffer of stereo frames in a loop. Hart 1 (label hart1): receiver and target: takes
+; SCK and WS from outside and samples SD and WS at each rising edge of SCK; it stores
+; the words in a ring in the data memory. Either runs alone (CTRL 1 or 2) or both
+; (CTRL 3); for a loopback wire P0 to P3, P1 to P4, P2 to P5, or assemble with
+; RSCK = SCK, RWS = WS, RSD = SD (the receiver then reads the transmitter's pins).
+;
+; Transmitter timing: a twait grid of HALF ticks. SCK falls one tick after a twait; SD
+; changes one tick later (two clocks after the fall); at the last bit of a slot WS
+; changes one more tick later. The receiver latches on the rising edge, so SD and WS
+; are held half a period after it. Every half period holds at most four instructions,
+; so HALF 5 (SCK 2.5 MHz) is the shortest.
+;
+; Samples in both buffers: 16-bit two's complement, high byte first, left then right.
+;
+; Data memory (host DATA_W before the run; each hart writes back the values it uses):
+;   0x00 HALF  tx: SCK half period in ticks, 5..255; 0: 25 (500 kHz); 1..4: 5
+;   0x01 SLOT  tx: SCK periods per channel (the system word length), 4..255; 0: 16;
+;              1..3: 4. Frame = 2 x SLOT SCK periods; fs = 6.25 MHz / (SLOT x HALF)
+;   0x02 TXW   tx: word length 8 or 16 (other values: 16). 8 sends the high byte only.
+;              Bits of the slot after the word are 0; a slot shorter than the word
+;              sends its first SLOT bits
+;   0x03 TXA   tx: first byte of the sample buffer, 0x20..0xFC (below 0x20: 0x20,
+;              above 0xFC: 0xFC)
+;   0x04 TXN   tx: stereo frames in the buffer (4 bytes each); 0: 32 (128 bytes); at
+;              most what fits below 0x100
+;   0x05 SM3   tx writes: SLOT - 3
+;   0x08 RXW   rx: word length 8 or 16 (other values: 16). 8 keeps the first 8 bits and
+;              stores 0 as the low byte
+;   0x09 RXA   rx: first byte of the ring, 0x20..0xFC (other values: 0xA0)
+;   0x0A RXE   rx: end of the ring (exclusive), 0: 0x100. The ring length is made a
+;              multiple of 4 and at most 0x100 - RXA (rx writes back the end in use)
+;   0x0B RPTR  rx writes: address of the next word to be stored
+;   0x0C RCNT  rx writes: words stored, mod 256
+; Defaults: transmitter buffer 0x20..0x9F (the frame buffer, host FRAME_W), receiver
+; ring 0xA0..0xFF (host DATA_R).
+.equ SCK, 0
+.equ WS, 1
+.equ SD, 2
+.equ RSCK, 3
+.equ RWS, 4
+.equ RSD, 5
+.equ HMIN, 5              ; shortest half period: four instructions after each twait
+.equ HALF, 0x00
+.equ SLOT, 0x01
+.equ TXW, 0x02
+.equ TXA, 0x03
+.equ TXN, 0x04
+.equ SM3, 0x05
+.equ RXW, 0x08
+.equ RXA, 0x09
+.equ RXE, 0x0A
+.equ RPTR, 0x0B
+.equ RCNT, 0x0C
+.equ HN, 0x10             ; half period N + k/M clocks: N hi, N lo, k hi, k lo, M hi, M lo
+
+; ================= hart 0: transmitter, controller
+; r0 byte being sent, r1 next byte of the word, r2 bits left in r0, r3 bits left before
+; the last bit of the slot, r4 buffer pointer, r5 low byte mask (0: 8-bit words),
+; r6 WS pattern 0x55 (shout gives 0, 1, 0, 1, ...), r7 buffer end
+        low SCK
+        low SD
+        high WS               ; a right word before the first left word
+        ld r0, HALF
+        test r0, r0
+        jnz t_h1
+        ldi r0, 25
+t_h1:   cmpi r0, HMIN
+        jnc t_h2
+        ldi r0, HMIN
+t_h2:   st r0, HALF
+        ld r3, SLOT
+        test r3, r3
+        jnz t_s1
+        ldi r3, 16
+t_s1:   cmpi r3, 4
+        jnc t_s2
+        ldi r3, 4
+t_s2:   st r3, SLOT
+        addi r3, -3
+        st r3, SM3
+        ld r5, TXW
+        ldi r1, 16
+        cmpi r5, 8
+        ldi r5, 0xFF
+        jnz t_w1
+        ldi r5, 0
+        ldi r1, 8
+t_w1:   st r1, TXW
+        ld r4, TXA
+        cmpi r4, 0x20
+        jnc t_a1
+        ldi r4, 0x20
+t_a1:   cmpi r4, 0xFD
+        jc t_a2
+        ldi r4, 0xFC
+t_a2:   st r4, TXA
+        ldi r1, 0
+        sub r1, r4            ; room below 0x100
+        shr r1
+        shr r1                ; whole frames that fit
+        ld r7, TXN
+        test r7, r7
+        jnz t_n1
+        ldi r7, 32
+t_n1:   cmp r1, r7
+        jnc t_n2
+        mov r7, r1
+t_n2:   st r7, TXN
+        shl r7
+        shl r7
+        add r7, r4            ; end, 0 for 0x100
+        ld r1, HN+2           ; the tick generator: k and M, then N starts it
+        ld r0, HN+3
+        tfk r1, r0
+        ld r1, HN+4
+        ld r0, HN+5
+        tfm r1, r0
+        ld r1, HN
+        ld r0, HN+1
+        tfn r1, r0            ; period N + k/M clocks from here
+        ldi r6, 0x55
+        ldi r0, 0             ; SD of the dummy last bit
+        ldi r3, 1
+        jmp t_rise
+
+; One bit is a falling half (twait, SCK low, SD) and a rising half (twait, SCK high).
+t_rise: twait.f
+        high SCK
+        djnz r3, t_fall
+        jmp t_last
+t_b2r:  twait.f               ; second bit of a slot, rising half
+        high SCK
+t_fall: twait.f
+        low SCK
+        shout r0, SD
+        djnz r2, t_rise
+        mov r0, r1            ; byte done: the low byte, then zeros
+t_rb:   twait.f
+        high SCK
+        ldi r1, 0
+        ldi r2, 8
+        djnz r3, t_fall
+t_last: twait.f               ; last bit of the slot: SD, then WS for the next word
+        low SCK
+        shout r0, SD
+        shout r6, WS
+        ld r0, [r4]           ; high byte of the next word
+        twait.f
+        high SCK
+        addi r4, 1
+        ld r1, [r4]           ; low byte
+        and r1, r5
+        twait.f               ; first bit (the MSB)
+        low SCK
+        shout r0, SD
+        addi r4, 1
+        cmp r4, r7
+        twait.f
+        high SCK
+        jnz t_b1
+        ld r4, TXA            ; end of the buffer: from the start again
+t_b1:   ldi r2, 6
+        twait.f               ; second bit
+        low SCK
+        shout r0, SD
+        ld r3, SM3
+        jmp t_b2r
+
+; ================= hart 1: receiver, target
+; r0 bit count, r1 r6 the word to store (high, low), r2 ring pointer, r3 low byte mask
+; (0: 8-bit words), r4 r5 the word being received (high, low), r7 WS and temp.
+; Every bit: wait for SCK low, then high; sample SD, then WS. A word ends at the rising
+; edge where WS has changed (its last bit); the next rising edge carries the MSB of the
+; next word. The word just ended is stored during bits 1 to 3 of the next one, so the
+; work after any rising edge is at most five instructions.
+hart1:
+        ld r3, RXW
+        ldi r1, 16
+        cmpi r3, 8
+        ldi r3, 0xFF
+        jnz r_w1
+        ldi r3, 0
+        ldi r1, 8
+r_w1:   st r1, RXW
+        ld r2, RXA
+        cmpi r2, 0x20
+        jc r_a0
+        cmpi r2, 0xFD
+        jc r_a1
+r_a0:   ldi r2, 0xA0          ; outside 0x20..0xFC
+r_a1:   st r2, RXA
+        ldi r0, 0
+        sub r0, r2            ; room below 0x100
+        ld r7, RXE
+        sub r7, r2
+        ldi r1, 0xFC
+        and r7, r1            ; whole frames of 4 bytes
+        jz r_e0
+        cmp r0, r7
+        jnc r_e1
+r_e0:   mov r7, r0
+        and r7, r1
+r_e1:   add r7, r2
+        st r7, RXE
+        st r2, RPTR
+        ldi r0, 0
+        st r0, RCNT
+; Find the start of a left word: a rising edge with WS high, then one with WS low.
+r_sync: waitp RSCK, 0
+        waitp RSCK, 1
+        shin r7, RWS
+        jz r_sync
+r_wsh:  waitp RSCK, 0
+        waitp RSCK, 1
+        shin r7, RWS
+        jnz r_wsh
+; bits 1 to 3 of the first left word: nothing to store yet
+        waitp RSCK, 0
+        waitp RSCK, 1
+        shin r4, RSD
+        shin r7, RWS
+        jnz r_wsh
+        waitp RSCK, 0
+        waitp RSCK, 1
+        shin r4, RSD
+        shin r7, RWS
+        jnz r_wsh
+        waitp RSCK, 0
+        waitp RSCK, 1
+        shin r4, RSD
+        shin r7, RWS
+        jnz r_wsh
+        ldi r0, 5
+        jmp l_a
+
+; ---- left word (WS low): a rising edge with WS high is its last bit
+l_1:    waitp RSCK, 0         ; bit 1, stores the right word before it
+        waitp RSCK, 1
+        shin r4, RSD
+        shin r7, RWS
+        jnz l_rs1             ; a word of one bit: find the next left word
+        st r1, [r2]
+        addi r2, 1
+        and r6, r3
+        st r6, [r2]
+        addi r2, 1
+l_2:    waitp RSCK, 0         ; bit 2, wraps the pointer
+        waitp RSCK, 1
+        shin r4, RSD
+        shin r7, RWS
+        jnz r_rs2
+        ld r7, RXE
+        cmp r2, r7
+        jnz l_3
+        ld r2, RXA
+l_3:    waitp RSCK, 0         ; bit 3, publishes the pointer and the count
+        waitp RSCK, 1
+        shin r4, RSD
+        shin r7, RWS
+        jnz r_rs3
+        st r2, RPTR
+        ld r7, RCNT
+        addi r7, 1
+        st r7, RCNT
+        ldi r0, 5
+l_a:    waitp RSCK, 0         ; bits 4 to 8: high byte
+        waitp RSCK, 1
+        shin r4, RSD
+        shin r7, RWS
+        jnz l_ae
+        djnz r0, l_a
+        ldi r0, 8
+l_b:    waitp RSCK, 0         ; bits 9 to 16: low byte
+        waitp RSCK, 1
+        shin r5, RSD
+        shin r7, RWS
+        jnz l_be
+        djnz r0, l_b
+l_c:    waitp RSCK, 0         ; bits after the receiver's LSB: ignored
+        waitp RSCK, 1
+        shin r7, RWS
+        jnz l_ce
+        jmp l_c
+l_ae:   addi r0, -1           ; r0 - 1 bits of the high byte missing: zeros
+        jnz l_af
+        ldi r6, 0
+        mov r1, r4
+        jmp r_1
+l_af:   add r4, r4
+        djnz r0, l_af
+        ldi r6, 0
+        mov r1, r4
+        jmp r_1
+l_be:   addi r0, -1           ; r0 - 1 bits of the low byte missing: zeros
+        jz l_ce
+l_bf:   add r5, r5
+        djnz r0, l_bf
+l_ce:   mov r1, r4
+        mov r6, r5
+
+; ---- right word (WS high): a rising edge with WS low is its last bit
+r_1:    waitp RSCK, 0
+        waitp RSCK, 1
+        shin r4, RSD
+        shin r7, RWS
+        jz r_rsr
+        st r1, [r2]
+        addi r2, 1
+        and r6, r3
+        st r6, [r2]
+        addi r2, 1
+        waitp RSCK, 0
+        waitp RSCK, 1
+        shin r4, RSD
+        shin r7, RWS
+        jz r_rsr
+        ld r7, RXE
+        cmp r2, r7
+        jnz r_3
+        ld r2, RXA
+r_3:    waitp RSCK, 0
+        waitp RSCK, 1
+        shin r4, RSD
+        shin r7, RWS
+        jz r_rsr
+        st r2, RPTR
+        ld r7, RCNT
+        addi r7, 1
+        st r7, RCNT
+        ldi r0, 5
+r_a:    waitp RSCK, 0
+        waitp RSCK, 1
+        shin r4, RSD
+        shin r7, RWS
+        jz r_ae
+        djnz r0, r_a
+        ldi r0, 8
+r_b:    waitp RSCK, 0
+        waitp RSCK, 1
+        shin r5, RSD
+        shin r7, RWS
+        jz r_be
+        djnz r0, r_b
+r_c:    waitp RSCK, 0
+        waitp RSCK, 1
+        shin r7, RWS
+        jz r_ce
+        jmp r_c
+r_ae:   addi r0, -1
+        jnz r_af
+        ldi r6, 0
+        mov r1, r4
+        jmp l_1
+r_af:   add r4, r4
+        djnz r0, r_af
+        ldi r6, 0
+        mov r1, r4
+        jmp l_1
+r_be:   addi r0, -1
+        jz r_ce
+r_bf:   add r5, r5
+        djnz r0, r_bf
+r_ce:   mov r1, r4
+        mov r6, r5
+        jmp l_1
+
+; A left word of 1 to 3 bits: store the right word before it, then find the next left
+; word. A right word of 1 to 3 bits: drop its left word as well (the pointer goes back to
+; RPTR), so the ring holds whole frames, left first.
+l_rs1:  st r1, [r2]
+        addi r2, 1
+        and r6, r3
+        st r6, [r2]
+        addi r2, 1
+r_rs2:  ld r7, RXE
+        cmp r2, r7
+        jnz r_rs3
+        ld r2, RXA
+r_rs3:  st r2, RPTR
+        ld r7, RCNT
+        addi r7, 1
+        st r7, RCNT
+        jmp r_sync
+r_rsr:  ld r2, RPTR
+        jmp r_sync

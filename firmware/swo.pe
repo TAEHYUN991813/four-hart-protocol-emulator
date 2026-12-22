@@ -1,0 +1,350 @@
+; Arm SWO 수신(hart 1)과 송신(hart 0): TPIU 의 NRZ(UART)와 Manchester 부호, ITM packet(sync, overflow, stimulus, hardware, timestamp, extension) 해독과 stimulus payload 보고
+; SWO and ITM (docs/swo.md). Pin P0 carries SWO: hart 0 drives it, hart 1 reads it, so
+; the two harts are a loopback; alone, hart 1 decodes another device's SWO pin.
+; Encodings (TPIU_SPPR.TXMODE; CoreSight Components TRM DDI 0314H 11.11.2):
+;   NRZ (UART): idle high; start bit 0, 8 data bits LSB first, stop bit 1.
+;   Manchester: idle low; a 1 is high then low, a 0 low then high; a frame is a start
+;   bit (a 1), 1 to 8 bytes LSB first, then the line low (the stop). The symbol (half a
+;   bit) is the unit the TPIU prescaler sets.
+; Data memory 0x00: 0 NRZ, 1 Manchester (both harts). 0x01, 0x02: NRZ bit time or
+; Manchester symbol in ticks, high byte first (0: 100 = 250 kbit/s NRZ; 50 = 250 kbit/s
+; Manchester).
+;
+; Hart 0, transmitter: host bytes go out as they are (the host builds the ITM packets).
+; Manchester: the first byte starts a frame, the frame goes on while host bytes are
+; there, up to 8.
+;
+; Hart 1, receiver and ITM decoder (ARMv7-M ARM DDI 0403E appendix D4). Every byte goes
+; through the packet decoder:
+;   00h: part of a synchronization packet; 80h after 5 or more 00h ends one (counted);
+;   70h: overflow (counted);
+;   bits 1..0 not 00: a source packet with 1, 2 or 4 payload bytes (SS 01, 10, 11); bit 2
+;     0: instrumentation, port = bits 7..3: the header byte goes to the host, then the
+;     payload, least significant byte first; bit 2 1: hardware (DWT), counted, skipped;
+;   bits 3..0 0000, bit 7 0 (10h..60h): local timestamp format 2 (counted);
+;   C0h, D0h, E0h, F0h: local timestamp format 1, payload bytes while bit 7 is set and one
+;     more (counted); 94h, B4h: global timestamp, the same (counted);
+;   bit 3 1 and bits 1..0 00: extension (e.g. the stimulus port page), with payload bytes
+;     while bit 7 is set (counted);
+;   anything else (80h without 5 zeros, 90h-B0h, other xxxx0100): an error (counted); the
+;     decoder then takes nothing until the next synchronization packet. So does a framing
+;     error.
+; Data memory: 0x10 synchronization packets, 0x11 overflows, 0x12 stimulus packets,
+; 0x13 hardware packets, 0x14 timestamps, 0x15 extensions, 0x16 header errors,
+; 0x17 framing errors (NRZ stop bit 0, Manchester frame that stops inside a byte),
+; 0x18 bytes received.
+.equ SWO, 0
+.equ M_MODE, 0x00
+.equ M_TH, 0x01
+.equ M_TL, 0x02
+.equ C_SYNC, 0x10
+.equ C_OVF, 0x11
+.equ C_STIM, 0x12
+.equ C_HW, 0x13
+.equ C_TS, 0x14
+.equ C_EXT, 0x15
+.equ C_HERR, 0x16
+.equ C_FERR, 0x17
+.equ C_BYTES, 0x18
+.equ D_ZERO, 0x19               ; 00h bytes in a row
+.equ D_SKIP, 0x1A               ; payload bytes still to report or skip
+.equ D_MODE, 0x1B               ; 0 headers, 1 report payload, 2 skip payload, 3 skip
+                                ; while bit 7 is set, 4 out of sync
+.equ K_HH, 0x1C                 ; receiver: 1.5 x unit (NRZ) or 1.5 x symbol, and 1 x
+.equ K_HL, 0x1D
+.equ K_1H, 0x1E
+.equ K_1L, 0x1F
+
+; ---------------------------------------------------------------- hart 0: transmitter
+; r0 byte, r1 bit count, r2 bytes in the frame, r3 complement, r4 FFh, r6 r7 period
+        ld r6, M_TH
+        ld r7, M_TL
+        mov r0, r6
+        or r0, r7
+        jnz tx0
+        ldi r7, 100
+        ld r0, M_MODE
+        cmpi r0, 0
+        jz tx0
+        ldi r7, 50
+tx0:    ld r0, M_MODE
+        cmpi r0, 0
+        jnz mtx
+        high SWO                ; NRZ: idle high
+ntx:    rxb r0
+        tsetr r6, r7            ; a fresh grid of one bit
+        low SWO                 ; start bit
+        ldi r1, 8
+nt1:    twait
+        shout.lsb r0, SWO
+        djnz r1, nt1
+        twait
+        high SWO                ; stop bit
+        rxb.nb r0               ; the next byte already there: start bit right after it
+        jz nt2
+        twait
+        low SWO                 ; start bit, one tick after the boundary like every edge
+        ldi r1, 8
+        jmp nt1
+nt2:    twait
+        jmp ntx
+mtx:    low SWO                 ; Manchester: idle low
+        ldi r4, 0xFF
+mt0:    rxb r0
+        tsetr r6, r7            ; a grid of one symbol
+        high SWO                ; start bit: 1 = high, then low
+        twait
+        low SWO
+        ldi r2, 8
+mt1:    mov r3, r0              ; second halves: the complements
+        xor r3, r4
+        ldi r1, 8
+mt2:    twait
+        shout.lsb r0, SWO       ; first half = the bit
+        twait
+        shout.lsb r3, SWO       ; second half = its complement
+        djnz r1, mt2
+        addi r2, -1
+        jz mt5
+        rxb.nb r0               ; more bytes for this frame?
+        jnz mt1
+mt5:    twait                   ; stop: low for two symbols
+        low SWO
+        twait
+        twait
+        jmp mt0
+
+; ---------------------------------------------------------------- hart 1: receiver
+; r0, r1 temp, r2 byte being received, r3 bit count, r4 byte waiting for the decoder,
+; r5 1 while one waits (NRZ), r6 r7 period
+hart1:  ld r6, M_TH             ; unit U: NRZ bit or Manchester symbol
+        ld r7, M_TL
+        mov r0, r6
+        or r0, r7
+        jnz rx0
+        ldi r7, 100
+        ld r0, M_MODE
+        cmpi r0, 0
+        jz rx0
+        ldi r7, 50
+rx0:    st r6, K_1H
+        st r7, K_1L
+        mov r0, r6              ; 1.5 U
+        mov r1, r7
+        shr r0
+        jnc rx1
+        shr r1
+        ldi r4, 0x80
+        or r1, r4
+        jmp rx2
+rx1:    shr r1
+rx2:    add r1, r7
+        jnc rx3
+        addi r0, 1
+rx3:    add r0, r6
+        st r0, K_HH
+        st r1, K_HL
+        ldi r0, 0
+        st r0, D_MODE
+        st r0, D_ZERO
+        ldi r5, 0               ; no byte waiting for the decoder
+        ld r0, M_MODE
+        cmpi r0, 0
+        jnz mrx
+; NRZ: start bit edge, its middle, 8 bits at 1 U, the stop bit. A byte is decoded during
+; the next start bit (1.5 U from its edge to the first sample), or after 1 U of idle line,
+; so the decoder never delays the edge it waits for.
+nrx:    waitp SWO, 1            ; idle high (after a framing error)
+nr0:    waitp SWO, 0            ; a start bit
+nst:    ld r6, K_HH             ; to the middle of bit 0
+        ld r7, K_HL
+        tsetr r6, r7
+        cmpi r5, 0
+        jz nr4
+        mov r2, r4              ; the byte before: decode it now
+        call itm
+        ldi r5, 0
+nr4:    ld r6, K_1H
+        ld r7, K_1L
+        ldi r3, 8
+        twait
+        shin.lsb r2, SWO
+        tsetr r6, r7            ; from here 1 U per bit (2 ticks later than the grid)
+nr1:    djnz r3, nr2
+        twait
+        shin r0, SWO            ; stop bit
+        jz nr3
+        mov r4, r2              ; pending
+        ldi r5, 1
+        tsetr r6, r7
+        waitp.to SWO, 0         ; the next start bit within 1 U?
+        jnz nst
+        mov r2, r4              ; no: the line is idle, decode now
+        call itm
+        ldi r5, 0
+        jmp nr0
+nr2:    twait
+        shin.lsb r2, SWO
+        jmp nr1
+nr3:    call iferr
+        jmp nrx
+; Manchester: the start bit's rise and its middle (fall); each bit: its first half at
+; 1.5 symbols after the last middle, then its middle edge within one symbol (none after a
+; low first half: the stop).
+mrx:    waitp SWO, 0
+        waitp SWO, 1            ; start bit
+        waitp SWO, 0            ; its middle
+        ldi r3, 8
+        ld r6, K_HH             ; 1.5 symbols from this middle edge to the next first half
+        ld r7, K_HL
+        tsetr r6, r7
+mr1:    twait
+        shin.lsb r2, SWO        ; first half = the bit
+        ld r6, K_1H
+        ld r7, K_1L
+        tsetr r6, r7
+        jz mr2
+        waitp.to SWO, 0         ; a 1: falls in the middle
+        jz mr4
+        jmp mr3
+mr2:    waitp.to SWO, 1         ; a 0: rises in the middle; no rise: the stop
+        jz mr5
+mr3:    ld r6, K_HH             ; anchored at this middle edge, so the decoder below may
+        ld r7, K_HL             ; take up to 1.5 symbols
+        tsetr r6, r7
+        djnz r3, mr1
+        call itm
+        ldi r3, 8
+        jmp mr1
+mr5:    cmpi r3, 8              ; stopped between bytes: the frame ends
+        jz mrx
+mr4:    call iferr              ; stopped inside a byte, or stuck high
+        jmp mrx
+
+; ITM packet decoder for the byte in r2 (D4.2). Uses r0, r1.
+itm:    ld r0, C_BYTES
+        addi r0, 1
+        st r0, C_BYTES
+        ld r1, D_MODE
+        cmpi r1, 0
+        jz ih
+        cmpi r1, 1
+        jz ipay
+        cmpi r1, 2
+        jz iskp
+        cmpi r1, 3
+        jz iskc
+        cmpi r2, 0              ; 4: out of sync, waiting for a synchronization packet
+        jz izero
+        cmpi r2, 0x80
+        jz isync
+        ldi r0, 0
+        st r0, D_ZERO
+        ret
+ipay:   txb r2                  ; a stimulus payload byte
+iskp:   ld r0, D_SKIP
+        addi r0, -1
+        st r0, D_SKIP
+        jnz iret
+        jmp im0
+iskc:   shl r2                  ; continuation bit clear: the last payload byte
+        jc iret
+        jmp im0
+ih:     cmpi r2, 0
+        jz izero
+        cmpi r2, 0x80
+        jz isync
+        ldi r0, 0
+        st r0, D_ZERO
+        cmpi r2, 0x70
+        jz iovf
+        mov r0, r2
+        ldi r1, 3
+        and r0, r1
+        jnz isrc
+        mov r0, r2
+        ldi r1, 0x0F
+        and r0, r1
+        jz its
+        cmpi r0, 0x08           ; bit 3 set, bits 1..0 00 (here: 08h or 0Ch) extension
+        jz iext
+        cmpi r0, 0x0C
+        jz iext
+        cmpi r2, 0x94           ; global timestamps
+        jz igts
+        cmpi r2, 0xB4
+        jz igts
+        jmp ierr
+izero:  ld r0, D_ZERO
+        addi r0, 1
+        jnc iz1
+        ldi r0, 0xFF
+iz1:    st r0, D_ZERO
+        ret
+isync:  ld r0, D_ZERO           ; 80h after 5 or more 00h
+        cmpi r0, 5
+        jc ierr
+        ld r0, C_SYNC
+        addi r0, 1
+        st r0, C_SYNC
+        ldi r0, 0
+        st r0, D_ZERO
+        jmp im0
+iovf:   ld r0, C_OVF
+        addi r0, 1
+        st r0, C_OVF
+        ret
+isrc:   cmpi r0, 3              ; payload 1, 2 or 4 bytes
+        jnz is1
+        ldi r0, 4
+is1:    st r0, D_SKIP
+        ldi r1, 4
+        test r2, r1
+        jnz ihw
+        txb r2                  ; instrumentation: the header byte to the host
+        ld r0, C_STIM
+        addi r0, 1
+        st r0, C_STIM
+        ldi r0, 1
+        st r0, D_MODE
+        ret
+ihw:    ld r0, C_HW             ; hardware source: skipped
+        addi r0, 1
+        st r0, C_HW
+        ldi r0, 2
+        st r0, D_MODE
+        ret
+its:    mov r0, r2              ; 10h..60h: local timestamp 2, one byte
+        shl r0
+        jnc its2
+        shl r0                  ; C0h..F0h: local timestamp 1, payload follows
+        jnc ierr                ; 90h..B0h: none of the packets
+igts:   ldi r0, 3
+        st r0, D_MODE
+its2:   ld r0, C_TS
+        addi r0, 1
+        st r0, C_TS
+        ret
+iext:   ld r0, C_EXT
+        addi r0, 1
+        st r0, C_EXT
+        shl r2                  ; C set: payload with continuation bits
+        jnc iret
+        ldi r0, 3
+        st r0, D_MODE
+        ret
+iferr:  ld r0, C_FERR           ; a framing error: count, and out of sync like ierr
+        addi r0, 1
+        st r0, C_FERR
+        jmp ier1
+ierr:   ld r0, C_HERR
+        addi r0, 1
+        st r0, C_HERR
+ier1:   ldi r0, 4
+        st r0, D_MODE
+        ldi r0, 0
+        st r0, D_ZERO
+        ret
+im0:    ldi r0, 0
+        st r0, D_MODE
+iret:   ret

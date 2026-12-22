@@ -1,0 +1,297 @@
+; delay line 의 tap 을 한 clock 범위로 쓸며 알려진 pattern 의 오류 수를 세어 eye 가운데 tap 을 고르고, 운용 중 보정값이 변하면 tap 을 비율로 다시 맞추거나 재학습을 요청하는 펌웨어
+; Eye training for a delay line (branch int5 part D3, docs/dly.md). A serial link with the
+; chip as the clock source: P3 = SCK, P2 = DIN through its input line (register 6),
+; P1 = DOUT through its output line (register 1). SCK idles low. Hart 0 only.
+;
+; One byte on the link (xbyte): DOUT gets the first bit a bit period before the first SCK
+; rise. Then per bit, BITP ticks: SCK rises, one tick later DOUT gets the next bit, two
+; ticks after the rise DIN is sampled, three ticks after it SCK falls. MSB first.
+;
+; Commands, one byte from the host FIFO:
+;   1       train the input line of DIN
+;   2       train the output line of DOUT, with the host's help
+;   3, n    transfer n bytes (1 to 255) after a check of the calibration
+;
+; Training. The calibration value cal is read once. Out of range (bit 7 of dlyr.cal
+; clear): the line stays off and the report says so. Else for tap = 0 to cal: the
+; register is written while the link rests, the byte PAT is sent and received M times, and
+; the number of wrong bytes goes to MAP + tap. Input line: a byte is wrong when the byte
+; received is not PAT. Output line: the chip cannot see what the peer received, so after
+; the M bytes of a tap it sends 0x80 | tap to the host and takes the peer's count of
+; wrong bytes from the host FIFO. The tap set at the end is the middle of the longest run
+; of taps without a wrong byte (its last tap - (length - 1) / 2; the first of two runs of
+; the same length); with no such tap the line is switched off.
+; Report, to the host FIFO: code, the dlyr.cal byte, the tap, the length of the run (the
+; eye in taps; in nanoseconds tap x 20 / cal), then MAP[0 .. cal] unless the code is 1.
+;   code 0  trained          1  cal out of range, line off          2  no eye, line off
+;
+; Transfer. Before the bytes move the firmware reads dlyr.cal again and sends one status
+; byte; with status 0 or 1 it then takes n bytes from the host, one at a time, sends each
+; on DOUT and returns the byte it received on DIN.
+;   0  nothing changed (also when no line is trained)
+;   1  cal has moved DRIFT taps or more since a trained line's tap was last set: the tap
+;      is now round(trained tap x cal / cal at training), the same delay in nanoseconds
+;   2  cal is RELIM taps or more from its value at the training of a line: nothing was
+;      written and no byte moves; the host should train that line again
+;   3  cal is out of range, so the chip bypasses every line: both registers are now 0,
+;      both lines count as not trained, no byte moves; later transfers run bypassed
+;
+; A register is written only by setreg and the status 3 path, after QUIET ticks in which
+; this hart changed no pin (SCK low), and at least BITP ticks before the next SCK rise:
+; the peer has to leave DIN alone that long after the last SCK fall (docs/dly.md, Rules
+; for a firmware).
+;
+; Results, kept in the data memory for DATA_R (L = 0x10 input line, 0x18 output line):
+;   L + 0  1 while the line is trained      L + 3  cal the present tap was worked out for
+;   L + 1  the trained tap                  L + 4  the present tap
+;   L + 2  cal at the training              L + 5  length of the run at the training
+;   0xA0 + tap   wrong bytes of M at that tap, of the last training of either line
+.equ SCK, 3
+.equ DIN, 2
+.equ DOUT, 1
+.equ IREG, DIN+4                ; delay line register of the input of DIN
+.equ OREG, DOUT                 ; and of the output of DOUT
+.equ M, 4                       ; pattern bytes per tap, 1 to 255
+.equ PAT, 0xA5                  ; the pattern byte
+.equ BITP, 8                    ; bit period in ticks (320 ns), 6 or more
+.equ QUIET, 4                   ; ticks without a pin change before a register write
+.equ DRIFT, 2                   ; change of cal that moves the taps
+.equ RELIM, 6                   ; change of cal since the training that asks for a new one
+.equ W_LP, 0x00                 ; the line in work: L_IN or L_OUT
+.equ W_N, 0x01                  ; byte count of a transfer
+.equ W_RUN, 0x02                ; training: length of the run of good taps so far,
+.equ W_LEN, 0x03                ; of the longest run,
+.equ W_END, 0x04                ; and the last tap of the longest run
+.equ L_IN, 0x10
+.equ L_OUT, 0x18
+.equ MAP, 0xA0
+
+        low SCK
+        low DOUT
+        ldi r0, 0
+        st r0, L_IN             ; the data memory keeps its bytes over a soft reset,
+        st r0, L_OUT            ; the delay line registers do not
+main:   rxb r0
+        cmpi r0, 1
+        jz c_in
+        cmpi r0, 2
+        jz c_out
+        cmpi r0, 3
+        jz xfer
+        jmp main
+c_in:   ldi r0, L_IN
+        jmp train
+c_out:  ldi r0, L_OUT
+
+; ============================================================ training of line W_LP
+train:  st r0, W_LP
+        ldi r2, 0
+        st r2, [r0]             ; not trained from here on
+        ldi r0, 0
+        call setreg             ; line off
+        dlyr.cal r7
+        mov r0, r7
+        shl r0                  ; C = in range
+        jnc norng               ; out of range: the line stays off
+        ldi r0, 0x3F
+        and r7, r0              ; r7 = cal, taps in one clock
+        ldi r6, 0               ; r6 = tap
+        st r6, W_RUN
+        st r6, W_LEN
+        st r6, W_END
+sweep:  ldi r0, 0x80
+        or r0, r6
+        call setreg
+        ldi r5, 0               ; r5 = wrong bytes at this tap
+        ldi r4, M
+        ldi r2, PAT
+tbyte:  mov r0, r2
+        call xbyte
+        cmp r3, r2
+        jz tgood
+        addi r5, 1              ; a wrong byte
+tgood:  djnz r4, tbyte
+        ld r0, W_LP
+        cmpi r0, L_OUT
+        jnz tmap
+        ldi r0, 0x80            ; output line: ask the host with 0x80 | tap,
+        or r0, r6
+        txb r0
+        rxb r5                  ; it answers with the peer's count of wrong bytes
+tmap:   ldi r0, MAP             ; map store
+        add r0, r6
+        st r5, [r0]
+        ld r1, W_RUN            ; r1 = length of the run of good taps that ends here
+        cmpi r5, 0
+        jnz bad
+        addi r1, 1
+        ld r0, W_LEN
+        cmp r0, r1
+        jnc nxt                 ; not longer than the longest so far
+        st r1, W_LEN
+        st r6, W_END
+        jmp nxt
+bad:    ldi r1, 0
+nxt:    st r1, W_RUN
+        cmp r6, r7
+        jz pick                 ; tap = cal was the last
+        addi r6, 1
+        jmp sweep
+pick:   ld r2, W_LEN            ; r2 = length of the longest run, r3 = its last tap
+        ld r3, W_END
+        cmpi r2, 0
+        jz noeye
+        mov r0, r2
+        addi r0, -1
+        shr r0
+        sub r3, r0              ; the middle: last tap - (length - 1) / 2
+        ldi r0, 0x80
+        or r0, r3
+        call setreg
+        ld r1, W_LP
+        ldi r0, 1
+        st r0, [r1]             ; trained
+        addi r1, 1
+        st r3, [r1]             ; the trained tap
+        addi r1, 1
+        st r7, [r1]             ; cal at the training
+        addi r1, 1
+        st r7, [r1]             ; cal of the present tap
+        addi r1, 1
+        st r3, [r1]             ; the present tap
+        addi r1, 1
+        st r2, [r1]             ; length of the run
+        ldi r0, 0               ; code 0: trained
+        jmp rep
+noeye:  ldi r0, 0
+        call setreg             ; every tap had a wrong byte: line off
+        ldi r3, 0
+        ldi r0, 2               ; code 2: no eye
+rep:    txb r0
+        ldi r0, 0x80
+        or r0, r7
+        txb r0                  ; the dlyr.cal byte
+        txb r3
+        txb r2
+        ldi r6, 0
+rmap:   ldi r0, MAP
+        add r0, r6
+        ld r5, [r0]
+        txb r5
+        cmp r6, r7
+        jz main
+        addi r6, 1
+        jmp rmap
+norng:  ldi r0, 1               ; code 1: cal out of range
+        txb r0
+        txb r7
+        ldi r0, 0
+        txb r0
+        txb r0
+        jmp main
+
+; ============================================================ transfer with a check of cal
+xfer:   rxb r0
+        st r0, W_N
+        ldi r5, 0               ; r5 = status
+        dlyr.cal r7
+        mov r0, r7
+        shl r0
+        jnc lost                ; out of range now
+        ldi r0, 0x3F
+        and r7, r0
+        ldi r6, L_IN            ; r6 = line record
+chk:    ld r0, [r6]
+        cmpi r0, 0
+        jz cnext                ; not trained: nothing to keep
+        st r6, W_LP
+        mov r1, r6
+        addi r1, 2
+        ld r2, [r1]             ; r2 = cal at the training
+        mov r0, r7
+        sub r0, r2
+        addi r0, RELIM+-1
+        cmpi r0, RELIM+RELIM+-1 ; C = 1: less than RELIM away, either way
+        jnc cfar                ; too far from the training: ask for a new one
+        addi r1, 1
+        ld r3, [r1]             ; cal of the present tap
+        mov r0, r7
+        sub r0, r3
+        addi r0, DRIFT+-1
+        cmpi r0, DRIFT+DRIFT+-1
+        jc cnext                ; moved less than DRIFT: the tap stays
+        st r7, [r1]
+        addi r1, -2
+        ld r4, [r1]             ; r4 = the trained tap
+        addi r1, 3              ; the present tap is counted up in the data memory
+        ldi r3, 0               ; to round(tap x cal / cal0) = (tap x cal + cal0 / 2) / cal0
+        st r3, [r1]
+        mov r0, r2
+        shr r0                  ; r0 = cal0 / 2, for rounding
+        cmpi r4, 0
+        jz sset
+smul:   add r0, r7              ; tap times: one more cal
+sdiv:   cmp r0, r2
+        jc snext
+        sub r0, r2              ; one more cal0 fits
+        ld r3, [r1]
+        addi r3, 1
+        st r3, [r1]
+        jmp sdiv
+snext:  djnz r4, smul
+sset:   ld r3, [r1]
+        ldi r0, 0x80
+        or r0, r3
+        call setreg
+        ldi r5, 1               ; status 1: a tap was moved
+cnext:  cmpi r6, L_OUT
+        jz cend
+        ldi r6, L_OUT
+        jmp chk
+cfar:   ldi r5, 2               ; status 2: train again
+cend:   txb r5
+        cmpi r5, 2
+        jnc main                ; status 2 or 3: no byte moves
+        ld r4, W_N
+xb:     rxb r0
+        call xbyte
+        txb r3
+        djnz r4, xb
+        jmp main
+lost:   ld r0, L_IN
+        ld r1, L_OUT
+        or r0, r1
+        jz cend                 ; no line was trained: nothing is lost, status 0
+        tset QUIET
+        twait
+        ldi r0, 0
+        dlyw IREG, r0
+        dlyw OREG, r0
+        st r0, L_IN
+        st r0, L_OUT
+        ldi r5, 3               ; status 3: bypassed
+        jmp cend
+
+; ============================================================ subroutines
+; setreg: the register of line W_LP = r0, written while the link rests. Changes r1.
+setreg: tset QUIET
+        twait
+        ld r1, W_LP
+        cmpi r1, L_OUT
+        jz sro
+        dlyw IREG, r0
+        ret
+sro:    dlyw OREG, r0
+        ret
+; xbyte: send r0 on DOUT and receive r3 on DIN, 8 bits. r0 comes back rotated by one
+; bit (nine shifts: the first bit is put out once more after the last SCK rise). Changes r1.
+xbyte:  ldi r1, 8
+        shout r0, DOUT
+        tset BITP
+xbit:   twait
+        high SCK
+        shout r0, DOUT          ; the next bit, one tick after the rise
+        shin r3, DIN            ; two ticks after the rise
+        low SCK
+        djnz r1, xbit
+        ret

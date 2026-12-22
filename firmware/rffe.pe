@@ -1,0 +1,454 @@
+; MIPI RFFE(SPMI 겸용) master(hart 0)와 slave(hart 1): SSC, 13 bit 명령 frame, 홀수 parity, register/extended 쓰기와 읽기, Register 0 쓰기, bus park, USID 프로그래밍, SPMI 상태 명령
+; MIPI RFFE v1.10 (docs/rffe.md); SPMI shares its frame layer (RFFE v1.10 Annex B).
+; Pins: SCLK (master push-pull, idle low) and SDATA (driven by whoever owns it, idle low
+; through a pull-down; RFFE puts the pull-down in the master, this chip has none, so the
+; board needs one). Defaults P0 = SCLK, P1 = SDATA for both harts: the two harts on the
+; same pins are a loopback (each writes SDATA only while it owns the line).
+; Bits go out MSB first and change after the rising edge of SCLK; every node reads them
+; at the falling edge (4.2.2). A sequence is: SSC (SDATA 1 for one SCLK period, then 0
+; for one, SCLK low, 6.2.1), a command frame SA3..SA0 C7..C0 P (6.2.2.1), more frames of
+; D7..D0 P (6.2.2.2), and a bus park cycle: the device letting go drives SDATA 0 while
+; SCLK is high and releases it at the falling edge (4.2.2.1, 6.2.4). Parity: the frame
+; has an odd number of ones (6.2.3).
+;
+; Hart 0, master. Host commands (FIFO), answers in brackets:
+;   01h sa a d       Register Write (010 a) [0]
+;   02h sa a         Register Read (011 a) [status, data]
+;   03h sa d         Register 0 Write (1 d6..d0) [0]
+;   04h sa a n d..   Extended Register Write of n = 1..16 bytes [0]
+;   05h sa a n       Extended Register Read of n = 1..16 bytes [status, n bytes]
+;   06h sa c         a command frame c alone (SPMI RESET 10h, SLEEP 11h, SHUTDOWN 12h,
+;                    WAKEUP 13h) [0]
+; status 0 good, 1 a read frame had even parity. Data memory 0x00: half SCLK period in
+; ticks (0 = 25, 500 kHz); 0xA0..0xAF the data bytes of the current command.
+;
+; Hart 1, slave. Registers 0..31 at 0xC0..0xDF (host DATA_W before the run; 0x1D
+; PRODUCT_ID, 0x1E MANUFACTURER_ID[7:0], 0x1F = {00, MANUFACTURER_ID[9:8], USID}).
+; Takes Register 0 Write, Register Write, Register Read, Extended Register Write and Read
+; (byte count 1..16, the address counts up and stays at FFh; registers above 1Fh are
+; not there: writes dropped, reads answered with a No Response Frame of nine 0s, 6.2.2.3)
+; for its USID; writes also for the broadcast SID 0 (6.5). A wrong command or address
+; frame parity drops the sequence, a wrong data frame parity only that byte (Table 11).
+; USID programming (6.8.3 method 1): Register Writes of PRODUCT_ID to 1Dh, MANUFACTURER
+; ID[7:0] to 1Eh and {00, MID[9:8], new USID} to 1Fh, in that order with nothing else
+; addressed to the slave between; 1Dh..1Fh are not written otherwise.
+; Data memory 0x01 bit 0: SPMI mode, takes the state commands 10h..13h (RFFE: reserved,
+; ignored); 0x02 last state command; 0x03 sequences taken; 0x04 parity errors;
+; 0x05 USID program step; 0x06 the USID (a copy of register 1Fh bits 3..0, kept by the
+; firmware).
+.equ M_SCLK, 0
+.equ M_SDATA, 1
+.equ S_SCLK, 0
+.equ S_SDATA, 1
+.equ S_SCLKM, 1                 ; 1 << S_SCLK
+.equ M_HALF, 0x00
+.equ S_MODE, 0x01
+.equ S_STATE, 0x02
+.equ S_SEQ, 0x03
+.equ S_PERR, 0x04
+.equ S_PRG, 0x05
+.equ S_USID, 0x06
+.equ MBUF, 0xA0
+.equ SREG, 0xC0
+
+; ---------------------------------------------------------------- hart 0: master
+; r0 command byte / temp, r1 bits sent or received, r2 temp, r3 bit count, r4 n or data,
+; r5 address or data, r6 SA, r7 host command; r2 status after a read
+        low M_SCLK
+        rel M_SDATA
+        ldi r0, 0x80            ; parity as a 1-bit CRC: x + 1, left aligned
+        ldi r1, 0
+        crcpoly r0, r1
+        ld r0, M_HALF
+        cmpi r0, 0
+        jnz mc
+        ldi r0, 25
+        st r0, M_HALF
+mc:     rxb r7                  ; 1..6
+        rxb r6                  ; SA
+        rxb r5                  ; address, data or command
+        cmpi r7, 4
+        jc mc5
+        cmpi r7, 6
+        jz mc7
+        rxb r4                  ; n
+        mov r0, r4              ; 0000 BC or 0010 BC, BC = n - 1
+        addi r0, -1
+        ldi r2, 0x0F
+        and r0, r2
+        cmpi r7, 5
+        jz mc4
+        ldi r2, MBUF            ; 4: the n data bytes
+        mov r3, r4
+mc3:    rxb r1
+        st r1, [r2]
+        addi r2, 1
+        djnz r3, mc3
+        jmp mseq
+mc4:    ldi r2, 0x20
+        or r0, r2
+        jmp mseq
+mc5:    cmpi r7, 3
+        jnz mc6
+        mov r0, r5              ; 3: 1 d6..d0
+        ldi r2, 0x80
+        or r0, r2
+        jmp mseq
+mc6:    mov r0, r5              ; 1: 010 a, 2: 011 a
+        ldi r2, 0x1F
+        and r0, r2
+        ldi r2, 0x40
+        or r0, r2
+        cmpi r7, 1
+        jnz mc8
+        rxb r4                  ; the data byte
+        jmp mseq
+mc8:    ldi r2, 0x20
+        or r0, r2
+        jmp mseq
+mc7:    mov r0, r5              ; 6: the command byte as given
+
+; SSC, then the command frame SA3..SA0 C7..C0 P.
+mseq:   ld r1, M_HALF           ; a fresh twait grid: the bus was idle
+        ldi r2, 0
+        tsetr r2, r1
+        twait
+        high M_SDATA            ; SSC: 1 for one period, then 0 for one (SCLK low)
+        twait
+        twait
+        low M_SDATA
+        twait
+        crcset r2, r2
+        mov r1, r6
+        shl r1
+        shl r1
+        shl r1
+        shl r1
+        ldi r3, 4
+        call mbits              ; SA
+        mov r1, r0
+        ldi r3, 8
+        call mbits              ; command
+        call mpar
+        cmpi r7, 1
+        jz mwr
+        cmpi r7, 2
+        jz mrd
+        cmpi r7, 4
+        jz mxw
+        cmpi r7, 5
+        jz mxr
+mpark:  call mbpc               ; 3, 6: bus park
+mok:    ldi r0, 0
+        txb r0
+        jmp mc
+mwr:    mov r0, r4              ; Register Write: one data frame
+        call mframe
+        jmp mpark
+mxw:    mov r0, r5              ; Extended Write: address frame, n data frames
+        call mframe
+        ldi r5, MBUF
+mxw1:   ld r0, [r5]
+        call mframe
+        addi r5, 1
+        djnz r4, mxw1
+        jmp mpark
+mrd:    ldi r4, 1               ; Register Read: one frame from the slave
+        jmp mrd1
+mxr:    mov r0, r5              ; Extended Read: address frame first
+        call mframe
+mrd1:   call mbpc               ; the master lets go
+        ldi r5, MBUF
+        mov r6, r4
+        ldi r7, 0x80            ; bit 7 stays 1 while every frame had odd parity
+mrd2:   call mrecv
+        st r1, [r5]
+        addi r5, 1
+        and r7, r2              ; r2 bit 7 = XOR of the 9 bits: 0 is even parity
+        djnz r4, mrd2
+        twait                   ; the slave's bus park: one more SCLK period
+        high M_SCLK
+        twait
+        low M_SCLK
+        shl r7                  ; status 0 good, 1 a frame with even parity
+        jc mrd3
+        ldi r7, 1
+mrd3:   txb r7
+        ldi r5, MBUF
+mrd4:   ld r0, [r5]
+        txb r0
+        addi r5, 1
+        djnz r6, mrd4
+        jmp mc
+
+; r3 bits of r1, MSB first, each fed to the CRC unit (the parity).
+mbits:  twait
+        high M_SCLK
+        shout r1, M_SDATA       ; r1[7] out; r1 rotates, so the bit is now r1[0]
+        crc r1, 1
+        twait
+        low M_SCLK
+        djnz r3, mbits
+        ret
+; A frame of r0: 8 bits and the parity bit.
+mframe: ldi r1, 0
+        crcset r1, r1
+        mov r1, r0
+        ldi r3, 8
+mf1:    twait
+        high M_SCLK
+        shout r1, M_SDATA
+        crc r1, 1
+        twait
+        low M_SCLK
+        djnz r3, mf1
+; The parity bit: odd number of ones in the frame.
+mpar:   crcgh r1                ; bit 7 = XOR of the bits so far
+        ldi r2, 0x80
+        xor r1, r2
+        twait
+        high M_SCLK
+        shout r1, M_SDATA
+        twait
+        low M_SCLK
+        ret
+; Bus park: 0 while SCLK is high, released at the falling edge.
+mbpc:   twait
+        high M_SCLK
+        low M_SDATA
+        twait
+        low M_SCLK
+        rel M_SDATA
+        ret
+; A frame from the slave: 8 bits into r1, read at the falling edges; r2 bit 7 = parity
+; check (1: odd, good).
+mrecv:  ldi r3, 0
+        crcset r3, r3
+        ldi r3, 9
+mr1:    twait
+        high M_SCLK
+        twait
+        low M_SCLK
+        shin r2, M_SDATA
+        crc r2, 1
+        cmpi r3, 1
+        jz mr2
+        shin r1, M_SDATA
+mr2:    djnz r3, mr1
+        crcgh r2
+        ret
+
+; ---------------------------------------------------------------- hart 1: slave
+; r0 temp, r1 frame data, r2 bits in, r3 register address (0..FFh), r4 bit count,
+; r5 SA, r6 command, r7 frames left
+hart1:  rel S_SDATA
+        ldi r0, 0x80
+        ldi r1, 0
+        crcpoly r0, r1
+        ldi r3, SREG+0x1F
+        ld r0, [r3]
+        ldi r1, 0x0F
+        and r0, r1
+        st r0, S_USID
+; Idle: an SSC is SDATA rising while SCLK is low (data only changes while SCLK is high).
+si0:    waitp S_SDATA, 0
+        waitp S_SDATA, 1
+        rdp r0
+        ldi r1, S_SCLKM
+        test r0, r1
+        jnz si0
+        waitp S_SDATA, 0        ; second half of the SSC
+        ldi r0, 0
+        crcset r0, r0
+        ldi r4, 4
+        call sbits              ; SA
+        mov r5, r2
+        ldi r0, 0x0F
+        and r5, r0
+        call sfrc               ; command and parity over all 13 bits
+        jnz sperr
+        mov r6, r1
+        ld r0, S_USID
+        cmp r5, r0
+        jz smine
+        cmpi r5, 0
+        jnz si0                 ; another slave's sequence
+        mov r0, r6              ; broadcast: writes only (not 011x xxxx, 001x xxxx)
+        ldi r1, 0xE0
+        and r0, r1
+        cmpi r0, 0x60
+        jz si0
+        cmpi r0, 0x20
+        jz si0
+smine:  mov r0, r6
+        shl r0
+        jc sreg0                ; 1 d6..d0: Register 0 Write
+        shl r0
+        jc sreg                 ; 01x a: Register Write or Read
+        mov r7, r6              ; byte count for 00xx BC
+        ldi r1, 0x0F
+        and r7, r1
+        addi r7, 1
+        shl r0
+        jc sxr                  ; 001x
+        shl r0
+        jc sstate               ; 0001: SPMI state commands
+        call sfr                ; 0000 BC: Extended Register Write, address frame
+        jnz sperr
+        mov r3, r1
+sxw1:   call sfr
+        jz sxw2
+        call sperc              ; wrong parity: only this byte is dropped
+        jmp sxw3
+sxw2:   call sput
+sxw3:   cmpi r3, 0xFF           ; the address counts up and stays at FFh
+        jz sxw4
+        addi r3, 1
+sxw4:   djnz r7, sxw1
+        jmp sdone
+sxr:    shl r0
+        jc si0                  ; 0011x: Long forms, not taken
+        call sfr                ; 0010 BC: Extended Register Read, address frame
+        jnz sperr
+        mov r3, r1
+        jmp srd
+sreg0:  mov r0, r6              ; Register 0 Write: bits 6..0, bit 7 kept
+        ldi r1, 0x7F
+        and r0, r1
+        ldi r3, SREG
+        ld r1, [r3]
+        ldi r2, 0x80
+        and r1, r2
+        or r0, r1
+        st r0, [r3]
+        jmp sdone
+sreg:   mov r3, r6              ; Register Write / Read, address bits 4..0
+        ldi r1, 0x1F
+        and r3, r1
+        shl r0
+        jc srd1
+        call sfr
+        jnz sperr
+        call sput               ; (the USID steps are kept)
+        jmp scnt
+srd1:   ldi r7, 1
+; Read: the master's bus park, then r7 frames from register r3 on, then the slave's
+; bus park. Above 1Fh a No Response Frame (nine 0s).
+srd:    waitp S_SCLK, 1
+        waitp S_SCLK, 0
+srd2:   ldi r1, 0
+        ldi r0, 0
+        cmpi r3, 0x20
+        jnc srd4
+        mov r1, r3
+        addi r1, SREG
+        ld r1, [r1]
+        crcset r0, r0
+        crc r1, 8
+        crcgh r0                ; bit 7 = XOR of the data: the parity is its complement
+        ldi r2, 0x80
+        xor r0, r2
+srd4:   ldi r4, 8
+srd5:   waitp S_SCLK, 1
+        shout r1, S_SDATA
+        waitp S_SCLK, 0
+        djnz r4, srd5
+        waitp S_SCLK, 1
+        shout r0, S_SDATA       ; parity
+        cmpi r3, 0xFF
+        jz srd6
+        addi r3, 1
+srd6:   waitp S_SCLK, 0
+        djnz r7, srd2
+        waitp S_SCLK, 1         ; bus park: 0 while SCLK is high, released at the fall
+        low S_SDATA
+        waitp S_SCLK, 0
+        rel S_SDATA
+sdone:  ldi r0, 0               ; a command other than a USID step ends the USID sequence
+        st r0, S_PRG
+scnt:   ld r0, S_SEQ
+        addi r0, 1
+        st r0, S_SEQ
+        jmp si0
+sstate: ld r0, S_MODE           ; SPMI: RESET, SLEEP, SHUTDOWN, WAKEUP
+        shr r0
+        jnc si0                 ; RFFE: reserved, ignored
+        cmpi r6, 0x14
+        jnc si0
+        st r6, S_STATE
+        jmp sdone
+sperr:  call sperc
+        jmp si0
+
+; r4 bits in at the falling edges, MSB first into r2, each fed to the parity.
+sbits:  waitp S_SCLK, 1
+        waitp S_SCLK, 0
+        shin r2, S_SDATA
+        crc r2, 1
+        djnz r4, sbits
+        ret
+; A 9-bit frame: data into r1; Z = 1 when the number of ones is odd (good). sfrc goes on
+; with the parity of the bits already counted (the command frame).
+sfr:    ldi r4, 0
+        crcset r4, r4
+sfrc:   ldi r4, 9
+sf1:    waitp S_SCLK, 1
+        waitp S_SCLK, 0
+        shin r2, S_SDATA
+        crc r2, 1
+        cmpi r4, 2
+        jnz sf2
+        mov r1, r2              ; the eight data bits
+sf2:    djnz r4, sf1
+        crcgh r2
+        ldi r0, 0x80
+        xor r2, r0
+        and r2, r0
+        ret
+sperc:  ld r0, S_PERR
+        addi r0, 1
+        st r0, S_PERR
+        ret
+; Store r1 in register r3. Above 1Fh: dropped. 1Dh..1Fh: the USID steps only.
+sput:   cmpi r3, 0x1D
+        jnc sp1
+        mov r0, r3
+        addi r0, SREG
+        st r1, [r0]
+        jmp spx
+sp1:    cmpi r3, 0x20
+        jnc spx
+        mov r0, r3
+        addi r0, SREG
+        ld r0, [r0]             ; PRODUCT_ID, MANUFACTURER_ID[7:0] or 1Fh
+        cmpi r3, 0x1F
+        jz sp3
+        cmp r1, r0              ; 1Dh / 1Eh: the value must match
+        jnz spx
+        ld r0, S_PRG
+        mov r2, r3              ; step 0 for 1Dh, 1 for 1Eh
+        addi r2, 0xE3           ; - 1Dh
+        cmp r0, r2
+        jnz spx
+        addi r0, 1
+        st r0, S_PRG
+        ret
+sp3:    ld r2, S_PRG            ; 1Fh: after both steps, with MANUFACTURER_ID[9:8]
+        cmpi r2, 2
+        jnz spx
+        mov r2, r1
+        xor r2, r0
+        ldi r4, 0x30
+        and r2, r4
+        jnz spx
+        ldi r4, 0x0F
+        and r1, r4
+        st r1, S_USID
+        ldi r4, 0xF0
+        and r0, r4
+        or r0, r1
+        ldi r4, SREG+0x1F
+        st r0, [r4]
+spx:    ldi r0, 0
+        st r0, S_PRG
+        ret

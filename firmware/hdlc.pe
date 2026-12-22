@@ -1,0 +1,590 @@
+; 비트 동기 HDLC(RFC 1662 5장) 송신기(hart 0)와 수신기(hart 1): flag, zero 삽입과 제거, FCS-16 또는 FCS-32, NRZ 또는 NRZI, abort, 긴 수신 버퍼 선택
+; Bit-synchronous HDLC-like framing, RFC 1662 chapter 5 (docs/hdlc.md).
+; Hart 0 sends frames with its own clock: TXD changes one tick after each falling edge of
+; TXC, the receiver samples at the rising edge. Between frames it sends flags (5.4).
+; Hart 1 receives on RXC/RXD (sampled at the rising edge of RXC) and reports each good
+; frame to the host FIFO.
+; MODE (data memory 0x0C, written by the host before the run, read by both harts):
+;   bit 0  NRZI line coding (a 0 bit changes the line level, a 1 keeps it), else NRZ
+;   bit 1  32-bit FCS (RFC 1662 C.3), else the 16-bit FCS (C.2)
+;   bit 2  long receive: one receive buffer in the frame buffer (128 octets with the FCS);
+;          the transmitter's buffer moves to the data memory (95 octets)
+; One-chip loopback: assemble with RXC = TXC and RXD = TXD.
+.equ TXC, 0
+.equ TXD, 1
+.equ RXC, 2
+.equ RXD, 3
+.equ HALF, 25           ; half a bit in ticks: 500 kbit/s
+.equ TXB, 0x20          ; transmit buffer: n, then the octets (frame buffer, 127 octets)
+.equ TXBL, 0xA0         ; in long receive mode (data memory, 95 octets)
+.equ BUFA, 0xA0         ; receive buffer A 0xA0..0xCF, buffer B 0xD0..0xFF
+.equ BUFSZ, 48          ; octets per receive buffer, FCS included
+.equ FBUF, 0x20         ; long receive buffer: the frame buffer, 128 octets
+; Data memory
+.equ RC0, 0x00          ; receiver's 32-bit FCS register, low octet first (0x00..0x03)
+.equ TC0, 0x04          ; transmitter's (0x04..0x07)
+.equ FCSB, 0x08         ; FCS octets as sent (0x08..0x0B)
+.equ MODE, 0x0C
+.equ TXBA, 0x0D         ; transmitter: buffer base
+.equ TFL, 0x0E          ; transmitter: FCS length 2 or 4
+.equ TSTP, 0x0F         ; transmitter: frame start steps done (3: ready)
+.equ RGOOD, 0x10        ; counters
+.equ RFCS, 0x11
+.equ RABT, 0x12
+.equ RINV, 0x13
+.equ ROVR, 0x14
+.equ TFRM, 0x15
+.equ TABT, 0x16
+.equ TNMAX, 0x17        ; transmitter: largest n
+.equ TFLX, 0x18         ; transmitter: FCS octets of this frame, 0 for an abort
+.equ FLAGB, 0x19        ; transmitter: the flag as line levels (NRZ 0x7E; NRZI 0x80, 0x7F)
+.equ TSV, 0x1A          ; transmitter: two saved registers (0x1A, 0x1B)
+.equ RSZ, 0x1C          ; receiver: buffer size
+.equ RFL, 0x1D          ; receiver: FCS length
+.equ RSV, 0x1E          ; receiver: two saved registers (0x1E, 0x1F)
+
+; ---------------- hart 0: transmitter ----------------
+; r0 octet on the wire, r1 bits left, r2 octets left, r3 run of ones, r4 temp,
+; r5 buffer pointer, r6 octets still wanted from the host (idle) / stage (0 data, 1 FCS),
+; r7 NRZI: the line level (0x00 or 0xFF)
+        ldi r4, 0x84
+        ldi r5, 0x08
+        crcpoly r4, r5          ; FCS-16, reflected x^16 + x^12 + x^5 + 1
+        ld r4, MODE
+        ldi r0, 0x7E
+        ldi r1, 2
+        ldi r5, TXB
+        ldi r6, 127
+        shr r4
+        jnc tm1
+        ldi r0, 0x80            ; NRZI flag from a high line: 0 low 1 1 1 1 1 1 0 high
+tm1:    shr r4
+        jnc tm2
+        ldi r1, 4
+tm2:    shr r4
+        jnc tm3
+        ldi r5, TXBL
+        ldi r6, 95
+tm3:    st r0, FLAGB
+        st r1, TFL
+        st r5, TXBA
+        st r6, TNMAX
+        ldi r4, 0
+        st r4, TSTP
+        high TXC
+        high TXD
+        ldi r7, 0xFF            ; line level: high
+        call tci                ; fresh FCS registers
+        tset HALF
+        ldi r6, 1               ; first wanted: the length octet n
+        ldi r3, 0
+; Time fill: flags (as line levels, so NRZI costs nothing here), one host octet at most
+; per bit while octets are wanted; once all are in, the low halves prepare the frame.
+idle:   ld r0, FLAGB
+        ldi r1, 8
+ifl:    twait
+        low TXC
+        shout.lsb r0, TXD
+        cmpi r6, 0
+        jz prep
+        rxb.nb r4
+        jz ifl2
+        st r4, [r5]
+        ld r2, TXBA
+        cmp r5, r2
+        jz ifn                  ; the length octet n
+        ld r2, TSTP
+        cmpi r2, 0xFF
+        jz ifd                  ; n too long for the buffer: octets dropped
+        addi r5, 1
+        addi r6, 0xFF
+        ld r2, TFL              ; the FCS of every data octet as it comes
+        cmpi r2, 2
+        jnz ifc
+        crc.lsb r4, 8
+        jmp ifl2
+ifc:    call c32t               ; 32-bit FCS: about 45 ticks, then a fresh half period
+        tset HALF               ; (only the time fill gets longer)
+        jmp ifl2
+ifn:    addi r5, 1
+        ldi r6, 0x7F            ; want n & 0x7F data octets
+        and r6, r4
+        jz ifz
+        ld r2, TNMAX
+        cmp r2, r6
+        jnc ifl2
+        ldi r2, 0xFF            ; longer than the buffer: take the octets, drop them
+        st r2, TSTP
+        jmp ifl2
+ifd:    addi r6, 0xFF
+        jmp ifl2
+ifz:    ld r5, TXBA             ; n = 0 or 0x80: ignored
+        ldi r6, 1
+ifl2:   twait
+        high TXC
+        djnz r1, ifl
+        cmpi r6, 0
+        jnz idle                ; still waiting for host octets
+        ld r4, TSTP
+        cmpi r4, 3
+        jnz idle                ; frame not prepared yet: one more flag
+; The flag just sent opens the frame.
+tgo:    ldi r4, 0
+        st r4, TSTP
+        ld r4, MODE
+        shr r4
+        jc tloadn
+; NRZ data: TXD is the bit.
+tload:  ld r0, [r5]
+        addi r5, 1
+        ldi r1, 8
+tbit:   cmpi r3, 5
+        jz tstuf                ; five ones sent: insert a 0 (5.2)
+        twait
+        low TXC
+        shout.lsb r0, TXD       ; LSB first (5.5); the bit sent is now r0[7]
+        cmpi r0, 0x80
+        jc tb0
+        addi r3, 1
+        jmp tb1
+tb0:    ldi r3, 0
+tb1:    twait
+        high TXC
+        djnz r1, tbit
+        djnz r2, tload
+        cmpi r6, 1
+        jz tend                 ; the FCS has gone out
+        ldi r6, 1               ; the FCS octets (prepared), or an abort
+        ldi r5, FCSB
+        ld r2, TFLX
+        cmpi r2, 0
+        jnz tload
+        jmp tabort
+tstuf:  twait
+        low TXC
+        low TXD
+        ldi r3, 0
+        twait
+        high TXC
+        jmp tbit
+tend:   cmpi r3, 5              ; the last five bits of the FCS were ones: their 0 too
+        jnz tend2
+        twait
+        low TXC
+        low TXD
+        twait
+        high TXC
+        jmp tend2
+; NRZI data: a 0 changes the level r7, a 1 keeps it.
+tloadn: ld r0, [r5]
+        addi r5, 1
+        ldi r1, 8
+tbitn:  cmpi r3, 5
+        jz tstufn
+        shr r0                  ; LSB first
+        jc tbn1
+        ldi r4, 0xFF
+        xor r7, r4
+        ldi r3, 0
+        jmp tbn2
+tbn1:   addi r3, 1
+tbn2:   twait
+        low TXC
+        shout.lsb r7, TXD
+        twait
+        high TXC
+        djnz r1, tbitn
+        djnz r2, tloadn
+        cmpi r6, 1
+        jz tendn
+        ldi r6, 1
+        ldi r5, FCSB
+        ld r2, TFLX
+        cmpi r2, 0
+        jnz tloadn
+        jmp tabort
+tstufn: ldi r4, 0xFF
+        xor r7, r4
+        ldi r3, 0
+        twait
+        low TXC
+        shout.lsb r7, TXD
+        twait
+        high TXC
+        jmp tbitn
+tendn:  cmpi r3, 5
+        jnz tendn2
+        ldi r4, 0xFF
+        xor r7, r4
+        twait
+        low TXC
+        shout.lsb r7, TXD
+        twait
+        high TXC
+tendn2: ld r4, TFRM
+        addi r4, 1
+        st r4, TFRM
+tfb:    ldi r4, 0x7F            ; NRZI: the next flags start from the level r7
+        cmpi r7, 0
+        jz tfb1
+        ldi r4, 0x80
+tfb1:   st r4, FLAGB
+        jmp tdone
+tend2:  ld r4, TFRM
+        addi r4, 1
+        st r4, TFRM
+tdone:  ld r5, TXBA
+        ldi r6, 1
+        ldi r3, 0
+        jmp idle                ; the first idle flag closes the frame
+tabort: ldi r1, 8               ; eight ones, not stuffed: an abort (5.3)
+        ldi r0, 0xFF
+        ld r4, MODE
+        shr r4
+        jnc tab1
+        mov r0, r7              ; NRZI: no change of level
+tab1:   twait
+        low TXC
+        shout.lsb r0, TXD
+        twait
+        high TXC
+        djnz r1, tab1
+        ld r4, TABT
+        addi r4, 1
+        st r4, TABT
+        ld r4, MODE
+        shr r4
+        jc tfb
+        jmp tdone
+
+; All octets are in (r6 = 0): the low halves of the flags prepare the frame, one step
+; each, so that no half period gets longer (16-bit FCS). TSTP 0: the FCS as sent into
+; FCSB; 1: pointer, count, abort; 2: fresh FCS registers for the next frame; 3: ready;
+; 0xFF: the octets of a too long n were dropped, wait for the next n.
+prep:   ld r4, TSTP
+        cmpi r4, 1
+        jc pr0
+        jz pr1
+        cmpi r4, 3
+        jc pr2
+        jz ifl2
+        ld r5, TXBA
+        ldi r6, 1
+        ldi r4, 0
+        st r4, TSTP
+        jmp ifl2
+pr2:    call tci
+        ldi r4, 3
+        st r4, TSTP
+        jmp ifl2
+pr0:    ldi r2, 0xFF            ; FCS = complement, least significant octet first
+        ld r4, TFL
+        cmpi r4, 2
+        jnz pr32
+        crcgl r4
+        xor r4, r2
+        st r4, FCSB
+        crcgh r4
+        xor r4, r2
+        st r4, FCSB+1
+        jmp pr9
+pr32:   ld r4, TC0
+        xor r4, r2
+        st r4, FCSB
+        ld r4, TC0+1
+        xor r4, r2
+        st r4, FCSB+1
+        ld r4, TC0+2
+        xor r4, r2
+        st r4, FCSB+2
+        ld r4, TC0+3
+        xor r4, r2
+        st r4, FCSB+3
+        tset HALF               ; 32-bit FCS: a longer time fill half
+pr9:    ldi r4, 1
+        st r4, TSTP
+        jmp ifl2
+pr1:    ld r4, TXBA
+        ld r2, [r4]             ; n
+        addi r4, 1
+        mov r5, r4
+        ld r4, TFL
+        cmpi r2, 0x80
+        jc pr1a
+        ldi r4, 0               ; n bit 7: an abort instead of the FCS
+pr1a:   st r4, TFLX
+        ldi r4, 0x7F
+        and r2, r4
+        ldi r4, 2
+        st r4, TSTP
+        jmp ifl2
+
+; Fresh FCS registers: PPPINITFCS16 in the CRC unit, PPPINITFCS32 in TC0..TC0+3.
+tci:    ldi r4, 0xFF
+        crcset r4, r4
+        st r4, TC0
+        st r4, TC0+1
+        st r4, TC0+2
+        st r4, TC0+3
+        ret
+
+; 32-bit FCS (RFC 1662 C.3, reflected 0xEDB88320) of the octet r4 with the 16-bit CRC
+; unit, two passes: the low half L with 0x8320 and the octet, the high half H with 0xEDB8
+; and u. With idx = L[7:0] ^ d, x = idx & 15 (x shifts kept to 8 bits):
+;   Hinj = H[7:0] ^ x<<4 ^ x<<5 ^ x<<6  (bits of H that shift into L during the octet)
+;   u    = idx ^ H[7:0] ^ x<<4 ^ x<<5   (makes the H pass see the 32-bit feedback)
+;   L' = pass1(L, 0x8320, d) ^ Hinj << 8,  H' = pass2(H, 0xEDB8, u)
+; (test_hdlc.py checks it against the C.3 table method.) Keeps r5, r6, r7; r3 = 0 after.
+c32t:   st r0, TSV
+        st r1, TSV+1
+        ld r0, TC0
+        xor r0, r4              ; idx
+        mov r1, r0
+        shl r1
+        shl r1
+        shl r1
+        shl r1                  ; x << 4
+        ld r2, TC0+2
+        xor r2, r1
+        shl r1
+        xor r2, r1
+        xor r0, r2              ; u
+        shl r1
+        xor r2, r1              ; Hinj
+        ldi r1, 0x83
+        ldi r3, 0x20
+        crcpoly r1, r3
+        ld r1, TC0+1
+        ld r3, TC0
+        crcset r1, r3
+        crc.lsb r4, 8
+        crcgh r1
+        xor r1, r2
+        st r1, TC0+1
+        crcgl r1
+        st r1, TC0
+        ldi r1, 0xED
+        ldi r3, 0xB8
+        crcpoly r1, r3
+        ld r1, TC0+3
+        ld r3, TC0+2
+        crcset r1, r3
+        crc.lsb r0, 8
+        crcgh r1
+        st r1, TC0+3
+        crcgl r1
+        st r1, TC0+2
+        ld r0, TSV
+        ld r1, TSV+1
+        ldi r3, 0
+        ret
+
+; ---------------- hart 1: receiver ----------------
+; r0 octet being received, r1 bits left / counter address, r2 store pointer, r3 run of
+; ones, r4 bit read / temp, r5 octets in the frame (0xFF: too long), r6 buffer base,
+; r7 0x80 for NRZ, or the last line level (0 or 1) for NRZI
+hart1:
+        ldi r4, 0x84
+        ldi r5, 0x08
+        crcpoly r4, r5
+        ld r4, MODE
+        ldi r7, 0x80
+        shr r4
+        jnc rm0
+        ldi r7, 1
+rm0:    ldi r1, 2
+        shr r4
+        jnc rm1
+        ldi r1, 4
+rm1:    st r1, RFL
+        ldi r6, BUFA
+        ldi r5, BUFSZ
+        shr r4
+        jnc rm2
+        ldi r6, FBUF
+        ldi r5, 128
+rm2:    st r5, RSZ
+; Hunt: a 0, six ones, a 0.
+rhunt:  ldi r3, 0
+rh1:    call rdb
+        jz rh0
+        addi r3, 1
+        jmp rh1
+rh0:    cmpi r3, 6
+        ldi r3, 0
+        jnz rh1
+rstart: ldi r4, 0xFF
+        crcset r4, r4           ; PPPINITFCS16 (the 32-bit one at the first octet, c32r)
+        ldi r1, 8
+        mov r2, r6
+        ldi r5, 0
+        ldi r3, 0
+rb:     call rdb                ; Z = 1: the bit is 0
+        jz rb0
+        addi r3, 1
+        cmpi r3, 6
+        jz rsix
+        shr r0                  ; LSB first: the bit enters at bit 7
+        addi r0, 0x80
+        djnz r1, rb
+        jmp rbyte
+rb0:    cmpi r3, 5
+        ldi r3, 0
+        jz rb                   ; a 0 after five ones: inserted, dropped (5.2)
+        shr r0
+        djnz r1, rb
+rbyte:  ldi r1, 8
+        ld r4, RSZ
+        cmp r5, r4
+        jnc rfull
+        st r0, [r2]
+        addi r2, 1
+        addi r5, 1
+        ld r4, RFL
+        cmpi r4, 2
+        jnz rb32
+        crc.lsb r0, 8
+        jmp rb
+rb32:   call c32r
+        jmp rb
+rfull:  ldi r5, 0xFF
+        jmp rb
+; Six ones: a flag if the next bit is 0, an abort if it is 1. Judge the frame now.
+; Ending on an octet boundary leaves r1 = 2 (the flag's 0 and five ones shifted in).
+rsix:   cmpi r1, 2
+        ldi r1, RINV
+        jnz r7th                ; not a whole number of octets
+        cmpi r5, 0xFF
+        jz r7th                 ; too long
+        ld r4, RFL
+        addi r4, 2
+        cmp r5, r4
+        jnc rs4
+        cmpi r5, 0
+        jnz r7th                ; too short (5.3: 4 octets with the 16-bit FCS; 6 with 32)
+        ldi r1, 0               ; two flags: an empty frame, nothing counted (3.1)
+        jmp r7th
+rs4:    ldi r1, RFCS
+        cmpi r4, 4              ; r4 = FCS length + 2
+        jnz rs32
+        crcgh r0
+        cmpi r0, 0xF0           ; PPPGOODFCS16 = 0xF0B8
+        jnz r7th
+        crcgl r0
+        cmpi r0, 0xB8
+        jnz r7th
+rs9:    ldi r1, RGOOD
+r7th:   call rdb
+        jnz rabort              ; seven ones
+        cmpi r1, RGOOD
+        jz rgood
+        cmpi r1, 0
+        jz rstart               ; this flag also opens the next frame
+rcnt:   ld r0, [r1]
+        addi r0, 1
+        st r0, [r1]
+        jmp rstart
+rs32:   ld r0, RC0+3            ; PPPGOODFCS32 = 0xDEBB20E3
+        cmpi r0, 0xDE
+        jnz r7th
+        ld r0, RC0+2
+        cmpi r0, 0xBB
+        jnz r7th
+        ld r0, RC0+1
+        cmpi r0, 0x20
+        jnz r7th
+        ld r0, RC0
+        cmpi r0, 0xE3
+        jnz r7th
+        jmp rs9
+rgood:  ld r4, RFL              ; report: data octets, bit 6 = buffer B (two buffers;
+        sub r5, r4              ; FBUF has bit 6 clear: the count alone)
+        ldi r0, 0x40
+        and r0, r6
+        or r0, r5
+        txb.nb r0
+        jnz rsw
+        ld r0, ROVR
+        addi r0, 1
+        st r0, ROVR
+rsw:    cmpi r6, FBUF
+        jz rcnt
+        ldi r0, 0x70            ; next frame into the other buffer
+        xor r6, r0
+        jmp rcnt
+rabort: cmpi r5, 0
+        jz rhunt                ; ones with no octet received: idle line, not counted
+        ld r0, RABT
+        addi r0, 1
+        st r0, RABT
+        jmp rhunt
+
+; One bit at the rising edge of RXC. Returns Z = 1 for a 0 bit. NRZ: the level. NRZI:
+; a change of level from the last bit is a 0 (r7 keeps the level).
+rdb:    cmpi r7, 0x80
+        jnz rdn
+        waitp RXC, 0
+        waitp RXC, 1
+        shin r4, RXD
+        ret
+rdn:    ldi r4, 0
+        waitp RXC, 0
+        waitp RXC, 1
+        shin r4, RXD            ; r4 = level
+        xor r4, r7              ; r4 = 1: changed
+        xor r7, r4              ; r7 = level
+        cmpi r4, 1
+        ret
+
+; 32-bit FCS of the octet r0, as c32t, into RC0..RC0+3; the first octet of a frame
+; (r5 = 1) starts from PPPINITFCS32. Keeps r0, r2, r3, r5, r6, r7; r1 = 8 after.
+c32r:   cmpi r5, 1
+        jnz c32r1
+        ldi r4, 0xFF
+        st r4, RC0
+        st r4, RC0+1
+        st r4, RC0+2
+        st r4, RC0+3
+c32r1:  st r5, RSV
+        st r6, RSV+1
+        ld r4, RC0
+        xor r4, r0              ; idx
+        mov r1, r4
+        shl r1
+        shl r1
+        shl r1
+        shl r1
+        ld r5, RC0+2
+        xor r5, r1
+        shl r1
+        xor r5, r1
+        xor r4, r5              ; u
+        shl r1
+        xor r5, r1              ; Hinj
+        ldi r1, 0x83
+        ldi r6, 0x20
+        crcpoly r1, r6
+        ld r1, RC0+1
+        ld r6, RC0
+        crcset r1, r6
+        crc.lsb r0, 8
+        crcgh r1
+        xor r1, r5
+        st r1, RC0+1
+        crcgl r1
+        st r1, RC0
+        ldi r1, 0xED
+        ldi r6, 0xB8
+        crcpoly r1, r6
+        ld r1, RC0+3
+        ld r6, RC0+2
+        crcset r1, r6
+        crc.lsb r4, 8
+        crcgh r1
+        st r1, RC0+3
+        crcgl r1
+        st r1, RC0+2
+        ld r5, RSV
+        ld r6, RSV+1
+        ldi r1, 8
+        ret

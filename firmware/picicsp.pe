@@ -1,0 +1,600 @@
+; PIC ICSP 저전압 프로그래밍: hart 0 은 PIC16F1847 target 흉내(MCHP key, 6 bit 명령, 14 bit data, latch 와 row 쓰기, bulk erase), hart 1 은 호스트 명령으로 key 와 row 쓰기를 하는 programmer
+; PIC low-voltage ICSP (docs/picicsp.md), after the Microchip PIC16F/LF1847/PIC12F/LF1840
+; Memory Programming Specification (DS41439A, 2010): 3.0 memory map, 4.2 LVP entry, 4.3
+; commands (Table 4-1), 5.0 latches (Table 4-2), 8.0 Table 8-1 timing.
+; Pins: P2 ICSPCLK, P3 ICSPDAT, P5 MCLR (low = program/verify). Commands of 6 bits and
+; data of 16 clocks (0, 14 bits, 0), LSb first; data changes after the ICSPCLK rise and
+; is taken at the fall.
+;
+; Hart 0, the target (a PIC16F1847, 8K words, rows of 32): with MCLR low it waits for the
+; 32-bit key 4D434850h ('MCHP') LSb first plus a 33rd clock, then takes commands with the
+; address at 0000h: Load Configuration (00h, address 8000h), Load Data for Program
+; Memory (02h), Read Data from Program Memory (04h), Increment Address (06h), Reset
+; Address (16h), Begin Internally Timed Programming (08h: the 32 latches of the row of
+; the address, flash AND latch, latches back to 3FFFh; 2.5 ms, 5 ms in configuration
+; space), Bulk Erase Program Memory (09h, 5 ms: program memory, Configuration Words, and
+; the user IDs when the address is 8000h..8008h), Row Erase (11h, 2.5 ms), and the data
+; memory commands 03h, 05h (read 00FFh), 0Bh (5 ms) without a data memory. Program memory
+; 0000h..003Fh is stored in the frame buffer (erased at start; the rest reads 3FFFh); configuration space
+; 8000h..800Ah in the data memory (device ID 1483h, read only; calibration words
+; 2C5Ah, 1F3Eh, not erased). Commands while a programming cycle runs are counted and
+; ignored. MCLR high leaves the mode.
+;
+; Hart 1, the programmer, run by host commands (FIFO):
+;   01h          MCLR low, ICSPCLK and ICSPDAT low, TENTH, the key and a 33rd clock -> [0]
+; The programmer leaves TDLY (two half periods) after every command and data word.
+;   02h c        command c without data -> [0]
+;   03h c lo hi  command c with a data word -> [0]
+;   04h c        command c, then 16 clocks reading ICSPDAT -> [lo, hi]
+;   05h c n      command c, then n x 100 us -> [0] (erase or programming wait)
+;   06h r, 64 bytes  row r: Reset Address, r x 32 Increment Address, 32 x (Load Data for
+;                Program Memory, Increment Address but after the last), Begin Internally
+;                Timed Programming, TPINT -> [0]
+;   07h r        row r read: Reset Address, increments, 32 x (Read, Increment) -> 64 bytes
+;   08h          MCLR high, ICSPCLK and ICSPDAT released -> [0]
+.equ CLK, 2
+.equ DAT, 3
+.equ MCLR, 5
+; target
+.equ PCH, 0x00          ; address
+.equ PCL, 0x01
+.equ BCNT, 0x02         ; busy: 65535-tick periods after the timer
+.equ C_KEY, 0x03        ; entries
+.equ C_EARLY, 0x04      ; commands while busy
+.equ C_WR, 0x05         ; rows written
+.equ CFG, 0x06         ; 8000h..800Ah, low byte first
+.equ FB, 0x20           ; program memory 0000h..003Fh, low byte first (frame buffer)
+.equ LAT, 0xA0          ; 32 latches, low byte first
+; programmer
+.equ HP, 0x1C           ; ICSPCLK half period in ticks (0: 50, 250 kHz)
+.equ MODE, 0x1E
+
+; ---------------- hart 0: target ----------------
+        ldi r1, CFG
+        ldi r2, 0xFF
+        ldi r3, 0x3F
+cf1:    st r2, [r1]             ; 3FFFh: user IDs, Configuration Words
+        addi r1, 1
+        st r3, [r1]
+        addi r1, 1
+        cmpi r1, CFG+22
+        jnz cf1
+        ldi r0, 0
+        st r0, CFG+8            ; 8004h, 8005h reserved: 0
+        st r0, CFG+9
+        st r0, CFG+10
+        st r0, CFG+11
+        st r0, BCNT
+        st r0, C_KEY
+        st r0, C_EARLY
+        st r0, C_WR
+        ldi r0, 0x83            ; 8006h device ID: DEV 010100100, REV 00011
+        st r0, CFG+12
+        ldi r0, 0x14
+        st r0, CFG+13
+        ldi r0, 0x5A            ; calibration words 2C5Ah, 1F3Eh
+        st r0, CFG+18
+        ldi r0, 0x2C
+        st r0, CFG+19
+        ldi r0, 0x3E
+        st r0, CFG+20
+        ldi r0, 0x1F
+        st r0, CFG+21
+        ldi r1, FB              ; program memory erased
+        call ers
+        call latff
+
+off:    rel DAT
+        waitp MCLR, 0
+kst:    ldi r6, 0               ; key bits matched
+        ldi r4, 0x50            ; 'P', 'H', 'C', 'M' (4D434850h), LSb first
+kb:     call wr
+        call wf
+        shin r0, DAT
+        ldi r1, 0
+        jz  kb1
+        ldi r1, 1
+kb1:    mov r2, r4
+        ldi r3, 1
+        and r2, r3
+        cmp r1, r2
+        jnz kst
+        shr r4
+        addi r6, 1
+        cmpi r6, 8
+        jnz kb2
+        ldi r4, 0x48
+kb2:    cmpi r6, 16
+        jnz kb3
+        ldi r4, 0x43
+kb3:    cmpi r6, 24
+        jnz kb4
+        ldi r4, 0x4D
+kb4:    cmpi r6, 32
+        jnz kb
+        call wr                 ; the 33rd clock
+        call wf
+        ld r0, C_KEY
+        addi r0, 1
+        st r0, C_KEY
+        ldi r0, 0
+        st r0, PCH
+        st r0, PCL
+
+; command: six bits LSb first
+pv:     ldi r3, 6
+        ldi r0, 0
+pv1:    call wr
+        call wf
+        shin.lsb r0, DAT
+        djnz r3, pv1
+        shr r0
+        shr r0
+        ldi r1, 0x1F            ; bit 5 is a don't care
+        and r0, r1
+        mov r5, r0
+        call busy
+        jz  pv2
+        ld r1, C_EARLY
+        addi r1, 1
+        st r1, C_EARLY
+        ldi r5, 0x1F            ; no effect, but take the data clocks
+        cmpi r0, 6
+        jc  cld
+        jmp pv
+pv2:    cmpi r5, 4
+        jz  crd
+        cmpi r5, 2
+        jz  cld
+        cmpi r5, 6
+        jz  cinc
+        cmpi r5, 0
+        jz  clc
+        cmpi r5, 5
+        jz  crdd
+        cmpi r5, 0x16
+        jz  crst
+        cmpi r5, 8
+        jz  cbeg
+        cmpi r5, 9
+        jz  cbe
+        cmpi r5, 0x11
+        jz  crow
+        cmpi r5, 0x0B
+        jz  b5
+        cmpi r5, 3
+        jz  cld                 ; Load Data for Data Memory: no data memory
+        jmp pv
+
+crst:   ldi r0, 0
+        st r0, PCH
+        st r0, PCL
+        jmp pv
+cinc:   ld r1, PCL              ; 7FFFh -> 0000h, FFFFh -> 8000h
+        ld r2, PCH
+        addi r1, 1
+        jnz ci1
+        addi r2, 1
+        ldi r3, 0x80
+        cmpi r2, 0x80
+        jz  ci0
+        cmpi r2, 0
+        jnz ci1
+ci0:    xor r2, r3
+ci1:    st r1, PCL
+        st r2, PCH
+        jmp pv
+
+clc:    ldi r0, 0x80            ; Load Configuration: address 8000h
+        st r0, PCH
+        ldi r0, 0
+        st r0, PCL
+cld:    ldi r3, 8               ; data: start, d0..d6 / d7..d13, stop
+        ldi r0, 0
+cl1:    call wr
+        call wf
+        shin.lsb r0, DAT
+        djnz r3, cl1
+        mov r4, r0
+        ldi r3, 8
+cl2:    call wr
+        call wf
+        shin.lsb r0, DAT
+        djnz r3, cl2
+        cmpi r5, 2              ; 00h or 02h: into the latch of the address
+        jz  cl3
+        cmpi r5, 0
+        jnz pv
+cl3:    shr r4                  ; low byte: d0..d6, d7 from r0 bit 0
+        shr r0
+        jnc cl4
+        ldi r1, 0x80
+        or r4, r1
+cl4:    ldi r1, 0x3F
+        and r0, r1
+        ld r1, PCL
+        ldi r2, 0x1F
+        and r1, r2
+        add r1, r1
+        addi r1, LAT
+        st r4, [r1]
+        addi r1, 1
+        st r0, [r1]
+        jmp pv
+
+crdd:   ldi r4, 0xFF            ; data memory: 00FFh
+        ldi r0, 0
+        jmp crd1
+crd:    call wadr               ; r1 = word address or 0
+        ldi r4, 0xFF
+        ldi r0, 0x3F
+        cmpi r1, 0
+        jz  crd1
+        ld r4, [r1]
+        addi r1, 1
+        ld r0, [r1]
+crd1:   shl r0                  ; 16 clocks: 0, d0..d13, 0
+        shl r4
+        jnc crd2
+        addi r0, 1
+crd2:   call wr
+        call wf
+        shout.lsb r4, DAT       ; output from the first fall
+        ldi r3, 7
+crd3:   call wr
+        shout.lsb r4, DAT       ; then after each rise
+        call wf
+        djnz r3, crd3
+        ldi r3, 8
+crd4:   call wr
+        shout.lsb r0, DAT
+        call wf
+        djnz r3, crd4
+        rel DAT                 ; input again after the 16th fall
+        jmp pv
+
+; Begin Internally Timed Programming: the row of the address, flash AND latches
+cbeg:   ld r2, PCH
+        ld r1, PCL
+        ldi r3, 0xE0
+        and r1, r3              ; row base
+        cmpi r2, 0x80
+        jz  cbc
+        cmpi r2, 0
+        jnz cb9
+        cmpi r1, 0x40
+        jnc cb9
+        add r1, r1
+        addi r1, FB
+        ldi r2, LAT
+cb1:    ld r3, [r2]
+        ld r4, [r1]
+        and r4, r3
+        st r4, [r1]
+        addi r1, 1
+        addi r2, 1
+        cmpi r2, LAT+64
+        jnz cb1
+        ld r1, C_WR
+        addi r1, 1
+        st r1, C_WR
+cb9:    call latff
+        ldi r1, 0xF4            ; TPINT 2.5 ms = 62500 ticks
+        ldi r2, 0x24
+        tsetr r1, r2
+        jmp pv
+cbc:    cmpi r1, 0              ; configuration row: user IDs and Configuration Words
+        jnz b5l
+        ldi r1, CFG
+        ldi r2, LAT
+cc1:    cmpi r1, CFG+8
+        jz  cc3
+        ld r3, [r2]
+        ld r4, [r1]
+        and r4, r3
+        st r4, [r1]
+        addi r1, 1
+        addi r2, 1
+cc2:    cmpi r1, CFG+18
+        jnz cc1
+        jmp b5l
+cc3:    addi r1, 6              ; 8004h..8006h kept
+        addi r2, 6
+        jmp cc2
+
+cbe:    ldi r1, FB              ; Bulk Erase Program Memory
+        call ers
+        ldi r1, CFG+14          ; Configuration Words
+        ldi r2, CFG+18
+        call ers2
+        ld r2, PCH
+        cmpi r2, 0x80
+        jnz b5
+        ld r2, PCL
+        cmpi r2, 9
+        jnc b5
+        ldi r1, CFG             ; and the user IDs from 8000h..8008h
+        ldi r2, CFG+8
+        call ers2
+        jmp b5
+crow:   ld r2, PCH              ; Row Erase
+        ld r1, PCL
+        cmpi r2, 0x80
+        jz  crw8
+        cmpi r2, 0
+        jnz crw9
+        cmpi r1, 0x40
+        jnc crw9
+        ldi r3, 0xE0
+        and r1, r3
+        add r1, r1
+        addi r1, FB
+        mov r2, r1
+        addi r2, 64
+        call ers2
+        jmp crw9
+crw8:   cmpi r1, 9
+        jnc crw9
+        ldi r1, CFG
+        ldi r2, CFG+8
+        call ers2
+crw9:   ldi r1, 0xF4            ; TERAR 2.5 ms
+        ldi r2, 0x24
+        tsetr r1, r2
+        jmp pv
+b5l:    call latff
+b5:     ldi r1, 0xE8            ; 5 ms = 65535 + 59465 ticks
+        ldi r2, 0x49
+        tsetr r1, r2
+        ldi r1, 1
+        st r1, BCNT
+        jmp pv
+
+; r1 = the data memory address of the word at the address, 0 when not stored
+wadr:   ld r2, PCH
+        ld r1, PCL
+        cmpi r2, 0
+        jnz wa8
+        cmpi r1, 64
+        jnc wa0
+        add r1, r1
+        addi r1, FB
+        ret
+wa8:    cmpi r2, 0x80
+        jnz wa0
+        cmpi r1, 11
+        jnc wa0
+        add r1, r1
+        addi r1, CFG
+        ret
+wa0:    ldi r1, 0
+        ret
+
+; words from r1 up to r2 (end) to 3FFFh
+ers:    mov r2, r1
+        addi r2, 128
+ers2:   ldi r3, 0xFF
+        ldi r4, 0x3F
+er1:    st r3, [r1]
+        addi r1, 1
+        st r4, [r1]
+        addi r1, 1
+        cmp r1, r2
+        jnz er1
+        ret
+
+latff:  ldi r1, LAT
+        ldi r2, LAT+64
+        jmp ers2
+
+; Z = 0 while a cycle runs
+busy:   tgeth r1
+        tgetl r2
+        or r1, r2
+        ld r2, BCNT
+        or r1, r2
+        ret
+
+; wait for ICSPCLK high; MCLR high leaves the mode; keeps the busy time meanwhile
+wr:     shin r2, MCLR
+        jnz off
+        shin r2, CLK
+        jnz wr1
+        tgeth r2
+        tgetl r7
+        or r2, r7
+        jnz wr
+        ld r2, BCNT
+        cmpi r2, 0
+        jz  wr
+        addi r2, -1
+        st r2, BCNT
+        ldi r2, 0xFF
+        tsetr r2, r2
+        jmp wr
+wr1:    ret
+; wait for ICSPCLK low
+wf:     shin r2, MCLR
+        jnz off
+        shin r2, CLK
+        jnz wf
+        ret
+
+; ---------------- hart 1: programmer ----------------
+hart1:  ld r0, HP
+        cmpi r0, 0
+        jnz pcmd
+        ldi r0, 50
+        st r0, HP
+pcmd:   rxb r0
+        cmpi r0, 1
+        jz  pen
+        cmpi r0, 2
+        jz  pc2
+        cmpi r0, 3
+        jz  pc3
+        cmpi r0, 4
+        jz  pc4
+        cmpi r0, 5
+        jz  pc5
+        cmpi r0, 6
+        jz  prw
+        cmpi r0, 7
+        jz  prr
+        cmpi r0, 8
+        jnz pcmd
+        high MCLR               ; exit
+        rel CLK
+        rel DAT
+        jmp pok
+
+pen:    low CLK
+        low DAT
+        low MCLR
+        ldi r1, 0x30            ; TENTH 250 us: 500 us
+        ldi r2, 0xD4
+        tsetr r1, r2
+        twait
+        ldi r4, 0x50            ; 4D434850h LSb first
+        ldi r7, 0x48
+        ldi r5, 16
+        call pbd
+        ldi r4, 0x43
+        ldi r7, 0x4D
+        ldi r5, 16
+        call pbd
+        ldi r5, 1               ; the 33rd clock (data a don't care)
+        call pbd
+        jmp pok
+
+pc2:    rxb r4
+        call pcm
+        jmp pok
+pc3:    rxb r4
+        call pcm
+        rxb r6
+        rxb r7
+        call pwd
+        jmp pok
+pc4:    rxb r4
+        call pcm
+        call prd
+        txb r4
+        txb r0
+        jmp pcmd
+pc5:    rxb r4
+        call pcm
+        rxb r5
+        call pw100
+        jmp pok
+
+; row r from the host: Reset Address, r x 32 Increment Address, then write (06h) or
+; read (07h) the 32 words
+prw:    ldi r0, 1
+        jmp prow
+prr:    ldi r0, 0
+prow:   st r0, MODE
+        ldi r4, 0x16
+        call pcm
+        rxb r6
+        cmpi r6, 0
+        jz  pw9
+pwa:    ldi r7, 32
+pw1:    ldi r4, 6
+        call pcm
+        djnz r7, pw1
+        djnz r6, pwa
+pw9:    ldi r3, 32              ; words (r3 for writes, r6 for reads)
+        ldi r6, 32
+        ld r0, MODE
+        cmpi r0, 0
+        jz  pq1
+pr1:    ldi r4, 2               ; Load Data for Program Memory
+        call pcm
+        rxb r6
+        rxb r7
+        call pwd
+        cmpi r3, 1
+        jz  pr2
+        ldi r4, 6
+        call pcm
+pr2:    djnz r3, pr1
+        ldi r4, 8               ; Begin Internally Timed Programming
+        call pcm
+        ldi r5, 25              ; TPINT 2.5 ms
+        call pw100
+pok:    ldi r0, 0
+        txb r0
+        jmp pcmd
+pq1:    ldi r4, 4               ; Read Data From Program Memory
+        call pcm
+        call prd
+        txb r4
+        txb r0
+        ldi r4, 6
+        call pcm
+        djnz r6, pq1
+        jmp pcmd
+
+; ---- the routines below do not call others ----
+pw100:  tset 2500
+pw2:    twait
+        djnz r5, pw2
+        ret
+
+; command r4, six bits
+pcm:    ldi r5, 6
+        jmp pbd
+; data word r6 (low), r7 (high, 6 bits): 0, d0..d13, 0
+pwd:    shl r7
+        shl r6
+        jnc pd1
+        addi r7, 1
+pd1:    mov r4, r6
+        ldi r5, 16
+; r5 bits LSb first from r4, then from r7 for the last eight; data set after the ICSPCLK
+; rise; then TDLY with ICSPCLK low
+pbd:    ld r0, HP
+        ldi r1, 0
+        tsetr r1, r0
+pb1:    cmpi r5, 8
+        jnz pb2
+        mov r4, r7
+pb2:    high CLK
+        shout.lsb r4, DAT
+        twait
+        low CLK
+        twait
+        djnz r5, pb1
+        twait                   ; TDLY: two half periods (1 us or more for HP 13 or more)
+        twait
+        ret
+
+; read 16 clocks with ICSPDAT released, taken at each fall: r4 low byte, r0 high byte;
+; then TDLY
+prd:    rel DAT
+        ld r0, HP
+        ldi r1, 0
+        tsetr r1, r0
+        ldi r3, 16
+rd1:    high CLK
+        twait
+        low CLK
+        shin.lsb r4, DAT
+        cmpi r3, 9
+        jnz rd2
+        mov r2, r4              ; after eight bits
+rd2:    twait
+        djnz r3, rd1
+        mov r0, r4              ; 0, d0..d6 in r2; d7..d13, 0 in r0
+        mov r4, r2
+        shr r4
+        shr r0
+        jnc rd3
+        ldi r2, 0x80
+        or r4, r2
+rd3:    ldi r2, 0x3F
+        and r0, r2
+        twait
+        twait
+        ret

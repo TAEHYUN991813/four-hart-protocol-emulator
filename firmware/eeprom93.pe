@@ -1,0 +1,310 @@
+; Microchip 93LC46B(x16, 64 word) Microwire EEPROM 흉내: start bit, READ 연속 읽기, EWEN/EWDS, WRITE/ERASE/ERAL/WRAL, CS 상승 때 DO 의 busy/ready 를 내는 펌웨어
+; 93LC46B Microwire serial EEPROM, x16 organisation (docs/eeprom93.md), after the
+; Microchip datasheet DS20001749K. Pins: P0 CS (active high), P1 CLK, P2 DI, P3 DO.
+; DI is taken at each CLK rise; DO changes after each CLK rise (2.7); DO is high-Z except
+; while reading and while showing the status (2.0).
+; DO has one driver at a time and each hart releases only what it drove, so the program
+; runs the same whether the harts share one pin register or each has its own (wired AND):
+; hart 1 shows the status (busy at a CS rise, ready when its copy of the cycle timer runs
+; out) and lets go of DO at every CS fall (TCZ); hart 0 drives DO only while reading and
+; lets go of it when it sees CS low, which its waits for CLK watch too (waitp2: RTL of
+; branch int3 and later).
+; Start bit: the first CLK rise with CS and DI high (2.1); leading 0s are ignored. Then 2
+; opcode bits and 6 address bits, MSB first (Table 1-3):
+;   10 READ   a dummy 0, then D15..D0 of each word from the address on, while CS stays
+;             high (sequential read, 2.7)
+;   01 WRITE  16 data bits;   11 ERASE (word = FFFFh)
+;   00 11xxxx EWEN, 00 00xxxx EWDS, 00 10xxxx ERAL, 00 01xxxx WRAL + 16 data bits
+; An instruction runs only when all its bits came in (2.1). WRITE, ERASE, ERAL, WRAL
+; start their self-timed cycle at the CS fall (93AA/93LC, 2.4 to 2.9) and only after
+; EWEN (2.6; EWDS at power up). During the cycle CS high shows DO low (busy), then high
+; (ready); a start bit after the cycle is decoded, and with the CS fall after it clears the
+; status (3.4 note); while CS stays high the ready level stays under the READ data.
+; Settings: 0x02 0x03 programming time in ticks (high, low; 0: 25000, 1 ms).
+; Results: 0x08 words or arrays programmed, 0x09 programming refused (EWDS).
+; The array is the frame buffer (load/store 20h-9Fh, word n at 20h + 2n, high byte
+; first; the host fills it with FRAME_W and reads it with CAP_R).
+.equ CS, 0
+.equ CLK, 1
+.equ DI, 2
+.equ DO, 3
+.equ TMO, 32
+.equ ARR, 0x20
+.equ EWE, 0x00          ; 1: erase/write enabled
+.equ ST, 0x01           ; status shown by hart 1 at each CS rise: 0 none, 40h busy (DO
+                        ; low), 80h ready (DO high); cleared by a start bit
+.equ TWH, 0x02
+.equ CSC, 0x05          ; hart 1 counts CS falls; hart 0 compares with r7 (catches a CS
+                        ; low pulse shorter than TMO)
+.equ TWL, 0x03
+.equ C_PRG, 0x08
+.equ C_REF, 0x09
+
+; ---------------- hart 0 ----------------
+        ldi r6, 1               ; CS mask
+        ldi r0, 0
+        st r0, EWE
+        st r0, ST
+        ld r0, TWH
+        ld r1, TWL
+        or r0, r1
+        jnz idle
+        ldi r0, 0x61
+        st r0, TWH
+        ldi r0, 0xA8
+        st r0, TWL
+idle:   ld r0, ST
+        cmpi r0, 0x40
+        jnz i0
+ib:     call busy               ; a cycle runs: wait for its end (instructions ignored)
+        jnz ib
+        ldi r0, 0x80
+        st r0, ST               ; ready (hart 1 shows it)
+i0:     waitp CS, 1
+        ld r7, CSC              ; CS falls so far
+; CS high: wait for the start bit; leading 0s are ignored.
+sw:     tset TMO
+sw1:    ldi r0, 0
+        call rb
+        cmpi r0, 0
+        jz  sw1
+        jmp start
+
+; Z = 1 when the cycle timer has run out
+busy:   tgeth r0
+        cmpi r0, 0
+        jnz bs1
+        tgetl r0
+        cmpi r0, 2
+        jnc bs1
+        cmp r0, r0              ; ready
+        ret
+bs1:    cmpi r6, 0              ; busy (r6 = 1)
+        ret
+
+start:  ldi r0, 0
+        tset TMO
+        call rb                 ; opcode bit 1 (short path: 2 MHz)
+        ldi r1, 0
+        st r1, ST               ; a start bit clears the status
+        call rb                 ; opcode bit 0
+        cmpi r0, 2
+        jz  read
+        ldi r5, 6
+s1:     call rb                 ; address
+        djnz r5, s1
+        mov r4, r0
+        ldi r1, 0x3F
+        and r4, r1              ; address
+        shl r0                  ; C = opcode bit 1
+        jc  op1x
+        shl r0
+        jc  write               ; 01
+        mov r0, r4              ; 00: by address bits 5, 4
+        shl r0
+        shl r0
+        shl r0
+        jc  op001
+        shl r0
+        jc  wral                ; 0001
+        ldi r0, 0               ; 0000 EWDS
+        jmp ewx
+op001:  shl r0
+        jc  ewen                ; 0011
+        jmp eral                ; 0010
+ewen:   ldi r0, 1
+ewx:    st r0, EWE
+        jmp csl
+op1x:   jmp erase               ; 11 (10 is READ, taken above)
+
+; READ: a dummy 0 right after the A0 rise, then 16 bits a word, the address counting on.
+read:   ldi r5, 5
+rd1:    call rb
+        djnz r5, rd1
+        call rbd                ; A0, then the dummy 0 at once
+        mov r4, r0
+        ldi r1, 0x3F
+        and r4, r1
+        add r4, r4
+        addi r4, ARR
+rw:     ld r0, [r4]
+        call ob8
+        addi r4, 1
+        ld r0, [r4]
+        call ob8
+        addi r4, 1
+        cmpi r4, ARR+128
+        jnz rw
+        ldi r4, ARR
+        jmp rw
+
+write:
+        ldi r5, 8               ; 16 data bits: r2 = D15..D8, r3 = D7..D0
+w1:     call rb
+        djnz r5, w1
+        mov r2, r0
+        ldi r5, 8
+w2:     call rb
+        djnz r5, w2
+        mov r3, r0
+        call csw
+        jnz cref
+        add r4, r4
+        addi r4, ARR
+        st r2, [r4]
+        addi r4, 1
+        st r3, [r4]
+        jmp cyc
+erase:  call csw
+        jnz cref
+        add r4, r4
+        addi r4, ARR
+        ldi r0, 0xFF
+        st r0, [r4]
+        addi r4, 1
+        st r0, [r4]
+        jmp cyc
+eral:   ldi r2, 0xFF
+        ldi r3, 0xFF
+        jmp all
+wral:
+        ldi r5, 8               
+w3:     call rb
+        djnz r5, w3
+        mov r2, r0
+        ldi r5, 8
+w4:     call rb
+        djnz r5, w4
+        mov r3, r0
+all:    call csw
+        jnz cref
+        ldi r4, ARR
+        ldi r5, 64
+al1:    st r2, [r4]
+        addi r4, 1
+        st r3, [r4]
+        addi r4, 1
+        djnz r5, al1
+cyc:    ld r0, C_PRG
+        addi r0, 1
+        st r0, C_PRG
+        jmp idle
+cref:   ld r0, C_REF
+        addi r0, 1
+        st r0, C_REF
+        jmp idle
+csl:    waitp CS, 0
+        jmp idle
+
+; All bits are in: Z = 1 when erase/write is enabled, and then the status reads busy from
+; the next CS rise on; wait for CS to fall (extra clocks are ignored), start the timer.
+csw:    ld r0, EWE
+        cmpi r0, 1
+        jnz cs1
+        ldi r0, 0x40
+        st r0, ST
+        waitp CS, 0
+        ld r0, TWH
+        ld r1, TWL
+        tsetr r0, r1            ; the self-timed cycle starts at the CS fall
+        cmp r0, r0
+        ret
+cs1:    waitp CS, 0
+        ret
+
+; One bit into r0 at the next CLK rise (rb), or r0 out on DO MSB first at each of the
+; next 8 rises (ob8). A wait longer than TMO looks at CS; CS low ends the instruction.
+rb:     waitp.to CLK, 0
+        jz  rbc0
+        tset TMO
+rb1:    waitp.to CLK, 1
+        jz  rbc1
+        shin r0, DI
+        tset TMO
+        ld r1, CSC
+        cmp r1, r7
+        jnz rbn                 ; CS was low in between: a new selection
+        ret
+rbn:    mov r7, r1
+        shr r0
+        jc  start               ; this rise is the start bit
+        jmp sw
+rbc0:   shin r1, CS
+        jz  idle
+        tset TMO
+        jmp rb
+rbc1:   shin r1, CS
+        jz  idle
+        tset TMO
+        jmp rb1
+rbd:    waitp.to CLK, 0         ; rb for A0 of READ: DO low right after the rise (TPD)
+        jz  rdc0
+        tset TMO
+rbd1:   waitp.to CLK, 1
+        jz  rdc1
+        low DO
+        shin r0, DI
+        tset TMO
+        ret
+rdc0:   shin r1, CS
+        jz  idle
+        tset TMO
+        jmp rbd
+rdc1:   shin r1, CS
+        jz  idle
+        tset TMO
+        jmp rbd1
+; Each wait for a CLK edge also ends on CS low (waitp2, C = 1), so hart 0 lets go of DO
+; two ticks after it sees CS low (TCZ), however long CLK stays still.
+ob8:    ldi r5, 8
+ob1:    waitp2 CLK, 0, CS, 0    ; CLK low, or CS low
+        jc  obx
+        waitp2 CLK, 1, CS, 0    ; the next rise (TPD), or CS low
+        jc  obx
+        shout r0, DO
+        ld r1, CSC
+        cmp r1, r7
+        jnz obn
+        djnz r5, ob1
+        ret
+obn:    rel DO                  ; the read ended by a short CS low pulse
+        mov r7, r1
+        shin r1, DI
+        jnz start               ; DI high: this rise is the start bit
+        jmp sw
+obx:    rel DO                  ; CS low: the read is over (TCZ)
+        jmp idle
+
+; ---------------- hart 1: the status at each CS rise, DO high-Z at each CS fall ----------------
+; Hart 1 starts its own timer with the programming time at every CS fall but those of
+; status checks during a cycle, so when a CS rise finds ST = 40h (busy) the timer runs from
+; the CS fall that started the cycle, a tick or two after hart 0's; hart 1 turns busy into
+; ready when it runs out.
+hart1:  ld r3, TWH              ; programming time, the same default as hart 0
+        ld r4, TWL
+        mov r0, r3
+        or r0, r4
+        jnz h1i
+        ldi r3, 0x61
+        ldi r4, 0xA8
+h1i:    ld r6, CSC
+h1:     waitp CS, 1
+        ld r2, ST               ; the status at this CS rise
+        cmpi r2, 0
+        jz  h1w
+        shout r2, DO            ; bit 7: 0 busy, 1 ready (TSV); r2 rotates, busy 40h -> 80h
+        cmpi r2, 0x80
+        jnz h1w
+        waitp.to CS, 0          ; busy: until CS falls or the cycle is over
+        jnz h1g
+        high DO                 ; ready
+h1w:    waitp CS, 0
+        rel DO                  ; TCZ
+        addi r6, 1
+        st r6, CSC
+        tsetr r3, r4            ; a cycle may start at this CS fall
+        jmp h1
+h1g:    rel DO                  ; CS fell while busy (TCZ)
+        addi r6, 1
+        st r6, CSC
+        jmp h1

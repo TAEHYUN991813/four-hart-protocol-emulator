@@ -1,0 +1,108 @@
+; SPI 마스터(모드 0~3, MSB/LSB, 속도는 데이터 메모리 설정): 호스트가 정한 길이와 데이터로 전송하고 CS 를 여러 전송에 걸쳐 유지할 수 있는 펌웨어
+; Pins: P0=SCK, P1=MOSI, P2=MISO, P3=CS_N. One hart.
+; Settings, data memory (host DATA_W before the run):
+;   0x00 MODE   bit 0 CPHA, bit 1 CPOL, bit 2 LSB first (0: mode 0, MSB first)
+;   0x01 HALFH  SCK half period in ticks, high byte
+;   0x02 HALFL  low byte. 0x0000 means HALF (the firmware writes HALF to 0x02).
+;               At least 4; smaller values make the late flag (STATUS byte 3 bit 3) rise.
+;   0x03 FILL   MOSI byte for transfers without host data (0x00 after power-on)
+; Host FIFO, one transfer: FLAGS, LEN (1 to 255, 0 = 256), then LEN bytes unless FILL.
+;   FLAGS bit 7 FILL: no data from the host, MOSI sends the FILL byte LEN times
+;         bit 6 NORX: no MISO bytes back to the host
+;         bit 5 KEEP: CS stays low after the transfer, the next one continues the frame
+;   Reply: the LEN MISO bytes, unless NORX.
+; Timing: every SCK edge comes right after a twait, so the half periods inside a byte are
+; exactly HALF ticks. MOSI changes one tick after the drive edge, MISO is sampled one
+; tick after the sample edge (the synchronizer makes that the level at the edge).
+; The period restarts before each byte (tsetr), so time spent between bytes (FIFO, host)
+; only lengthens the SCK idle time between bytes and never sets the late flag.
+; SCK edges come from shout r4: r4 alternates (0x55 / 0xAA), so each shout changes SCK.
+; The first edge of a byte (A) is the leading edge for CPHA 1; for CPHA 0, A writes the
+; idle level (no edge) and B is the leading edge. r5 = idle level (0x00 / 0xFF).
+.equ SCK, 0
+.equ MOSI, 1
+.equ MISO, 2
+.equ CS, 3
+.equ MODE, 0
+.equ HALFH, 1
+.equ HALFL, 2
+.equ FILL, 3
+.equ HALF, 10
+
+        high CS
+        low MOSI
+        ld r1, HALFH
+        ld r3, HALFL
+        mov r0, r1
+        or r0, r3
+        jnz s1
+        ldi r3, HALF            ; 0x0000: default half period
+        st r3, HALFL
+s1:     ld r0, MODE
+        ldi r7, 0xFF
+        ldi r4, 0x55            ; A = CPOL xor CPHA, r5 = CPOL
+        ldi r5, 0
+        shr r0                  ; C = CPHA
+        jnc s2
+        xor r4, r7
+s2:     shr r0                  ; C = CPOL
+        jnc s3
+        xor r4, r7
+        mov r5, r7
+s3:     shout r5, SCK           ; SCK to the idle level
+
+next:   rxb r6                  ; FLAGS
+        rxb r2                  ; LEN
+        low CS
+byte:   mov r7, r6
+        shl r7                  ; C = FILL
+        jc bf
+        rxb r0
+        jmp bg
+bf:     ld r0, FILL
+bg:     ld r7, MODE
+        shr r7
+        shr r7
+        shr r7                  ; C = LSB first
+        ld r1, HALFH
+        ld r3, HALFL
+        tsetr r1, r3            ; bit grid of this byte starts here
+        ldi r1, 8
+        jc lb
+mb:     twait
+        shout r4, SCK           ; edge A
+        shout r0, MOSI
+        twait
+        shout r4, SCK           ; edge B
+        shin r3, MISO
+        djnz r1, mb
+        twait
+        shout r5, SCK           ; idle level: trailing edge of the last bit for CPHA 0
+        jmp bend
+lb:     twait
+        shout r4, SCK
+        shout.lsb r0, MOSI
+        twait
+        shout r4, SCK
+        shin.lsb r3, MISO
+        djnz r1, lb
+        twait
+        shout r5, SCK
+bend:   mov r7, r6
+        shl r7
+        shl r7                  ; C = NORX
+        jc bn
+        txb r3
+bn:     djnz r2, byte
+        mov r7, r6
+        shl r7
+        shl r7
+        shl r7                  ; C = KEEP
+        jc next
+        ld r1, HALFH
+        ld r3, HALFL
+        tsetr r1, r3
+        twait                   ; CS rises a half period after the end of the last byte
+        high CS
+        twait                   ; and stays high at least a half period
+        jmp next

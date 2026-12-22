@@ -1,0 +1,377 @@
+; GPS 수신기 출력 해독: UART 위 NMEA 0183 문장($xxRMC, $xxGGA)을 글자마다 흘려 읽어 checksum 을 검사하고 시각/날짜/상태/fix/위성 수를 꺼내며, 다른 hart 가 PPS 의 주기와 폭을 400 ns slot 으로 재는 펌웨어
+; Sources (NMEA 0183 itself is sold by the NMEA and was not read; the sentence format is
+; taken from public descriptions that agree, docs/nmea_pps.md): a sentence starts with
+; '$', then the address field (talker, 2 characters, and sentence formatter, 3), fields
+; separated by ',', '*', the checksum as two upper-case hex digits = XOR of every character
+; between '$' and '*', then CR LF; at most 82 characters. RMC: field 1 UTC time hhmmss.ss,
+; 2 status A (valid) or V, 9 date ddmmyy. GGA: 1 UTC time, 6 fix quality, 7 satellites in
+; use. PPS is a pulse once a second from the same receiver; the firmware measures it and
+; ties each accepted sentence to the PPS count, whatever the receiver's convention is.
+; Pins: P0 = RX (the receiver's TX, 8N1, idle high), P1 = PPS input.
+;
+; Hart 0, NMEA: one character at a time (no sentence buffer), so it never falls behind:
+; each character costs at most about 45 ticks after its stop bit sample. Digits of the
+; wanted fields are turned into binary values as they come; at the second checksum digit
+; a good RMC or GGA is copied to the results together with the PPS count at that moment.
+; Hart 1, PPS: samples the pin on a 10-tick grid (twait) and counts slots: the period is
+; the number of slots from one rising edge seen to the next, the width the number from a
+; rising edge to the falling edge seen (both +-1 slot, a slot is 400 ns).
+;
+; Data memory (DATA_R at any time; settings by DATA_W before the run):
+;   0x00-0x02 PPS period in slots (low byte first), 0x03-0x05 PPS high width in slots,
+;   0x06 PPS rising edges seen (mod 256), written one slot after the period bytes
+;   0x08 RMC accepted, 0x09 GGA accepted, 0x0A other sentences accepted, 0x0B checksum
+;   errors, 0x0C format errors (stop bit low, '$' inside a sentence, a bad hex digit)
+;   0x10-0x17 RMC: hour, minute, second, status (the character), day, month, year (2 digits),
+;             the PPS count when it was accepted
+;   0x18-0x1D GGA: hour, minute, second, fix quality, satellites, the PPS count
+;   0x1E-0x1F UART bit time in ticks, high byte first (0: 217 = 115200 bit/s; 2604 = 9600)
+;   0xA0-0xAF work bytes of hart 0
+.equ RX, 0
+.equ PPS, 1
+.equ PER, 0x00
+.equ WID, 0x03
+.equ CNT, 0x06
+.equ C_RMC, 0x08
+.equ C_GGA, 0x09
+.equ C_OTH, 0x0A
+.equ C_CK, 0x0B
+.equ C_FMT, 0x0C
+.equ R_RMC, 0x10
+.equ R_GGA, 0x18
+.equ BITH, 0x1E
+.equ BITL, 0x1F
+.equ HBH, 0xA0          ; half a bit, high and low byte
+.equ HBL, 0xA1
+.equ CK, 0xA2           ; the checksum's high nibble
+.equ TYP, 0xA3          ; 0xA3-0xA5: the formatter's three letters
+.equ TT, 0xA6           ; 0xA6-0xA8: hour, minute, second
+.equ TSTA, 0xA9         ; RMC status character
+.equ TD, 0xAA           ; 0xAA-0xAC: day, month, year
+.equ TFIX, 0xAD         ; GGA fix quality
+.equ TSAT, 0xAE         ; GGA satellites
+.equ DEFBIT, 217
+
+; ---- hart 0. r2 checksum XOR, r3 field number, r4 position in the field, r5 sentence
+; type (1 RMC, 2 GGA, 3 other), r6 state (0 outside, 1 body, 2 and 3 checksum digits),
+; r0 the character, r1 r7 scratch.
+        ldi r6, 0
+        ldi r0, 0
+        st r0, C_RMC
+        st r0, C_GGA
+        st r0, C_OTH
+        st r0, C_CK
+        st r0, C_FMT
+        ld r0, BITH
+        ld r1, BITL
+        mov r7, r0
+        or r7, r1
+        jnz b1
+        ldi r1, DEFBIT
+        st r1, BITL
+b1:     shr r0                  ; half a bit = bit / 2
+        jnc b2
+        shr r1
+        ldi r7, 0x80
+        or r1, r7
+        jmp b3
+b2:     shr r1
+b3:     ldi r7, HBH
+        st r0, [r7]
+        addi r7, 1
+        st r1, [r7]
+
+rx:     waitp RX, 1
+        waitp RX, 0             ; start bit
+        ldi r7, HBH
+        ld r0, [r7]
+        addi r7, 1
+        ld r1, [r7]
+        tsetr r0, r1
+        twait                   ; middle of the start bit
+        ld r0, BITH
+        ld r1, BITL
+        tsetr r0, r1
+        shin r7, RX
+        jnz rx                  ; high again: a glitch
+        ldi r1, 8
+rbit:   twait
+        shin.lsb r0, RX
+        djnz r1, rbit
+        twait
+        shin r7, RX             ; stop bit
+        jz ferr
+
+        cmpi r0, 0x24           ; '$': a new sentence, whatever came before
+        jz dollar
+        cmpi r6, 1
+        jc rx                   ; outside a sentence: CR, LF, noise
+        jnz hex
+        cmpi r0, 0x2A           ; '*'
+        jz star
+        xor r2, r0
+        cmpi r0, 0x2C           ; ','
+        jz comma
+        call fch
+        addi r4, 1
+        jmp rx
+
+ferr:   ldi r6, 0               ; stop bit low: the sentence is dropped
+fmt:    ld r7, C_FMT
+        addi r7, 1
+        st r7, C_FMT
+        jmp rx
+
+dollar: test r6, r6
+        jz d0
+        ld r7, C_FMT            ; '$' inside a sentence: that one is lost
+        addi r7, 1
+        st r7, C_FMT
+d0:     ldi r6, 1
+        ldi r2, 0
+        ldi r3, 0
+        ldi r4, 0
+        ldi r5, 0
+        ldi r1, TYP             ; work bytes of the last sentence cleared
+        ldi r7, 12
+        ldi r0, 0
+dz:     st r0, [r1]
+        addi r1, 1
+        djnz r7, dz
+        jmp rx
+
+star:   ldi r6, 2
+        jmp rx
+
+comma:  cmpi r3, 0
+        jnz cm1
+        ldi r5, 3               ; end of the address field: the sentence type
+        ldi r7, TYP
+        ld r1, [r7]
+        cmpi r1, 0x52           ; R M C
+        jnz cm2
+        addi r7, 1
+        ld r1, [r7]
+        cmpi r1, 0x4D
+        jnz cm1
+        addi r7, 1
+        ld r1, [r7]
+        cmpi r1, 0x43
+        jnz cm1
+        ldi r5, 1
+        jmp cm1
+cm2:    cmpi r1, 0x47           ; G G A
+        jnz cm1
+        addi r7, 1
+        ld r1, [r7]
+        cmpi r1, 0x47
+        jnz cm1
+        addi r7, 1
+        ld r1, [r7]
+        cmpi r1, 0x41
+        jnz cm1
+        ldi r5, 2
+cm1:    addi r3, 1
+        ldi r4, 0
+        jmp rx
+
+hex:    mov r1, r0              ; checksum digit: 0-9, A-F
+        addi r1, -48
+        cmpi r1, 10
+        jc hx1
+        addi r1, -7
+        cmpi r1, 10
+        jc hbad
+        cmpi r1, 16
+        jnc hbad
+hx1:    cmpi r6, 2
+        jnz hx2
+        shl r1
+        shl r1
+        shl r1
+        shl r1
+        ldi r7, CK
+        st r1, [r7]
+        ldi r6, 3
+        jmp rx
+hbad:   ldi r6, 0
+        jmp fmt
+hx2:    ldi r6, 0
+        ldi r7, CK
+        ld r7, [r7]
+        or r7, r1
+        cmp r7, r2
+        jz good
+        ld r7, C_CK
+        addi r7, 1
+        st r7, C_CK
+        jmp rx
+
+; A good sentence: copy the values of an RMC or a GGA with the PPS count.
+good:   cmpi r5, 1
+        jz grmc
+        cmpi r5, 2
+        jz ggga
+        ld r7, C_OTH
+        addi r7, 1
+        st r7, C_OTH
+        jmp rx
+grmc:   ldi r1, TT
+        ldi r7, R_RMC
+        ldi r6, 7               ; time, status, date
+gr1:    ld r0, [r1]
+        st r0, [r7]
+        addi r1, 1
+        addi r7, 1
+        djnz r6, gr1
+        ld r0, CNT
+        st r0, [r7]
+        ld r7, C_RMC
+        addi r7, 1
+        st r7, C_RMC
+        jmp rx
+ggga:   ldi r1, TT
+        ldi r7, R_GGA
+        ld r0, [r1]
+        st r0, [r7]
+        addi r1, 1
+        addi r7, 1
+        ld r0, [r1]
+        st r0, [r7]
+        addi r1, 1
+        addi r7, 1
+        ld r0, [r1]
+        st r0, [r7]
+        addi r7, 1
+        ldi r1, TFIX
+        ld r0, [r1]
+        st r0, [r7]
+        addi r1, 1
+        addi r7, 1
+        ld r0, [r1]
+        st r0, [r7]
+        addi r7, 1
+        ld r0, CNT
+        st r0, [r7]
+        ld r7, C_GGA
+        addi r7, 1
+        st r7, C_GGA
+        jmp rx
+
+; One character of field r3 at position r4 (not ',' or '*').
+fch:    cmpi r3, 0
+        jnz f1
+        mov r7, r4              ; address field: letters 2 to 4 are the formatter
+        addi r7, -2
+        cmpi r7, 3
+        jnc fr
+        addi r7, TYP
+        st r0, [r7]
+        ret
+f1:     cmpi r3, 1
+        jnz f2
+        cmpi r5, 3              ; RMC and GGA: field 1 is hhmmss.ss
+        jz fr
+        ldi r7, TT
+        jmp pair
+f2:     cmpi r5, 1
+        jnz f6
+        cmpi r3, 2              ; RMC status
+        jnz f9
+        test r4, r4
+        jnz fr
+        ldi r7, TSTA
+        st r0, [r7]
+        ret
+f9:     cmpi r3, 9              ; RMC date ddmmyy
+        jnz fr
+        ldi r7, TD
+        jmp pair
+f6:     cmpi r5, 2
+        jnz fr
+        cmpi r3, 6              ; GGA fix quality: one digit
+        jnz f7
+        test r4, r4
+        jnz fr
+        addi r0, -48
+        ldi r7, TFIX
+        st r0, [r7]
+        ret
+f7:     cmpi r3, 7              ; GGA satellites: n = 10 n + digit
+        jnz fr
+        ldi r7, TSAT
+        ld r1, [r7]
+        addi r0, -48
+        add r0, r1
+        add r0, r1              ; digit + 2 n
+        shl r1
+        shl r1
+        shl r1
+        add r0, r1              ; + 8 n
+        st r0, [r7]
+        ret
+fr:     ret
+; Digits 0-5 of the field as three two-digit values at r7 (the dot and the rest ignored).
+pair:   cmpi r4, 6
+        jnc fr
+        addi r0, -48
+        mov r1, r4
+        shr r1                  ; C = second digit of the pair
+        jc pr2
+        add r7, r1
+        mov r1, r0              ; first digit: 10 d
+        shl r1
+        shl r1
+        add r1, r0
+        shl r1
+        st r1, [r7]
+        ret
+pr2:    add r7, r1
+        ld r1, [r7]
+        add r1, r0
+        st r1, [r7]
+        ret
+
+; ---- hart 1: PPS. r4:r5:r6 slot count, r0 the pin.
+hart1:  tset 10
+h1w:    twait                   ; start in a low part of the signal
+        shin r0, PPS
+        jnz h1w
+lo:     twait
+        shin r0, PPS
+        jnz rise
+        addi r6, 1
+        jnc lo
+        addi r5, 1
+        jnc lo
+        addi r4, 1
+        jmp lo
+rise:   st r6, PER              ; slots since the last rising edge seen
+        st r5, PER+1
+        st r4, PER+2
+        ldi r6, 2               ; this slot and the next one
+        ldi r5, 0
+        ldi r4, 0
+        twait
+        ld r0, CNT
+        addi r0, 1
+        st r0, CNT
+hi:     twait
+        shin r0, PPS
+        jz fall
+        addi r6, 1
+        jnc hi
+        addi r5, 1
+        jnc hi
+        addi r4, 1
+        jmp hi
+fall:   st r6, WID              ; slots since the rising edge
+        st r5, WID+1
+        st r4, WID+2
+        twait
+        addi r6, 2              ; the falling-edge slot and this one
+        jnc lo
+        addi r5, 1
+        jnc lo
+        addi r4, 1
+        jmp lo

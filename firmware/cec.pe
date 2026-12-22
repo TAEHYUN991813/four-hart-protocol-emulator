@@ -1,0 +1,430 @@
+; HDMI-CEC(CEC 1.4 계열) 장치: open drain 한 선에서 start bit, 10 bit block(data 8, EOM, ACK), 중재, signal free time, 재전송, follower ACK 를 하는 펌웨어
+; The HDMI CEC specification was not read. Sources:
+;   Linux drivers/media/cec/core/cec-pin.c (the kernel's bit-banging CEC adapter, which
+;     states the specification's times): start bit low 3.7 ms (3.5 to 3.9), total 4.5 ms
+;     (4.3 to 4.7); data bit 0 low 1.5 ms, 1 low 0.6 ms (+-0.2), total 2.4 ms (2.05 to
+;     2.75); earliest safe sample 0.85 ms; a follower ACKs by holding the line low until
+;     1.5 ms; bits 0-7 data, 8 EOM, 9 ACK; arbitration is lost when the line reads 0 at
+;     the sample point of a 1 bit within the first 4 bits (the initiator address); a
+;     broadcast message is ACKed when the ACK bit stays 1, a directly addressed one when
+;     a follower makes it 0.
+;   include/media/cec.h: signal free time 3 bit periods before a retransmission, 5 for a
+;     new initiator, 7 for the next frame of the same initiator.
+;
+; P = DP, the CEC line: open drain (low or released), idle high through the pull-up.
+; Everything runs on a grid of B = 50 us (1250 ticks): a step. Each bit is 48 steps:
+; low for 12 (a 1) or 30 (a 0), sampled at step 21 (1.05 ms); the start bit is low 74,
+; 90 in all. Every change the chip makes is one tick after a step boundary, so its widths
+; are exact to the clock. One hart.
+;
+; Logical address LA (assembler constant, default 4: Playback Device 1).
+; Host to chip (FIFO): n (1 to 16), then n bytes, header (initiator << 4 | destination)
+; first. The message is sent after the signal free time, retransmitted up to RETRY times
+; after a NACK (3 bit periods free before each retransmission).
+; Chip to host, two bytes per event:
+;   0x01 | EOM << 1 | header << 2, byte: a block received (messages to LA or broadcast)
+;   0x10 | status, attempts: a transmission ended: status 0 ACKed, 1 not ACKed after all
+;     attempts, 2 arbitration lost (the chip then receives the winner's message; the host
+;     sends again if it wants), 3 line low at 2.05 ms in a bit we sent (another device's
+;     error signal)
+;   0x08, code: a received frame was dropped after a valid start bit: 3 line still
+;     low at 2.05 ms in a bit, 4 no next bit within 2.75 ms inside a block. A frame that
+;     stops after an ACK bit (its initiator saw a NACK) ends without an event.
+; A low pulse that is no start bit (low 3.5 to 3.9 ms, next fall 4.3 to 4.7 ms after
+; it) is ignored and counted in SERR (data memory 10), as are the bits of a frame whose
+; start bit was missed.
+; Receiver windows, in 50 us steps from the falling edge that starts a bit (the grid
+; starts a few ticks after the edge is seen, so each lower limit is one step lower, as
+; cec-pin.c lowers its limits by one sample period): start bit low 3.45 to 3.9 ms, start
+; bit 4.25 to 4.7 ms in all, the next bit's fall 2.0 to 2.75 ms after this one's.
+; The host must read the FIFO at least every second event (4 bytes): the chip waits
+; while it is full and loses the bus timing meanwhile.
+; A message for another address is followed bit by bit (to know when the bus is free)
+; but neither ACKed nor reported.
+.equ DP, 0
+.equ LA, 4
+.equ BH, 0x04           ; B = 1250 ticks, 50 us
+.equ BL, 0xE2
+.equ BMH, 0x04          ; B - 4: a step restarted 4 ticks after a waitp.to timeout
+.equ BML, 0xDE
+.equ RETRY, 2
+.equ TXN, 0             ; bytes of the message to send (0: none)
+.equ TXI, 1             ; attempts so far
+.equ FREE, 2            ; bit periods the line has been free (saturates at 15)
+.equ SFT, 3             ; bit periods needed before the chip may start
+.equ RDN, 4             ; host bytes still to come for the message
+.equ RDP, 5             ; where the next one goes
+.equ BITK, 6            ; bit number in the block, 0 to 9
+.equ BLK, 7             ; block number in the frame
+.equ RXF, 8             ; receiver: bit 0 for us, bit 1 directly (we ACK), bit 2 EOM seen
+.equ TXP, 9             ; transmitter: address of the byte being sent
+.equ SERR, 10           ; low pulses that were no start bit
+.equ TXB, 0xA0          ; message to send, 16 bytes
+
+        rel DP
+        ldi r0, 0
+        st r0, TXN
+        st r0, RDN
+        st r0, SERR
+        ldi r0, 5
+        st r0, SFT
+idle0:  ldi r0, 0
+        st r0, FREE
+        ldi r1, 0
+        ldi r0, BH
+        ldi r7, BL
+        tsetr r0, r7
+idle:   waitp.to DP, 0
+        jnz rxst                ; a falling edge: a start bit
+        ldi r0, BMH
+        ldi r7, BML
+        tsetr r0, r7
+        addi r1, 1
+        cmpi r1, 48
+        jnz ik1
+        ldi r1, 0
+        ld r0, FREE
+        cmpi r0, 15
+        jnc ik1
+        addi r0, 1
+        st r0, FREE
+ik1:    ld r0, RDN              ; take host bytes, one per step
+        cmpi r0, 0
+        jz ik3
+        rxb.nb r7
+        jz idle
+        ld r6, RDP
+        st r7, [r6]
+        addi r6, 1
+        st r6, RDP
+        addi r0, 0xFF
+        st r0, RDN
+        jnz idle
+        addi r6, 0x60           ; RDP - TXB = n
+        st r6, TXN
+        ldi r0, 0
+        st r0, TXI
+        jmp idle
+ik3:    ld r0, TXN
+        cmpi r0, 0
+        jnz ik4
+        rxb.nb r0               ; n of a new message
+        jz idle
+        st r0, RDN
+        ldi r0, TXB
+        st r0, RDP
+        jmp idle
+ik4:    ld r7, FREE
+        ld r6, SFT
+        cmp r7, r6
+        jc idle
+
+; ---------------------------------------------------------------- transmit
+; The next step boundary is the start bit's first.
+tx:     ldi r0, BH              ; steps of B again from here
+        ldi r7, BL
+        tsetr r0, r7
+        ld r0, TXI
+        addi r0, 1
+        st r0, TXI
+        ldi r5, 0               ; start bit: low 74 steps, 90 in all
+        ldi r6, 74
+        ldi r4, 90
+        ldi r1, 0
+        call eng
+        ldi r0, TXB
+        st r0, TXP
+        ldi r0, 0
+        st r0, BITK
+        st r0, BLK
+tbit:   ld r0, TXP
+        ld r2, [r0]
+        ld r3, BITK
+        ldi r0, 1               ; bit value: data MSB first, EOM, ACK = 1
+        cmpi r3, 9
+        jz tb2
+        cmpi r3, 8
+        jz tb1
+        mov r0, r3              ; data bit r3 of the byte, MSB first
+tb0:    cmpi r0, 0
+        jz tb0x
+        shl r2
+        addi r0, 0xFF
+        jmp tb0
+tb0x:   ldi r0, 0
+        shl r2
+        jnc tb2
+        ldi r0, 1
+        jmp tb2
+tb1:    ld r7, TXN              ; EOM: 1 on the last block
+        ld r2, BLK
+        addi r2, 1
+        cmp r2, r7
+        jz tb2
+        ldi r0, 0
+tb2:    ldi r6, 30
+        cmpi r0, 0
+        jz tb3
+        ldi r6, 12
+tb3:    ldi r5, 0
+        ldi r4, 41
+        ldi r1, 0
+        call eng                ; up to step 41; r7 bit 0 = the line at step 21
+        shin r2, DP             ; step 41: the line must be high again
+        jz tlow
+        ldi r2, 1
+        and r7, r2              ; r7 = sample
+        ld r3, BITK
+        ld r2, BLK
+        cmpi r3, 9
+        jz tack
+        or r2, r3               ; header bits 0 to 3: arbitration on each 1 sent
+        cmpi r2, 4
+        jnc tnext
+        cmpi r0, 0
+        jz tnext
+        cmpi r7, 0
+        jz tlost
+        jmp tnext
+tack:   ldi r2, TXB             ; ACK bit: broadcast wants 1, direct wants 0
+        ld r2, [r2]
+        ldi r3, 15
+        and r2, r3
+        cmpi r2, 15
+        jz tak1
+        ldi r3, 1
+        xor r7, r3
+tak1:   ldi r1, 7               ; the ACK bit ends at step 48
+tak2:   twait
+        djnz r1, tak2
+        cmpi r7, 1
+        jnz tnak
+        ld r2, BLK              ; block ACKed
+        addi r2, 1
+        st r2, BLK
+        ld r3, TXN
+        cmp r2, r3
+        jz tok
+        ld r2, TXP
+        addi r2, 1
+        st r2, TXP
+        ldi r3, 0
+        st r3, BITK
+        jmp tbit
+tnext:  ld r3, BITK
+        addi r3, 1
+        st r3, BITK
+        ldi r1, 7               ; steps 41 to 47
+tn1:    twait
+        djnz r1, tn1
+        jmp tbit
+tok:    twait                   ; step 48: the frame has ended
+        ldi r0, 0x10
+        ldi r2, 7
+        jmp tend
+tnak:   twait
+        ld r0, TXI
+        cmpi r0, RETRY+1
+        jnc tnk1
+        ldi r0, 3               ; retransmission after 3 free bit periods
+        st r0, SFT
+        jmp idle0
+tnk1:   ldi r0, 0x11
+        ldi r2, 5
+        jmp tend
+tlow:   ldi r0, 0x13
+        ldi r2, 5
+tend:   ld r1, TXI
+        txb r0
+        txb r1
+        st r2, SFT
+        ldi r0, 0
+        st r0, TXN
+        jmp idle0
+tlost:  ldi r0, 0x12            ; arbitration lost: report, then receive the rest
+        ld r1, TXI
+        txb r0
+        txb r1
+        ldi r0, 0
+        st r0, TXN
+        ldi r0, 5
+        st r0, SFT
+        ldi r2, TXB             ; the header bits so far as received: ours up to
+        ld r2, [r2]             ; this one, which is 0 on the bus
+        ld r3, BITK
+        ldi r0, 7
+        sub r0, r3
+tl1:    cmpi r0, 0
+        jz tl2
+        shr r2
+        addi r0, 0xFF
+        jmp tl1
+tl2:    ldi r0, 0xFE
+        and r2, r0
+        ldi r0, 0
+        st r0, RXF
+        jmp rnext
+
+; ---------------------------------------------------------------- receive
+; Start bit: the rise in step 69 to 77 after the fall, the next fall in step 85 to 93.
+rxst:   ldi r0, BH
+        ldi r7, BL
+        tsetr r0, r7
+        ldi r1, 0
+rs1:    waitp.to DP, 1
+        jnz rs2
+        ldi r0, BMH
+        ldi r7, BML
+        tsetr r0, r7
+        addi r1, 1
+        cmpi r1, 78
+        jnz rs1
+rs1e:   ld r0, SERR             ; not a start bit: counted, not reported
+        addi r0, 1
+        st r0, SERR
+        waitp DP, 1
+        jmp idle0
+rs2:    cmpi r1, 69
+        jc rs1e
+rs3:    waitp.to DP, 0
+        jnz rs4
+        ldi r0, BMH
+        ldi r7, BML
+        tsetr r0, r7
+        addi r1, 1
+        cmpi r1, 94
+        jnz rs3
+rs3e:   jmp rs1e
+rs4:    cmpi r1, 85
+        jc rs3e
+        ldi r0, 0
+        st r0, RXF
+        st r0, BITK
+        st r0, BLK
+        ldi r2, 0
+; A data bit: the line fell just now. ACK it (low to step 30) when it is the ACK bit
+; of a message directly to LA.
+rbit:   ldi r0, BH
+        ldi r7, BL
+        tsetr r0, r7
+        ldi r5, 0xFF
+        ldi r6, 0
+        ld r3, BITK
+        cmpi r3, 9
+        jnz rb1
+        ld r0, RXF
+        ldi r7, 2
+        and r0, r7
+        jz rb1
+        ldi r5, 0
+        ldi r6, 30
+rb1:    ldi r4, 41
+        ldi r1, 0
+        call eng0
+        shin r0, DP             ; step 41: high again
+        jz rlow
+        ldi r0, 1
+        and r7, r0
+        ld r3, BITK
+        cmpi r3, 8
+        jc rdat
+        jz reom
+        ld r0, RXF              ; ACK bit: the block is complete
+        ldi r7, 1
+        and r7, r0
+        jz rb3
+        ldi r7, 4               ; report: 0x01 | EOM << 1 | header << 2
+        and r7, r0
+        shr r7
+        ldi r0, 1
+        or r7, r0
+        ld r0, BLK
+        cmpi r0, 0
+        jnz rb2
+        ldi r0, 4
+        or r7, r0
+rb2:    txb r7
+        txb r2
+rb3:    ld r0, BLK
+        addi r0, 1
+        st r0, BLK
+        ldi r0, 0xFF
+        st r0, BITK
+        ld r0, RXF
+        ldi r7, 4
+        and r0, r7
+        jz rb4
+        ldi r1, 8               ; EOM block done: the frame ends at step 48
+rb5:    twait
+        djnz r1, rb5
+        jmp rend
+rb4:
+        ldi r2, 0
+        jmp rnext
+reom:   cmpi r7, 0
+        jz rnext
+        ld r0, RXF
+        ldi r7, 4
+        or r0, r7
+        st r0, RXF
+        jmp rnext
+rdat:   add r2, r2
+        or r2, r7
+        cmpi r3, 7
+        jnz rnext
+        ld r0, BLK              ; header complete: for us?
+        cmpi r0, 0
+        jnz rnext
+        ldi r0, 15
+        and r0, r2
+        cmpi r0, 15
+        jz rbc
+        cmpi r0, LA
+        jnz rnext
+        ldi r0, 3               ; directly to us: report and ACK
+        st r0, RXF
+        jmp rnext
+rbc:    ldi r0, 1               ; broadcast: report, do not drive the ACK bit
+        st r0, RXF
+; Next bit: the line must fall between steps 41 and 55.
+rnext:  ld r3, BITK
+        addi r3, 1
+        st r3, BITK
+        ldi r1, 40              ; r1 = k after the timeout at boundary k
+rw1:    waitp.to DP, 0
+        jnz rbit
+        ldi r0, BMH
+        ldi r7, BML
+        tsetr r0, r7
+        addi r1, 1
+        cmpi r1, 55
+        jnz rw1
+        ld r3, BITK             ; after an ACK bit: the initiator stopped (NACK)
+        cmpi r3, 0
+        jz rend
+        ldi r0, 4
+        jmp rerr
+rlow:   ldi r0, 3
+rerr:   ldi r7, 0x08
+        txb r7
+        txb r0
+        waitp DP, 1
+rend:   ldi r0, 5               ; another device was the initiator
+        st r0, SFT
+        jmp idle0
+
+; Bit engine. Step r1 (from 0) to r4, one per B: the line is low (r5 = 0) until step r6,
+; then released; r7 takes the line at step 21. eng waits for the next boundary first,
+; eng0 starts at once (the fall that started the bit was just seen).
+eng:    twait
+eng0:   shout.od r5, DP
+        addi r1, 1
+        cmp r1, r6
+        jnz en1
+        ldi r5, 0xFF
+en1:    cmpi r1, 22
+        jnz en2
+        shin r7, DP
+en2:    cmp r1, r4
+        jnz eng
+        ret

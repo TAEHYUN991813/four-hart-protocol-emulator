@@ -1,0 +1,244 @@
+; PCA9555 16-bit I2C GPIO expander 흉내: 입력/출력/극성 반전/설정 레지스터 쌍, 명령 바이트와 쌍 안 번갈아 접근, ACK clock 에서 입력 표본, 포트별로 지워지는 open-drain INT(hart 1)
+; Source: Texas Instruments PCA9555 data sheet SCPS131J (August 2005, revised March 2021):
+; 8.5.2.1 / Table 8-2 address 0100 A2 A1 A0 (20h-27h), no general call; 8.5.2.2 /
+; Table 8-3 command byte (3 bits), registers and power-up defaults (output FFh, polarity
+; 00h, configuration FFh); 8.5.2.3 input registers show the pin levels whatever the
+; direction and ignore writes, polarity inversion acts on pins defined as inputs, a
+; configuration bit 1 makes the pin an input; 8.5.2.4.1 after one register the next data
+; byte goes to the other register of the pair; 8.5.2.4.2 reads alternate inside the pair,
+; input data is taken at the rising edge of the ACK clock, after a restart the stored
+; command is the register being read; 8.4.1 INT goes low on a change of an input pin and
+; is reset when the port returns to the value last read or when the port that caused it
+; is read (at the ACK or NACK clock rising edge), port 0 and port 1 separately, outputs
+; never cause one; 6.7 tiv and tir 4 us maximum.
+; Pins: P6 SCL, P7 SDA (open drain), P5 INT (open drain, hart 1 only), P0-P4 = IO0_0..IO0_4
+; (port 0 bits 0-4, input or push-pull output). Port 1: outputs on the general outputs
+; uo[2..7] (bits 0-5; a bit configured as input shows 1, a released pin with a pull-up),
+; inputs from the general inputs ui[3..7] (bits 0-4). Absent bits (port 0 bits 5-7, port 1
+; bits 5-7 of the inputs) read 1, like unconnected inputs with pull-ups.
+; Data memory: 0x02-0x07 registers 2-7 (data address = register number); 0x08, 0x09 the
+; port 0 / port 1 pin levels last read (INT reference); 0x10 A2..A0 (DATA_W before the run,
+; default 0: address 20h); 0x11 own address byte (write form).
+.equ SCL, 6
+.equ SDA, 7
+.equ INT, 5
+.equ SNAP, 0x08
+.equ ADDR, 0x10
+.equ AW, 0x11
+
+; ---- hart 0: I2C and the port outputs. r0 byte, r1 bit count, r2 command (register),
+; r3 r5 r7 scratch, r4 the pin levels sampled for an input register.
+        rel SCL
+        rel SDA
+        ldi r3, 0xFF            ; power-up defaults (Table 8-3)
+        st r3, 2
+        st r3, 3
+        st r3, 6
+        st r3, 7
+        ldi r3, 0
+        st r3, 4
+        st r3, 5
+        ld r3, ADDR
+        ldi r7, 7
+        and r3, r7
+        addi r3, 0x20
+        shl r3
+        st r3, AW
+        ldi r2, 0
+        call pins
+idle:   rel SDA
+        waitp SDA, 1
+        waitp SDA, 0
+        shin r7, SCL            ; SDA fell while SCL was high: START
+        jz idle
+start:  waitp SCL, 0
+        call rxbyte
+        ld r3, AW
+        cmp r0, r3
+        jz wr
+        addi r3, 1
+        cmp r0, r3
+        jz rd
+        jmp idle
+
+wr:     call ackb
+        call rxbyte             ; command byte
+        ldi r7, 7
+        and r0, r7
+        mov r2, r0
+        call ackb
+wl:     call rxbyte             ; data bytes, any number
+        low SDA                 ; ACK
+        cmpi r2, 2
+        jc wn                   ; input register: no effect
+        st r0, [r2]
+        call pins               ; outputs change in this ACK clock
+wn:     ldi r7, 1
+        xor r2, r7              ; the other register of the pair
+        waitp SCL, 1
+        waitp SCL, 0
+        rel SDA
+        jmp wl
+
+rd:     low SDA                 ; ACK the address
+        waitp SCL, 1            ; input data is taken at this rising edge
+rb:     call rdreg
+        waitp SCL, 0
+        call txbyte
+        waitp SCL, 1            ; the ACK or NACK clock
+        shin r3, SDA            ; r3 bit 0 = SDA (0: ACK)
+        cmpi r2, 2
+        jnc rb1
+        mov r7, r2              ; an input register was read: its port's reference
+        addi r7, SNAP           ; for INT is what was sent (the interrupt reset)
+        st r4, [r7]
+rb1:    ldi r7, 1
+        test r3, r7
+        jnz rnak
+        xor r2, r7              ; ACK: the other register of the pair is next
+        jmp rb
+rnak:   waitp SCL, 0
+        jmp idle
+
+; STOP inside a byte: nothing to finish.
+stop:   jmp idle
+
+; r0 = register r2. For an input register, r4 = the pin levels sampled now (absent bits
+; 1) and r0 = r4 with the polarity inversion of the bits configured as inputs.
+rdreg:  cmpi r2, 2
+        jnc rr2
+        cmpi r2, 0
+        jnz rr1
+        rdp r4
+        ldi r7, 0x1F
+        and r4, r7
+        jmp rr0
+rr1:    gpi r4
+rr0:    ldi r7, 0xE0
+        or r4, r7
+        mov r7, r2
+        addi r7, 4
+        ld r3, [r7]             ; polarity
+        addi r7, 2
+        ld r5, [r7]             ; configuration (1 = input)
+        and r3, r5
+        mov r0, r4
+        xor r0, r3
+        ret
+rr2:    ld r0, [r2]
+        ret
+
+; Port 0 bits 0-4 to P0-P4 (configuration 1: released, 0: output register bit), port 1
+; to the general outputs (output register bit, or 1 for an input).
+pins:   ld r3, 2
+        ld r5, 6
+        shr r5
+        jc pi0
+        shout.lsb r3, 0
+        jmp pn0
+pi0:    rel 0
+        shr r3
+pn0:    shr r5
+        jc pi1
+        shout.lsb r3, 1
+        jmp pn1
+pi1:    rel 1
+        shr r3
+pn1:    shr r5
+        jc pi2
+        shout.lsb r3, 2
+        jmp pn2
+pi2:    rel 2
+        shr r3
+pn2:    shr r5
+        jc pi3
+        shout.lsb r3, 3
+        jmp pn3
+pi3:    rel 3
+        shr r3
+pn3:    shr r5
+        jc pi4
+        shout.lsb r3, 4
+        jmp pn4
+pi4:    rel 4
+pn4:    ld r3, 3
+        ld r5, 7
+        or r3, r5
+        gpo r3
+        ret
+
+; ACK the byte just received (8th SCL fall seen), hold it through the 9th clock.
+ackb:   low SDA
+        waitp SCL, 1
+        waitp SCL, 0
+        rel SDA
+        ret
+
+; Send r0 MSB first just after an SCL fall; release SDA after the 8th fall.
+txbyte: ldi r1, 8
+tb:     shout.od r0, SDA
+        waitp SCL, 1
+        waitp SCL, 0
+        djnz r1, tb
+        rel SDA
+        ret
+
+; Receive one byte into r0 after an SCL fall. A START inside goes to start, a STOP to
+; stop; SCL and SDA are read in one sample (rdp) while SCL is high.
+rxbyte: ldi r1, 8
+rx:     waitp SCL, 1
+        shin r0, SDA
+        jz rx0
+rx1:    rdp r7                  ; SDA high: SDA low with SCL high is a START
+        shl r7
+        jnc rx1a
+        shl r7
+        jc rx1
+        jmp rxf
+rx1a:   shl r7
+        jnc rxf
+        jmp start
+rx0:    rdp r7                  ; SDA low: SDA high with SCL high is a STOP
+        shl r7
+        jc rx0a
+        shl r7
+        jc rx0
+        jmp rxf
+rx0a:   shl r7
+        jnc rxf
+        jmp stop
+rxf:    djnz r1, rx
+        ret
+
+; ---- hart 1: INT. Low while an input pin of either port differs from the level last read
+; from that port (register 0 or 1). r0 r2 changed bits, r1 r7 scratch.
+hart1:  rel INT
+        rdp r0                  ; reference at power-up: the pins as they are
+        ldi r7, 0x1F
+        and r0, r7
+        ldi r7, 0xE0
+        or r0, r7
+        st r0, SNAP
+        gpi r0
+        or r0, r7
+        st r0, SNAP+1
+h1:     rdp r0
+        ldi r7, 0x1F
+        and r0, r7
+        ld r1, SNAP
+        xor r0, r1
+        ld r1, 6
+        and r0, r1
+        and r0, r7              ; port 0 bits 0-4 that are inputs and changed
+        gpi r2
+        ld r1, SNAP+1
+        xor r2, r1
+        ld r1, 7
+        and r2, r1
+        and r2, r7              ; port 1 bits 0-4
+        or r0, r2
+        jz h2
+        low INT
+        jmp h1
+h2:     rel INT
+        jmp h1

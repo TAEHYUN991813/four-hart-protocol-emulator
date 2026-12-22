@@ -1,0 +1,119 @@
+; DDC 로 EDID 1.4 기본 블록과 확장 블록 하나(256 byte)를 읽어 주는 display 쪽 I2C target: 블록 checksum 계산, 읽기 전용, segment pointer 없음, HPD 출력
+; Sources: VESA E-EDID Release A Rev. 2 (EDID 1.4, 2006): 3.11 / Table 3.40, byte 7Eh is
+; the extension count and byte 7Fh makes the 128-byte block sum to 00h; 2.2 every extension
+; block also ends with its checksum. VESA E-DDC 1.2 (2007): 2.2.5 segment pointer at 60h,
+; 2.2.6.1 a 256-byte EDID is read as two 128-byte DDC sequential reads (word offset 00h,
+; 80h), 6.1 to 6.3 current address, random and sequential reads at A0h/A1h, 2.2.6 some
+; displays auto-increment past 128 bytes, 10.2 a display whose data fits in segment 0
+; need not implement the segment pointer, 9.1.2 such a display does not acknowledge 60h,
+; section 6 a display need not support a data write at A0h.
+; Pins: P6 = SCL (input), P7 = SDA (open drain), fixed (rxbyte reads them together with
+; rdp). P5 = HPD, driven high once the EDID can be read. SCL and SDA need pull-ups.
+;
+; Memory: EDID byte e (0 to 255) is ld/st address e (data memory 0x00-0x1F and 0xA0-0xFF,
+; frame buffer 0x20-0x9F), so block 0 is 0x00-0x7F and block 1 is 0x80-0xFF. The host
+; writes the EDID before the run (DATA_W, FRAME_W); at start the firmware writes byte 7Fh of
+; each block (addresses 0x7F and 0xFF) so that the block sums to 0, then raises HPD.
+; Registers: r2 word offset (wraps 0xFF -> 0x00), r0 byte, r1 bit count, r3/r4/r7 scratch.
+.equ SCL, 6
+.equ SDA, 7
+.equ HPD, 5
+
+        rel SCL
+        rel SDA
+        low HPD                 ; not readable yet
+        ldi r2, 0               ; block 0: bytes 0x00..0x7E
+        call csum
+        ldi r2, 0x80            ; block 1: bytes 0x80..0xFE
+        call csum
+        ldi r2, 0
+        high HPD
+idle:   rel SDA
+        waitp SDA, 1
+        waitp SDA, 0
+        shin r7, SCL            ; SDA fell while SCL was high: START
+        jz idle
+start:  waitp SCL, 0
+        call rxbyte
+        cmpi r0, 0xA1           ; A0h/A1h only; 60h (segment pointer) and others: no ACK
+        jz rd
+        cmpi r0, 0xA0
+        jnz idle
+        call ackb
+        call rxbyte             ; word offset
+        mov r2, r0
+        call ackb
+        call rxbyte             ; a data byte: not written, no ACK
+        jmp idle
+
+rd:     low SDA                 ; ACK the read address
+        waitp SCL, 1
+        waitp SCL, 0
+rb:     ld r0, [r2]
+        addi r2, 1              ; 0xFF -> 0x00
+        call txbyte
+        waitp SCL, 1
+        shin r3, SDA            ; Z = the host ACKed
+        waitp SCL, 0
+        jz rb
+        jmp idle
+
+; STOP inside a byte: nothing to finish.
+stop:   jmp idle
+
+; Byte 7Fh of the 128-byte block at r2 = minus the sum of its other 127 bytes.
+csum:   ldi r3, 0
+        ldi r1, 127
+cs1:    ld r4, [r2]
+        add r3, r4
+        addi r2, 1
+        djnz r1, cs1
+        ldi r4, 0
+        sub r4, r3
+        st r4, [r2]
+        ret
+
+; ACK the byte just received (8th SCL fall seen), hold it through the 9th clock.
+ackb:   low SDA
+        waitp SCL, 1
+        waitp SCL, 0
+        rel SDA
+        ret
+
+; Send r0 MSB first just after an SCL fall; release SDA after the 8th fall.
+txbyte: ldi r4, 8
+tb:     shout.od r0, SDA
+        waitp SCL, 1
+        waitp SCL, 0
+        djnz r4, tb
+        rel SDA
+        ret
+
+; Receive one byte into r0 after an SCL fall. A START inside goes to start, a STOP to
+; stop. While SCL is high, SCL and SDA are read in one sample (rdp: SDA is bit 7, SCL
+; bit 6), so an SDA change right after the SCL fall (hold time 0) is not taken for a
+; START or STOP.
+rxbyte: ldi r1, 8
+rx:     waitp SCL, 1
+        shin r0, SDA
+        jz rx0
+rx1:    rdp r7                  ; SDA high: SDA low with SCL high is a START
+        shl r7                  ; C = SDA, then bit 7 = SCL
+        jnc rx1a
+        shl r7
+        jc rx1
+        jmp rxf
+rx1a:   shl r7
+        jnc rxf
+        jmp start
+rx0:    rdp r7                  ; SDA low: SDA high with SCL high is a STOP
+        shl r7
+        jc rx0a
+        shl r7
+        jc rx0
+        jmp rxf
+rx0a:   shl r7
+        jnc rxf
+        jmp stop
+rxf:    djnz r1, rx
+        ret

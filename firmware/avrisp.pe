@@ -1,0 +1,515 @@
+; AVR SPI 직렬 프로그래밍: hart 0 은 ATtiny85 target 흉내(Programming Enable, signature, fuse, page load/write, chip erase, RDY/BSY), hart 1 은 호스트 명령으로 RESET 순서와 page 쓰기를 하는 programmer
+; AVR serial programming over SPI (docs/avrisp.md), after the Atmel ATtiny25/45/85 data
+; sheet (2586Q-AVR-08/2013), 20.5 Serial Downloading, Tables 20-11 and 20-12, 20.2 and
+; 20.3 (fuses, signature), 21.8 Table 21-11 (timing).
+; Pins: P2 SCK, P3 MOSI, P4 MISO, P5 RESET (low = programming). Data taken at the SCK
+; rise, MISO changed after the SCK fall, MSB first, four-byte instructions.
+;
+; Hart 0, the target (an ATtiny85, 4K words in 32-word pages): while RESET is low it
+; takes nothing but Programming Enable (ACh 53h); until then MISO stays low except for
+; the 53h echoed in the third byte of a Programming Enable it framed, so a programmer out
+; of sync by some bits sees no echo. Once enabled every byte goes back out one byte later.
+; RESET high resets the framing and leaves programming mode. Reads: signature 1Eh 93h
+; 0Bh, fuses (low 62h, high DFh, extended FFh), lock bits FFh, calibration byte 8Bh,
+; flash low/high bytes (pages 0 and 1 are stored in the frame buffer, the rest reads
+; FFh), RDY/BSY, EEPROM (FFh, not stored). Writes: Load Program Memory Page (the low byte
+; is latched, the high byte writes the word into the page buffer), Write Program Memory
+; Page (flash AND page buffer, the page buffer auto-erases, 4.5 ms busy), Chip Erase
+; (flash and lock bits to FFh, 9 ms busy), fuse and lock writes (4.5 ms; SPIEN stays,
+; lock bits only programmed). Any instruction but RDY/BSY while busy is ignored and
+; counted. The busy time runs on the timer in 65535-tick periods, kept in the SCK wait.
+;
+; Hart 1, the programmer, run by host commands (FIFO):
+;   01h          enter: SCK and MOSI low, RESET low, a 20 us positive RESET pulse, PW ms,
+;                Programming Enable; up to four tries -> [0 or 1 (no echo), echo byte]
+;   02h a b c d  any instruction -> [fourth byte received]
+;   03h          Chip Erase, then RDY/BSY polls -> [0 or 2 (busy after 255 polls), polls]
+;   04h p, 64 bytes  page p: Load low, Load high for each of the 32 words, Write Page,
+;                RDY/BSY polls -> [status, polls]
+;   05h p        page p read -> 64 bytes (low, high per word)
+;   06h          leave: RESET high, SCK and MOSI released -> [0]
+.equ SCK, 2
+.equ MOSI, 3
+.equ MISO, 4
+.equ RST, 5
+; target
+.equ PEN, 0x00          ; programming enabled
+.equ LATCH, 0x01        ; low byte of Load Program Memory Page
+.equ BCNT, 0x02         ; busy: 65535-tick periods after the timer
+.equ SIG, 0x03          ; three signature bytes
+.equ FL, 0x06           ; fuse low, high (07h), extended (08h), lock (09h), calibration (0Ah)
+.equ FH, 0x07
+.equ FE, 0x08
+.equ LK, 0x09
+.equ CAL, 0x0A
+.equ C_PE, 0x0B         ; Programming Enables
+.equ C_EARLY, 0x0C      ; instructions while busy
+.equ C_WR, 0x0D         ; stored pages written
+.equ FB, 0x20           ; flash pages 0 and 1 (frame buffer)
+.equ PBUF, 0xA0         ; page buffer, 64 bytes
+; programmer
+.equ HP, 0x10           ; SCK half period in ticks (0: 125, 100 kHz)
+.equ PW, 0x11           ; wait after the RESET pulse in ms (0: 20)
+.equ PI, 0x12           ; RDY/BSY poll interval in 100 us (0: 1)
+.equ IB, 0x13           ; instruction bytes, replaced by the bytes received
+
+; ---------------- hart 0: target ----------------
+        ldi r1, SIG
+        ldi r0, 0x1E
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x93
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x0B
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x62            ; fuse low: CKDIV8, SUT0, CKSEL 0010
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0xDF            ; fuse high: SPIEN programmed
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0xFF            ; fuse extended, lock bits
+        st r0, [r1]
+        addi r1, 1
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x8B            ; calibration byte
+        st r0, [r1]
+        ldi r0, 0
+        st r0, BCNT
+        st r0, C_PE
+        st r0, C_EARLY
+        st r0, C_WR
+        call pbff
+rst:    rel MISO
+        ldi r0, 0
+        st r0, PEN
+        waitp RST, 0
+ins:    call echo               ; each byte goes back out one byte later
+        call xb
+        mov r4, r0
+        call echo
+        call xb
+        mov r5, r0
+        call echo
+        cmpi r4, 0xAC           ; before Programming Enable only its 53h comes back
+        jnz ins3
+        cmpi r5, 0x53
+        jnz ins3
+        mov r1, r5
+ins3:   call xb
+        mov r6, r0
+        call echo
+        ld r7, PEN
+        cmpi r7, 0
+        jz  o4
+        cmpi r4, 0xF0
+        jz  opoll
+        cmpi r4, 0x30
+        jz  osig
+        cmpi r4, 0x20
+        jz  oflo
+        cmpi r4, 0x28
+        jz  ofhi
+        cmpi r4, 0x50
+        jz  ofu
+        cmpi r4, 0x58
+        jz  olk
+        cmpi r4, 0x38
+        jz  ocal
+        cmpi r4, 0xA0
+        jnz o4
+        ldi r1, 0xFF            ; EEPROM: not stored
+        jmp o4
+opoll:  call busy               ; RDY/BSY: bit 0 = 1 while busy
+        ldi r1, 0
+        jz  o4
+        ldi r1, 1
+        jmp o4
+osig:   ldi r1, 0xFF
+        mov r7, r6
+        ldi r2, 3
+        and r7, r2
+        cmpi r7, 3
+        jz  o4
+        addi r7, SIG
+        ld r1, [r7]
+        jmp o4
+ofhi:   ldi r7, 1
+        jmp ofr
+oflo:   ldi r7, 0
+ofr:    ldi r1, 0xFF            ; words 0..63 (pages 0, 1) are stored
+        mov r2, r5
+        ldi r3, 0x0F
+        and r2, r3
+        jnz o4
+        cmpi r6, 64
+        jnc o4
+        mov r2, r6
+        add r2, r6
+        add r2, r7
+        addi r2, FB
+        ld r1, [r2]
+        jmp o4
+ofu:    ld r1, FL               ; 50h 00h fuse low, 50h 08h extended
+        cmpi r5, 8
+        jnz o4
+        ld r1, FE
+        jmp o4
+olk:    ld r1, LK               ; 58h 00h lock, 58h 08h fuse high
+        cmpi r5, 8
+        jnz o4
+        ld r1, FH
+        jmp o4
+ocal:   ld r1, CAL
+o4:     call xb                 ; the fourth byte, r0
+
+        ld r7, PEN
+        cmpi r7, 0
+        jnz ex
+        cmpi r4, 0xAC           ; only Programming Enable
+        jnz ins
+        cmpi r5, 0x53
+        jnz ins
+        ldi r7, 1
+        st r7, PEN
+        ld r7, C_PE
+        addi r7, 1
+        st r7, C_PE
+        jmp ins
+ex:     cmpi r4, 0xF0
+        jz  ins
+        call busy
+        jz  ex1
+        ld r7, C_EARLY
+        addi r7, 1
+        st r7, C_EARLY
+        jmp ins
+ex1:    cmpi r4, 0x40
+        jnz ex2
+        st r0, LATCH
+        jmp ins
+ex2:    cmpi r4, 0x48
+        jnz ex3
+        mov r7, r6
+        ldi r2, 0x1F
+        and r7, r2
+        add r7, r7
+        addi r7, PBUF
+        ld r2, LATCH
+        st r2, [r7]
+        addi r7, 1
+        st r0, [r7]
+        jmp ins
+ex3:    cmpi r4, 0x4C
+        jnz ex4
+        mov r2, r5              ; Write Program Memory Page
+        ldi r3, 0x0F
+        and r2, r3
+        jnz wpz
+        cmpi r6, 64
+        jnc wpz
+        ldi r2, FB
+        ldi r3, 0x20
+        test r6, r3
+        jz  wp0
+        ldi r2, FB+64
+wp0:    ldi r3, PBUF
+wp1:    ld r1, [r3]
+        ld r7, [r2]
+        and r7, r1              ; programming only clears bits
+        st r7, [r2]
+        ldi r1, 0xFF
+        st r1, [r3]             ; the page buffer auto-erases
+        addi r2, 1
+        addi r3, 1
+        cmpi r3, PBUF+64
+        jnz wp1
+        ld r7, C_WR
+        addi r7, 1
+        st r7, C_WR
+        jmp b45
+wpz:    call pbff
+        jmp b45
+ex4:    cmpi r4, 0xAC
+        jnz ins
+        cmpi r5, 0x80
+        jnz ex5
+        ldi r2, FB              ; Chip Erase
+        ldi r1, 0xFF
+ce1:    st r1, [r2]
+        addi r2, 1
+        cmpi r2, FB+128
+        jnz ce1
+        st r1, LK
+        ldi r1, 0x6E            ; 9 ms = 3 x 65535 + 28395 ticks
+        ldi r7, 0xEB
+        tsetr r1, r7
+        ldi r1, 3
+        st r1, BCNT
+        jmp ins
+ex5:    cmpi r5, 0xA0
+        jnz ex6
+        st r0, FL
+        jmp b45
+ex6:    cmpi r5, 0xA4
+        jnz ex7
+        st r0, FE
+        jmp b45
+ex7:    cmpi r5, 0xA8
+        jnz ex8
+        ld r7, FH               ; SPIEN (bit 5) is not accessible over SPI
+        ldi r2, 0x20
+        and r7, r2
+        ldi r2, 0xDF
+        and r2, r0
+        or r7, r2
+        st r7, FH
+        jmp b45
+ex8:    cmpi r5, 0xE0
+        jnz ins
+        ld r7, LK               ; lock bits: programmed only
+        and r7, r0
+        st r7, LK
+b45:    ldi r1, 0xB7            ; 4.5 ms = 65535 + 46965 ticks
+        ldi r7, 0x75
+        tsetr r1, r7
+        ldi r1, 1
+        st r1, BCNT
+        jmp ins
+
+; r1 = r0 once enabled, 0 before.
+echo:   ld r1, PEN
+        cmpi r1, 0
+        jz  ec0
+        mov r1, r0
+ec0:    ret
+
+; Z = 0 while a programming operation runs. Uses r2, r3.
+busy:   tgeth r2
+        tgetl r3
+        or r2, r3
+        ld r3, BCNT
+        or r2, r3
+        ret
+
+; page buffer to FFh. Uses r2, r3.
+pbff:   ldi r2, PBUF
+        ldi r3, 0xFF
+pf1:    st r3, [r2]
+        addi r2, 1
+        cmpi r2, PBUF+64
+        jnz pf1
+        ret
+
+; One byte both ways: r1 out MSB first, r0 in. RESET high at any point leaves
+; programming mode (rst). While waiting for SCK high it keeps the busy time: when the
+; timer runs out with periods left, it starts the next 65535 ticks. Uses r0..r3, r7.
+xb:     ldi r3, 8
+xb0:    shin r2, RST
+        jnz rst
+        shin r2, SCK
+        jnz xb0
+        shout r1, MISO
+xb1:    shin r2, RST
+        jnz rst
+        shin r2, SCK
+        jnz xb2
+        tgeth r2
+        tgetl r7
+        or r2, r7
+        jnz xb1
+        ld r2, BCNT
+        cmpi r2, 0
+        jz  xb1
+        addi r2, -1
+        st r2, BCNT
+        ldi r2, 0xFF
+        tsetr r2, r2
+        jmp xb1
+xb2:    shin r0, MOSI
+        djnz r3, xb0
+        ret
+
+; ---------------- hart 1: programmer ----------------
+hart1:  ld r0, HP
+        cmpi r0, 0
+        jnz ph1
+        ldi r0, 125
+        st r0, HP
+ph1:    ld r0, PW
+        cmpi r0, 0
+        jnz ph2
+        ldi r0, 20
+        st r0, PW
+ph2:    ld r0, PI
+        cmpi r0, 0
+        jnz pcmd
+        ldi r0, 1
+        st r0, PI
+pcmd:   rxb r0
+        cmpi r0, 1
+        jz  pen
+        cmpi r0, 2
+        jz  praw
+        cmpi r0, 3
+        jz  pera
+        cmpi r0, 4
+        jz  pwp
+        cmpi r0, 5
+        jz  prp
+        cmpi r0, 6
+        jnz pcmd
+        high RST                ; leave
+        rel SCK
+        rel MOSI
+        ldi r0, 0
+        txb r0
+        jmp pcmd
+
+pen:    low SCK
+        low MOSI
+        low RST
+        ldi r6, 4
+pe1:    high RST                ; positive pulse: tRST 2.5 us + two CPU clocks
+        tset 500
+        twait
+        low RST
+        ld r5, PW
+        call dlyms
+        ldi r4, 0xAC
+        ldi r5, 0x53
+        ldi r2, 0
+        ldi r3, 0
+        call snd
+        ld r1, IB+2             ; 53h echoed while the third byte goes out
+        cmpi r1, 0x53
+        jz  pe2
+        djnz r6, pe1
+        ldi r0, 1
+        jmp pe3
+pe2:    ldi r0, 0
+pe3:    txb r0
+        txb r1
+        jmp pcmd
+
+praw:   rxb r4
+        rxb r5
+        rxb r2
+        rxb r3
+        call snd
+        txb r0
+        jmp pcmd
+
+pera:   ldi r4, 0xAC
+        ldi r5, 0x80
+        ldi r2, 0
+        ldi r3, 0
+        call snd
+        jmp pwait
+
+; page p: word address p x 32 = (p >> 3, p << 5 | word)
+pwp:    call padr
+pw0:    rxb r3
+        ldi r4, 0x40            ; low byte first
+        mov r2, r6
+        or r2, r7
+        call snd
+        rxb r3
+        ldi r4, 0x48
+        mov r2, r6
+        or r2, r7
+        call snd
+        addi r7, 1
+        cmpi r7, 32
+        jnz pw0
+        ldi r4, 0x4C
+        mov r2, r6
+        ldi r3, 0
+        call snd
+pwait:  ldi r6, 0               ; RDY/BSY polls
+pq1:    ld r5, PI
+        tset 2500
+pq2:    twait
+        djnz r5, pq2
+        addi r6, 1
+        jz  pqt
+        ldi r4, 0xF0
+        ldi r5, 0
+        ldi r2, 0
+        ldi r3, 0
+        call snd
+        ldi r1, 1
+        test r0, r1
+        jnz pq1
+        ldi r0, 0
+pq3:    txb r0
+        txb r6
+        jmp pcmd
+pqt:    ldi r0, 2
+        jmp pq3
+
+prp:    call padr
+pr0:    ldi r4, 0x20
+        mov r2, r6
+        or r2, r7
+        ldi r3, 0
+        call snd
+        txb r0
+        ldi r4, 0x28
+        mov r2, r6
+        or r2, r7
+        ldi r3, 0
+        call snd
+        txb r0
+        addi r7, 1
+        cmpi r7, 32
+        jnz pr0
+        jmp pcmd
+
+; r5 = page >> 3, r6 = page << 5, r7 = 0 for page from the host
+padr:   rxb r5
+        mov r6, r5
+        shr r5
+        shr r5
+        shr r5
+        shl r6
+        shl r6
+        shl r6
+        shl r6
+        shl r6
+        ldi r7, 0
+        ret
+
+dlyms:  tset 2500
+dm0:    ldi r4, 10
+dm1:    twait
+        djnz r4, dm1
+        djnz r5, dm0
+        ret
+
+; Instruction r4, r5, r2, r3: the bytes received replace IB..IB+3, r0 = the fourth.
+snd:    st r4, IB
+        st r5, IB+1
+        st r2, IB+2
+        st r3, IB+3
+        ld r0, HP
+        ldi r1, 0
+        tsetr r1, r0
+        ldi r3, IB
+sb0:    ld r1, [r3]
+        ldi r2, 8
+sb1:    shout r1, MOSI
+        twait
+        high SCK
+        shin r0, MISO
+        twait
+        low SCK
+        djnz r2, sb1
+        st r0, [r3]
+        addi r3, 1
+        cmpi r3, IB+4
+        jnz sb0
+        ret

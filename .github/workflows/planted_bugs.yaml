@@ -1,0 +1,16 @@
+# 대조군과 formal 심은 버그가 지금 src 와 firmware 를 실제로 바꾸는지(tools/ctl_apply.sh) push 마다 확인하는 작업
+# This repository's own Actions are blocked since 2026-11-20 (billing), so this workflow runs
+# only in the CI copy of the new account; the check of record is tools/freeze_check.py, which
+# runs the same script locally before the freeze tag.
+name: planted_bugs
+on: [push, workflow_dispatch]
+jobs:
+  ctl_apply:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: 'Checkout repo (full history: run_formal_mbist.sh proves with the collar of 2a8ba839)'
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Planted bugs still apply (NOT_APPLIED, SED_ERROR, NOFILE or UNKNOWN_FORMAT fail)
+        run: bash tools/ctl_apply.sh .

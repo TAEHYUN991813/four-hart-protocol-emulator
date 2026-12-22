@@ -1,0 +1,149 @@
+; PS/2 host 펌웨어: device(키보드·마우스)가 보낸 바이트를 받아 parity 와 start/stop 을 검사해 호스트 FIFO 로 넘기고, 호스트 FIFO 바이트를 inhibit 와 request-to-send 로 device 에 보낸다
+; P0 = CLK, P1 = DAT, both open drain (external pull-ups). One hart.
+; Spec (secondary sources based on the IBM PS/2 Hardware Interface Technical Reference):
+; Adam Chapweske, "The PS/2 Mouse/Keyboard Protocol" and "The PS/2 Keyboard Interface",
+; computer-engineering.org. See docs/ps2.md.
+; Device to host: the device makes the clock (10 to 16.7 kHz, each half 30 to 50 us).
+; 11 bits: start 0, 8 data LSB first, odd parity, stop 1; the host reads DAT just after
+; each falling edge (CLK low). A clock edge that does not come within TO (100 us) ends
+; the frame.
+; Host to device: CLK low for INH (120 us; spec at least 100 us: inhibit), DAT low, CLK
+; released (request to send; the low DAT is the start bit). The host sets each bit just
+; after a falling edge (DAT changes only while CLK is low): 8 data bits, parity, then
+; releases DAT for the stop bit and waits for the ack (the device pulls DAT low, gives an
+; 11th clock and releases DAT). The device must start clocking within 15 ms (the host
+; gives up after WAIT x 2.62 ms = 15.7 ms).
+; Host FIFO, chip input: each byte is sent to the device. A byte that arrives while a
+; frame is coming in from the device is sent at the next data bit: the host inhibits in
+; the middle of the frame, the device drops it (a keyboard then clears its buffer, as
+; it does for any command).
+; Host FIFO, chip output: two bytes per event, status then byte:
+;   0x00 byte received; + 1 parity error, + 2 start or stop bit wrong
+;   0x04 frame cut short (no clock edge within TO); the byte holds the bits so far
+;   0x80 byte sent and acknowledged; 0x81 no ack; 0x82 no clock from the device
+; A received byte with a parity, start or stop error is answered with 0xFE (resend),
+; and that byte is reported like any other byte sent.
+; While the output FIFO is full the host holds CLK low (inhibit), so the device keeps
+; its bytes until the host has room.
+.equ CLK, 0
+.equ DAT, 1
+.equ TO, 2500             ; 100 us: longest wait for one clock edge
+.equ INH, 3000            ; 120 us: inhibit before a request to send
+.equ WAIT, 6              ; x 2.62 ms: wait for the device to start clocking
+
+; r0 byte, r1 count, r2 parity, r3 status, r4 scratch, r5 byte from the FIFO, r6 zero
+        rel CLK
+        rel DAT
+        ldi r6, 0
+        ldi r7, 1
+        crcpoly r6, r7        ; polynomial 1: CRC bit 0 is the XOR (parity) of the bits fed in
+
+idle:   rxb.nb r5
+        jnz send
+        tset TO
+        waitp.to CLK, 1       ; a frame starts with a falling edge: see CLK high first
+        jz idle
+poll:   rxb.nb r5
+        jnz send
+        tset TO
+        waitp.to CLK, 0
+        jz poll               ; still high
+
+; ---- device to host: CLK fell, start bit
+        ldi r3, 0
+        shin r4, DAT
+        jz rdata
+        ldi r3, 2             ; start bit not 0
+rdata:  ldi r1, 8
+rbit:   rxb.nb r5
+        jnz send              ; a byte to send: inhibit now, this frame is dropped
+        call edge
+        jz cut
+        shin.lsb r0, DAT      ; data, LSB first
+        djnz r1, rbit
+        call edge
+        jz cut
+        shin r2, DAT          ; parity into bit 0
+        call edge
+        jz cut
+        shin r4, DAT          ; stop
+        jnz rpar
+        ldi r3, 2
+rpar:   crcset r6, r6
+        crc.lsb r0, 8
+        crc.lsb r2, 1
+        crcgl r4              ; 1 when data and parity hold an odd number of ones
+        test r4, r4
+        jnz rrep
+        addi r3, 1            ; parity error
+rrep:   call report
+        test r3, r3
+        jz idle
+        ldi r5, 0xFE          ; error: ask the device to send the byte again
+        jmp send
+cut:    ldi r3, 4
+        call report
+        jmp idle
+
+; ---- host to device: r5
+send:   low CLK               ; inhibit
+        mov r0, r5
+        tset INH
+        crcset r6, r6
+        crc.lsb r0, 8
+        crcgl r2
+        addi r2, 1            ; r2 bit 0 = odd parity bit
+        twait
+        low DAT               ; request to send
+        rel CLK
+        ldi r3, 0x82
+        ldi r1, WAIT
+        ldi r4, 0xFF
+sclk:   tsetr r4, r4
+        waitp.to CLK, 0       ; the device starts clocking
+        jnz sgo
+        djnz r1, sclk
+        jmp sdone
+sgo:    ldi r1, 8
+sbit:   shout.lsb.od r0, DAT  ; just after a falling edge, while CLK is low
+        call edge
+        jz sdone
+        djnz r1, sbit
+        shout.lsb.od r2, DAT  ; parity
+        call edge
+        jz sdone
+        rel DAT               ; stop bit
+        ldi r3, 0x81
+        tset TO
+        waitp.to DAT, 0       ; ack: the device pulls DAT low
+        jz sdone
+        call edge             ; and gives the 11th clock
+        jz sdone
+        tset TO
+        waitp.to DAT, 1       ; then releases DAT
+        jz sdone
+        ldi r3, 0x80
+sdone:  rel DAT
+        call report
+        jmp idle
+
+; Wait for CLK high, then for CLK low, at most TO each. Z=0: CLK fell. Z=1: timed out.
+edge:   tset TO
+        waitp.to CLK, 1
+        jz eret
+        tset TO
+        waitp.to CLK, 0
+eret:   ret
+
+; Status r3 and byte r0 to the host FIFO. While the FIFO is full CLK is held low, so the
+; device cannot start a byte that would be lost.
+report: txb.nb r3
+        jnz rp1
+        low CLK
+        txb r3
+rp1:    txb.nb r0
+        jnz rp2
+        low CLK
+        txb r0
+rp2:    rel CLK
+        ret

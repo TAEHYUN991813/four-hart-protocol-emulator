@@ -1,0 +1,154 @@
+; 범용 Protocol Block(pe_pblock)에 RMII 10/100 Mbit/s 송수신(2 lane dibit, 프레임 enable 핀, 프레임 유효 lane, 프레임 사이 간격, 주소 규칙)을 설정하고 멈추는 펌웨어
+; RMII 10 and 100 Mbit/s (RMII Specification Rev. 1.2) on the generic Protocol Block (docs/pblock.md), with
+; the line settings of LMOD (page 2 sel 26).
+; The owner hart (hart 1 with SU_OWN 1) runs this once and halts; then the host gives the unit
+; to hart 0 (SU_OWN 0) so net.pe's txframe/rxarm reach it, and writes the line settings (LINE_W:
+; CRC-32, prefix 7 x 0x55 + 0xD5, LCFG). Frames then go through line mode by themselves.
+; A soft reset clears the unit and the line settings: the host runs this again after it.
+;
+; Pins (uio): TX_EN = P0 (the clock pin, LMOD ckfr: high while a driving word is loaded),
+; TXD0 = P1, TXD1 = P2 (two lanes, LSB first: byte bit 0 on TXD0, RMII 6.0 Figure 5),
+; RXD0 = P4, RXD1 = P5, CRS_DV = P6 (lane rxp + 2, LMOD vln). P3 and P7 stay free (MDIO).
+; REF_CLK is the chip clock (RMII 5.1).
+;
+; 100 Mbit/s (CFG bit 2, 4f): DIVI 1 without half-clock units and SLNK seg1 (direct shift, docs/pblock.md):
+; a dibit is one clock on transmit; receive is EDGE emode 3 with a bit of one unit (1 clock, no e3u2);
+; interframe gap 96 bit times = 48 clocks (GAP 47). The rest as at 10 Mbit/s below.
+; Transmit (5.4, 5.5, 5.5.2): clocked mode, two lanes, half-clock units of DIVI 10 = 5 clocks,
+; a bit (dibit) of two units = 10 clocks; the data lanes change only at bit starts, so each
+; dibit is held 10 clocks. Between frames TXD = 00 driven (didle 0, rel_idle 0) and TX_EN 0.
+; Interframe gap (IEEE 802.3, 96 bit times = 48 dibits = 480 clocks): pe_pulse GAP N = 479
+; (p_hold for N clocks after the frame's last clock; the next TX_EN rises N + 1 clocks after
+; the last one fell; test_su_lmod_tx measures 480).
+; Receive (5.2, 5.3, 5.3.2): EDGE emode 3 on RXD0 with a bit of two units (LMOD e3u2: 20 half
+; clocks = 10 clocks, sampled in its middle, 5 clocks in; every RXD0 edge restarts the bit),
+; the samples of both RXD lanes (LMOD llan), CRS_DV as the frame-valid lane (LMOD vln: a dibit
+; is data while CRS_DV is 1 at it or at the dibit before, two 0 in a row end the frame).
+; The sync ends at the first repeated 1 on RXD0 with CRS_DV 1 (SPVH se_on, se_val 1, ECNT 0);
+; the start pattern (page 3) then takes 01 01 01 01 01 11 (five preamble dibits and the last
+; SFD dibit) before the first data dibit. Shortest preamble taken: 7 dibits of 01 before the
+; 11 (measured with 5 to 9: test_su_lmod_preamble_len). RMII 1.2 5.3.1 sets no minimum.
+; Frame rules: line 1 drops (and rearms on) a frame that ended before its first byte (a start
+; pattern that never matched, or a frame that ends right after the SFD), so neither ends the
+; receive: no receive event, the receive stays armed. Line 0 (setting bit 1) is the address
+; rule (station address or all ones).
+;
+; Settings (DATA_W while the harts are stopped):
+;   0x18 CFG    bit 2 100 Mbit/s (else 10), bit 1 address filter (bit 0 unused: no link pulses on RMII)
+;   0x19..0x1E  station address, byte 0 first (only with bit 1)
+.equ CFG, 0x18
+.equ MAC, 0x19
+.equ XIDX, 24                   ; page 2
+.equ XDAT, 25
+.equ LMOD, 26                   ; page 2, write {llan, ckfr, e3u2, vln, x x x x}
+.equ SLNK, 27                   ; page 2, bit 5 seg1 (direct shift, 100 Mbit/s)
+
+        halt                    ; hart 0: nothing here (net.pe when combined)
+
+.org 512                        ; the owner hart (hart 1 with SU_OWN 1)
+hart1:  ldi r0, 0x14            ; txp 1 (TXD0 P1, TXD1 P2), rxp 4 (RXD0 P4, RXD1 P5, CRS_DV P6), lanes driven between frames
+        pbwrite PINS, r0
+        ldi r0, 0x08            ; ckoe, ckp 0: P0 is TX_EN (with LMOD ckfr)
+        pbwrite PIN2, r0
+        ld r1, CFG
+        ldi r0, 4               ; CFG bit 2: 100 Mbit/s
+        and r0, r1
+        jnz s100
+        ldi r0, 0x02            ; hm: DIVI counts half clocks; cpol 0, didle 0
+        pbwrite CLKC, r0
+        ldi r0, 10              ; a unit = 10 half clocks = 5 clocks; a dibit = 2 units = 10 clocks
+        pbwrite DIVI, r0
+        ldi r0, 0x08            ; page 2: the shared sub-modules and LMOD
+        pbwrite LEN, r0
+        ldi r0, 0xF0            ; LMOD: llan, ckfr, e3u2, vln
+        pbwrite LMOD, r0
+        ldi r0, 0x04            ; pulse GAP0, GAP1 = 479 = 0x01DF (PER, WID stay 0: no pulse)
+        pbwrite XIDX, r0
+        ldi r0, 0xDF
+        pbwrite XDAT, r0
+        ldi r0, 0x01
+        pbwrite XDAT, r0
+        jmp sp_ok
+s100:   ldi r0, 0x00            ; 100 Mbit/s: no half-clock units, cpol 0, didle 0
+        pbwrite CLKC, r0
+        ldi r0, 1               ; a unit = 1 clock: with SLNK seg1 a dibit is one clock (direct shift)
+        pbwrite DIVI, r0
+        ldi r0, 0x08            ; page 2
+        pbwrite LEN, r0
+        ldi r0, 0x20            ; SLNK seg1 (direct shift; the other SLNK bits 0)
+        pbwrite SLNK, r0
+        ldi r0, 0xD0            ; LMOD: llan, ckfr, vln (no e3u2: the emode 3 bit is one unit = 1 clock)
+        pbwrite LMOD, r0
+        ldi r0, 0x04            ; pulse GAP = 47 = 0x002F (96 bit times = 48 dibits = 48 clocks)
+        pbwrite XIDX, r0
+        ldi r0, 0x2F
+        pbwrite XDAT, r0
+        ldi r0, 0x00
+        pbwrite XDAT, r0
+sp_ok:
+        ldi r0, 0x4E            ; frame rules MSK6 = 0 (slot 6 of line 1: every byte matches)
+        pbwrite XIDX, r0
+        ldi r0, 0
+        pbwrite XDAT, r0
+        ldi r0, 0x54            ; POS1 0, BAS1 6, CFG1 neg, rearm, drop, len 1
+        pbwrite XIDX, r0
+        ldi r0, 0
+        pbwrite XDAT, r0
+        ldi r0, 6
+        pbwrite XDAT, r0
+        ldi r0, 0xB1
+        pbwrite XDAT, r0
+        ldi r0, 2
+        and r0, r1
+        jz no_flt
+        ldi r0, 0x40            ; frame rules: VAL0..VAL5 = the station address
+        pbwrite XIDX, r0
+        ld r0, MAC
+        pbwrite XDAT, r0
+        ld r0, MAC + 1
+        pbwrite XDAT, r0
+        ld r0, MAC + 2
+        pbwrite XDAT, r0
+        ld r0, MAC + 3
+        pbwrite XDAT, r0
+        ld r0, MAC + 4
+        pbwrite XDAT, r0
+        ld r0, MAC + 5
+        pbwrite XDAT, r0
+        ldi r0, 0x48            ; MSK0..MSK5 = 0xFF
+        pbwrite XIDX, r0
+        ldi r0, 0xFF
+        pbwrite XDAT, r0
+        pbwrite XDAT, r0
+        pbwrite XDAT, r0
+        pbwrite XDAT, r0
+        pbwrite XDAT, r0
+        pbwrite XDAT, r0
+        ldi r0, 0x50            ; POS0 0, BAS0 0, CFG0 neg, rearm, drop, ones, len 6
+        pbwrite XIDX, r0
+        ldi r0, 0
+        pbwrite XDAT, r0
+        pbwrite XDAT, r0
+        ldi r0, 0xBE
+        pbwrite XDAT, r0
+no_flt: ldi r0, 0x88            ; page 3: start pattern
+        pbwrite LEN, r0
+        ldi r0, 0x57            ; SPV = 0x557: 01 01 01 01 01 11, the newest dibit at bits 1..0
+        pbwrite 24, r0
+        ldi r0, 0xE5            ; sp_on, se_on, se_val 1, SPV[11:8] = 5
+        pbwrite 25, r0
+        ldi r0, 0xFF            ; SPM = 0xFFF
+        pbwrite 26, r0
+        ldi r0, 0x0F
+        pbwrite 27, r0
+        ldi r0, 0x80            ; page 1: edge timing
+        pbwrite LEN, r0
+        ldi r0, 0               ; ECNT n 0: the first repeated bit (se_val 1) ends the sync
+        pbwrite 25, r0
+        ldi r0, 0xC0            ; EDGE emode 3
+        pbwrite 24, r0
+        ldi r0, 0               ; page 0, 8-bit words both ways
+        pbwrite LEN, r0
+        ldi r0, 0x8C            ; on, clocked mode, lanes 1 (two), LSB first
+        pbwrite CTRL, r0
+        halt

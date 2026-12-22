@@ -1,0 +1,312 @@
+; USB low-speed 장치: 토큰 CRC5와 데이터 CRC16을 검사/생성하고 주소·엔드포인트를 걸러 ACK/NAK/STALL/DATA로 스스로 응답하는 한 hart 펌웨어
+; Pins P0 = D+, P1 = D-. One hart (harts=1). Settings, state bytes and the host
+; protocol are in docs/usb_ls.md, section "Device firmware (usb_dev.pe)".
+.equ DP, 0
+.equ DM, 1
+.equ J, 2                       ; pin value for J
+.equ EDGE, 21                   ; edge to next decision: about 1.5 bit
+.equ ONE, 14                    ; decision to next decision: 16 ticks
+.equ STUFF, 22                  ; wait for a stuffed edge: about 1.6 bit
+.equ GLITCH, 6                  ; D- low, D+ low for 240 ns (> TLST 210 ns): SE0
+.equ RSTT, 45                   ; SE0 of about 2.6 us or more is a bus reset
+.equ TURN, 100                  ; response: first SYNC edge TURN ticks after the EOP decision
+; data memory
+.equ RXB, 0x00                  ; 0x00-0x0A: received packet
+                                ; 0x01-0x0B: packet to send, first byte highest
+.equ PSLOT, 0x0C                ; accepted DATA: PID, then 8 - data length
+                                ; 0x0D-0x14: data of the last accepted SETUP or OUT (+2 CRC)
+.equ ADDR, 0x17                 ; device address << 1 (0 after a bus reset)
+.equ EPN, 0x18                  ; second endpoint number (0: none)
+.equ STAT, 0x19                 ; sticky flags, cleared by the host
+.equ EP0, 0x1A                  ; endpoint 0: IN state, IN pointer, OUT state
+.equ EPX, 0x1D                  ; endpoint EPN: same
+.equ RXN, 11                    ; bytes the receive buffer takes
+.equ TOKR, 8                    ; RXN - 3: room left after a token
+.equ DCNT, 10                   ; RXN - 1
+.equ SINK, 0xA0                 ; data memory bytes nothing else reads (stores land there)
+.equ S_BAD, 0x01                ; PID, length or SYNC error, seven 1s in J
+.equ S_CRC, 0x02                ; CRC error: token CRC5 or data CRC16
+.equ S_SETUP, 0x08              ; SETUP token for us
+.equ S_KA, 0x40                 ; SE0 while idle (keep-alive, or a reset starting)
+.equ S_RST, 0x80                ; bus reset
+
+        ldi r3, SINK            ; r3: IN state waiting for the host ACK
+        ldi r4, 0               ; r4: OUT state of the DATA we expect (0: none)
+        ldi r7, RXB             ; r7: where the next packet is stored
+
+; ---- idle: host pokes, start of packet, SE0 (keep-alive or bus reset)
+idle:   rxb.nb r0
+        jz ip
+        rxb r1                  ; FIFO poke: address, value
+        st r1, [r0]
+ip:     shin r1, DM
+        jnz idle                ; D- high: J
+        tset GLITCH
+        waitp.to DP, 1          ; D+ rises: K, start of packet
+        jnz rx
+        ldi r5, S_KA            ; SE0
+        jmp ferr
+
+; ---- receive. r0 shift, r1 bits to byte, r2 ones to stuff, r5 store pointer, r6 room
+rx:     tset EDGE
+        mov r5, r7
+        ldi r6, RXN
+        ldi r0, 0               ; CRC-5/USB for a token: reflected 0x14, init 0x1F
+        ldi r1, 0x14
+        crcpoly r0, r1
+        ldi r1, 0x1F
+        crcset r0, r1
+hk:     waitp.to DP, 0          ; SYNC: K, wait for J
+        jz hd                   ; no edge: K K ends SYNC
+        tset EDGE
+        waitp.to DP, 1          ; J, wait for K
+        jz bad
+        tset EDGE
+        jmp hk
+hd:     tset ONE
+        ldi r1, 8
+        ldi r2, 5               ; SYNC's last 1 counts for stuffing
+wk:     waitp.to DP, 0          ; K state: D+ high, wait for D+ low
+        jnz ek
+        tset ONE                ; no edge: bit 1
+        shin.lsb r0, DP
+        djnz r1, k1
+        call push
+k1:     djnz r2, wk
+        tset STUFF              ; six 1s: next edge is a stuffed 0
+        waitp.to DP, 0
+        jz hk                   ; seven 1s in K: decode on, the EOP check rejects it
+        tset EDGE
+        jmp ek3                 ; (an SE0 here is found at the next decision)
+ek:     tset EDGE               ; edge: bit 0
+        shr r0
+        djnz r1, ek2
+        call push
+ek2:    shin r2, DM             ; D- still low 200 ns after D+ fell: SE0 (EOP) from K
+        jz eop
+ek3:    ldi r2, 6
+wj:     waitp.to DP, 1          ; J state: D+ low, wait for D+ high
+        jnz ej
+        tset ONE
+        shin.lsb r0, DM         ; bit 1, Z=1 if D- is low: SE0 (EOP)
+        jz eop
+        djnz r1, j1
+        call push
+j1:     djnz r2, wj
+        tset STUFF
+        waitp.to DP, 1
+        jnz sj
+        shin r0, DM             ; six 1s then SE0 (dribble) is still a good EOP
+        jz eop
+bad:    ldi r5, S_BAD           ; bit stuffing, SYNC, PID or length error
+ferr:   call flag
+; after a packet with no answer: wait for J; an SE0 that goes on is a bus reset
+done:   tset RSTT
+        waitp.to DM, 1
+        jnz idle
+        ldi r0, 0
+        st r0, ADDR
+        ldi r5, S_RST
+        jmp ferr                ; until the reset ends
+sj:     tset EDGE
+        jmp ej2
+ej:     tset EDGE
+        shr r0
+        djnz r1, ej2
+        call push
+ej2:    ldi r2, 6
+        jmp wk
+push:   st r0, [r5]
+        addi r5, 1
+        ldi r1, 8
+        djnz r6, pr
+        ldi r5, SINK            ; more than RXN bytes: drop the rest
+pr:     ret
+
+; ---- end of packet. r1 = start, r6 = RXN - bytes, r2 = OUT state we expect DATA for
+eop:    tset TURN               ; an answer starts TURN ticks from here
+        mov r2, r4
+        ldi r4, 0
+        mov r1, r7
+        ldi r7, RXB
+        ld r0, [r1]             ; PID
+        cmpi r0, 0xD2
+        jz ack
+        cmpi r0, 0xC3
+        jz data
+        cmpi r0, 0x4B
+        jz data
+        cmpi r6, TOKR           ; a token has 3 bytes
+        jnz bad
+
+; ---- token: CRC5 (set up at the start of the packet), then address and endpoint
+        addi r1, 1
+        ld r5, [r1]             ; ADDR, ENDP bit 0
+        crc.lsb r5, 8
+        addi r1, 1
+        ld r6, [r1]             ; ENDP bits 3..1, CRC5
+        crc.lsb r6, 8
+        crcgl r1
+        cmpi r1, 0x06           ; residue of a good CRC5
+        jnz crce
+        crcpoly r4, r4          ; poly 0 (r4 = 0 here): the register only shifts
+        crcset r6, r5
+        crc r4, 1
+        crcgl r5                ; address << 1
+        ld r1, ADDR             ; ADDR holds address << 1
+        cmp r5, r1
+        jnz done                ; another device
+        crcgh r6
+        ldi r1, 0x0F
+        and r6, r1              ; endpoint, Z=1 if 0
+        ldi r2, EP0
+        jz tep
+        ld r1, EPN
+        cmp r6, r1
+        jnz done                ; not one of ours
+        ldi r2, EPX
+tep:    cmpi r0, 0x69
+        jz in
+        addi r2, 2              ; OUT state
+        cmpi r0, 0xE1
+        jz tout
+        cmpi r0, 0x2D
+        jnz bad
+        cmpi r2, EP0+2          ; SETUP: endpoint 0 only
+        jnz done
+        ldi r5, S_SETUP
+        call flag
+        ldi r0, 0x5A            ; EP0 IN: NAK
+        st r0, EP0
+        ldi r0, 0xC3            ; EP0 OUT: take this DATA0
+        st r0, EP0+2
+tout:   mov r4, r2              ; DATA expected for this OUT state
+        ld r0, [r2]
+        shr r0
+        jnc done                ; NAK or STALL: data to RXB
+        ldi r7, PSLOT           ; armed: data straight to HOLD
+        jmp done
+crce:   ldi r5, S_CRC
+        jmp ferr
+
+; ---- host ACK after our DATA: that packet is done, NAK until the host arms the next
+ack:    ldi r0, 0x5A
+        st r0, [r3]
+        jmp done
+
+; ---- IN token: the state byte is the PID to send (NAK, STALL, DATA0, DATA1)
+in:     ld r1, [r2]
+        mov r0, r1
+        shr r0
+        jnc hs                  ; a handshake
+        call c16
+        mov r3, r2              ; wait for the ACK
+        addi r2, 1
+        ld r5, [r2]             ; pointer to n, then n data bytes
+        ld r6, [r5]
+        mov r2, r6
+        addi r2, 3
+        st r1, [r2]             ; PID at n + 3, data below, CRC at 2 and 1
+        mov r7, r2
+        addi r7, 1
+        addi r6, 1
+        jmp in3
+in2:    addi r2, -1
+        addi r5, 1
+        ld r4, [r5]
+        crc.lsb r4, 8
+        st r4, [r2]
+in3:    djnz r6, in2
+        crcgl r1                ; send the CRC inverted (r0 = 0xFF from c16)
+        xor r1, r0
+        st r1, 2
+        crcgh r1
+        xor r1, r0
+        st r1, 1
+        jmp tx
+
+; ---- DATA after our OUT or SETUP token. r1 = start, r2 = OUT state address
+data:   cmpi r2, 0
+        jz done                 ; not after a token to us
+        cmpi r6, 9              ; PID, 0 to 8 bytes, CRC16: r6 = RXN - bytes is 0 to 8
+        jnc bad                 ; shorter or longer: no answer (and no CRC over what is not there)
+        call c16
+        ldi r4, DCNT
+        sub r4, r6              ; bytes after the PID
+        mov r5, r1
+dcrc:   addi r5, 1
+        ld r0, [r5]
+        crc.lsb r0, 8
+        djnz r4, dcrc
+        crcgh r5
+        cmpi r5, 0xB0           ; residue of a good CRC16: 0xB001
+        jnz crce
+        crcgl r5
+        cmpi r5, 0x01
+        jnz crce
+        ld r0, [r1]             ; received PID
+        ld r1, [r2]             ; OUT state: NAK, STALL, or the DATA PID to take
+        mov r5, r1
+        shr r5
+        jnc hs
+        cmp r0, r1
+        ldi r1, 0xD2            ; ACK
+        jnz hs                  ; wrong toggle: ACK and drop it (8.4.6.3)
+        ldi r5, 0x5A
+        st r5, [r2]             ; taken: NAK until the host arms it again
+        st r6, PSLOT            ; 8 - data length
+hs:     st r1, 1                ; handshake
+        ldi r7, 2
+
+; ---- transmit SYNC, then bytes r7-1 down to 1, starting when the timer ends.
+; r0 byte, r1 bits, r2 ones to stuff, r4 pins, r5 = 3, r6 phase. r3 is kept.
+tx:     ldi r5, 3
+        ldi r4, J
+        ldi r6, 3
+        wrp r4
+        woe r5
+        ldi r0, 0x80            ; SYNC
+        jmp tb8
+tld:    ld r0, [r7]
+tb8:    ldi r1, 8
+tbit:   shr r0                  ; C = next bit, LSB first
+        jc t1
+tz:     xor r4, r5              ; 0: change state
+        ldi r2, 6
+tw:     call wbit
+        djnz r1, tbit
+        djnz r7, tld
+        ldi r4, 0               ; EOP: SE0, SE0, J, release
+        call wbit
+        call wbit
+        ldi r4, J
+        call wbit
+        ldi r4, 0
+        twait
+        woe r4
+        jmp idle
+t1:     djnz r2, tw             ; 1: keep state
+        call wbit               ; six 1s: then a stuffed 0
+        jmp tz
+
+; Wait for the bit boundary, drive r4, set the next bit time (17, 17, 16 ticks).
+wbit:   twait
+        wrp r4
+        djnz r6, b17
+        ldi r6, 3
+        tset 12                 ; issued 4 ticks after twait: 16
+        ret
+b17:    tset 14                 ; issued 3 ticks after twait: 17
+        ret
+
+c16:    ldi r0, 0xA0            ; CRC-16/USB: reflected 0xA001, init 0xFFFF; r0 = 0xFF
+        ldi r5, 0x01
+        crcpoly r0, r5
+        ldi r0, 0xFF
+        crcset r0, r0
+        ret
+
+flag:   ld r0, STAT             ; STAT |= r5
+        or r0, r5
+        st r0, STAT
+        ret

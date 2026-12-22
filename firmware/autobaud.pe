@@ -1,0 +1,45 @@
+; 0x55 문자의 시작 비트 폭을 재서 보율을 찾고, 찾은 속도로 UART 바이트를 수신하는 펌웨어
+; P1=RX. Reports the measured ticks per bit (hi, lo), then every received byte.
+.equ RX, 1
+
+        ldi r6, 0xFF
+        waitp RX, 1
+        waitp RX, 0
+        tsetr r6, r6
+        waitp.frz RX, 1
+        tgeth r2
+        tgetl r3
+        xor r2, r6
+        xor r3, r6
+        txb r2
+        txb r3
+        ; r4:r5 = 1.5 bit, r2:r3 = 1 bit
+        mov r5, r3
+        shr r5
+        mov r4, r2
+        shr r4
+        jnc nohalf
+        ldi r0, 0x80
+        or r5, r0
+nohalf: add r5, r3
+        jnc nocar
+        addi r4, 1
+nocar:  add r4, r2
+        ; skip the rest of the training byte: wait for a long high level
+idle:   tsetr r4, r5
+        waitp.to RX, 0
+        jz idle2
+        waitp RX, 1
+        jmp idle
+idle2:
+rx:     waitp RX, 0
+        tsetr r4, r5
+        twait
+        tsetr r2, r3
+        ldi r1, 8
+rxbit:  shin.lsb r0, RX
+        twait
+        djnz r1, rxbit
+        txb r0
+        waitp RX, 1
+        jmp rx

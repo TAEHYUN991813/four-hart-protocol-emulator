@@ -1,0 +1,176 @@
+; uart_8e1_230400: tools/specgen.py 가 사양표 spec/uart_8e1_230400.json 에서 생성한 UART 감시 hart 펌웨어(손으로 고치지 말 것)
+; UART 8E1, 230400 bit/s. Source: TI TL16C550C data sheet (SLLS177I, March 2021); NXP MC9S12XDP512 Data Sheet Rev. 2.21, chapter 11 (S12SCIV5).
+; Generated file; docs/spec_tables.md. Hart 1 reads WPIN and never drives it; hart 0 halts.
+; Frame: start bit, 8 data bits LSB first, even parity, 1 stop bit; bit time 109 ticks (0x00, 0x01; 0 = this).
+; Checks (code: rule):
+;   1 framing      [S12SCIV5 11.4.6.4; TL16C550C 7.7.8 (LSR bit 3, FE)]
+;   2 stop         [TL16C550C 7.7.7 (LCR bit 2) and Table 7-7; S12SCIV5 11.4.3 and Figure 11-15]
+;   3 start_glitch [S12SCIV5 11.4.6.3 and Table 11-16 (start bit verification); TL16C550C 1 Features (false-start bit detection)]
+;   3 noise        [S12SCIV5 11.4.6.3 and Table 11-17 (noise inside a bit)]
+;   4 parity       [TL16C550C 7.7.7 (LCR bits 3 and 4), 7.7.8 (LSR bit 2, PE); S12SCIV5 11.4.3, Table 11-3 (PE, PT)]
+; Values: the bit at the sample point where the check fails (0 start, 1..8 data, 9 parity, 10.. stop); short stop: the last stop bit.
+; Counters: 0x10 good frames, 0x10 + code (stop at 255), 0x17 FIFO pairs dropped.
+; Log: code, value pairs in a ring of 8 at 0xE0..0xEF, 0x1D the next entry; each pair also
+; goes to the host FIFO. Sampling as in firmware/witness_uart.pe: half a bit from the start
+; edge, then one bit time; each period ends in a waitp.to time-out, the branch and the tsetr
+; after it take two more ticks, so the periods are loaded two (the first three) ticks short.
+.equ WPIN, 0
+.equ D_BIT, 109
+.equ S_BH, 0
+.equ S_BL, 1
+.equ WFR, 16
+.equ WDR, 23
+.equ WLI, 29
+.equ WLOG, 224
+.equ WWH, 27
+.equ WWL, 28
+.equ WTMP, 26
+
+        halt                    ; hart 0: nothing
+; r0 sample / temp, r1 samples left, r2:r3 bit time - 2, r4:r5 half a bit - 3,
+; r6 parity of the data bits, r7 code
+hart1:  ld r2, S_BH
+        ld r3, S_BL
+        mov r0, r2
+        or r0, r3
+        jnz wd1
+        ldi r2, 0
+        ldi r3, 109
+        st r2, S_BH
+        st r3, S_BL
+wd1:    ldi r0, 0
+        ldi r1, WDR+1
+wd5:    addi r1, 0xFF
+        st r0, [r1]
+        cmpi r1, WFR
+        jnz wd5
+        mov r4, r2              ; r4:r5 = bit / 2 - 3, r2:r3 = bit - 2 (16 bit)
+        mov r5, r3
+        shr r5
+        shr r4
+        jnc wd6
+        addi r5, 0x80
+wd6:    addi r5, 0xFD
+        jc wd7
+        addi r4, 0xFF
+wd7:    addi r3, 0xFE
+        jc wd8
+        addi r2, 0xFF
+wd8:    mov r0, r4              ; stop window: a quarter bit (from the half), plus a bit
+        mov r7, r5              ; for a second stop bit
+        shr r7
+        shr r0
+        jnc wd9
+        addi r7, 0x80
+wd9:
+        addi r7, -6               ; less the ticks before the window starts
+        jc wd12
+        addi r0, 0xFF
+wd12:
+        st r0, WWH
+        st r7, WWL
+        ldi r0, WLOG
+        st r0, WLI
+widle:  waitp WPIN, 1
+wfall:  waitp WPIN, 0           ; a start edge
+        tsetr r4, r5
+        waitp.to WPIN, 1        ; high again before the middle of the start bit
+        jz wsb
+        ldi r1, 0
+        ldi r7, 3
+        call wrep
+        jmp widle
+wsb:    tsetr r2, r3            ; the middle of the start bit
+        ldi r1, 10               ; samples to come: data bits, parity, the first stop bit
+        ldi r6, 0
+w0:     waitp.to WPIN, 1        ; the line is low: to the next middle, one change at most
+        jz ws
+        waitp.to WPIN, 0
+        jz ws
+        jmp wgl
+w1:     waitp.to WPIN, 0        ; the line is high
+        jz ws
+        waitp.to WPIN, 1
+        jz ws
+wgl:    ldi r7, 3               ; two changes between two samples
+        ldi r0, 11
+        sub r0, r1
+        mov r1, r0
+        call wrep
+        jmp widle
+ws:     tsetr r2, r3            ; the middle of a bit
+        ldi r0, 0
+        shin r0, WPIN           ; r0 = the level
+        addi r1, 0xFF
+        jz wstop
+        cmpi r1, 1
+        jz wpar
+        xor r6, r0
+wsn:    cmpi r0, 0
+        jz w0
+        jmp w1
+wpar:   xor r6, r0              ; data bits and the parity bit
+        cmpi r6, 0               ; even parity
+        jz wsn
+        st r0, WTMP
+        ldi r7, 4
+        ldi r1, 9
+        call wrep
+        ldi r1, 1
+        ld r0, WTMP
+        jmp wsn
+wstop:  cmpi r0, 0
+        jnz wsw
+        ldi r7, 1               ; the first stop bit low: a framing error
+        ldi r1, 10
+        call wrep
+        jmp widle
+wsw:    ld r0, WWH              ; high to the end of the stop bits
+        ld r7, WWL
+        tsetr r0, r7
+        waitp.to WPIN, 0
+        jz wok
+        tsetr r4, r5            ; fell early: a short stop, and the start of a new frame
+        ldi r7, 2
+        ldi r1, 10
+        call wrep
+        jmp wst2b
+wok:    ld r0, WFR              ; the line was high at the end of the window: the first
+        addi r0, 1              ; fall since then is the next start edge
+        jc wfall
+        st r0, WFR
+        jmp wfall
+wst2b:  waitp.to WPIN, 1        ; (the half bit runs since the fall)
+        jz wsb
+        ldi r1, 0
+        ldi r7, 3
+        call wrep
+        jmp widle
+
+; A violation: code r7, bit r1: the log, its counter, the FIFO.
+wrep:   ld r0, WLI
+        st r7, [r0]
+        addi r0, 1
+        st r1, [r0]
+        addi r0, 1
+        cmpi r0, WLOG+16
+        jnz wrl
+        ldi r0, WLOG
+wrl:    st r0, WLI
+        mov r0, r7
+        addi r0, WFR
+        mov r7, r0
+        ld r0, [r7]
+        addi r0, 1
+        jc wrp1
+        st r0, [r7]
+wrp1:   addi r7, 0xF0           ; back to the code (WFR = 0x10)
+        txb.nb r7
+        jz wrp2
+        txb r1
+        ret
+wrp2:   ld r0, WDR
+        addi r0, 1
+        jc wrp3
+        st r0, WDR
+wrp3:   ret

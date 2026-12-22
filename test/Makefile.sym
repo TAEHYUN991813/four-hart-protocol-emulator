@@ -1,0 +1,16 @@
+# 기호층(pe_sym) 단독 wrapper(tb_pe_sym.v)로 test_pe_sym.py 를 돌리는 Makefile
+# Usage: make -f Makefile.sym -B [COCOTB_TEST_FILTER=<test name>] [SYM_SRC=<dir with pe_sym.v>]
+
+SIM ?= icarus
+TOPLEVEL_LANG ?= verilog
+SYM_SRC ?= $(PWD)/../src
+SIM_BUILD = sim_build/sym
+VERILOG_SOURCES = $(SYM_SRC)/pe_sym.v $(PWD)/tb_pe_sym.v
+TOPLEVEL = tb_pe_sym
+COCOTB_TEST_MODULES ?= test_pe_sym
+
+ifneq ($(NODUMP),)
+COMPILE_ARGS += -DNODUMP
+endif
+
+include $(shell cocotb-config --makefiles)/Makefile.sim

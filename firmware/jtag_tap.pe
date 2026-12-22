@@ -1,0 +1,322 @@
+; JTAG TAP 대상: IEEE 1149.1 TAP 제어기 16 상태, 4비트 IR, IDCODE, BYPASS, 8비트 USER 레지스터(gpi 캡처, gpo 갱신)를 흉내 내는 펌웨어
+; The chip is the device under test of a JTAG host. One hart.
+; Pins: TAP_TCK P0, TAP_TMS P1, TAP_TDI P2 (inputs), TAP_TDO P3. TDO is driven from the
+;   first falling edge of TCK in Shift-IR / Shift-DR up to the first falling edge in
+;   Exit1-IR / Exit1-DR and released (pull-up) otherwise.
+; The file starts with the label hart1: on its own it starts at word 0 on either hart;
+;   jtag.pe followed by this file is a one-chip loopback image (hart 0 runs the jtag.pe
+;   host, hart 1 this TAP; the same pins, each pin written by one hart only).
+; Instructions (IR 4 bits, Capture-IR loads 0001): IR_IDCODE 0001, IR_USER 0010, every
+;   other code BYPASS (also 1111). Test-Logic-Reset selects IDCODE.
+; Data memory (host DATA_W before the run): IDC 0x10..0x13 IDCODE, LSB first. Bit 0 is
+;   set to 1 at start.
+; USER, 8 bits: Capture-DR loads {000, gpi} (ui[7:3]); Update-DR writes bits 5..0 to gpo
+;   (uo[7:2]).
+; Timing: TMS and TDI are sampled after each rising edge of TCK, TDO changes after each
+;   falling edge. Every state is a block of code: wait for TCK low (falling-edge actions
+;   of the state), wait for TCK high, sample TMS (Z = 1 when TMS is 0), branch to the
+;   next state. The data-register states exist once per instruction (IDCODE, USER,
+;   BYPASS), so the instruction is held by the program counter and no state decodes it.
+;   Exit1/Pause/Exit2 are entered with call from Shift-xR, and ret resumes the shift
+;   where it stopped (the hart has one call level; these blocks call nothing).
+; Registers: r0..r3 IDCODE bytes in an IDCODE scan, IR cells in an IR scan; r0 also the
+;   USER and BYPASS register. r4 TMS sample, r5 bit count (IDCODE) or 0xF0 (IR), r6 IR.
+.equ TAP_TCK, 0
+.equ TAP_TMS, 1
+.equ TAP_TDI, 2
+.equ TAP_TDO, 3
+.equ IDC, 0x10
+.equ IRV_CAP, 0x10        ; Capture-IR value 0001 in bits 7..4 (the two LSBs are 01)
+.equ IRV_IDCODE, 0x10     ; IR_IDCODE 0001 in bits 7..4
+.equ IRV_USER, 0x20       ; IR_USER 0010 in bits 7..4
+
+hart1:
+        rel TAP_TDO
+        ld r0, IDC
+        ldi r1, 1
+        or r0, r1
+        st r0, IDC            ; IDCODE bit 0 is 1
+
+; Test-Logic-Reset: left with IDCODE selected
+tlr:    waitp TAP_TCK, 0
+        waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        jnz tlr
+
+; ================= IDCODE selected
+rti_id: waitp TAP_TCK, 0      ; Run-Test/Idle
+        waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        jz rti_id
+sdr_id: waitp TAP_TCK, 0      ; Select-DR-Scan
+        waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        jnz sir
+        ld r0, IDC            ; the IDCODE register, a constant: loaded ahead of Capture-DR
+        ld r1, IDC+1
+        ld r2, IDC+2
+        ld r3, IDC+3
+cdr_id: waitp TAP_TCK, 0      ; Capture-DR
+        waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        jz id0s
+        call ex1_id           ; Exit1-DR; a return means Shift-DR
+; Shift-DR: 32 bits in r0..r3, one loop per byte. TDO = bit 0 of the byte after each
+; falling edge (shout.lsb rotates it right); after each rising edge shl undoes the
+; rotate and shin.lsb shifts TDI in at bit 7. After 8 bits the byte holds the 8 TDI
+; bits and the next byte is shifted; after 32 bits the TDI bits come out again, as from
+; a 32-bit shift register.
+id0s:   ldi r5, 8
+id0:    waitp TAP_TCK, 0
+        shout.lsb r0, TAP_TDO
+        waitp TAP_TCK, 1
+        shl r0
+        shin.lsb r0, TAP_TDI
+        shin.lsb r4, TAP_TMS
+        djnz r5, id0n
+        jz id1s
+        call ex1_id
+        jmp id1s
+id0n:   jz id0
+        call ex1_id
+        jmp id0
+id1s:   ldi r5, 8
+id1:    waitp TAP_TCK, 0
+        shout.lsb r1, TAP_TDO
+        waitp TAP_TCK, 1
+        shl r1
+        shin.lsb r1, TAP_TDI
+        shin.lsb r4, TAP_TMS
+        djnz r5, id1n
+        jz id2s
+        call ex1_id
+        jmp id2s
+id1n:   jz id1
+        call ex1_id
+        jmp id1
+id2s:   ldi r5, 8
+id2:    waitp TAP_TCK, 0
+        shout.lsb r2, TAP_TDO
+        waitp TAP_TCK, 1
+        shl r2
+        shin.lsb r2, TAP_TDI
+        shin.lsb r4, TAP_TMS
+        djnz r5, id2n
+        jz id3s
+        call ex1_id
+        jmp id3s
+id2n:   jz id2
+        call ex1_id
+        jmp id2
+id3s:   ldi r5, 8
+id3:    waitp TAP_TCK, 0
+        shout.lsb r3, TAP_TDO
+        waitp TAP_TCK, 1
+        shl r3
+        shin.lsb r3, TAP_TDI
+        shin.lsb r4, TAP_TMS
+        djnz r5, id3n
+        jz id0s
+        call ex1_id
+        jmp id0s
+id3n:   jz id3
+        call ex1_id
+        jmp id3
+ex1_id: waitp TAP_TCK, 0      ; Exit1-DR
+        rel TAP_TDO
+        waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        jnz udr_id
+pdr_id: waitp TAP_TCK, 0      ; Pause-DR
+        waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        jz pdr_id
+        waitp TAP_TCK, 0      ; Exit2-DR
+        waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        jnz udr_id
+        ret                   ; Shift-DR, where it stopped
+udr_id: waitp TAP_TCK, 0      ; Update-DR: IDCODE has nothing to update
+        waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        jz rti_id
+        jmp sdr_id
+
+; ================= USER selected
+rti_us: waitp TAP_TCK, 0      ; Run-Test/Idle
+        waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        jz rti_us
+sdr_us: waitp TAP_TCK, 0      ; Select-DR-Scan
+        waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        jnz sir
+cdr_us: waitp TAP_TCK, 0      ; Capture-DR: USER = {000, gpi}
+        waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        gpi r0
+        jz us
+        call ex1_us
+us:     waitp TAP_TCK, 0      ; Shift-DR: 8-bit register in r0, as one byte of IDCODE
+        shout.lsb r0, TAP_TDO
+        waitp TAP_TCK, 1
+        shl r0
+        shin.lsb r0, TAP_TDI
+        shin.lsb r4, TAP_TMS
+        jz us
+        call ex1_us
+        jmp us
+ex1_us: waitp TAP_TCK, 0      ; Exit1-DR
+        rel TAP_TDO
+        waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        jnz udr_us
+pdr_us: waitp TAP_TCK, 0      ; Pause-DR
+        waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        jz pdr_us
+        waitp TAP_TCK, 0      ; Exit2-DR
+        waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        jnz udr_us
+        ret
+udr_us: waitp TAP_TCK, 0      ; Update-DR: USER bits 5..0 to gpo
+        gpo r0
+        waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        jz rti_us
+        jmp sdr_us
+
+; ================= BYPASS selected
+rti_bp: waitp TAP_TCK, 0      ; Run-Test/Idle
+        waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        jz rti_bp
+sdr_bp: waitp TAP_TCK, 0      ; Select-DR-Scan
+        waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        jnz sir
+cdr_bp: waitp TAP_TCK, 0      ; Capture-DR: the bypass bit is 0
+        waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        ldi r0, 0
+        jz bp
+        call ex1_bp
+; Shift-DR: one bit, r0 bit 0. shout.lsb rotates r0 right, shin shifts it left with TDI
+; in bit 0, so only bit 0 changes: TDO is the TDI of the rising edge before.
+bp:     waitp TAP_TCK, 0
+        shout.lsb r0, TAP_TDO
+        waitp TAP_TCK, 1
+        shin r0, TAP_TDI
+        shin.lsb r4, TAP_TMS
+        jz bp
+        call ex1_bp
+        jmp bp
+ex1_bp: waitp TAP_TCK, 0      ; Exit1-DR
+        rel TAP_TDO
+        waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        jnz udr_bp
+pdr_bp: waitp TAP_TCK, 0      ; Pause-DR
+        waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        jz pdr_bp
+        waitp TAP_TCK, 0      ; Exit2-DR
+        waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        jnz udr_bp
+        ret
+udr_bp: waitp TAP_TCK, 0      ; Update-DR: nothing to update
+        waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        jz rti_bp
+        jmp sdr_bp
+
+; ================= instruction register
+sir:    waitp TAP_TCK, 0      ; Select-IR-Scan
+        waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        jnz tlr
+        ldi r0, 1             ; Capture-IR value 0001, one bit per cell (bit 0 of r0..r3)
+        ldi r1, 0
+        ldi r2, 0
+        ldi r3, 0
+cir:    waitp TAP_TCK, 0      ; Capture-IR
+        waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        ldi r6, IRV_CAP       ; the IR shift register in bits 7..4 of r6
+        ldi r5, 0xF0
+        jz ir0
+        call ex1ir
+; Shift-IR. r6 bits 7..4 are the 4-bit shift register (shin.lsb puts TDI in bit 7).
+; TDO comes from four one-bit cells used in turn, r0, r1, r2, r3, r0, ...: each cell
+; gives the bit it holds (shout.lsb) and takes TDI in its place (shin), so a cell is read
+; four shifts after it was written. That is a 4-bit shift register without moving bits.
+ir0:    waitp TAP_TCK, 0
+        shout.lsb r0, TAP_TDO
+        waitp TAP_TCK, 1
+        shin r0, TAP_TDI
+        shin.lsb r6, TAP_TDI
+        shin.lsb r4, TAP_TMS
+        jz ir1
+        call ex1ir
+        jmp ir1
+ir1:    waitp TAP_TCK, 0
+        shout.lsb r1, TAP_TDO
+        waitp TAP_TCK, 1
+        shin r1, TAP_TDI
+        shin.lsb r6, TAP_TDI
+        shin.lsb r4, TAP_TMS
+        jz ir2
+        call ex1ir
+        jmp ir2
+ir2:    waitp TAP_TCK, 0
+        shout.lsb r2, TAP_TDO
+        waitp TAP_TCK, 1
+        shin r2, TAP_TDI
+        shin.lsb r6, TAP_TDI
+        shin.lsb r4, TAP_TMS
+        jz ir3
+        call ex1ir
+        jmp ir3
+ir3:    waitp TAP_TCK, 0
+        shout.lsb r3, TAP_TDO
+        waitp TAP_TCK, 1
+        shin r3, TAP_TDI
+        shin.lsb r6, TAP_TDI
+        shin.lsb r4, TAP_TMS
+        jz ir0
+        call ex1ir
+        jmp ir0
+ex1ir:  waitp TAP_TCK, 0      ; Exit1-IR
+        rel TAP_TDO
+        and r6, r5            ; keep bits 7..4 for the compare in Update-IR
+        waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        jnz uir
+pir:    waitp TAP_TCK, 0      ; Pause-IR
+        waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        jz pir
+        waitp TAP_TCK, 0      ; Exit2-IR
+        waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        jnz uir
+        ret                   ; Shift-IR, where it stopped
+uir:    waitp TAP_TCK, 0      ; Update-IR: the new instruction takes effect here
+        cmpi r6, IRV_IDCODE
+        jz uir_id
+        cmpi r6, IRV_USER
+        jz uir_us
+        waitp TAP_TCK, 1      ; BYPASS: 1111 and every unused code
+        shin.lsb r4, TAP_TMS
+        jz rti_bp
+        jmp sdr_bp
+uir_id: waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        jz rti_id
+        jmp sdr_id
+uir_us: waitp TAP_TCK, 1
+        shin.lsb r4, TAP_TMS
+        jz rti_us
+        jmp sdr_us

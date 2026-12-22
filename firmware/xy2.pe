@@ -1,0 +1,275 @@
+; XY2-100 galvo 송신: 점 목록의 X/Y 16 bit 위치를 20 bit frame(001 + data + 짝수 parity)과 SYNC 로 13 tick(1.923 MHz) clock 에 맞춰 끊김 없이 보내는 펌웨어
+; Sources (XY2-100 has no public standard text; two public descriptions that agree,
+; docs/xy2.md): a frame is 20 clocks; bit 0 is sent first; bits 0-2 are the type, 001 for a
+; 16-bit position; bits 3-18 the position, MSB first; bit 19 the parity, even over the 20
+; bits; SYNC is high for bits 0-18 and low for bit 19; the receiver takes DATA and SYNC at
+; the falling edge of CLOCK; clock up to 2 MHz (XY2-100), frames back to back.
+; Pins (logic level; RS-422 drivers are outside): P0 = CLOCK, P1 = SYNC, P2 = X data,
+; P3 = Y data.
+; 2 MHz is 12.5 ticks a bit. The firmware uses PERIOD ticks a bit (data memory 0x01,
+; default 13: 1.923 MHz, 96.2 kHz frames); CLOCK is high for 6 ticks from the start of a
+; bit (rising edge) and low for the rest; DATA and SYNC change 1 to 3 ticks after the
+; rising edge, so they are steady around the falling edge. The 20 bits are written out:
+; between two twaits there are at most 12 instructions, so 13 is the shortest period.
+; Points: the frame buffer holds N points (data memory 0x00, 1 to 32; 0 = 1) of 4 bytes,
+; X high, X low, Y high, Y low, written by the host with FRAME_W before the run. One point
+; per frame, in order, again from the first after the last.
+; Registers: r0 X high, r1 X low, r2 Y high, r3 Y low, r4 parity bits (bit 7 X, bit 6 Y),
+; r5 address of the next point's bytes, r7 the point after that, r6 scratch.
+.equ CLK, 0
+.equ SYNC, 1
+.equ XD, 2
+.equ YD, 3
+.equ S_N, 0x00
+.equ S_PER, 0x01
+.equ END, 0x02          ; work byte: one past the last point
+.equ PTS, 0x20
+
+        low CLK
+        high SYNC
+        low XD
+        low YD
+        ld r6, S_N
+        cmpi r6, 0
+        jnz i1
+        ldi r6, 1
+i1:     shl r6
+        shl r6
+        addi r6, PTS
+        st r6, END
+        ldi r6, 0x80            ; CRC-1 (x + 1): the parity of the bits fed
+        ldi r7, 0
+        crcpoly r6, r7
+        ldi r5, PTS
+        ld r0, [r5]
+        addi r5, 1
+        ld r1, [r5]
+        addi r5, 1
+        ld r2, [r5]
+        addi r5, 1
+        ld r3, [r5]
+        addi r5, 1
+        ld r6, END
+        cmp r5, r6
+        jnz i2
+        ldi r5, PTS
+i2:     ld r6, S_PER
+        cmpi r6, 0
+        jnz i3
+        ldi r6, 13
+i3:     ldi r7, 0
+        tsetr r7, r6
+        twait
+; One frame: bit k = twait, rising edge, X, Y, three more slots, falling edge, then up to
+; 5 instructions of work for the next point.
+frame:
+; bit 0: type C2 = 0, SYNC high; parity of the new X
+        twait
+        high CLK
+        low XD
+        low YD
+        high SYNC
+        nop
+        nop
+        low CLK
+        ldi r6, 0
+        crcset r6, r6
+        crc r0, 8
+        crc r1, 8
+        crcgh r4
+; bit 1: type C1 = 0; parity of the new Y
+        twait
+        high CLK
+        low XD
+        low YD
+        nop
+        nop
+        nop
+        low CLK
+        crcset r6, r6
+        crc r2, 8
+        crc r3, 8
+        crcgh r6
+        shr r6
+; bit 2: type C0 = 1
+        twait
+        high CLK
+        high XD
+        high YD
+        nop
+        nop
+        nop
+        low CLK
+        or r4, r6
+        ldi r6, 0xC0
+        xor r4, r6
+; bit 3: position bits 15-8
+        twait
+        high CLK
+        shout r0, XD
+        shout r2, YD
+        nop
+        nop
+        nop
+        low CLK
+; bit 4
+        twait
+        high CLK
+        shout r0, XD
+        shout r2, YD
+        nop
+        nop
+        nop
+        low CLK
+; bit 5
+        twait
+        high CLK
+        shout r0, XD
+        shout r2, YD
+        nop
+        nop
+        nop
+        low CLK
+; bit 6
+        twait
+        high CLK
+        shout r0, XD
+        shout r2, YD
+        nop
+        nop
+        nop
+        low CLK
+; bit 7
+        twait
+        high CLK
+        shout r0, XD
+        shout r2, YD
+        nop
+        nop
+        nop
+        low CLK
+; bit 8
+        twait
+        high CLK
+        shout r0, XD
+        shout r2, YD
+        nop
+        nop
+        nop
+        low CLK
+; bit 9
+        twait
+        high CLK
+        shout r0, XD
+        shout r2, YD
+        nop
+        nop
+        nop
+        low CLK
+; bit 10
+        twait
+        high CLK
+        shout r0, XD
+        shout r2, YD
+        nop
+        nop
+        nop
+        low CLK
+; bit 11: position bits 7-0; next X high
+        twait
+        high CLK
+        shout r1, XD
+        shout r3, YD
+        nop
+        nop
+        nop
+        low CLK
+        ld r0, [r5]
+        addi r5, 1
+; bit 12: next Y high
+        twait
+        high CLK
+        shout r1, XD
+        shout r3, YD
+        nop
+        nop
+        nop
+        low CLK
+        mov r6, r5
+        addi r6, 1
+        ld r2, [r6]
+; bit 13: the point after the next one
+        twait
+        high CLK
+        shout r1, XD
+        shout r3, YD
+        nop
+        nop
+        nop
+        low CLK
+        mov r7, r5
+        addi r7, 3
+        ld r6, END
+; bit 14: wrapped to the first
+        twait
+        high CLK
+        shout r1, XD
+        shout r3, YD
+        nop
+        nop
+        nop
+        low CLK
+        cmp r7, r6
+        jnz nx14
+        ldi r7, PTS
+nx14:
+; bit 15
+        twait
+        high CLK
+        shout r1, XD
+        shout r3, YD
+        nop
+        nop
+        nop
+        low CLK
+; bit 16
+        twait
+        high CLK
+        shout r1, XD
+        shout r3, YD
+        nop
+        nop
+        nop
+        low CLK
+; bit 17
+        twait
+        high CLK
+        shout r1, XD
+        shout r3, YD
+        nop
+        nop
+        nop
+        low CLK
+; bit 18
+        twait
+        high CLK
+        shout r1, XD
+        shout r3, YD
+        nop
+        nop
+        nop
+        low CLK
+; bit 19: parity, SYNC low; next X low and Y low
+        twait
+        high CLK
+        shout r4, XD
+        shout r4, YD
+        low SYNC
+        nop
+        nop
+        low CLK
+        ld r1, [r5]
+        addi r5, 2
+        ld r3, [r5]
+        mov r5, r7
+        jmp frame

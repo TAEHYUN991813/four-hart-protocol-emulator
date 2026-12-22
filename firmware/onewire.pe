@@ -1,0 +1,130 @@
+; 1-Wire bus master(표준 속도): reset/presence, 바이트 쓰기·읽기와 칩 CRC-8/MAXIM, Search ROM 한 단계(triplet)를 호스트 명령으로 수행
+; P0 = DQ, open drain: the firmware only drives it low or releases it (external pull-up,
+; 4.7 k typical). One hart. Times are Maxim AN126 standard speed, in ticks of 40 ns.
+; Host to chip (FIFO), one command at a time:
+;   0x01            reset: answers 0x00 if a presence pulse was seen, 0x01 if not
+;   0x02 n b1..bn   write n bytes (1 to 255), each LSB first; no answer
+;   0x03 n          read n bytes (1 to 255); answers the n bytes, then the CRC-8/MAXIM
+;                   of them (0 when the last byte is the CRC of the ones before)
+;   0x04 d          search step: read the id bit and its complement, then write the
+;                   direction: the id bit if the two differ, d (bit 0) if both are 0
+;                   (devices disagree), 1 if both are 1 (no device); answers
+;                   {direction, complement, id} in bits 2, 1, 0
+; Other bytes are ignored.
+.equ DQ, 0
+.equ TA, 150              ; 6 us: low before a 1 is written or a bit is read
+.equ TC, 1375             ; 55 us: rest of a 0 (low 61 us in all)
+.equ TD, 250              ; 10 us: recovery after a write slot
+.equ TE, 200              ; 8 us: release to sample (sample about 14 us after the fall)
+.equ TF, 1375             ; 55 us: rest of a read slot
+.equ TH, 4000             ; x3 = 480 us reset low
+.equ TI, 1750             ; 70 us: release to presence sample
+.equ TJ, 3417             ; x3 = 410 us: rest of the reset
+
+        rel DQ
+        ldi r6, 0
+        ldi r7, 0x8C          ; CRC-8/MAXIM, reflected polynomial in the low byte
+        crcpoly r6, r7
+cmd:    rxb r3
+        cmpi r3, 1
+        jz reset
+        cmpi r3, 2
+        jz write
+        cmpi r3, 3
+        jz read
+        cmpi r3, 4
+        jz trip
+        jmp cmd
+
+reset:  low DQ
+        tset TH
+        twait
+        twait
+        twait
+        rel DQ
+        tset TI
+        twait
+        ldi r0, 0
+        shin r0, DQ           ; r0 = DQ: 0 when a device pulls it low (presence)
+        tset TJ
+        twait
+        twait
+        twait
+        txb r0
+        jmp cmd
+
+write:  rxb r2
+        test r2, r2
+        jz cmd
+wbyte:  rxb r0
+        ldi r1, 8
+wb:     call wbit
+        djnz r1, wb
+        djnz r2, wbyte
+        jmp cmd
+
+read:   rxb r2
+        test r2, r2
+        jz cmd
+        ldi r6, 0
+        crcset r6, r6
+rbyte:  ldi r1, 8
+rb:     call rbit
+        djnz r1, rb
+        crc.lsb r0, 8
+        txb r0
+        djnz r2, rbyte
+        crcgl r0
+        txb r0
+        jmp cmd
+
+trip:   rxb r4                ; direction when the devices disagree
+        ldi r0, 0
+        call rbit             ; id bit -> r0[7]
+        call rbit             ; complement -> r0[7], id -> r0[6]
+        mov r5, r0
+        ldi r1, 6
+tsh:    shr r5
+        djnz r1, tsh          ; r5 = {complement, id}
+        cmpi r5, 3
+        jz t11
+        cmpi r5, 0
+        jz t00
+        mov r0, r5            ; they differ: bit 0 (id) is the direction
+        jmp tw
+t00:    mov r0, r4
+        jmp tw
+t11:    ldi r0, 1
+tw:     ldi r7, 1
+        and r0, r7
+        mov r6, r0
+        call wbit
+        shl r6
+        shl r6
+        or r5, r6
+        txb r5
+        jmp cmd
+
+; write bit 0 of r0 (r0 rotates right)
+wbit:   low DQ
+        tset TA
+        twait
+        shout.lsb.od r0, DQ   ; 1: release now, 0: stay low
+        tset TC
+        twait
+        rel DQ
+        tset TD
+        twait
+        ret
+
+; read one bit into r0[7] (r0 shifts right)
+rbit:   low DQ
+        tset TA
+        twait
+        rel DQ
+        tset TE
+        twait
+        shin.lsb r0, DQ
+        tset TF
+        twait
+        ret

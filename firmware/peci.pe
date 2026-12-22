@@ -1,0 +1,466 @@
+; Intel PECI originator(hart 0)와 client(hart 1): 단선 wired-OR, timing negotiation, 1/4·3/4 bit 폭, client 가 내는 Write/Read FCS(CRC-8), AW FCS, Abort FCS, Ping/GetDIB/GetTemp/RdPkgConfig/WrPkgConfig
+; PECI on one wire (docs/peci.md). The bus idles low (a pull-down); a driver only drives it
+; high or lets it go, so the originator pin PO and the client pin PC can both sit on the
+; one PECI wire (wired-OR). Every bit starts with a rising edge; it is high for 1/4 of
+; the bit time tBIT for a 0 and 3/4 for a 1 (allowed 0.2 to 0.4 and 0.6 to 0.8).
+; A message: two timing negotiation bits (0), the address, one message timing bit (0),
+; write length WL, read length RL, WL write bytes (the command first; with an Assured
+; Write the last one is the AW FCS = CRC-8 of everything before it XOR 80h), then the
+; Write FCS, RL read bytes and, if RL > 0, the Read FCS. Both FCS bytes and the read bytes
+; are driven by the client: the originator starts each of those bits with a rising edge
+; and a 1/4 high time, the client holds the line high to make a 1. FCS = CRC-8
+; x^8 + x^2 + x + 1, start 0, MSB first; the Write FCS covers address, WL, RL and the
+; write bytes, the Read FCS the read bytes. A client that does not take the message
+; answers the Abort FCS, the complement of the right Write FCS. Bytes go out MSB first,
+; multi-byte values least significant byte first.
+;
+; Hart 0, originator. Host to chip: address, WL (bit 7 set: Assured Write, the chip adds
+; the AW FCS as the last write byte), RL, then the write bytes (WL, or WL - 1 with bit 7).
+; Chip to host: status, then RL bytes (0 when not read). Status: 0 good, 1 Write FCS all
+; 0 (no client), 2 Abort FCS, 3 other wrong Write FCS, 4 wrong Read FCS. After a wrong
+; Write FCS no read bits are sent. Data memory: 0x00 a quarter of tBIT in ticks (0 = 50,
+; tBIT 8 us, 125 kbit/s); 0x01 Write FCS and 0x02 Read FCS as received.
+;
+; Hart 1, client. It measures tBIT between the rising edges of the two negotiation bits,
+; reads each bit at half of it and makes a 1 by driving the line from the rising edge to
+; 5/8 of tBIT. Commands (WL, RL): Ping (0, 0); GetDIB F7h (1, 8) from 0x06..0x0D;
+; GetTemp 01h (1, 2) from 0x04, 0x05 (host DATA_W, or two host bytes lo, hi while idle);
+; RdPkgConfig A1h (5, 5) and WrPkgConfig A5h (10, 1, Assured Write) on four dwords
+; (index 0..3) at 0xC1, 0xC6, 0xCB, 0xD0, each after its completion code 40h; another
+; index answers 90h. Anything else gets the Abort FCS, so does a wrong AW FCS. A message
+; ends when the line has had no rising edge for 2 tBIT. Data memory: 0x03 address (0 =
+; 30h); 0x0E messages answered, 0x0F Abort FCS sent, 0x1F package config writes.
+.equ PO, 0
+.equ PC, 1
+.equ O_Q, 0x00
+.equ O_WFCS, 0x01
+.equ O_RFCS, 0x02
+.equ C_ADDR, 0x03
+.equ C_TEMP, 0x04
+.equ C_DIB, 0x06
+.equ C_MSG, 0x0E
+.equ C_ABT, 0x0F
+.equ K2H, 0x10                  ; 2 tBIT: end of a message
+.equ K2L, 0x11
+.equ KHH, 0x12                  ; tBIT / 2: sample point
+.equ KHL, 0x13
+.equ K5H, 0x14                  ; 5/8 tBIT: end of the client's 1
+.equ K5L, 0x15
+.equ C_RL, 0x16
+.equ C_PTR, 0x17                ; first read byte
+.equ C_KIND, 0x18               ; 0 abort, 1 read, 2 package config write
+.equ C_PKW, 0x1F
+.equ OBUF, 0xA0                 ; originator write bytes
+.equ RBUF, 0xB0                 ; originator read bytes
+.equ PKG, 0xC0                  ; client: 4 x {40h, dword}, then {90h, 0, 0, 0, 0}
+.equ PKGX, 0xD4
+.equ CBUF, 0xE0                 ; client write bytes
+
+; ---------------------------------------------------------------- hart 0: originator
+; r0 temp, r1 bits, r2 pointer, r3 bit count, r4 WL, r5 address, r6 WL byte, r7 RL
+        rel PO
+        ldi r0, 0x07            ; CRC-8 0x07, left aligned
+        ldi r1, 0
+        crcpoly r0, r1
+        ld r0, O_Q
+        cmpi r0, 0
+        jnz oc
+        ldi r0, 50
+        st r0, O_Q
+oc:     rxb r5                  ; address
+        rxb r6                  ; WL, bit 7: Assured Write
+        rxb r7                  ; RL
+        mov r4, r6
+        ldi r0, 0x7F
+        and r4, r0
+        mov r3, r4              ; host bytes: WL, or WL - 1
+        mov r0, r6
+        shl r0
+        jnc oc1
+        addi r3, -1
+oc1:    ldi r2, OBUF
+        cmpi r3, 0
+        jz oc2
+oc3:    rxb r0
+        st r0, [r2]
+        addi r2, 1
+        djnz r3, oc3
+oc2:    ld r1, O_Q              ; a fresh twait grid of tBIT / 4
+        ldi r0, 0
+        tsetr r0, r1
+        ldi r3, 8               ; at least 2 tBIT low before the message
+os:     twait
+        djnz r3, os
+        crcset r0, r0
+        ldi r1, 0               ; two timing negotiation bits, 0
+        ldi r3, 2
+        call obits
+        mov r1, r5
+        crc r1, 8
+        ldi r3, 8
+        call obits              ; address
+        ldi r1, 0
+        ldi r3, 1
+        call obits              ; message timing bit, 0
+        mov r1, r4
+        crc r1, 8
+        ldi r3, 8
+        call obits              ; WL
+        mov r1, r7
+        crc r1, 8
+        ldi r3, 8
+        call obits              ; RL
+        ldi r2, OBUF
+ow:     cmpi r4, 0
+        jz ofcs
+        cmpi r4, 1
+        jnz ow1
+        mov r0, r6              ; the last write byte: the AW FCS?
+        shl r0
+        jnc ow1
+        crcgh r1
+        ldi r0, 0x80
+        xor r1, r0
+        jmp ow2
+ow1:    ld r1, [r2]
+ow2:    crc r1, 8
+        ldi r3, 8
+        call obits
+        addi r2, 1
+        addi r4, -1
+        jmp ow
+ofcs:   ldi r3, 8               ; Write FCS from the client
+        call ibits
+        st r1, O_WFCS
+        crcgh r0
+        ldi r6, 0               ; status
+        cmp r1, r0
+        jz ord
+        ldi r6, 1
+        cmpi r1, 0
+        jz oend
+        ldi r6, 2
+        ldi r2, 0xFF
+        xor r0, r2
+        cmp r1, r0
+        jz oend
+        ldi r6, 3
+        jmp oend
+ord:    cmpi r7, 0
+        jz oend
+        ldi r0, 0
+        crcset r0, r0
+        ldi r2, RBUF
+        mov r4, r7
+or1:    ldi r3, 8
+        call ibits
+        st r1, [r2]
+        crc r1, 8
+        addi r2, 1
+        djnz r4, or1
+        ldi r3, 8
+        call ibits              ; Read FCS
+        st r1, O_RFCS
+        crcgh r0
+        cmp r1, r0
+        jz oend
+        ldi r6, 4
+oend:   txb r6                  ; status, then RL bytes
+        cmpi r7, 0
+        jz oc
+        ldi r2, RBUF
+oe1:    ldi r0, 0
+        cmpi r6, 0
+        jz oe2
+        cmpi r6, 4
+        jnz oe3
+oe2:    ld r0, [r2]
+oe3:    txb r0
+        addi r2, 1
+        djnz r7, oe1
+        jmp oc
+
+; r3 bits of r1, MSB first: high one quarter for a 0, three for a 1, four in all.
+obits:  shl r1
+        jc ob1
+        twait
+        high PO
+        twait
+        rel PO
+        twait
+        twait
+        djnz r3, obits
+        ret
+ob1:    twait
+        high PO
+        twait
+        twait
+        twait
+        rel PO
+        djnz r3, obits
+        ret
+; r3 client bits into r1: rising edge and a quarter high, read at half the bit.
+ibits:  twait
+        high PO
+        twait
+        rel PO
+        twait
+        shin r1, PO
+        twait
+        djnz r3, ibits
+        ret
+
+; ---------------------------------------------------------------- hart 1: client
+; r0, r1 temp, r2 byte, r3 temp, r4 bit count, r5 WL, r6 RL, r7 pointer
+hart1:  rel PC
+        ldi r0, 0x07
+        ldi r1, 0
+        crcpoly r0, r1
+        ld r0, C_ADDR
+        cmpi r0, 0
+        jnz cs0
+        ldi r0, 0x30
+        st r0, C_ADDR
+cs0:    ldi r7, PKG             ; completion codes of the package config table
+        ldi r0, 0x40
+        ldi r3, 4
+cs1:    st r0, [r7]
+        addi r7, 5
+        djnz r3, cs1
+        ldi r0, 0x90
+        st r0, [r7]
+        ldi r0, 0
+        ldi r3, 4
+cs2:    addi r7, 1
+        st r0, [r7]
+        djnz r3, cs2
+        ldi r0, 0x61            ; before the first message: 1 ms without a rising edge
+        st r0, K2H
+        ldi r0, 0xA8
+        st r0, K2L
+; End of a message: no rising edge for 2 tBIT.
+cstop:  ld r0, K2H
+        ld r1, K2L
+        tsetr r0, r1
+        waitp.to PC, 1
+        jz cidle
+        waitp PC, 0
+        jmp cstop
+; Idle: wait for the first negotiation bit; two host bytes (lo, hi) set the temperature.
+cidle:  ldi r0, 0x10
+        ldi r1, 0
+        tsetr r0, r1
+        waitp.to PC, 1
+        jnz ctn
+        rxb.nb r0
+        jz cidle
+        rxb r1
+        st r0, C_TEMP
+        st r1, C_TEMP+1
+        jmp cidle
+; tBIT = rising edge to rising edge of the two negotiation bits.
+ctn:    ldi r0, 0xFF
+        tsetr r0, r0
+        waitp PC, 0
+        waitp.frz PC, 1
+        tgeth r0
+        tgetl r1
+        ldi r2, 0xFF
+        xor r0, r2              ; 0xFFFF - remaining = ticks elapsed
+        xor r1, r2
+        mov r2, r0              ; 2 tBIT
+        mov r3, r1
+        shl r2
+        shl r3
+        jnc ct1
+        addi r2, 1
+ct1:    st r2, K2H
+        st r3, K2L
+        call sr16               ; tBIT / 2
+        st r0, KHH
+        st r1, KHL
+        mov r2, r0
+        mov r3, r1
+        call sr16
+        call sr16               ; tBIT / 8
+        add r1, r3              ; 5/8 tBIT
+        jnc ct2
+        addi r0, 1
+ct2:    add r0, r2
+        st r0, K5H
+        st r1, K5L
+        ldi r0, 0
+        crcset r0, r0
+        call rbyte              ; address
+        ld r0, C_ADDR
+        cmp r2, r0
+        jnz cstop               ; another client's message
+        crc r2, 8
+        ldi r4, 1
+        call rbits              ; message timing bit
+        call rbyte
+        mov r5, r2              ; WL
+        crc r2, 8
+        call rbyte
+        mov r6, r2              ; RL
+        st r6, C_RL
+        crc r2, 8
+        ldi r0, 0
+        st r0, C_KIND
+        cmpi r5, 0
+        jnz cw0
+        cmpi r6, 0              ; Ping: WL 0, RL 0
+        jnz cfcs
+        ldi r0, 1
+        st r0, C_KIND
+        jmp cfcs
+; Write bytes into CBUF (16 kept); the command decides kind and read pointer.
+cw0:    ldi r7, CBUF
+cw1:    cmpi r5, 1
+        jnz cw2
+        crcgh r3                ; before the last byte: the AW FCS it must be
+        ldi r0, 0x80
+        xor r3, r0
+cw2:    call rbyte
+        cmpi r7, CBUF+16
+        jnc cw3
+        st r2, [r7]
+cw3:    crc r2, 8
+        addi r7, 1
+        djnz r5, cw1
+; Decide before the Write FCS: r3 = expected AW FCS, r2 = last byte, r7 = CBUF + WL.
+        ldi r0, CBUF
+        ld r1, [r0]             ; command
+        mov r0, r7
+        addi r0, 0x20           ; - CBUF: WL
+        cmpi r1, 0xF7
+        jz cdib
+        cmpi r1, 0x01
+        jz ctmp
+        cmpi r1, 0xA1
+        jz crpk
+        cmpi r1, 0xA5
+        jnz cfcs                ; unknown: abort
+        cmpi r0, 10             ; WrPkgConfig: WL 10, RL 1, right AW FCS
+        jnz cfcs
+        cmpi r6, 1
+        jnz cfcs
+        cmp r2, r3
+        jnz cfcs
+        ldi r1, 2
+        jmp cpk
+crpk:   cmpi r0, 5              ; RdPkgConfig: WL 5, RL 5
+        jnz cfcs
+        cmpi r6, 5
+        jnz cfcs
+        ldi r1, 1
+cpk:    st r1, C_KIND
+        ldi r0, CBUF+2          ; index 0..3: PKG + 5 index, else PKGX
+        ld r0, [r0]
+        ldi r1, PKGX
+        cmpi r0, 4
+        jnc cpk1
+        mov r1, r0
+        shl r1
+        shl r1
+        add r1, r0
+        addi r1, PKG
+cpk1:   st r1, C_PTR
+        jmp cfcs
+cdib:   ldi r1, C_DIB           ; GetDIB: WL 1, RL 8
+        cmpi r6, 8
+        jmp cone
+ctmp:   ldi r1, C_TEMP          ; GetTemp: WL 1, RL 2
+        cmpi r6, 2
+cone:   jnz cfcs
+        cmpi r0, 1
+        jnz cfcs
+        st r1, C_PTR
+        ldi r0, 1
+        st r0, C_KIND
+; Write FCS, or its complement when the message is not taken.
+cfcs:   crcgh r2
+        ld r0, C_KIND
+        cmpi r0, 0
+        jnz cf1
+        ldi r0, 0xFF
+        xor r2, r0
+cf1:    call tbyte
+        ld r0, C_KIND
+        cmpi r0, 0
+        jz cabt
+        ld r6, C_RL
+        cmpi r6, 0
+        jz cdone
+        ld r7, C_PTR
+        ldi r0, 0
+        crcset r0, r0
+cr1:    ld r2, [r7]             ; read bytes, then the Read FCS
+        crc r2, 8
+        call tbyte
+        addi r7, 1
+        djnz r6, cr1
+        crcgh r2
+        call tbyte
+        ld r0, C_KIND
+        cmpi r0, 2
+        jnz cdone
+        ld r7, C_PTR            ; WrPkgConfig: write bytes 5..8 into the dword
+        cmpi r7, PKGX
+        jz cdone
+        ldi r6, CBUF+5
+        ldi r5, 4
+cp1:    addi r7, 1
+        ld r0, [r6]
+        st r0, [r7]
+        addi r6, 1
+        djnz r5, cp1
+        ld r0, C_PKW
+        addi r0, 1
+        st r0, C_PKW
+cdone:  ld r0, C_MSG
+        addi r0, 1
+        st r0, C_MSG
+        jmp cstop
+cabt:   ld r0, C_ABT
+        addi r0, 1
+        st r0, C_ABT
+        jmp cstop
+
+; {r0, r1} >>= 1
+sr16:   shr r0
+        jnc sr1
+        shr r1
+        ldi r4, 0x80
+        or r1, r4
+        ret
+sr1:    shr r1
+        ret
+; A byte (or r4 bits) from the originator into r2, MSB first: read at half the bit.
+; It returns right after the sample of the last bit, so the decisions before the Write
+; FCS have half a bit.
+rbyte:  ldi r4, 8
+rbits:  waitp PC, 0
+        waitp PC, 1
+        ld r0, KHH
+        ld r1, KHL
+        tsetr r0, r1
+        twait
+        shin r2, PC
+        djnz r4, rbits
+        ret
+; Drive the byte r2, MSB first: for a 1 hold the line high from the originator's rising
+; edge to 5/8 tBIT; for a 0 let the originator's quarter pulse pass.
+tbyte:  ldi r4, 8
+tb1:    shl r2
+        waitp PC, 0
+        waitp PC, 1
+        jnc tb0
+        high PC
+        ld r0, K5H
+        ld r1, K5L
+        tsetr r0, r1
+        twait
+        rel PC
+tb0:    djnz r4, tb1
+        ret

@@ -1,0 +1,317 @@
+; I2C 마스터(일반화): 호스트가 FIFO로 주문한 쓰기·읽기·쓰기 후 Sr 읽기와 주소 스캔을 7/10비트 주소, 데이터 메모리의 버스 타이밍, 클록 스트레칭 타임아웃, 중재 검사로 수행하는 펌웨어
+; P0=SCL, P1=SDA, open drain (the chip only pulls low or releases). One hart.
+;
+; Settings, written by the host with DATA_W before the run (16-bit, high byte first,
+; in ticks of 40 ns). 0 means the default below; the firmware writes the default back.
+;   0x00,0x01 T_LOW   SCL low phase. Also used for tBUF (bus free before START) and
+;                     tSU;STA (SCL high before a repeated START).
+;   0x02,0x03 T_HIGH  SCL high phase, counted from the rise the chip sees. Also used
+;                     for tHD;STA and tSU;STO.
+;   0x04,0x05 T_TO    clock stretching timeout: longest wait for SCL to rise.
+;
+; Commands through the FIFO (host to chip):
+;   0x01 A WL RL d1..dWL       7-bit address A (0..127)
+;   0x02 AH AL WL RL d1..dWL   10-bit address AH (A9..A8) AL (A7..A0)
+;      WL > 0: S, address W, WL bytes. RL > 0: then Sr (S if WL = 0 and 7-bit),
+;      address R, RL bytes (ACK all but the last, NACK the last). Then P.
+;      WL = RL = 0: S, address W, P. A 10-bit address always sends 1111 0XX W and AL
+;      first and uses Sr, 1111 0XX R for the read (UM10204 3.1.11).
+;      Reply: RL bytes (0xFF for bytes not read because of an error), then STATUS.
+;   0x03 F L                   scan 7-bit addresses F..L with S, address W, P.
+;      Reply: each address that ACKs, then STATUS.
+;   0x04                       bus clear (UM10204 3.1.16): nine SCL pulses with SDA
+;      released, then P, without a bus free check. Reply: STATUS.
+;   Command bytes are not checked further: 0 runs as 0x01, 5 and up as 0x04.
+; STATUS: 0xA0 ok, 0xA1 address NACK, 0xA2 data NACK, 0xA3 arbitration lost,
+;   0xA4 clock stretching timeout, 0xA5 bus busy (no START sent).
+;   On 0xA1/0xA2 the chip sends P; on 0xA3/0xA4 it releases both lines.
+.equ SCL, 0
+.equ SDA, 1
+.equ S_TLH, 0
+.equ S_TLL, 1
+.equ S_THH, 2
+.equ S_THL, 3
+.equ S_TOH, 4
+.equ S_TOL, 5
+.equ D_TL, 120          ; default 100 kHz, see docs/i2c.md
+.equ D_TH, 122
+.equ D_TO, 0xFF         ; both bytes: 65535 ticks = 2.6 ms
+; Work bytes in the data memory.
+.equ M_HDR, 8           ; first address byte, write form
+.equ M_LO, 9            ; 10-bit: A7..A0
+.equ M_TEN, 10          ; nonzero: 10-bit address
+.equ M_W, 11            ; write bytes still in the FIFO
+.equ M_R, 12            ; read bytes still owed to the host
+.equ M_ST, 13           ; status of the failed transaction
+.equ M_CUR, 14          ; scan: current address
+.equ M_END, 15          ; scan: last address
+
+        rel SCL
+        rel SDA
+        ld r0, S_TLH
+        ld r1, S_TLL
+        or r0, r1
+        jnz i_th
+        ldi r0, D_TL
+        st r0, S_TLL
+i_th:   ld r0, S_THH
+        ld r1, S_THL
+        or r0, r1
+        jnz i_to
+        ldi r0, D_TH
+        st r0, S_THL
+i_to:   ld r0, S_TOH
+        ld r1, S_TOL
+        or r0, r1
+        jnz main
+        ldi r0, D_TO
+        st r0, S_TOH
+        st r0, S_TOL
+
+main:   rxb r0                  ; command
+        cmpi r0, 3
+        jnc other               ; 3 and up
+        ldi r5, 0
+        st r5, M_TEN
+        rxb r4                  ; A, or AH
+        cmpi r0, 2
+        jnz t_7
+        st r0, M_TEN
+        shl r4
+        ldi r3, 0xF0
+        or r4, r3               ; 1111 0 A9 A8 0
+        rxb r3
+        st r3, M_LO
+        jmp t_l
+t_7:    shl r4                  ; A6..A0 0
+t_l:    st r4, M_HDR
+        rxb r5
+        st r5, M_W
+        rxb r5
+        st r5, M_R
+        call start
+        ld r0, M_HDR
+        ld r5, M_TEN
+        cmpi r5, 0
+        jnz t_10
+        ld r5, M_W
+        cmpi r5, 0
+        jnz t_w
+        ld r5, M_R
+        cmpi r5, 0
+        jnz t_r1                ; 7-bit read only: read address right after S
+t_w:    call wbyte
+        jnz e_an
+        jmp t_wd
+t_10:   call wbyte              ; 1111 0XX W, then AL
+        jnz e_an
+        ld r0, M_LO
+        jmp t_w
+t_wd:   ld r5, M_W              ; write data
+        cmpi r5, 0
+        jz t_rd
+        addi r5, -1
+        st r5, M_W
+        rxb.nb r0
+        jnz t_wb
+        rxb r0                  ; FIFO empty: SCL stays low until the host sends,
+        ld r6, S_TLH            ; then a full low phase again (keeps tSU;DAT)
+        ld r7, S_TLL
+        tsetr r6, r7
+t_wb:   call wbyte
+        jnz e_dn
+        jmp t_wd
+t_rd:   ld r5, M_R
+        cmpi r5, 0
+        jz t_ok
+        call rstart
+        ld r0, M_HDR
+t_r1:   ldi r3, 1
+        or r0, r3               ; R/W = 1
+        call wbyte
+        jnz e_an
+t_rb:   ldi r4, 0               ; ACK
+        ld r5, M_R
+        cmpi r5, 1
+        jnz t_ra
+        ldi r4, 0xFF            ; NACK the last byte
+t_ra:   call rbyte
+        txb r2
+        ld r5, M_R
+        addi r5, -1
+        st r5, M_R
+        jnz t_rb
+t_ok:   call stop
+s_d:    ldi r0, 0xA0
+        txb r0
+        jmp main
+
+other:  ldi r5, 0
+        st r5, M_W
+        st r5, M_R
+        cmpi r0, 3
+        jz scan
+        ld r6, S_TLH            ; bus clear: SCL low, nine clocks, P
+        ld r7, S_TLL
+        low SCL
+        tsetr r6, r7
+        ldi r4, 0xFF
+        call rbyte
+        jmp t_ok
+scan:   rxb r5
+        st r5, M_CUR
+        rxb r5
+        st r5, M_END
+s_l:    call start
+        ld r0, M_CUR
+        shl r0
+        call wbyte
+        jnz s_n                 ; NACK: nobody at this address
+        ld r0, M_CUR
+        txb r0
+s_n:    call stop
+        ld r5, M_CUR
+        ld r4, M_END
+        cmp r5, r4
+        jz s_d
+        addi r5, 1
+        st r5, M_CUR
+        jmp s_l
+
+; Errors. Drop the write bytes still in the FIFO, send filler for the read bytes not
+; done, then the status.
+e_an:   ldi r0, 0xA1
+        jmp e_p
+e_dn:   ldi r0, 0xA2
+e_p:    st r0, M_ST
+        call stop
+        jmp e_fin
+e_arb:  ldi r0, 0xA3
+        jmp e_x
+e_to:   ldi r0, 0xA4
+        jmp e_x
+e_busy: ldi r0, 0xA5
+e_x:    st r0, M_ST
+        rel SDA
+        rel SCL
+e_fin:  ld r5, M_W
+        cmpi r5, 0
+        jz f_r
+f_w:    rxb r0
+        djnz r5, f_w
+f_r:    ld r5, M_R
+        cmpi r5, 0
+        jz f_s
+        ldi r0, 0xFF
+f_rl:   txb r0
+        djnz r5, f_rl
+f_s:    ld r0, M_ST
+        txb r0
+        jmp main
+
+; START on a free bus: SDA high, SCL high for T_LOW (tBUF), SDA still high.
+start:  rel SDA
+        rel SCL
+        ld r6, S_TLH
+        ld r7, S_TLL
+        tsetr r6, r7
+        shin r3, SDA
+        jz e_busy
+        waitp.to SCL, 0         ; Z=1: SCL stayed high for T_LOW
+        jnz e_busy
+        shin r3, SDA
+        jz e_busy
+        jmp st_s
+; Repeated START. Called with SCL low and the T_LOW timer running since its fall.
+rstart: rel SDA
+        ld r6, S_TOH
+        ld r7, S_TOL
+        twait
+        rel SCL
+        tsetr r6, r7
+        waitp.to SCL, 1
+        jz e_to
+        ld r6, S_TLH            ; tSU;STA
+        ld r7, S_TLL
+        tsetr r6, r7
+        twait
+        shin r3, SDA
+        jz e_arb                ; SDA held low by someone else
+st_s:   low SDA                 ; S or Sr: SDA falls while SCL is high
+        ld r6, S_THH            ; tHD;STA
+        ld r7, S_THL
+        tsetr r6, r7
+        ld r6, S_TLH
+        ld r7, S_TLL
+        twait
+        low SCL
+        tsetr r6, r7            ; first low phase
+        ret
+
+; STOP. Called with SCL low and the T_LOW timer running since its fall.
+stop:   low SDA
+        ld r6, S_TOH
+        ld r7, S_TOL
+        twait
+        rel SCL
+        tsetr r6, r7
+        waitp.to SCL, 1
+        jz e_to
+        ld r6, S_THH            ; tSU;STO
+        ld r7, S_THL
+        tsetr r6, r7
+        twait
+        rel SDA                 ; P: SDA rises while SCL is high
+        ret
+
+; One byte and its ACK clock. Called with SCL low and the T_LOW timer running.
+; r0 = byte sent MSB first (0xFF to read), r3 = 1 checks arbitration on every bit,
+; r4 = 9th bit driven by the chip (0 ACK, 0xFF release). Returns r2 = byte on the bus,
+; Z = 1 if SDA was low in the 9th clock (ACK).
+wbyte:  ldi r3, 1
+        ldi r4, 0xFF
+        jmp xbyte
+rbyte:  ldi r0, 0xFF
+        ldi r3, 0
+xbyte:  ldi r1, 8
+x_bit:  shout.od r0, SDA
+        ld r6, S_TOH
+        ld r7, S_TOL
+        twait                   ; end of the low phase
+        rel SCL
+        tsetr r6, r7
+        waitp.to SCL, 1         ; a target may hold SCL low (stretching)
+        jz e_to
+        ld r6, S_THH
+        ld r7, S_THL
+        tsetr r6, r7            ; high phase counted from the seen rise
+        shin r2, SDA            ; Z=1: SDA low
+        jnz x_hi
+        test r0, r3             ; we released SDA but it is low: lost
+        jnz e_arb
+x_hi:   ld r6, S_TLH
+        ld r7, S_TLL
+        waitp.to SCL, 0         ; end of the high phase, or another master pulls SCL low
+        low SCL
+        tsetr r6, r7
+        djnz r1, x_bit
+        shout.od r4, SDA        ; 9th bit
+        ld r6, S_TOH
+        ld r7, S_TOL
+        twait
+        rel SCL
+        tsetr r6, r7
+        waitp.to SCL, 1
+        jz e_to
+        ld r6, S_THH
+        ld r7, S_THL
+        tsetr r6, r7
+        shin r1, SDA            ; r1 was 0: r1 = SDA
+        ld r6, S_TLH
+        ld r7, S_TLL
+        waitp.to SCL, 0
+        low SCL
+        tsetr r6, r7
+        rel SDA
+        cmpi r1, 0              ; Z = ACK
+        ret

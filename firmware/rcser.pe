@@ -1,0 +1,356 @@
+; RC 수신기 직렬 신호: S.BUS(100 kbaud 8E2 반전, 25 byte, flag byte) 와 CRSF(416,667 baud 8N1, CRC8 DVB-S2, RC channels packed 0x16) 송신(hart 0)과 수신(hart 1)
+; RC receiver serial links (docs/rcser.md). Hart 0 sends frames like an RC receiver,
+; hart 1 takes them like a flight controller. Each hart picks its link from the data
+; memory (TMODE, RMODE: 0 S.BUS, 1 CRSF), read once at start.
+; Both carry 16 channels of 11 bits packed least significant bit first: channel 0 bit 0
+; is bit 0 of the first payload byte, 22 bytes in all.
+; S.BUS: 100,000 bit/s, 8 data bits, even parity, 2 stop bits, inverted (idle low, start
+;   bit high); frame 0x0F, 22 payload bytes, flags (bit 0 ch17, bit 1 ch18, bit 2 frame
+;   lost, bit 3 failsafe), 0x00.
+; CRSF: 416,667 bit/s (60 ticks; the 420,000 bit/s rate is 59.52 ticks), 8N1, not
+;   inverted; frame 0xC8 (address), length (type to CRC), type 0x16 (RC channels
+;   packed), 22 payload bytes, CRC-8 polynomial 0xD5 over type and payload.
+; Host FIFO to hart 0: triplets (n, lo, hi): channel n (0..15) = hi:lo; n = 16 sets the
+; S.BUS flags byte to lo. One triplet is taken before each frame.
+.equ TX, 0
+.equ RX, 1
+.equ SBIT, 250          ; S.BUS bit, ticks
+.equ SHALF, 125
+.equ CBIT, 60           ; CRSF bit
+.equ CHALF, 30
+.equ SGAPH, 0x61        ; S.BUS frame sync: the line quiet 1 ms (25000 ticks)
+.equ SGAPL, 0xA8
+.equ SBTO, 1000         ; S.BUS: next start bit within 4 bits
+.equ CBTO, 600          ; CRSF: next start bit within 10 bits
+.equ WIN, 4000          ; time between frames for the host triplet and the packing, ticks
+.equ TMODE, 0x00        ; hart 0: 0 S.BUS, 1 CRSF
+.equ RMODE, 0x01        ; hart 1: 0 S.BUS, 1 CRSF
+.equ TFLG, 0x02         ; S.BUS flags byte sent
+.equ TGAPH, 0x03        ; idle bits after each frame (hi, lo; 0 = 65536)
+.equ TGAPL, 0x04
+.equ TCNT, 0x05         ; frames sent
+.equ RCNT, 0x06         ; frames taken
+.equ RERR, 0x07         ; frames dropped: parity, stop bit, header, end byte, CRC, length
+.equ RFLG, 0x08         ; S.BUS flags byte of the last frame taken
+.equ ROTH, 0x09         ; CRSF frames of another type, skipped
+.equ CHT, 0xA0          ; channels sent, 16 x (lo, hi)
+.equ CHR, 0xC0          ; channels received
+.equ TF, 0x20           ; frame sent: S.BUS from TF+2, CRSF from TF
+.equ RF, 0x40           ; frame received: S.BUS from 0x0F on, CRSF from the type on
+
+; ================= hart 0: sender
+; r0 byte, r1 pointer / count, r2 bit count, r3 output pointer, r4 parity / count,
+; r5 byte being packed, r6 mask, r7 temp
+        ld r7, TMODE
+        cmpi r7, 0
+        jnz t_c
+        low TX                  ; S.BUS idles low
+        ldi r0, 0x0F
+        jmp t_0
+t_c:    high TX
+        ldi r0, 0xC8            ; CRSF: address, length 24, type 0x16
+        st r0, TF
+        ldi r0, 24
+        st r0, TF+1
+        ldi r0, 0x16
+t_0:    st r0, TF+2
+        ldi r0, 0xD5
+        ldi r1, 0
+        crcpoly r0, r1          ; CRC-8 DVB-S2, left aligned
+; Between frames: a host triplet, the packing, the end byte or the CRC.
+tloop:  tset WIN
+        rxb.nb r0
+        jz t_pk
+        rxb r1
+        rxb r2
+        cmpi r0, 16
+        jz t_fl
+        jnc t_pk
+        add r0, r0
+        addi r0, CHT
+        st r1, [r0]
+        addi r0, 1
+        st r2, [r0]
+        jmp t_pk
+t_fl:   st r1, TFLG
+t_pk:   ldi r1, CHT
+        ldi r3, TF+3
+        ldi r5, 0
+        ldi r6, 1
+        ldi r4, 16
+pk1:    ld r0, [r1]
+        ldi r2, 8
+        call pkb
+        addi r1, 1
+        ld r0, [r1]
+        ldi r2, 3
+        call pkb
+        addi r1, 1
+        djnz r4, pk1
+        ld r7, TMODE
+        cmpi r7, 0
+        jnz t_cr
+        ld r0, TFLG
+        st r0, TF+25
+        ldi r0, 0
+        st r0, TF+26
+        ldi r3, TF+2
+        ldi r4, 25
+        twait                   ; end of the window
+        tset SBIT
+ts1:    ld r0, [r3]
+        call txsb
+        addi r3, 1
+        djnz r4, ts1
+        jmp t_gap
+t_cr:   ldi r0, 0
+        crcset r0, r0
+        ldi r3, TF+2
+        ldi r4, 23
+tc0:    ld r0, [r3]
+        crc r0, 8
+        addi r3, 1
+        djnz r4, tc0
+        crcgh r0
+        st r0, TF+25
+        ldi r3, TF
+        ldi r4, 26
+        twait
+        tset CBIT
+tc1:    ld r0, [r3]
+        call txcr
+        addi r3, 1
+        djnz r4, tc1
+t_gap:  ld r0, TCNT
+        addi r0, 1
+        st r0, TCNT
+        ld r1, TGAPH
+        ld r2, TGAPL
+tg1:    twait                   ; the last stop bit ends, then idle bits
+        addi r2, -1
+        jc tg2
+        addi r1, -1
+tg2:    mov r0, r1
+        or r0, r2
+        jnz tg1
+        jmp tloop
+
+; Pack r2 bits of r0, least significant first, into r5 (mask r6); a full byte goes to
+; [r3].
+pkb:    shr r0
+        jnc pb1
+        or r5, r6
+pb1:    shl r6                  ; C = 1: the mask left bit 7, the byte is full
+        jnc pb2
+        st r5, [r3]
+        addi r3, 1
+        ldi r5, 0
+        ldi r6, 1
+pb2:    djnz r2, pkb
+        ret
+
+; S.BUS byte r0: start, 8 data bits LSB first, even parity, 2 stop bits, all inverted.
+; Each edge one tick after a period boundary; called inside a period, returns inside the
+; second stop bit.
+txsb:   ldi r7, 0xFF
+        xor r0, r7
+        ldi r7, 0x80
+        twait
+        high TX                 ; start bit
+        ldi r2, 8
+        ldi r6, 1               ; 1 + ones on the line: bit 0 is the inverted even parity
+sb1:    twait
+        shout.lsb r0, TX
+        test r0, r7
+        jz sb2
+        addi r6, 1
+sb2:    djnz r2, sb1
+        twait
+        shout.lsb r6, TX
+        twait
+        low TX                  ; stop bits
+        twait
+        ret
+
+; CRSF byte r0: start, 8 data bits LSB first, stop.
+txcr:   twait
+        low TX
+        ldi r2, 8
+cr1:    twait
+        shout.lsb r0, TX
+        djnz r2, cr1
+        twait
+        high TX
+        ret
+
+; ================= hart 1: receiver
+; r0 byte, r1 count, r2 bit count, r3 pointer, r4 parity / temp, r5 error flag,
+; r6, r7 temp
+hart1:  ld r7, RMODE
+        cmpi r7, 0
+        jnz r_c
+; S.BUS: a frame starts after the line was quiet (low) for 1 ms.
+r_s:    waitp RX, 0
+        ldi r6, SGAPH
+        ldi r7, SGAPL
+        tsetr r6, r7
+        waitp.to RX, 1
+        jnz r_s
+        waitp RX, 1             ; first start bit
+        ldi r3, RF
+        ldi r1, 25
+        ldi r5, 0
+rs1:    call rxsb
+        st r0, [r3]
+        addi r3, 1
+        addi r1, -1
+        jz rs2
+        tset SBTO
+        waitp.to RX, 1
+        jnz rs1
+        jmp r_bad               ; the frame stopped early
+rs2:    ld r0, RF
+        cmpi r0, 0x0F
+        jnz r_bad
+        ld r0, RF+24
+        cmpi r0, 0
+        jnz r_bad
+        cmpi r5, 0
+        jnz r_bad
+        ld r0, RF+23
+        st r0, RFLG
+        call unpk
+        jmp r_s
+
+; CRSF: 0xC8, length 2..62, length bytes, CRC over all but the last.
+r_c:    ldi r0, 0xD5
+        ldi r1, 0
+        crcpoly r0, r1
+rc0:    waitp RX, 0
+        ldi r5, 0
+        call rxcr
+        cmpi r0, 0xC8
+        jnz rc0                 ; not the start of a frame
+        tset CBTO
+        waitp.to RX, 0
+        jz r_bad
+        call rxcr
+        mov r1, r0              ; length
+        cmpi r1, 2
+        jc r_bad
+        cmpi r1, 63
+        jnc r_bad               ; valid lengths 2 to 62
+        ldi r3, RF
+        ldi r0, 0
+        crcset r0, r0
+rc1:    tset CBTO
+        waitp.to RX, 0
+        jz r_bad
+        call rxcr
+        st r0, [r3]
+        addi r3, 1
+        addi r1, -1
+        jz rc2                  ; r0 = the CRC byte
+        crc r0, 8
+        jmp rc1
+rc2:    crcgh r4
+        cmp r0, r4
+        jnz r_bad
+        cmpi r5, 0
+        jnz r_bad
+        ld r0, RF
+        cmpi r0, 0x16
+        jnz rc3
+        cmpi r3, RF+24
+        jnz r_bad               ; RC channels packed with another length
+        call unpk
+        jmp rc0
+rc3:    ld r0, ROTH
+        addi r0, 1
+        st r0, ROTH
+        jmp rc0
+r_bad:  ld r0, RERR
+        addi r0, 1
+        st r0, RERR
+        ld r7, RMODE
+        cmpi r7, 0
+        jz r_s
+        jmp rc0
+
+; 22 bytes from RF+1 to 16 channels at CHR, then RCNT + 1.
+unpk:   ldi r3, RF+1
+        ld r5, [r3]
+        ldi r6, 1
+        ldi r1, CHR
+        ldi r2, 16
+up1:    ldi r4, 8
+        ldi r0, 0
+        ldi r7, 1
+up2:    test r5, r6
+        jz up3
+        or r0, r7
+up3:    shl r7
+        jnc up4
+        st r0, [r1]             ; low byte full
+        addi r1, 1
+        ldi r0, 0
+        ldi r7, 1
+        ldi r4, 4               ; 3 more bits after this one's djnz
+up4:    shl r6
+        jnc up5
+        addi r3, 1
+        ld r5, [r3]
+        ldi r6, 1
+up5:    djnz r4, up2
+        st r0, [r1]
+        addi r1, 1
+        djnz r2, up1
+        ld r0, RCNT
+        addi r0, 1
+        st r0, RCNT
+        ret
+
+; S.BUS byte after its start edge into r0 (inverted 8E2); an error sets r5. Returns in
+; the middle of the first stop bit.
+rxsb:   tset SHALF
+        twait
+        tset SBIT
+        shin r7, RX
+        jz rsbad                ; start bit (high) gone at its middle
+        ldi r2, 8
+        ldi r4, 0
+rb1:    twait
+        shin.lsb r0, RX
+        jz rb2
+        addi r4, 1
+rb2:    djnz r2, rb1
+        twait
+        shin r7, RX
+        jz rb3
+        addi r4, 1
+rb3:    shr r4
+        jnc rsbad               ; ones on the line over data and parity must be odd
+        twait
+        shin r7, RX
+        jnz rsbad               ; first stop bit (low)
+        ldi r7, 0xFF
+        xor r0, r7
+        ret
+rsbad:  ldi r5, 1
+        ret
+
+; CRSF byte after its start edge into r0; a stop bit low sets r5.
+rxcr:   tset CHALF
+        twait
+        tset CBIT
+        shin r7, RX
+        jnz rcbad
+        ldi r2, 8
+rcb1:   twait
+        shin.lsb r0, RX
+        djnz r2, rcb1
+        twait
+        shin r7, RX
+        jnz rcok
+rcbad:  ldi r5, 1
+rcok:   ret

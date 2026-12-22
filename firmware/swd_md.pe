@@ -1,0 +1,598 @@
+; SWD multi-drop(ADIv5.2 SWD protocol version 2) host(hart 0)와 target(hart 1): dormant, Selection Alert(LFSR), 활성 code 0x1A, line reset, 응답 없는 TARGETSEL, DPIDR v2, TARGETID, DLPIDR, SWD-to-dormant
+; SWD protocol version 2 (docs/swd_md.md), after Arm IHI 0031G (ADIv5.0 to ADIv5.2).
+; Pins: P0 SWCLK (host output), P1 SWDIO (pull-up; the host drives it except in the
+; turnaround and target phases, the target only for ACK and RDATA). The two harts on the
+; same pins are a loopback; a third target can share the same two wires.
+; The host changes SWDIO after the falling edge of SWCLK and reads it at the rising edge;
+; the target reads at the rising edge and changes SWDIO after it (B4.3.1). Bits LSB first.
+;
+; Hart 0, host. Commands (FIFO), answers in brackets:
+;   00h..0Fh  DP/AP transfer, bit 0 APnDP, bit 1 RnW, bit 2 A2, bit 3 A3; a write is
+;             followed by 4 data bytes LSB first [read: 4 bytes and status; write: status;
+;             status bits 2..0 ACK as read (1 OK, 4 FAULT, 7 no reply), bit 3 RDATA parity
+;             wrong]
+;   10h       line reset: 56 cycles high, 2 low [0]
+;   12h       dormant to SWD: 8 high, the 128-bit Selection Alert, 4 low, activation code
+;             1Ah, then a line reset [0]
+;   13h       SWD to dormant: 56 high, then E3BCh [0]
+;   0Ch + 4   (DP write 0Ch) is TARGETSEL: header 99h, 5 cycles in which nobody
+;             drives, the data and its parity [status, 7: the target does not reply]
+; The Selection Alert comes from the LFSR B5.3.4 describes (feedback on bits 6, 5, 3, 0,
+; start 1001001, a 0 first): the bit sent is bit 0 of the state, the new bit 6 the XOR of
+; bits 0, 1, 3 and 6. Data memory 0x00: half SWCLK period in ticks (0 = 25, 500 kHz).
+;
+; Hart 1, a multi-drop SW-DP. Out of reset it is dormant (B4.1.7) and takes nothing but
+; the Selection Alert (after 8 or more 1s), 4 cycles, and the SWD activation code; then it
+; is in the protocol error state until a line reset (42 or more 1s and a 0; 42 because a
+; reset that starts while a header is read loses up to 8 of its 1s to that header).
+; After a line reset (the reset state) it takes: TARGETSEL (no reply; the data must equal
+; TARGETID[27:0] with DLPIDR.TINSTANCE in bits 31..28: selected, then only a DPIDR read;
+; else, or a parity error, deselected until the next line reset); a DPIDR read; the
+; SWD-to-dormant sequence E3BCh right after the 1s; anything else is a protocol error
+; (lockout until a line reset, B4.2.5 for protocol version 2).
+; Selected and active: DP reads of DPIDR, 04h by SELECT.DPBANKSEL (0 CTRL/STAT, 2
+; TARGETID, 3 DLPIDR, others 0), RDBUFF (0); DP writes of ABORT, CTRL/STAT (bank 0,
+; CSYSPWRUPACK and CDBGPWRUPACK follow their REQ), SELECT; AP accesses and DP read 08h
+; get FAULT; a bad header is a protocol error.
+; Data memory (host, LSB first): 0xA0..0xA3 DPIDR, 0xA4..0xA7 TARGETID, 0xA8..0xAB
+; DLPIDR (TINSTANCE in bits 31..28, PROTVSN 1 in 3..0); 0x10 state (0 dormant, 1 lockout, 2 reset, 3 selected, waiting for the
+; DPIDR read, 4 active, 5 deselected); 0x11 activations; 0x12 TARGETSEL matches;
+; 0x13 TARGETSEL that did not match; 0x14 protocol errors; 0x15 SWD-to-dormant taken.
+.equ CLK, 0
+.equ IO, 1
+.equ HALF, 25
+.equ LRST, 42
+.equ LRST8, 34               ; LRST - 8
+.equ H_HALF, 0x00
+.equ H_BUF, 0x04
+.equ T_STATE, 0x10
+.equ T_ACT, 0x11
+.equ T_TSOK, 0x12
+.equ T_TSNO, 0x13
+.equ T_PERR, 0x14
+.equ T_DORM, 0x15
+.equ T_BANK, 0x16
+.equ T_DPIDR, 0xA0
+.equ T_TID, 0xA4
+.equ T_DLP, 0xA8
+.equ T_CS, 0xAC
+.equ T_ZERO, 0xB0
+.equ T_STG, 0xB4
+
+; ---------------------------------------------------------------- hart 0: host
+; r0 bits, r1 count, r2 ACK, r3 status, r4 header / LFSR state, r5 command, r6 pointer,
+; r7 count
+        ldi r0, 0
+        ldi r1, 1
+        crcpoly r0, r1          ; crc.lsb with polynomial 1: running parity in bit 0
+        ld r6, H_HALF
+        cmpi r6, 0
+        jnz h1
+        ldi r6, HALF
+        st r6, H_HALF
+h1:     high CLK
+        high IO
+cmd:    rxb r5
+        ld r1, H_HALF           ; a fresh twait grid for every command (the host may
+        ldi r0, 0               ; have waited long)
+        tsetr r0, r1
+        cmpi r5, 0x10
+        jc xfer
+        jz lrs
+        cmpi r5, 0x12
+        jz wake
+        cmpi r5, 0x13
+        jz todm
+        jmp cmd
+
+; Dormant to SWD (B5.3.4): 8 high, the alert, 4 low, 1Ah, then the line reset.
+wake:   ldi r0, 0xFF
+        ldi r1, 8
+        call wbits
+        ldi r0, 0               ; the alert's first bit, 0
+        ldi r1, 1
+        call wbits
+        ldi r5, 0x49            ; LFSR state 1001001
+        ldi r7, 127
+wk1:    twait                   ; one bit: bit 0 of the state, the next state while
+        low CLK                 ; SWCLK is low (23 ticks: HALF must be 24 or more)
+        mov r0, r5
+        shout.lsb r0, IO
+        call lfsr
+        twait
+        high CLK
+        djnz r7, wk1
+        ldi r0, 0xA0            ; 4 low, then 1Ah: 0000 0101 1000 in time order
+        ldi r1, 8
+        call wbits
+        ldi r0, 0x01
+        ldi r1, 4
+        call wbits
+lrs:    ldi r0, 0xFF            ; line reset: 56 high, 2 low
+        ldi r1, 56
+        call wbits
+        ldi r0, 0
+        ldi r1, 2
+        call wbits
+        jmp ok0
+; SWD to dormant (B5.3.3): 56 high, then E3BCh with no idle cycles.
+todm:   ldi r0, 0xFF
+        ldi r1, 56
+        call wbits
+        ldi r0, 0xBC
+        ldi r1, 8
+        call wbits
+        ldi r0, 0xE3
+        ldi r1, 8
+        call wbits
+ok0:    ldi r0, 0
+        txb r0
+        jmp cmd
+
+; DP/AP transfer.
+xfer:   ldi r0, 0
+        st r0, H_BUF
+        st r0, H_BUF+1
+        st r0, H_BUF+2
+        st r0, H_BUF+3
+        crcset r0, r0
+        mov r4, r5              ; header: start, APnDP, RnW, A2, A3, parity, stop 0, park 1
+        crc.lsb r4, 4
+        crcgl r0
+        shl r4
+        addi r4, 0x81
+        cmpi r0, 0
+        jz x1
+        addi r4, 0x20
+x1:     ldi r0, 0
+        crcset r0, r0
+        ldi r1, 2
+        test r5, r1
+        jnz x2
+        ldi r6, H_BUF           ; write: 4 data bytes from the FIFO
+        ldi r2, 4
+x3:     rxb r0
+        st r0, [r6]
+        crc.lsb r0, 8
+        addi r6, 1
+        djnz r2, x3
+x2:     ld r1, H_HALF           ; the grid again: the data bytes may have come late
+        ldi r0, 0
+        tsetr r0, r1
+        ldi r3, 0
+        mov r0, r4
+        ldi r1, 8
+        call wbits              ; request
+        twait                   ; turnaround: let go at the falling edge
+        low CLK
+        rel IO
+        twait
+        high CLK
+        ldi r1, 3
+        call rbits              ; ACK[0:2] into r0 bits 5..7
+        ldi r2, 0xE0
+        and r0, r2
+        mov r2, r0
+        cmpi r5, 0x0C           ; TARGETSEL: no reply, the data follows anyway
+        jz xw
+        cmpi r2, 0x20
+        jz xok
+        cmpi r2, 0x80
+        jz xtrn
+        ldi r1, 34              ; no valid ACK: wait out a possible data phase
+        call rbits
+        jmp xend
+xtrn:   ldi r1, 1               ; FAULT: turnaround, no data phase
+        call rbits
+        jmp xend
+xok:    ldi r1, 2
+        test r5, r1
+        jz xw
+        ldi r6, H_BUF
+        ldi r7, 4
+xr1:    ldi r1, 8
+        call rbits
+        st r0, [r6]
+        crc.lsb r0, 8
+        addi r6, 1
+        djnz r7, xr1
+        ldi r1, 1
+        call rbits              ; parity into r0 bit 7
+        crcgl r6
+        shl r0
+        jnc xr2
+        ldi r1, 1
+        xor r6, r1
+xr2:    shl r6                  ; a mismatch: status bit 3
+        shl r6
+        shl r6
+        or r3, r6
+        ldi r1, 1
+        call rbits              ; turnaround
+        jmp xend
+xw:     ldi r1, 1
+        call rbits              ; turnaround
+        ldi r6, H_BUF           ; WDATA and its parity (in the CRC unit)
+        ldi r7, 4
+xw1:    ld r0, [r6]
+        ldi r1, 8
+        call wbits
+        addi r6, 1
+        djnz r7, xw1
+        crcgl r0
+        ldi r1, 1
+        call wbits
+xend:   ldi r0, 0
+        ldi r1, 2
+        call wbits              ; 2 idle cycles
+        ldi r1, 2
+        test r5, r1
+        jz xe1
+        ld r0, H_BUF
+        txb r0
+        ld r0, H_BUF+1
+        txb r0
+        ld r0, H_BUF+2
+        txb r0
+        ld r0, H_BUF+3
+        txb r0
+xe1:    shr r2
+        shr r2
+        shr r2
+        shr r2
+        shr r2
+        or r3, r2
+        txb r3
+        jmp cmd
+
+; r1 bits of r0, LSB first: SWDIO changes after the falling edge.
+wbits:  twait
+        low CLK
+        shout.lsb r0, IO
+        twait
+        high CLK
+        djnz r1, wbits
+        ret
+; r1 bits into r0 from the top, read at the rising edge.
+rbits:  twait
+        low CLK
+        twait
+        high CLK
+        shin.lsb r0, IO
+        djnz r1, rbits
+        ret
+; Selection Alert LFSR step for both harts: r5 >>= 1, new bit 6 = XOR of bits 0, 1, 3
+; and 6 (the parity of r5 & 4Bh from the CRC unit, polynomial 1). Uses r0, r6.
+lfsr:   mov r6, r5
+        ldi r0, 0x4B
+        and r6, r0
+        ldi r0, 0
+        crcset r0, r0
+        crc.lsb r6, 8
+        crcgl r6
+        shr r5
+        ldi r0, 1
+        and r6, r0
+        shl r6
+        shl r6
+        shl r6
+        shl r6
+        shl r6
+        shl r6
+        or r5, r6
+        ret
+
+; ---------------------------------------------------------------- hart 1: target
+; r0 temp, r1 count, r2 bits in (shin.lsb: the last bit in bit 7), r3 count, r4 ones /
+; bits out, r5 LFSR state, r6 pointer, r7 pointer
+hart1:  rel IO
+        ldi r0, 0
+        ldi r1, 1
+        crcpoly r0, r1          ; crc.lsb with polynomial 1: parity in bit 0
+        ldi r6, T_CS            ; CTRL/STAT and the zero register
+        ldi r3, 8
+        ldi r0, 0
+ti2:    st r0, [r6]
+        addi r6, 1
+        djnz r3, ti2
+        st r0, T_BANK
+; Dormant: 8 or more 1s, then the alert, bit for bit against the LFSR.
+tdorm:  ldi r0, 0
+        st r0, T_STATE
+td0:    ldi r4, 0
+td1:    call rbit
+        jz td2
+        cmpi r4, 8
+        jnc td1
+        addi r4, 1
+        jmp td1
+td2:    cmpi r4, 8
+        jc td0
+        ldi r5, 0x49            ; this 0 was the alert's first bit; 127 more
+        ldi r3, 127
+ta1:    call rbit
+        shl r2                  ; C = the bit
+        ldi r0, 0
+        jnc ta2
+        ldi r0, 1
+ta2:    xor r0, r5              ; bit 0: the bit XOR the expected one
+        shr r0
+        jc tam
+        call lfsr
+        djnz r3, ta1
+        ldi r1, 4               ; 4 cycles, any level
+        call trbits
+        ldi r1, 8               ; the activation code
+        call trbits
+        cmpi r2, 0x1A
+        jnz tdorm
+        ld r0, T_ACT
+        addi r0, 1
+        st r0, T_ACT
+        jmp tlock               ; SWD selected: protocol error state until a line reset
+tam:    ldi r4, 0               ; not the alert: count 1s again from this bit
+        shr r5                  ; C = the expected bit; the bit was the other one
+        jc td1
+        ldi r4, 1
+        jmp td1
+; Protocol error: lockout until a line reset.
+tperr:  ld r0, T_PERR
+        addi r0, 1
+        st r0, T_PERR
+tlock:  ldi r0, 1
+tlk:    st r0, T_STATE
+        rel IO
+tl0:    ldi r4, LRST
+tl1:    call rbit
+        jz tl0
+        djnz r4, tl1
+tl2:    call rbit               ; the rest of the 1s, up to the first 0
+        jnz tl2
+; Reset state: count the 0s, then a header.
+        ldi r0, 2
+        st r0, T_STATE
+        ldi r3, 1
+tr1:    call rbit
+        jnz tr2
+        cmpi r3, 255
+        jz tr1
+        addi r3, 1
+        jmp tr1
+tr2:    ldi r1, 7
+        call trbits              ; r2 = the header, start bit in bit 0
+        cmpi r2, 0xA5
+        jz trd                  ; DPIDR read
+        cmpi r2, 0x99
+        jz trts                 ; TARGETSEL
+        cmpi r2, 0xEF           ; 0011 1101 1100 0111 right after the 1s?
+        jnz tperr
+        cmpi r3, 2
+        jnz tperr
+        ldi r1, 6
+        call trbits
+        ldi r0, 0xFC
+        and r2, r0
+        cmpi r2, 0xE0
+        jnz tperr
+        ld r0, T_DORM
+        addi r0, 1
+        st r0, T_DORM
+        jmp tdorm
+trts:   ldi r1, 5               ; nobody drives these 5 cycles
+        call trbits
+        call twd                ; WDATA to T_STG; Z = 0 for a parity error
+        jnz tts2
+        ldi r6, T_STG           ; bits 27..0 = TARGETID, 31..28 = DLPIDR.TINSTANCE
+        ldi r7, T_TID
+        ldi r3, 4
+tts1:   ld r0, [r6]
+        ld r1, [r7]
+        cmpi r3, 1
+        jnz tts4
+        ldi r4, 0x0F            ; byte 3: TARGETID low nibble, DLPIDR high nibble
+        and r1, r4
+        ldi r4, T_DLP+3
+        ld r4, [r4]
+        ldi r5, 0xF0
+        and r4, r5
+        or r1, r4
+tts4:   cmp r0, r1
+        jnz tts2
+        addi r6, 1
+        addi r7, 1
+        djnz r3, tts1
+        ld r0, T_TSOK           ; selected: the next header must be a DPIDR read
+        addi r0, 1
+        st r0, T_TSOK
+        ldi r0, 3               ; still the reset state: a DPIDR read follows (another
+        st r0, T_STATE          ; TARGETSEL here would be UNPREDICTABLE; it is taken again)
+        ldi r3, 0
+        jmp tr1
+tts2:   ld r0, T_TSNO           ; not this target: deselected until a line reset
+        addi r0, 1
+        st r0, T_TSNO
+        ldi r0, 5
+        jmp tlk
+trd:    ldi r6, T_DPIDR
+        call tread
+; Active: requests.
+tact:   ldi r0, 4
+        st r0, T_STATE
+ta5:    call rbit
+        jz ta5
+        ldi r1, 7
+        call trbits              ; r2 = header
+        cmpi r2, 0xFF           ; eight 1s: a line reset has begun
+        jnz th1
+        ldi r0, 1
+        st r0, T_STATE
+        ldi r4, LRST8
+        jmp tl1
+th1:    mov r0, r2              ; start 1, stop 0, park 1
+        ldi r1, 0xC1
+        and r0, r1
+        cmpi r0, 0x81
+        jnz tperr
+        mov r0, r2              ; APnDP, RnW, A2, A3 and parity: an even number of 1s
+        ldi r1, 0x3E
+        and r0, r1
+        ldi r1, 0
+        crcset r1, r1
+        crc.lsb r0, 8
+        crcgl r0
+        shr r0
+        jc tperr
+        cmpi r2, 0xA5
+        jz trd
+        cmpi r2, 0x8D
+        jz trcs
+        cmpi r2, 0xBD
+        jz trz
+        cmpi r2, 0x81
+        jz twab
+        cmpi r2, 0xA9
+        jz twcs
+        cmpi r2, 0xB1
+        jz twsel
+        cmpi r2, 0x99
+        jz ttsx
+        ldi r1, 3               ; anything else: FAULT (001 in time order), no data phase
+        ldi r4, 4
+        call tx
+        call rls
+        call rbit               ; turnaround
+        jmp ta5
+trz:    ldi r6, T_ZERO
+        jmp trx
+trcs:   ld r0, T_BANK           ; DP 04h by DPBANKSEL
+        ldi r6, T_CS
+        cmpi r0, 0
+        jz trx
+        ldi r6, T_TID
+        cmpi r0, 2
+        jz trx
+        ldi r6, T_DLP
+        cmpi r0, 3
+        jz trx
+        ldi r6, T_ZERO
+trx:    call tread
+        jmp ta5
+ttsx:   ldi r1, 5               ; TARGETSEL while active: no reply, the data dropped
+        call trbits
+        call twd
+        jmp ta5
+twab:   call twok               ; ABORT: no sticky flags are kept
+        jmp ta5
+twcs:   call twok               ; CTRL/STAT: REQ bits 30, 28 and their ACKs 31, 29
+        jnz ta5
+        ld r0, T_BANK
+        cmpi r0, 0
+        jnz ta5
+        ldi r6, T_STG+3
+        ld r0, [r6]
+        ldi r1, 0x50
+        and r0, r1
+        mov r1, r0
+        add r0, r1
+        add r0, r1
+        ldi r6, T_CS+3
+        st r0, [r6]
+        jmp ta5
+twsel:  call twok               ; SELECT: DPBANKSEL = bits 3..0
+        jnz ta5
+        ldi r6, T_STG
+        ld r0, [r6]
+        ldi r1, 0x0F
+        and r0, r1
+        st r0, T_BANK
+        jmp ta5
+
+; ---- target subroutines (no calls inside)
+; One bit at the rising edge into r2 bit 7 (shin.lsb); Z = 1 if it is 0.
+rbit:   waitp CLK, 0
+        waitp CLK, 1
+        shin.lsb r2, IO
+        ret
+trbits:  waitp CLK, 0
+        waitp CLK, 1
+        shin.lsb r2, IO
+        djnz r1, trbits
+        ret
+; r1 bits of r4 after the rising edges.
+tx:     waitp CLK, 0
+        waitp CLK, 1
+        shout.lsb r4, IO
+        djnz r1, tx
+        ret
+; Let go of SWDIO at the next rising edge.
+rls:    waitp CLK, 0
+        waitp CLK, 1
+        rel IO
+        ret
+; Read reply: ACK OK, [r6..r6+3] and the parity, let go, turnaround.
+tread:  ldi r4, 1
+        ldi r1, 3
+trd1:   waitp CLK, 0
+        waitp CLK, 1
+        shout.lsb r4, IO
+        djnz r1, trd1
+        ldi r0, 0
+        crcset r0, r0
+        ldi r3, 4
+trd2:   ld r4, [r6]
+        crc.lsb r4, 8
+        ldi r1, 8
+trd3:   waitp CLK, 0
+        waitp CLK, 1
+        shout.lsb r4, IO
+        djnz r1, trd3
+        addi r6, 1
+        djnz r3, trd2
+        crcgl r4
+        waitp CLK, 0
+        waitp CLK, 1
+        shout.lsb r4, IO        ; parity
+        waitp CLK, 0
+        waitp CLK, 1
+        rel IO
+        waitp CLK, 0
+        waitp CLK, 1            ; turnaround, not read
+        ret
+; Write: ACK OK, let go, turnaround, then twd.
+twok:   ldi r4, 1
+        ldi r1, 3
+tk1:    waitp CLK, 0
+        waitp CLK, 1
+        shout.lsb r4, IO
+        djnz r1, tk1
+        waitp CLK, 0
+        waitp CLK, 1
+        rel IO
+        waitp CLK, 0
+        waitp CLK, 1            ; turnaround, not read
+; WDATA[0:31] to T_STG and its parity; Z = 1 when the parity is right.
+twd:    ldi r0, 0
+        crcset r0, r0
+        ldi r6, T_STG
+        ldi r3, 4
+twd1:   ldi r1, 8
+twd2:   waitp CLK, 0
+        waitp CLK, 1
+        shin.lsb r2, IO
+        djnz r1, twd2
+        st r2, [r6]
+        crc.lsb r2, 8
+        addi r6, 1
+        djnz r3, twd1
+        waitp CLK, 0
+        waitp CLK, 1
+        shin.lsb r2, IO         ; parity in bit 7
+        crcgl r0
+        shl r2
+        ldi r1, 0
+        jnc twd3
+        ldi r1, 1
+twd3:   xor r0, r1
+        ldi r1, 1
+        and r0, r1
+        ret

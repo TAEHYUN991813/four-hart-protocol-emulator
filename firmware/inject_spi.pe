@@ -1,0 +1,270 @@
+; 호스트 표에서 고른 바이트·비트 자리에 데이터/CRC 뒤집기, 이른 CS 해제, SCK low 폭 변경, 여분 SCK 펄스를 넣고 장치 상태가 오류면 다시 보내는 SPI 마스터 펌웨어
+; Error injector, SPI side (docs/inject.md). One hart (CTRL = 1). Mode 0, MSB first.
+; P0 = SCK, P1 = MOSI, P2 = MISO, P3 = CS_N.
+; One attempt: a data frame (CS low, LEN payload bytes, the CRC-8 byte x^8 + x^2 + x + 1
+; start 0 over the payload, CS high), then a status frame (CS low, 0x05, 0x00, CS high);
+; the second MISO byte of the status frame is the device status. A status other than 0
+; repeats the attempt while fewer than MAX were made.
+;
+; SCK half period H ticks inside a byte; SCK falls and MOSI changes one tick later; SCK
+; rises and MISO is sampled. After the last rise of a byte SCK stays high IB = 80 ticks
+; (the time the firmware needs between bytes). CS falls IB + H ticks before the first
+; rise and rises H after the last fall.
+;
+; Data memory, written with DATA_W before the run:
+;   0x00 H      SCK half period in ticks (40 ns), 18 + VAL or more for a glitch
+;   0x01 LEN    payload bytes, 1 to 8 (0x08..0x0F); wire byte LEN is the CRC
+;   0x02 MAX    attempts at most
+;   0x03 TRY    firmware: attempts made
+;   0x04 RES    firmware: status byte read after the last data frame
+;   0x08..0x0F  payload
+;   0x10..0x1F  table, four entries POS, TB, VAL, CNT as in inject_uart.pe; POS = byte of
+;               the data frame (0 .. LEN), bit B = 0 .. 7 (0 = the first, MSB)
+;   types: 1 FLIP   the byte goes out XOR VAL (the CRC stays that of the true payload)
+;          4 STOP   CS rises after this byte: the frame ends early
+;          6 LONG   SCK low of bit B lasts H + VAL ticks
+;          7 SHORT  SCK low of bit B lasts H - VAL ticks
+;          8 GLITCH one extra SCK high pulse of VAL ticks in the low phase of bit B,
+;                   10 ticks after its fall
+; Host: any FIFO byte starts; the firmware answers RES when done.
+.equ SCK, 0
+.equ MOSI, 1
+.equ MISO, 2
+.equ CS, 3
+.equ S_H, 0
+.equ S_LEN, 1
+.equ S_MAX, 2
+.equ S_TRY, 3
+.equ S_RES, 4
+.equ PAY, 8
+.equ TAB, 0x10
+.equ IBT, 77                    ; IB - 3
+; scratch in the frame buffer (Ethernet and capture unused)
+.equ K, 0x20
+.equ CT, 0x21
+.equ CB, 0x22
+.equ CV, 0x23
+.equ CX, 0x24                   ; tsetr value of the long or short low phase
+.equ CRCB, 0x25
+.equ HX, 0x26                   ; H - 3: tsetr runs 3 ticks after twait
+.equ IBX, 0x27
+.equ PT, 0x40                   ; per byte: type, bit (+16), VAL (+32), entry (+48)
+.equ T_FLIP, 1
+.equ T_STOP, 4
+.equ T_LONG, 6
+.equ T_SHORT, 7
+.equ T_GLITCH, 8
+
+        high CS
+        low SCK
+        low MOSI
+        ldi r0, 0               ; r0 stays 0
+        ldi r1, 7
+        crcpoly r1, r0          ; CRC-8 polynomial 0x07, left aligned
+main:   rxb r7                  ; host: start
+        st r0, S_TRY
+        ld r1, S_H
+        addi r1, -3
+        st r1, HX
+        ldi r1, IBT
+        st r1, IBX
+att:    ld r1, S_TRY
+        addi r1, 1
+        st r1, S_TRY
+        call plan
+        crcset r0, r0
+        ld r2, S_LEN
+        ldi r1, PAY
+acr:    ld r3, [r1]
+        crc r3, 8
+        addi r1, 1
+        djnz r2, acr
+        crcgh r3
+        st r3, CRCB
+        st r0, K
+        call csfall
+
+; ---- data frame
+fr:     call take
+        ld r1, K
+        ld r2, S_LEN
+        cmp r1, r2              ; C: payload, else the CRC
+        jnc f1
+        addi r1, PAY
+        ld r2, [r1]
+        jmp f2
+f1:     ld r2, CRCB
+f2:     cmpi r7, T_FLIP
+        jnz f3
+        xor r2, r6
+f3:     call sbyte
+        ld r7, CT
+        cmpi r7, T_STOP
+        jz fend
+        ld r1, K
+        addi r1, 1
+        st r1, K
+        ld r2, S_LEN
+        cmp r2, r1              ; C: K > LEN, done
+        jnc fr
+fend:   call csrise
+
+; ---- status frame
+        st r0, CT
+        call csfall
+        ldi r2, 0x05
+        call sbyte
+        st r0, CT
+        ldi r2, 0
+        call sbyte
+        call csrise
+        st r3, S_RES
+        test r3, r3
+        jz done
+        ld r1, S_TRY
+        ld r2, S_MAX
+        cmp r1, r2
+        jc att
+done:   ld r3, S_RES
+        txb r3
+        jmp main
+
+; csfall: CS low; the first byte's first fall (no edge, SCK is low) comes IB later
+csfall: ld r4, IBX
+        tset 20
+        twait
+        low CS
+        nop
+        tsetr r0, r4
+        ret
+
+; csrise: after the last rise of a frame: SCK falls IB later, CS rises H after that and
+; stays high H
+csrise: ld r5, HX
+        twait
+        low SCK
+        nop
+        tsetr r0, r5
+        twait
+        high CS
+        nop
+        tsetr r0, r5
+        twait
+        ret
+
+; sbyte: one byte, MSB first. In: r2 MOSI byte, CT, CB, CV, CX. Out: r3 MISO byte.
+sbyte:  ld r5, HX
+        ld r4, CB
+        ld r7, CT
+        cmpi r7, T_LONG
+        jz sb0
+        cmpi r7, T_SHORT
+        jz sb0
+        cmpi r7, T_GLITCH
+        jz sb0
+        ldi r4, 0xFF            ; r4 = the bit to change, 0xFF none
+sb0:    ldi r1, 0
+sb:     mov r6, r5
+        cmp r1, r4
+        jnz sb1
+        cmpi r7, T_GLITCH
+        jz sb1
+        ld r6, CX               ; long or short low phase
+sb1:    twait
+        low SCK                 ; fall
+        shout r2, MOSI
+        tsetr r0, r6
+        cmp r1, r4
+        jnz sb3
+        cmpi r7, T_GLITCH
+        jnz sb3
+        ld r6, CV
+        addi r6, -1
+        jz sg1
+        high SCK                ; 10 ticks after the fall
+sg0:    djnz r6, sg0
+        low SCK
+        jmp sb3
+sg1:    high SCK
+        low SCK
+sb3:    mov r6, r5
+        cmpi r1, 7
+        jnz sb4
+        ld r6, IBX              ; the last rise of the byte: IB to the next fall
+sb4:    twait
+        high SCK                ; rise
+        shin r3, MISO
+        tsetr r0, r6
+        addi r1, 1
+        cmpi r1, 8
+        jnz sb
+        ret
+
+; take: the plan of byte K into CT, CB, CV, CX, one count used. Returns r7 type, r6 VAL.
+take:   ld r1, K
+        addi r1, PT
+        ld r7, [r1]
+        addi r1, 16
+        ld r6, [r1]
+        st r6, CB
+        addi r1, 16
+        ld r6, [r1]
+        test r7, r7
+        jz tk0
+        addi r1, 16
+        ld r2, [r1]
+        addi r2, 3
+        ld r3, [r2]
+        addi r3, -1
+        st r3, [r2]
+tk0:    st r7, CT
+        st r6, CV
+        ld r2, HX
+        cmpi r7, T_LONG
+        jnz tk2
+        add r2, r6
+tk2:    cmpi r7, T_SHORT
+        jnz tk3
+        sub r2, r6
+tk3:    st r2, CX
+        ret
+
+; plan: copy the table entries with CNT > 0 and POS < 16 into the per-byte arrays
+plan:   ldi r1, PT
+        ldi r2, 16
+pl0:    st r0, [r1]
+        addi r1, 1
+        djnz r2, pl0
+        ldi r1, TAB
+        ldi r2, 4
+pl1:    mov r4, r1
+        addi r4, 3
+        ld r3, [r4]             ; CNT
+        test r3, r3
+        jz pl2
+        ld r3, [r1]             ; POS
+        cmpi r3, 16
+        jnc pl2
+        addi r3, PT
+        mov r4, r1
+        addi r4, 1
+        ld r6, [r4]             ; TB
+        mov r7, r6
+        shr r7
+        shr r7
+        shr r7
+        shr r7                  ; bit
+        ldi r5, 15
+        and r6, r5              ; type
+        st r6, [r3]
+        addi r3, 16
+        st r7, [r3]
+        addi r3, 16
+        addi r4, 1
+        ld r6, [r4]             ; VAL
+        st r6, [r3]
+        addi r3, 16
+        st r1, [r3]             ; entry address
+pl2:    addi r1, 4
+        djnz r2, pl1
+        ret

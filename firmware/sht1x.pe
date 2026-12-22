@@ -1,0 +1,244 @@
+; Sensirion SHT1x(SHT10/11/15) 습도·온도 센서의 2선 직렬 인터페이스 host: transmission start, 명령과 ACK, 측정 완료 대기, CRC-8 검사, status register 읽기/쓰기, soft reset 11 ms, connection reset
+; Sources (docs/sht1x.md): Sensirion Datasheet SHT1x, Version 4.1 (September 2008),
+; sections 2.2, 2.3, 3.2 to 3.5, Table 3 and Table 4; Sensirion application note "CRC
+; Checksum Calculation for SHT1x and SHT7x", Version 2 (December 2011).
+; Pins: P0 = SCK, driven push-pull (an input only at the sensor); P1 = DATA, open drain:
+; the firmware only drives it low or releases it (external pull-up, 10 k in the data sheet).
+; DATA is taken by the sensor at the rising edge of SCK and must be stable while SCK is
+; high; the firmware changes it 2 ticks after a falling edge (THO >= 10 ns) and 11 ticks
+; before the next rising edge (TSU >= 100 ns). The sensor's DATA is valid TV (<= 250 ns)
+; after a falling edge; the firmware takes it at the end of the high phase.
+; SCK: high 14 ticks (560 ns), low 12 ticks (480 ns), 1.04 us a clock (961.5 kHz, at most
+; 1 MHz for VDD < 4.5 V); idle low.
+; Host: one command byte, then (for 0x06) the status byte to write. Answers:
+;   0x03 measure temperature, 0x05 measure humidity: code, MSB, LSB
+;   0x07 read status: code, status          0x06 write status: code
+;   0x1E soft reset (then 11 ms wait): code 0xFF connection reset: code 0xA0
+;   other: 0xE0
+; Codes: 0xA0 done, 0xE1 no ACK to the command (or to the status byte), 0xE2 DATA did not
+; go low before the time-out (or stayed low after the ACK), 0xE3 CRC-8 mismatch (the
+; bytes are still given), 0xE0 unknown host command.
+; Data memory: 0x00 S_TO measurement time-out in units of 4 ms (0 = 100: 400 ms, above the
+; 320 ms of a 14-bit measurement); 0x01 S_INIT the CRC start value, the low nibble of the
+; status register as last written, bit-reversed into bits 7 to 4 (0 at start and after a
+; soft reset).
+; Registers: r0 byte out or in, r1 bit count, r2 scratch, r3 ACK to send after a read
+; byte (1 = pull DATA low), r4 command, r5 MSB or status, r6 LSB, r7 scratch.
+.equ SCK, 0
+.equ DATA, 1
+.equ H, 13              ; ticks between two SCK edges
+.equ S_TO, 0x00
+.equ S_INIT, 0x01
+.equ OK, 0xA0
+.equ E_CMD, 0xE0
+.equ E_ACK, 0xE1
+.equ E_TO, 0xE2
+.equ E_CRC, 0xE3
+.equ TOH, 0x61          ; 25000 units of 4 ticks: 4 ms
+.equ TOL, 0xA8
+.equ SRH, 0x86          ; 34375 units of 8 ticks: 11 ms
+.equ SRL, 0x47
+
+        low SCK
+        rel DATA
+        ldi r0, 0
+        st r0, S_INIT
+        ldi r0, 0x31            ; x^8 + x^5 + x^4 + 1, left aligned: CRC-8 in the high byte
+        ldi r1, 0
+        crcpoly r0, r1
+main:   rxb r4
+        tset H
+        cmpi r4, 0x03
+        jz meas
+        cmpi r4, 0x05
+        jz meas
+        cmpi r4, 0x07
+        jz rdst
+        cmpi r4, 0x06
+        jz wrst
+        cmpi r4, 0x1E
+        jz sreset
+        cmpi r4, 0xFF
+        jz creset
+        ldi r0, E_CMD
+        txb r0
+        jmp main
+
+; ---- measurement: command, ACK, wait for DATA low, MSB, LSB, CRC ----
+meas:   call cmdout
+        jnz nack
+        tset 50                 ; the sensor releases DATA after the 9th falling edge
+        waitp.to DATA, 1
+        jz tout
+        ld r1, S_TO
+        cmpi r1, 0
+        jnz m1
+        ldi r1, 100
+m1:     tpre 2
+        ldi r6, TOH
+        ldi r7, TOL
+mw:     tsetr r6, r7
+        waitp.to DATA, 0        ; data ready: the sensor pulls DATA low
+        jnz mrdy
+        djnz r1, mw
+        tpre 0
+tout:   ldi r0, E_TO
+        txb r0
+        jmp main
+mrdy:   tpre 0
+        tset H
+        ldi r3, 1
+        call rbyte
+        mov r5, r0
+        call rbyte
+        mov r6, r0
+        ldi r3, 0               ; no ACK after the CRC: end of the transmission
+        call rbyte
+        call rev
+        ld r0, S_INIT
+        ldi r1, 0
+        crcset r0, r1
+        crc r4, 8
+        crc r5, 8
+        crc r6, 8
+        crcgh r0
+        ldi r1, OK
+        cmp r0, r7
+        jz m2
+        ldi r1, E_CRC
+m2:     txb r1
+        txb r5
+        txb r6
+        jmp main
+
+; ---- status register read: command, ACK, status, CRC ----
+rdst:   call cmdout
+        jnz nack
+        ldi r3, 1
+        call rbyte
+        mov r5, r0
+        ldi r3, 0
+        call rbyte
+        call rev
+        ld r0, S_INIT
+        ldi r1, 0
+        crcset r0, r1
+        crc r4, 8
+        crc r5, 8
+        crcgh r0
+        ldi r1, OK
+        cmp r0, r7
+        jz r2ok
+        ldi r1, E_CRC
+r2ok:   txb r1
+        txb r5
+        jmp main
+
+; ---- status register write: command, ACK, status byte, ACK ----
+wrst:   rxb r5
+        tset H
+        call cmdout
+        jnz nack
+        mov r0, r5
+        call wbyte
+        jnz nack
+        mov r7, r5              ; CRC start: s0 s1 s2 s3 0 0 0 0
+        ldi r2, 0
+        ldi r1, 4
+wr1:    shr r7
+        rlc r2
+        djnz r1, wr1
+        shl r2
+        shl r2
+        shl r2
+        shl r2
+        st r2, S_INIT
+        jmp done
+
+; ---- soft reset: command, ACK, then 11 ms before the next command ----
+sreset: call cmdout
+        jnz nack
+        ldi r0, 0
+        st r0, S_INIT
+        tpre 3
+        ldi r6, SRH
+        ldi r7, SRL
+        tsetr r6, r7
+        twait
+        tpre 0
+        jmp done
+
+; ---- connection reset: DATA released, nine SCK clocks ----
+creset: rel DATA
+        ldi r1, 9
+        tset H                  ; the dispatch above takes 12 ticks
+cr1:    twait
+        high SCK
+        twait
+        low SCK
+        djnz r1, cr1
+        twait
+done:   ldi r0, OK
+        txb r0
+        jmp main
+
+nack:   ldi r0, E_ACK
+        txb r0
+        jmp main
+
+; Transmission Start, then the command byte r4 and its ACK (falls into wbyte).
+; SCK is low and DATA released on entry; the first twait is H after the tset.
+cmdout: twait
+        high SCK
+        twait
+        low DATA                ; DATA falls while SCK is high
+        twait
+        low SCK
+        twait
+        high SCK
+        twait
+        rel DATA                ; DATA rises while SCK is high
+        twait
+        low SCK
+        mov r0, r4
+; Byte r0 out, MSB first, then the 9th clock: Z = 1 if the sensor pulled DATA low (ACK).
+wbyte:  ldi r1, 8
+wb1:    shout.od r0, DATA
+        twait
+        high SCK
+        twait
+        low SCK
+        djnz r1, wb1
+        rel DATA
+        twait
+        high SCK
+        twait
+        shin r2, DATA
+        low SCK
+        ret
+
+; Byte into r0, MSB first, then the 9th clock with DATA low if r3 = 1 (ACK).
+rbyte:  rel DATA
+        ldi r1, 8
+rb1:    twait
+        high SCK
+        twait
+        shin r0, DATA
+        low SCK
+        djnz r1, rb1
+        cmpi r3, 0
+        jz rb2
+        low DATA
+rb2:    twait
+        high SCK
+        twait
+        low SCK
+        rel DATA
+        ret
+
+; r7 = r0 with its bits reversed (the sensor sends the CRC register reversed).
+rev:    ldi r1, 8
+rv1:    shr r0
+        rlc r7
+        djnz r1, rv1
+        ret

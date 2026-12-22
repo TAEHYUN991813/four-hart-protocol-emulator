@@ -1,0 +1,58 @@
+; DALI forward frame (1200 bit/s, Te 416.67 us, Manchester: 1 = low then high, start bit 1, MSB first, 2 stop bits idle high, 22 Te before the next frame): pegen.py 로 레벨표에서 생성한 단선 송신 펌웨어
+; slot 10417 ticks (416680 ns), idle 1, msb first, drive push
+; zero [1, 0]  one [0, 1]  preamble 2 slots  postamble 4 slots  gap 229174 ticks
+; Host: n (1 to 128), then n bytes; the chip answers n after the frame and the gap.
+.equ PIN, 0
+        high 0
+        ldi r6, 40
+        ldi r7, 177
+cmd:    rxb r3
+        test r3, r3
+        jz cmd
+        mov r4, r3
+        ldi r2, 0x20
+fill:   rxb r0
+        st r0, [r2]
+        addi r2, 1
+        djnz r3, fill
+        mov r3, r4
+        ldi r2, 0x20
+        tsetr r6, r7
+        twait
+        low 0    ; preamble
+        twait
+        high 0
+byte:   ld r0, [r2]
+        addi r2, 1
+        ldi r1, 8
+bit:
+        shl r0
+        jc one
+        twait
+        high 0
+        twait
+        low 0
+        jmp nxt
+one:
+        twait
+        low 0
+        twait
+        high 0
+nxt:    djnz r1, bit
+        djnz r3, byte
+        twait
+        high 0    ; postamble
+        twait
+        twait
+        twait
+        twait
+        high 0
+        ldi r5, 223
+        ldi r1, 206
+        tsetr r5, r1
+        twait
+        twait
+        twait
+        twait
+        txb r4
+        jmp cmd

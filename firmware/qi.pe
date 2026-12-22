@@ -1,0 +1,324 @@
+; Qi 무선 충전 통신(복조 뒤 논리 레벨): hart 0 은 수신기(PRx) 쪽 송신(2 kHz 차동 bi-phase, 11 bit byte, preamble, header, checksum), hart 1 은 송신기(PTx) 쪽 해독(bit 마다 재동기, preamble 4 bit 이상, parity, 크기, checksum)
+; Qi communication from the Power Receiver to the Power Transmitter at logic level (the
+; modulation state after demodulation) (docs/qi.md), after the Qi Wireless Power
+; Transfer System Power Class 0 Specification, Parts 1 and 2: Interface Definitions,
+; Version 1.2.3 (WPC, February 2017): 5.2.2.2 bit encoding (differential bi-phase,
+; fCLK 2 kHz +-4 %: every bit starts with a transition, a ONE has a second one in the
+; middle), 5.2.2.3 byte encoding (start bit 0, 8 data bits LSB first, odd parity, stop
+; bit 1), 5.2.2.4 packet (11..25 preamble ONEs, header, message, checksum = XOR of the
+; header and the message), Table 25 (message size from the header), and the receive rule
+; (at least 4 preamble bits then a start bit, no parity error, the stop bit of the
+; checksum, a consistent checksum).
+; Pin: P0, the modulation state (a level, both harts on the same pin on one chip).
+;
+; Hart 0, the Power Receiver: a host packet [header, message bytes] (the size from the
+; header) is sent with PRE preamble ONEs and the checksum; the level is left as it is
+; after the packet. Count of packets sent in C_TX.
+; Hart 1, the Power Transmitter: finds the start bit as the first gap of more than 3/4
+; bit after at least 8 half-bit intervals (4 preamble ONEs), then re-times on every
+; bit-boundary transition, takes a bit at 3/4 of the bit time (a level change since the
+; boundary = ONE), and reports [status,
+; header, message bytes] with status 0 ok, 1 parity, 2 stop bit, 3 checksum, 4 a
+; transition missing (no packet after it). Bytes are reported only with status 0.
+.equ PIN, 0
+.equ HBH, 0x00          ; half bit time in ticks (0: 6250, 250 us, 2 kHz)
+.equ HBL, 0x01
+.equ PRE, 0x02          ; preamble bits (0: 11)
+.equ C_TX, 0x03         ; packets sent
+.equ C_RX, 0x04         ; packets received correctly
+.equ C_BAD, 0x05        ; packets dropped
+.equ TB, 0xA0           ; transmitter bytes (28)
+.equ RB, 0xC0           ; receiver bytes (28)
+.equ Q3H, 0x06          ; 3/4 bit (receiver)
+.equ Q3L, 0x07
+.equ TOH, 0x08          ; boundary wait after the sample: 1/2 bit
+.equ TOL, 0x09
+.equ RBIT, 0x0A
+
+; ---------------- hart 0: Power Receiver (sender) ----------------
+        call times
+        ldi r0, 0x80            ; parity: a 1-bit CRC, left aligned
+        ldi r1, 0
+        crcpoly r0, r1
+        ldi r7, 0               ; level, 00h or FFh
+        shout r7, PIN
+tcmd:   rxb r0                  ; header
+        call msize              ; r1 = message bytes
+        ldi r4, TB
+        st r0, [r4]
+        mov r6, r0              ; checksum
+        mov r5, r1
+tc1:    rxb r0
+        addi r4, 1
+        st r0, [r4]
+        xor r6, r0
+        djnz r5, tc1
+        addi r4, 1
+        st r6, [r4]
+        addi r1, 2              ; header, message, checksum
+        mov r5, r1
+        ld r0, HBH              ; half-bit grid
+        ld r1, HBL
+        tsetr r0, r1
+        twait
+        ld r3, PRE              ; preamble ONEs
+tp1:    ldi r2, 1
+        call sbit
+        djnz r3, tp1
+        ldi r4, TB
+tb0:    ld r6, [r4]
+        ldi r2, 0               ; start bit
+        call sbit
+        ldi r0, 0
+        crcset r0, r0
+        crc r6, 8
+        ldi r3, 8
+tb1:    mov r2, r6              ; LSB first
+        ldi r1, 1
+        and r2, r1
+        shr r6
+        call sbit
+        djnz r3, tb1
+        crcgh r2                ; bit 7: odd number of ONEs
+        shl r2
+        ldi r2, 1               ; odd parity: 1 for an even number
+        jnc tb2
+        ldi r2, 0
+tb2:    call sbit
+        ldi r2, 1               ; stop bit
+        call sbit
+        addi r4, 1
+        djnz r5, tb0
+        ld r0, C_TX
+        addi r0, 1
+        st r0, C_TX
+        jmp tcmd
+
+; one bit on the half-bit grid: a transition at its start, and one in its middle for a
+; ONE (r2 = 1); both levels are worked out before the waits, so every change comes the
+; same one instruction after a twait. Uses r0, r1, r7.
+sbit:   ldi r1, 0xFF
+        xor r7, r1              ; the level of the first half
+        mov r0, r7
+        cmpi r2, 0
+        jz  sb1
+        xor r0, r1              ; a ONE: the level of the second half
+sb1:    twait
+        shout r7, PIN
+        twait
+        shout r0, PIN
+        mov r7, r0
+        ret
+
+; ---------------- hart 1: Power Transmitter (decoder) ----------------
+hart1:  call times
+        ldi r0, 0x80
+        ldi r1, 0
+        crcpoly r0, r1
+; the preamble: transitions half a bit apart (in the preamble a bit start and a bit
+; middle look the same); a gap of more than 3/4 bit means the last transition began the
+; start bit, and the transition that ends it is the first bit boundary.
+rx0:    ldi r6, 0               ; half-bit intervals
+        shin r2, PIN            ; wait for a transition
+        jz  rw1
+        waitp PIN, 0
+        jmp pre
+rw1:    waitp PIN, 1
+pre:    ld r1, Q3H              ; the next one within 3/4 bit: half of a ONE
+        ld r2, Q3L
+        tsetr r1, r2
+        shin r2, PIN
+        jz  pw1
+        waitp.to PIN, 0
+        jz  pst
+        jmp pw2
+pw1:    waitp.to PIN, 1
+        jz  pst
+pw2:    cmpi r6, 255
+        jz  pre
+        addi r6, 1
+        jmp pre
+pst:    cmpi r6, 8              ; at least 4 preamble ONEs (8 half bits) before the
+        jc  rx0                 ; start bit
+        ld r1, TOH              ; the start bit ends within 1/2 bit
+        ld r2, TOL
+        tsetr r1, r2
+        shin r2, PIN
+        jz  ps1
+        waitp.to PIN, 0
+        jz  rx0
+        ldi r7, 0
+        jmp ps2
+ps1:    waitp.to PIN, 1
+        jz  rx0
+        ldi r7, 1
+ps2:    ldi r4, RB
+        ldi r5, 1               ; bytes to come (the header first)
+        ldi r6, 0               ; checksum
+rby:    ldi r3, 8
+        ldi r0, 0
+rb1:    call rbit
+        cmpi r2, 2
+        jnc rx4
+        shr r0
+        cmpi r2, 0
+        jz  rb2
+        ldi r1, 0x80
+        or r0, r1
+rb2:    djnz r3, rb1
+        st r0, [r4]
+        addi r4, 1
+        xor r6, r0
+        ldi r1, 0
+        crcset r1, r1
+        crc r0, 8
+        call rbit               ; parity: odd in all
+        cmpi r2, 2
+        jnc rx4
+        crc r2, 1
+        crcgh r1
+        ldi r3, 0x80
+        and r1, r3
+        jz  rx1
+        call rbit               ; stop bit (no boundary after the last one is fine)
+        mov r1, r2
+        ldi r3, 1
+        and r1, r3
+        jz  rx2
+        cmpi r4, RB+1
+        jnz rb3
+        call msize              ; after the header: message and checksum
+        mov r5, r1
+        addi r5, 2
+rb3:    addi r5, -1
+        jz  rend
+        cmpi r2, 2
+        jnc rx4                 ; a stop bit without the boundary after it
+        call rbit               ; the next start bit
+        cmpi r2, 0
+        jnz rx2
+        jmp rby
+rend:   cmpi r6, 0              ; header ^ message ^ checksum = 0
+        jnz rx3
+        ldi r0, 0
+        txb r0
+        ldi r1, RB
+        mov r3, r4
+        sub r3, r1
+        addi r3, -1             ; without the checksum
+        ld r0, C_RX
+        addi r0, 1
+        st r0, C_RX
+rr1:    ld r0, [r1]
+        txb r0
+        addi r1, 1
+        djnz r3, rr1
+        jmp rx0
+rx1:    ldi r0, 1
+        jmp rxe
+rx2:    ldi r0, 2
+        jmp rxe
+rx3:    ldi r0, 3
+        jmp rxe
+rx4:    ldi r0, 4
+rxe:    txb r0
+        ld r0, C_BAD
+        addi r0, 1
+        st r0, C_BAD
+        jmp rx0
+
+; one bit after a boundary transition: r7 = the level after it; at 3/4 of the bit a
+; different level means a ONE; then the next boundary within 1/2 bit. r2 = 0, 1, or 2
+; (no boundary). Uses r1, r2, r7.
+rbit:   ld r1, Q3H
+        ld r2, Q3L
+        tsetr r1, r2
+        twait
+        shin r1, PIN            ; Z = 1: low
+        ldi r2, 0
+        jz  rbl
+        ldi r2, 1               ; high now
+rbl:    cmp r2, r7
+        ldi r1, 0
+        jz  rb5
+        ldi r1, 1               ; the level changed: ONE
+rb5:    mov r7, r2              ; the level now; the boundary is its opposite
+        st r1, RBIT
+        ld r1, TOH
+        ld r2, TOL
+        tsetr r1, r2
+        cmpi r7, 0
+        jz  rw0
+        waitp.to PIN, 0
+        jmp rw2
+rw0:    waitp.to PIN, 1
+rw2:    ld r2, RBIT
+        jz  rw3                 ; no boundary: value + 2
+        ldi r1, 1
+        xor r7, r1              ; the level after the boundary
+        ret
+rw3:    addi r2, 2
+        ret
+
+; HB defaults (6250 ticks), the receiver's 3/4 bit (HB x 1.5) and boundary wait (HB),
+; the preamble length (11)
+times:  ld r0, HBH
+        ld r1, HBL
+        or r0, r1
+        jnz tm1
+        ldi r0, 0x18
+        st r0, HBH
+        ldi r0, 0x6A
+        st r0, HBL
+tm1:    ld r0, HBH
+        ld r1, HBL
+        st r0, TOH
+        st r1, TOL
+        mov r2, r0
+        mov r3, r1
+        shr r3
+        shr r2
+        jnc tm2
+        ldi r4, 0x80
+        or r3, r4
+tm2:    add r1, r3
+        jnc tm3
+        addi r0, 1
+tm3:    add r0, r2
+        st r0, Q3H
+        st r1, Q3L
+        ld r0, PRE
+        cmpi r0, 0
+        jnz tm4
+        ldi r0, 11
+        st r0, PRE
+tm4:    ret
+
+; message size from the header r0 (Table 25) into r1
+msize:  mov r1, r0
+        cmpi r0, 0x20
+        jnc ms1
+        ldi r1, 1
+        ret
+ms1:    cmpi r0, 0x80
+        jnc ms2
+        addi r1, -32
+        shr r1
+        shr r1
+        shr r1
+        shr r1
+        addi r1, 2
+        ret
+ms2:    cmpi r0, 0xE0
+        jnc ms3
+        addi r1, -128
+        shr r1
+        shr r1
+        shr r1
+        addi r1, 8
+        ret
+ms3:    addi r1, 32              ; - 224 (mod 256)
+        shr r1
+        shr r1
+        addi r1, 20
+        ret

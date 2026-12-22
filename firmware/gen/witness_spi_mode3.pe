@@ -1,0 +1,303 @@
+; spi_mode3: tools/specgen.py 가 사양표 spec/spi_mode3.json 에서 생성한 SPI 감시 hart 펌웨어(손으로 고치지 말 것)
+; SPI mode 3 (CPOL 1, CPHA 1), SCK up to 100 kHz. Source: NXP MC9S12XDP512 Data Sheet Rev. 2.21, chapter 12, Serial Peripheral Interface (S12SPIV4).
+; Generated file; docs/spec_tables.md. Hart 1 reads SS, SCK, MOSI and MISO and never drives
+; them; hart 0 halts. CPOL 1, CPHA 1: the trailing SCK edge latches.
+; Checks (code: rule, threshold in ticks at its data memory address; 0 = the table's value):
+;   1 t_lead       125 ticks at 0x00 (5000 ns)  [12.4.3.3, Figure 12-12 (tL, minimum 1/2 SCK)]
+;   2 t_trail      125 ticks at 0x01 (5000 ns)  [12.4.3.3, Figure 12-12 (tT, minimum 1/2 SCK)]
+;   3 t_idle       125 ticks at 0x02 (5000 ns)  [12.4.3.3, Figure 12-12 (tI, minimum 1/2 SCK: minimum SS high time)]
+;   4 sck_half     125 ticks at 0x03 (5000 ns)  [12.4.3.3, Figure 12-12 (one bit per SCK cycle); fSCK up to 100 kHz is this table's device class]
+;   5 t_su          63 ticks at 0x04 (2500 ns)  [12.4.3.3 (even edges latch); the 1/4 SCK period is this table's choice (the chapter gives no number)]
+;   6 data_hold    -  [12.4.3.3: data is latched on even numbered edges and shifted on odd numbered edges]
+;   7 cpol_idle    -  [12.4.3.1; Figure 12-12 (SCK at its CPOL level outside a transfer)]
+;   8 partial_byte -  [12.4.3.3: a transfer is 16 SCK edges]
+; Values: ticks; SCK edges of the transfer so far (data_hold, partial_byte); the SCK level
+; (cpol_idle). Counters: 0x10 + code - 1 (stop at 255), 0x18 transfers, 0x19 FIFO pairs
+; dropped. Log: code, value pairs in a ring of 8 at 0xE0..0xEF, 0x1D the next entry; with
+; 0x1E nonzero each pair also goes to the host FIFO. SS, SCK and the data lines are read
+; together every 4 ticks. In one sample: a SCK change with a SS change is not seen; a
+; data change with a SS fall belongs to the transfer (0 ticks after the fall), with a SS
+; rise to the idle line; a data change comes before a latching edge and after a
+; shifting edge.
+.equ CSM, 1
+.equ SCKM, 2
+.equ DM, 12
+.equ WM, 15
+.equ CPOLM, 2
+.equ WTLD, 0
+.equ WTTR, 1
+.equ WTID, 2
+.equ WTHF, 3
+.equ WTSU, 4
+.equ WCH, 8
+.equ WDP, 9
+.equ WDF, 10
+.equ WLP, 11
+.equ WC, 16
+.equ WC0, 15
+.equ WCN, -15
+.equ WFRM, 24
+.equ WDR, 25
+.equ WLI, 29
+.equ WFIFO, 30
+.equ WLOG, 224
+
+        halt                    ; hart 0: nothing
+; r0 timer, r1 SCK edges in this transfer, r2 value / temp, r3 mask, r4 temp / code,
+; r5 ticks since the last SCK edge or SS change, r6 last sample, r7 this sample
+hart1:  ld r0, 0x00
+        cmpi r0, 0
+        jnz wi_lead
+        ldi r0, 125
+        st r0, 0x00
+wi_lead:
+        ld r0, 0x01
+        cmpi r0, 0
+        jnz wi_trail
+        ldi r0, 125
+        st r0, 0x01
+wi_trail:
+        ld r0, 0x02
+        cmpi r0, 0
+        jnz wi_idle
+        ldi r0, 125
+        st r0, 0x02
+wi_idle:
+        ld r0, 0x03
+        cmpi r0, 0
+        jnz wi_half
+        ldi r0, 125
+        st r0, 0x03
+wi_half:
+        ld r0, 0x04
+        cmpi r0, 0
+        jnz wi_su
+        ldi r0, 63
+        st r0, 0x04
+wi_su:
+        ldi r0, 0
+        ldi r2, WDR+1
+wi4:    addi r2, 0xFF
+        st r0, [r2]
+        cmpi r2, WC
+        jnz wi4
+        st r0, WDF
+        st r0, WLP
+        ldi r0, WLOG
+        st r0, WLI
+        ldi r3, WM
+        rdp r6
+        and r6, r3
+        ldi r1, 0
+        ldi r5, 255
+        tset 255
+wl:     rdp r7
+        and r7, r3
+        cmp r7, r6
+        jz wl
+wdet:   tgetl r0                ; 255 - ticks since the last change
+        tset 255
+        ldi r2, 255
+        sub r2, r0
+        add r5, r2              ; ticks since the last SCK edge or SS change
+        jnc wc0
+        ldi r5, 255
+wc0:    mov r2, r6
+        xor r2, r7              ; the lines that changed
+        st r2, WCH
+        ldi r4, CSM
+        test r2, r4
+        jnz wcs
+        test r7, r4
+        jnz wnx                 ; SS high: no transfer
+        ldi r4, SCKM
+        test r2, r4
+        jz wdat                 ; a data change only
+        ldi r4, SCKM
+        and r4, r7
+        cmpi r4, CPOLM
+        jz wlat              ; this edge latches
+; a shifting edge, then a data change of the same sample
+wsh:
+        mov r2, r5
+        cmpi r1, 0
+        jnz wes1
+        ld r4, WTLD             ; tL: SS fall to the first edge
+        cmp r2, r4
+        jnc wes2
+        ldi r4, 1
+        call wrep
+        jmp wes2
+wes1:
+        ld r4, WTHF             ; half period
+        cmp r2, r4
+        jnc wes2
+        ldi r4, 4
+        call wrep
+wes2:
+        ldi r2, 0
+        st r2, WLP
+        st r2, WDF
+        addi r1, 1
+        ldi r5, 0
+        ld r2, WCH
+        ldi r4, DM
+        test r2, r4
+        jz wnx
+        ldi r2, 1               ; data changed with the shifting edge
+        st r2, WDF
+        st r5, WDP
+        jmp wnx
+; a latching edge, after a data change of the same sample
+wlat:   ld r2, WCH
+        ldi r4, DM
+        test r2, r4
+        jz wla2
+        ldi r2, 1
+        st r2, WDF
+        st r5, WDP              ; at the edge: setup 0
+        ld r2, WLP
+        cmpi r2, 0
+        jz wla2
+        mov r2, r1
+        ldi r4, 6
+        call wrep
+wla2:
+        mov r2, r5
+        cmpi r1, 0
+        jnz wel1
+        ld r4, WTLD             ; tL: SS fall to the first edge
+        cmp r2, r4
+        jnc wel2
+        ldi r4, 1
+        call wrep
+        jmp wel2
+wel1:
+        ld r4, WTHF             ; half period
+        cmp r2, r4
+        jnc wel2
+        ldi r4, 4
+        call wrep
+wel2:
+        ld r2, WDF
+        cmpi r2, 0
+        jz wla3
+        mov r2, r5
+        ld r4, WDP
+        sub r2, r4              ; setup: the data change to this edge
+        ld r4, WTSU
+        cmp r2, r4
+        jnc wla3
+        ldi r4, 5
+        call wrep
+wla3:   ldi r2, 1
+        st r2, WLP
+        ldi r2, 0
+        st r2, WDF
+        addi r1, 1
+        ldi r5, 0
+        jmp wnx
+; a data change only (SS low)
+wdat:   ldi r2, 1
+        st r2, WDF
+        st r5, WDP              ; ticks after the last SCK edge or the SS fall
+        ld r2, WLP
+        cmpi r2, 0
+        jz wnx
+        mov r2, r1
+        ldi r4, 6
+        call wrep
+        jmp wnx
+; SS changed
+wcs:    test r7, r4
+        jnz wcsr
+        mov r2, r5              ; tI: SS high time
+        ld r4, WTID
+        cmp r2, r4
+        jnc wcf1
+        ldi r4, 3
+        call wrep
+wcf1:
+        ldi r2, SCKM
+        and r2, r7
+        cmpi r2, CPOLM
+        jz wcf2
+        ldi r2, 0
+        ldi r4, 7
+        call wrep
+wcf2:   ldi r1, 0
+        ldi r5, 0
+        ldi r2, 0
+        st r2, WDF
+        st r2, WLP
+        ld r2, WCH
+        ldi r4, DM
+        test r2, r4
+        jz wnx
+        ldi r2, 1               ; data changed with the SS fall
+        st r2, WDF
+        st r5, WDP
+        jmp wnx
+wcsr:
+        cmpi r1, 0
+        jz wcr1
+        mov r2, r5              ; tT: the last SCK edge to the SS rise
+        ld r4, WTTR
+        cmp r2, r4
+        jnc wcr1
+        ldi r4, 2
+        call wrep
+wcr1:
+        mov r2, r1
+        ldi r4, 15
+        and r2, r4
+        jz wcr2
+        mov r2, r1
+        ldi r4, 8
+        call wrep
+wcr2:
+        ldi r2, SCKM
+        and r2, r7
+        cmpi r2, CPOLM
+        jz wcr3
+        ldi r2, 0
+        ldi r4, 7
+        call wrep
+wcr3:   ld r2, WFRM
+        addi r2, 1
+        jc wcr4
+        st r2, WFRM
+wcr4:   ldi r5, 0
+        ldi r2, 0
+        st r2, WLP
+wnx:    mov r6, r7
+        jmp wl
+
+; A violation: code r4, value r2: the log, its counter, the FIFO if asked.
+wrep:   ld r0, WLI
+        st r4, [r0]
+        addi r0, 1
+        st r2, [r0]
+        addi r0, 1
+        cmpi r0, WLOG+16
+        jnz wrl
+        ldi r0, WLOG
+wrl:    st r0, WLI
+        addi r4, WC0            ; counter address WC + code - 1
+        ld r0, [r4]
+        addi r0, 1
+        jc wrp1
+        st r0, [r4]
+wrp1:   addi r4, WCN            ; back to the code
+        ld r0, WFIFO
+        cmpi r0, 0
+        jz wrp3
+        txb.nb r4
+        jz wrp2
+        txb r2
+        ret
+wrp2:   ld r0, WDR
+        addi r0, 1
+        jc wrp3
+        st r0, WDR
+wrp3:   ret

@@ -1,0 +1,219 @@
+; CAN 버스에서 다른 노드 frame 의 정한 bit 에 dominant 펄스를 덮어쓰고 길이를 20 ns 씩 늘려 상대 sample point 를 재는 교란기
+; Simulation only. Pins: P0 = TXD to the transceiver, P1 = RXD, dominant = 0. Run both
+; harts (CTRL = 3, START1 = label hart1). docs/can_dist.md has the settings, the timing
+; formulas and the limits. Through a transceiver the chip can only add dominant level:
+; it cannot force a recessive bit.
+;
+; Hart 1 watches the bus like a receiver: it waits for 10 recessive bits, hard-syncs on
+; SOF, samples the middle of every bit and re-anchors on every recessive to dominant
+; edge. At the start of bus bit BIDX (counted from SOF = 0, stuff bits included) it drives
+; TXD low for D clocks, D = D0, D0 + 1, ... one length per frame. After the pulse it looks
+; for an error flag (dominant for 5.5 bits or more, starting within the window W2) and
+; stores 1 or 0 in the map. The transmitting node sees a bit error only if the pulse still
+; covers its sample point, so the first D with a flag is its sample point in clocks
+; counted from the pulse edge (it resynchronizes on that edge).
+; Hart 0 ends the pulses of odd length: one hart changes a pin only every second clock,
+; so hart 1 makes the even lengths (8 + 2 X clocks) and hart 0, which sees the falling
+; edge on the chip's own TXD, the odd ones (13 + 2 X clocks). Each hart has its own pin
+; registers and a pin is low while either hart drives it low, so for an odd length hart 0
+; drives TXD low too (9 clocks after hart 1's edge), hart 1 lets go (12 clocks) and hart 0
+; releases TXD at the end; the pulse is one low stretch of exactly D clocks.
+.equ TXD, 0
+.equ RXD, 1
+; Settings (DATA_W before the run; 16-bit values high byte first, ticks of 40 ns with
+; the path delays of this firmware subtracted, dist_settings() in test/test_can_dist.py)
+.equ BMH, 0                     ; BIT - 9: bit middle to the next bit middle
+.equ BML, 1
+.equ HFH, 2                     ; BIT/2 - 9: falling edge to the middle of that bit
+.equ HFL, 3
+.equ H2H, 4                     ; BIT/2 - 4: middle of bit BIDX - 1 to the pulse
+.equ H2L, 5
+.equ W2H, 6                     ; window after the pulse for the start of an error flag
+.equ W2L, 7
+.equ F55H, 8                    ; 5.5 bits: a dominant stretch this long is an error flag
+.equ F55L, 9
+.equ BIDX, 10                   ; bus bit to overwrite, SOF = 0 (2 or more)
+.equ D0H, 11                    ; first pulse length in clocks (15 or more)
+.equ D0L, 12
+.equ NPTS, 13                   ; pulse lengths to try, D0 .. D0 + NPTS - 1 (1 to 96)
+.equ ESTOP, 14                  ; stop after this many flags in a row (0: never)
+; Results and work bytes, written by the firmware
+.equ DONE, 15                   ; 1 when the sweep is over
+.equ NDONE, 16                  ; pulse lengths tried
+.equ THRI, 17                   ; index of the first length that drew a flag, 0xFF none
+.equ THRH, 18                   ; that length in clocks
+.equ THRL, 19
+.equ ODDM, 20                   ; hart 0: X for an odd length, 0 = hart 1 ends the pulse
+.equ RUN, 21                    ; flags in a row
+.equ ODDF, 22                   ; hart 0: 1 when it ends this pulse (odd length)
+.equ MAP, 0xA0                  ; one byte per length: 1 = error flag seen
+
+; ===================================================================== hart 0
+; odd lengths: the pulse ends 13 + 2 X clocks after hart 1 pulled TXD low
+        ldi r0, 0
+h0:     waitp TXD, 0
+        ld r1, ODDM
+        ld r2, ODDF             ; 1 for an odd length, 0 for an even one
+        woe r2                  ; odd: drive TXD low too (out bit 0 is 0, cleared by rel)
+        tsetr r0, r1
+        twait
+        rel TXD                 ; odd: the pulse ends here (hart 1 drives high by now)
+h0w:    waitp TXD, 1
+        jmp h0
+
+; ===================================================================== hart 1
+; r0 index of the length, r1 result, r2:r3 X of an even length, r4 bits to the target,
+; r5 r6 temporary, r7 1 for an odd length
+hart1:  high TXD                ; recessive
+        ldi r0, 0
+        st r0, DONE
+        st r0, RUN
+        st r0, NDONE
+; ---- this length: D = D0 + index, m = D / 2
+pt:     ld r5, D0H
+        ld r6, D0L
+        add r6, r0
+        jnc p1
+        addi r5, 1
+p1:     mov r7, r6
+        ldi r1, 1
+        and r7, r1              ; r7 = D odd
+        shr r6
+        shr r5                  ; C = bit 0 of the high byte
+        jnc p2
+        ldi r1, 0x80
+        or r6, r1               ; r5:r6 = m
+p2:     test r7, r7
+        jnz p3
+        addi r6, -4             ; even, D = 8 + 2 X: X = m - 4, hart 1 ends the pulse
+        jc p2a
+        addi r5, -1
+p2a:    mov r2, r5
+        mov r3, r6
+        ldi r1, 0
+        st r1, ODDF
+        ldi r1, 2
+        st r1, ODDM             ; hart 0 waits 2 ticks and does nothing
+        jmp idl
+p3:     addi r6, -6             ; odd, D = 13 + 2 X: X = m - 6, hart 0 ends the pulse
+        st r6, ODDM
+        ldi r1, 1
+        st r1, ODDF
+; ---- wait for 10 recessive bits, then SOF
+idl:    ldi r4, 10
+idw:    ld r5, BMH
+        ld r6, BML
+        tsetr r5, r6
+        waitp.to RXD, 0
+        jnz idd
+        djnz r4, idw
+        ld r4, BIDX             ; bit starts to pass before the target bit
+        waitp RXD, 0            ; SOF: bit 0 starts
+        nop                     ; (same path length as an edge found by waitp.to below)
+        jmp anch
+idd:    waitp RXD, 1
+        jmp idl
+; ---- follow the bits: sample in the middle, re-anchor on recessive to dominant edges
+anch:   ld r5, HFH              ; an edge: this bit started now, go to its middle
+        ld r6, HFL
+        tsetr r5, r6
+        twait
+mid:    cmpi r4, 1
+        jz last                 ; middle of the bit before the target
+        addi r4, -1
+        shin r5, RXD            ; Z = dominant
+        jz mdom
+        ld r5, BMH
+        ld r6, BML
+        tsetr r5, r6
+        waitp.to RXD, 0         ; recessive: an edge before the next middle starts a bit
+        jz mid
+        jmp anch
+mdom:   ld r5, BMH
+        ld r6, BML
+        tsetr r5, r6
+        twait
+        jmp mid
+; ---- the target bit starts half a bit after this middle (or at an edge before that)
+last:   shin r5, RXD
+        ld r5, H2H
+        ld r6, H2L
+        tsetr r5, r6
+        jz ldom
+        waitp.to RXD, 0
+        jmp go
+ldom:   twait
+        nop
+go:     low TXD                 ; the pulse
+        test r7, r7
+        jnz podd
+        tsetr r2, r3            ; even: 8 + 2 X clocks
+        twait
+        high TXD
+        jmp flg
+podd:   nop
+        nop
+        nop
+        high TXD                ; hart 0 holds TXD low by now and ends the pulse
+        waitp TXD, 1            ; odd: hart 0 releases TXD
+; ---- error flag: dominant within W2, and still dominant 5.5 bits later
+flg:    ldi r5, 0
+        ldi r6, 8
+        tsetr r5, r6
+        twait                   ; 8 ticks: the own pulse has left RXD
+        ld r5, W2H
+        ld r6, W2L
+        tsetr r5, r6
+        waitp.to RXD, 0
+        ldi r1, 0
+        jz rec                  ; no dominant level in the window
+        ld r5, F55H
+        ld r6, F55L
+        tsetr r5, r6
+        waitp.to RXD, 1
+        jnz rec                 ; recessive again before 5.5 bits: frame data, no flag
+        ldi r1, 1
+rec:    ldi r5, MAP
+        add r5, r0
+        st r1, [r5]
+        ld r5, RUN
+        addi r5, 1
+        test r1, r1
+        jnz rn1
+        ldi r5, 0
+rn1:    st r5, RUN
+        addi r0, 1
+        st r0, NDONE
+        ld r6, ESTOP
+        test r6, r6
+        jz nx
+        cmp r5, r6
+        jnc fin                 ; ESTOP flags in a row
+nx:     ld r6, NPTS
+        cmp r0, r6
+        jc pt
+; ---- threshold: the first length that drew a flag
+fin:    ldi r1, 0
+th1:    cmp r1, r0
+        jnc thn                 ; none of the lengths tried
+        ldi r5, MAP
+        add r5, r1
+        ld r6, [r5]
+        test r6, r6
+        jnz thf
+        addi r1, 1
+        jmp th1
+thn:    ldi r1, 0xFF
+        st r1, THRI
+        jmp dn
+thf:    st r1, THRI
+        ld r5, D0H
+        ld r6, D0L
+        add r6, r1              ; threshold length = D0 + index
+        jnc th2
+        addi r5, 1
+th2:    st r5, THRH
+        st r6, THRL
+dn:     ldi r1, 1
+        st r1, DONE
+        halt

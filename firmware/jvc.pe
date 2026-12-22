@@ -1,0 +1,200 @@
+; JVC 적외선 송신기(hart 0, 38 kHz 반송파, 펄스 거리 부호, 머리 없는 반복)와 수신기(hart 1, 40 us 표본, 머리 있는 프레임과 반복 프레임 구분)
+; JVC infrared code (docs/ir2.md). The first frame: an 8.4 ms header burst and a 4.2 ms
+; space, then 16 bits LSB first (8 address bits, 8 command bits), each a 526 us burst and
+; a space of 526 us (0) or 1578 us (1), then a closing burst. A held key repeats the frame
+; without the header every 55 ms (start to start). The unit is 20 periods of the 38 kHz
+; carrier (526 us).
+; Hart 0 drives the IR LED pin with the carrier during bursts and the envelope pin low
+; during bursts. Hart 1 decodes a receiver module's output (low during bursts) by
+; counting 40 us samples. One-chip loopback: assemble with RXIN = ENV.
+.equ IR, 0
+.equ ENV, 1
+.equ RXIN, 2
+.equ CAR, 329           ; half a carrier period in ticks: 37.99 kHz
+.equ U1, 20             ; carrier periods in the 526 us unit
+.equ U3, 60
+.equ U8, 160
+.equ FPU, 104           ; frame period in units: 104 x 526 us = 54.7 ms
+.equ FPU33, 71          ; FPU - 33
+.equ SMP, 1000          ; receiver sample: 40 us
+.equ H_LO, 180          ; header burst 7.2 to 10.2 ms (the count saturates at 255)
+.equ HS_LO, 80          ; header space 3.2 to 5.2 ms
+.equ HS_HI, 131
+.equ B_LO, 7            ; a unit: 0.28 to 0.84 ms
+.equ B_HI, 21
+.equ L_LO, 30           ; three units: 1.2 to 2.0 ms
+.equ L_HI, 51
+.equ RCNT, 0x10         ; frames with a header
+.equ RREP, 0x11         ; repeat frames (no header) equal to the last frame
+.equ RADR, 0x12
+.equ RCMD, 0x13
+.equ RERR, 0x14
+.equ TN, 0x00
+.equ TONE, 0x01
+
+; ---------------- hart 0: transmitter ----------------
+; Host: address, command, frames n (the first with the header, n - 1 repeats). Answer 0
+; after the last frame. r0 bits, r1 periods, r2 address, r3 command, r4 bits left, r5..r7
+; pin patterns.
+        ldi r5, 1
+        ldi r6, 0
+        ldi r7, 2
+        wrp r7
+        ldi r0, 3
+        woe r0
+tcmd:   rxb r2
+        rxb r3
+        rxb r0
+        st r0, TN
+        tset CAR
+        ldi r1, U8              ; header burst 16 units
+        call mark
+        ldi r1, U8
+        call mark
+        ldi r1, U8              ; header space 8 units
+        call spc
+        ldi r0, 24              ; units of the header: counted into the frame period
+        st r0, TONE
+        jmp tf1
+tfr:    ldi r0, 0
+        st r0, TONE
+tf1:    mov r0, r2
+        ldi r4, 16
+tb:     ldi r1, U1
+        call mark
+        shr r0                  ; LSB first
+        ldi r1, U1
+        jnc tb0
+        ld r1, TONE
+        addi r1, 2
+        st r1, TONE
+        ldi r1, U3
+tb0:    call spc
+        cmpi r4, 9
+        jnz tb1
+        mov r0, r3              ; after the 8 address bits: the command
+tb1:    djnz r4, tb
+        ldi r1, U1
+        call mark               ; closing burst
+        ld r0, TONE             ; the frame took 33 + TONE units (TONE: header and 1 bits)
+        ldi r4, FPU33
+        sub r4, r0
+tg:     ldi r1, U1
+        call spc
+        djnz r4, tg
+        ld r0, TN
+        addi r0, -1
+        st r0, TN
+        jnz tfr                 ; repeats: no header
+        ldi r0, 0
+        txb r0
+        jmp tcmd
+
+; r1 carrier periods of burst or of space.
+mark:   twait
+        wrp r5
+        twait
+        wrp r6
+        djnz r1, mark
+        ret
+spc:    twait
+        wrp r7
+        twait
+        djnz r1, spc
+        ret
+
+; ---------------- hart 1: receiver ----------------
+; A long burst starts a frame with a header; a unit burst after silence starts a repeat
+; frame (its first bit). r0 pin, r1 samples, r2 bits left, r3 byte, r4 address, r5
+; command, r6 1 = repeat frame
+hart1:
+        tset SMP
+rh:     call nspc
+rh1:    call nmrk
+        ldi r6, 1
+        cmpi r1, B_LO
+        jc  rh
+        cmpi r1, B_HI
+        jc  rbs                 ; a unit burst: a repeat frame, bit 1's burst is done
+        cmpi r1, H_LO
+        jc  rh
+        call nspc
+        cmpi r1, HS_LO
+        jc  rh
+        cmpi r1, HS_HI
+        jnc rh
+        ldi r6, 0
+        ldi r2, 16
+rb:     call nmrk
+        cmpi r1, B_LO
+        jc  rer
+        cmpi r1, B_HI
+        jnc rer
+        jmp rb1
+rbs:    ldi r2, 16
+rb1:    call nspc
+        shr r3
+        cmpi r1, B_LO
+        jc  rer
+        cmpi r1, B_HI
+        jc  rb2                 ; one unit: 0
+        cmpi r1, L_LO
+        jc  rer
+        cmpi r1, L_HI
+        jnc rer
+        ldi r1, 0x80
+        or r3, r1               ; three units: 1
+rb2:    cmpi r2, 9
+        jnz rb3
+        mov r4, r3              ; 8 bits: the address
+rb3:    djnz r2, rb
+        call nmrk               ; the closing burst
+        cmpi r1, B_LO
+        jc  rer
+        cmpi r1, B_HI
+        jnc rer
+        cmpi r6, 0
+        jz  rnew
+        ld r1, RADR             ; a repeat frame counts when it equals the last frame
+        cmp r1, r4
+        jnz rer
+        ld r1, RCMD
+        cmp r1, r3
+        jnz rer
+        ld r1, RREP
+        addi r1, 1
+        st r1, RREP
+        jmp rh
+rnew:   st r4, RADR
+        st r3, RCMD
+        ld r1, RCNT
+        addi r1, 1
+        st r1, RCNT
+        jmp rh
+rer:    ld r1, RERR
+        addi r1, 1
+        st r1, RERR
+        jmp rh
+
+; Samples while the line is low (nmrk) or high (nspc), saturating at 255; returns at the
+; first sample of the other level.
+nmrk:   ldi r1, 0
+nm1:    twait
+        ldi r0, 0
+        shin r0, RXIN
+        jnz nm2
+        addi r1, 1
+        jnc nm1
+        ldi r1, 255
+        jmp nm1
+nm2:    ret
+nspc:   ldi r1, 0
+ns1:    twait
+        ldi r0, 0
+        shin r0, RXIN
+        jz  ns2
+        addi r1, 1
+        jnc ns1
+        ldi r1, 255
+        jmp ns1
+ns2:    ret

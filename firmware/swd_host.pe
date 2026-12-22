@@ -1,0 +1,79 @@
+; SWD 호스트: 라인 리셋, JTAG-to-SWD 전환, 라인 리셋 후 DP DPIDR을 읽어 값과 ACK를 호스트 FIFO로 보내는 펌웨어
+; Pins: P0=SWCLK (output), P1=SWDIO. SWCLK period 2 x HALF ticks (HALF 10: 1.25 MHz).
+; The host changes SWDIO on SWCLK falling edges and samples it at the end of the low
+; phase, just before the rising edge on which the target changes it.
+; FIFO output: DPIDR byte 0 to byte 3 (LSB first), then {parity, ACK[2:0]} in bits 3..0.
+; The data phase is always clocked (33 cycles), also when the ACK is not OK.
+.equ HALF, 10
+.equ CLK, 0
+.equ IO, 1
+
+        high CLK
+        tset HALF
+        ldi r0, 0xFF            ; line reset: 56 cycles high
+        ldi r1, 56
+        call wbits
+        ldi r0, 0x9E            ; JTAG-to-SWD select 0xE79E, LSB first
+        ldi r1, 8
+        call wbits
+        ldi r0, 0xE7
+        ldi r1, 8
+        call wbits
+        ldi r0, 0xFF            ; line reset
+        ldi r1, 56
+        call wbits
+        ldi r0, 0               ; two idle cycles
+        ldi r1, 2
+        call wbits
+        ldi r0, 0xA5            ; DP read DPIDR
+        ldi r1, 8
+        call wbits
+        twait                   ; turnaround: release on the falling edge
+        low CLK
+        rel IO
+        twait
+        high CLK
+        ldi r1, 3               ; ACK[0:2] into r0 bits 5..7
+        call rbits
+        mov r3, r0
+        ldi r2, 4
+byte:   ldi r1, 8
+        call rbits
+        txb r0
+        djnz r2, byte
+        twait                   ; parity into r3 bit 7
+        low CLK
+        twait
+        high CLK
+        shin.lsb r3, IO         ; the level at the rising edge, as in rbits
+        ldi r1, 1               ; turnaround
+        call rbits
+        ldi r0, 0               ; host drives again: two idle cycles
+        ldi r1, 2
+        call wbits
+        shr r3
+        shr r3
+        shr r3
+        shr r3
+        txb r3
+        halt
+
+; Send r1 bits of r0, LSB first.
+wbits:  twait
+        low CLK
+        shout.lsb r0, IO
+        twait
+        high CLK
+        djnz r1, wbits
+        ret
+
+; Read r1 bits into r0 from the top. SWCLK rises right after the twait like every other
+; edge, so both phases are HALF; the shin one tick later still reads the level SWDIO had
+; at the rising edge (the input synchronizer is two clocks behind the pin).
+rbits:  twait
+        low CLK
+        twait
+        high CLK
+        shin.lsb r0, IO
+        djnz r1, rbits
+        ret

@@ -1,0 +1,332 @@
+; UART 위 패킷 틀: SLIP(RFC 1055, END/ESC 치환)과 PPP 비동기 HDLC 형 틀(RFC 1662, flag 0x7E, 0x7D octet stuffing, ACCM, FCS-16), hart 0 송신, hart 1 수신
+; SLIP and asynchronous PPP framing over a UART (docs/slip_ppp.md). Hart 0 sends frames
+; from the host, hart 1 takes frames from the line and reports them. Each hart reads its
+; mode (TMODE, RMODE: 0 SLIP, 1 PPP) once at start. 8N1, BIT ticks a bit (115200 bit/s).
+; SLIP (RFC 1055): END 0xC0 before and after the packet; a data 0xC0 is sent as ESC 0xDB,
+;   ESC_END 0xDC, a data 0xDB as ESC, ESC_ESC 0xDD.
+; PPP (RFC 1662, 4.1 and 4.2): flag 0x7E, the frame (address, control, protocol,
+;   information: whatever the host gives), FCS-16 (CRC-16/X.25: reflected polynomial
+;   0x8408, preset 0xFFFF, complemented, least significant octet first), flag. Every
+;   0x7E, 0x7D and every octet below 0x20 flagged in the sending ACCM is sent as 0x7D and
+;   the octet XOR 0x20. The receiver removes octets below 0x20 flagged in the receiving
+;   ACCM, un-escapes, drops a frame aborted by 0x7D 0x7E, one shorter than 4 octets, one
+;   longer than the buffer, and one whose FCS is wrong (residue other than 0xF0B8).
+; Host to hart 0: n (1 to 255), then n bytes. Hart 1 to host: n, then n bytes (PPP: the
+; FCS removed). The receiver keeps two 64-byte buffers: while it takes the next frame
+; into one, it hands the last good frame in the other to the host a byte at a time
+; (up to two bytes with txb.nb after each octet and each idle bit time), so it never
+; waits for the host; a frame that completes while the last one is still being handed
+; over is dropped and counted (ROVR).
+.equ TX, 0
+.equ RX, 1
+.equ BIT, 217           ; 115200 bit/s
+.equ HALF, 108
+.equ TMODE, 0x00
+.equ RMODE, 0x01
+.equ TACC, 0x02         ; sending ACCM, 4 bytes: bit k of byte j maps octet 8 j + k
+.equ RACC, 0x06         ; receiving ACCM, 4 bytes
+.equ TCNT, 0x0A         ; frames sent
+.equ RCNT, 0x0B         ; frames reported
+.equ RFCS, 0x0C         ; PPP frames with a wrong FCS
+.equ RSHT, 0x0D         ; PPP frames shorter than 4 octets
+.equ RABT, 0x0E         ; PPP frames aborted (0x7D 0x7E)
+.equ RLNG, 0x0F         ; frames longer than 62 octets, or with a framing error
+.equ ROVR, 0x10         ; good frames dropped: the last one was still being handed over
+.equ RBASE, 0x11        ; buffer being filled: 0x20 or 0x60 (n at RBASE, octets after it)
+.equ RLIM, 0x12         ; RBASE + 63: end of its octets
+.equ RDRP, 0x13         ; 1: the frame being received is dropped at its end
+.equ RPT, 0x14          ; next byte of the report
+.equ RLEFT, 0x15        ; report bytes left (0: none)
+
+; ================= hart 0: sender
+; r0 octet, r1 count, r2 bit count, r3 ACCM byte / temp, r4 mode, r6 temp
+        high TX
+        ld r4, TMODE
+        ldi r0, 0x84
+        ldi r6, 0x08
+        crcpoly r0, r6          ; 0x8408
+t_0:    rxb r1
+        cmpi r1, 0
+        jz t_0
+        tset BIT                ; the bit grid starts again after the wait
+        ldi r0, 0xFF
+        crcset r0, r0
+        ldi r0, 0x7E            ; PPP flag
+        cmpi r4, 0
+        jnz t_1
+        ldi r0, 0xC0            ; SLIP END
+t_1:    call txc
+t_2:    rxb.nb r0
+        jnz t_2a
+        rxb r0                  ; the host is late: wait, then start the grid again
+        tset BIT                ; (an idle gap between octets is allowed)
+t_2a:   crc.lsb r0, 8
+        call esc
+        call txc                ; (txc keeps C)
+        jnc t_3
+        mov r0, r3
+        call txc
+t_3:    djnz r1, t_2
+        cmpi r4, 0
+        jz t_e
+        crcgl r0                ; FCS: complement, low octet first
+        crcgh r1
+        ldi r6, 0xFF
+        xor r0, r6
+        xor r1, r6
+        call esc
+        call txc
+        jnc t_4
+        mov r0, r3
+        call txc
+t_4:    mov r0, r1
+        call esc
+        call txc
+        jnc t_5
+        mov r0, r3
+        call txc
+t_5:    ldi r0, 0x7E
+        jmp t_f
+t_e:    ldi r0, 0xC0
+t_f:    call txc
+        ld r0, TCNT
+        addi r0, 1
+        st r0, TCNT
+        jmp t_0
+
+; Escape of octet r0 in the mode r4. C = 1: send r0 (the escape octet), then r3;
+; C = 0: send r0 as it is.
+esc:    cmpi r4, 0
+        jnz es_p
+        cmpi r0, 0xC0
+        jz es_s1
+        cmpi r0, 0xDB
+        jnz es_no
+        ldi r3, 0xDD            ; ESC ESC_ESC
+        jmp es_s2
+es_s1:  ldi r3, 0xDC            ; ESC ESC_END
+es_s2:  ldi r0, 0xDB
+        jmp es_yes
+es_p:   cmpi r0, 0x7E
+        jz es_x
+        cmpi r0, 0x7D
+        jz es_x
+        cmpi r0, 0x20
+        jnc es_no
+        mov r3, r0              ; below 0x20: bit r0 of the sending ACCM
+        shr r3
+        shr r3
+        shr r3
+        addi r3, TACC
+        ld r3, [r3]
+        mov r6, r0
+        ldi r2, 7
+        and r6, r2
+        jz es_b
+es_a:   shr r3
+        addi r6, -1
+        jnz es_a
+es_b:   shr r3
+        jnc es_no
+es_x:   mov r3, r0
+        ldi r6, 0x20
+        xor r3, r6
+        ldi r0, 0x7D
+es_yes: cmpi r0, 0xFF           ; C = 1
+        ret
+es_no:  cmpi r0, 0              ; C = 0
+        ret
+
+; One octet r0: start, 8 data bits LSB first, stop. Each edge one tick after a period
+; boundary; returns inside the stop bit. Flags are kept.
+txc:    twait
+        low TX
+        ldi r2, 8
+tc1:    twait
+        shout.lsb r0, TX
+        djnz r2, tc1
+        twait
+        high TX
+        ret
+
+; ================= hart 1: receiver
+; r0 octet, r1 temp, r2 bit count, r3 pointer, r4 mode, r5 escape flag, r6, r7 temp
+hart1:  ld r4, RMODE
+        ldi r0, 0x84
+        ldi r6, 0x08
+        crcpoly r0, r6
+        ldi r0, 0
+        st r0, RLEFT
+        ldi r0, 0x20
+        st r0, RBASE
+r_new:  ld r3, RBASE
+        mov r0, r3
+        addi r0, 63
+        st r0, RLIM
+        addi r3, 1
+        ldi r5, 0
+        ldi r0, 0
+        st r0, RDRP
+        ldi r0, 0xFF
+        crcset r0, r0
+r_lp:   call rpush              ; one report byte while the line is idle
+        tset BIT
+        waitp.to RX, 0
+        jz r_lp
+        call rxc
+        jz r_ferr
+        call rpush              ; and one after each octet
+        cmpi r4, 0
+        jnz r_ppp
+; SLIP
+        cmpi r0, 0xC0
+        jz r_send
+        cmpi r5, 0
+        jz r_s1
+        ldi r5, 0
+        cmpi r0, 0xDC
+        jnz r_s0
+        ldi r0, 0xC0
+        jmp r_put
+r_s0:   cmpi r0, 0xDD
+        jnz r_put               ; RFC 1055: any other octet after ESC is kept as it is
+        ldi r0, 0xDB
+        jmp r_put
+r_s1:   cmpi r0, 0xDB
+        jnz r_put
+        ldi r5, 1
+        jmp r_lp
+; PPP
+r_ppp:  cmpi r0, 0x7E
+        jz r_flag
+        cmpi r0, 0x20
+        jnc r_p1
+        mov r6, r0              ; below 0x20: removed when flagged in the receiving ACCM
+        shr r6
+        shr r6
+        shr r6
+        addi r6, RACC
+        ld r6, [r6]
+        mov r7, r0
+        ldi r2, 7
+        and r7, r2
+        jz r_p0b
+r_p0a:  shr r6
+        addi r7, -1
+        jnz r_p0a
+r_p0b:  shr r6
+        jc r_lp
+r_p1:   cmpi r5, 0
+        jz r_p2
+        ldi r5, 0
+        ldi r6, 0x20
+        xor r0, r6
+        jmp r_pc
+r_p2:   cmpi r0, 0x7D
+        jnz r_pc
+        ldi r5, 1
+        jmp r_lp
+r_pc:   crc.lsb r0, 8
+r_put:  ld r6, RLIM
+        cmp r3, r6
+        jnc r_long
+        st r0, [r3]
+        addi r3, 1
+        jmp r_lp
+r_ferr: ldi r6, 1               ; a stop bit low: the frame is dropped at its end
+        st r6, RDRP
+        jmp r_lp
+r_long: ldi r6, 1
+        st r6, RDRP
+        jmp r_lp
+; PPP flag: the end of a frame (and the start of the next).
+r_flag: cmpi r5, 0
+        jnz r_abt               ; 0x7D 0x7E: abort
+        ld r6, RBASE
+        addi r6, 1
+        cmp r3, r6
+        jz r_new                ; flags back to back
+        ld r6, RDRP
+        cmpi r6, 0
+        jnz r_lng
+        ld r6, RBASE
+        addi r6, 5
+        cmp r3, r6
+        jc r_sht                ; fewer than 4 octets
+        crcgh r6
+        crcgl r7
+        cmpi r6, 0xF0
+        jnz r_fcs
+        cmpi r7, 0xB8
+        jnz r_fcs
+        addi r3, -2             ; without the FCS
+        jmp r_ok
+r_send: ld r6, RBASE            ; SLIP END
+        addi r6, 1
+        cmp r3, r6
+        jz r_new                ; nothing before it
+        ld r6, RDRP
+        cmpi r6, 0
+        jnz r_lng
+; A good frame: hand it over (n first), switch to the other buffer.
+r_ok:   ld r6, RLEFT
+        cmpi r6, 0
+        jnz r_ovr
+        ld r6, RBASE
+        st r6, RPT
+        mov r7, r3
+        sub r7, r6              ; n + 1
+        st r7, RLEFT
+        addi r7, -1
+        st r7, [r6]             ; n at RBASE
+        ldi r7, 0x40
+        xor r6, r7
+        st r6, RBASE            ; 0x20 <-> 0x60
+        ldi r6, RCNT
+        jmp r_cnt
+r_ovr:  ldi r6, ROVR
+        jmp r_cnt
+r_abt:  ldi r6, RABT
+        jmp r_cnt
+r_sht:  ldi r6, RSHT
+        jmp r_cnt
+r_fcs:  ldi r6, RFCS
+        jmp r_cnt
+r_lng:  ldi r6, RLNG
+r_cnt:  ld r7, [r6]
+        addi r7, 1
+        st r7, [r6]
+        jmp r_new
+
+; Up to two bytes of the report to the host while there are some and the FIFO has room.
+rpush:  ldi r2, 2
+rp1:    ld r6, RLEFT
+        cmpi r6, 0
+        jz rp_r
+        ld r7, RPT
+        ld r1, [r7]
+        txb.nb r1
+        jz rp_r                 ; FIFO full: next time
+        addi r7, 1
+        st r7, RPT
+        addi r6, -1
+        st r6, RLEFT
+        djnz r2, rp1
+rp_r:   ret
+
+; One octet after its start edge into r0; Z = 1 when the stop bit is low. Returns in
+; the middle of the stop bit.
+rxc:    tset HALF
+        twait
+        tset BIT
+        shin r7, RX
+        jnz rxc_g               ; the start bit is gone at its middle: a glitch
+        ldi r2, 8
+rx1:    twait
+        shin.lsb r0, RX
+        djnz r2, rx1
+        twait
+        shin r7, RX
+        ret
+rxc_g:  waitp RX, 0
+        jmp rxc

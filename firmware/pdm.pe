@@ -1,0 +1,124 @@
+; PDM 마이크 수신(clock 출력, 두 edge 에서 L/R 표본, R 개 bit 마다 1 의 개수를 세는 1차 CIC decimation 으로 PCM 보고)과 PDM 마이크 흉내(1차 sigma-delta 송신)를 두 hart 에 둔 펌웨어
+; Sources: Infineon IM69D130 data sheet 1.0 (2017-12-19), Table 4: PDM clock 0.4 to 3.3 MHz,
+; operating ranges 400-950 kHz, 1.05-1.9 MHz, 2.1-2.65 MHz, 2.9-3.3 MHz, duty cycle 40-60 %
+; below 2.65 MHz; Table 5: DATA driven 40-80 ns (tDD) and high impedance 5-30 ns (tHZ)
+; after a clock edge, valid within 100 ns (tDV); SELECT picks the channel. Which edge
+; belongs to which channel is taken from two secondary sources that agree (docs/pdm.md):
+; the left channel is sampled at the falling edge of CLK and the right at the rising
+; edge, so a left microphone drives DATA after the rising edge and lets go after the
+; falling edge, a right one the other way round.
+; Pins: P0 = CLK (hart 0 drives it), P1 = DATA (read by hart 0; driven by hart 1 when it
+; runs). One chip runs both harts as a loopback: hart 1 takes the CLK that hart 0 drives.
+;
+; Hart 0, receiver: CLK with HALF ticks high and HALF low (default 11: 1.136 MHz, inside
+; 1.05-1.9 MHz). DATA is read in the tick of each edge (the value before the edge, through
+; the input synchronizer): falling edge = left bit, rising edge = right bit. Every R clock
+; periods it sends the number of 1 bits of each channel to the host, left then right,
+; with txb.nb (the host must read them in time; a full FIFO drops them). That is a first
+; order CIC (integrate and dump) with decimation R: fs = fCLK / R.
+; Hart 1, microphone: on every CLK edge it steps a first-order sigma-delta modulator
+; (acc += level, the carry is the bit) and drives the bit on DATA. SEL 0: left only (drive
+; after the rising edge, release after the falling edge); 1: right only; 2: both, one
+; after the other (stereo from one hart: no release).
+; Data memory (DATA_W before the run): 0x00 HALF (0: 11; at least 10), 0x01 R (0: 64),
+; 0x02 SEL, 0x03 left level, 0x04 right level (bit density = level / 256).
+.equ CLK, 0
+.equ DATA, 1
+.equ S_HALF, 0x00
+.equ S_R, 0x01
+.equ S_SEL, 0x02
+.equ S_LL, 0x03
+.equ S_RL, 0x04
+.equ DEFHALF, 11
+.equ DEFR, 64
+
+; ---- hart 0: r2 left count, r3 right count, r4 periods left in the window, r5 R,
+; r1 r7 the counts being sent, r0 scratch.
+        low CLK
+        ld r6, S_HALF
+        test r6, r6
+        jnz h0a
+        ldi r6, DEFHALF
+h0a:    ld r5, S_R
+        test r5, r5
+        jnz h0b
+        ldi r5, DEFR
+h0b:    mov r4, r5
+        ldi r2, 0
+        ldi r3, 0
+        ldi r7, 0
+        tsetr r7, r6
+        twait
+        twait
+        high CLK                ; the first period starts with a falling edge
+per:    twait
+        low CLK                 ; falling edge: the left bit
+        shin r0, DATA
+        jz p1
+        addi r2, 1
+p1:     twait
+        high CLK                ; rising edge: the right bit
+        shin r0, DATA
+        jz p2
+        addi r3, 1
+p2:     djnz r4, per
+        mov r1, r2              ; window done: keep the counts, start the next
+        mov r7, r3
+        ldi r2, 0
+        ldi r3, 0
+        twait
+        low CLK
+        shin r0, DATA
+        jz p4
+        addi r2, 1
+p4:     txb.nb r1               ; left count
+        txb.nb r7               ; right count
+        mov r4, r5
+        jmp p1
+
+; ---- hart 1: r2 left accumulator, r3 right accumulator, r4 left level, r5 right level,
+; r6 SEL.
+hart1:  ld r4, S_LL
+        ld r5, S_RL
+        ld r6, S_SEL
+        ldi r2, 0
+        ldi r3, 0
+        rel DATA
+        cmpi r6, 1
+        jz mr
+        cmpi r6, 2
+        jz ms
+ml:     waitp CLK, 0            ; left: drive after the rising edge
+ml0:    waitp CLK, 1
+        add r2, r4
+        jc ml1
+        low DATA
+        jmp ml2
+ml1:    high DATA
+ml2:    waitp CLK, 0
+        rel DATA                ; let go after the falling edge
+        jmp ml0
+mr:     waitp CLK, 1            ; right: drive after the falling edge
+mr0:    waitp CLK, 0
+        add r3, r5
+        jc mr1
+        low DATA
+        jmp mr2
+mr1:    high DATA
+mr2:    waitp CLK, 1
+        rel DATA
+        jmp mr0
+ms:     waitp CLK, 0            ; both: left bit after the rise, right bit after the fall
+ms0:    waitp CLK, 1
+        add r2, r4
+        jc ms1
+        low DATA
+        jmp ms2
+ms1:    high DATA
+ms2:    waitp CLK, 0
+        add r3, r5
+        jc ms3
+        low DATA
+        jmp ms0
+ms3:    high DATA
+        jmp ms0

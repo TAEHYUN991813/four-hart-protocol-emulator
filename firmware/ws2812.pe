@@ -1,0 +1,59 @@
+; WS2812B 주소 지정 LED 체인 구동: 호스트가 보낸 GRB 바이트를 frame buffer 에 모은 뒤 한 선(DIN)으로 펄스 폭 부호화해 보내고 latch 한다
+; P0 = DIN of the first LED. One hart. The line is held low between frames.
+; Host to chip (FIFO): n (1 to 128), then n bytes, first LED first, each LED's bytes in
+; the order the LED takes them (G, R, B for the WS2812B). n = 0 is ignored.
+; The bytes are stored in the frame buffer (0x20 + i) first, so the line timing does not
+; depend on the host. Then every bit is four slots of SLOT ticks, MSB first:
+;   slot 1 high, slot 2 the bit, slots 3 and 4 low
+; With the default 8 ticks (320 ns): a 0 is 320 ns high and 960 ns low, a 1 is 640 ns
+; high and 640 ns low, a bit is 1.28 us. WS2812B-V5 datasheet: T0H 220 to 380 ns,
+; T1H, T0L, T1L 580 ns to 1 us, so 8 is the only slot width that meets all four.
+; After the last bit the line stays low for 300 us (RES: more than 280 us) and the chip
+; answers n.
+; Data memory (host DATA_W before the run):
+;   0x00 SLOT   ticks per slot, 0 = 8. Below 6 the byte step does not fit in slot 4
+;               (STATUS late flag).
+.equ DIN, 0
+.equ SLOT, 0
+.equ DEFSLOT, 8
+.equ LATCH, 3750          ; ticks, run twice = 300 us
+
+        low DIN
+        ld r6, SLOT
+        test r6, r6
+        jnz go
+        ldi r6, DEFSLOT
+go:     ldi r7, 0
+
+cmd:    rxb r3                ; byte count
+        test r3, r3
+        jz cmd
+        mov r4, r3
+        ldi r2, 0x20
+fill:   rxb r0
+        st r0, [r2]
+        addi r2, 1
+        djnz r3, fill
+
+        mov r3, r4
+        ldi r2, 0x20
+        tsetr r7, r6
+        twait
+byte:   ld r0, [r2]
+        addi r2, 1
+        ldi r1, 8
+bit:    twait
+        high DIN              ; slot 1
+        twait
+        shout r0, DIN         ; slot 2: the bit, MSB first
+        twait
+        low DIN               ; slot 3
+        twait                 ; slot 4: the next byte is fetched here
+        djnz r1, bit
+        djnz r3, byte
+
+        tset LATCH            ; RES: low for 2 x LATCH ticks
+        twait
+        twait
+        txb r4
+        jmp cmd

@@ -1,0 +1,394 @@
+; SD 메모리 카드 SPI 모드 흉내: CMD0/8/55/ACMD41/58/59/17/24, R1·R3·R7, CRC7·CRC16, data token·data response·busy 를 내는 펌웨어
+; SD memory card in SPI mode (docs/sdspi.md), after the SD Physical Layer Simplified
+; Specification 9.10, chapter 7. Pins as spi_device.pe: P2 SCK, P3 DI (host to card),
+; P4 DO (card to host), P5 CS. SPI mode 0: DI sampled at each SCK rise, DO changed after
+; each SCK fall, MSB first; DO released while CS is high.
+; Hart 0 runs the bus; hart 1 times the programming busy period.
+; The card enters SPI mode on CMD0 with CS low and a right CRC (7.2.1). It answers one
+; byte after the command (NCR = 1 byte of FFh) with R1, R3 (CMD58) or R7 (CMD8).
+;   CMD0  reset: idle, CRC checking off, CMD8 forgotten
+;   CMD8  R7: VCA echoed when VHS = 0001b (2.7-3.6 V), the check pattern echoed; its CRC
+;         is always checked (7.2.2, Table 7-5)
+;   CMD55, ACMD41: idle (busy) for INIT ACMD41s, then ready; busy for ever without CMD8
+;         or with HCS = 0 (Figure 7-1 note 1)
+;   CMD58 R3: OCR C0FF8000h when ready (power up done, CCS = 1), 00FF8000h while idle
+;   CMD59 CRC checking on/off (argument bit 0)
+;   CMD17 read block: R1, one FFh byte, start token FEh, 512 bytes, CRC16
+;   CMD24 write block: R1; the host's FEh token, 512 bytes, CRC16; data response 05h
+;         (accepted) or 0Bh (CRC error, only while CRC checking is on), then 00h bytes
+;         (busy) for the programming time
+;   others: R1 with illegal command; CMD17/24 while idle: illegal command
+; Block addresses (SDHC): block 0 holds the 64-byte window in its first bytes, the rest
+; of every block reads 00h and is not stored. The window is double buffered in the frame
+; buffer (20h and 60h, ACT says which), so a rejected block changes nothing.
+; Settings: 0x04 INIT (busy ACMD41s, 0: 2), 0x08 BT (programming time in 40 us, 0: 25).
+; Results: 0x10 CRC errors, 0x11 blocks written, 0x12 blocks rejected.
+.equ SCK, 2
+.equ DI, 3
+.equ DO, 4
+.equ CS, 5
+.equ TMO, 32
+.equ SPIM, 0x00         ; 1: in SPI mode
+.equ IDLE, 0x01
+.equ F8, 0x02
+.equ APP, 0x03
+.equ INIT, 0x04
+.equ ICNT, 0x05
+.equ CRCON, 0x06
+.equ BUSY, 0x07
+.equ BT, 0x08
+.equ ACT, 0x09
+.equ CMD, 0x0A
+.equ ARG, 0x0B          ; 4 bytes, bits 31..24 first
+.equ RSP, 0x18          ; response bytes
+.equ C_CRC, 0x10
+.equ C_WR, 0x11
+.equ C_REJ, 0x12
+
+; ---------------- hart 0: bus ----------------
+        ldi r0, 0
+        st r0, SPIM
+        st r0, CRCON
+        st r0, BUSY
+        st r0, APP
+        st r0, F8
+        ldi r0, 1
+        st r0, IDLE
+        ldi r0, 0x20
+        st r0, ACT
+        ld r0, INIT
+        cmpi r0, 0
+        jnz in1
+        ldi r0, 2
+        st r0, INIT
+in1:    st r0, ICNT
+        ld r0, BT
+        cmpi r0, 0
+        jnz idle
+        ldi r0, 25
+        st r0, BT
+idle:   rel DO
+        waitp CS, 0
+hunt:   ldi r1, 0xFF
+        ld r0, BUSY
+        cmpi r0, 0
+        jz  hu1
+        ldi r1, 0               ; reselected while programming: DO low, no commands
+hu1:    call xb
+        ld r2, BUSY
+        cmpi r2, 0
+        jnz hunt
+        mov r2, r0
+        ldi r3, 0xC0
+        and r2, r3
+        cmpi r2, 0x40           ; start bit 0, transmission bit 1
+        jnz hunt
+        ldi r2, 0x12            ; CRC7: x^7 + x^3 + 1, left aligned
+        ldi r3, 0
+        crcpoly r2, r3
+        crcset r3, r3
+        crc r0, 8
+        ldi r2, 0x3F
+        and r0, r2
+        st r0, CMD
+        ldi r4, ARG
+        ldi r5, 4
+har:    ldi r1, 0xFF
+        call xb
+        st r0, [r4]
+        addi r4, 1
+        crc r0, 8
+        djnz r5, har
+        ldi r1, 0xFF
+        call xb                 ; CRC7 and end bit
+        shr r0
+        crc r0, 7               ; the register ends at 0 when the CRC is right
+        crcgh r2
+        ld r6, CMD
+        ld r7, IDLE
+        ldi r5, 1
+        ldi r4, 0
+        ld r0, SPIM
+        cmpi r0, 0
+        jnz insp
+        cmpi r6, 0              ; SD mode: only CMD0 with a right CRC
+        jnz hunt
+        cmpi r2, 0
+        jnz hunt
+        ldi r0, 1
+        st r0, SPIM
+        jmp c0
+insp:   cmpi r2, 0
+        jz  dec
+        cmpi r6, 8              ; CMD8: CRC always checked
+        jz  crcb
+        ld r0, CRCON
+        cmpi r0, 0
+        jz  dec
+crcb:   ldi r0, 0x08            ; com crc error
+        or r7, r0
+        ld r0, C_CRC
+        addi r0, 1
+        st r0, C_CRC
+        jmp resp
+dec:    ld r0, APP
+        ldi r1, 0
+        st r1, APP              ; APP_CMD covers the next command only
+        cmpi r6, 0
+        jz  c0
+        cmpi r6, 8
+        jz  c8
+        cmpi r6, 55
+        jz  c55
+        cmpi r6, 58
+        jz  c58
+        cmpi r6, 59
+        jz  c59
+        cmpi r6, 17
+        jz  c17
+        cmpi r6, 24
+        jz  c24
+        cmpi r6, 41
+        jnz ill
+        cmpi r0, 0
+        jnz c41
+ill:    ldi r0, 0x04            ; illegal command
+        or r7, r0
+        jmp resp
+c0:     ldi r7, 1
+        st r7, IDLE
+        ldi r0, 0
+        st r0, F8
+        st r0, CRCON
+        ld r0, INIT
+        st r0, ICNT
+        jmp resp
+c8:     ldi r0, 1
+        st r0, F8
+        ldi r0, 0
+        st r0, RSP+1
+        st r0, RSP+2
+        ld r1, ARG+2
+        ldi r2, 0x0F
+        and r1, r2
+        cmpi r1, 1              ; VHS 0001b: 2.7-3.6 V
+        jz  c8v
+        ldi r1, 0
+c8v:    st r1, RSP+3
+        ld r1, ARG+3
+        st r1, RSP+4            ; check pattern
+        ldi r5, 5
+        jmp resp
+c55:    ldi r0, 1
+        st r0, APP
+        jmp resp
+c41:    ld r0, F8
+        cmpi r0, 0
+        jz  resp                ; no CMD8: stays busy
+        ld r0, ARG
+        ldi r1, 0x40
+        test r0, r1             ; HCS
+        jz  resp
+        ld r0, ICNT
+        cmpi r0, 0
+        jz  c41r
+        addi r0, -1
+        st r0, ICNT
+        jmp resp
+c41r:   ldi r7, 0
+        st r7, IDLE
+        jmp resp
+c58:    ldi r0, 0xC0            ; power up done, CCS
+        cmpi r7, 0
+        jz  c58a
+        ldi r0, 0
+c58a:   st r0, RSP+1
+        ldi r0, 0xFF            ; 2.8-3.6 V
+        st r0, RSP+2
+        ldi r0, 0x80            ; 2.7-2.8 V
+        st r0, RSP+3
+        ldi r0, 0
+        st r0, RSP+4
+        ldi r5, 5
+        jmp resp
+c59:    ld r0, ARG+3
+        ldi r1, 1
+        and r0, r1
+        st r0, CRCON
+        jmp resp
+c17:    cmpi r7, 0
+        jnz ill                 ; not before initialisation
+        ldi r4, 1
+        jmp resp
+c24:    cmpi r7, 0
+        jnz ill
+        ldi r4, 2
+        jmp resp
+
+resp:   st r7, RSP
+        ldi r1, 0xFF
+        call xb                 ; NCR
+        ldi r2, RSP
+rs1:    ld r1, [r2]
+        addi r2, 1
+        call xb
+        djnz r5, rs1
+        cmpi r4, 1
+        jz  rd
+        cmpi r4, 2
+        jz  wr
+        jmp hunt
+
+; Read block: one FFh byte, FEh, the block, CRC16 (x^16 + x^12 + x^5 + 1, start 0).
+rd:     ldi r1, 0xFF
+        call xb
+        ldi r1, 0xFE
+        call xb
+        ldi r2, 0x10
+        ldi r3, 0x21
+        crcpoly r2, r3
+        ldi r3, 0
+        crcset r3, r3
+        ld r2, ACT
+        ldi r4, 64
+        ldi r5, 7
+        ld r6, ARG
+        ld r7, ARG+1
+        or r6, r7
+        ld r7, ARG+2
+        or r6, r7
+        ld r7, ARG+3
+        or r6, r7
+        jz  rw1                 ; block 0: the window first
+        ldi r5, 8
+        jmp rz
+rw1:    ld r1, [r2]
+        addi r2, 1
+        crc r1, 8
+        call xb
+        djnz r4, rw1
+rz:     ldi r4, 64
+rz1:    ldi r1, 0
+        crc r1, 8
+        call xb
+        djnz r4, rz1
+        djnz r5, rz
+        crcgh r1
+        call xb
+        crcgl r1
+        call xb
+        jmp hunt
+
+; Write block: FFh until the FEh token, 512 bytes (the first 64 of block 0 into the
+; other buffer), CRC16, data response, busy.
+wr:     ldi r1, 0xFF
+        call xb
+        cmpi r0, 0xFE
+        jnz wr
+        ldi r2, 0x10
+        ldi r3, 0x21
+        crcpoly r2, r3
+        ldi r3, 0
+        crcset r3, r3
+        ld r2, ACT
+        ldi r3, 0x40
+        xor r2, r3              ; the other buffer
+        ldi r4, 64
+        ldi r5, 7
+        ld r6, ARG
+        ld r7, ARG+1
+        or r6, r7
+        ld r7, ARG+2
+        or r6, r7
+        ld r7, ARG+3
+        or r6, r7
+        jz  ww1
+        ldi r5, 8
+        jmp wz
+ww1:    ldi r1, 0xFF
+        call xb
+        crc r0, 8
+        st r0, [r2]
+        addi r2, 1
+        djnz r4, ww1
+wz:     ldi r4, 64
+wz1:    ldi r1, 0xFF
+        call xb
+        crc r0, 8
+        djnz r4, wz1
+        djnz r5, wz
+        ldi r1, 0xFF
+        call xb
+        crc r0, 8
+        ldi r1, 0xFF
+        call xb
+        crc r0, 8               ; data and CRC: the register ends at 0 when right
+        crcgh r1
+        crcgl r4
+        or r1, r4
+        ld r4, CRCON
+        cmpi r4, 0
+        jz  wok
+        cmpi r1, 0
+        jz  wok
+        ldi r1, 0x0B            ; rejected: CRC error
+        call xb
+        ld r0, C_REJ
+        addi r0, 1
+        st r0, C_REJ
+        jmp hunt
+wok:    ldi r1, 0x05            ; accepted
+        call xb
+        cmpi r6, 0
+        jnz wbz
+        ld r0, ACT
+        ldi r1, 0x40
+        xor r0, r1
+        st r0, ACT
+wbz:    ld r0, C_WR
+        addi r0, 1
+        st r0, C_WR
+        ldi r0, 1
+        st r0, BUSY
+bz:     ldi r1, 0               ; busy: DO low
+        call xb
+        ld r0, BUSY
+        cmpi r0, 0
+        jnz bz
+        jmp hunt
+
+; One byte both ways: r1 out (MSB first, rotated back), r0 in. A CLK wait longer than
+; TMO looks at CS once; CS high ends the transfer (idle). Uses r0, r1, r3.
+xb:     ldi r3, 8
+xb0:    tset TMO
+xb1:    waitp.to SCK, 0
+        jz  xc0
+        shout r1, DO
+        tset TMO
+xb2:    waitp.to SCK, 1
+        jz  xc1
+        shin r0, DI
+        djnz r3, xb0
+        ret
+xc0:    tset 0
+        waitp.to CS, 0
+        jz  idle
+        tset TMO
+        jmp xb1
+xc1:    tset 0
+        waitp.to CS, 0
+        jz  idle
+        tset TMO
+        jmp xb2
+
+; ---------------- hart 1: programming time ----------------
+hart1:  ld r0, BUSY
+        cmpi r0, 0
+        jz  hart1
+        ld r1, BT
+        tset 1000
+hb:     twait
+        djnz r1, hb
+        ldi r0, 0
+        st r0, BUSY
+        jmp hart1

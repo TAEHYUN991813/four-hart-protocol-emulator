@@ -1,0 +1,398 @@
+; 호스트 표에서 고른 바이트·클록 자리에 PEC/데이터 뒤집기, 이른 NACK, 이른 STOP, 끼운 Sr, SCL low 폭 변경, SCL 글리치를 넣고 실패면 다시 보내는 I2C 컨트롤러 펌웨어
+; Error injector, I2C side (docs/inject.md). One hart (CTRL = 1). P0 = SCL, P1 = SDA,
+; open drain (the chip only pulls low or lets go). No clock stretching is followed.
+; One attempt: S, the WL written bytes (the first is the address byte A6..A0 0), the
+; SMBus PEC if PEC = 1 (CRC-8 x^8 + x^2 + x + 1 over the written bytes, start 0), then
+; if RL > 0: Sr, address byte | 1, RL bytes read (ACK, the last NACKed), P. An attempt
+; is repeated while it failed and fewer than MAX were made.
+;
+; Every bit is four events Q ticks apart: SCL falls, SDA changes, SCL rises, SDA is
+; sampled; so tLOW = tHIGH = 2Q, tHD;DAT = tSU;DAT = Q. The ACK clock's SCL high lasts
+; Q + IB (IB = 100 ticks), the time the firmware needs between bytes; START to the first
+; fall and Sr to the next fall are IB too, the bus is free IB after P.
+;
+; Data memory, written with DATA_W before the run:
+;   0x00 Q      quarter bit in ticks (40 ns): 14 or more, 18 + VAL or more for a GLITCH
+;   0x01 WL     written bytes with the address byte, 1 to 8 (0x08..0x0F)
+;   0x02 RL     bytes read after the Sr, 0 to 16, stored at 0xA0..
+;   0x03 MAX    attempts at most
+;   0x04 TRY    firmware: attempts made
+;   0x05 RES    firmware, last attempt: bit 0 an ACK was due and SDA was high (NACK),
+;               bit 1 the attempt was cut short by an injected STOP, Sr or NACK; 0 clean
+;   0x06 PEC    1: send the PEC after the written bytes
+;   0x08..0x0F  written bytes
+;   0x10..0x1F  table, four entries POS, TB, VAL, CNT as in inject_uart.pe; POS counts
+;               the bytes on the wire: 0 .. WL-1 written, WL the PEC (if PEC = 1), then the
+;               read address byte, then the bytes read. Bit B = SCL clock 0 .. 8 of the
+;               byte (0 = first bit, 8 = ACK clock). CNT drops when an attempt reaches POS.
+;   types: 1 FLIP   the byte (written, PEC or read address) goes out XOR VAL; the PEC
+;                   stays that of the true bytes
+;          3 NACK   a read byte that is not the last is NACKed, then P
+;          4 STOP   P right after this byte's ACK clock (written bytes)
+;          5 RSTART Sr before this byte (written bytes 1 .. WL), then the byte as it is
+;          6 LONG   SCL low of clock B lasts 2Q + VAL ticks (SDA to SCL rise Q + VAL)
+;          7 SHORT  SCL low of clock B lasts 2Q - VAL ticks
+;          8 GLITCH SCL pulled low for VAL ticks in the high phase of clock B (0 to 7),
+;                   from Q + 9 ticks after its rise
+; Host: any FIFO byte starts; the firmware answers RES when done.
+.equ SCL, 0
+.equ SDA, 1
+.equ S_Q, 0
+.equ S_WL, 1
+.equ S_RL, 2
+.equ S_MAX, 3
+.equ S_TRY, 4
+.equ S_RES, 5
+.equ S_PEC, 6
+.equ WB, 8
+.equ TAB, 0x10
+.equ RD, 0xA0
+.equ IBT, 98                    ; IB - 2
+; scratch in the frame buffer (Ethernet and capture unused)
+.equ K, 0x20                    ; wire byte index
+.equ CT, 0x21
+.equ CB, 0x22
+.equ CV, 0x23
+.equ CX, 0x24                   ; tsetr value of the long or short SDA-to-rise quarter
+.equ ACKB, 0x25                 ; 0xFF: let SDA go in the ACK clock, 0x00: ACK
+.equ PECB, 0x26
+.equ NW, 0x27                   ; written bytes plus PEC
+.equ QX, 0x28                   ; Q - 2
+.equ IBX, 0x29
+.equ RI, 0x2A                   ; read index
+.equ CUTF, 0x2B                 ; 1: this read byte gets an early NACK
+.equ PT, 0x40                   ; per wire byte: type, bit (+16), VAL (+32), entry (+48)
+.equ T_FLIP, 1
+.equ T_NACK, 3
+.equ T_STOP, 4
+.equ T_RSTART, 5
+.equ T_LONG, 6
+.equ T_SHORT, 7
+.equ T_GLITCH, 8
+
+        rel SCL
+        rel SDA
+        ldi r0, 0               ; r0 stays 0
+        ldi r1, 7
+        crcpoly r1, r0          ; CRC-8 polynomial 0x07, left aligned
+main:   rxb r7                  ; host: start
+        st r0, S_TRY
+        ld r1, S_Q
+        addi r1, -2
+        st r1, QX
+        ldi r1, IBT
+        st r1, IBX
+att:    ld r1, S_TRY
+        addi r1, 1
+        st r1, S_TRY
+        st r0, S_RES
+        call plan
+        crcset r0, r0
+        ld r2, S_WL
+        ldi r1, WB
+apc:    ld r3, [r1]
+        crc r3, 8
+        addi r1, 1
+        djnz r2, apc
+        crcgh r3
+        st r3, PECB
+        ld r1, S_WL
+        ld r2, S_PEC
+        add r1, r2
+        st r1, NW
+        st r0, K
+        ld r4, IBX
+        tset 20
+        twait
+        low SDA                 ; S
+        tsetr r0, r4
+
+; ---- written bytes and the PEC
+wr:     ld r1, K
+        ld r2, NW
+        cmp r1, r2
+        jnc rdp                 ; all written
+        call take
+        ld r1, K
+        ld r2, S_WL
+        cmp r1, r2              ; C: a written byte, else the PEC
+        jnc w1
+        addi r1, WB
+        ld r2, [r1]
+        jmp w2
+w1:     ld r2, PECB
+w2:     cmpi r7, T_FLIP
+        jnz w3
+        xor r2, r6
+w3:     ldi r3, 0xFF
+        st r3, ACKB
+        cmpi r7, T_RSTART
+        jnz w4
+        ld r1, K
+        test r1, r1
+        jz w4
+        call rsta
+        ldi r1, 2
+        ld r3, S_RES
+        or r3, r1
+        st r3, S_RES
+w4:     call ibyte
+        test r6, r6
+        jnz nack
+        ld r7, CT
+        cmpi r7, T_STOP
+        jz cut
+        ld r1, K
+        addi r1, 1
+        st r1, K
+        jmp wr
+
+; ---- Sr, address R, the bytes read
+rdp:    ld r1, S_RL
+        test r1, r1
+        jz fin
+        call take
+        ld r2, WB
+        ldi r3, 1
+        or r2, r3               ; address byte, R
+        cmpi r7, T_FLIP
+        jnz r0a
+        xor r2, r6
+r0a:    ldi r3, 0xFF
+        st r3, ACKB
+        call rsta
+        call ibyte
+        test r6, r6
+        jnz nack
+        st r0, RI
+rb:     ld r1, K
+        addi r1, 1
+        st r1, K
+        call take
+        st r0, CUTF
+        ldi r3, 0               ; ACK
+        ld r1, RI
+        addi r1, 1
+        ld r2, S_RL
+        cmp r1, r2
+        jnz rb1
+        ldi r3, 0xFF            ; the last byte: NACK
+        jmp rb2
+rb1:    cmpi r7, T_NACK
+        jnz rb2
+        ldi r3, 0xFF            ; early NACK
+        ldi r1, 1
+        st r1, CUTF
+rb2:    st r3, ACKB
+        ldi r2, 0xFF
+        call ibyte
+        ld r1, RI
+        addi r1, RD
+        st r3, [r1]
+        ld r1, CUTF
+        test r1, r1
+        jnz cut
+        ld r1, RI
+        addi r1, 1
+        st r1, RI
+        ld r2, S_RL
+        cmp r1, r2
+        jc rb
+        jmp fin
+nack:   ldi r1, 1
+        jmp fl
+cut:    ldi r1, 2
+fl:     ld r3, S_RES
+        or r3, r1
+        st r3, S_RES
+fin:    call stop
+        ld r3, S_RES
+        test r3, r3
+        jz done
+        ld r1, S_TRY
+        ld r2, S_MAX
+        cmp r1, r2
+        jc att
+done:   ld r3, S_RES
+        txb r3
+        jmp main
+
+; ibyte: one byte and its ACK clock. In: r2 the byte on SDA (0xFF to read), CT, CB, CV,
+; CX, ACKB. Out: r3 the byte read, r6 = SDA in the ACK clock (0 = ACK). Its first twait is
+; the SCL fall of clock 0; it returns about IB ticks before the next SCL fall.
+ibyte:  ld r5, QX
+        ld r4, CB
+        ld r7, CT
+        cmpi r7, T_LONG
+        jz ib0
+        cmpi r7, T_SHORT
+        jz ib0
+        cmpi r7, T_GLITCH
+        jz ib0
+        ldi r4, 0xFF            ; r4 = the clock to change, 0xFF none
+ib0:    ldi r1, 0
+ic:     mov r6, r5
+        cmp r1, r4
+        jnz ic0
+        cmpi r7, T_GLITCH
+        jz ic0
+        ld r6, CX               ; long or short low phase
+ic0:    twait
+        low SCL                 ; E0
+        tsetr r0, r5
+        twait
+        shout.od r2, SDA        ; E1
+        tsetr r0, r6
+        twait
+        rel SCL                 ; E2
+        tsetr r0, r5
+        twait
+        shin r3, SDA            ; E3
+        tsetr r0, r5
+        cmp r1, r4
+        jnz ic2
+        cmpi r7, T_GLITCH
+        jnz ic2
+        ld r6, CV
+        addi r6, -1
+        jz ig1
+        low SCL                 ; 9 ticks after E3
+ig0:    djnz r6, ig0
+        rel SCL
+        jmp ic2
+ig1:    low SCL
+        rel SCL
+ic2:    addi r1, 1
+        cmpi r1, 8
+        jnz ic
+        mov r6, r5              ; ACK clock
+        cmp r1, r4
+        jnz ia0
+        cmpi r7, T_GLITCH
+        jz ia0
+        ld r6, CX
+ia0:    ld r2, ACKB
+        twait
+        low SCL
+        tsetr r0, r5
+        twait
+        shout.od r2, SDA
+        tsetr r0, r6
+        twait
+        rel SCL
+        tsetr r0, r5
+        ld r4, IBX
+        ldi r6, 0
+        twait
+        shin r6, SDA            ; r6 = 0: ACK
+        tsetr r0, r4
+        ret
+
+; rsta: Sr after an ACK clock; the next SCL fall comes IB later
+rsta:   ld r5, QX
+        ld r4, IBX
+        twait
+        low SCL
+        tsetr r0, r5
+        twait
+        rel SDA
+        tsetr r0, r5
+        twait
+        rel SCL
+        tsetr r0, r5
+        twait
+        low SDA                 ; Sr
+        tsetr r0, r4
+        ret
+
+; stop: P after an ACK clock, then IB of bus free
+stop:   ld r5, QX
+        ld r4, IBX
+        twait
+        low SCL
+        tsetr r0, r5
+        twait
+        low SDA
+        tsetr r0, r5
+        twait
+        rel SCL
+        tsetr r0, r5
+        twait
+        rel SDA                 ; P
+        tsetr r0, r4
+        twait
+        ret
+
+; take: the plan of wire byte K into CT, CB, CV, CX, one count used.
+; Returns r7 = type, r6 = VAL. Bytes from 16 on have no plan.
+take:   ld r1, K
+        ldi r7, 0
+        ldi r6, 0
+        cmpi r1, 16
+        jnc tk0
+        addi r1, PT
+        ld r7, [r1]
+        addi r1, 16
+        ld r6, [r1]
+        st r6, CB
+        addi r1, 16
+        ld r6, [r1]
+        test r7, r7
+        jz tk0
+        addi r1, 16
+        ld r2, [r1]
+        addi r2, 3
+        ld r3, [r2]
+        addi r3, -1
+        st r3, [r2]
+tk0:    st r7, CT
+        st r6, CV
+        ld r2, QX
+        cmpi r7, T_LONG
+        jnz tk2
+        add r2, r6
+tk2:    cmpi r7, T_SHORT
+        jnz tk3
+        sub r2, r6
+tk3:    st r2, CX
+        ret
+
+; plan: copy the table entries with CNT > 0 and POS < 16 into the per-byte arrays
+plan:   ldi r1, PT
+        ldi r2, 16
+pl0:    st r0, [r1]
+        addi r1, 1
+        djnz r2, pl0
+        ldi r1, TAB
+        ldi r2, 4
+pl1:    mov r4, r1
+        addi r4, 3
+        ld r3, [r4]             ; CNT
+        test r3, r3
+        jz pl2
+        ld r3, [r1]             ; POS
+        cmpi r3, 16
+        jnc pl2
+        addi r3, PT
+        mov r4, r1
+        addi r4, 1
+        ld r6, [r4]             ; TB
+        mov r7, r6
+        shr r7
+        shr r7
+        shr r7
+        shr r7                  ; bit
+        ldi r5, 15
+        and r6, r5              ; type
+        st r6, [r3]
+        addi r3, 16
+        st r7, [r3]
+        addi r3, 16
+        addi r4, 1
+        ld r6, [r4]             ; VAL
+        st r6, [r3]
+        addi r3, 16
+        st r1, [r3]             ; entry address
+pl2:    addi r1, 4
+        djnz r2, pl1
+        ret

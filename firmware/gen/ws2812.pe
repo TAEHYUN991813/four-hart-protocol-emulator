@@ -1,0 +1,48 @@
+; WS2812B (WS2812B-V5 datasheet: T0H 220-380 ns, T1H/T0L/T1L 580-1000 ns, RES > 280 us): pegen.py 로 레벨표에서 생성한 단선 송신 펌웨어
+; slot 8 ticks (320 ns), idle 0, msb first, drive push
+; zero [1, 0, 0, 0]  one [1, 1, 0, 0]  preamble 0 slots  postamble 0 slots  gap 7500 ticks
+; Host: n (1 to 128), then n bytes; the chip answers n after the frame and the gap.
+.equ PIN, 0
+        low 0
+        ldi r6, 0
+        ldi r7, 8
+cmd:    rxb r3
+        test r3, r3
+        jz cmd
+        mov r4, r3
+        ldi r2, 0x20
+fill:   rxb r0
+        st r0, [r2]
+        addi r2, 1
+        djnz r3, fill
+        mov r3, r4
+        ldi r2, 0x20
+        tsetr r6, r7
+byte:   ld r0, [r2]
+        addi r2, 1
+        ldi r1, 8
+bit:
+        twait
+        high 0
+        shl r0
+        jc one
+        twait
+        low 0
+        twait
+        twait
+        jmp nxt
+one:
+        twait
+        twait
+        low 0
+        twait
+nxt:    djnz r1, bit
+        djnz r3, byte
+        twait
+        low 0
+        ldi r5, 29
+        ldi r1, 76
+        tsetr r5, r1
+        twait
+        txb r4
+        jmp cmd

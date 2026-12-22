@@ -1,0 +1,35 @@
+; Protocol Block 의 edge 간격 합(EDGE emode 1)으로 UART 선의 bit 시간을 재는 보드 판 펌웨어
+; G5-a board example (PE_SU_ABSORB_PLAN 29.1, clock learning, 21.5). The watched lane is rxp of PINSV;
+; the unit drives no pin. Each measurement is the sum of N edge-to-edge intervals from the first
+; edge, in half clocks (10 ns) shifted right by SCALE, read as two RXD words (low, high) and
+; stored at 0x02 + 2k (k = 0..7, little endian); 0x00 holds the count. The host divides each sum
+; by the number of bit times it covers (with the 0x55 pattern every interval is one bit:
+; N intervals = N bit times) and turns the bit time into DIVI, DIVK, DIVM.
+.equ PINSV, 0xE6           ; PINS: rel_idle | txp 6 << 4 | rxp 6 (the watched lane)
+.equ ECNTV, 0x08           ; ECNT: scale 0 << 5 | n 8
+
+        ldi r0, PINSV
+        pbwrite PINS, r0            ; rel_idle: no pin driven
+        ldi r0, 0x80
+        pbwrite LEN, r0             ; page 1
+        ldi r0, ECNTV
+        pbwrite 25, r0              ; ECNT
+        ldi r0, 0x40
+        pbwrite 24, r0              ; EDGE: emode 1
+        ldi r0, 0x84
+        pbwrite CTRL, r0            ; on
+        ldi r1, 0
+        st r1, 0x00             ; count (data RAM keeps its value over a soft reset)
+        ldi r4, 0x02
+        ldi r5, 8
+m:      pbread r1, RXD
+        st r1, [r4]
+        addi r4, 1
+        pbread r1, RXD
+        st r1, [r4]
+        addi r4, 1
+        ld r1, 0x00
+        addi r1, 1
+        st r1, 0x00
+        djnz r5, m
+        halt

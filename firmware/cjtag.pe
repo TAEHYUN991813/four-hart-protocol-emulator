@@ -1,0 +1,161 @@
+; cJTAG IEEE 1149.7 OScan1 adapter: TCKC/TMSC 2선의 escape(reset, selection, deselection)와 OAC·EC·CP 활성화, 3 bit packet(nTDI, TMS, TDO)을 4선 TAP(jtag_tap.pe)의 TCK/TMS/TDI/TDO 로 바꾸는 펌웨어
+; A cJTAG target in front of an IEEE 1149.1 TAP (docs/cjtag.md). One hart; followed by
+; jtag_tap.pe (which starts with hart1:) it is a one-chip loopback: a cJTAG probe on
+; TCKC/TMSC scans the 4-wire TAP that hart 1 runs on P0..P3.
+; Pins: TCKC P4 (input), TMSC P5 (input; driven by the chip only in the TDO slot while TCKC
+; is low, then released, the line's keeper holding the level); TCK P0, TMS P1, TDI P2
+; (outputs to the TAP), TDO P3 (input from the TAP).
+; Escape: TMSC edges while TCKC is high, counted when TCKC falls: 8 or more reset (the
+; TAP behind is taken to Test-Logic-Reset with 5 TCK pulses, TMS high, and the adapter
+; goes offline), 6 or 7 selection, 4 or 5 deselection (offline); 1 to 3 edges are no
+; escape but a broken TCKC cycle: offline too.
+; Activation (after a selection escape): the next 12 TCKC rising edges carry OAC, EC and
+; CP, each first bit first; OAC 0011, EC 0001, CP 0000 (time order) is OScan1 (the code
+; OpenOCD and J-Link send); anything else leaves the adapter offline.
+; OScan1: three TCKC cycles per TAP clock. TMSC is read at the rising edge: nTDI in the
+; first cycle (TDI = its complement), TMS in the second; in the third the adapter drives
+; TMSC with the TAP's TDO from the falling edge, lets go at the rising edge, raises TCK
+; (the TAP takes TMS and TDI) and lowers it when TCKC falls (the TAP changes TDO).
+; Data memory: 0x00 1 while OScan1 is on; 0x01 reset, 0x02 selection, 0x03 deselection
+; escapes; 0x04 activations; 0x05 activation codes refused; 0x06 TMSC edges of the last
+; escape; 0x07 TAP clocks given (mod 256).
+.equ TCK, 0
+.equ TMS, 1
+.equ TDI, 2
+.equ TDO, 3
+.equ TCKC, 4
+.equ TMSC, 5
+.equ TCKCM, 0x10
+.equ TMSCM, 0x20
+.equ A_ON, 0x00
+.equ A_RST, 0x01
+.equ A_SEL, 0x02
+.equ A_DES, 0x03
+.equ A_ACT, 0x04
+.equ A_BAD, 0x05
+.equ A_EDG, 0x06
+.equ A_CLK, 0x07
+
+; r0 temp, r1 TMSC sample / activation bits 8..11, r2 TMSC edges in a high phase, r3 last
+; TMSC, r4 count, r5 activation bits 0..7, r6 TCKCM, r7 TMSCM
+        low TCK
+        high TMS
+        high TDI
+        rel TMSC
+        ldi r6, TCKCM
+        ldi r7, TMSCM
+off:    ldi r0, 0               ; offline: only escapes count
+        st r0, A_ON
+of1:    waitp TCKC, 1
+        call chigh
+        cmpi r2, 0
+        jz of1
+; Escape: by the number of TMSC edges.
+esc:    rel TMSC
+        st r2, A_EDG
+        cmpi r2, 8
+        jnc erst
+        cmpi r2, 6
+        jnc esel
+        cmpi r2, 4
+        jc off                  ; 1 to 3: no escape, offline
+        ld r0, A_DES            ; 4, 5: deselection
+        addi r0, 1
+        st r0, A_DES
+        jmp off
+erst:   ld r0, A_RST            ; reset: the TAP to Test-Logic-Reset, offline
+        addi r0, 1
+        st r0, A_RST
+        high TMS
+        tset 6                  ; 5 TCK pulses, 6 ticks per phase (a fresh grid)
+        ldi r0, 5
+er1:    twait
+        high TCK
+        twait
+        low TCK
+        djnz r0, er1
+        jmp off
+; Selection: the next 12 rising edges carry OAC, EC and CP (first bit first).
+esel:   ld r0, A_SEL
+        addi r0, 1
+        st r0, A_SEL
+        ldi r0, 0
+        st r0, A_ON
+        ldi r4, 8
+es1:    waitp TCKC, 1
+        shin.lsb r5, TMSC       ; bits 0..7: the first ends in bit 0
+        call chigh
+        cmpi r2, 0
+        jnz esc
+        djnz r4, es1
+        ldi r4, 4
+es2:    waitp TCKC, 1
+        shin.lsb r1, TMSC       ; bits 8..11 in bits 4..7
+        call chigh
+        cmpi r2, 0
+        jnz esc
+        djnz r4, es2
+        cmpi r5, 0x8C           ; 0,0,1,1 0,0,0,1: OAC 0011, EC 0001
+        jnz ebad
+        ldi r0, 0xF0            ; CP 0000
+        and r1, r0
+        jnz ebad
+        ld r0, A_ACT
+        addi r0, 1
+        st r0, A_ACT
+        ldi r0, 1
+        st r0, A_ON
+; OScan1: nTDI, TMS, TDO.
+on:     waitp TCKC, 1
+        shin r1, TMSC           ; nTDI; Z = 1 when it is 0
+        jz on1
+        low TDI
+        jmp on2
+on1:    high TDI
+on2:    call chigh
+        cmpi r2, 0
+        jnz esc
+        waitp TCKC, 1
+        shin r1, TMSC           ; TMS
+        jz on3
+        high TMS
+        jmp on4
+on3:    low TMS
+on4:    call chigh
+        cmpi r2, 0
+        jnz esc
+        shin r0, TDO            ; TCKC low: TMSC = the TAP's TDO
+        jz on5
+        high TMSC
+        jmp on6
+on5:    low TMSC
+on6:    waitp TCKC, 1
+        rel TMSC                ; the probe has read TDO at this edge
+        high TCK                ; the TAP takes TMS and TDI
+        call chigh
+        low TCK                 ; the TAP puts out its next TDO
+        cmpi r2, 0
+        jnz esc
+        ld r0, A_CLK
+        addi r0, 1
+        st r0, A_CLK
+        jmp on
+ebad:   ld r0, A_BAD
+        addi r0, 1
+        st r0, A_BAD
+        jmp off
+
+; TCKC is high: wait until it falls, counting TMSC edges in r2.
+chigh:  ldi r2, 0
+        rdp r3
+        and r3, r7
+ch1:    rdp r0
+        test r0, r6
+        jz ch2
+        and r0, r7
+        cmp r0, r3
+        jz ch1
+        mov r3, r0
+        addi r2, 1
+        jmp ch1
+ch2:    ret

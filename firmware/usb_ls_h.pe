@@ -1,0 +1,164 @@
+; usb_ls.pe 의 송신 bit 경계를 .h 쓰기(int6)로 20 ns 격자에 놓아 edge 오차를 26.7 ns 에서 6.7 ns 로 줄인 USB low-speed 펌웨어
+; Differences from usb_ls.pe (docs/usb_ls.md, ".h bit boundaries"): wbit and the release at the
+; end of a packet. The receiver is the same.
+; Pins: P0=D+, P1=D-. Low-speed J = D- high, D+ low; K = D+ high, D- low; SE0 = both low.
+; One hart (run with harts=1) does both directions, so the receiver never hears its own packet.
+;
+; TX: host writes L, then L packet bytes (PID first, CRC supplied by the host).
+;   The chip drives J for 20 ticks (40 clocks, measured with test/edge_log.v: the tset 16
+;   comes 3 ticks after woe turns the pins on, the first SYNC edge 1 tick after that
+;   period ends), then SYNC, the bytes LSB first with bit stuffing
+;   and NRZI, SE0 for 2 bits, J for 1 bit, then releases both pins.
+;   Bit times repeat 16, 17, 17 ticks (50 ticks = 3 bits = 2.000 us) and the second and
+;   third pin writes of each three bits use .h (they land one clock later, docs/isa3.md),
+;   so the boundaries fall on clocks 0, 33, 67, 100 of every three bits (ideal 0, 33.33,
+;   66.67, 100): the mean rate is exactly 1.5 Mb/s and every edge is within 1/3 clock
+;   (6.7 ns) of the ideal grid (usb_ls.pe: 34, 34, 32 clocks, within 26.7 ns).
+;   The firmware reads each byte at the byte boundary and stalls if the FIFO is empty,
+;   which breaks the packet: the host must keep the FIFO ahead (see docs/usb_ls.md).
+; RX: the first K of SYNC starts reception. Each edge restarts the bit timing, a bit
+;   with no edge is a 1, six 1s are followed by a stuffed 0 that is dropped. The SYNC
+;   byte is not passed on. Each byte is pushed with txb.nb (dropped if the host FIFO is
+;   full), then after EOP one trailer byte: the number of bytes decoded, plus 0x80 on a
+;   bit stuffing error (then the rest of the packet up to the next SE0 is ignored).
+.equ DP, 0
+.equ DM, 1
+.equ J, 2                       ; pin value for J
+.equ EDGE, 21                   ; edge to next decision: about 1.5 bit (decision mid-bit)
+.equ ONE, 14                    ; decision to next decision: 16 ticks (drifts early, see docs)
+.equ STUFF, 22                  ; wait for a stuffed edge: about 1.6 bit
+
+idle:   rxb.nb r0
+        jnz tx
+        waitp.to DP, 1          ; timer expired: polls once
+        jz idle
+
+; ---- receive. r0 shift, r1 bits to byte, r2 ones to stuff, r3 byte count
+        ldi r1, 15              ; 7 SYNC bits left, then the PID
+        tset EDGE
+        ldi r2, 6
+        ldi r3, 0
+
+; K state: D+ high, wait for D+ low.
+wk:     waitp.to DP, 0
+        jnz ek
+        tset ONE                ; no edge: bit 1
+        shin.lsb r0, DP
+        djnz r1, k1
+        txb.nb r0               ; push inline: back in waitp before the next edge
+        ldi r1, 8
+        addi r3, 1
+k1:     djnz r2, wk
+        tset STUFF              ; six 1s: next edge is a stuffed 0
+        waitp.to DP, 0
+        jz err
+        tset EDGE
+        ldi r2, 6
+        jmp wj
+ek:     tset EDGE               ; edge: bit 0
+        shr r0
+        ldi r2, 6
+        djnz r1, wj
+        call push
+        jmp wj
+
+; J state: D+ low, wait for D+ high. D- low at the decision point is SE0 (EOP).
+wj:     waitp.to DP, 1
+        jnz ej
+        tset ONE
+        shin.lsb r0, DM         ; bit 1, Z=1 if D- is low
+        jz eop
+        djnz r1, j1
+        txb.nb r0
+        ldi r1, 8
+        addi r3, 1
+j1:     djnz r2, wj
+        tset STUFF
+        waitp.to DP, 1
+        jnz sj
+        shin r4, DM             ; six 1s then SE0 (dribble) is still a good EOP
+        jz eop
+        jmp err
+sj:     tset EDGE
+        ldi r2, 6
+        jmp wk
+ej:     tset EDGE
+        shr r0
+        ldi r2, 6
+        djnz r1, wk
+        call push
+        jmp wk
+
+push:   txb.nb r0
+        ldi r1, 8
+        addi r3, 1
+        ret
+
+err:    addi r3, 0x80
+se0:    waitp DM, 0             ; wait for SE0
+        shin r4, DP
+        jnz se0
+eop:    txb r3
+        jmp idle
+
+; ---- transmit. r0 byte, r1 bits, r2 ones to stuff, r3 bytes + 1, r4 pins, r5 = 3, r6 phase
+tx:     mov r3, r0
+        addi r3, 1
+        ldi r0, 0x80            ; SYNC
+        ldi r5, 3
+        ldi r4, J
+        wrp r4
+        woe r5
+        ldi r2, 6
+        ldi r6, 3
+        tset 16
+        jmp tb
+tnext:  rxb r0
+tb:     ldi r1, 8
+tbit:   shr r0                  ; C = next bit, LSB first
+        jc t1
+        xor r4, r5              ; 0: change state
+        ldi r2, 6
+tw:     call wbit
+        djnz r1, tbit
+        djnz r3, tnext
+        ldi r4, 0               ; EOP: SE0, SE0, J, release
+        call wbit
+        call wbit
+        ldi r4, J
+        call wbit
+        ldi r1, 0
+        call wend
+        jmp idle
+t1:     djnz r2, tw             ; 1: keep state
+        call wbit
+        xor r4, r5              ; stuffed 0 after six 1s
+        ldi r2, 6
+        jmp tw
+
+; Wait for the bit boundary, drive r4 three ticks later, set the next bit time. r6 is the
+; phase of the three bits: 3 plain write, then 16 ticks; 2 and 1 .h write, then 17 ticks.
+; Every path writes in the third tick after twait, so only .h moves an edge.
+wbit:   twait
+        cmpi r6, 3
+        jz wb0
+        wrp.h r4
+        djnz r6, w17
+        ldi r6, 3
+        tset 11                 ; issued 6 ticks after twait: 17
+        ret
+w17:    tset 12                 ; issued 5 ticks after twait: 17
+        ret
+wb0:    wrp r4
+        ldi r6, 2
+        tset 11                 ; issued 5 ticks after twait: 16
+        ret
+
+; Release both pins at the next bit boundary, in the tick and with the form wbit would write.
+wend:   twait
+        cmpi r6, 3
+        jz we0
+        woe.h r1
+        ret
+we0:    woe r1
+        ret

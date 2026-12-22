@@ -1,0 +1,156 @@
+; LED 표시 장치 구동: hart 0 은 MAX7219(16 bit 명령 MSB 먼저, CLK 상승에서 이동, LOAD 상승에서 래치), hart 1 은 TM1637(2선 open drain, START/STOP, LSB 먼저, ACK 확인)
+; Display drivers (docs/display.md). Hart 0 reads the host FIFO for both: a byte below
+; 0x80 starts a MAX7219 pair, 0x80 + n a TM1637 frame of n bytes, which hart 0 copies to
+; the data memory and hands to hart 1 with the count in TREQ. Run hart 0 alone (CTRL 1)
+; for the MAX7219, both (CTRL 3) for both displays.
+; Hart 0, MAX7219 (Maxim 19-4452 Rev 6): host FIFO pairs (register, data) become one
+;   16-bit packet each, D15 first: D11..D8 the register address, D7..D0 the data. DIN
+;   changes one tick after CLK falls, CLK rises half a period later, LOAD rises one tick
+;   after the 16th CLK fall (after the 16th rise, before the next one) and stays high
+;   for at least one period. CLK half period MH ticks (default 5: 2.5 MHz).
+; Hart 1, TM1637 (Titan Micro V2.4): host FIFO frames 0x80 + n (n 1 to 6), then n
+;   segment bytes for grids 1 to n. The frame becomes: START 0x40 (write, auto increment) STOP,
+;   START 0xC0 (address 0) and the n bytes STOP, START 0x88 | brightness STOP, each byte
+;   least significant bit first with the ninth clock for the ACK. CLK and DIO are open
+;   drain (pull-ups outside): DIO changes one tick after CLK falls. Half period TH ticks
+;   (default 32: 390.6 kHz).
+.equ DIN, 0
+.equ MCLK, 1
+.equ LOAD, 2
+.equ TCLK, 3
+.equ DIO, 4
+.equ MH, 5              ; MAX7219 half clock period, ticks
+.equ TH, 32             ; TM1637 half clock period, ticks
+.equ MCNT, 0x00         ; MAX7219 packets sent
+.equ TBRI, 0x01         ; TM1637 display control low bits: bit 3 on, bits 2..0 brightness
+.equ TCNT, 0x02         ; TM1637 frames sent
+.equ TNAK, 0x03         ; TM1637 bytes without ACK
+.equ TREQ, 0x04         ; TM1637 frame waiting for hart 1: its byte count (0: none)
+.equ TBUF, 0x10         ; TM1637 segment bytes, 6
+
+; ================= hart 0: MAX7219
+        high LOAD
+        low MCLK
+        low DIN
+        tset MH
+m_0:    rxb r1                  ; register, or 0x80 + n
+        cmpi r1, 0x80
+        jnc m_tm
+        rxb r0                  ; data
+        tset MH                 ; the clock grid starts after the wait
+        twait
+        low LOAD
+        ldi r2, 8
+m_1:    twait                   ; D15..D8: the register byte
+        low MCLK
+        shout r1, DIN
+        twait
+        high MCLK
+        djnz r2, m_1
+        ldi r2, 8
+m_2:    twait                   ; D7..D0
+        low MCLK
+        shout r0, DIN
+        twait
+        high MCLK
+        djnz r2, m_2
+        twait
+        low MCLK
+        high LOAD               ; latch: after the 16th rise, before any further rise
+        ld r0, MCNT
+        addi r0, 1
+        st r0, MCNT
+        jmp m_0
+; A TM1637 frame: wait until hart 1 took the last one, copy n bytes, hand it over.
+m_tm:   ld r2, TREQ
+        cmpi r2, 0
+        jnz m_tm
+        ldi r2, 0x7F
+        and r1, r2
+        jz m_0
+        cmpi r1, 7
+        jnc m_0                 ; 1 to 6 bytes
+        ldi r3, TBUF
+        mov r2, r1
+m_t1:   rxb r0
+        st r0, [r3]
+        addi r3, 1
+        djnz r2, m_t1
+        st r1, TREQ
+        jmp m_0
+
+; ================= hart 1: TM1637
+; r0 byte, r1 count, r2 bit count, r3 pointer, r6 temp
+hart1:  rel TCLK
+        rel DIO
+        tset TH
+t_0:    ld r1, TREQ             ; a frame from hart 0
+        cmpi r1, 0
+        jz t_0
+        tset TH                 ; the clock grid starts after the wait
+        ldi r0, 0x40            ; data command: write, auto increment
+        call tstart
+        call tbyte
+        call tstop
+        ldi r0, 0xC0            ; address command: grid 1
+        call tstart
+        call tbyte
+        ldi r3, TBUF
+t_2:    ld r0, [r3]
+        call tbyte
+        addi r3, 1
+        djnz r1, t_2
+        call tstop
+        ld r0, TBRI
+        ldi r6, 0x0F
+        and r0, r6
+        ldi r6, 0x80            ; display control
+        or r0, r6
+        call tstart
+        call tbyte
+        call tstop
+        ld r0, TCNT
+        addi r0, 1
+        st r0, TCNT
+        ldi r0, 0
+        st r0, TREQ             ; the buffer is free again
+        jmp t_0
+
+; START: DIO falls while CLK is high, then CLK falls. Starts and ends with CLK high
+; (returns inside the half period after DIO fell; tbyte brings CLK down).
+tstart: twait
+        rel TCLK
+        twait
+        low DIO
+        ret
+; STOP: with CLK low and DIO low, CLK rises, then DIO rises.
+tstop:  twait
+        low TCLK
+        low DIO
+        twait
+        rel TCLK
+        twait
+        rel DIO
+        twait
+        ret
+; One byte r0, least significant bit first, then the ACK clock: DIO released at the
+; 8th clock fall, sampled while the 9th clock is high. Ends with CLK high.
+tbyte:  ldi r2, 8
+tb1:    twait
+        low TCLK
+        shout.lsb.od r0, DIO
+        twait
+        rel TCLK
+        djnz r2, tb1
+        twait
+        low TCLK                ; 8th clock falls: the TM1637 pulls DIO low
+        rel DIO
+        twait
+        rel TCLK                ; 9th clock
+        twait
+        shin r6, DIO            ; low: ACK
+        jz tb2
+        ld r6, TNAK
+        addi r6, 1
+        st r6, TNAK
+tb2:    ret

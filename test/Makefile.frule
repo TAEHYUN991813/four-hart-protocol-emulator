@@ -1,0 +1,17 @@
+# 프레임 판정 장치(pe_frule) 단독 wrapper(tb_pe_frule.v)로 test_pe_frule.py 를 돌리는 Makefile
+# Usage: make -f Makefile.frule -B [COCOTB_TEST_FILTER=<test name>] [FR_SRC=<dir with pe_frule.v>]
+# The chip's Makefile is left as it is; this one compiles src/pe_frule.v and tb_pe_frule.v only.
+
+SIM ?= icarus
+TOPLEVEL_LANG ?= verilog
+FR_SRC ?= $(PWD)/../src
+SIM_BUILD = sim_build/frule
+VERILOG_SOURCES = $(FR_SRC)/pe_frule.v $(PWD)/tb_pe_frule.v
+TOPLEVEL = tb_pe_frule
+COCOTB_TEST_MODULES ?= test_pe_frule
+
+ifneq ($(NODUMP),)
+COMPILE_ARGS += -DNODUMP
+endif
+
+include $(shell cocotb-config --makefiles)/Makefile.sim

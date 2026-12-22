@@ -1,0 +1,315 @@
+; ARM SW-DP(ADIv5 DPv1) target 일반화판: WDATA 패리티(WDATAERR), ABORT, RDBUFF, MEM-AP 모델(포스티드 읽기)에 응답하는 펌웨어 (시뮬레이션 전용)
+; Pins: P0=SWCLK (input), P1=SWDIO (bidirectional, pull-up). Run with one hart.
+; On the FPGA board only against swd_host_gen.pe on the same chip (self test section 15,
+; bit 1110e from commit 9feda71, 2026-11-11: 271 passes, 0 fails); never against a real probe.
+; The target samples SWDIO and changes it only after SWCLK rising edges (IHI 0031G B4.3.1).
+; Drive timing is the one of swd_target.pe: N = GPI (ui_in[7:3]) is read at every start bit
+; and each ACK / RDATA bit goes out N ticks later than with N = 0.
+; DP (DPv1, SELECT.DPBANKSEL not decoded): R 0x0 DPIDR, R/W 0x4 CTRL/STAT, R 0xC RDBUFF,
+; W 0x0 ABORT, W 0x8 SELECT, W 0xC ignored. R 0x8 RESEND is a protocol error (B2.2.8
+; allows this). Every request other than DPIDR read, CTRL/STAT read and ABORT write gets
+; FAULT while WDATAERR is set (B4.2.4). A WDATA parity error discards the write and sets
+; WDATAERR (B4.1.6); ABORT.WDERRCLR clears it.
+; AP: a MEM-AP model (docs/swd.md). AP reads are posted (Table B4-4).
+; Bad parity, stop or park: no reply, lockout until a line reset (B4.2.5), counted at T_PERR.
+.equ CLK, 0
+.equ IO, 1
+.equ LRST, 42
+; Settings, written by the host with DATA_W before the run
+.equ T_IDR, 0x0C                ; DPIDR, 4 bytes LSB first (no default: write it)
+; State
+.equ T_CS, 0x10                 ; CTRL/STAT
+.equ T_RDB, 0x14                ; RDBUFF: result of the last AP read
+.equ T_BOFF, 0x18               ; selected AP register bank, offset from CSW
+.equ T_PERR, 0x19               ; protocol errors (no reply, lockout), counts up from 0
+; AP model in the frame buffer. A bank holds A = 0, 2, 1, 3 (A3 is the last header bit).
+.equ CSW, 0x20                  ; bank 0: CSW, TAR[63:32] (LPAE), TAR, DRW
+.equ TAR, 0x28
+.equ DRWR, 0x2C
+.equ BANKF, 0x30                ; bank 0xF: BASE[63:32], BASE, CFG, IDR
+.equ BASE, 0x34
+.equ CFG, 0x38
+.equ IDR, 0x3C
+.equ T_STG, 0x50                ; WDATA as received
+.equ MEM, 0x60                  ; 64 bytes behind DRW, 0x60 to 0x9F
+.equ SINK, 0xA0                 ; a data memory byte nothing reads (stores land there)
+
+        ldi r0, 0
+        ldi r1, 1
+        crcpoly r0, r1          ; crc.lsb with polynomial 1: running parity in bit 0
+        ldi r6, T_CS            ; clear 0x10 to 0x3F: state and AP registers
+        ldi r4, 0x30
+in2:    st r0, [r6]
+        addi r6, 1
+        djnz r4, in2
+        ldi r1, 0x42            ; CSW: Size word, DeviceEn
+        st r1, CSW
+        ldi r1, 0x02            ; CFG: LA (64-bit addresses); BASE: no ROM table
+        st r1, CFG
+        st r1, BASE
+        st r1, IDR              ; IDR 0x04770002: Arm, MEM-AP class, APB2/3
+        ldi r1, 0x77
+        st r1, IDR+2
+        ldi r1, 0x04
+        st r1, IDR+3
+
+; Lockout: wait for a line reset. Entered on every protocol error, always before
+; the target drives SWDIO, so SWDIO is already released.
+lk0:    ldi r4, LRST
+lk:     waitp CLK, 0
+        waitp CLK, 1
+        shin r2, IO
+        jz lk0
+        djnz r4, lk
+lr:     waitp CLK, 0            ; rest of the reset, up to the first idle 0
+        waitp CLK, 1
+        shin r2, IO
+        jnz lr
+
+; Idle: wait for a start bit. Header bits go into r0 MSB first, start bit at the top.
+idle:   waitp CLK, 0
+        waitp CLK, 1
+        shin r2, IO
+        jz idle
+        gpi r5                  ; r5 = N + 1
+        addi r5, 1
+        ldi r3, 4               ; r3 = ACK if the request can FAULT: FAULT if WDATAERR
+        ld r2, T_CS
+        shl r2
+        jc h0
+        ldi r3, 1
+h0:     ldi r0, 1
+        ldi r4, 0               ; ones in bits APnDP..Park
+        crcset r4, r4
+        ldi r1, 4
+        call hbits              ; r0 = 0x10 + {APnDP, RnW, A2, A3}
+        cmpi r0, 0x18
+        jnc apx
+        cmpi r0, 0x14
+        jc dwx
+        cmpi r0, 0x16
+        jz rcs                  ; DP R 0x4 CTRL/STAT
+        jnc rdb                 ; DP R 0xC RDBUFF
+        cmpi r0, 0x15
+        jz lock                 ; DP R 0x8 RESEND: protocol error
+        ldi r6, T_IDR           ; DP R 0x0 DPIDR
+rok:    ldi r3, 1               ; DPIDR, CTRL/STAT: always OK
+        mov r7, r6              ; nothing new: copy onto itself
+        jmp hd3
+rcs:    ldi r6, T_CS
+        jmp rok
+rdb:    ldi r6, T_RDB           ; RDBUFF: copies itself
+        mov r7, r6
+        jmp hd3
+dwx:    mov r6, r0              ; DP W kind: 0x80 ABORT, 0x81 SELECT, 0x82 CTRL/STAT, 0x83 none
+        addi r6, 0x70
+        cmpi r6, 0x80
+        jnz hd3
+        ldi r3, 1               ; ABORT: always OK
+        jmp hd3
+apr:    ldi r1, 1
+        call hbits              ; parity
+        ld r2, T_BOFF
+        add r7, r2
+        addi r7, CSW
+        cmpi r7, DRWR
+        jnz ar1
+        ld r7, TAR              ; DRW: memory at TAR[5:2]
+        ldi r2, 0x3C
+        and r7, r2
+        addi r7, MEM
+ar1:    ldi r1, 2
+        jmp hd4
+apx:    mov r7, r0              ; AP: r7 = offset in the bank
+        ldi r2, 3
+        and r7, r2
+        shl r7
+        shl r7
+        ldi r6, T_RDB
+        cmpi r0, 0x1C
+        jnc apr
+        ldi r6, 0x90            ; AP W kind
+hd3:    ldi r1, 3
+hd4:    call hbits              ; the rest up to park
+        ldi r2, 0x83            ; start 1, stop 0, park 1
+        and r2, r0
+        cmpi r2, 0x81
+        jnz lock
+        shr r4                  ; odd count of ones in APnDP..Park
+        jnc lock
+        ldi r1, 3
+        call tx                 ; ACK
+        cmpi r3, 0x20
+        jnz nak
+        cmpi r6, 0x80
+        jnc wr
+
+; Read: send [r6..r6+3] and the parity; [r7] replaces [r6] byte by byte after it is sent.
+        ldi r4, 4
+rb:     ld r3, [r6]
+        crc.lsb r3, 8
+        ldi r1, 8
+        call tx
+        ld r1, [r7]
+        st r1, [r6]
+        addi r6, 1
+        addi r7, 1
+        djnz r4, rb
+        crcgl r3
+        ldi r1, 1
+        call tx                 ; parity
+        call rls
+        cmpi r7, MEM+4          ; DRW read with CSW.AddrInc = 01: TAR[7:0] += 4
+        jc rdq
+        ld r1, CSW
+        ldi r2, 0x10
+        and r1, r2
+        jz rdq
+        ld r1, TAR
+        addi r1, 4
+        st r1, TAR
+        jmp rdq
+; FAULT: release, skip the turnaround cycle, no data phase.
+nak:    call rls
+rdq:    waitp CLK, 0            ; turnaround cycle, not sampled
+        waitp CLK, 1
+        jmp idle
+
+; Write: release, WDATA into T_STG, then by kind r6.
+wr:     cmpi r6, 0x90
+        jnz wdp
+        ld r2, T_BOFF           ; AP write: r7 = register address
+        add r7, r2
+        addi r7, CSW
+        ldi r0, 0               ; TAR increment
+        call rls
+        cmpi r7, DRWR
+        jz wdrw
+        cmpi r7, BANKF
+        jc wap1                 ; bank 0
+        ldi r7, SINK            ; bank 0xF: read-only
+        jmp wap1
+wdrw:   ld r0, CSW              ; r0 = 4 if CSW.AddrInc = 01
+        ldi r2, 0x10
+        and r0, r2
+        shr r0
+        shr r0
+        ld r7, TAR
+        ldi r2, 0x3C
+        and r7, r2
+        addi r7, MEM
+wap1:   call wrx
+        ld r3, T_STG
+        ld r4, T_STG+1
+        ld r5, T_STG+2
+        cmpi r7, CSW
+        jnz wap2
+        ldi r6, 0x10            ; CSW byte 0: Size word, DeviceEn, AddrInc 00 or 01
+        and r3, r6
+        addi r3, 0x42
+wap2:   call wpar
+        st r3, [r7]
+        addi r7, 1
+        st r4, [r7]
+        addi r7, 1
+        st r5, [r7]
+        addi r7, 1
+        st r2, [r7]
+        ld r1, TAR              ; DRW with CSW.AddrInc = 01: TAR[7:0] += 4 (r0 = 4)
+        add r1, r0
+        st r1, TAR
+        jmp idle
+wdp:    call rls
+        call wrx
+        cmpi r6, 0x82
+        jz wcs
+        jnc wnone
+        cmpi r6, 0x81
+        jz wsel
+        ld r3, T_STG            ; ABORT
+        ldi r6, 0x08            ; WDERRCLR
+        and r3, r6
+        call wpar               ; returns with r1 = 0
+        cmpi r3, 0
+        jz idle
+        st r1, T_CS             ; WDATAERR = 0 (the only flag in CTRL/STAT[7:0])
+        jmp idle
+wnone:  call wpar               ; 0xC: parity check only
+        jmp idle
+wcs:    ldi r6, 0x50            ; CTRL/STAT: CSYSPWRUPREQ, CDBGPWRUPREQ
+        and r2, r6
+        mov r6, r2
+        add r2, r6
+        add r2, r6              ; each ACK = its REQ
+        call wpar
+        st r2, T_CS+3
+        jmp idle
+wsel:   ld r3, T_STG            ; SELECT: bank 0 or 0xF by APBANKSEL[0]; APSEL not decoded
+        ldi r6, 0x10
+        and r3, r6
+        call wpar
+        st r3, T_BOFF
+        jmp idle
+
+lock:   ld r1, T_PERR
+        addi r1, 1
+        st r1, T_PERR
+        jmp lk0
+
+; WDATA parity error: discard the write, set WDATAERR.
+wderr:  ld r1, T_CS
+        ldi r2, 0x80
+        or r1, r2
+        st r1, T_CS
+        jmp idle
+
+; ---------------------------------------------------------------- subroutines
+; r1 header bits into r0 (MSB first), r4 counts ones.
+hbits:  waitp CLK, 0
+        waitp CLK, 1
+        shin r0, IO
+        jz hb0
+        addi r4, 1
+hb0:    djnz r1, hbits
+        ret
+
+; Drive r1 bits of r3, LSB first, each N ticks after a SWCLK rising edge.
+tx:     waitp CLK, 0
+        waitp CLK, 1
+        mov r2, r5
+td:     djnz r2, td
+        shout.lsb r3, IO
+        djnz r1, tx
+        ret
+
+; Release SWDIO at the next rising edge (the one after ACK[2]).
+rls:    waitp CLK, 0
+        waitp CLK, 1
+        rel IO
+        ret
+
+; Skip the turnaround cycle, then WDATA[0:31] to T_STG (byte 3 also in r2).
+wrx:    waitp CLK, 0
+        waitp CLK, 1
+        ldi r4, T_STG
+wb:     ldi r1, 8
+wbb:    waitp CLK, 0
+        waitp CLK, 1
+        shin.lsb r2, IO
+        djnz r1, wbb
+        crc.lsb r2, 8
+        st r2, [r4]
+        addi r4, 1
+        cmpi r4, T_STG+4
+        jnz wb
+        ret
+
+; WDATA parity bit: a mismatch goes to wderr.
+wpar:   waitp CLK, 0
+        waitp CLK, 1
+        shin r1, IO
+        crc.lsb r1, 1
+        crcgl r1
+        shr r1
+        jc wderr
+        ret

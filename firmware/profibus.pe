@@ -1,0 +1,461 @@
+; PROFIBUS DP 최소 slave: RS-485 8E1 문자, SD1/SD2 telegram 과 FCS, TSYN 33 bit, min TSDR 뒤 응답, Get_Diag/Set_Prm/Chk_Cfg 를 거쳐 Data_Exchange 에 응답하는 펌웨어
+; PROFIBUS DP slave, minimal (docs/profibus.md). IEC 61158 / EN 50170 are not free; this
+; follows public secondary sources that agree: Wikipedia "Profibus" and the open-source DP
+; master profirust (src/fdl/telegram.rs, src/fdl/active.rs, src/dp/peripheral.rs,
+; src/consts.rs):
+; - characters 8E1 (start, 8 data bits LSB first, even parity, stop), the bus idles at 1;
+;   SD1 10h DA SA FC FCS 16h; SD2 68h LE LEr 68h DA SA FC [DSAP SSAP] data FCS 16h with LE
+;   counting DA..data; SC E5h; FCS = the sum of DA..data; bit 7 of DA/SA says a SAP byte
+;   follows; FC bit 6 = request, bit 5 FCB, bit 4 FCV, function 9 FDL status, 12/13 SRD
+;   low/high; response FC: function 0 OK, 3 SAP not enabled, 8 data low.
+; - a master leaves the bus idle 33 bit times before every request (TSYN); the slave
+;   answers after min TSDR (11 bit times, or the value in Set_Prm).
+; - DP SAPs: 60 Slave_Diag, 61 Set_Prm, 62 Chk_Cfg, the master side 62 (MS0); Data_Exchange
+;   without SAPs. Set_Prm data: station status, WD factors 1 and 2, min TSDR, ident high and
+;   low, group. Slave_Diag: status 1 (bit 1 not ready, 2 configuration fault, 6 parameter
+;   fault), status 2 (bit 0 parameters required, bit 2 always 1), status 3, master address
+;   (255 none), ident high and low.
+; Pins: P3 TX (to the RS-485 driver), P4 RX, P5 DE (driver enable, high while sending).
+; One hart. After reset it hunts a start delimiter only after 33 idle bit times; a telegram
+; with a bad character (parity, stop bit), FCS, length or end delimiter is dropped and the
+; hunt waits for 33 idle bits again. States: wait for parameters, wait for configuration,
+; data exchange. A request with the frame count bit unchanged (FCV 1) gets its answer
+; again without the outputs being applied.
+; Host: input bytes come in FIFO frames of NIN bytes; outputs stay in the data memory.
+.equ TX, 3
+.equ RX, 4
+.equ DE, 5
+.equ TS, 0x00           ; station address (0: 5)
+.equ IDH, 0x01          ; ident number (0: 0F42h)
+.equ IDL, 0x02
+.equ BTH, 0x03          ; bit time in ticks (0: 133, 187.97 kbit/s, +0.25 %)
+.equ BTL, 0x04
+.equ STATE, 0x05        ; 0 wait Prm, 1 wait Cfg, 2 data exchange
+.equ MINT, 0x06         ; min TSDR in bit times
+.equ MADR, 0x07         ; master address from Set_Prm (255 none)
+.equ LFCB, 0x08         ; FCB of the last request with FCV (FFh none)
+.equ ST1, 0x09          ; diag status 1
+.equ NIN, 0x0A          ; input bytes (0..8)
+.equ NOUT, 0x0B         ; output bytes (0..8)
+.equ CFG, 0x0C          ; the configuration byte expected by Chk_Cfg
+.equ C_DX, 0x0D         ; data exchanges
+.equ C_BAD, 0x0E        ; telegrams dropped
+.equ C_REP, 0x0F        ; repeated requests
+.equ IN, 0x10           ; inputs (8)
+.equ OUT, 0x18          ; outputs (8)
+.equ TB, 0x20           ; response being built (frame buffer)
+.equ RB, 0x40           ; request received (frame buffer, 64 bytes)
+.equ HTH, 0x3E          ; half bit time (frame buffer)
+.equ HTL, 0x3F
+
+        ld r0, TS
+        cmpi r0, 0
+        jnz s1
+        ldi r0, 5
+        st r0, TS
+s1:     ld r0, IDH
+        ld r1, IDL
+        or r0, r1
+        jnz s2
+        ldi r0, 0x0F
+        st r0, IDH
+        ldi r0, 0x42
+        st r0, IDL
+s2:     ld r0, BTH
+        ld r1, BTL
+        or r0, r1
+        jnz s3
+        ldi r0, 133
+        st r0, BTL
+s3:     ld r0, BTH              ; half bit
+        ld r1, BTL
+        shr r1
+        shr r0
+        jnc s4
+        ldi r2, 0x80
+        or r1, r2
+s4:     st r0, HTH
+        st r1, HTL
+        ldi r0, 0
+        st r0, STATE
+        ldi r0, 11
+        st r0, MINT
+        ldi r0, 0xFF
+        st r0, MADR
+        st r0, LFCB
+        ldi r0, 0x02            ; not ready
+        st r0, ST1
+        ldi r0, 0x80            ; even parity: a 1-bit CRC, left aligned
+        ldi r1, 0
+        crcpoly r0, r1
+        low DE
+        high TX
+
+; ---- hunt: 22 idle bit times (two characters; a master leaves 33 before a request),
+; then a start delimiter ----
+sync:   ldi r7, 22
+sy1:    ld r0, BTH
+        ld r1, BTL
+        tsetr r0, r1
+sy2:    rxb.nb r0               ; inputs from the host meanwhile
+        jnz hin
+        shin r2, RX
+        jz  sync                ; activity: count again
+        tgeth r2
+        tgetl r3
+        or r2, r3
+        jnz sy2
+        djnz r7, sy1
+hunt:   rxb.nb r0
+        jnz hin2
+        shin r2, RX
+        jnz hunt
+        call rch                ; the start delimiter
+        jz  bad
+        ldi r6, RB
+        st r0, [r6]
+        cmpi r0, 0x10
+        jz  sd1
+        cmpi r0, 0x68
+        jnz bad                 ; SD3, SD4, SC: not taken here
+        call nch                ; LE, LEr, SD2
+        jz  bad
+        mov r5, r0
+        call nch
+        jz  bad
+        cmp r0, r5
+        jnz bad
+        call nch
+        jz  bad
+        cmpi r0, 0x68
+        jnz bad
+        cmpi r5, 3
+        jc  bad
+        cmpi r5, 60
+        jnc bad                 ; longer than the buffer
+        addi r5, 2              ; LE bytes, FCS, ED
+        jmp body
+sd1:    ldi r5, 5               ; DA SA FC FCS ED
+body:   ldi r6, RB+1            ; DA from RB+1 on
+        ldi r4, 0               ; FCS
+bd1:    call nch
+        jz  bad
+        st r0, [r6]
+        addi r6, 1
+        add r4, r0
+        djnz r5, bd1
+        sub r4, r0              ; ED was added; FCS too
+        addi r6, -2
+        ld r1, [r6]             ; FCS byte
+        sub r4, r1
+        cmp r4, r1
+        jnz bad
+        cmpi r0, 0x16
+        jnz bad
+        jmp tel
+
+bad:    ld r0, C_BAD
+        addi r0, 1
+        st r0, C_BAD
+        jmp sync
+
+hin:    call inp
+        jmp sync
+hin2:   call inp
+        jmp hunt
+inp:    ld r5, NIN              ; a host frame of NIN input bytes (r0 = the first)
+        ldi r6, IN
+        cmpi r5, 0
+        jz  in9
+in1:    st r0, [r6]
+        addi r6, 1
+        addi r5, -1
+        jz  in9
+        rxb r0
+        jmp in1
+in9:    ret
+
+; ---- telegram in RB: SD at RB, DA at RB+1 (SD1: RB+1 DA, RB+2 SA, RB+3 FC; SD2: the
+; three header bytes are not stored, DA at RB+1 too) ----
+tel:    ld r1, RB+1             ; DA
+        ldi r2, 0x7F
+        and r1, r2
+        ld r2, TS
+        cmp r1, r2
+        jnz sync                ; another station (or broadcast): nothing
+        ld r3, RB+3             ; FC
+        ldi r2, 0x40
+        test r3, r2
+        jz  sync                ; a response
+        mov r2, r3
+        ldi r1, 0x0F
+        and r2, r1
+        cmpi r2, 9
+        jz  fdls
+        cmpi r2, 12
+        jc  sync                ; only SRD low/high are answered
+        cmpi r2, 14
+        jnc sync
+        ldi r7, 0               ; 1: a repetition
+        ldi r2, 0x10
+        test r3, r2
+        jz  te1                 ; FCV 0
+        ldi r2, 0x20
+        and r2, r3              ; FCB
+        ld r1, LFCB
+        cmp r1, r2
+        st r2, LFCB
+        jnz te1
+        ldi r7, 1
+        ld r1, C_REP
+        addi r1, 1
+        st r1, C_REP
+te1:    ld r1, RB+1
+        ldi r2, 0x80
+        test r1, r2
+        jz  dx                  ; no SAP: Data_Exchange
+        ld r1, RB+4             ; DSAP
+        cmpi r1, 60
+        jz  diag
+        cmpi r1, 61
+        jz  prm
+        cmpi r1, 62
+        jz  cfg
+rs:     ldi r0, 0x03            ; SAP not enabled
+        jmp r1x
+fdls:   ldi r0, 0x00            ; FDL status: slave, OK
+r1x:    ldi r6, TB              ; SD1 response
+        ldi r1, 0x10
+        st r1, TB
+        ld r1, RB+2             ; DA = request SA
+        ldi r2, 0x7F
+        and r1, r2
+        st r1, TB+1
+        ld r2, TS
+        st r2, TB+2
+        st r0, TB+3
+        add r1, r2
+        add r1, r0
+        st r1, TB+4
+        ldi r1, 0x16
+        st r1, TB+5
+        ldi r5, 6
+        jmp send
+
+sc:     ldi r1, 0xE5            ; short acknowledge
+        st r1, TB
+        ldi r5, 1
+        jmp send
+
+prm:    ld r1, RB+10            ; ident (data from RB+6: status, WD1, WD2, min TSDR, ident)
+        ld r2, IDH
+        cmp r1, r2
+        jnz prf
+        ld r1, RB+11
+        ld r2, IDL
+        cmp r1, r2
+        jnz prf
+        ld r1, RB+9             ; min TSDR
+        cmpi r1, 11
+        jnc pr1
+        ldi r1, 11
+pr1:    st r1, MINT
+        ld r1, RB+2
+        ldi r2, 0x7F
+        and r1, r2
+        st r1, MADR
+        ldi r1, 1
+        st r1, STATE
+        ldi r1, 0x02
+        st r1, ST1
+        jmp sc
+prf:    ldi r1, 0x42            ; parameter fault, not ready
+        st r1, ST1
+        ldi r1, 0
+        st r1, STATE
+        jmp sc
+cfg:    ld r1, STATE
+        cmpi r1, 0
+        jz  rs
+        ld r1, RB+6
+        ld r2, CFG
+        cmp r1, r2
+        jnz cff
+        ldi r1, 2
+        st r1, STATE
+        ldi r1, 0
+        st r1, ST1
+        jmp sc
+cff:    ldi r1, 0x06            ; configuration fault, not ready
+        st r1, ST1
+        ldi r1, 1
+        st r1, STATE
+        jmp sc
+
+; Slave_Diag: SD2 with DSAP = the request's SSAP, SSAP 60, six bytes
+diag:   ld r0, ST1
+        st r0, TB+9
+        ldi r0, 0x04            ; status 2: always 1
+        ld r1, STATE
+        cmpi r1, 0
+        jnz dg1
+        ldi r0, 0x05            ; parameters required
+dg1:    st r0, TB+10
+        ldi r0, 0
+        st r0, TB+11
+        ld r0, MADR
+        st r0, TB+12
+        ld r0, IDH
+        st r0, TB+13
+        ld r0, IDL
+        st r0, TB+14
+        ld r0, RB+5             ; the request's SSAP
+        st r0, TB+7
+        ldi r0, 60
+        st r0, TB+8
+        ldi r5, 11              ; LE: DA SA FC DSAP SSAP + 6
+        ldi r0, 0x80
+        jmp sd2r
+
+; Data_Exchange: outputs in, inputs out (SC when there are none)
+dx:     ld r1, STATE
+        cmpi r1, 2
+        jnz rs
+        cmpi r7, 0
+        jnz dx2                 ; a repetition: outputs not applied again
+        ld r5, NOUT
+        ldi r6, RB+4
+        ldi r4, OUT
+        cmpi r5, 0
+        jz  dx2
+dx1:    ld r0, [r6]
+        st r0, [r4]
+        addi r6, 1
+        addi r4, 1
+        djnz r5, dx1
+        ld r0, C_DX
+        addi r0, 1
+        st r0, C_DX
+dx2:    ld r5, NIN
+        cmpi r5, 0
+        jz  sc
+        ldi r6, IN
+        ldi r4, TB+7
+dx3:    ld r0, [r6]
+        st r0, [r4]
+        addi r6, 1
+        addi r4, 1
+        djnz r5, dx3
+        ld r5, NIN
+        addi r5, 3              ; LE: DA SA FC + inputs
+        ldi r0, 0
+
+; SD2 response: LE in r5, SAP flag in r0 (80h or 0); data at TB+7 on
+sd2r:   ldi r1, 0x68
+        st r1, TB
+        st r1, TB+3
+        st r5, TB+1
+        st r5, TB+2
+        ld r1, RB+2             ; DA = the request's SA
+        ldi r2, 0x7F
+        and r1, r2
+        or r1, r0
+        st r1, TB+4
+        ld r1, TS
+        or r1, r0
+        st r1, TB+5
+        ldi r1, 0x08            ; data low
+        st r1, TB+6
+        ldi r6, TB+4            ; FCS over LE bytes
+        mov r3, r5
+        ldi r4, 0
+sr1:    ld r1, [r6]
+        add r4, r1
+        addi r6, 1
+        djnz r3, sr1
+        st r4, [r6]
+        addi r6, 1
+        ldi r1, 0x16
+        st r1, [r6]
+        addi r5, 6              ; 68 LE LEr 68 ... FCS 16
+        jmp send
+
+; send r5 bytes from TB, the first start bit min TSDR bit times after the request's stop
+; bit ends (it was sampled half a bit before); each line change one tick after a twait;
+; the parity is bit 7 of the CRC register
+send:   ld r0, HTH
+        ld r1, HTL
+        tsetr r0, r1
+        twait
+        ld r7, MINT
+        ld r0, BTH
+        ld r1, BTL
+        tsetr r0, r1
+        addi r7, -1             ; DE goes high one bit time before the start bit
+ts1:    twait
+        djnz r7, ts1
+        high DE
+        ldi r6, TB
+        ld r1, [r6]
+        crcset r7, r7           ; r7 = 0
+        crc r1, 8
+        crcgh r4
+        twait
+sn1:    low TX                  ; start bit
+        twait
+        ldi r3, 8
+sn2:    shout.lsb r1, TX
+        twait
+        djnz r3, sn2
+        shout r4, TX            ; even parity
+        twait
+        high TX                 ; stop bit; the next byte meanwhile
+        addi r6, 1
+        ld r1, [r6]
+        ldi r0, 0
+        crcset r0, r0
+        crc r1, 8
+        crcgh r4
+        twait
+        djnz r5, sn1
+        low DE
+        jmp sync
+
+; one character: rch waits for the start bit (already low), nch for the next start bit
+; within 1 bit time of the stop bit; r0 the byte; Z = 1 on a bad character or a gap.
+nch:    ld r0, BTH
+        ld r1, BTL
+        tsetr r0, r1
+        waitp.to RX, 0
+        jz  rc9
+rch:    ld r0, HTH              ; middle of the start bit
+        ld r1, HTL
+        tsetr r0, r1
+        twait
+        ld r0, BTH
+        ld r1, BTL
+        tsetr r0, r1
+        ldi r2, 0
+        crcset r2, r2
+        ldi r3, 8
+rc1:    twait
+        shin.lsb r0, RX
+        djnz r3, rc1
+        crc r0, 8
+        twait
+        shin r2, RX             ; parity bit
+        ldi r2, 0
+        jz  rc2
+        ldi r2, 1
+rc2:    crc r2, 1               ; parity of data and parity bit: 0 when even
+        twait
+        shin r3, RX             ; stop bit: Z = 1 when low
+        jz  rc9
+        crcgh r3                ; bit 7: 0 when the parity is even
+        ldi r2, 0x80
+        and r3, r2
+        xor r3, r2              ; Z = 1 on a parity error
+        ret
+rc9:    ldi r3, 0
+        cmpi r3, 0
+        ret

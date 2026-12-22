@@ -1,0 +1,42 @@
+; 같은 핀 오류 주입기: TRIG 핀의 N 번째 하강 edge 뒤 D tick 에 VICTIM 핀을 W tick 동안 low 로 당긴 뒤 멈추는 펌웨어
+; Fault injector for the line another hart (or another chip) is using. It only pulls
+; VICTIM low and lets go again (open drain), so with the per-hart pin registers it adds
+; one low pulse to a bus the other hart keeps driving. One shot, then halt.
+; Pins: TRIG (P0) and VICTIM (P1) by default; TRIG may equal VICTIM.
+;
+; Settings in the data memory, written with DATA_W before the run:
+;   0x08        N: falling edges of TRIG to count, 1 to 255 (0 counts 256)
+;   0x09, 0x0A  D: ticks from the Nth fall to the pulse, high byte first, 1 or more
+;   0x0B, 0x0C  W: pulse width in ticks, high byte first, 1 or more
+;   0x0D        0 while armed, 1 once the pulse is over (read it with DATA_R)
+; The pulse starts a fixed latency plus D ticks after the Nth fall reaches the pin
+; (docs/dual_role.md has the measured latency) and lasts W ticks.
+.equ TRIG, 0
+.equ VICTIM, 1
+.equ S_N, 8
+.equ S_DH, 9
+.equ S_DL, 10
+.equ S_WH, 11
+.equ S_WL, 12
+.equ S_DONE, 13
+
+        rel VICTIM
+        ld r1, S_N
+        ld r2, S_DH
+        ld r3, S_DL
+        ld r4, S_WH
+        ld r5, S_WL
+        ldi r0, 0
+        st r0, S_DONE
+g_edge: waitp TRIG, 1
+        waitp TRIG, 0
+        djnz r1, g_edge
+        tsetr r2, r3            ; D ticks from here
+        twait
+        low VICTIM
+        tsetr r4, r5            ; W ticks from here
+        twait
+        rel VICTIM
+        ldi r0, 1
+        st r0, S_DONE
+        halt

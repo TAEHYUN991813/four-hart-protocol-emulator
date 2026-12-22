@@ -1,0 +1,407 @@
+; Apple Desktop Bus: hart 0 은 장치 흉내(attention/sync 검출, 명령, Talk/Listen register 0~3, Srq, 주소 변경, global reset), hart 1 은 호스트 명령으로 attention·명령·data packet 을 보내고 받는 ADB host
+; Apple Desktop Bus on one open-drain line (docs/adb.md), after the Apple IIgs Hardware
+; Reference, 2nd edition, chapter 6: Table 6-8 timing (bit cell 70..130 us, "0" low 60..70
+; %, "1" low 30..40 %, attention 560..1040 us, global reset 2.8..5.2 ms, sync 60..70 % of
+; a cell, service request 140..260 us beyond the stop bit cell, stop to start 140..260
+; us), Table 6-9 command byte (AAAA 00 00 Send Reset, AAAA 0001 Flush, AAAA 10rr Listen,
+; AAAA 11rr Talk; A = bits 11..8 of register 3), Figure 6-10 (command packet: attention,
+; sync, command byte, stop bit 0; data packet: start bit 1, 2..8 bytes, stop bit 0).
+; Register 3 bits from Microchip AN591 and the TMK ADB notes (secondary): bit 14
+; exceptional event, bit 13 service request enable, bits 11..8 address, 7..0 handler ID;
+; Listen register 3 with handler FEh changes the address, 00h the address and the
+; enable bits, FDh and FFh are special (ignored here), other values set the handler.
+; Pin: P0, open drain (external pull-up). Bit cells of 100 us on a 5 us grid: 1 = 35 us
+; low, 0 = 65 us low.
+;
+; Hart 0, the device (default address 2, handler 1): attention when the line stays low
+; 560 us, global reset at 2.8 ms; each bit taken 50 us after its fall; Talk 0 only when
+; register 0 holds new data (PEND), Talk 1..3 always, answered 200 us after the stop bit;
+; Listen takes 2..8 bytes (the first two into the register); while PEND is set and the
+; service request is enabled it holds a command stop bit low 300 us in all (Srq) unless
+; the command is its own Talk; Send Reset and global reset restore the defaults, Flush
+; clears PEND. With KEYS = 1 two host bytes become register 0 with PEND set.
+;
+; Hart 1, the host, run by host commands (FIFO):
+;   01h          global reset, 3 ms low -> [0]
+;   02h c        command c only (Send Reset, Flush) -> [Srq]
+;   03h c        Talk c -> [status (0 data, 1 no answer), Srq, n, n bytes]
+;   04h c n, n bytes  Listen c, the data packet 200 us after the stop bit -> [Srq]
+.equ ADB, 0
+; device
+.equ R0, 0x00           ; registers 0..3, high byte first
+.equ R3, 0x06
+.equ PEND, 0x08         ; register 0 holds new data
+.equ DEFA, 0x09         ; default address (0: 2)
+.equ DEFH, 0x0A         ; default handler (0: 1)
+.equ KEYS, 0x0B         ; 1: register 0 from the host FIFO
+.equ C_CMD, 0x0C        ; commands for this device
+.equ C_SRQ, 0x0D        ; service requests
+.equ C_RST, 0x0E        ; resets
+.equ DBUF, 0x10         ; Listen data (8 bytes)
+; host
+.equ HCB, 0x0F          ; command byte
+.equ HBUF, 0x18         ; data packet (8 bytes)
+.equ HCNT, 0xA0         ; Listen byte count
+
+; ---------------- hart 0: device ----------------
+        ld r0, DEFA
+        cmpi r0, 0
+        jnz dv1
+        ldi r0, 2
+        st r0, DEFA
+dv1:    ld r0, DEFH
+        cmpi r0, 0
+        jnz dres
+        ldi r0, 1
+        st r0, DEFH
+dres:   ld r0, DEFA             ; power-on state
+        ldi r1, 0x60            ; exceptional event, service request enabled
+        or r0, r1
+        st r0, R3
+        ld r0, DEFH
+        st r0, R3+1
+        ldi r0, 0
+        st r0, PEND
+        ld r0, C_RST
+        addi r0, 1
+        st r0, C_RST
+        rel ADB                 ; the device only ever releases what it drove itself:
+idle:   shin r2, ADB            ; on one chip the host's low must not be cut
+        jz  fall
+        ld r0, KEYS
+        cmpi r0, 0
+        jz  idle
+        rxb.nb r0
+        jz  idle
+        rxb r1
+        st r0, R0
+        st r1, R0+1
+        ldi r0, 1
+        st r0, PEND
+        jmp idle
+fall:   ldi r0, 0x36            ; 560 us
+        ldi r1, 0xB0
+        tsetr r0, r1
+        waitp.to ADB, 1
+        jnz idle                ; shorter: not an attention
+        ldi r0, 0xDA            ; 2.8 ms in all
+        ldi r1, 0xC0
+        tsetr r0, r1
+        waitp.to ADB, 1
+        jz  grst
+        tset 3750               ; sync: the fall after it starts bit 7
+        waitp.to ADB, 0
+        jz  idle
+        ldi r3, 8               ; command byte, each bit 50 us after its fall
+cb1:    tset 1250
+        twait
+        shin r0, ADB
+        tset 3750
+        waitp.to ADB, 1
+        jz  idle
+        waitp.to ADB, 0         ; the next bit, or the stop bit
+        jz  idle
+        djnz r3, cb1
+        mov r6, r0
+        ld r5, R3               ; own address
+        ldi r1, 0x0F
+        and r5, r1
+        mov r4, r6
+        shr r4
+        shr r4
+        shr r4
+        shr r4                  ; command address
+        ld r1, PEND             ; Srq: new data, enabled, and not its own Talk
+        cmpi r1, 0
+        jz  nsrq
+        ld r1, R3
+        ldi r2, 0x20
+        test r1, r2
+        jz  nsrq
+        cmp r4, r5
+        jnz srq
+        ldi r1, 0x0C
+        and r1, r6
+        cmpi r1, 0x0C
+        jz  nsrq
+srq:    low ADB                 ; the stop bit low 300 us in all
+        ldi r0, 0x1D            ; 7500 ticks
+        ldi r1, 0x4C
+        tsetr r0, r1
+        twait
+        rel ADB
+        ld r1, C_SRQ
+        addi r1, 1
+        st r1, C_SRQ
+nsrq:   tset 3750               ; end of the stop bit
+        waitp.to ADB, 1
+        jz  idle
+        mov r1, r6
+        ldi r2, 0x0F
+        and r1, r2
+        jz  dres                ; Send Reset
+        cmp r4, r5
+        jnz idle
+        ld r2, C_CMD
+        addi r2, 1
+        st r2, C_CMD
+        mov r3, r1
+        ldi r2, 3
+        and r3, r2
+        add r3, r3              ; register x 2 = its address
+        mov r7, r1
+        shr r7
+        shr r7                  ; command type
+        cmpi r7, 3
+        jz  talk
+        cmpi r7, 2
+        jz  lstn
+        cmpi r1, 1              ; Flush
+        jnz idle
+        ldi r0, 0
+        st r0, PEND
+        jmp idle
+
+talk:   cmpi r3, 0
+        jnz tk1
+        ld r0, PEND             ; Talk 0 only with new data
+        cmpi r0, 0
+        jz  idle
+        ldi r0, 0
+        st r0, PEND
+tk1:    ldi r0, 0x13            ; stop to start 200 us (195 + the 5 us slot)
+        ldi r1, 0x0B
+        tsetr r0, r1
+        twait
+        mov r6, r3
+        ldi r3, 2
+        ldi r5, 0
+        call send
+        jmp idle
+
+lstn:   ldi r0, 0x27            ; the data packet within 400 us
+        ldi r1, 0x10
+        tsetr r0, r1
+        ldi r6, DBUF
+        call rxp
+        jz  idle
+        cmpi r7, 2              ; 2..8 bytes
+        jc  idle
+        ld r0, DBUF
+        ld r1, DBUF+1
+        cmpi r3, 6
+        jz  ls3
+        st r0, [r3]
+        addi r3, 1
+        st r1, [r3]
+        jmp idle
+ls3:    ldi r2, 0x0F            ; register 3
+        and r0, r2              ; new address
+        ld r4, R3
+        cmpi r1, 0xFE
+        jz  ls4
+        cmpi r1, 0x00
+        jz  ls5
+        cmpi r1, 0xFD
+        jz  idle
+        cmpi r1, 0xFF
+        jz  idle
+        st r1, R3+1             ; handler
+        jmp idle
+ls5:    ld r4, DBUF             ; 00h: address and the enable bits
+        ldi r2, 0x60
+        and r4, r2
+        or r4, r0
+        st r4, R3
+        jmp idle
+ls4:    ldi r2, 0x70            ; FEh: address only
+        and r4, r2
+        or r4, r0
+        st r4, R3
+        jmp idle
+
+grst:   waitp ADB, 1            ; global reset: low 2.8 ms or more
+        jmp dres
+
+; ---------------- hart 1: host ----------------
+hart1:  rel ADB
+hcmd:   rxb r0
+        cmpi r0, 1
+        jz  hrst
+        cmpi r0, 2
+        jz  hc2
+        cmpi r0, 3
+        jz  hc3
+        cmpi r0, 4
+        jnz hcmd
+        rxb r0                  ; Listen: command, count, bytes
+        st r0, HCB
+        rxb r5
+        ldi r4, HBUF
+        mov r3, r5
+hl1:    rxb r0
+        st r0, [r4]
+        addi r4, 1
+        djnz r3, hl1
+        ldi r0, HCNT            ; keep the count
+        st r5, [r0]
+        call hcp
+        ldi r0, 0x13            ; stop to start 200 us
+        ldi r1, 0x0B
+        tsetr r0, r1
+        twait
+        ldi r0, HCNT
+        ld r3, [r0]
+        mov r0, r7              ; Srq (send keeps r0 for a data packet)
+        ldi r6, HBUF
+        ldi r5, 0
+        call send
+        ldi r1, 0x1D            ; 300 us of idle after the data packet before the next command
+        ldi r2, 0x4C
+        tsetr r1, r2
+        twait
+        txb r0
+        jmp hcmd
+hrst:   low ADB                 ; 3 ms
+        tset 2500
+        ldi r1, 30
+hr1:    twait
+        djnz r1, hr1
+        rel ADB
+        ldi r0, 0
+        txb r0
+        jmp hcmd
+hc2:    rxb r0
+        st r0, HCB
+        call hcp
+        txb r7
+        jmp hcmd
+hc3:    rxb r0
+        st r0, HCB
+        call hcp
+        ldi r0, 0x1D            ; the start bit within 300 us
+        ldi r1, 0x4C
+        tsetr r0, r1
+        ldi r6, HBUF
+        mov r4, r7              ; Srq
+        call rxp
+        ldi r0, 1
+        jz  hc4
+        ldi r0, 0
+hc4:    txb r0
+        txb r4
+        txb r7
+        cmpi r7, 0
+        jz  hcmd
+        ldi r6, HBUF
+hc6:    ld r0, [r6]
+        txb r0
+        addi r6, 1
+        djnz r7, hc6
+        jmp hcmd
+
+; Command packet of HCB (tail call of send)
+hcp:    ldi r6, HCB
+        ldi r3, 1
+        ldi r5, 1
+        jmp send
+
+; ---- shared by both harts; none of these calls on ----
+; send: r5 = 1 a command packet (attention 800 us, sync 65 us, the bytes), 0 a data
+; packet (start bit 1, the bytes); r3 bytes from [r6]; then the stop bit 0 (65 us low).
+; Bit cells of 100 us on 5 us slots: 1 = 7 slots low, 0 = 13. After a command packet r7
+; = 1 when the line stays low after the stop bit (Srq) and send returns once it is high
+; again (400 us at most).
+send:   tset 125
+        twait
+        cmpi r5, 0
+        jz  sd1
+        low ADB                 ; attention
+        ldi r2, 160
+sa1:    twait
+        djnz r2, sa1
+        rel ADB
+        ldi r2, 13              ; sync
+sa2:    twait
+        djnz r2, sa2
+        jmp sd2
+sd1:    ldi r1, 0x80            ; the start bit
+        ldi r7, 1
+        jmp bl
+sd2:    ld r1, [r6]
+        addi r6, 1
+        ldi r7, 8
+        addi r3, -1
+bl:     ldi r4, 7
+        shl r1
+        jc  b1
+        ldi r4, 13
+b1:     low ADB
+        mov r2, r4
+b2:     twait
+        djnz r2, b2
+        rel ADB
+        ldi r2, 20
+        sub r2, r4
+b3:     twait
+        djnz r2, b3
+        djnz r7, bl
+        cmpi r3, 0
+        jnz sd2
+        low ADB                 ; stop bit 0
+        ldi r2, 13
+b4:     twait
+        djnz r2, b4
+        rel ADB
+        ldi r7, 0
+        cmpi r5, 0
+        jz  b6
+        tset 2                  ; Srq: still low after the release
+        twait
+        shin r2, ADB
+        jnz b5
+        ldi r7, 1
+b5:     ldi r0, 0x27            ; 400 us
+        ldi r1, 0x10
+        tsetr r0, r1
+        waitp.to ADB, 1
+b6:     ret
+
+; rxp: a data packet into [r6]. Waits for the start bit's fall until the timer the caller
+; set runs out; each bit taken 50 us after its fall; the packet ends when no fall comes
+; within 100 us after a rise. r7 = whole bytes; Z = 1 when there was no valid packet (no
+; start bit 1, no stop bit 0 alone after the bytes, or no byte).
+rxp:    waitp.to ADB, 0
+        jz  rxz
+        ldi r7, 0
+        ldi r5, 0xFF            ; the start bit comes first
+rb1:    tset 1250
+        twait
+        shin r0, ADB
+        addi r5, 1
+        jnz rb3
+        ldi r1, 1               ; start bit must be 1
+        test r0, r1
+        jz  rxz
+rb3:    cmpi r5, 8
+        jnz rb2
+        st r0, [r6]
+        addi r6, 1
+        addi r7, 1
+        ldi r5, 0
+rb2:    tset 2500
+        waitp.to ADB, 1
+        jz  rxz
+        tset 2500
+        waitp.to ADB, 0
+        jnz rb1
+        cmpi r5, 1              ; the stop bit 0 alone
+        jnz rxz
+        ldi r1, 1
+        test r0, r1
+        jnz rxz
+        cmpi r7, 0
+        ret
+rxz:    ldi r7, 0
+        cmpi r7, 0
+        ret

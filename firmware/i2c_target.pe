@@ -1,0 +1,153 @@
+; I2C target(주소 0x42): 4바이트 레지스터를 포인터로 쓰고 읽으며 SDA 변경을 GPI 값 N에 따라 늦추는 펌웨어
+; Pins: P6=SCL, P7=SDA, open drain. The target never stretches SCL.
+; Write: S 0x84 A ptr A d0 A d1 A ... P     -> reg[ptr], reg[ptr+1], ... (ptr wraps mod 4)
+; Read : S 0x85 A d A d A ... d N P         -> reg[ptr], reg[ptr+1], ...
+; Pointer then read: S 0x84 A ptr A Sr 0x85 A d ... N P. A wrong address gets no ACK.
+; Skew: N = GPI (ui_in[7:3], 0 to 31) is read at every SCL fall where the target
+; changes SDA (ACK on, ACK off, data bits, release for the host ACK). That change
+; happens N x STEP ticks later than with N = 0. STEP must be 2 or more.
+.equ SCL, 6
+.equ SDA, 7
+.equ ADDRW, 0x84
+.equ STEP, 4
+
+        rel SCL
+        rel SDA
+        ldi r4, 0xA5            ; reg0 to reg3 reset values
+        ldi r5, 0x5A
+        ldi r6, 0xC3
+        ldi r7, 0x3C
+        ldi r2, 0               ; r2 = register pointer
+        tset 0                  ; expired timer: waitp.to polls once
+idle:   rel SDA
+        waitp SDA, 1
+        waitp SDA, 0
+        waitp.to SCL, 1         ; SDA fell while SCL high: START
+        jz idle
+start:  waitp SCL, 0
+        call rxbyte
+        ldi r3, ADDRW
+        xor r3, r0
+        shr r3                  ; Z: address matches, C: read bit
+        jnz idle
+        jc read
+
+; Write: ACK the address, take the pointer, then store data bytes.
+        call ackl
+        call ackw
+        rel SDA
+        call rxbyte
+        call ackl
+        call ackw
+        rel SDA
+        mov r2, r0
+wloop:  call rxbyte
+        call ackl
+        call ackw
+        rel SDA
+        call wsel
+        jmp wloop
+
+; Read: ACK the address, then send bytes while the host ACKs.
+read:   call ackl
+        call rsel
+        call ackw
+rloop:  call txbyte
+        addi r2, 1
+        call rsel
+        waitp SCL, 1
+        shin r3, SDA            ; Z = host ACK
+        waitp SCL, 0
+        jnz idle
+        gpi r3
+        addi r3, 1
+        tset STEP
+rd:     twait
+        djnz r3, rd
+        jmp rloop
+
+; Receive one byte into r0. A START or STOP inside the byte leaves the call.
+rxbyte: ldi r1, 8
+rb:     waitp SCL, 1
+        shin r0, SDA
+        jz rb0
+rb1:    waitp.to SCL, 0
+        jnz rbf
+        waitp.to SDA, 0
+        jnz start               ; repeated START
+        jmp rb1
+rb0:    waitp.to SCL, 0
+        jnz rbf
+        waitp.to SDA, 1
+        jnz idle                ; STOP
+        jmp rb0
+rbf:    djnz r1, rb
+        ret
+
+; Send r0, MSB first. Called just after an SCL fall plus the delay.
+txbyte: ldi r1, 8
+tb:     shout.od r0, SDA
+        waitp SCL, 1
+        waitp SCL, 0
+        gpi r3
+        addi r3, 1
+        tset STEP
+td:     twait
+        djnz r3, td
+        djnz r1, tb
+        rel SDA
+        ret
+
+; After the 8th SCL fall: delay, then pull SDA low (ACK).
+ackl:   gpi r3
+        addi r3, 1
+        tset STEP
+al:     twait
+        djnz r3, al
+        low SDA
+        ret
+
+; Hold the ACK through the 9th clock, then delay after its fall.
+ackw:   waitp SCL, 1
+        waitp SCL, 0
+        gpi r3
+        addi r3, 1
+        tset STEP
+aw:     twait
+        djnz r3, aw
+        ret
+
+; r0 = reg[r2 & 3]
+rsel:   ldi r3, 3
+        and r3, r2
+        jz rs0
+        cmpi r3, 1
+        jz rs1
+        cmpi r3, 2
+        jz rs2
+        mov r0, r7
+        ret
+rs0:    mov r0, r4
+        ret
+rs1:    mov r0, r5
+        ret
+rs2:    mov r0, r6
+        ret
+
+; reg[r2 & 3] = r0, then r2 = r2 + 1
+wsel:   ldi r3, 3
+        and r3, r2
+        jz ws0
+        cmpi r3, 1
+        jz ws1
+        cmpi r3, 2
+        jz ws2
+        mov r7, r0
+        jmp winc
+ws0:    mov r4, r0
+        jmp winc
+ws1:    mov r5, r0
+        jmp winc
+ws2:    mov r6, r0
+winc:   addi r2, 1
+        ret

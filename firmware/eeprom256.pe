@@ -1,0 +1,201 @@
+; Microchip 24LC256 류 256 Kbit I2C EEPROM 흉내: 2 byte 주소, chip select 비트, 64 byte page buffer 를 STOP 에 기록, STOP 에서 표본하는 WP, write cycle 동안 NACK, 7FFFh->0000h 연속 읽기
+; Source: Microchip DS20001203W, 24AA256/24LC256/24FC256 (2019). Sections below refer to it.
+; Pins: P6 = SCL (input), P7 = SDA (open drain), fixed (rxbyte reads them with rdp). The
+; chip select pins A0, A1, A2 are ui[3], ui[4], ui[5] (gpi bits 0-2) and WP is ui[6] (gpi
+; bit 3), all read when needed.
+;
+;   2.1, 5.0  control byte 1010 A2 A1 A0 R/W: the chip select bits must equal the pins.
+;   5.0  two address bytes, high first; A15 is don't care (A14..A0 used).
+;   6.1, 6.2  data bytes go to the 64-byte page buffer; the six low address bits count and
+;        roll over inside the page; the buffer is written at the STOP.
+;   6.3  WP high at the STOP: acknowledged, nothing written, no write cycle.
+;   7.0, table 1-2  during the write cycle (TWC 5 ms max; here 2.5 ms) no ACK.
+;   8.1-8.3  reads from the address counter, which increments after each byte and rolls
+;        over from 7FFFh to 0000h.
+; Assumption (the datasheet is silent): a write ended by a repeated START is dropped (the
+; page buffer is written only at a STOP); the address counter has moved on by the data
+; bytes received, inside the page, as for a write that ends with a STOP.
+;
+; Memory: the array window is the frame buffer: EEPROM address a is ld/st address
+; 0x20 + (a & 0x7F), so the 128 bytes repeat every 128 addresses (two pages). The host
+; fills it with FRAME_W before the run and reads it with CAP_R; nothing else may use the
+; frame buffer. Data memory 0xA0-0xDF is the page buffer, 0x00 the buffer start, 0x01
+; the write cycles started, 0x02 the writes dropped by WP (mod 256).
+; Registers: r2 address low, r4 address high, r5 data bytes of the write, r6 1 while the
+; write cycle runs (its end is the timer reaching 0), r0 byte, r1 bit count, r3 r7 scratch.
+.equ SCL, 6
+.equ SDA, 7
+.equ WIN, 0x20
+.equ PB, 0xA0
+.equ PSTART, 0x00
+.equ CWR, 0x01
+.equ CWP, 0x02
+.equ TWRH, 0xF4         ; 62500 ticks = 2.5 ms
+.equ TWRL, 0x24
+
+        rel SCL
+        rel SDA
+        ldi r2, 0
+        ldi r4, 0
+        ldi r5, 0
+        ldi r6, 0
+        st r6, CWR
+        st r6, CWP
+idle:   rel SDA
+        waitp SDA, 1
+        waitp SDA, 0
+        shin r7, SCL            ; SDA fell while SCL was high: START
+        jz idle
+start:  ldi r5, 0               ; a repeated START drops buffered data
+        waitp SCL, 0
+        gpi r3                  ; 1010 A2 A1 A0 0 from the pins, before the first bit
+        ldi r7, 7
+        and r3, r7
+        shl r3
+        addi r3, 0xA0
+        test r6, r6             ; write cycle: busy until the timer is 0, looked at
+        jz st1                  ; here so the ACK comes soon after the 8th clock
+        tgeth r7
+        tgetl r1
+        or r7, r1
+        jnz st1
+        ldi r6, 0
+st1:    call rxbyte
+        test r6, r6
+        jnz idle                ; busy: no ACK (7.0)
+        cmp r0, r3
+        jz wr
+        addi r3, 1
+        cmp r0, r3
+        jz rd
+        jmp idle
+wr:     call ackb
+        call rxbyte             ; address high (A15 don't care)
+        ldi r7, 0x7F
+        and r0, r7
+        mov r4, r0
+        call ackb
+        call rxbyte             ; address low
+        mov r2, r0
+        st r2, PSTART
+        call ackb
+wl:     call rxbyte             ; data bytes until the STOP (or a START)
+        low SDA                 ; ACK first, then the buffer
+        mov r3, r2
+        ldi r7, 0x3F
+        and r3, r7
+        addi r3, PB
+        st r0, [r3]
+        mov r3, r2              ; next address inside the page (6.2)
+        addi r3, 1
+        and r3, r7
+        ldi r7, 0xC0
+        and r2, r7
+        or r2, r3
+        addi r5, 1
+        waitp SCL, 1
+        waitp SCL, 0
+        rel SDA
+        jmp wl
+
+rd:     low SDA                 ; ACK the control byte
+        waitp SCL, 1
+rb:     mov r3, r2              ; fetched while SCL is high, sent after the fall
+        ldi r7, 0x7F
+        and r3, r7
+        addi r3, WIN
+        ld r0, [r3]
+        addi r2, 1              ; 8.3: A14..A0 increment, 7FFFh -> 0000h
+        jnc rb1
+        addi r4, 1
+        ldi r7, 0x7F
+        and r4, r7
+rb1:    waitp SCL, 0
+        call txbyte
+        waitp SCL, 1
+        shin r3, SDA            ; Z = the host ACKed
+        jz rb
+        waitp SCL, 0
+        jmp idle
+
+; STOP: a write with data bytes writes min(n, 64) buffered bytes from the start
+; position, unless WP is high (6.3), and starts the write cycle.
+stop:   test r5, r5
+        jz idle
+        gpi r3
+        ldi r7, 8
+        test r3, r7
+        jnz wprot
+        cmpi r5, 64
+        jc s1
+        ldi r5, 64
+s1:     ld r3, PSTART
+s2:     ldi r7, 0x3F
+        and r3, r7
+        mov r0, r3
+        addi r0, PB
+        ld r1, [r0]             ; buffered byte
+        mov r0, r2              ; window address of the same page position
+        ldi r7, 0x40
+        and r0, r7
+        or r0, r3
+        addi r0, WIN
+        st r1, [r0]
+        addi r3, 1
+        djnz r5, s2
+        ldi r3, TWRH
+        ldi r7, TWRL
+        tsetr r3, r7
+        ldi r6, 1
+        ld r3, CWR
+        addi r3, 1
+        st r3, CWR
+        jmp idle
+wprot:  ldi r5, 0
+        ld r3, CWP
+        addi r3, 1
+        st r3, CWP
+        jmp idle
+
+; ACK the byte just received (8th SCL fall seen), hold it through the 9th clock.
+ackb:   low SDA
+        waitp SCL, 1
+        waitp SCL, 0
+        rel SDA
+        ret
+
+; Send r0 MSB first just after an SCL fall; release SDA after the 8th fall.
+txbyte: ldi r1, 8
+tb:     shout.od r0, SDA
+        waitp SCL, 1
+        waitp SCL, 0
+        djnz r1, tb
+        rel SDA
+        ret
+
+; Receive one byte into r0 after an SCL fall. A START inside goes to start, a STOP to
+; stop; SCL and SDA are read in one sample (rdp) while SCL is high.
+rxbyte: ldi r1, 8
+rx:     waitp SCL, 1
+        shin r0, SDA
+        jz rx0
+rx1:    rdp r7                  ; SDA high: SDA low with SCL high is a START
+        shl r7
+        jnc rx1a
+        shl r7
+        jc rx1
+        jmp rxf
+rx1a:   shl r7
+        jnc rxf
+        jmp start
+rx0:    rdp r7                  ; SDA low: SDA high with SCL high is a STOP
+        shl r7
+        jc rx0a
+        shl r7
+        jc rx0
+        jmp rxf
+rx0a:   shl r7
+        jnc rxf
+        jmp stop
+rxf:    djnz r1, rx
+        ret

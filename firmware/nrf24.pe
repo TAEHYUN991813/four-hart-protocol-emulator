@@ -1,0 +1,585 @@
+; nRF24L01+ 등록 protocol 의 장치 쪽 흉내: SPI 명령, register map, 2단 FIFO, STATUS, CE 펄스와 IRQ 를 내고 호스트가 공중 역할을 하는 펌웨어
+; nRF24L01+ register protocol, the device seen from the MCU (docs/nrf24.md), after the
+; Nordic nRF24L01+ Product Specification v1.0 (2008): 8.3 SPI commands (Table 20), 9.1
+; register map (Table 28), 6.1 modes and timing (Tables 15, 16), 7.4 auto acknowledgement
+; and retransmission, 8.4 FIFO, 8.5 interrupt, Appendix A. There is no radio: the chip's
+; host plays the air. firmware/nrf24_drv.pe is the MCU side.
+; Pins: P2 SCK, P3 MOSI, P4 MISO, P5 CSN, P6 CE, P7 IRQ. SPI mode 0, command MSB first,
+; multi-byte data LSByte first. One hart.
+;
+; STATUS goes out on MISO with the command byte. Registers 00h..1Fh (RX_ADDR_P0,
+; RX_ADDR_P1 and TX_ADDR five bytes), R_REGISTER, W_REGISTER, R_RX_PAYLOAD, W_TX_PAYLOAD,
+; FLUSH_TX, FLUSH_RX, REUSE_TX_PL, NOP. TX and RX FIFOs of two 32-byte levels each in the
+; frame buffer. IRQ low while a STATUS flag is set and not masked in CONFIG. MISO
+; released while CSN is high.
+;   PTX (PWR_UP 1, PRIM_RX 0): CE high with a payload in the TX FIFO and MAX_RT clear
+;   starts a transmission. CE must stay high 10 us (Thce) or the attempt is dropped and
+;   counted. 130 us (Tstby2a) after CE rose the payload goes to the host as [len,
+;   bytes]. With ENAA_P0 the device then waits for the host's verdict byte (non-zero: ACK
+;   received; 0: lost): a lost packet is sent again ARD after the previous one, up to ARC
+;   times, then MAX_RT; the payload stays in the FIFO (and with REUSE_TX_PL after
+;   TX_DS too). Without ENAA_P0 TX_DS is set at once.
+;   PRX (PWR_UP 1, PRIM_RX 1, CE 1): listening 130 us after CE rose. A host packet [pipe,
+;   len, bytes] is stored when the pipe is enabled in EN_RXADDR, len equals RX_PW_Px and
+;   the RX FIFO has room; the device answers the host 1 (stored, RX_DR) or 0 (not
+;   received).
+.equ SCK, 2
+.equ MOSI, 3
+.equ MISO, 4
+.equ CSN, 5
+.equ CE, 6
+.equ IRQ, 7
+; device state
+.equ FLG, 0x00          ; RX_DR, TX_DS, MAX_RT (STATUS bits 6..4)
+.equ TXN, 0x01          ; TX FIFO levels used
+.equ TXH, 0x02          ; TX FIFO head slot
+.equ TXL0, 0x03         ; TX lengths, slot 0 and 1
+.equ RXN, 0x05
+.equ RXH, 0x06
+.equ RXL0, 0x07         ; RX lengths (08h slot 1)
+.equ RXP0, 0x09         ; RX pipes (0Ah slot 1)
+.equ TST, 0x0B          ; 0 standby, 1 Thce, 2 PLL, 3 ACK wait, 4 ARD, 5 RX settle, 6 RX
+.equ ARCC, 0x0C
+.equ PLOS, 0x0D
+.equ REUSE, 0x0E
+.equ TXP, 0x0F          ; TX FIFO tail slot address
+.equ RHP, 0x10          ; RX FIFO head slot address
+.equ C_TX, 0x11         ; packets given to the host (with retransmissions)
+.equ C_RX, 0x12         ; packets stored
+.equ C_DROP, 0x13       ; host packets not received
+.equ C_SHORT, 0x14      ; CE pulses shorter than 10 us
+.equ AWC, 0x15          ; ARD wait in 250 us units
+.equ CMDK, 0x16
+.equ WBUF, 0x17         ; W_REGISTER data, five bytes
+.equ REGF, 0xA0         ; register file, 00h..1Fh
+.equ P0A, 0xC0          ; RX_ADDR_P0, RX_ADDR_P1 (C5h), TX_ADDR (CAh), LSByte first
+.equ TXS, 0x20          ; TX FIFO slots 20h, 40h
+.equ RXS, 0x60          ; RX FIFO slots 60h, 80h
+
+        ldi r0, 0
+        ldi r1, 0
+dz:     st r0, [r1]             ; state, FIFOs, register file and addresses
+        addi r1, 1
+        cmpi r1, 0xCF
+        jnz dz
+        ldi r1, REGF
+        ldi r0, 0x08            ; CONFIG: EN_CRC
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x3F            ; EN_AA
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 3               ; EN_RXADDR, SETUP_AW, SETUP_RETR
+        ldi r2, 3
+dz3:    st r0, [r1]
+        addi r1, 1
+        djnz r2, dz3
+        ldi r0, 2               ; RF_CH
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x0E            ; RF_SETUP
+        st r0, [r1]
+        ldi r1, REGF+0x0C
+        ldi r0, 0xC3            ; RX_ADDR_P2..P5
+dz4:    st r0, [r1]
+        addi r1, 1
+        addi r0, 1
+        cmpi r0, 0xC7
+        jnz dz4
+        ldi r1, P0A
+        ldi r0, 0xE7
+        call fill5
+        ldi r0, 0xC2
+        call fill5
+        ldi r0, 0xE7
+        call fill5
+        jmp post
+
+idle:   shin r2, CSN
+        jz  spi
+        ld r0, TST
+        cmpi r0, 3
+        jz  s3
+        rxb.nb r1
+        jnz hrx
+        ldi r7, REGF
+        ld r6, [r7]             ; CONFIG
+        cmpi r0, 0
+        jz  s0
+        cmpi r0, 1
+        jz  s1
+        cmpi r0, 2
+        jz  s2
+        cmpi r0, 4
+        jz  s4
+        ldi r5, 3               ; 5, 6: PRX
+        and r6, r5
+        cmpi r6, 3
+        jnz rxoff
+        shin r2, CE
+        jz  rxoff
+        cmpi r0, 6
+        jz  idle
+        call tz
+        jnz idle
+        ldi r0, 6
+        st r0, TST
+        jmp idle
+rxoff:  ldi r0, 0
+        st r0, TST
+        jmp idle
+
+s0:     ldi r5, 2
+        test r6, r5
+        jz  idle                ; power down
+        shin r2, CE
+        jz  idle
+        shr r6                  ; C = PRIM_RX
+        jnc s0t
+        ldi r0, 5               ; PRX: Tstby2a before listening
+        st r0, TST
+        tset 3250
+        jmp idle
+s0t:    ld r1, TXN
+        cmpi r1, 0
+        jz  idle
+        ld r1, FLG
+        ldi r5, 0x10
+        test r1, r5
+        jnz idle                ; MAX_RT must be cleared first
+        ldi r0, 1
+        st r0, TST
+        ldi r0, 0
+        st r0, ARCC             ; a new transaction
+        tset 250                ; Thce 10 us
+        jmp idle
+s1:     shin r2, CE
+        jz  s1s
+        call tz
+        jnz idle
+        ldi r0, 2
+        st r0, TST
+        tset 3000               ; 130 us after CE rose
+        jmp idle
+s1s:    ld r1, C_SHORT
+        addi r1, 1
+        st r1, C_SHORT
+        jmp rxoff
+s2:     call tz
+        jnz idle
+sendp:  ld r1, TXH
+        ldi r4, TXS
+        ld r5, TXL0
+        cmpi r1, 0
+        jz  sp0
+        ldi r4, TXS+32
+        ld r5, TXL0+1
+sp0:    txb r5
+spl:    ld r1, [r4]
+        txb r1
+        addi r4, 1
+        djnz r5, spl
+        ld r1, C_TX
+        addi r1, 1
+        st r1, C_TX
+        ldi r7, REGF+1
+        ld r6, [r7]
+        ldi r5, 1
+        test r6, r5
+        jz  txok                ; ENAA_P0 clear: no ACK expected
+        ldi r0, 3
+        st r0, TST
+        jmp idle
+s3:     rxb.nb r1
+        jz  idle
+        cmpi r1, 0
+        jnz txok
+        ldi r7, REGF+4          ; lost: SETUP_RETR
+        ld r6, [r7]
+        mov r5, r6
+        ldi r4, 0x0F
+        and r5, r4
+        ld r1, ARCC
+        cmp r1, r5
+        jz  maxrt
+        addi r1, 1
+        st r1, ARCC
+        or r6, r4               ; ARD + 1 steps of 250 us: high nibble counts down
+        st r6, AWC
+        ldi r0, 4
+        st r0, TST
+ard:    ldi r1, 0x18
+        ldi r2, 0x6A
+        tsetr r1, r2            ; 6250 ticks, 250 us
+        jmp post
+s4:     call tz
+        jnz idle
+        ld r1, AWC
+        addi r1, 0xF0
+        st r1, AWC
+        jnc sendp
+        jmp ard
+maxrt:  ld r1, FLG
+        ldi r5, 0x10
+        or r1, r5
+        st r1, FLG
+        ld r1, PLOS             ; PLOS_CNT in the high nibble, stops at 15
+        cmpi r1, 0xF0
+        jz  txe
+        addi r1, 0x10
+        st r1, PLOS
+        jmp txe
+txok:   ld r1, FLG
+        ldi r5, 0x20
+        or r1, r5
+        st r1, FLG
+        ld r1, REUSE
+        cmpi r1, 0
+        jnz txe
+        ld r1, TXH
+        ldi r5, 1
+        xor r1, r5
+        st r1, TXH
+        ld r1, TXN
+        addi r1, -1
+        st r1, TXN
+txe:    ldi r0, 0
+        st r0, TST
+        jmp post
+
+; host packet [pipe, len, bytes]: r0 = TST, r1 = pipe
+hrx:    rxb r2
+        ldi r6, 0
+        cmpi r0, 6
+        jnz hr2
+        ldi r7, REGF+2          ; EN_RXADDR bit of the pipe
+        ld r3, [r7]
+        mov r4, r1
+        addi r4, 1
+hb:     shr r3
+        djnz r4, hb             ; C = the bit
+        jnc hr2
+        ldi r7, REGF+0x11       ; RX_PW_Px (EN_RXADDR bits 7:6 are 0, so pipes 0..5)
+        add r7, r1
+        ld r3, [r7]
+        cmp r3, r2              ; static payload width (RX_PW_Px 0: pipe not used)
+        jnz hr2
+        ld r3, RXN
+        cmpi r3, 2
+        jz  hr2
+        ldi r6, 1
+hr2:    ld r3, RXH
+        ld r5, RXN
+        add r3, r5
+        ldi r5, 1
+        and r3, r5              ; tail slot
+        ldi r4, RXS
+        cmpi r3, 0
+        jz  hr3
+        ldi r4, RXS+32
+hr3:    mov r5, r2
+        cmpi r5, 0
+        jz  hr5
+hr4:    rxb r7
+        cmpi r6, 0
+        jz  hr4b
+        st r7, [r4]
+hr4b:   addi r4, 1
+        djnz r5, hr4
+hr5:    txb r6                  ; verdict: 1 stored, 0 not received
+        cmpi r6, 0
+        jz  hdrop
+        ldi r5, RXL0
+        add r5, r3
+        st r2, [r5]
+        ldi r5, RXP0
+        add r5, r3
+        st r1, [r5]
+        ld r5, RXN
+        addi r5, 1
+        st r5, RXN
+        ld r5, FLG
+        ldi r7, 0x40
+        or r5, r7
+        st r5, FLG
+        ld r5, C_RX
+        addi r5, 1
+        st r5, C_RX
+        jmp post
+hdrop:  ld r5, C_DROP
+        addi r5, 1
+        st r5, C_DROP
+        jmp idle
+
+; ---- SPI transaction ----
+spi:    ldi r7, REGF+7
+        ld r1, [r7]             ; STATUS out with the command
+        ldi r7, 0               ; data bytes
+        st r7, CMDK             ; no command yet
+        call xb
+        st r0, CMDK
+        mov r4, r0
+        ldi r2, 0x1F
+        and r4, r2              ; register address
+        ldi r5, 1               ; bytes to serve
+        ldi r6, 1               ; 0 no data, 1 read, 2 write
+        mov r1, r0
+        ldi r2, 0xE0
+        and r1, r2
+        jnz snr
+        ldi r2, P0A             ; R_REGISTER: five bytes for 0Ah, 0Bh, 10h
+        cmpi r4, 0x0A
+        jz  smb
+        ldi r2, P0A+5
+        cmpi r4, 0x0B
+        jz  smb
+        ldi r2, P0A+10
+        cmpi r4, 0x10
+        jz  smb
+        addi r4, REGF
+        jmp dlr
+smb:    mov r4, r2
+        ldi r5, 5
+        jmp dlr
+snr:    cmpi r0, 0x61
+        jz  srx
+        ldi r6, 2
+        cmpi r0, 0xA0
+        jz  stx
+        ldi r4, WBUF            ; W_REGISTER: up to five bytes, applied at CSN high
+        ldi r5, 5
+        cmpi r1, 0x20
+        jz  dl
+        ldi r5, 0               ; FLUSH_TX, FLUSH_RX, REUSE_TX_PL, NOP, others
+        jmp dl
+stx:    ld r5, TXN              ; W_TX_PAYLOAD into the tail slot, nothing when full
+        ld r4, TXP
+        cmpi r5, 2
+        ldi r5, 32
+        jnz dl
+        ldi r5, 0
+        jmp dl
+srx:    ld r5, RXN              ; R_RX_PAYLOAD from the head slot
+        cmpi r5, 0
+        jz  dl
+        ld r4, RHP
+        ld r5, RXH
+        addi r5, RXL0
+        ld r5, [r5]
+        jmp dlr
+dl:     ldi r1, 0
+        cmpi r5, 0
+        jz  dl1
+        cmpi r6, 1
+        jnz dl1
+dlr:    ld r1, [r4]
+dl1:    call xb
+        addi r7, 1
+        cmpi r5, 0
+        jz  dl
+        cmpi r6, 2
+        jnz dl2
+        st r0, [r4]
+dl2:    addi r4, 1
+        addi r5, -1
+        jmp dl
+
+; CSN high: release MISO, finish the command
+csh:    rel MISO
+        ld r0, CMDK
+        cmpi r7, 0
+        jz  ch4                 ; no data byte: FLUSH_TX, FLUSH_RX, REUSE_TX_PL only
+        mov r1, r0
+        ldi r2, 0xE0
+        and r1, r2
+        jz  idle                ; R_REGISTER: nothing changes
+        cmpi r1, 0x20
+        jnz ch2
+        ldi r2, 0x1F            ; W_REGISTER
+        and r0, r2
+        cmpi r0, 7
+        jz  cwst
+        ldi r4, P0A
+        cmpi r0, 0x0A
+        jz  cwm
+        ldi r4, P0A+5
+        cmpi r0, 0x0B
+        jz  cwm
+        ldi r4, P0A+10
+        cmpi r0, 0x10
+        jz  cwm
+        cmpi r0, 9              ; read only: RPD kept; OBSERVE_TX, FIFO_STATUS rewritten
+        jz  post
+        cmpi r0, 8
+        jz  post
+        cmpi r0, 0x17
+        jz  post
+        mov r4, r0
+        addi r4, REGF
+        ld r1, WBUF
+        st r1, [r4]
+        cmpi r0, 0
+        jz  post                ; CONFIG: the IRQ masks
+        cmpi r0, 5
+        jnz idle
+        ldi r1, 0
+        st r1, PLOS             ; RF_CH written: PLOS_CNT reset
+        jmp post
+cwm:    ldi r5, WBUF            ; the bytes written, at most five
+cw1:    ld r1, [r5]
+        st r1, [r4]
+        addi r5, 1
+        addi r4, 1
+        cmpi r5, WBUF+5
+        jz  idle
+        djnz r7, cw1
+        jmp idle
+cwst:   ld r2, FLG              ; STATUS: write 1 to clear
+        ld r1, WBUF
+        and r1, r2
+        xor r2, r1
+        st r2, FLG
+        jmp post
+ch2:    cmpi r0, 0x61
+        jnz ch3
+        ld r1, RXN
+        cmpi r1, 0
+        jz  post
+        addi r1, -1             ; payload read: deleted from the FIFO
+        st r1, RXN
+        ld r1, RXH
+        ldi r2, 1
+        xor r1, r2
+        st r1, RXH
+        jmp post
+ch3:    cmpi r0, 0xA0
+        jnz ch4
+        ld r1, TXN
+        cmpi r1, 2
+        jz  post
+        ld r2, TXH
+        add r2, r1
+        ldi r3, 1
+        and r2, r3
+        addi r2, TXL0
+        ldi r3, 32
+        sub r3, r5              ; bytes written, at most 32
+        st r3, [r2]
+        addi r1, 1
+        st r1, TXN
+        jmp ch5
+ch4:    cmpi r0, 0xE1
+        jnz ch6
+        ldi r1, 0
+        st r1, TXN
+ch5:    ldi r1, 0
+        st r1, REUSE
+        jmp post
+ch6:    cmpi r0, 0xE2
+        jnz ch7
+        ldi r1, 0
+        st r1, RXN
+        jmp post
+ch7:    cmpi r0, 0xE3
+        jnz idle                ; NOP and the rest: nothing changes
+        ldi r1, 1
+        st r1, REUSE
+
+; STATUS, FIFO_STATUS, OBSERVE_TX and the IRQ pin from the state, then idle
+post:   ld r1, TXH              ; TX tail and RX head slot addresses
+        ld r2, TXN
+        add r1, r2
+        ldi r0, TXS
+        ldi r3, 1
+        and r1, r3
+        jz  ua
+        ldi r0, TXS+32
+ua:     st r0, TXP
+        ld r1, RXH
+        ldi r0, RXS
+        ldi r3, 1
+        and r1, r3
+        jz  ub
+        ldi r0, RXS+32
+ub:     st r0, RHP
+        ld r0, FLG
+        ldi r2, 0x0E            ; RX_P_NO 111: RX FIFO empty
+        ld r1, RXN
+        cmpi r1, 0
+        jz  u1
+        ld r2, RXH
+        addi r2, RXP0
+        ld r2, [r2]
+        shl r2
+u1:     or r0, r2
+        ld r1, TXN
+        cmpi r1, 2
+        jnz u2
+        addi r0, 1              ; TX_FULL
+u2:     ldi r3, REGF+7
+        st r0, [r3]
+        ld r0, REUSE
+        shl r0
+        cmpi r1, 2
+        jnz u3
+        addi r0, 1              ; TX_FULL
+u3:     shl r0
+        cmpi r1, 0
+        jnz u4
+        addi r0, 1              ; TX_EMPTY
+u4:     shl r0
+        shl r0
+        shl r0
+        ld r1, RXN
+        cmpi r1, 2
+        jnz u5
+        addi r0, 1              ; RX_FULL
+u5:     shl r0
+        cmpi r1, 0
+        jnz u6
+        addi r0, 1              ; RX_EMPTY
+u6:     ldi r3, REGF+0x17
+        st r0, [r3]
+        ld r0, PLOS
+        ld r1, ARCC
+        or r0, r1
+        ldi r3, REGF+8
+        st r0, [r3]
+        ld r0, FLG
+        ldi r3, REGF
+        ld r1, [r3]
+        and r1, r0
+        cmp r1, r0              ; every set flag masked?
+        jz  u7
+        low IRQ
+        jmp idle
+u7:     high IRQ
+        jmp idle
+
+; Z = 1 when the timer has run out
+tz:     tgeth r1
+        tgetl r2
+        or r1, r2
+        ret
+
+fill5:  ldi r2, 5
+f5:     st r0, [r1]
+        addi r1, 1
+        djnz r2, f5
+        ret
+
+; One byte both ways, mode 0: r1 out MSB first, r0 in. CSN high at any point ends the
+; transaction (csh). Uses r0..r3.
+xb:     ldi r3, 8
+xb0:    shin r2, CSN
+        jnz csh
+        shin r2, SCK
+        jnz xb0
+        shout r1, MISO
+xb1:    shin r2, CSN
+        jnz csh
+        shin r2, SCK
+        jz  xb1
+        shin r0, MOSI
+        djnz r3, xb0
+        ret

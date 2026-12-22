@@ -1,0 +1,463 @@
+; 시간 부호 해독: hart 0 은 DCF77(초 표시 100/200 ms, 59초 표시 없음, BCD 와 짝수 parity), hart 1 은 IRIG-B 000(100 pps, 2/5/8 ms, P0+Pr 틀 동기, 위치 표시, BCD 초/분/시/일/년, SBS)
+; Time code decoders (docs/timecode.md). Each hart runs alone (CTRL 1 or 2) or both.
+; Hart 0, DCF77: input DIN high while the carrier is reduced (a receiver module's
+;   pulse output). The input is sampled every DUNIT ticks (1 ms by default). A pulse of
+;   40 to 139 units is a 0, 140 to 250 a 1, anything else spoils the minute. 1500
+;   units without a new pulse start is the missing 59th second mark: the minute ends.
+;   A minute of exactly 59 bits is checked (bit 0 = 0, bit 20 = 1, parities P1, P2, P3
+;   even, every BCD units digit 0 to 9) and its fields go to DMIN..DFLG.
+; Hart 1, IRIG-B 000 (IRIG 200-04, DC level shift, pulse width code): input IIN high
+;   during the pulse. Sampled every IUNIT ticks (0.1 ms by default). 10 to 34 units is
+;   a 0 (2 ms), 35 to 64 a 1 (5 ms), 65 to 95 a position identifier (8 ms); two
+;   identifiers in a row are P0 and the reference bit Pr (index 0). Identifiers must sit
+;   at index 9, 19, ... 99 and nowhere else. After P0 (index 99) the frame is checked
+;   (BCD units digits 0 to 9) and its fields go to ISEC..ISBC; Pr must follow.
+.equ DIN, 0
+.equ IIN, 1
+.equ DUH, 0x61          ; DCF77 unit: 25,000 ticks = 1 ms
+.equ DUL, 0xA8
+.equ DGH, 0x05          ; minute gap: 1500 units since the last pulse start
+.equ DGL, 0xDC
+.equ IUNIT, 2500        ; IRIG-B unit: 0.1 ms
+; DCF77 results
+.equ DMIN, 0x00         ; BCD minute
+.equ DHOUR, 0x01
+.equ DDAY, 0x02
+.equ DWDAY, 0x03        ; 1 Monday .. 7 Sunday
+.equ DMON, 0x04
+.equ DYEAR, 0x05
+.equ DFLG, 0x06         ; bits 15..19 in bits 0..4: call bit, A1, Z1 (CEST), Z2 (CET), A2
+.equ DOK, 0x07          ; minutes decoded
+.equ DERR, 0x08         ; minutes dropped
+.equ DLAST, 0x09        ; width of the last pulse, units
+; IRIG-B results
+.equ ISEC, 0x10         ; BCD seconds
+.equ IMIN, 0x11
+.equ IHOUR, 0x12
+.equ IDAYL, 0x13        ; BCD day of year, tens and units
+.equ IDAYH, 0x14        ; hundreds
+.equ IYEAR, 0x15
+.equ ISBA, 0x16         ; straight binary seconds of day: bits 0..7,
+.equ ISBB, 0x17         ; bit 8,
+.equ ISBC, 0x18         ; bits 9..16
+.equ IOK, 0x19          ; frames decoded
+.equ IERR, 0x1A         ; bit or frame errors
+.equ ILAST, 0x1B        ; width of the last pulse, units
+.equ DBUF, 0xA0         ; DCF77 bits 0..58, 8 bytes, bit k in byte k / 8, bit k mod 8
+.equ DBM1, 0x9F         ; DBUF - 1
+.equ DSTG, 0xC0         ; DCF77 results before the checks pass, 7 bytes
+.equ IBUF, 0xB0         ; IRIG-B bits 0..99, 13 bytes
+.equ IBM1, 0xAF
+.equ ISTG, 0xD0         ; IRIG-B results before the checks pass, 9 bytes
+
+; ================= hart 0: DCF77
+; r0 temp, r1 pulse width, r2:r3 units since the last pulse start, r4 bits in this
+; minute (0xFF: no minute mark seen yet or spoiled), r5 bits being collected, r6 temp,
+; r7 level in the previous unit
+        ldi r4, 0xFF
+        ldi r7, 0
+        ldi r2, 0
+        ldi r3, 0
+        ldi r0, 0x80            ; parity as a 1-bit CRC
+        ldi r6, 0
+        crcpoly r0, r6
+d_arm:  ldi r0, DUH
+        ldi r6, DUL
+        tsetr r0, r6
+d_lp:   twait
+        addi r3, 1
+        jnc d_1
+        addi r2, 1
+d_1:    shin r6, DIN
+        jz d_lo
+        cmpi r7, 0
+        jnz d_hi
+        ldi r7, 1               ; a pulse starts: a second begins
+        ldi r1, 0
+        ldi r2, 0
+        ldi r3, 0
+d_hi:   addi r1, 1
+        jnz d_lp
+        ldi r1, 255
+        jmp d_lp
+d_lo:   cmpi r7, 0
+        jz d_gap
+        ldi r7, 0               ; a pulse ends: its width is the bit
+        st r1, DLAST
+        cmpi r4, 59
+        jnc d_lp                ; no minute in progress, or already 59 bits
+        cmpi r1, 40
+        jc d_bad
+        shr r5
+        cmpi r1, 140
+        jc d_b
+        cmpi r1, 251
+        jnc d_bad
+        ldi r6, 0x80
+        or r5, r6
+d_b:    addi r4, 1
+        mov r6, r4
+        ldi r0, 7
+        and r6, r0
+        jnz d_lp
+        mov r6, r4
+        shr r6
+        shr r6
+        shr r6
+        addi r6, DBM1
+        st r5, [r6]
+        jmp d_lp
+d_bad:  ldi r4, 0xFF
+        jmp d_lp
+d_gap:  cmpi r2, DGH
+        jnz d_lp
+        cmpi r3, DGL
+        jnz d_lp
+; The minute mark: second 59 has no pulse.
+        cmpi r4, 59
+        jz d_dec
+        cmpi r4, 0xFF
+        jz d_new
+d_err:  ld r0, DERR
+        addi r0, 1
+        st r0, DERR
+d_new:  ldi r4, 0
+        ldi r7, 0               ; the line is low here (fld used r7)
+        ldi r2, 0x06            ; past the minute mark (the decoding used r3): no second
+        jmp d_arm               ; minute event before the next pulse starts
+d_dec:  shr r5                  ; bits 56..58 down to bits 0..2
+        shr r5
+        shr r5
+        shr r5
+        shr r5
+        ldi r6, DBUF+7
+        st r5, [r6]
+        ldi r6, DBUF
+        ldi r0, 0
+        ldi r1, 1
+        call fld
+        cmpi r0, 0
+        jnz d_err               ; bit 0 is always 0
+        ldi r0, 20
+        ldi r1, 1
+        call fld
+        cmpi r0, 1
+        jnz d_err               ; bit 20 is always 1
+        ldi r0, 0
+        crcset r0, r0
+        ldi r0, 21
+        ldi r1, 0xFF
+        call fld
+        crc r0, 8
+        crcgh r0
+        shl r0
+        jc d_err                ; P1: minutes and P1 even
+        ldi r0, 29
+        ldi r1, 0x7F
+        call fld
+        crc r0, 7
+        crcgh r0
+        shl r0
+        jc d_err                ; P2 (the register is 0 after an even P1)
+        ldi r0, 36
+        ldi r1, 0xFF
+        call fld
+        crc r0, 8
+        ldi r0, 44
+        ldi r1, 0xFF
+        call fld
+        crc r0, 8
+        ldi r0, 52
+        ldi r1, 0x7F
+        call fld
+        crc r0, 7
+        crcgh r0
+        shl r0
+        jc d_err                ; P3 over bits 36..58
+        ldi r3, DSTG
+        ldi r0, 21              ; minute
+        ldi r1, 0x7F
+        call fld
+        call bcdst
+        jnc d_err
+        ldi r0, 29              ; hour
+        ldi r1, 0x3F
+        call fld
+        call bcdst
+        jnc d_err
+        ldi r0, 36              ; day of month
+        ldi r1, 0x3F
+        call fld
+        call bcdst
+        jnc d_err
+        ldi r0, 42              ; day of week
+        ldi r1, 0x07
+        call fld
+        call bcdst
+        ldi r0, 45              ; month
+        ldi r1, 0x1F
+        call fld
+        call bcdst
+        jnc d_err
+        ldi r0, 50              ; year
+        ldi r1, 0xFF
+        call fld
+        call bcdst
+        jnc d_err
+        ldi r0, 15              ; call bit, A1, Z1, Z2, A2
+        ldi r1, 0x1F
+        call fld
+        st r0, [r3]
+        ldi r1, DSTG
+        ldi r3, DMIN
+        ldi r2, 7
+        call copy
+        ld r0, DOK
+        addi r0, 1
+        st r0, DOK
+        jmp d_new
+
+; ================= hart 1: IRIG-B
+; r0 temp, r1 pulse width, r2 index (0xFF hunting, 100 waiting for Pr), r3 index mod
+; 10, r4 hunting: the last pulse was an identifier, r5 bits being collected, r6 temp,
+; r7 level in the previous unit
+hart1:  ldi r2, 0xFF
+        ldi r4, 0
+        ldi r7, 0
+i_arm:  tset IUNIT
+i_lp:   twait
+        shin r6, IIN
+        jz i_lo
+        cmpi r7, 0
+        jnz i_hi
+        ldi r7, 1
+        ldi r1, 0
+i_hi:   addi r1, 1
+        jnz i_lp
+        ldi r1, 255
+        jmp i_lp
+i_lo:   cmpi r7, 0
+        jz i_lp
+        ldi r7, 0
+        st r1, ILAST
+        cmpi r1, 10
+        jc i_err
+        cmpi r1, 35
+        jc i_b0
+        cmpi r1, 65
+        jc i_b1
+        cmpi r1, 96
+        jnc i_err
+; A position identifier.
+        cmpi r2, 0xFF
+        jz i_hp
+        cmpi r2, 100
+        jz i_pr                 ; Pr after P0
+        cmpi r3, 9
+        jnz i_err               ; not at a position identifier slot
+        jmp i_s0
+i_hp:   cmpi r4, 0
+        ldi r4, 1
+        jz i_lp                 ; hunting: the first of two identifiers
+i_pr:   ldi r2, 0
+        ldi r3, 0
+        ldi r4, 0
+        jmp i_s0
+i_b0:   call i_chk
+        jz i_lp
+i_s0:   shr r5
+        jmp i_st
+i_b1:   call i_chk
+        jz i_lp
+        shr r5
+        ldi r6, 0x80
+        or r5, r6
+i_st:   addi r2, 1
+        addi r3, 1
+        cmpi r3, 10
+        jnz i_s1
+        ldi r3, 0
+i_s1:   mov r6, r2
+        ldi r0, 7
+        and r6, r0
+        jnz i_s2
+        mov r6, r2
+        shr r6
+        shr r6
+        shr r6
+        addi r6, IBM1
+        st r5, [r6]
+i_s2:   cmpi r2, 100
+        jnz i_lp
+; P0 stored: bits 96..99 down, then the frame.
+        shr r5
+        shr r5
+        shr r5
+        shr r5
+        ldi r6, IBUF+12
+        st r5, [r6]
+        ldi r6, IBUF
+        ldi r3, ISTG
+        ldi r0, 1               ; seconds: units 1..4, tens 6..8
+        ldi r1, 0x0F
+        call fld
+        cmpi r0, 10
+        jnc i_bad
+        mov r2, r0
+        ldi r0, 6
+        ldi r1, 0x07
+        call fld
+        call i_pk
+        ldi r0, 10              ; minutes: 10..13, 15..17
+        ldi r1, 0x0F
+        call fld
+        cmpi r0, 10
+        jnc i_bad
+        mov r2, r0
+        ldi r0, 15
+        ldi r1, 0x07
+        call fld
+        call i_pk
+        ldi r0, 20              ; hours: 20..23, 25..26
+        ldi r1, 0x0F
+        call fld
+        cmpi r0, 10
+        jnc i_bad
+        mov r2, r0
+        ldi r0, 25
+        ldi r1, 0x03
+        call fld
+        call i_pk
+        ldi r0, 30              ; days: 30..33, 35..38
+        ldi r1, 0x0F
+        call fld
+        cmpi r0, 10
+        jnc i_bad
+        mov r2, r0
+        ldi r0, 35
+        ldi r1, 0x0F
+        call fld
+        call i_pk
+        ldi r0, 40              ; days, hundreds: 40..41
+        ldi r1, 0x03
+        call fld
+        st r0, [r3]
+        addi r3, 1
+        ldi r0, 50              ; year: 50..53, 55..58
+        ldi r1, 0x0F
+        call fld
+        cmpi r0, 10
+        jnc i_bad
+        mov r2, r0
+        ldi r0, 55
+        ldi r1, 0x0F
+        call fld
+        call i_pk
+        ldi r0, 80              ; straight binary seconds: 80..88, 90..97
+        ldi r1, 0xFF
+        call fld
+        st r0, [r3]
+        addi r3, 1
+        ldi r0, 88
+        ldi r1, 0x01
+        call fld
+        st r0, [r3]
+        addi r3, 1
+        ldi r0, 90
+        ldi r1, 0xFF
+        call fld
+        st r0, [r3]
+        ldi r1, ISTG
+        ldi r3, ISEC
+        ldi r2, 9
+        call copy
+        ld r0, IOK
+        addi r0, 1
+        st r0, IOK
+        ldi r2, 100             ; Pr next
+        ldi r4, 0
+        ldi r7, 0               ; the line is low after P0 (fld used r7)
+        jmp i_arm
+i_bad:  ld r0, IERR
+        addi r0, 1
+        st r0, IERR
+        ldi r2, 0xFF
+        ldi r4, 0
+        ldi r7, 0
+        jmp i_arm
+i_err:  ldi r2, 0xFF            ; a bad width or a misplaced bit: hunt again
+        ldi r4, 0
+        ld r0, IERR
+        addi r0, 1
+        st r0, IERR
+        jmp i_lp
+
+; A data bit (not an identifier): Z = 1 when it is to be dropped (hunting; the slot
+; after a P0 or an identifier slot is wrong, which also restarts the hunt).
+i_chk:  cmpi r2, 0xFF
+        jnz ic1
+        ldi r4, 0
+        cmp r2, r2              ; Z = 1
+        ret
+ic1:    cmpi r2, 100
+        jz ic2
+        cmpi r3, 9
+        jz ic2
+        cmpi r2, 0xFF           ; Z = 0
+        ret
+ic2:    ldi r2, 0xFF
+        ldi r4, 0
+        ld r0, IERR
+        addi r0, 1
+        st r0, IERR
+        cmp r2, r2
+        ret
+
+; IRIG-B BCD byte: tens r0, units r2 -> [r3], r3 + 1.
+i_pk:   shl r0
+        shl r0
+        shl r0
+        shl r0
+        or r0, r2
+        st r0, [r3]
+        addi r3, 1
+        ret
+
+; Field: r1 & (bits r0 .. r0 + 7 of the bit array at r6). Uses r4, r5, r7.
+fld:    mov r7, r0
+        shr r7
+        shr r7
+        shr r7
+        add r7, r6
+        ld r5, [r7]
+        addi r7, 1
+        ld r7, [r7]
+        ldi r4, 7
+        and r0, r4
+        jz fl2
+fl1:    shr r5
+        shr r7
+        jnc fl3
+        ldi r4, 0x80
+        or r5, r4
+fl3:    addi r0, -1
+        jnz fl1
+fl2:    and r5, r1
+        mov r0, r5
+        ret
+
+; DCF77 BCD field r0 to [r3], r3 + 1; C = 0 when its units digit is above 9.
+bcdst:  st r0, [r3]
+        addi r3, 1
+        ldi r4, 0x0F
+        and r0, r4
+        cmpi r0, 10
+        ret
+
+; Copy r2 bytes from [r1] to [r3].
+copy:   ld r0, [r1]
+        st r0, [r3]
+        addi r1, 1
+        addi r3, 1
+        djnz r2, copy
+        ret

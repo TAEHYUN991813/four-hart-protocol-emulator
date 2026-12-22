@@ -1,0 +1,222 @@
+; SDI-12 sensor: 1200 baud 7E1 음논리, break 인식, marking 8.33 ms, 주소 명령 a! aI! aM! aD0! ?!, 응답 전 marking 과 15 ms 안 응답
+; SDI-12 sensor on the data line (docs/sdi12.md). One hart, one pin.
+; Negative logic: marking (logical 1, idle) is the line low, spacing (logical 0) is the line
+; high. A character is a start bit (spacing), 7 data bits LSB first, even parity, a stop
+; bit (marking). The sensor drives the pin only while it answers (low = marking first,
+; then the characters) and releases it after its last stop bit.
+; The recorder wakes the sensor with a break (spacing for at least 12 ms; the sensor takes
+; BRK ms, shorter breaks are ignored), then marking (the sensor waits MARK ms of it), then
+; the command. Commands: a! a acknowledge, aI! identification, aM! measurement (answer
+; a000n: ready at once, so no service request), aD0! data, ?! address query; a is ADDR.
+; Answers start with marking driven at once, then a, the text, CR LF after RESP ms and one
+; bit; one bit of marking between characters. After an answer the sensor takes a new
+; command without a break for SLP ms of marking, then sleeps (a break is needed again); a
+; command for another address also sends it to sleep.
+; Times: one bit is BT ticks, half a bit BTH, a "millisecond" MS ticks. Real time:
+; BT 20833 (1200 baud), BTH 10417, MS 25000. The tests also run at 1/20 of the times.
+; Data memory (host, before start): ADDR (ASCII), NVAL (ASCII digit for aM!), IDS at 0xA0
+; (text after a for aI!, 0 terminated), VALS at 0xC0 (aD0! values, 0 terminated).
+.equ DQ, 0
+.equ BTH, 0x51          ; BT = 0x5161 ticks
+.equ BTL, 0x61
+.equ BHH, 0x28          ; BTH = 0x28B1
+.equ BHL, 0xB1
+.equ MSH, 0x61          ; MS = 0x61A8
+.equ MSL, 0xA8
+.equ BRK, 8             ; break: spacing for 8 ms (12 required, under 6.5 ignored)
+.equ MARK, 8             ; marking after a break: 8 ms (the recorder gives at least 8.33)
+.equ RESP, 9            ; marking before an answer
+.equ GAP, 3             ; at most 3 ms between command characters (1.66 allowed)
+.equ SLP, 100           ; awake for 100 ms of marking after an answer
+.equ ADDR, 0
+.equ NVAL, 1
+.equ NCMD, 2            ; commands answered
+.equ NERR, 3            ; characters with a parity or stop bit error
+.equ NBRK, 4            ; breaks taken
+.equ CMD, 0x10          ; command buffer, 16 characters
+.equ IDS, 0xA0
+.equ VALS, 0xC0
+
+        rel DQ
+        ldi r0, 0x80            ; parity as a 1-bit CRC
+        ldi r1, 0
+        crcpoly r0, r1
+; ---------------------------------------------------------------- break and marking
+brk:    waitp DQ, 1
+        ldi r6, BRK
+b1:     call ms1                ; Z = 1: the line stayed high for 1 ms
+        waitp.to DQ, 0
+        jnz brk                 ; marking again: too short
+        djnz r6, b1
+        ld r0, NBRK
+        addi r0, 1
+        st r0, NBRK
+mk0:    waitp DQ, 0             ; the end of the break
+        ldi r6, MARK
+mk1:    call ms1
+        waitp.to DQ, 1
+        jnz brk                 ; spacing before MARK ms of marking
+        djnz r6, mk1
+; ---------------------------------------------------------------- awake: commands
+awake:  ldi r6, SLP
+aw1:    call ms1
+        waitp.to DQ, 1          ; a start bit
+        jnz cmd
+        djnz r6, aw1
+        jmp brk                 ; asleep
+cmd:    ldi r5, CMD
+c1:     call rxc
+        jnz cbad
+        st r0, [r5]
+        addi r5, 1
+        cmpi r0, '!'
+        jz exec
+        cmpi r5, CMD+16
+        jz awake                ; too long: dropped
+        ldi r6, GAP             ; the next character within GAP ms
+c2:     call ms1
+        waitp.to DQ, 1
+        jnz c1
+        djnz r6, c2
+        jmp awake               ; incomplete
+cbad:   ld r0, NERR
+        addi r0, 1
+        st r0, NERR
+        cmpi r1, 0
+        jz awake                ; parity error
+        ldi r6, 2               ; stop bit high: a break may have started 8 bit times ago
+        jmp b1
+; ---------------------------------------------------------------- commands
+exec:   ld r0, CMD
+        ld r1, ADDR
+        mov r2, r5
+        addi r2, 0xF0           ; characters received (- CMD)
+        cmpi r0, '?'
+        jnz e1
+        cmpi r2, 2
+        jz eack                 ; ?!
+        jmp awake
+e1:     cmp r0, r1
+        jnz brk                 ; another sensor: standby until the next break
+        cmpi r2, 2
+        jz eack                 ; a!
+        ld r3, CMD+1
+        cmpi r2, 3
+        jnz e3
+        cmpi r3, 'I'
+        jz eid
+        cmpi r3, 'M'
+        jz emeas
+        jmp awake
+e3:     cmpi r2, 4
+        jnz awake
+        cmpi r3, 'D'
+        jnz awake
+        ld r3, CMD+2
+        cmpi r3, '0'
+        jnz awake
+        ldi r4, VALS
+        jmp eans
+eid:    ldi r4, IDS
+        jmp eans
+emeas:  ldi r4, CMD             ; "000n" into the command buffer
+        ldi r3, '0'
+        st r3, CMD
+        st r3, CMD+1
+        st r3, CMD+2
+        ld r3, NVAL
+        st r3, CMD+3
+        ldi r3, 0
+        st r3, CMD+4
+        jmp eans
+eack:   ldi r4, CMD+15          ; empty text
+        ldi r3, 0
+        st r3, CMD+15
+; Answer: marking for RESP ms, then ADDR, the text at r4, CR, LF.
+eans:   low DQ                  ; take the line: marking
+        ldi r6, RESP
+ea1:    call ms1
+        twait
+        djnz r6, ea1
+        ld r0, ADDR
+        call txc
+ea2:    ld r0, [r4]
+        cmpi r0, 0
+        jz ea3
+        call txc
+        addi r4, 1
+        jmp ea2
+ea3:    ldi r0, 13
+        call txc
+        ldi r0, 10
+        call txc
+        rel DQ                  ; release after the stop bit
+        ld r0, NCMD
+        addi r0, 1
+        st r0, NCMD
+        jmp awake
+
+; ms1: restart the timer for one MS.
+ms1:    ldi r0, MSH
+        ldi r1, MSL
+        tsetr r0, r1
+        ret
+
+; rxc: one character; the start bit (line high) has just been seen. r0 = the character,
+; Z = 1 good; Z = 0 with r1 = 0 for a parity error, r1 = 1 for a stop bit that is not
+; marking. Returns at the middle of the stop bit.
+rxc:    ldi r0, BHH
+        ldi r1, BHL
+        tsetr r0, r1
+        twait
+        ldi r0, BTH
+        ldi r1, BTL
+        tsetr r0, r1
+        ldi r2, 7
+rx1:    twait
+        shin.lsb r0, DQ
+        djnz r2, rx1
+        shr r0                  ; 7 bits, line levels
+        twait
+        shin r1, DQ             ; parity, line level in bit 0
+        twait
+        shin r2, DQ
+        jnz rxs                 ; stop bit spacing
+        ldi r2, 0x7F            ; negative logic: logical = not line
+        xor r0, r2
+        ldi r2, 1
+        xor r1, r2
+        and r1, r2
+        ldi r2, 0
+        crcset r2, r2
+        crc r0, 7
+        crc r1, 1
+        crcgh r2                ; bit 7 = parity of data and parity bit: 0 when even
+        ldi r1, 0
+        cmpi r2, 0
+        ret
+rxs:    ldi r1, 1
+        cmpi r1, 0
+        ret
+
+; txc: send r0 (7 bits) with even parity; line high for 0, low for 1.
+txc:    ldi r1, 0
+        crcset r1, r1
+        crc r0, 7
+        crcgh r1                ; bit 7 = even parity bit
+        or r0, r1
+        ldi r1, 0xFF
+        xor r0, r1              ; line levels, parity in bit 7
+        ldi r1, BTH
+        ldi r2, BTL
+        tsetr r1, r2
+        twait
+        high DQ                 ; start bit
+        ldi r2, 8
+tx1:    twait
+        shout.lsb r0, DQ
+        djnz r2, tx1
+        twait
+        low DQ                  ; stop bit
+        twait
+        ret

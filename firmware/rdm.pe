@@ -1,0 +1,455 @@
+; DMX512 RDM 응답기(ANSI E1.20, hart 0): DISC_UNIQUE_BRANCH 부호화 응답, DISC_MUTE/UN_MUTE, GET DEVICE_INFO, GET/SET DMX_START_ADDRESS, GET/SET IDENTIFY_DEVICE, NACK, 응답 시간 규칙
+; RDM responder on hart 0 (docs/rdm.md). 250 kbit/s, one bit 100 ticks (4 us), slots
+; of a start bit, 8 data bits LSB first and 2 stop bits. TX to the DI pin of an RS-485
+; transceiver, RX from its RO pin, DE high only while the responder sends, ID high while
+; identify is on.
+; Request (from a controller): break, mark after break, slots 0xCC (START Code),
+; 0x01 (Sub-START Code), message length L (slots before the checksum), destination UID,
+; source UID, transaction number, port ID, message count, sub-device (2), command
+; class, parameter ID (2), parameter data length PDL, parameter data, checksum (16-bit
+; sum of slots 0 to L-1, high byte first).
+; Response: break, mark after break, the same layout with destination and source UIDs
+; swapped, the response type in slot 16 (0 ACK, 2 NACK_REASON), command class + 1. The
+; DISC_UNIQUE_BRANCH response has no break: 7 x 0xFE, 0xAA, the UID as 12 bytes
+; (each byte b as b | 0xAA, b | 0x55, most significant first) and their 16-bit sum as
+; 4 bytes in the same way. Every response starts DLY after the end of the request.
+.equ TX, 0
+.equ RX, 1
+.equ DE, 2
+.equ ID, 3
+.equ BIT, 100           ; ticks per bit
+.equ HALF, 50
+.equ BRKDET, 2100       ; a low of 84 us is a break (a responder must take 88 us)
+.equ ISTH, 0xCD         ; inter-slot time-out 2.1 ms = 52500 ticks
+.equ ISTL, 0x14
+.equ DLYH, 0x14         ; turnaround: 5150 ticks from the middle of the last first stop
+.equ DLYL, 0x1E         ; bit, so the response starts 200 us after the request ends
+.equ BRKB, 45           ; response break, bits (180 us)
+.equ MABB, 3            ; response mark after break: 3 periods + the slot set-up (16 us)
+.equ LMAX, 60           ; longest request taken (message length)
+.equ UID, 0x00          ; our UID, 6 bytes, manufacturer ID first
+.equ ADRH, 0x06         ; DMX512 start address, 1 to 512
+.equ ADRL, 0x07
+.equ IDENT, 0x08        ; identify: 0 off, 1 on
+.equ MUTE, 0x09         ; discovery mute flag
+.equ RPKT, 0x0A         ; RDM requests for us with a good checksum (broadcasts included)
+.equ RCSE, 0x0B         ; RDM requests with a wrong checksum
+.equ ROTH, 0x0C         ; packets with another start code
+.equ RACK, 0x0D         ; responses sent (DISC_UNIQUE_BRANCH included)
+.equ RNAK, 0x0E         ; NACK_REASON responses sent
+.equ RFRM, 0x0F         ; framing errors, inter-slot time-outs, bad lengths
+.equ FB, 0x20           ; frame buffer: request, then response
+.equ DINFO, 0xA0        ; DEVICE_INFO template, 19 bytes (start address taken from ADRH/L)
+
+; r0 slot, r1 count, r2 bit count / flags, r3 pointer, r4:r5 checksum, r6, r7 temp
+        high TX
+        low DE
+        ld r0, IDENT
+        call idpin
+; Break: a low of at least 88 us.
+hunt:   waitp RX, 1
+h1:     waitp RX, 0
+        tset BRKDET
+        waitp.to RX, 1
+        jnz h1
+        waitp RX, 1             ; end of the break
+        ldi r1, 100
+        ldi r3, FB
+        ldi r4, 0
+        ldi r5, 0
+rcv:    call rxs
+        jz rbad
+        st r0, [r3]
+        addi r3, 1
+        cmpi r1, 3
+        jc rc2                  ; the two checksum slots are not summed
+        add r5, r0
+        jnc rc2
+        addi r4, 1
+rc2:    cmpi r3, FB+3
+        jnz rc3
+        ld r6, FB
+        cmpi r6, 0xCC
+        jnz roth
+        ld r6, FB+1
+        cmpi r6, 0x01
+        jnz roth
+        ld r1, FB+2             ; L - 1 slots to come: L - 3 and the checksum
+        cmpi r1, 24
+        jc rbad
+        cmpi r1, LMAX+1
+        jnc rbad
+rc3:    djnz r1, rcv
+        ldi r6, DLYH            ; the turnaround starts at the last slot
+        ldi r7, DLYL
+        tsetr r6, r7
+        addi r3, -2
+        ld r6, [r3]
+        cmp r6, r4
+        jnz rcse
+        addi r3, 1
+        ld r6, [r3]
+        cmp r6, r5
+        jnz rcse
+; Destination: our UID (r2 = 0), or all devices / all of our manufacturer (r2 = 1).
+        ldi r2, 0
+        ldi r3, FB+3
+        call ucmp
+        jz rme
+        ldi r2, 1
+        ld r6, FB+5
+        ld r7, FB+6
+        and r6, r7
+        ld r7, FB+7
+        and r6, r7
+        ld r7, FB+8
+        and r6, r7
+        cmpi r6, 0xFF
+        jnz hunt                ; for another device
+        ld r6, FB+3
+        ld r7, FB+4
+        and r6, r7
+        cmpi r6, 0xFF
+        jz rme                  ; all devices
+        ldi r3, FB+3
+        ldi r1, UID
+        ldi r6, 2               ; our manufacturer's devices
+rmf:    ld r7, [r3]
+        ld r0, [r1]
+        cmp r7, r0
+        jnz hunt
+        addi r3, 1
+        addi r1, 1
+        djnz r6, rmf
+rme:    ldi r6, RPKT
+        call count
+        ld r6, FB+20            ; command class
+        ld r7, FB+22            ; parameter ID, low byte
+        ld r0, FB+21
+        cmpi r6, 0x10
+        jz disc
+        cmpi r6, 0x20
+        jz getset
+        cmpi r6, 0x30
+        jnz hunt                ; another command class: ignored
+getset: cmpi r2, 0
+        jnz bcast
+        ld r1, FB+18
+        ld r3, FB+19
+        or r1, r3
+        jz gs1
+        ldi r3, 0x09            ; NR_SUB_DEVICE_OUT_OF_RANGE
+        jmp nack
+gs1:    cmpi r0, 0x10
+        jz pidid
+        cmpi r0, 0
+        jnz unkpid
+        cmpi r7, 0x60
+        jz devinf
+        cmpi r7, 0xF0
+        jz dmxadr
+unkpid: ldi r3, 0x00            ; NR_UNKNOWN_PID
+        jmp nack
+; Broadcast GET: nothing. Broadcast SET: done, no response.
+bcast:  cmpi r6, 0x30
+        jnz hunt
+        cmpi r0, 0x10
+        jz pidid
+        cmpi r0, 0
+        jnz hunt
+        cmpi r7, 0xF0
+        jz dmxadr
+        jmp hunt
+; DEVICE_INFO (0x0060): GET only.
+devinf: cmpi r6, 0x20
+        jnz nccls
+        ldi r1, DINFO
+        ldi r3, FB+24
+        ldi r4, 19
+di1:    ld r0, [r1]
+        st r0, [r3]
+        addi r1, 1
+        addi r3, 1
+        djnz r4, di1
+        ld r0, ADRH
+        st r0, FB+36
+        ld r0, ADRL
+        st r0, FB+37
+        ldi r1, 19
+        jmp ack
+; DMX_START_ADDRESS (0x00F0): GET 2 bytes, SET 2 bytes 1..512.
+dmxadr: cmpi r6, 0x20
+        jnz da_s
+        ld r0, ADRH
+        st r0, FB+24
+        ld r0, ADRL
+        st r0, FB+25
+        ldi r1, 2
+        jmp ack
+da_s:   ld r1, FB+23
+        cmpi r1, 2
+        jnz nfmt
+        ld r1, FB+24
+        ld r0, FB+25
+        cmpi r1, 3
+        jnc nrng                ; 0x0300 and above
+        cmpi r1, 2
+        jnz da1
+        cmpi r0, 0
+        jnz nrng                ; 0x02xx: only 0x0200 (512)
+        jmp da2
+da1:    cmpi r1, 0
+        jnz da2                 ; 0x01xx
+        cmpi r0, 0
+        jz nrng                 ; 0
+da2:    st r1, ADRH
+        st r0, ADRL
+        ldi r1, 0
+        jmp ack
+; IDENTIFY_DEVICE (0x1000): GET 1 byte, SET 1 byte 0 or 1, drives ID.
+pidid:  cmpi r7, 0
+        jnz unkpid
+        cmpi r6, 0x20
+        jnz id_s
+        ld r0, IDENT
+        st r0, FB+24
+        ldi r1, 1
+        jmp ack
+id_s:   ld r1, FB+23
+        cmpi r1, 1
+        jnz nfmt
+        ld r0, FB+24
+        cmpi r0, 2
+        jnc nrng
+        st r0, IDENT
+        call idpin
+        ldi r1, 0
+        jmp ack
+; Discovery: DISC_UNIQUE_BRANCH (0x0001), DISC_MUTE (0x0002), DISC_UN_MUTE (0x0003).
+disc:   cmpi r0, 0
+        jnz hunt
+        cmpi r7, 1
+        jz dub
+        ldi r1, 1               ; mute
+        cmpi r7, 2
+        jz dm1
+        ldi r1, 0               ; un-mute
+        cmpi r7, 3
+        jnz hunt
+dm1:    st r1, MUTE
+        cmpi r2, 0
+        jnz hunt                ; broadcast: no response
+        ldi r0, 0               ; control field 0x0000
+        st r0, FB+24
+        st r0, FB+25
+        ldi r1, 2
+        jmp ack
+; DISC_UNIQUE_BRANCH: answer when not muted and lower bound <= UID <= upper bound.
+dub:    ld r0, MUTE
+        cmpi r0, 0
+        jnz hunt
+        ldi r3, FB+24
+        call ucmp
+        jz du1
+        jnc hunt                ; lower bound above the UID
+du1:    ldi r3, FB+30
+        call ucmp
+        jc hunt                 ; upper bound below the UID
+        ldi r3, FB
+        ldi r0, 0xFE
+        ldi r1, 7
+du2:    st r0, [r3]
+        addi r3, 1
+        djnz r1, du2
+        ldi r0, 0xAA
+        st r0, [r3]
+        addi r3, 1
+        ldi r1, UID
+        ldi r2, 6
+        ldi r4, 0
+        ldi r5, 0
+du3:    ld r0, [r1]
+        call enc
+        addi r1, 1
+        djnz r2, du3
+        mov r6, r4
+        mov r7, r5
+        mov r0, r6
+        call enc
+        mov r0, r7
+        call enc
+        ldi r1, 24
+        jmp send0
+
+; ACK with r1 parameter data bytes, or NACK_REASON with the reason r3 (PDL 2).
+nccls:  ldi r3, 0x05            ; NR_UNSUPPORTED_COMMAND_CLASS
+        jmp nack
+nfmt:   ldi r3, 0x01            ; NR_FORMAT_ERROR
+        jmp nack
+nrng:   ldi r3, 0x06            ; NR_DATA_OUT_OF_RANGE
+nack:   ldi r0, 0
+        st r0, FB+24
+        st r3, FB+25
+        ldi r1, 2
+        ldi r0, 2
+        jmp resp
+ack:    ldi r0, 0
+resp:   cmpi r2, 0
+        jnz hunt                ; broadcast: no response
+        st r0, FB+16            ; response type
+        cmpi r0, 2
+        jnz rs0
+        ldi r6, RNAK
+        call count
+rs0:
+        st r1, FB+23            ; PDL
+        addi r1, 24
+        st r1, FB+2             ; message length
+        ldi r0, 0
+        st r0, FB+17            ; message count
+        ld r0, FB+20
+        addi r0, 1
+        st r0, FB+20            ; command class response
+        ldi r3, FB+3            ; destination = the request's source, source = our UID
+        ldi r4, UID
+        ldi r2, 6
+rs1:    mov r5, r3
+        addi r5, 6
+        ld r0, [r5]
+        st r0, [r3]
+        ld r0, [r4]
+        st r0, [r5]
+        addi r3, 1
+        addi r4, 1
+        djnz r2, rs1
+        ldi r3, FB              ; checksum of slots 0 to L-1
+        ldi r4, 0
+        ldi r5, 0
+        mov r2, r1
+rs2:    ld r0, [r3]
+        add r5, r0
+        jnc rs3
+        addi r4, 1
+rs3:    addi r3, 1
+        djnz r2, rs2
+        st r4, [r3]
+        addi r3, 1
+        st r5, [r3]
+        addi r1, 2
+; Send r1 slots from FB: wait for the turnaround, DE, break and mark after break (r2 != 0
+; skips them for DISC_UNIQUE_BRANCH).
+        ldi r2, 0
+        jmp send
+send0:  ldi r2, 1
+send:   twait                   ; DLY after the request
+        high DE
+        tset BIT
+        cmpi r2, 0
+        jnz sd2
+        low TX                  ; break
+        ldi r2, BRKB
+sd1:    twait
+        djnz r2, sd1
+        high TX                 ; mark after break
+        ldi r2, MABB
+sd0:    twait
+        djnz r2, sd0
+sd2:    ldi r3, FB
+sd3:    ld r0, [r3]
+        call txs
+        addi r3, 1
+        djnz r1, sd3
+        twait                   ; end of the second stop bit
+        low DE
+        ldi r6, RACK
+        call count
+        jmp hunt
+
+rcse:   ldi r6, RCSE
+        call count
+        jmp hunt
+roth:   ldi r6, ROTH
+        call count
+        jmp hunt
+rbad:   ldi r6, RFRM
+        call count
+        jmp hunt
+
+; Data memory byte [r6] + 1.
+count:  ld r7, [r6]
+        addi r7, 1
+        st r7, [r6]
+        ret
+
+; ID pin = r0 (identify).
+idpin:  cmpi r0, 0
+        jz id0
+        high ID
+        ret
+id0:    low ID
+        ret
+
+; Compare the 6 bytes at r3 with our UID, most significant first: Z = 1 equal,
+; C = 1 when they are below the UID.
+ucmp:   ldi r1, UID
+        ldi r6, 6
+uc1:    ld r0, [r3]
+        ld r7, [r1]
+        cmp r0, r7
+        jnz ucr
+        addi r3, 1
+        addi r1, 1
+        djnz r6, uc1
+        cmp r0, r7
+ucr:    ret
+
+; Discovery encoding: r0 | 0xAA, r0 | 0x55 to [r3], [r3+1]; adds both to r4:r5.
+enc:    ldi r6, 0xAA
+        or r6, r0
+        st r6, [r3]
+        addi r3, 1
+        add r5, r6
+        jnc en1
+        addi r4, 1
+en1:    ldi r6, 0x55
+        or r6, r0
+        st r6, [r3]
+        addi r3, 1
+        add r5, r6
+        jnc en2
+        addi r4, 1
+en2:    ret
+
+; One slot r0 out: start, 8 data bits LSB first, 2 stop bits; each edge one tick after
+; a period boundary. Called inside a period, returns inside the second stop bit.
+txs:    twait
+        low TX
+        ldi r2, 8
+tx1:    twait
+        shout.lsb r0, TX
+        djnz r2, tx1
+        twait
+        high TX
+        twait
+        ret
+
+; One slot into r0 within the inter-slot time-out, sampled in the middle of each bit.
+; Z = 1: no start bit in time, or the first stop bit low. A start bit that is high again
+; in its middle is skipped.
+rxs:    ldi r6, ISTH
+        ldi r7, ISTL
+        tsetr r6, r7
+        waitp.to RX, 0
+        jz rxr
+        tset HALF
+        twait
+        tset BIT
+        shin r7, RX
+        jnz rxs
+        ldi r2, 8
+rx1:    twait
+        shin.lsb r0, RX
+        djnz r2, rx1
+        twait
+        shin r7, RX
+rxr:    ret

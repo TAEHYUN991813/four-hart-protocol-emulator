@@ -1,0 +1,171 @@
+; CAN 2.0A(표준 11비트 ID) 송수신: 호스트 바이트로 프레임을 보내고 버스의 모든 프레임을 호스트로 넘기는 한 hart 펌웨어
+; Pins: P0 = TXD to the transceiver, P1 = RXD from it. Dominant = 0.
+; Run on hart 1 only (CTRL = 2, START1 = label hart1); hart 0 stays stopped.
+; One bit engine does both directions, so own frames are decoded like any other.
+; Default timing is 125 kbit/s; the test passes other rates as defines (docs/can.md).
+;
+; Host to chip, one TX frame: c0 = ID10 ID9 x x | n (n = bytes that follow, 2 + data),
+;   then b1 = ID8..ID1, b2 = ID0 RTR(0) IDE(0) r0(0) DLC3..0, then the data bytes.
+;   The chip computes stuffing and CRC. Data length must equal the DLC (0 to 8).
+; Chip to host, every frame on the bus (received, or echo of own):
+;   b0 (bits 2..0 = SOF ID10 ID9), b1, b2, data[min(DLC,8)], crc_hi, crc_lo|delimiter, trailer.
+;   Trailer: 0x01 received, CRC good, ACK sent; 0x00 CRC or delimiter bad (no ACK);
+;   0x80 own frame ACKed; 0x81 own frame not ACKed;
+;   +0x40 own frame stopped: read dominant while sending recessive (lost arbitration);
+;   +0x20 own frame stopped: read recessive while sending dominant (bit error).
+;   After +0x40/+0x20 the record is the rest of the bus frame as received.
+; Registers: r0 r1 CRC (crc << 1), r2 bus bits (newest bit 7), r3 byte, r4 host bytes
+;   still to read, r5 bits left (+0x80 in the header), r6 temp, r7 TX byte / trailer.
+;   C = the current sample is a stuff bit (kept from proc to the next proc call).
+.equ TXD, 0
+.equ RXD, 1
+.equ IDLE, 2200                 ; 11 bit times of recessive before SOF is allowed
+.equ SP0, 145                   ; SOF seen -> first sample (75 %)
+.equ WIN, 73                    ; sample -> end of the resync window (1/8 bit after the bit end)
+.equ RESTW, 123                 ; window timeout -> next sample
+.equ SPE, 146                   ; resync edge seen -> next sample
+.equ BITD, 194                  ; dominant sample -> next sample
+.equ ACKH, 143                  ; ACK low time, ends at the end of the ACK slot
+.equ SPT, 98                    ; own edge -> readback sample (50 %)
+.equ SEG2T, 98                  ; readback sample -> next own edge
+.equ ACKS, 169                  ; delimiter sample -> ACK slot sample
+
+txend:  tset ACKS               ; ACK slot sample
+        twait
+        ldi r7, 0x40
+        shin r7, RXD            ; 0x80 dominant (ACK), 0x81 recessive
+fin:    txb r7                  ; trailer
+        test r4, r4
+        jz hart1
+dr:     rxb r6                  ; drop host bytes of a stopped TX frame
+        djnz r4, dr
+hart1:  high TXD
+        sub r0, r0              ; CRC 0, C = 0
+        ldi r1, 0
+        ldi r2, 0xAA
+        ldi r4, 0
+        ldi r5, 0x93            ; header: SOF..DLC = 19 bits
+        ldi r7, 0
+iw:     tset IDLE               ; bus idle = IDLE ticks without dominant
+        waitp.to RXD, 0
+        jnz iw
+pl:     rxb.nb r7
+        jnz tx
+        waitp.to RXD, 0         ; timer expired: polls once
+        jz pl
+        tset SP0                ; SOF: hard sync
+
+; ---- receive
+rxs:    twait                   ; sample point
+        shin.lsb r2, RXD
+        tset WIN
+        jc rx1
+        shin r3, RXD            ; data bit into the byte (same Z)
+rx1:    jz rxd
+        waitp.to RXD, 0         ; recessive: resync on the next falling edge
+        jnz rxe
+        tset RESTW
+rxp:    call proc
+        test r5, r5
+        jnz rxs
+        cmpi r0, 0x8B           ; end: CRC good and delimiter recessive
+        jnz fin                 ; leave R = 0x4599 << 1
+        cmpi r1, 0x32
+        jnz fin
+        low TXD                 ; ACK slot
+        tset ACKH
+        twait
+        high TXD
+        addi r7, 1
+        jmp fin
+rxe:    tset SPE
+        jmp rxp
+tlost:  ldi r7, 0x40
+rxd:    tset BITD
+        jmp rxp
+
+; ---- transmit
+; The idle loop comes here with its period run out (waitp.to timed out), so SOF does not
+; go through the twait at tdrv, which would come late: the jmp takes that tick instead.
+tx:     ldi r4, 15
+        and r4, r7
+        ldi r6, 0xFF            ; SOF: r2 bit 7 is 1 here
+        xor r6, r2
+        jmp tdr1
+txst:   ldi r6, 0xFF            ; stuff bit
+        xor r6, r2
+tdrv:   twait                   ; bit start
+tdr1:   shout r6, TXD
+        tset SPT
+txs:    twait                   ; readback sample
+        shin.lsb r2, RXD
+        tset SEG2T
+        jc tx1
+        shin r3, RXD
+tx1:    jz txd
+        shin r6, TXD
+        jnz txp
+        ldi r7, 0x20            ; sent dominant, read recessive
+        high TXD
+        jmp rxd
+txd:    shin r6, TXD
+        jnz tlost               ; sent recessive, read dominant
+txp:    call proc
+        test r5, r5
+        jz txend
+        jc txst
+        ldi r6, 7               ; byte boundary: next host byte
+        and r6, r5
+        jnz tnb
+        test r4, r4
+        jz tnb
+        rxb r7
+        djnz r4, tnb
+tnb:    mov r6, r7
+        shl r7
+        cmpi r5, 17
+        jnc tdrv
+        mov r6, r0              ; CRC field: send R15, the update shifts it out
+        cmpi r5, 1
+        jnz tdrv
+        ldi r6, 0xFF            ; CRC delimiter
+        jmp tdrv
+
+; ---- one bus bit (r2 bit 7): destuff, byte push, header, CRC-15, next stuff flag
+proc:   jc pret                 ; stuff bit: drop it
+        mov r6, r2              ; R = R << 1, xor 0x4599 << 1 if bit != R15
+        xor r6, r0
+        shl r0
+        shl r1
+        jnc pc1
+        addi r0, 1
+pc1:    shl r6
+        jnc pcnt
+        ldi r6, 0x8B
+        xor r0, r6
+        ldi r6, 0x32
+        xor r1, r6
+pcnt:   addi r5, 0xFF
+        ldi r6, 7
+        and r6, r5
+        jnz pret
+        txb r3
+        test r5, r5
+        jz pend                 ; after the CRC delimiter
+        cmpi r5, 0x80
+        jnz pret
+        ldi r5, 15              ; end of header: r5 = 8 * min(DLC, 8) + 16
+        and r5, r3
+        cmpi r5, 9
+        jc ph
+        ldi r5, 8
+ph:     shl r5
+        shl r5
+        shl r5
+        addi r5, 16
+pret:   mov r6, r2              ; C = last five bus bits equal, the one before differs
+        shl r6
+        xor r6, r2              ; bit n = change between bus bits n and n-1
+        addi r6, 0xF8
+        cmpi r6, 8              ; changes 7..4 none, change 3 present
+pend:   ret

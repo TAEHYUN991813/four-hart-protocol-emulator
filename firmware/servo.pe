@@ -1,0 +1,420 @@
+; RC servo 6채널(hart 0, uo[2]~uo[7])과 4선 팬 PWM(hart 1, P0)을 tick 단위로 정확히 내는 펌웨어, host FIFO 명령으로 실행 중 갱신
+; Hart 0: RC servo controller, 1 to 6 channels on uo[2]..uo[7] (gpo bits 0..5, push-pull).
+; A frame is NSLOT slots of SLOT ticks; channel n sends one high pulse of Wn ticks at the
+; start of slot n, slots from NCH on stay low. Defaults: 8 slots of 2.5 ms = 20 ms (50 Hz),
+; widths 1.5 ms. Hart 1 (label hart1): PWM on P0 for 4-wire fans, period PER ticks
+; (default 1000 = 25 kHz), high time DUTY ticks, open drain (released = high, the fan
+; pulls the line up) or push-pull. Either hart runs alone (CTRL 1 or 2), or both (CTRL 3).
+; Every edge comes a fixed number of instructions after a twait, so pulse widths, slots,
+; frames and PWM periods are exact multiples of the 40 ns tick.
+;
+; Data memory (host DATA_W before the run; each hart writes back the values it uses):
+;   0x00 NCH          servo channels 1..6; 0 or more than 6: 6
+;   0x01 NSLOT        slots per frame, NCH..255; 0: 8; less than NCH: NCH
+;   0x02,0x03 SLOT    slot in ticks (hi, lo); less than 1024: 62500 (2.5 ms)
+;   0x04,0x05 MINW    shortest pulse; 0: 25000 (1.0 ms); less than 16: 16
+;   0x06,0x07 MAXW    longest pulse; 0: 50000 (2.0 ms); more than SLOT - 256: SLOT - 256;
+;                     MINW more than MAXW: MINW = MAXW
+;   0x08..0x13 W0..W5 pulse widths (hi, lo); 0: 37500 (1.5 ms); clamped to MINW..MAXW
+;   0x14,0x15 PER     PWM period in ticks; 0: 1000 (25 kHz); less than 128: 128
+;   0x16,0x17 DUTY    PWM high time in ticks: 0 always low, PER or more always high,
+;                     otherwise DMIN..PER-LMIN (clamped); hart 1 writes back what it uses
+;   0x18 PMODE        bit 0: 0 open drain (default), 1 push-pull
+;   0x19 FRAMES       hart 0 counts frames (mod 256)
+;   0x1A ERR          hart 0 counts FIFO commands with a bad channel
+;   0x1B MSEQ, 0x1C MDH, 0x1D MDL  PWM high time from hart 0 to hart 1 (sequence lock)
+;   0x1E FCNT         hart 0: FIFO bytes of the command so far
+;   0x1F CB0          hart 0: first byte of the command
+;   0xA0 CB1, 0xA1 LSEQ, 0xA2 LPH, 0xA3 LPL  private (register form)
+; Host FIFO to hart 0: commands of three bytes (c, hi, lo). c 0..5: width of servo c,
+;   clamped, used from that channel's next slot; c 6: PWM high time, passed to hart 1 and
+;   used from its next period; other c: dropped, ERR + 1. Hart 0 echoes (c, hi, lo) with
+;   the clamped width (servo) or the value as sent (PWM) when the host FIFO has room. One
+;   command is taken per slot; its bytes may come in separate transfers.
+.equ NCH, 0x00
+.equ NSLOT, 0x01
+.equ SLOTH, 0x02
+.equ SLOTL, 0x03
+.equ MINH, 0x04
+.equ MINL, 0x05
+.equ MAXH, 0x06
+.equ MAXL, 0x07
+.equ WT, 0x08
+.equ PERH, 0x14
+.equ PERL, 0x15
+.equ DUTYH, 0x16
+.equ DUTYL, 0x17
+.equ PMODE, 0x18
+.equ FRAMES, 0x19
+.equ ERR, 0x1A
+.equ MSEQ, 0x1B
+.equ MDH, 0x1C
+.equ MDL, 0x1D
+.equ FCNT, 0x1E
+.equ CB0, 0x1F
+.equ CB1, 0xA0
+.equ LSEQ, 0xA1
+.equ LPH, 0xA2
+.equ LPL, 0xA3
+.equ MAXCH, 6
+.equ DSLOT, 8
+.equ DMIN, 8              ; shortest PWM high time, ticks
+.equ NLMIN, -80           ; minus the shortest PWM low time (80 ticks, 3.2 us)
+
+; ================= hart 0: servo controller
+; r0 gpo mask of the slot, r1 slot number, r2 temp (0 at the end of a pulse),
+; r3 command, r4 r5 pulse ticks - 2 (lo, hi), r6 r7 rest of the slot (hi, lo), then temps
+        ldi r2, 0
+        gpo r2
+        ld r3, NCH
+        test r3, r3
+        jz i_nch
+        cmpi r3, MAXCH+1
+        jc i_nch1
+i_nch:  ldi r3, MAXCH
+i_nch1: st r3, NCH
+        ld r4, NSLOT
+        test r4, r4
+        jnz i_ns1
+        ldi r4, DSLOT
+i_ns1:  cmp r4, r3
+        jnc i_ns2
+        mov r4, r3
+i_ns2:  st r4, NSLOT
+        ld r5, SLOTH
+        cmpi r5, 4
+        jnc i_sl
+        ldi r5, 0xF4      ; 62500
+        st r5, SLOTH
+        ldi r5, 0x24
+        st r5, SLOTL
+i_sl:   ld r5, MINH
+        ld r4, MINL
+        mov r6, r5
+        or r6, r4
+        jnz i_mn1
+        ldi r5, 0x61      ; 25000
+        ldi r4, 0xA8
+i_mn1:  test r5, r5
+        jnz i_mn2
+        cmpi r4, 16
+        jnc i_mn2
+        ldi r4, 16
+i_mn2:  st r5, MINH
+        st r4, MINL
+        ld r5, MAXH
+        ld r4, MAXL
+        mov r6, r5
+        or r6, r4
+        jnz i_mx1
+        ldi r5, 0xC3      ; 50000
+        ldi r4, 0x50
+i_mx1:  ld r6, SLOTH      ; limit SLOT - 256
+        addi r6, -1
+        ld r7, SLOTL
+        cmp r6, r5
+        jc i_mx2
+        jnz i_mx3
+        cmp r7, r4
+        jnc i_mx3
+i_mx2:  mov r5, r6
+        mov r4, r7
+i_mx3:  st r5, MAXH
+        st r4, MAXL
+        ld r6, MINH
+        ld r7, MINL
+        cmp r5, r6
+        jc i_mm
+        jnz i_mm1
+        cmp r4, r7
+        jnc i_mm1
+i_mm:   st r5, MINH
+        st r4, MINL
+i_mm1:  ldi r1, WT
+i_w:    ld r5, [r1]
+        addi r1, 1
+        ld r4, [r1]
+        mov r6, r5
+        or r6, r4
+        jnz i_w1
+        ldi r5, 0x92      ; 37500
+        ldi r4, 0x7C
+i_w1:   call clamp
+        st r4, [r1]
+        addi r1, -1
+        st r5, [r1]
+        addi r1, 2
+        cmpi r1, WT+12
+        jnz i_w
+        ldi r2, 0
+        st r2, FCNT
+        st r2, FRAMES
+        st r2, ERR
+        ldi r1, 255       ; the first advance makes it slot 0
+        tset 400
+        jmp adv
+
+; One slot. Each line below twait runs in the next tick, so the pulse lasts r5:r4 + 2
+; ticks and the slot r5:r4 + r6:r7 + 4 ticks.
+loop:   twait
+        gpo r0            ; pulse starts (no pin in a slot without a channel)
+        tsetr r5, r4
+        ldi r2, 0
+        twait
+        gpo r2            ; pulse ends
+        tsetr r6, r7
+f_rd:   rxb.nb r4
+        jz adv
+        ld r5, FCNT
+        test r5, r5
+        jnz f_1
+        st r4, CB0
+        ldi r5, 1
+        st r5, FCNT
+        jmp f_rd
+f_1:    cmpi r5, 1
+        jnz f_2
+        ldi r6, CB1
+        st r4, [r6]
+        ldi r5, 2
+        st r5, FCNT
+        jmp f_rd
+f_2:    ldi r5, 0
+        st r5, FCNT
+        ldi r6, CB1
+        ld r5, [r6]       ; r5:r4 = value
+        ld r3, CB0
+        cmpi r3, MAXCH
+        jc f_srv
+        jnz f_bad
+        ld r6, MSEQ       ; 6: PWM high time, sequence lock for hart 1
+        ldi r7, 1
+        or r6, r7         ; odd while writing
+        st r6, MSEQ
+        st r5, MDH
+        st r4, MDL
+        addi r6, 1
+        st r6, MSEQ
+        jmp f_echo
+f_srv:  call clamp
+        mov r6, r3
+        add r6, r6
+        addi r6, WT
+        st r5, [r6]
+        addi r6, 1
+        st r4, [r6]
+f_echo: txb.nb r3
+        txb.nb r5
+        txb.nb r4
+        jmp adv
+f_bad:  ld r6, ERR
+        addi r6, 1
+        st r6, ERR
+adv:    addi r1, 1
+        ld r6, NSLOT
+        cmp r1, r6
+        jc a_1
+        ldi r1, 0
+        ld r6, FRAMES
+        addi r6, 1
+        st r6, FRAMES
+a_1:    ld r6, NCH
+        cmp r1, r6
+        jnc a_idle
+        ldi r0, 1
+        mov r6, r1
+        test r6, r6
+        jz a_2
+a_m:    shl r0
+        djnz r6, a_m
+a_2:    mov r6, r1
+        add r6, r6
+        addi r6, WT
+        ld r5, [r6]
+        addi r6, 1
+        ld r4, [r6]
+        jmp a_3
+a_idle: ldi r0, 0
+        ld r5, MINH
+        ld r4, MINL
+a_3:    addi r4, -2       ; pulse ticks - 2
+        jc a_4
+        addi r5, -1
+a_4:    ld r7, SLOTL      ; rest = SLOT - 4 - (pulse - 2)
+        sub r7, r4
+        ld r6, SLOTH
+        jnc a_5
+        addi r6, -1
+a_5:    sub r6, r5
+        addi r7, -4
+        jc loop
+        addi r6, -1
+        jmp loop
+
+; r5:r4 into MINW..MAXW; uses r6, r7
+clamp:  ld r6, MINH
+        ld r7, MINL
+        cmp r5, r6
+        jc cl_set
+        jnz cl_1
+        cmp r4, r7
+        jc cl_set
+cl_1:   ld r6, MAXH
+        ld r7, MAXL
+        cmp r6, r5
+        jc cl_set
+        jnz cl_2
+        cmp r7, r4
+        jnc cl_2
+cl_set: mov r5, r6
+        mov r4, r7
+cl_2:   ret
+
+; ================= hart 1: PWM
+; r0 r1 port value of the high and of the low phase (oe for open drain, out for
+; push-pull), r4 r5 high time - 2 (lo, hi), r6 r7 low phase (hi, lo), r2 r3 temps
+hart1:  ld r2, PERH
+        ld r3, PERL
+        mov r6, r2
+        or r6, r3
+        jnz h_p1
+        ldi r2, 0x03      ; 1000
+        ldi r3, 0xE8
+h_p1:   test r2, r2
+        jnz h_p2
+        cmpi r3, 128
+        jnc h_p2
+        ldi r3, 128
+h_p2:   st r2, PERH
+        st r3, PERL
+        ldi r7, 0
+        wrp r7
+        woe r7            ; open drain: released until the first period
+        ld r2, PMODE
+        ldi r3, 1
+        and r2, r3
+        jz h_od
+        woe r3            ; push-pull: P0 driven all the time
+h_od:   ldi r6, LSEQ
+        ld r7, MSEQ
+        st r7, [r6]
+        ld r5, DUTYH
+        ld r4, DUTYL
+        call pcalc
+        tset 200
+        ld r2, PMODE
+        ldi r3, 1
+        and r2, r3
+        jnz p_pp
+
+; One period: high r5:r4 + 2 ticks, period r5:r4 + r6:r7 + 4 ticks.
+p_od:   twait
+        woe r0            ; high: released
+        tsetr r5, r4
+        ldi r7, LPL
+        ld r7, [r7]
+        ldi r6, LPH
+        ld r6, [r6]
+        twait
+        woe r1            ; low: driven
+        tsetr r6, r7
+        call pwork
+        jmp p_od
+p_pp:   twait
+        wrp r0
+        tsetr r5, r4
+        ldi r7, LPL
+        ld r7, [r7]
+        ldi r6, LPH
+        ld r6, [r6]
+        twait
+        wrp r1
+        tsetr r6, r7
+        call pwork
+        jmp p_pp
+
+; A new high time from hart 0? Sequence lock: MSEQ odd while hart 0 writes.
+pwork:  ld r2, MSEQ
+        ldi r3, LSEQ
+        ld r3, [r3]
+        cmp r2, r3
+        jz pw_r
+        mov r3, r2
+        shr r3
+        jc pw_r
+        ld r6, MDH
+        ld r7, MDL
+        ld r3, MSEQ
+        cmp r3, r2
+        jnz pw_r
+        ldi r3, LSEQ
+        st r2, [r3]
+        mov r5, r6
+        mov r4, r7
+        jmp pcalc
+pw_r:   ret
+
+; High time r5:r4 -> r0, r1, r5:r4 = high - 2, LPH:LPL = low phase, DUTY written back.
+pcalc:  ld r2, PMODE
+        ldi r3, 1
+        and r2, r3
+        jz pc_od
+        ldi r0, 1
+        ldi r1, 0
+        jmp pc_1
+pc_od:  ldi r0, 0
+        ldi r1, 1
+pc_1:   mov r2, r5
+        or r2, r4
+        jz pc_lo
+        ld r2, PERH
+        ld r3, PERL
+        cmp r5, r2
+        jc pc_2
+        jnz pc_hi
+        cmp r4, r3
+        jnc pc_hi
+pc_2:   test r5, r5
+        jnz pc_3
+        cmpi r4, DMIN
+        jnc pc_3
+        ldi r4, DMIN
+pc_3:   addi r3, NLMIN    ; limit PER - LMIN
+        jc pc_4
+        addi r2, -1
+pc_4:   cmp r2, r5
+        jc pc_5
+        jnz pc_6
+        cmp r3, r4
+        jnc pc_6
+pc_5:   mov r5, r2
+        mov r4, r3
+pc_6:   st r5, DUTYH
+        st r4, DUTYL
+        jmp pc_w
+pc_lo:  mov r0, r1        ; always low
+        jmp pc_k
+pc_hi:  mov r1, r0        ; always high
+        ld r5, PERH
+        ld r4, PERL
+pc_k:   st r5, DUTYH
+        st r4, DUTYL
+        ldi r5, 0
+        ldi r4, DMIN
+pc_w:   addi r4, -2
+        jc pc_7
+        addi r5, -1
+pc_7:   ld r7, PERL       ; low phase = PER - 4 - (high - 2)
+        sub r7, r4
+        ld r6, PERH
+        jnc pc_8
+        addi r6, -1
+pc_8:   sub r6, r5
+        addi r7, -4
+        jc pc_9
+        addi r6, -1
+pc_9:   ldi r2, LPH
+        st r6, [r2]
+        ldi r2, LPL
+        st r7, [r2]
+        ret

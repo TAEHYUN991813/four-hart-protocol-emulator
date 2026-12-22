@@ -1,0 +1,367 @@
+; SENT(SAE J2716) 센서 쪽 송신(hart 0)과 calibration pulse 로 tick 을 맞추는 수신(hart 1): nibble, CRC-4, pause pulse, 연속 calibration 비교
+; SAE J2716 itself was not read; the numbers come from these descriptions of it:
+;   Allegro AN296244 (SAE J2716 2016): message = calibration pulse 56 ticks, status and
+;     communication nibble, data nibbles 1 to 6 (data 1 is the MSB), CRC nibble, optional
+;     pause pulse; each pulse starts with a falling edge, is low for a fixed time (typically
+;     5 ticks) and high for the rest; a nibble is 12 + value ticks (12 to 27); periods are
+;     falling edge to falling edge; tick = calibration pulse / 56; CRC-4 x^4 + x^3 + x^2 + 1
+;     seeded with 0101 over the data nibbles only; pause pulse at least 12 ticks, used to
+;     make every message the same length.
+;   Microchip SENT module, "Recommended J2716 CRC Implementation": table CRC with seed 5
+;     and one more step with a zero nibble at the end.
+;   TI SPRAB22 and the Infineon AURIX SENT module: transmitter clock tolerance +-20 %, and
+;     a receiver flags successive calibration pulses that differ by more than 1/64.
+;
+; One tick is UT chip ticks of 40 ns: 75 = 3.0 us, the usual SENT tick.
+; Pins: TXP is driven push-pull (idle high), RXP is only read. TXP = RXP (default) is a
+; loopback on one pin: the receiver hears the transmitter of the same chip.
+;
+; Hart 0, transmitter (the sensor side). Host to chip (FIFO), 4 bytes per message:
+;   status (low nibble), d1 d2, d3 d4, d5 d6 (high nibble first).
+; Messages go out back to back, each FRAME ticks long with its pause pulse. The 4 bytes
+; are taken one per tick while the line is high and used from the next message on (until
+; then the previous ones are repeated; all zero after the start). While a whole message
+; waits for its turn the FIFO is not read, so every message is sent, in order.
+; The CRC unit gives the recommended CRC directly: it runs MSB first with the polynomial
+; left aligned (0xD000) and starts from 0011, which is the seed 0101 times x^4, i.e. the
+; table step that the recommended method spends on the seed (test_sent.py checks the two
+; are the same for every message it sends).
+;
+; Hart 1, receiver. Measures every falling edge to falling edge period in chip ticks,
+; takes a period of 56 x UT +-20 % as a calibration pulse, and converts each following
+; period P with that pulse's length S: value = round(56 P / S) - 12, computed as
+; round(14 P / (S >> 2)) - 12 by repeated subtraction. After 8 nibbles (status, 6 data,
+; CRC) it checks the CRC and sends 4 bytes to the host:
+;   {flags, status}, d1 d2, d3 d4, d5 d6
+;   flags bit 4: CRC nibble wrong; bit 5: this calibration pulse differs from the previous
+;   one by more than 1/64 of it (only checked between messages received in a row).
+; With RXPAUSE = 1 one pulse after the CRC nibble is skipped as the pause pulse. A period
+; that is no nibble (outside 12 to 27 ticks) drops the message and counts RERR; a
+; calibration pulse inside a message (also counted, except right after a calibration
+; pulse: then the first one was a pause pulse taken while hunting) starts a new message.
+; Data memory for the host (DATA_R): ROK messages reported, RERR errors, RSH:RSL the last
+; calibration pulse in chip ticks.
+.equ TXP, 0
+.equ RXP, 0
+.equ UT, 75
+.equ PACC, 132          ; FRAME - 56 - 8 x 12, FRAME = 284 ticks: pause >= 12 ticks always
+.equ RXPAUSE, 1
+.equ SMINH, 0x0D        ; 56 x 75 x 0.8 = 3360
+.equ SMINL, 0x20
+.equ SMAXH, 0x13        ; 56 x 75 x 1.2 = 5040
+.equ SMAXL, 0xB0
+.equ CUR, 0             ; message being sent: status, d1d2, d3d4, d5d6
+.equ STG, 4             ; host bytes arriving
+.equ SIDX, 8            ; address of the next host byte in STG
+.equ SFULL, 9           ; nonzero: STG holds a whole message
+.equ RSH, 16            ; receiver: last calibration pulse
+.equ RSL, 17
+.equ RVAL, 18           ; nonzero: RSH:RSL belongs to the message before this one
+.equ RFLG, 19
+.equ RERR, 20
+.equ ROK, 21
+.equ RBUF, 22           ; 8 received nibbles
+
+; ---------------------------------------------------------------- hart 0: transmitter
+        high TXP
+        ldi r0, 0xD0
+        ldi r1, 0
+        crcpoly r0, r1
+        ldi r0, 0
+        st r0, CUR
+        st r0, CUR+1
+        st r0, CUR+2
+        st r0, CUR+3
+        st r0, SFULL
+        ldi r0, STG
+        st r0, SIDX
+        tset UT
+msg:    ld r1, SFULL
+        cmpi r1, 0
+        jz m1
+        ld r1, STG
+        st r1, CUR
+        ld r1, STG+1
+        st r1, CUR+1
+        ld r1, STG+2
+        st r1, CUR+2
+        ld r1, STG+3
+        st r1, CUR+3
+        ldi r1, 0
+        st r1, SFULL
+m1:     ldi r0, 0x30
+        ldi r1, 0
+        crcset r0, r1
+        ldi r2, PACC            ; r2 = pause length, less each nibble value
+        ldi r7, 56
+        call pulse              ; calibration pulse
+        ld r0, CUR
+        ldi r6, 15
+        and r6, r0
+        call nib                ; status and communication nibble, not in the CRC
+        ld r0, CUR+1
+        call hi
+        call lo
+        ld r0, CUR+2
+        call hi
+        call lo
+        ld r0, CUR+3
+        call hi
+        call lo
+        crcgh r6
+        shr r6
+        shr r6
+        shr r6
+        shr r6
+        call nib                ; CRC nibble
+        mov r7, r2
+        call pulse              ; pause pulse
+        jmp msg
+
+hi:     mov r6, r0
+        shr r6
+        shr r6
+        shr r6
+        shr r6
+        jmp nibc
+lo:     ldi r6, 15
+        and r6, r0
+nibc:   crc r6, 4
+nib:    sub r2, r6
+        mov r7, r6
+        addi r7, 12
+; One pulse of r7 ticks (12 to 255). Its falling edge comes one chip tick after the next
+; timer boundary and its rising edge 5 ticks later, so every edge sits on the UT grid.
+; The last boundary of the high part is the next pulse's first twait.
+pulse:  twait
+        low TXP
+        ldi r1, 4
+pl:     twait
+        djnz r1, pl
+        twait
+        high TXP
+        addi r7, 0xFA           ; r7 - 6 boundaries here
+ph:     twait
+        ld r4, SFULL            ; staging full: leave the bytes in the FIFO
+        cmpi r4, 0
+        jnz pn
+        rxb.nb r1
+        jz pn
+        ld r4, SIDX
+        st r1, [r4]
+        addi r4, 1
+        cmpi r4, STG+4
+        jnz ps
+        ldi r4, STG
+        st r4, SFULL
+ps:     st r4, SIDX
+pn:     djnz r7, ph
+        ret
+
+; ---------------------------------------------------------------- hart 1: receiver
+hart1:  ldi r0, 0xD0
+        ldi r1, 0
+        crcpoly r0, r1
+        ldi r0, 0
+        st r0, RERR
+        st r0, ROK
+        call edge               ; the first falling edge starts the timer
+rinv:   ldi r0, 0
+        st r0, RVAL
+rh:     call edge
+        call issync
+        jnz rh
+; Calibration pulse S in r2:r3. Successive check, then D = S >> 2 in r4:r5.
+rsync:  ldi r7, 0
+        ld r0, RVAL
+        cmpi r0, 0
+        jz sc3
+        ld r0, RSH
+        ld r1, RSL
+        cmp r2, r0
+        jc sm
+        jnz sg
+        cmp r3, r1
+        jc sm
+sg:     mov r4, r2              ; |S - Sp| in r4:r5
+        mov r5, r3
+        sub r5, r1
+        jnc sg1
+        addi r4, 0xFF
+sg1:    sub r4, r0
+        jmp sd
+sm:     mov r4, r0
+        mov r5, r1
+        sub r5, r3
+        jnc sm1
+        addi r4, 0xFF
+sm1:    sub r4, r2
+sd:     shl r0                  ; r0 = Sp >> 6 (Sp below 16384)
+        shl r0
+        ldi r7, 6
+sd1:    shr r1
+        djnz r7, sd1
+        or r0, r1
+        cmpi r4, 0
+        jnz sc2
+        cmp r0, r5              ; C: limit < difference
+        jnc sc3
+sc2:    ldi r7, 0x20
+sc3:    st r7, RFLG
+        st r2, RSH
+        st r3, RSL
+        ldi r0, 1
+        st r0, RVAL
+        mov r4, r2
+        mov r5, r3
+        ldi r7, 2
+sd2:    shr r5
+        shr r4
+        jnc sd3
+        addi r5, 0x80
+sd3:    djnz r7, sd2
+        ldi r6, RBUF
+rn:     call edge
+        call issync
+        jz rmid
+        call nibv
+        st r7, [r6]
+        addi r6, 1
+        cmpi r6, RBUF+8
+        jnz rn
+        ldi r0, 0x30            ; CRC of the 6 data nibbles
+        ldi r1, 0
+        crcset r0, r1
+        ldi r6, RBUF+1
+rc:     ld r0, [r6]
+        crc r0, 4
+        addi r6, 1
+        cmpi r6, RBUF+7
+        jnz rc
+        crcgh r0
+        shr r0
+        shr r0
+        shr r0
+        shr r0
+        ld r1, RBUF+7
+        cmp r0, r1
+        ld r0, RBUF
+        ld r1, RFLG
+        jz rc1
+        addi r1, 0x10
+rc1:    or r0, r1
+        txb r0
+        ldi r6, RBUF+1
+rp:     ld r0, [r6]
+        shl r0
+        shl r0
+        shl r0
+        shl r0
+        addi r6, 1
+        ld r1, [r6]
+        or r0, r1
+        txb r0
+        addi r6, 1
+        cmpi r6, RBUF+7
+        jnz rp
+        ld r0, ROK
+        addi r0, 1
+        st r0, ROK
+        ldi r6, RXPAUSE
+        cmpi r6, 0
+        jz rnx
+        call edge               ; pause pulse
+rnx:    call edge
+        call issync
+        jz rsync
+nbad:   ld r0, RERR
+        addi r0, 1
+        st r0, RERR
+        jmp rinv
+rmid:   cmpi r6, RBUF           ; right after a calibration pulse: that one was a pause
+        jz rmid1
+        ld r0, RERR
+        addi r0, 1
+        st r0, RERR
+rmid1:  ldi r0, 0
+        st r0, RVAL
+        jmp rsync
+
+; Wait for the next falling edge; r2:r3 = chip ticks since the previous one. The timer
+; restarts the same 4 ticks after every edge it catches, which are added back.
+edge:   waitp RXP, 1
+        waitp.frz RXP, 0
+        tgeth r2
+        tgetl r3
+        ldi r0, 0xFF
+        tsetr r0, r0
+        xor r2, r0
+        xor r3, r0
+        addi r3, 4
+        jnc e1
+        addi r2, 1
+e1:     ret
+
+; Z = 1 when r2:r3 is a calibration pulse length.
+issync: cmpi r2, SMINH
+        jc isn
+        jnz is1
+        cmpi r3, SMINL
+        jc isn
+is1:    cmpi r2, SMAXH
+        jc isy
+        jnz isn
+        cmpi r3, SMAXL+1
+        jc isy
+isn:    ldi r1, 1
+        cmpi r1, 0
+        ret
+isy:    cmp r1, r1
+        ret
+
+; r7 = round(14 P / D) - 12 for P in r2:r3, D in r4:r5; not a nibble: to nbad.
+nibv:   cmpi r2, 0x10           ; 4096 ticks and more: no nibble (and 16 P would overflow)
+        jnc nbad
+        mov r0, r2              ; r0:r1 = 2 P
+        mov r1, r3
+        add r0, r0
+        add r1, r1
+        jnc v1
+        addi r0, 1
+v1:     ldi r7, 4               ; r2:r3 = 16 P
+v2:     add r2, r2
+        add r3, r3
+        jnc v3
+        addi r2, 1
+v3:     djnz r7, v2
+        sub r3, r1              ; 14 P
+        jnc v4
+        addi r2, 0xFF
+v4:     sub r2, r0
+        mov r0, r4              ; + D / 2, to round
+        mov r1, r5
+        shr r1
+        shr r0
+        jnc v5
+        addi r1, 0x80
+v5:     add r3, r1
+        jnc v6
+        addi r2, 1
+v6:     add r2, r0
+        ldi r7, 0
+v7:     cmp r2, r4
+        jc v9
+        jnz v8
+        cmp r3, r5
+        jc v9
+v8:     sub r3, r5
+        jnc v10
+        addi r2, 0xFF
+v10:    sub r2, r4
+        addi r7, 1
+        cmpi r7, 28
+        jnz v7
+        jmp nbad
+v9:     addi r7, 0xF4           ; -12; C = 0: fewer than 12 ticks
+        jnc nbad
+        ret

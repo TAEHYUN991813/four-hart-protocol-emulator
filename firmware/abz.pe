@@ -1,0 +1,196 @@
+; 증분 encoder ABZ: 발생기(hart 0, 속도, 방향, index)와 4체배 계수기(hart 1, index 에서 0, 잘못된 전이 계수)
+; Incremental quadrature encoder signals (docs/abz.md). A and B are two square waves 90
+; degrees apart: four states per cycle, one line changes per state. Forward: A leads B,
+; states (A, B) = 00, 10, 11, 01, 00, ...; reverse the other way. The index Z is high for
+; one state per revolution, the state with A = B = 0 at position 0.
+;
+; Hart 0, generator: A, B, Z out (push-pull). The position p counts states modulo CPR4
+; (data memory CPRH:CPRL, states per revolution, a multiple of 4, set by the host before
+; start); the output is the state of p, Z high when p = 0. Host to chip (FIFO), 5 bytes
+; per move: direction (bit 0: 1 = reverse, B leads A), state period in ticks (2 bytes,
+; at least GMIN), number of states (2 bytes). Moves run back to back; GDONE counts them.
+;
+; Hart 1, counter: A, B, Z in (by default the same pins: one chip counts its own
+; generator). It polls the three lines and counts +1 or -1 for each state change
+; (4 counts per cycle). A change of both A and B at once is not counted and adds to CERR.
+; When Z rises the count is set to 0 and the count it would have had goes to CLASTH:L.
+; Data memory for the host (DATA_R at any time): CNTH:CNTL count (16 bits, two's
+; complement), CERR, CIDX index pulses, CLASTH:CLASTL.
+.equ PA, 0
+.equ PB, 1
+.equ PZ, 2
+.equ MSK, 7             ; (1 << PA) | (1 << PB) | (1 << PZ), A in bit 0 and B in bit 1
+.equ ZM, 4              ; 1 << PZ
+.equ GMIN, 31
+.equ CPRH, 0
+.equ CPRL, 1
+.equ GDIR, 2
+.equ GDONE, 3
+.equ CNTH, 4
+.equ CNTL, 5
+.equ CERR, 6
+.equ CIDX, 7
+.equ CLASTH, 8
+.equ CLASTL, 9
+.equ GPH, 10
+.equ GPL, 11
+.equ TAB, 0xA0          ; counter: 16-entry transition table, (old AB << 2 | new AB)
+
+; ---------------------------------------------------------------- hart 0: generator
+        ld r5, CPRH
+        ld r6, CPRL
+        ldi r3, 0               ; p = 0: state 00 with Z
+        ldi r4, 0
+        ldi r7, ZM
+        wrp r7
+        ldi r0, MSK
+        woe r0
+gcmd:   ld r0, GDONE
+        addi r0, 1
+        st r0, GDONE
+        rxb r0
+        st r0, GDIR
+        rxb r0
+        st r0, GPH
+        rxb r0
+        st r0, GPL
+        rxb r1
+        rxb r2
+        mov r0, r1
+        or r0, r2
+        jz gcmd
+        ld r0, GPH
+        ld r7, GPL
+        tsetr r0, r7            ; the state period, once all 5 bytes are in
+gstep:  ld r0, GDIR             ; the next position
+        cmpi r0, 0
+        jnz grev
+        addi r4, 1
+        jnc g1
+        addi r3, 1
+g1:     cmp r3, r5
+        jnz gout
+        cmp r4, r6
+        jnz gout
+        ldi r3, 0               ; p = CPR4: back to 0
+        ldi r4, 0
+        jmp gout
+grev:   mov r0, r3
+        or r0, r4
+        jnz g3
+        mov r3, r5              ; p = 0: to CPR4 - 1
+        mov r4, r6
+g3:     addi r4, -1
+        jc gout
+        addi r3, -1
+gout:   ldi r7, 3               ; (A, B) = Gray code of p mod 4: 00, 10, 11, 01
+        and r7, r4
+        mov r0, r7
+        shr r0
+        xor r7, r0
+        mov r0, r3
+        or r0, r4
+        jnz g5
+        ldi r0, ZM
+        or r7, r0               ; Z with state 00 at p = 0
+g5:     twait
+        wrp r7                  ; one tick after the period boundary
+        addi r2, -1
+        jc g6
+        addi r1, -1
+g6:     mov r0, r1
+        or r0, r2
+        jnz gstep
+        jmp gcmd
+
+; ---------------------------------------------------------------- hart 1: counter
+; Table: delta of the state number s = 2 B + (A xor B) (00 -> 0, 10 -> 1, 11 -> 2,
+; 01 -> 3): +1 = 1, -1 = 0xFF, none = 0, both lines changed = 0x80.
+hart1:  ldi r1, 0
+tb1:    mov r0, r1              ; r1 = old << 2 | new
+        call snum               ; r2 = s(new)
+        mov r3, r2
+        mov r0, r1
+        shr r0
+        shr r0
+        call snum               ; r2 = s(old)
+        sub r3, r2
+        ldi r0, 3
+        and r3, r0              ; (s(new) - s(old)) mod 4
+        ldi r2, 0
+        cmpi r3, 0
+        jz tb2
+        ldi r2, 1
+        cmpi r3, 1
+        jz tb2
+        ldi r2, 0xFF
+        cmpi r3, 3
+        jz tb2
+        ldi r2, 0x80
+tb2:    mov r0, r1
+        addi r0, TAB
+        st r2, [r0]
+        addi r1, 1
+        cmpi r1, 16
+        jnz tb1
+        ldi r7, MSK
+        ldi r1, 0
+        ldi r2, 0
+        st r1, CNTH
+        st r1, CNTL
+        rdp r3
+        and r3, r7              ; r3 = the last state seen (A, B, Z)
+cpoll:  rdp r0
+        and r0, r7
+        cmp r0, r3
+        jz cpoll
+        mov r4, r3              ; old (A, B, Z)
+        mov r3, r0              ; new
+        mov r5, r4
+        ldi r6, 3
+        and r5, r6
+        shl r5
+        shl r5                  ; old AB << 2
+        and r6, r0              ; new AB
+        or r5, r6
+        addi r5, TAB
+        ld r6, [r5]
+        cmpi r6, 0x80
+        jz cbad
+        add r2, r6              ; count += delta, sign extended
+        jnc c1
+        addi r1, 1
+c1:     cmpi r6, 0xFF
+        jnz c2
+        addi r1, 0xFF
+c2:     ldi r5, ZM              ; Z rising: keep the count, then 0
+        and r0, r5
+        jz cst
+        and r4, r5
+        jnz cst
+        st r1, CLASTH
+        st r2, CLASTL
+        ldi r1, 0
+        ldi r2, 0
+        ld r6, CIDX
+        addi r6, 1
+        st r6, CIDX
+cst:    st r1, CNTH
+        st r2, CNTL
+        jmp cpoll
+cbad:   ld r6, CERR
+        addi r6, 1
+        st r6, CERR
+        jmp c2
+
+; snum: r2 = 2 B + (A xor B) for A = r0 bit 0, B = r0 bit 1.
+snum:   mov r2, r0
+        shr r2
+        ldi r5, 1
+        and r2, r5              ; B
+        mov r6, r0
+        and r6, r5              ; A
+        xor r6, r2
+        add r2, r2
+        or r2, r6
+        ret

@@ -1,0 +1,122 @@
+; APA102 주소 지정 LED 체인 구동: 호스트가 보낸 LED 별 밝기/B/G/R 를 frame buffer 에 모아 start frame, LED frame(111 + 5 bit 밝기), end frame 을 clock(CKI)과 data(SDI) 두 선으로 보낸다
+; Source: APA ELECTRONIC, APA102C data sheet (2018-10-11): "Communication protocol and
+; timing": a start frame of 32 bits 0, taken at the rising edge of CIN with DIN set up before
+; it; each LED frame is the flag 111, 5 bits of brightness (D4 first), then blue, green and
+; red, MSB first; recommended data clock 0 to 5 MHz, clock high and low width above 30 ns,
+; data setup above 10 ns. The end frame (32 bits 1) is not in that copy; it is the one of
+; the APA102 timing figure as quoted by secondary sources (docs/led.md), and 32 bits cover
+; the n/2 extra clock edges a chain of up to 64 LEDs needs.
+; Pins: P0 = CKI (clock to the first LED), P1 = SDI (data). Both are driven low at start.
+; Host to chip (FIFO): n (1 to 32 LEDs; other values are ignored), then 4 bytes per LED,
+; first LED first: brightness (low 5 bits used), blue, green, red. The chip answers n when
+; the frame has been sent.
+; Data memory: 0x00 HALF, ticks per clock half period (DATA_W before the run; 0 = 5, i.e.
+; 2.5 MHz). Below 5 the low half of a byte's last bit (bit, next byte fetch) does not fit
+; (STATUS late flag). Bytes 0x1C-0x1F hold the start frame (0); the LED frames follow at
+; 0x20 (frame buffer) and the end frame (4 x FFh) right after them, so one loop sends all.
+.equ CKI, 0
+.equ SDI, 1
+.equ HALF, 0x00
+.equ DEFHALF, 5
+.equ SF, 0x1C
+
+        low CKI
+        low SDI
+        ld r6, HALF
+        test r6, r6
+        jnz h1
+        ldi r6, DEFHALF
+h1:     ldi r7, 0
+        ldi r0, 0
+        st r0, SF
+        st r0, SF+1
+        st r0, SF+2
+        st r0, SF+3
+
+cmd:    rxb r3                  ; LED count
+        test r3, r3
+        jz cmd
+        cmpi r3, 33
+        jnc cmd                 ; more than 32: ignored
+        mov r4, r3
+        ldi r2, 0x20
+fill:   rxb r0                  ; brightness
+        ldi r5, 0x1F
+        and r0, r5
+        ldi r5, 0xE0
+        or r0, r5               ; flag 111
+        st r0, [r2]
+        addi r2, 1
+        ldi r5, 3
+fl3:    rxb r0                  ; blue, green, red
+        st r0, [r2]
+        addi r2, 1
+        djnz r5, fl3
+        djnz r3, fill
+        ldi r0, 0xFF            ; end frame after the last LED frame
+        ldi r5, 4
+fe:     st r0, [r2]
+        addi r2, 1
+        djnz r5, fe
+
+        mov r3, r4              ; bytes = 4 (start) + 4 n + 4 (end)
+        shl r3
+        shl r3
+        addi r3, 8
+        ldi r2, SF
+        ld r0, [r2]
+        addi r2, 1
+        tsetr r7, r6
+        twait
+; Each bit: falling edge, the bit on SDI (MSB first) for the whole low half, rising edge
+; (the LED takes SDI). The 8 bits are written out so that the next byte is fetched in the
+; low half of bit 0: at most 4 instructions in a half, so HALF = 5 ticks still fits.
+byte:
+        twait
+        low CKI                 ; bit 7
+        shout r0, SDI
+        twait
+        high CKI
+        twait
+        low CKI                 ; bit 6
+        shout r0, SDI
+        twait
+        high CKI
+        twait
+        low CKI                 ; bit 5
+        shout r0, SDI
+        twait
+        high CKI
+        twait
+        low CKI                 ; bit 4
+        shout r0, SDI
+        twait
+        high CKI
+        twait
+        low CKI                 ; bit 3
+        shout r0, SDI
+        twait
+        high CKI
+        twait
+        low CKI                 ; bit 2
+        shout r0, SDI
+        twait
+        high CKI
+        twait
+        low CKI                 ; bit 1
+        shout r0, SDI
+        twait
+        high CKI
+        twait
+        low CKI                 ; bit 0
+        shout r0, SDI
+        ld r0, [r2]             ; next byte
+        addi r2, 1
+        twait
+        high CKI
+        djnz r3, byte
+        twait
+        low CKI
+        low SDI
+        txb r4
+        jmp cmd

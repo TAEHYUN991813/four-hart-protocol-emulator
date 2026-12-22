@@ -1,0 +1,340 @@
+; PSI5 센서 흉내(hart 0)와 수신 channel(hart 1): Manchester 125/189 kbit/s(0 = 상승, 1 = 하강), start bit 2개, 10 bit data LSB 먼저, 짝수 parity 또는 CRC3(x^3+x+1, 111), 비동기 주기와 sync pulse 뒤 time slot 1~3
+; PSI5 on the logic side of a transceiver (docs/psi5.md). P0 DATA: the sensor's current
+; as a logic level (high = the modulation current), driven by hart 0, read by hart 1;
+; idle low. P1 SYNC: the ECU's sync pulse as a logic level (high while the supply is
+; raised), an input to both harts. Both harts on P0 are a loopback.
+; Bits: Manchester, a 0 rises in the middle of the bit, a 1 falls (MMA51xxL 4.3.1); each
+; half is H ticks: 100 (125 kbit/s) or 66 (189.4 kbit/s). Frame: two start bits 0, 0,
+; data D0..D9, then even parity (the frame has an even number of 1s) or the CRC: x^3 + x + 1
+; with seed 111 over D0..D9 and three 0s, sent C2 C1 C0 (MMA51xxL 4.3.2, 4.3.3). The CRC
+; unit computes the same value as a direct CRC from 010 over D0..D9.
+; Data memory 0x00 mode: bit 0 synchronous, bit 1 CRC (else parity), bit 2 189 kbit/s.
+; Hart 0, sensor. Asynchronous: frames with a gap of 0x01, 0x02 ticks after each (0 =
+; 3,650: one frame per 250 us at 125 kbit/s with parity). Synchronous: after each rising
+; edge of SYNC, slots 1..n (0x03, 0 = 1): slot 1 starts 0x04, 0x05 ticks after the edge
+; (0 = 1,275: 51 us), slots 2 and 3 0x06, 0x07 and 0x08, 0x09 ticks after the end of the
+; frame before (0 = 1,000 and 1,275: 195 and 350 us after the edge at 125 kbit/s with
+; parity). Slot data at 0x0A + 2(k-1) (lo, hi); 3 host bytes k (1..3), lo, hi change it,
+; taken while the sensor waits. 0x10 frames sent.
+; Hart 1, receiver. A rising edge on SYNC restarts the slot count; a rising edge on DATA
+; is the middle of the first start bit; each later bit is read in its first half, 1.5
+; halves after the last middle edge, and its middle edge must come within one half.
+; Host: slot (0 asynchronous or before a sync, else 1, 2, 3 in order), D7..D0, D9 D8 in
+; bits 1..0 with bit 7 = check failed, bit 6 = second start bit not 0. 0x11 frames read,
+; 0x12 with an error, 0x13 cut (no middle edge).
+.equ DAT, 0
+.equ SYN, 1
+.equ M_MODE, 0x00
+.equ S_GH, 0x01
+.equ S_GL, 0x02
+.equ S_N, 0x03
+.equ S_T, 0x04                  ; 0x04..0x09 slot times
+.equ S_D, 0x0A                  ; 0x0A..0x0F slot data
+.equ C_TX, 0x10
+.equ C_RX, 0x11
+.equ C_ERR, 0x12
+.equ C_CUT, 0x13
+.equ K_H, 0x14                  ; half bit in ticks
+.equ K_15, 0x15                 ; 1.5 halves
+.equ S_SV, 0x16                 ; sensor: a saved register
+
+; ---------------------------------------------------------------- hart 0: sensor
+; r0 bits, r1 count, r2 check bits, r3 complement, r4 data pointer, r5 slots left,
+; r6 r7 times / temp
+        low DAT
+        call kset
+        ld r0, S_N
+        cmpi r0, 0
+        jnz s1
+        ldi r0, 1
+        st r0, S_N
+s1:     ld r0, S_T              ; default slot times
+        ld r1, S_T+1
+        or r0, r1
+        jnz s2
+        ldi r0, 0x04            ; 1,275
+        st r0, S_T
+        st r0, S_T+4
+        ldi r0, 0xFB
+        st r0, S_T+1
+        st r0, S_T+5
+        ldi r0, 0x03            ; 1,000
+        st r0, S_T+2
+        ldi r0, 0xE8
+        st r0, S_T+3
+s2:     ld r0, S_GH
+        ld r1, S_GL
+        or r0, r1
+        jnz sloop
+        ldi r0, 0x0E            ; 3,650
+        st r0, S_GH
+        ldi r0, 0x42
+        st r0, S_GL
+sloop:  ld r0, M_MODE
+        shr r0
+        jc ssync
+        ldi r4, S_D             ; asynchronous
+        call sprep
+        call semit
+        call shost
+        ld r6, S_GH
+        ld r7, S_GL
+        tsetr r6, r7
+        twait
+        jmp sloop
+ssync:  ldi r6, 0x01            ; wait for SYNC to rise, taking host bytes meanwhile
+        ldi r7, 0
+        tsetr r6, r7
+        waitp.to SYN, 1
+        jnz ss1
+        call shost
+        jmp ssync
+ss1:    ld r5, S_N
+        ldi r3, S_T
+        ldi r4, S_D
+ss2:    st r3, S_SV
+        call sprep              ; the check bits before the slot time
+        ld r3, S_SV
+        ld r6, [r3]             ; slot time from the edge or from the last frame's end
+        addi r3, 1
+        ld r7, [r3]
+        addi r3, 1
+        st r3, S_SV
+        tsetr r6, r7
+        twait
+        call semit
+        ld r3, S_SV
+        addi r4, 2
+        djnz r5, ss2
+        waitp SYN, 0
+        jmp ssync
+; The data at [r4] into r0 (lo), r1 (hi) and the check bits into r2 (from bit 7).
+sprep:  ld r0, [r4]
+        mov r7, r4
+        addi r7, 1
+        ld r1, [r7]
+        ldi r2, 0x40            ; CRC: 011 from 010, left aligned
+        ldi r3, 0x60
+        ld r7, M_MODE
+        ldi r6, 2
+        test r7, r6
+        jnz sp1
+        ldi r2, 0               ; parity: x + 1 from 0
+        ldi r3, 0x80
+sp1:    ldi r6, 0
+        crcset r2, r6
+        crcpoly r3, r6
+        mov r2, r0              ; D0..D9 into the CRC unit, D0 first
+        ldi r6, 8
+sp2:    crc r2, 1
+        shr r2
+        djnz r6, sp2
+        mov r2, r1
+        crc r2, 1
+        shr r2
+        crc r2, 1
+        crcgh r2
+        ret
+; The frame: every half exactly H ticks, each level change one tick after a boundary
+; (the first half of the first start bit, low like the idle line, is shorter).
+semit:  ld r7, K_H
+        ldi r6, 0
+        tsetr r6, r7
+        ldi r3, 0xFF            ; start bits 0, 0
+        ldi r7, 2
+        jmp se1
+se0:    twait
+se1:    shout r6, DAT
+        twait
+        shout r3, DAT
+        djnz r7, se0
+        mov r3, r0              ; D0..D7
+        ldi r6, 0xFF
+        xor r3, r6
+        ldi r7, 8
+se2:    twait
+        shout.lsb r0, DAT
+        twait
+        shout.lsb r3, DAT
+        djnz r7, se2
+        mov r3, r1              ; D8, D9
+        ldi r6, 0xFF
+        xor r3, r6
+        ldi r7, 2
+se3:    twait
+        shout.lsb r1, DAT
+        twait
+        shout.lsb r3, DAT
+        djnz r7, se3
+        mov r3, r2              ; P, or C2 C1 C0
+        ldi r6, 0xFF
+        xor r3, r6
+        ldi r7, 1
+        ld r6, M_MODE
+        ldi r1, 2
+        test r6, r1
+        jz se4
+        ldi r7, 3
+se4:    twait
+        shout r2, DAT
+        twait
+        shout r3, DAT
+        djnz r7, se4
+        twait
+        low DAT                 ; idle
+        ld r0, C_TX
+        addi r0, 1
+        st r0, C_TX
+        ret
+; Host bytes k, lo, hi: new data for slot k.
+shost:  rxb.nb r0
+        jz shx
+        addi r0, -1
+        shl r0
+        addi r0, S_D
+        rxb r1
+        st r1, [r0]
+        addi r0, 1
+        rxb r1
+        st r1, [r0]
+shx:    ret
+; H and 1.5 H by the rate bit (both harts).
+kset:   ld r0, M_MODE
+        ldi r1, 4
+        test r0, r1
+        ldi r0, 100
+        ldi r1, 150
+        jz ks1
+        ldi r0, 66
+        ldi r1, 99
+ks1:    st r0, K_H
+        st r1, K_15
+        ret
+
+; ---------------------------------------------------------------- hart 1: receiver
+; r0 temp, r1 bits in (shin.lsb: the last in bit 7), r2 D7..D0, r3 D9 D8 and flags,
+; r4 check bits, r5 slot, r6 0, r7 pins / count
+hart1:  call kset
+        ldi r6, 0
+        ldi r5, 0
+        rdp r7
+rl0:    rdp r0                  ; rising edges of SYNC (slot count) or DATA (a frame)
+        mov r1, r0
+        xor r1, r7
+        mov r7, r0
+        and r1, r0
+        jz rl0
+        ldi r0, 2
+        test r1, r0
+        jz rl1
+        ldi r5, 0
+        jmp rl0
+rl1:    ld r0, M_MODE           ; DATA rose: the middle of the first start bit
+        shr r0
+        jnc rl2
+        cmpi r5, 3
+        jz rl2
+        addi r5, 1
+rl2:    call rbit               ; the second start bit
+        jz rcut
+        mov r3, r1              ; its value in bit 7
+        ldi r7, 8
+rl3:    call rbit               ; D0..D7
+        jz rcut
+        djnz r7, rl3
+        mov r2, r1
+        call rbit               ; D8, D9
+        jz rcut
+        call rbit
+        jz rcut
+        shr r3                  ; flags: bit 6 = second start bit 1
+        ldi r0, 0x40
+        and r3, r0
+        shr r1                  ; D9 D8 down to bits 1..0
+        shr r1
+        shr r1
+        shr r1
+        shr r1
+        shr r1
+        or r3, r1
+        ldi r4, 0               ; check bits, first in the highest place
+        ldi r7, 1
+        ld r0, M_MODE
+        ldi r1, 2
+        test r0, r1
+        jz rl4
+        ldi r7, 3
+rl4:    call rbit
+        jz rcut
+        shl r4
+        shl r1
+        jnc rl5
+        addi r4, 1
+rl5:    djnz r7, rl4
+        ldi r0, 0x40            ; the expected check bits, as the sensor computes them
+        ldi r1, 0x60
+        mov r7, r4              ; (keep the received bits)
+        ldi r4, 2
+        ld r6, M_MODE
+        test r6, r4
+        jnz rl6
+        ldi r0, 0
+        ldi r1, 0x80
+rl6:    ldi r6, 0
+        crcset r0, r6
+        crcpoly r1, r6
+        mov r0, r2
+        ldi r4, 8
+rl7:    crc r0, 1
+        shr r0
+        djnz r4, rl7
+        mov r0, r3
+        crc r0, 1
+        shr r0
+        crc r0, 1
+        crcgh r0                ; P in bit 7, or C2 C1 C0 in 7..5
+        ld r1, M_MODE
+        ldi r4, 2
+        test r1, r4
+        ldi r4, 5               ; CRC: C2 C1 C0 down from bits 7..5
+        jnz rl8
+        ldi r4, 7               ; parity: P down from bit 7
+rl8:    shr r0                  ; down to the number of check bits
+        djnz r4, rl8
+        cmp r0, r7
+        jz rl9
+        ldi r0, 0x80
+        or r3, r0
+rl9:    ld r0, C_RX
+        addi r0, 1
+        st r0, C_RX
+        mov r0, r3
+        ldi r1, 0xC0
+        and r0, r1
+        jz rl10
+        ld r0, C_ERR
+        addi r0, 1
+        st r0, C_ERR
+rl10:   txb r5
+        txb r2
+        txb r3
+        rdp r7
+        jmp rl0
+rcut:   ld r0, C_CUT
+        addi r0, 1
+        st r0, C_CUT
+        rdp r7
+        jmp rl0
+; One bit: its first half 1.5 halves after the last middle edge, then its middle edge
+; within one half. The bit goes into r1 bit 7 (r1 shifted right); Z = 1: no middle edge.
+rbit:   ld r0, K_15
+        tsetr r6, r0
+        twait
+        shin.lsb r1, DAT
+        ld r0, K_H
+        tsetr r6, r0
+        jz rb0
+        waitp.to DAT, 0         ; a 1 falls
+        ret
+rb0:    waitp.to DAT, 1         ; a 0 rises
+        ret

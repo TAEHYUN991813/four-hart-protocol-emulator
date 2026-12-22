@@ -1,0 +1,544 @@
+; MIL-STD-1553B bus controller(hart 0)와 remote terminal(hart 1): 1 Mbit/s Manchester II, command/status 와 data sync, 홀수 parity, 응답 시간, 무응답 시간 초과
+; MIL-STD-1553B on the logic side of transceivers (docs/mil1553.md). 1 Mbit/s, a bit is
+; 25 ticks; half a bit (12.5 ticks) is sent as 12 + 13 ticks.
+; Logic pins, as on a transceiver: TXP high = drive the bus positive, TXN high = negative,
+; both low = do not drive. RP/RN are the receiver outputs: RP high = bus positive, RN high
+; = bus negative, both low = bus idle. The BC (TX on P0/P1) and the RT (TX on P4/P5) both
+; listen on RP/RN (P2/P3), the bus. A word is a 3-bit-time sync (command/status: positive
+; then negative; data: negative then positive), 16 bits most significant first, and an odd
+; parity bit; a 1 is positive then negative.
+; Both harts write the whole port (wrp) while they transmit. Each hart enables only its own
+; TX pair, and wrp writes only the running hart's own output register (one per hart since
+; the int1 RTL), so the other hart's TX pins read 0 (not driving) while one sends because
+; that hart left its port at 0 after its last word: the bus is half duplex.
+;
+; BC (hart 0). Host to chip (FIFO): command high byte, low byte, then the data words to
+; send (two bytes each, high first) when the command is a receive command (T/R = 0: word
+; count words, 0 = 32) or a mode code from 16 on with T/R = 0 (one word). The BC sends the
+; command and its data words back to back, waits for the status word (its sync must start
+; within 12.6 us of the middle of the last parity bit, so a status mid-sync up to 14.1 us
+; is taken), then for the data words of a transmit command. Chip to host: code, status
+; high, low, response time high, low (ticks of 40 ns from the middle of the BC's last
+; parity bit to the middle of the status sync), then the received data words for code 0.
+; Codes: 0 good, 1 no response, 2 invalid response word, 3 status of another address,
+; 4 wrong number of data words, 5 broadcast and nothing answered, 6 broadcast answered.
+;
+; RT (hart 1) at the address in data memory RTADR (host, read at start), also
+; taking broadcast (31). It stores received data words in its buffer (0xA0, 32 words) and
+; sends transmit-command data from the same buffer. Status word: address, message error
+; (ME), broadcast command received (BCR). A message with an invalid data word or the
+; wrong number of words sets ME and gets no answer; a broadcast receive message sets BCR
+; and gets no answer; mode code 2 (transmit status word) returns the kept status; any
+; other valid command clears ME and BCR. The status sync starts RTDLY ticks plus a fixed
+; time after the end of the message: about 6 us response time.
+.equ BTXP, 0
+.equ BTXN, 1
+.equ RP, 2
+.equ RN, 3
+.equ RTXP, 4
+.equ RTXN, 5
+.equ BPOS, 1            ; port values: 1 << BTXP, 1 << BTXN, 1 << RTXP, 1 << RTXN
+.equ BNEG, 2
+.equ TPOS, 16
+.equ TNEG, 32
+.equ RPM, 4             ; 1 << RP
+.equ RM, 12             ; (1 << RP) | (1 << RN)
+.equ RTDLY, 50          ; RT response delay
+.equ BCTMO, 300         ; BC no-response time-out (ticks after its last word)
+.equ RTOFS, 22          ; added to the BC's response time count
+.equ FB, 0x20           ; BC data words (frame buffer, 64 bytes)
+.equ RBUF, 0xA0         ; RT data words (64 bytes)
+.equ TXC, 0             ; txmsg: data words still to send
+.equ TXA, 1             ; txmsg: address of the next data word
+.equ BCH, 2             ; BC: command
+.equ BCL, 3
+.equ BCK, 4             ; BC: data words still expected
+.equ BCP, 5             ; BC: store address
+.equ BCSH, 6            ; BC: status received
+.equ BCSL, 7
+.equ BCTH, 8            ; BC: response time
+.equ BCTL, 9
+.equ BCR4, 10
+.equ RTADR, 11          ; RT address (host)
+.equ RME, 12            ; RT: 0x04 when the message error bit is set
+.equ RBCR, 13           ; RT: 0x10 when the broadcast command received bit is set
+.equ RCH, 14            ; RT: command being handled
+.equ RCL, 15
+.equ RPTR, 16           ; RT: store address
+.equ RBC, 17            ; RT: address bits of the command (0xF8: broadcast)
+.equ RCMD, 18           ; RT counters: valid commands to this RT (or broadcast)
+.equ RRSP, 19           ;   status words sent
+.equ RWERR, 20          ;   invalid command words
+.equ RMERR, 21          ;   message errors (bad data word, word count)
+.equ RTXC, 22           ; RT: data words to send after the status word
+.equ RTA3, 23           ; RT: RTADR << 3
+
+; ---------------------------------------------------------------- hart 0: bus controller
+        ldi r0, 0x80            ; parity as a 1-bit CRC (x + 1), left aligned
+        ldi r1, 0
+        crcpoly r0, r1
+        low BTXP
+        low BTXN
+bci:    rxb r1
+        rxb r2
+        st r1, BCH
+        st r2, BCL
+        call nwds
+        ldi r3, 0               ; data words the BC sends
+        ldi r4, 0               ; data words the RT sends
+        cmpi r5, 0
+        jnz bc1
+        mov r3, r6
+        jmp bc2
+bc1:    mov r4, r6
+bc2:    st r4, BCK
+        st r3, TXC
+        ldi r4, FB
+        st r4, TXA
+        add r3, r3
+        jz bc4
+bc3:    rxb r0                  ; the data words from the host into the frame buffer
+        st r0, [r4]
+        addi r4, 1
+        djnz r3, bc3
+bc4:    ldi r4, FB
+        st r4, BCP
+        ld r1, BCH
+        ld r2, BCL
+        ldi r3, BNEG
+        ldi r4, BPOS
+        tset 100                ; at least 4 us of idle bus before a message
+        twait
+        tset 25
+        call txmsg
+        tset BCTMO
+        ld r0, BCH
+        cmpi r0, 0xF8
+        jnc bcbr                ; address 31: broadcast
+        waitp.to.frz RP, 1      ; the status sync begins
+        jz bcnr
+        tgeth r5
+        tgetl r6
+        st r5, BCTH
+        st r6, BCTL
+        ldi r0, RPM
+        ldi r5, 30
+        call rxw
+        jnz bcwe
+        st r1, BCSH
+        st r2, BCSL
+        st r4, BCR4
+bcw:    twait                   ; 0.7 us into the next word slot
+        shin r7, RN
+        jz bcend                ; no data sync
+        ldi r0, 8               ; RN high: a data word
+        ldi r5, 44
+        call rxw
+        jnz bcwe
+        ld r6, BCK
+        cmpi r6, 0
+        jz bccnt                ; more words than the command asked for
+        addi r6, -1
+        st r6, BCK
+        ld r6, BCP
+        st r1, [r6]
+        addi r6, 1
+        st r2, [r6]
+        addi r6, 1
+        st r6, BCP
+        jmp bcw
+bcend:  shin r7, RP
+        jnz bccnt               ; a command/status sync instead of a data word
+        ld r6, BCK
+        cmpi r6, 0
+        jnz bccnt               ; fewer words than asked for
+        ld r0, BCSH             ; status address = command address
+        ld r1, BCH
+        xor r0, r1
+        ldi r1, 0xF8
+        and r0, r1
+        ldi r0, 3
+        jnz bcrep
+        ldi r0, 0
+        jmp bcrep
+bcnr:   ldi r0, 1
+        jmp bcr0
+bcwe:   ldi r0, 2
+        jmp bcr0
+bccnt:  ldi r0, 4
+        jmp bcrep
+bcbr:   waitp.to RP, 1          ; broadcast: the bus must stay idle
+        ldi r0, 5
+        jz bcr0
+        ldi r0, 6
+bcr0:   ldi r1, 0
+        st r1, BCSH
+        st r1, BCSL
+        st r1, BCTH
+        st r1, BCTL
+        st r1, BCR4
+        ldi r1, FB              ; no data words reported
+        st r1, BCP
+; Report. Response time = (BCTMO + 50 + RTOFS) - frozen count - rxw's count.
+bcrep:  txb r0
+        ld r1, BCSH
+        txb r1
+        ld r1, BCSL
+        txb r1
+        cmpi r0, 1
+        ldi r5, 0
+        ldi r6, 0
+        jz bcr2
+        cmpi r0, 2
+        jz bcr2
+        cmpi r0, 5
+        jnc bcr2
+        ldi r5, 1               ; BCTMO + 50 + RTOFS = 372 = 0x174
+        ldi r6, 0x74
+        ld r1, BCTL
+        sub r6, r1
+        jnc bcr1
+        addi r5, -1
+bcr1:   ld r1, BCTH
+        sub r5, r1
+        ld r1, BCR4
+        sub r6, r1
+        jnc bcr2
+        addi r5, -1
+bcr2:   txb r5
+        txb r6
+        cmpi r0, 0
+        jnz bci
+        ld r6, BCP              ; the data words received
+        ldi r5, FB
+bcr3:   cmp r5, r6
+        jz bci
+        ld r1, [r5]
+        txb r1
+        addi r5, 1
+        jmp bcr3
+
+; ---------------------------------------------------------------- hart 1: remote terminal
+hart1:  ldi r0, 0x80
+        ldi r1, 0
+        crcpoly r0, r1
+        low RTXP
+        low RTXN
+        ldi r0, 0
+        st r0, RME
+        st r0, RBCR
+        ld r0, RTADR
+        shl r0
+        shl r0
+        shl r0
+        st r0, RTA3
+rtw:    waitp RP, 1             ; a command sync begins
+        ldi r0, RPM
+        ldi r5, 30
+        call rxw
+        jnz rtwe
+        st r1, RCH
+        st r2, RCL
+        mov r0, r1
+        ldi r3, 0xF8
+        and r0, r3              ; address << 3
+        ld r3, RTA3
+        cmp r0, r3
+        jz rtm
+        cmpi r0, 0xF8
+        jnz rtskip              ; not for this terminal
+rtm:    st r0, RBC              ; 0xF8: broadcast
+        ldi r0, RBUF
+        st r0, RPTR
+rtl:    twait                   ; 0.7 us into the next word slot
+        shin r7, RN
+        jz rtend
+        ldi r0, 8
+        ldi r5, 44
+        call rxw
+        jnz rtme
+        ld r6, RPTR
+        cmpi r6, RBUF+64
+        jz rtme                 ; more than 32 data words
+        st r1, [r6]
+        addi r6, 1
+        st r2, [r6]
+        addi r6, 1
+        st r6, RPTR
+        jmp rtl
+rtend:  shin r7, RP
+        jnz rtme                ; a command sync right after: not handled, message error
+        tset RTDLY              ; idle: the message has ended
+        ld r1, RCH
+        ld r2, RCL
+        call nwds
+        ld r0, RPTR             ; words received = (RPTR - RBUF) / 2
+        addi r0, 0x60
+        shr r0
+        ld r1, RBC
+        cmpi r5, 0
+        jnz rtt
+        cmp r0, r6              ; receive command: the right number of words
+        jnz rtme
+        ldi r0, 0
+        st r0, RME
+        st r0, RTXC
+        cmpi r1, 0xF8
+        jz rtbc                 ; broadcast: BCR, no answer
+        st r0, RBCR
+        jmp rtans
+rtt:    cmpi r0, 0              ; transmit command: no data words may come
+        jnz rtme
+        cmpi r1, 0xF8
+        jz rtme                 ; a broadcast transmit command: no answer
+        st r6, RTXC
+        cmpi r7, 2
+        jz rtans                ; mode code 2: the kept status
+        ldi r0, 0
+        st r0, RME
+        st r0, RBCR
+rtans:  ld r6, RTXC
+        st r6, TXC
+        ldi r6, RBUF
+        st r6, TXA
+        ld r1, RTA3
+        ld r0, RME
+        or r1, r0
+        ld r2, RBCR
+        ldi r3, TNEG
+        ldi r4, TPOS
+        twait                   ; RTDLY
+        tset 25
+        call txmsg
+        ld r0, RRSP
+        addi r0, 1
+        st r0, RRSP
+        ld r0, RCMD
+        addi r0, 1
+        st r0, RCMD
+        jmp rtw
+rtbc:   ldi r0, 0x10
+        st r0, RBCR
+        ld r0, RCMD
+        addi r0, 1
+        st r0, RCMD
+        jmp rtw
+rtme:   ldi r0, 4
+        st r0, RME
+        ld r0, RMERR
+        addi r0, 1
+        st r0, RMERR
+        jmp rtskip
+rtwe:   ld r0, RWERR
+        addi r0, 1
+        st r0, RWERR
+; Wait for 2.6 us of idle bus.
+rtskip: ldi r3, RM
+rts1:   ldi r5, 16
+rts2:   rdp r0
+        and r0, r3
+        jnz rts1
+        djnz r5, rts2
+        jmp rtw
+
+; ---------------------------------------------------------------- shared routines
+; nwds: r1:r2 = command word. Returns r6 = data words in the message, r5 = 4 for T/R = 1
+; (else 0), r7 = the mode code for subaddress 0 or 31 (else 0xFF).
+nwds:   ldi r0, 0x1F
+        mov r6, r2
+        and r6, r0
+        ldi r7, 0xFF
+        ldi r0, 3
+        and r0, r1
+        ldi r3, 0xE0
+        and r3, r2
+        or r0, r3
+        jz nwm
+        cmpi r0, 0xE3
+        jz nwm
+        cmpi r6, 0
+        jnz nw1
+        ldi r6, 32
+nw1:    ldi r5, 4
+        and r5, r1
+        ret
+; A mode command takes the same number of instructions for every code, and no more than
+; the longest other command: the RT calls this between `tset RTDLY` and its answer.
+nwm:    mov r7, r6              ; mode code: one data word from code 16 on
+        addi r6, 0xF0           ; C = 1 from code 16 on
+        ldi r6, 0
+        rlc r6
+        ldi r5, 4
+        and r5, r1
+        ret
+
+; txmsg: send r1:r2 with a command/status sync, then TXC data words from TXA, back to
+; back. r3 = the port value for negative, r4 for positive. Period 25 must be running: the
+; sync starts one tick after the next twait. Returns with the bus idle (port 0), one tick
+; after the end of the last parity bit.
+txmsg:  mov r0, r4
+        jmp txs
+; One bit per period: first half from wrp r0, second half from wrp r7 12 ticks later.
+; The next bit's level is found in the fixed 11 ticks between; r1 is refilled from r2
+; after 8 bits and with the parity bit after 16.
+txb:    twait
+        wrp r0
+        shl r1
+        jc txb1
+        mov r0, r3
+        jmp txb2
+txb1:   mov r0, r4
+        nop
+txb2:   nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        wrp r7
+        mov r7, r0
+        xor r7, r3
+        xor r7, r4
+        cmpi r6, 11
+        jz txr1
+        cmpi r6, 3
+        jz txr2
+txb3:   djnz r6, txb
+        ld r6, TXC              ; parity bit sent: another data word?
+        cmpi r6, 0
+        jz txend
+; A word: sync (r0 = its first level; after a parity bit r0 is the negative level,
+; because r1 has run out of ones), then the bits.
+txs:    twait                   ; +0
+        wrp r0                  ; +1: sync, first half
+        mov r7, r0
+        xor r7, r3
+        xor r7, r4
+        cmp r0, r3
+        jnz txs1
+        ld r6, TXC              ; a data word: the next two bytes
+        addi r6, -1
+        st r6, TXC
+        ld r6, TXA
+        ld r1, [r6]
+        addi r6, 1
+        ld r2, [r6]
+        addi r6, 1
+        st r6, TXA
+txs1:   twait                   ; +25
+        ldi r6, 0               ; odd parity bit, as bit 7 of r5
+        crcset r6, r6
+        crc r1, 8
+        crc r2, 8
+        crcgh r5
+        ldi r6, 0x80
+        xor r5, r6
+        and r5, r6
+        nop
+        nop
+        nop
+        nop
+        wrp r7                  ; +38: sync, second half (37 + 38 ticks)
+        shl r1                  ; first data bit
+        jc txs2
+        mov r0, r3
+        jmp txs3
+txs2:   mov r0, r4
+        nop
+txs3:   mov r7, r0
+        xor r7, r3
+        xor r7, r4
+        ldi r6, 17
+        twait                   ; +50
+        jmp txb
+txend:  twait
+        wrp r6                  ; idle
+        ret
+txr1:   mov r1, r2
+        jmp txb3
+txr2:   mov r1, r5
+        jmp txb3
+
+; rxw: receive one word. r0 = RPM when the first half of a command/status sync was seen,
+; else (data sync) anything else. The middle of the sync must come at most 50 ticks later
+; and at least 50 - r5 ticks later (r5 = 30 from an idle bus, 44 inside a message).
+; Returns r1:r2 = the 16 bits, r4 = ticks left of 50 at the middle of the sync, r7 = 0 and
+; Z = 1 for a good word (else r7: 1 no sync, 2 bad sync, 3 bad bit, 4 even parity, Z = 0).
+; A good word leaves period 16 running from 13 ticks after the last mid-bit crossing, so
+; the caller's next twait looks 0.7 us into the next word slot.
+rxw:    mov r3, r0
+        tset 50
+        cmpi r0, RPM
+        jnz rxd
+        waitp.to.frz RN, 1      ; command/status sync: the negative half begins
+        jmp rxm
+rxd:    waitp.to.frz RP, 1      ; data sync: the positive half begins
+rxm:    tgetl r4
+        tset 16
+        ldi r7, 1
+        jz rxe
+        cmp r5, r4
+        jc rxe                  ; the middle came too soon after the call: no sync
+        ldi r7, 2
+        ldi r6, 0
+        crcset r6, r6
+        ldi r6, 17
+        twait                   ; 0.8 us after the middle: the second half
+        tset 22                 ; bit 1 sampled 1.74 us after the middle
+        shin r0, RP
+        shin r0, RN
+        ldi r5, 3
+        and r0, r5
+        cmpi r3, RPM
+        jz rxs1
+        cmpi r0, 2              ; data sync: now positive
+        jnz rxe
+        jmp rxs2
+rxs1:   cmpi r0, 1              ; command/status sync: now negative
+        jnz rxe
+rxs2:   ldi r7, 3
+; Each bit: sample its first half (0.74 us after the previous mid-bit crossing: the middle
+; of the window that +-150 ns crossings leave), wait for its mid-bit crossing, restart the
+; timer there.
+rxb:    twait
+        shin r2, RP
+        jz rx0
+        shin r0, RN
+        jnz rxe                 ; both high
+        waitp.to RN, 1
+        jz rxe                  ; no mid-bit crossing
+        tset 15
+        shin r0, RP
+        jnz rxe
+        jmp rxn
+rx0:    shin r0, RN
+        jz rxe                  ; neither
+        waitp.to RP, 1
+        jz rxe
+        tset 15
+        shin r0, RN
+        jnz rxe
+rxn:    addi r6, -1
+        jz rxp
+        cmpi r6, 9
+        jz rx8
+        cmpi r6, 1
+        jnz rxb
+        mov r5, r2
+        crc r5, 8
+        jmp rxb
+rx8:    mov r1, r2
+        crc r1, 8
+        jmp rxb
+rxp:    crc r2, 1               ; the parity bit
+        mov r2, r5
+        crcgh r0
+        ldi r7, 4
+        cmpi r0, 0x80
+        jnz rxe
+        ldi r7, 0
+        tset 16
+        ret
+rxe:    cmpi r7, 0
+        ret

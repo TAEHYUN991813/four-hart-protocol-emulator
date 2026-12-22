@@ -1,0 +1,28 @@
+; SPI 마스터(mode 0): 호스트가 길이와 데이터를 주면 전이중 전송 후 수신 바이트를 돌려줌
+; P0=SCK, P1=MOSI, P2=MISO, P3=CS_N. HALF = half period in ticks.
+.equ HALF, 10
+.equ SCK, 0
+.equ MOSI, 1
+.equ MISO, 2
+.equ CS, 3
+
+        high CS
+        low SCK
+        low MOSI
+next:   rxb r2
+        low CS
+xfer:   rxb r0
+        ldi r1, 8
+        ldi r3, 0
+        tset HALF               ; per byte: the wait for the host lies outside the period
+bit:    shout r0, MOSI
+        twait
+        high SCK
+        shin r3, MISO
+        twait
+        low SCK
+        djnz r1, bit
+        txb r3
+        djnz r2, xfer
+        high CS
+        jmp next

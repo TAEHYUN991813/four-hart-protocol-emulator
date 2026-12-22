@@ -1,0 +1,229 @@
+; DMX512 controller(hart 0, P0 송신)와 fixture(hart 1, P1 수신)를 한 이미지에 담은 펌웨어: break, MAB, start code, slot 반복 송신과 break 검출, 시작 주소부터 채널 수신
+; Hart 0: controller. Hart 1 (label hart1): fixture. Either runs alone (CTRL 1 or 2),
+; or both (CTRL 3); for a loopback wire P0 to P1. 250 kbit/s: one bit is 100 ticks (4 us).
+; Line: idle and mark high, break low; slots are 1 start bit (low), 8 data bits LSB
+; first, 2 stop bits (high). P0 is driven push-pull (to the DI pin of an RS-485
+; transceiver); P1 is an input (from its RO pin).
+;
+; Data memory (host DATA_W before the run; the controller writes back the values it uses):
+;   0x00 NSLOT  controller: slots after the start code, 1..224; 0 or more than 224: 224
+;   0x01 BRK    controller: break, bit times; 0: 44 (176 us); 1..22: 23 (92 us)
+;   0x02 MAB    controller: mark after break, bit times; 0: 4 (16 us); 1..2: 3 (12 us)
+;   0x03 MBB    controller, written by it: mark before break, bit times, at least 1, so
+;               that a packet (break to break) lasts at least 301 bit times (1204 us)
+;   0x04 FADRH, 0x05 FADRL  fixture: start address 1..512 (0: 1)
+;   0x06 FCNT   fixture: channels 1..15; 0 or more than 15: 15
+;   0x07 FPKT   fixture, counts packets with start code 0 (mod 256)
+;   0x08 FALT   fixture, counts packets with another start code (ignored)
+;   0x09 FERR   fixture, counts framing errors (first stop bit low, not a break)
+;   0x0A, 0x0B  fixture: slots to skip (start address - 1)
+;   0x10..0x1E  fixture: the channels from the start address. The first one, bits 7..2,
+;               also goes to gpo (uo[7:2])
+;   0x1F        controller: start code (slot 0), default 0
+;   0x20..0x9F  controller: slots 1..128 (frame buffer: host FRAME_W, or the FIFO below)
+;   0xA0..0xFF  controller: slots 129..224
+; Host FIFO to the controller: pairs (n, v): byte n of the universe (0 = start code,
+;   1..224 = slot) becomes v. n above 224: the pair is dropped. One byte is taken during
+;   the first stop bit of each slot, so a pair takes two slot times.
+.equ TX, 0
+.equ RX, 1
+.equ BIT, 100             ; ticks per bit (4 us)
+.equ HALF, 50
+.equ NSLOT, 0x00
+.equ BRK, 0x01
+.equ MAB, 0x02
+.equ MBB, 0x03
+.equ FADRH, 0x04
+.equ FADRL, 0x05
+.equ FCNT, 0x06
+.equ FPKT, 0x07
+.equ FALT, 0x08
+.equ FERR, 0x09
+.equ FSKH, 0x0A
+.equ FSKL, 0x0B
+.equ FOUT, 0x10
+.equ SC, 0x1F
+.equ MAXSLOT, 224
+.equ BRKDET, 2000         ; 80 us of low is a break (a receiver must take 88 us)
+.equ BRKREST, 1050        ; the rest of BRKDET after a slot of zeros (9.5 bits seen)
+
+; ================= hart 0: controller
+; r0 slot byte, r1 count, r2 address, r3 slots left, r4 slot number from the FIFO,
+; r5 1 when r4 holds one, r6 FIFO byte, r7 temp
+        high TX
+        ld r3, NSLOT
+        test r3, r3
+        jz c_n0
+        cmpi r3, MAXSLOT+1
+        jc c_n1
+c_n0:   ldi r3, MAXSLOT
+c_n1:   st r3, NSLOT
+        ld r0, BRK
+        test r0, r0
+        jnz c_b1
+        ldi r0, 44
+c_b1:   cmpi r0, 23
+        jnc c_b2
+        ldi r0, 23
+c_b2:   st r0, BRK
+        ld r1, MAB
+        test r1, r1
+        jnz c_m1
+        ldi r1, 4
+c_m1:   cmpi r1, 3
+        jnc c_m2
+        ldi r1, 3
+c_m2:   st r1, MAB
+; MBB = 301 - BRK - MAB - 11 * (NSLOT + 1), in r6:r7; 1 if that is below 1
+        ldi r6, 1
+        ldi r7, 0x2D          ; 301
+        sub r7, r0
+        jnc c_p1
+        addi r6, -1
+c_p1:   sub r7, r1
+        jnc c_p2
+        addi r6, -1
+c_p2:   addi r3, 1
+        ldi r0, 11
+c_p3:   sub r7, r0
+        jnc c_p4
+        addi r6, -1
+c_p4:   djnz r3, c_p3
+        test r6, r6           ; negative (or 0 and r7 = 0): the packet is long enough
+        jnz c_p5
+        test r7, r7
+        jnz c_p6
+c_p5:   ldi r7, 1
+c_p6:   st r7, MBB
+        ldi r5, 0
+        tset BIT              ; every line change below is 2 ticks after a twait
+        ld r1, MBB
+c_mbb:  twait                 ; mark before break
+        djnz r1, c_mbb
+        low TX                ; break
+        ld r1, BRK
+c_brk:  twait
+        djnz r1, c_brk
+        high TX               ; mark after break
+        ld r1, MAB
+        ldi r2, SC
+        ld r3, NSLOT
+        addi r3, 1            ; start code and NSLOT slots
+        ld r0, [r2]
+c_mab:  twait
+        djnz r1, c_mab
+c_slot: low TX                ; start bit
+        twait
+        ldi r1, 8
+c_bit:  shout.lsb r0, TX
+        twait
+        djnz r1, c_bit
+        high TX               ; two stop bits; the FIFO is read during the first
+        rxb.nb r6
+        jz c_st2
+        test r5, r5
+        jnz c_val
+        mov r4, r6            ; slot number
+        ldi r5, 1
+        jmp c_st2
+c_val:  ldi r5, 0             ; value for slot r4
+        cmpi r4, MAXSLOT+1
+        jnc c_st2
+        addi r4, SC
+        st r6, [r4]
+c_st2:  twait
+        addi r2, 1
+        ld r0, [r2]
+        twait
+        djnz r3, c_slot
+        ld r1, MBB
+        jmp c_mbb
+
+; ================= hart 1: fixture
+; r0 slot byte, r1 bit count, r2 channels left, r3 output address, r4:r5 slots to skip,
+; r6, r7 temp
+hart1:
+        ld r4, FADRH
+        ld r5, FADRL
+        mov r6, r4
+        or r6, r5
+        jz f_a0               ; address 0: as 1
+        addi r5, -1           ; skip = address - 1
+        jc f_a0
+        addi r4, -1
+f_a0:   st r4, FSKH
+        st r5, FSKL
+        ld r2, FCNT
+        test r2, r2
+        jz f_c0
+        cmpi r2, 16
+        jc f_c1
+f_c0:   ldi r2, 15
+f_c1:   st r2, FCNT
+; find a break: a low of at least BRKDET ticks
+f_hunt: waitp RX, 1
+f_h1:   waitp RX, 0
+        tset BRKDET
+        waitp.to RX, 1        ; Z = 1: still low when the timer ran out
+        jnz f_h1
+f_brk:  waitp RX, 1           ; end of the break, mark after break
+        call f_rx             ; start code
+        jz f_bad
+        test r0, r0
+        jnz f_alt
+        ld r7, FPKT
+        addi r7, 1
+        st r7, FPKT
+        ld r4, FSKH
+        ld r5, FSKL
+        ld r2, FCNT
+        ldi r3, FOUT
+f_slot: call f_rx
+        jz f_bad
+        mov r6, r4
+        or r6, r5
+        jz f_take
+        addi r5, -1           ; not yet at the start address
+        jc f_slot
+        addi r4, -1
+        jmp f_slot
+f_take: st r0, [r3]
+        cmpi r3, FOUT
+        jnz f_t1
+        shr r0
+        shr r0
+        gpo r0                ; first channel, bits 7..2
+f_t1:   addi r3, 1
+        djnz r2, f_slot
+        jmp f_hunt            ; all channels taken: wait for the next break
+f_alt:  ld r7, FALT           ; another start code: the packet is not for dimmers
+        addi r7, 1
+        st r7, FALT
+        jmp f_hunt
+; first stop bit low: a break when the slot read as 0 and the line stays low
+f_bad:  test r0, r0
+        jnz f_ferr
+        tset BRKREST
+        waitp.to RX, 1
+        jz f_brk
+f_ferr: ld r7, FERR
+        addi r7, 1
+        st r7, FERR
+        jmp f_hunt
+
+; One slot into r0, sampled in the middle of each bit from the falling edge of the start
+; bit. Z = 1 when the first stop bit is low. A start bit that is high again in its middle
+; is a glitch and is skipped.
+f_rx:   waitp RX, 0
+        tset HALF
+        twait
+        tset BIT
+        shin r7, RX
+        jnz f_rx
+        ldi r1, 8
+f_rb:   twait
+        shin.lsb r0, RX
+        djnz r1, f_rb
+        twait
+        shin r7, RX
+        ret

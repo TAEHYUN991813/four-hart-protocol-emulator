@@ -1,0 +1,253 @@
+; MIPI I3C SDR controller: 호스트 명령으로 ENTDAA 동적 주소 배정, 방송 CCC, T-bit 가 붙는 private write/read 를 낮춘 SCL 로 내는 펌웨어
+; I3C SDR controller (docs/i3c.md) on P6 = SCL (push-pull) and P7 = SDA, one hart.
+; Every SCL half period is one twait of HALF ticks; SDA changes right after SCL falls.
+; Open drain (the chip only pulls SDA low): the 7E/W header after START, ACK bits, the
+; 64 bits of ENTDAA and the dynamic address with its parity. Push-pull: Sr + 7E/R,
+; Sr + address headers, CCC bytes, written data and their T bits.
+; Host commands (FIFO), answer in brackets:
+;   01h a      ENTDAA from address a on [n devices; PID BCR DCR DA at 0xA0 + 9k]
+;   02h c      broadcast CCC c without data, e.g. 06h RSTDAA [0 ACK, 1 NACK of 7E]
+;   03h c d    broadcast CCC with one data byte, e.g. 00h ENEC, 01h DISEC [as above]
+;   04h a n d.. private write of n bytes to a, after S 7E/W Sr [0, 1 NACK 7E, 2 NACK a]
+;   05h a n    private read of at most n bytes [status, bytes read; data at 0xA0]; the
+;              read ends at T = 0 from the target or, after n bytes, by Sr from the
+;              controller during T = 1
+; Data words are 8 bits + T, T = odd parity of the byte on writes.
+; Data memory: 0x00 HALF (0: 25 ticks, 500 kHz), records and read data at 0xA0.
+.equ SCL, 6
+.equ SDA, 7
+.equ S_HALF, 0x00
+.equ REC, 0xA0
+.equ BUF, 0xC0          ; data of a private write
+
+        rel SDA
+        high SCL
+        ld r0, S_HALF
+        cmpi r0, 0
+        jnz in1
+        ldi r0, 25
+        st r0, S_HALF
+in1:    ldi r0, 0x80
+        ldi r1, 0
+        crcpoly r0, r1          ; x + 1 for the T bits
+cmd:    rxb r7                  ; all parameters are read before the START
+        cmpi r7, 1
+        jnz c2
+        rxb r6
+        jmp go
+c2:     cmpi r7, 4
+        jnc c4
+        rxb r6
+        cmpi r7, 3
+        jnz go
+        rxb r5
+        jmp go
+c4:     rxb r6
+        rxb r5
+        cmpi r7, 4
+        jnz go
+        ldi r4, BUF
+        mov r1, r5
+c5:     rxb r0
+        st r0, [r4]
+        addi r4, 1
+        djnz r1, c5
+go:     ld r0, S_HALF
+        ldi r1, 0
+        tsetr r1, r0
+        twait
+        call start              ; START, 7E/W in open drain, ACK
+        jnz cnak
+        cmpi r7, 1
+        jz  daa
+        cmpi r7, 4
+        jc  bccc
+        call sr                 ; private transfer: Sr, address, ACK
+        mov r3, r6
+        shl r3
+        cmpi r7, 5
+        jnz pw0
+        ldi r0, 1
+        or r3, r0               ; read
+pw0:    ldi r2, 0
+        call bo8                ; push-pull header
+        call bi                 ; ACK
+        jnz anak
+        cmpi r7, 5
+        jz  prd
+        ldi r4, BUF
+pw1:    ld r3, [r4]             ; private write: n words with parity
+        addi r4, 1
+        call wo
+        djnz r5, pw1
+        ldi r0, 0
+        jmp done
+
+; private read: words until T = 0 or n of them
+prd:    ldi r4, REC
+        ldi r6, 0
+pr1:    ldi r1, 8
+pr2:    call bi
+        djnz r1, pr2
+        st r0, [r4]
+        addi r4, 1
+        addi r6, 1
+        rel SDA                 ; T: from the target
+        twait
+        high SCL
+        twait
+        shin r0, SDA
+        jz  pr5                 ; T = 0: end of data
+        cmp r6, r5
+        jz  pab
+        low SCL                 ; T = 1: the next word
+        jmp pr1
+pab:    low SDA                 ; n bytes: Sr while SCL is high ends the read
+        twait
+pr5:    low SCL
+        ldi r0, 0
+        call stop
+        txb r0
+        txb r6
+        jmp cmd
+
+; broadcast CCC (02h, 03h): the CCC, maybe one data byte
+bccc:   mov r3, r6
+        call wo
+        cmpi r7, 3
+        jnz bc1
+        mov r3, r5
+        call wo
+bc1:    ldi r0, 0
+        jmp done
+
+; ENTDAA: CCC 07h, then for each device Sr, 7E/R, ACK, 64 bits, address + parity, ACK.
+daa:    ldi r3, 0x07
+        call wo
+        ldi r4, REC
+        ldi r5, 0
+da1:    call sr
+        ldi r3, 0xFD
+        ldi r2, 0
+        call bo8                ; 7E/R push-pull
+        call bi
+        jnz da4                 ; NACK: no device left
+        ldi r7, 8
+da2:    ldi r1, 8
+da3:    call bi
+        djnz r1, da3
+        st r0, [r4]
+        addi r4, 1
+        djnz r7, da2
+        mov r3, r6              ; address and its odd parity
+        ldi r0, 0
+        crcset r0, r0
+        crc r6, 7
+        crcgh r0
+        shl r3
+        shl r0                  ; C = parity of the address
+        jc  da5
+        ldi r0, 1
+        or r3, r0               ; even number of ones: parity bit 1
+da5:    ldi r2, 1
+        call bo8                ; open drain
+        call bi                 ; ACK
+        jnz da6
+        st r6, [r4]
+        addi r4, 1
+        addi r5, 1
+        addi r6, 1
+        jmp da1
+da6:    addi r4, -8             ; not taken: forget the record
+        jmp da1
+da4:    mov r0, r5
+        jmp done
+
+anak:   ldi r0, 2
+        jmp done
+cnak:   ldi r0, 1
+done:   call stop
+        txb r0
+        jmp cmd
+
+; START and 7E/W in open drain; Z = 1 on ACK. SCL and SDA are high on entry.
+start:  low SDA
+        twait
+        low SCL
+        ldi r3, 0xFC
+        ldi r2, 1
+        ldi r1, 8
+st1:    shout.od r3, SDA
+        twait
+        high SCL
+        twait
+        low SCL
+        djnz r1, st1
+        rel SDA
+        twait
+        high SCL
+        twait
+        shin r0, SDA            ; Z = 1: ACK
+        low SCL
+        ret
+
+; Sr from SCL low.
+sr:     high SDA
+        twait
+        high SCL
+        twait
+        low SDA
+        twait
+        low SCL
+        ret
+
+; STOP from SCL low; SCL stays high.
+stop:   low SDA
+        twait
+        high SCL
+        twait
+        rel SDA
+        twait
+        ret
+
+; 8 bits of r3 out (r2 = 0 push-pull, 1 open drain).
+bo8:    ldi r1, 8
+bo1:    cmpi r2, 0
+        jz  bo2
+        shout.od r3, SDA
+        jmp bo3
+bo2:    shout r3, SDA
+bo3:    twait
+        high SCL
+        twait
+        low SCL
+        djnz r1, bo1
+        ret
+
+; A data word: r3 and its T bit (odd parity), push-pull.
+wo:     ldi r0, 0
+        crcset r0, r0
+        crc r3, 8
+        crcgh r0
+        ldi r1, 0x80
+        xor r0, r1              ; bit 7: T = 1 when the byte has an even number of ones
+        ldi r1, 9
+wo1:    cmpi r1, 1
+        jnz wo2
+        mov r3, r0
+wo2:    shout r3, SDA
+        twait
+        high SCL
+        twait
+        low SCL
+        djnz r1, wo1
+        ret
+
+; One bit in (SDA released), sampled at the end of SCL high, shifted into r0; Z = SDA low.
+bi:     rel SDA
+        twait
+        high SCL
+        twait
+        shin r0, SDA
+        low SCL
+        ret

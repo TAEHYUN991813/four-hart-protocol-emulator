@@ -1,0 +1,414 @@
+; 받은 ARP 요청, ICMP echo 요청, UDP echo 요청을 프레임 버퍼에서 제자리로 고쳐 답하고 닫힌 UDP 포트에는 ICMP port unreachable 을 보내는 10BASE-T 펌웨어
+; Hart 0 (CTRL = 1), with the line unit the host selected: 10BASE-T is firmware/eth_pb.pe on the
+; Protocol Block (from word 512, hart 1, its host procedure in docs/ethernet_pb.md: the chip's
+; FCS, link pulses and the address filter are its settings), RMII is firmware/rmii_pb.pe on the
+; Protocol Block the same way (docs/rmii.md).
+; Settings (DATA_W while the harts are stopped): 0x00-0x05 MAC, 0x06-0x09 IPv4 address,
+; both in wire order. If all ten bytes are 0 (power-on), the .equ defaults are stored.
+; 0x0F-0x10 UDP echo port, wire order (UPORT if both are 0).
+; Status (DATA_R at any time): 0x0A..0x0D counters (mod 256) of ARP replies, IP replies
+; (ICMP echo, UDP echo, port unreachable), errored frames, ignored frames, 0x0E code of the
+; last frame (docs/net.md). The code is stored before the counter, so a read that sees a
+; counter change also sees its code.
+; Registers: r0 received length, r7 status code, r1-r6 scratch.
+.equ FB, 0x20                   ; frame byte k is at FB + k
+.equ MAC, 0x00
+.equ IP, 0x06
+.equ CARP, 0x0A
+.equ CICMP, 0x0B
+.equ CERR, 0x0C
+.equ CIGN, 0x0D
+.equ LAST, 0x0E
+.equ PORT, 0x0F                 ; UDP echo port, high byte first
+.equ MAC0, 0x02                 ; default MAC 02:00:00:00:00:01 (locally administered)
+.equ MAC1, 0x00
+.equ MAC2, 0x00
+.equ MAC3, 0x00
+.equ MAC4, 0x00
+.equ MAC5, 0x01
+.equ IP0, 192                   ; default IP 192.168.0.2
+.equ IP1, 168
+.equ IP2, 0
+.equ IP3, 2
+.equ UPORT, 7                   ; default UDP echo port (RFC 862)
+
+        ldi r1, MAC             ; all ten address bytes 0: store the defaults
+        ldi r3, 10
+        ldi r4, 0
+dz:     ld r2, [r1]
+        or r4, r2
+        addi r1, 1
+        djnz r3, dz
+        test r4, r4
+        jnz clr
+        ldi r2, MAC0
+        st r2, MAC
+        ldi r2, MAC1
+        st r2, MAC+1
+        ldi r2, MAC2
+        st r2, MAC+2
+        ldi r2, MAC3
+        st r2, MAC+3
+        ldi r2, MAC4
+        st r2, MAC+4
+        ldi r2, MAC5
+        st r2, MAC+5
+        ldi r2, IP0
+        st r2, IP
+        ldi r2, IP1
+        st r2, IP+1
+        ldi r2, IP2
+        st r2, IP+2
+        ldi r2, IP3
+        st r2, IP+3
+clr:    ldi r1, CARP            ; clear the counters and the status code
+        ldi r3, 5
+        ldi r4, 0
+cl:     st r4, [r1]
+        addi r1, 1
+        djnz r3, cl
+        ld r1, PORT             ; port 0: store the default echo port
+        ld r2, PORT+1
+        or r1, r2
+        jnz loop
+        ldi r2, UPORT
+        st r2, PORT+1
+
+loop:   rxarm
+        rxwait
+        ldi r7, 0x80            ; bad FCS
+        jz err
+        rxbytes r0                 ; length with the FCS, 255 if longer
+        ldi r7, 0x81            ; runt (IEEE 802.3 minimum 64 bytes)
+        cmpi r0, 64
+        jc err
+        ldi r7, 0x41            ; does not fit the buffer: more than 128 bytes before the FCS
+        cmpi r0, 133
+        jnc ign
+        ldi r7, 0x40            ; destination neither this MAC nor broadcast
+        ldi r1, FB
+        ldi r2, MAC
+        ldi r3, 6
+        call cmpn
+        jz dok
+        ldi r1, FB
+        ldi r3, 6
+bc:     ld r4, [r1]
+        cmpi r4, 0xFF
+        jnz ign
+        addi r1, 1
+        djnz r3, bc
+dok:    ldi r7, 0x42            ; EtherType neither ARP (0x0806) nor IPv4 (0x0800)
+        ld r1, FB+12
+        ld r2, FB+13
+        cmpi r1, 0x08
+        jnz ign
+        cmpi r2, 0x06
+        jz arp
+        test r2, r2
+        jnz ign
+
+; ---- IPv4 (RFC 791): ICMP echo (RFC 792), UDP (RFC 768) echo (RFC 862)
+        ldi r7, 0x40            ; IP to the broadcast MAC (RFC 1122 3.3.6)
+        ld r1, FB
+        cmpi r1, 0xFF
+        jz ign
+        ldi r7, 0x50            ; options, fragment or total length above 255
+        ld r1, FB+14
+        cmpi r1, 0x45
+        jnz ign
+        ld r1, FB+20
+        ldi r2, 0x3F            ; MF and fragment offset
+        and r1, r2
+        ld r2, FB+21
+        or r1, r2
+        ld r2, FB+16
+        or r1, r2
+        jnz ign
+        ldi r7, 0x51            ; neither ICMP nor UDP
+        ld r1, FB+23
+        cmpi r1, 1
+        jz ipok
+        cmpi r1, 17
+        jnz ign
+ipok:        ldi r7, 0x52            ; another destination IP
+        ldi r1, FB+30
+        ldi r2, IP
+        ldi r3, 4
+        call cmpn
+        jnz ign
+        ldi r7, 0x82            ; total length below 28 or beyond the received bytes
+        ld r2, FB+17
+        mov r3, r0
+        addi r3, -18
+        cmp r3, r2
+        jc err
+        cmpi r2, 28
+        jc err
+        ldi r7, 0x83            ; bad IP header checksum
+        ldi r1, FB+14
+        ldi r3, 10
+        call csum
+        jnz err
+        ld r1, FB+23
+        cmpi r1, 17
+        jz udp
+        ldi r7, 0x53            ; not an echo request
+        ld r1, FB+34
+        cmpi r1, 8
+        jnz ign
+        ld r1, FB+35
+        test r1, r1
+        jnz ign
+        ldi r7, 0x84            ; bad ICMP checksum
+        mov r1, r2
+        addi r1, FB+14
+        ldi r4, 0
+        st r4, [r1]             ; 0 after the datagram for an odd length (ignored at 0xA0)
+        mov r3, r2
+        addi r3, -19
+        shr r3                  ; words = (total length - 20 + 1) / 2
+        ldi r1, FB+34
+        call csum
+        jnz err
+        ld r5, FB+36            ; ICMP checksum, RFC 1624 eqn. 3 for 0x0800 -> 0x0000:
+        ld r6, FB+37            ; HC + 0x0800 with end-around carry, 0xFFFF -> 0x0000
+        addi r5, 8
+        jnc ic1
+        addi r6, 1
+        jnc ic1
+        addi r5, 1
+ic1:    mov r4, r5
+        and r4, r6
+        cmpi r4, 0xFF
+        jnz ic2
+        ldi r5, 0
+        ldi r6, 0
+ic2:    st r5, FB+36
+        st r6, FB+37
+        ldi r4, 0
+        st r4, FB+34            ; type 0, echo reply
+        ldi r7, 2
+rep:    ldi r1, FB+6            ; Ethernet destination = source
+        ldi r2, FB
+        ldi r3, 6
+        call cp
+        ldi r1, MAC             ; Ethernet source = this MAC
+        ldi r3, 6
+        call cp
+        ldi r1, FB+26           ; IP destination = source
+        ldi r2, FB+30
+        ldi r3, 4
+        call cp
+        ldi r1, IP              ; IP source = this IP; swapping the two addresses leaves
+        ldi r2, FB+26           ; the IP header sum and the UDP pseudo header sum unchanged
+        ldi r3, 4
+        call cp
+        addi r0, -4
+        txframe r0                  ; r0 - 4 bytes; the chip appends the FCS
+        ldi r1, CICMP
+        jmp cnt
+
+; ---- UDP (RFC 768). The UDP length must equal the IP payload length.
+udp:    ldi r7, 0x85            ; UDP length is not the IP payload length
+        ld r1, FB+38
+        ld r3, FB+39
+        mov r4, r2
+        addi r4, -20
+        cmp r3, r4
+        jnz err
+        test r1, r1
+        jnz err
+        ldi r7, 0x86            ; bad UDP checksum (RFC 1122 4.1.3.4: discard silently)
+        ld r5, FB+40
+        ld r6, FB+41
+        or r5, r6
+        jz uok                  ; checksum 0: none was sent (RFC 768)
+        mov r1, r2
+        addi r1, FB+14
+        ldi r4, 0
+        st r4, [r1]             ; 0 after the datagram for an odd length
+        ldi r5, 0               ; pseudo header: the protocol (17) and the UDP length as one
+        mov r6, r3              ; word (<= 108 + 17, no carry); the two addresses at FB+26
+        addi r6, 17             ; to FB+33 lie just before the UDP header, so one pass sums
+        mov r3, r2              ; them with the datagram: (8 + UDP length + 1) / 2 words
+        addi r3, -11
+        shr r3
+        ldi r1, FB+26
+        call csa
+        jnz err
+uok:    ld r1, FB+36            ; destination port = the echo port?
+        ld r3, PORT
+        cmp r1, r3
+        jnz unr
+        ld r1, FB+37
+        ld r3, PORT+1
+        cmp r1, r3
+        jnz unr
+        ld r3, FB+34            ; echo (RFC 862): swap the ports, same data; the checksum
+        ld r4, FB+35            ; stays valid (the sum is the same)
+        ld r5, FB+36
+        ld r6, FB+37
+        st r5, FB+34
+        st r6, FB+35
+        st r3, FB+36
+        st r4, FB+37
+        ldi r7, 3
+        jmp rep
+
+; No service on the port: ICMP destination unreachable, code 3 port unreachable (RFC 792,
+; RFC 1122 4.1.3.1), carrying the request's IP header and first 8 data bytes unchanged
+; (RFC 1122 3.2.2), but not to a source that is not one host (0.x, 127.x, 224 and up).
+unr:    ldi r7, 0x55            ; source address is not a single host
+        ld r1, FB+26
+        test r1, r1
+        jz ign
+        cmpi r1, 127
+        jz ign
+        cmpi r1, 224
+        jnc ign
+        ldi r1, FB+14           ; the request's IP header and UDP header to bytes 42 to 69
+        ldi r2, FB+42
+        ldi r3, 28
+        call cp
+        ldi r1, FB+34           ; ICMP type, code, checksum and the unused word 0
+        ldi r3, 8
+        ldi r4, 0
+uz:     st r4, [r1]
+        addi r1, 1
+        djnz r3, uz
+        st r4, FB+15            ; TOS 0
+        st r4, FB+16
+        st r4, FB+24            ; header checksum 0 while summing
+        st r4, FB+25
+        ldi r4, 56              ; total length 20 + 8 + 28
+        st r4, FB+17
+        ldi r4, 64              ; TTL 64
+        st r4, FB+22
+        ldi r4, 1               ; protocol ICMP
+        st r4, FB+23
+        ldi r4, 3
+        st r4, FB+34            ; type 3
+        st r4, FB+35            ; code 3
+        ldi r1, FB+14           ; IP header checksum; the address swap in rep keeps it
+        ldi r3, 10
+        call csum
+        ldi r4, 0xFF
+        xor r5, r4
+        xor r6, r4
+        st r5, FB+24
+        st r6, FB+25
+        ldi r1, FB+34           ; ICMP checksum over 36 bytes
+        ldi r3, 18
+        call csum
+        ldi r4, 0xFF
+        xor r5, r4
+        xor r6, r4
+        st r5, FB+36
+        st r6, FB+37
+        ldi r0, 74              ; 70 bytes and the FCS
+        ldi r7, 4
+        jmp rep
+
+; ---- ARP (RFC 826)
+arp:    ldi r7, 0x60            ; not an Ethernet/IPv4 request
+        ld r1, FB+14            ; hardware type 0x0001
+        ld r2, FB+15
+        addi r2, -1
+        or r1, r2
+        ld r2, FB+16            ; protocol type 0x0800
+        addi r2, -8
+        or r1, r2
+        ld r2, FB+17
+        or r1, r2
+        ld r2, FB+20            ; opcode 0x0001, request
+        or r1, r2
+        ld r2, FB+21
+        addi r2, -1
+        or r1, r2
+        jnz ign
+        ldi r7, 0x61            ; asks for another IP
+        ldi r1, FB+38
+        ldi r2, IP
+        ldi r3, 4
+        call cmpn
+        jnz ign
+        ldi r1, FB+22           ; target = sender (hardware and protocol address)
+        ldi r2, FB+32
+        ldi r3, 10
+        call cp
+        ldi r2, FB              ; Ethernet destination = the new target hardware address
+        ldi r3, 6
+        call cp
+        ldi r1, MAC             ; Ethernet source = this MAC
+        ldi r3, 6
+        call cp
+        ldi r1, MAC             ; sender = this MAC and IP
+        ldi r2, FB+22
+        ldi r3, 10
+        call cp
+        ldi r4, 2
+        st r4, FB+21            ; opcode 2, reply
+        ldi r1, FB+42           ; pad with 0 to 60 bytes
+        ldi r3, 18
+        ldi r4, 0
+pad:    st r4, [r1]
+        addi r1, 1
+        djnz r3, pad
+        ldi r0, 60
+        txframe r0
+        ldi r7, 1
+        ldi r1, CARP
+        jmp cnt
+
+ign:    ldi r1, CIGN
+        jmp cnt
+err:    ldi r1, CERR
+cnt:    st r7, LAST
+        ld r2, [r1]
+        addi r2, 1
+        st r2, [r1]
+        jmp loop
+
+; Z=1 if the r3 bytes at [r1] equal those at [r2]
+cmpn:   ld r4, [r1]
+        ld r5, [r2]
+        addi r1, 1
+        addi r2, 1
+        cmp r4, r5
+        jnz cmr
+        djnz r3, cmpn
+cmr:    ret
+
+; copy r3 bytes from [r1] to [r2]
+cp:     ld r4, [r1]
+        st r4, [r2]
+        addi r1, 1
+        addi r2, 1
+        djnz r3, cp
+        ret
+
+; one's complement sum (RFC 1071) of r3 16-bit words at [r1] into r5:r6; Z=1 if 0xFFFF.
+; csa adds to the sum already in r5:r6.
+csum:   ldi r5, 0
+        ldi r6, 0
+csa:
+cs1:    ld r4, [r1]
+        addi r1, 1
+        add r5, r4
+        jnc cs2
+        addi r6, 1              ; end-around carry
+        jnc cs2
+        addi r5, 1
+cs2:    ld r4, [r1]
+        addi r1, 1
+        add r6, r4
+        jnc cs3
+        addi r5, 1
+        jnc cs3
+        addi r6, 1
+cs3:    djnz r3, cs1
+        mov r4, r5
+        and r4, r6
+        cmpi r4, 0xFF
+        ret

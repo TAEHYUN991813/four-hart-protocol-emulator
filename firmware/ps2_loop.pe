@@ -1,0 +1,285 @@
+; PS/2 루프백: 한 칩의 hart 0 은 PS/2 host, hart 1 은 keyboard(device)로 동시에 돌고, 칩 밖에서 두 핀 쌍을 wired-AND 로 잇는다
+; Hart 0 = ps2_host.pe on P0 (CLK) / P1 (DAT); hart 1 = ps2_device.pe on P2 (CLK) / P3
+; (DAT). Wire P0 to P2 and P1 to P3 outside the chip, with pull-ups. The two harts
+; share pin_out/pin_oe, and a release by one hart would undo a low held by the other on
+; the same pin, so each side has its own pins and the wired-AND is outside. The protocol
+; and timing are those of ps2_host.pe and ps2_device.pe; see docs/ps2.md.
+; Host FIFO, chip input (hart 0 reads it), two bytes per command:
+;   0x01 v   the host sends v to the device
+;   0x02 v   v goes into the keyboard buffer: the device sends it to the host
+;   any command makes the host inhibit for INH first, so a frame coming in is dropped
+;   and repeated by the device (or, after 0x01, cleared like the rest of its buffer)
+; Host FIFO, chip output: the host's reports (ps2_host.pe), plus 0x40 v when the
+; keyboard buffer was full and v was not taken. The device hart reports nothing.
+; Data memory: 0x00..0x0F keyboard buffer (ring, 15 bytes usable), 0x10 HEAD (hart 0
+; only writes it), 0x11 TAIL (hart 1 only, after clearing both at start).
+.equ CLK, 0
+.equ DAT, 1
+.equ DCLK, 2
+.equ DDAT, 3
+.equ TO, 2500             ; 100 us: longest wait for one clock edge
+.equ INH, 3000            ; 120 us: inhibit before a request to send
+.equ WAIT, 6              ; x 2.62 ms: wait for the device to start clocking
+.equ Q, 500               ; 20 us: quarter of the device clock period
+.equ IDLE, 1500           ; 60 us of CLK high before the device sends
+.equ HEAD, 0x10
+.equ TAIL, 0x11
+
+; ================= hart 0: host (ps2_host.pe with the command bytes)
+        rel CLK
+        rel DAT
+        ldi r6, 0
+        ldi r7, 1
+        crcpoly r6, r7
+
+idle:   rxb.nb r5
+        jnz cmd
+        tset TO
+        waitp.to CLK, 1
+        jz idle
+poll:   rxb.nb r5
+        jnz cmd
+        tset TO
+        waitp.to CLK, 0
+        jz poll
+
+        ldi r3, 0
+        shin r4, DAT
+        jz rdata
+        ldi r3, 2
+rdata:  ldi r1, 8
+rbit:   rxb.nb r5
+        jnz cmd               ; a command: inhibit now, this frame is dropped
+        call edge
+        jz cut
+        shin.lsb r0, DAT
+        djnz r1, rbit
+        call edge
+        jz cut
+        shin r2, DAT
+        call edge
+        jz cut
+        shin r4, DAT
+        jnz rpar
+        ldi r3, 2
+rpar:   crcset r6, r6
+        crc.lsb r0, 8
+        crc.lsb r2, 1
+        crcgl r4
+        test r4, r4
+        jnz rrep
+        addi r3, 1
+rrep:   call report
+        test r3, r3
+        jz idle
+        ldi r0, 0xFE          ; error: ask the device to send the byte again
+        jmp send
+cut:    ldi r3, 4
+        call report
+        jmp idle
+
+cmd:    low CLK               ; inhibit
+        rxb r0                ; the command's byte (CLK stays low meanwhile)
+        cmpi r5, 1
+        jz send
+        ldi r3, 0
+        cmpi r5, 2
+        jnz crel              ; other command bytes: only the inhibit
+        ld r4, HEAD           ; keyboard buffer: r0 at HEAD unless full
+        mov r1, r4
+        addi r1, 1
+        ldi r2, 15
+        and r1, r2
+        ld r2, TAIL
+        ldi r3, 0x40
+        cmp r1, r2
+        jz crel               ; full: reported after the inhibit
+        st r0, [r4]
+        st r1, HEAD
+        ldi r3, 0
+crel:   tset INH
+        twait
+        rel CLK
+        test r3, r3
+        jz idle
+        call report
+        jmp idle
+
+send:   low CLK
+        tset INH
+        crcset r6, r6
+        crc.lsb r0, 8
+        crcgl r2
+        addi r2, 1
+        twait
+        low DAT
+        rel CLK
+        ldi r3, 0x82
+        ldi r1, WAIT
+        ldi r4, 0xFF
+sclk:   tsetr r4, r4
+        waitp.to CLK, 0
+        jnz sgo
+        djnz r1, sclk
+        jmp sdone
+sgo:    ldi r1, 8
+sbit:   shout.lsb.od r0, DAT
+        call edge
+        jz sdone
+        djnz r1, sbit
+        shout.lsb.od r2, DAT
+        call edge
+        jz sdone
+        rel DAT
+        ldi r3, 0x81
+        tset TO
+        waitp.to DAT, 0
+        jz sdone
+        call edge
+        jz sdone
+        tset TO
+        waitp.to DAT, 1
+        jz sdone
+        ldi r3, 0x80
+sdone:  rel DAT
+        call report
+        jmp idle
+
+edge:   tset TO
+        waitp.to CLK, 1
+        jz eret
+        tset TO
+        waitp.to CLK, 0
+eret:   ret
+
+report: txb.nb r3
+        jnz rp1
+        low CLK
+        txb r3
+rp1:    txb.nb r0
+        jnz rp2
+        low CLK
+        txb r0
+rp2:    rel CLK
+        ret
+
+; ================= hart 1: keyboard (ps2_device.pe, bytes from the keyboard buffer)
+hart1:  rel DCLK
+        rel DDAT
+        ldi r4, 0
+        st r4, HEAD
+        st r4, TAIL
+        ldi r1, 1
+        crcpoly r4, r1
+        ldi r5, 0xAA          ; BAT passed
+        mov r6, r5
+        ldi r7, 1
+
+didle:  waitp DCLK, 1
+        shin r4, DDAT
+        jz drecv
+        test r7, r7
+        jnz dhave
+        ld r3, TAIL           ; next byte from the keyboard buffer
+        ld r4, HEAD
+        cmp r3, r4
+        jz didle
+        ld r5, [r3]
+        addi r3, 1
+        ldi r4, 15
+        and r3, r4
+        st r3, TAIL
+        ldi r7, 1
+dhave:  tset IDLE
+        waitp.to DCLK, 0
+        jnz didle
+        shin r4, DDAT
+        jz drecv
+
+        mov r0, r5
+        ldi r4, 0
+        crcset r4, r4
+        crc.lsb r0, 8
+        crcgl r2
+        addi r2, 1
+        tset Q
+        low DDAT
+        call dclock
+        jz dabort
+        ldi r1, 8
+dsbit:  shout.lsb.od r0, DDAT
+        call dclock
+        jz dabort
+        djnz r1, dsbit
+        shout.lsb.od r2, DDAT
+        call dclock
+        jz dabort
+        rel DDAT
+        call dclock
+        jz dabort
+        cmpi r5, 0xFE
+        jz dsent
+        mov r6, r5
+dsent:  djnz r7, dbat
+        jmp didle
+dbat:   ldi r5, 0xAA
+        jmp didle
+dabort: rel DDAT
+        jmp didle
+
+drecv:  tset Q
+        ldi r1, 8
+drbit:  call dclock
+        jz didle
+        shin.lsb r0, DDAT
+        djnz r1, drbit
+        call dclock
+        jz didle
+        shin r2, DDAT
+        ldi r3, 0
+drstop: call dclock
+        jz didle
+        shin r4, DDAT
+        jnz drack
+        ldi r3, 2
+        jmp drstop
+drack:  test r3, r3
+        jnz drpar
+        low DDAT
+        call dclock
+        rel DDAT
+drpar:  ldi r4, 0
+        crcset r4, r4
+        crc.lsb r0, 8
+        crc.lsb r2, 1
+        crcgl r4
+        test r4, r4
+        jnz drclr
+        addi r3, 1
+drclr:  ld r4, HEAD           ; a received byte clears the keyboard buffer
+        st r4, TAIL
+        ldi r7, 1
+        ldi r5, 0xFE
+        test r3, r3
+        jnz didle
+        mov r5, r6
+        cmpi r0, 0xFE
+        jz didle
+        mov r5, r0
+        cmpi r0, 0xEE
+        jz didle
+        ldi r5, 0xFA
+        cmpi r0, 0xFF
+        jnz didle
+        ldi r7, 2
+        jmp didle
+
+dclock: twait
+        shin r4, DCLK
+        jz dcret
+        low DCLK
+        twait
+        twait
+        rel DCLK
+        twait
+dcret:  ret

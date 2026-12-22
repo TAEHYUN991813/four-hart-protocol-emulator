@@ -1,0 +1,28 @@
+# MBIST(pe_mbist) 단독 wrapper(tb_mbist.v)로 test_mbist.py 를 돌리는 Makefile
+# Usage: make -f Makefile.mbist -B [MODEL=pdk|fault] [COCOTB_TEST_FILTER=<test>] [MBIST_SRC=<dir with pe_mbist.v>]
+# MODEL=pdk (default) runs the PDK behavioural SRAM models, MODEL=fault the fault-injecting
+# copy test/sram_fault_bm_bist.v. The chip's Makefile is left as it is.
+
+SIM ?= icarus
+TOPLEVEL_LANG ?= verilog
+MODEL ?= pdk
+MBIST_SRC ?= $(PWD)/../src
+SIM_BUILD = sim_build/mbist_$(MODEL)
+VERILOG_SOURCES = $(MBIST_SRC)/pe_mbist.v $(MBIST_SRC)/pe_mbist_col.v $(PWD)/tb_mbist.v
+ifeq ($(MODEL),pdk)
+M512 = $(PWD)/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist
+VERILOG_SOURCES += $(M512)/RM_IHPSG13_1P_core_behavioral_bm_bist.v $(M512)/RM_IHPSG13_1P_512x16_c2_bm_bist.v
+VERILOG_SOURCES += $(PWD)/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v
+COMPILE_ARGS += -DFUNCTIONAL -DMODEL_PDK
+else
+VERILOG_SOURCES += $(PWD)/sram_fault_bm_bist.v
+endif
+TOPLEVEL = tb_mbist
+COCOTB_TEST_MODULES ?= test_mbist
+export MBIST_MODEL = $(MODEL)
+
+ifneq ($(NODUMP),)
+COMPILE_ARGS += -DNODUMP
+endif
+
+include $(shell cocotb-config --makefiles)/Makefile.sim

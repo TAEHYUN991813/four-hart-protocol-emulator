@@ -1,0 +1,235 @@
+; MIPI I3C SDR target: 7E 방송 주소, ENTDAA 의 PID·BCR·DCR open-drain 중재와 동적 주소, RSTDAA, ENEC/DISEC, T-bit parity 쓰기와 end-of-data 읽기를 하는 펌웨어
+; I3C SDR target (docs/i3c.md) on P6 = SCL, P7 = SDA, at a lowered SCL. One hart.
+; Bits are taken at SCL rises; the target drives SDA after SCL falls. START and STOP are
+; SDA changes while SCL is high (as in I2C), also inside a byte.
+; Address header: 7E/W (broadcast) is always ACKed; DA/W and DA/R once a dynamic address
+; is assigned; 7E/R only inside an ENTDAA frame while no address is assigned. Others are
+; NACKed (SDA left alone) and the target waits for STOP or Sr.
+; Broadcast CCC (CCC byte + T): ENTDAA 07h, RSTDAA 06h (forget the address), ENEC 00h
+; and DISEC 01h with one data byte (EVT |= data, EVT &= ~data). Others are ignored.
+; ENTDAA: after Sr + 7E/R + ACK the target sends PID[47:0], BCR, DCR MSB first in open
+; drain and stops when it lets SDA go for a 1 but reads 0 (it lost). The winner takes
+; the 7-bit address and its parity bit (odd parity) and ACKs it when the parity is right.
+; Data words are 8 bits + T: on a write T is odd parity (a wrong one is counted and the
+; rest of the message ignored); on a read the target sends T = 1 while more data follow
+; (and lets SDA go while SCL is high, so the controller can end the read with Sr) and
+; T = 0 after the last byte. Read data are push-pull, ACK and ENTDAA bits open drain.
+; Data memory: 0x00 PID (6 bytes, bits 47..40 first), 0x06 BCR, 0x07 DCR (host);
+;   0x08 DA (0: none), 0x09 EVT, 0x0A bytes of the last private write (at 0xA0),
+;   0x0B parity errors, 0x0C private writes, 0x0D private reads, 0x0E NRD bytes to
+;   send on a private read (at 0xC0; 0: NACK), 0x0F the last CCC, 0x10 in ENTDAA.
+.equ SCL, 6
+.equ SDA, 7
+.equ PID, 0x00
+.equ DA, 0x08
+.equ EVT, 0x09
+.equ NW, 0x0A
+.equ C_PAR, 0x0B
+.equ C_WR, 0x0C
+.equ C_RD, 0x0D
+.equ NRD, 0x0E
+.equ CCC, 0x0F
+.equ DAAM, 0x10
+.equ RXB, 0xA0
+.equ TXB, 0xC0
+
+        rel SCL
+        rel SDA
+        ldi r0, 0x80
+        ldi r7, 0
+        crcpoly r0, r7          ; x + 1: bit 15 of the CRC register is the parity
+        tset 0                  ; every waitp.to polls once
+idle:   rel SDA
+        ldi r0, 0
+        st r0, DAAM
+i1:     waitp SDA, 1
+        waitp SDA, 0
+        waitp.to SCL, 1         ; SDA fell while SCL high: START
+        jz  i1
+hdr:    waitp SCL, 0
+        ldi r1, 8
+        call rxb
+        cmpi r0, 0xFC           ; 7E/W
+        jz  bcw
+        cmpi r0, 0xFD           ; 7E/R
+        jz  bcr
+        ld r2, DA
+        cmpi r2, 0
+        jz  skip
+        shl r2
+        xor r2, r0
+        shr r2                  ; Z: our address, C: read
+        jnz skip
+        jc  prd
+
+; Private write: data words into RXB.
+        call ack
+        ld r0, C_WR
+        addi r0, 1
+        st r0, C_WR
+        ldi r4, RXB
+        ldi r6, 0
+        st r6, NW
+pw1:
+        crcset r7, r7           ; a data word: 8 bits into r3, T; C = 1: odd parity
+        ldi r1, 9
+        call rxb
+        crcgh r2
+        shl r2
+        jnc perr
+        cmpi r6, 32
+        jnc pw1                 ; buffer full: the rest is dropped
+        st r3, [r4]
+        addi r4, 1
+        addi r6, 1
+        st r6, NW
+        jmp pw1
+perr:   ld r0, C_PAR
+        addi r0, 1
+        st r0, C_PAR
+skip:   ldi r1, 255             ; until STOP or Sr
+        call rxb
+        jmp skip
+
+; Private read: NRD bytes from TXB, T = 1 between them, T = 0 after the last.
+prd:    ld r6, NRD
+        cmpi r6, 0
+        jz  skip
+        call ack
+        ld r0, C_RD
+        addi r0, 1
+        st r0, C_RD
+        ldi r4, TXB
+pr1:    ld r3, [r4]
+        addi r4, 1
+        ldi r1, 8
+pr2:    shout r3, SDA           ; push-pull, SCL low
+        waitp SCL, 1
+        waitp SCL, 0
+        djnz r1, pr2
+        addi r6, -1
+        jz  prl
+        high SDA                ; T = 1: more data
+        waitp SCL, 1
+        rel SDA                 ; the controller may end the read with Sr now
+pr3:    waitp.to SCL, 0
+        jnz pr1
+        waitp.to SDA, 0
+        jz  pr3
+        waitp.to SCL, 1
+        jnz srs
+        jmp pr1
+prl:    low SDA                 ; T = 0: end of data
+        waitp SCL, 1
+        waitp SCL, 0
+        rel SDA
+        jmp skip
+
+; 7E/W: a broadcast CCC.
+bcw:    call ack
+        crcset r7, r7           ; a data word: 8 bits into r3, T; C = 1: odd parity
+        ldi r1, 9
+        call rxb
+        crcgh r2
+        shl r2
+        jnc perr
+        st r3, CCC
+        cmpi r3, 0x07
+        jz  entdaa
+        cmpi r3, 0x06
+        jz  rstdaa
+        cmpi r3, 0x02
+        jnc skip                ; not ENEC or DISEC: ignored
+        mov r5, r3
+        crcset r7, r7           ; a data word: 8 bits into r3, T; C = 1: odd parity
+        ldi r1, 9
+        call rxb
+        crcgh r2
+        shl r2
+        jnc perr
+        ld r0, EVT
+        cmpi r5, 0
+        jz  enec
+        ldi r1, 0xFF            ; DISEC
+        xor r3, r1
+        and r0, r3
+        jmp evs
+enec:   or r0, r3
+evs:    st r0, EVT
+        jmp skip
+rstdaa: ldi r0, 0
+        st r0, DA
+        jmp skip
+entdaa: ldi r0, 1
+        st r0, DAAM
+        jmp skip
+
+; 7E/R inside ENTDAA, no address yet: arbitrate with PID, BCR, DCR in open drain.
+bcr:    ld r2, DAAM
+        cmpi r2, 0
+        jz  skip
+        ld r2, DA
+        cmpi r2, 0
+        jnz skip
+        call ack
+        ldi r4, PID
+        ldi r6, 8
+da1:    ld r3, [r4]
+        addi r4, 1
+        ldi r1, 8
+da2:    shout.od r3, SDA        ; SCL low; r3 bit 0 is now the bit sent
+        waitp SCL, 1
+        shin r2, SDA
+        jnz da3
+        ldi r2, 1
+        test r3, r2
+        jnz lost                ; sent 1, read 0: another device won
+da3:    waitp SCL, 0
+        djnz r1, da2
+        djnz r6, da1
+        rel SDA
+        crcset r7, r7
+        ldi r1, 8
+        call rxb                ; address and its parity
+        crcgh r2
+        shl r2
+        jnc skip                ; parity wrong: NACK
+        shr r0
+        st r0, DA
+        call ack
+        jmp skip
+lost:   rel SDA
+        jmp skip
+
+; ACK: SDA low for the ninth clock (open drain).
+ack:    low SDA
+        waitp SCL, 1
+        waitp SCL, 0
+        rel SDA
+        ret
+
+; r1 bits into r0 at SCL rises (each into the parity too; r3 keeps r0 as it was before
+; the last bit); returns after the last SCL fall. START inside: srs (Sr: a header
+; follows), STOP: idle.
+rxb:    mov r3, r0
+        waitp SCL, 1
+        shin r0, SDA
+        crc r0, 1
+        jz  rb0
+rb1:    waitp.to SCL, 0
+        jnz rbf
+        waitp.to SDA, 0
+        jz  rb1
+        waitp.to SCL, 1         ; SDA fell: a START only if SCL is still high (SCL may
+        jnz srs                 ; have fallen just before, between the two looks)
+        jmp rbf
+rb0:    waitp.to SCL, 0
+        jnz rbf
+        waitp.to SDA, 1
+        jz  rb0
+        waitp.to SCL, 1
+        jnz idle                ; STOP
+        jmp rbf
+rbf:    djnz r1, rxb
+        ret
+srs:    jmp hdr

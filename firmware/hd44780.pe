@@ -1,0 +1,130 @@
+; HD44780 문자 LCD 4 bit 구동(hart 0): 전원 뒤 초기화 순서(Figure 24)와 대기 시간, E 펄스 480 ns, 명령 뒤 실행 시간 대기, 호스트 문자 표시
+; HD44780U character LCD in 4-bit mode on hart 0 (docs/display.md), Hitachi
+; ADE-207-272(Z) Rev 0.0. R/W is tied low (write only), so the busy flag is not read:
+; every instruction is followed by a wait longer than its execution time (Table 6:
+; 37 us, clear and return home 1.52 ms, both at fosc 270 kHz; the waits below are
+; 40 us and 1.64 ms, the times at 250 kHz).
+; Initialization by instruction, Figure 24: more than 40 ms after power on, 0x3, more
+; than 4.1 ms, 0x3, more than 100 us, 0x3, then 0x2 (4-bit), function set 0x28 (two
+; lines, 5 x 8 dots), display off 0x08, clear 0x01, entry mode 0x06 (increment, no
+; shift); then display on 0x0C.
+; Host FIFO bytes: 0x0C clears the display, 0x0A moves to the start of line 2 (DDRAM
+; 0x40), 0x0D to the start of line 1; any other byte is written to the DDRAM.
+; Write cycle (bus timing, write operation): RS and the data set, E high EW ticks
+; (PWEH 450 ns min), E low, then at least ECYC ticks before the next E rise (tcycE
+; 1000 ns min).
+.equ RS, 0
+.equ E, 1
+.equ D4, 4
+.equ D5, 5
+.equ D6, 6
+.equ D7, 7
+.equ EW, 12             ; E high: 480 ns
+.equ ECYC, 14           ; E low until the routine returns: 560 ns
+.equ PONMS, 45          ; wait after power on, ms
+.equ CNT, 0x00          ; characters written
+
+; r0 byte (rotated by nib), r1 count, r3, r4 temp
+        low RS                  ; data and RS low first: if E floated high before reset
+        low D4                  ; ended, its first fall latches 0x0 with RS low, which
+        low D5                  ; is no instruction
+        low D6
+        low D7
+        low E
+        ldi r1, PONMS
+        call w_ms               ; more than 40 ms after power on
+        ldi r0, 0x30
+        call nib                ; function set, 8-bit interface
+        ldi r1, 5
+        call w_ms               ; more than 4.1 ms
+        ldi r0, 0x30
+        call nib
+        tset 3750               ; more than 100 us (150 us)
+        twait
+        ldi r0, 0x30
+        call nib
+        call w_ex
+        ldi r0, 0x20
+        call nib                ; 4-bit interface
+        call w_ex
+        ldi r0, 0x28            ; function set: 4 bits, 2 lines, 5 x 8 dots
+        call nib
+        call nib
+        call w_ex
+        ldi r0, 0x08            ; display off
+        call nib
+        call nib
+        call w_ex
+        ldi r0, 0x01            ; clear
+        call nib
+        call nib
+        call w_clr
+        ldi r0, 0x06            ; entry mode: increment, no shift
+        call nib
+        call nib
+        call w_ex
+        ldi r0, 0x0C            ; display on, no cursor
+        call nib
+        call nib
+        call w_ex
+; Host characters.
+h_0:    rxb r0
+        cmpi r0, 0x0C
+        jz h_cl
+        cmpi r0, 0x0A
+        jz h_l2
+        cmpi r0, 0x0D
+        jz h_l1
+        high RS                 ; data write
+        call nib
+        call nib
+        low RS
+        call w_ex
+        ld r0, CNT
+        addi r0, 1
+        st r0, CNT
+        jmp h_0
+h_cl:   ldi r0, 0x01
+        call nib
+        call nib
+        call w_clr
+        jmp h_0
+h_l2:   ldi r0, 0xC0            ; set DDRAM address 0x40
+        jmp h_ad
+h_l1:   ldi r0, 0x80            ; set DDRAM address 0
+h_ad:   call nib
+        call nib
+        call w_ex
+        jmp h_0
+
+; Execution times: 40 us, and 1.80 ms for clear (11 x 4095 ticks).
+w_ex:   tset 1000
+        twait
+        ret
+w_clr:  tset 4095
+        ldi r1, 11
+wc1:    twait
+        djnz r1, wc1
+        ret
+
+; Wait r1 ms.
+w_ms:   ldi r3, 0x61
+        ldi r4, 0xA8
+        tsetr r3, r4            ; 25,000 ticks
+wm1:    twait
+        djnz r1, wm1
+        ret
+
+; High nibble of r0 to D7..D4 (r0 rotates left by 4, so a second call sends the low
+; nibble), then an E pulse of EW ticks and ECYC ticks of E low.
+nib:    shout r0, D7
+        shout r0, D6
+        shout r0, D5
+        shout r0, D4
+        tset EW
+        high E
+        twait
+        low E
+        tset ECYC
+        twait
+        ret

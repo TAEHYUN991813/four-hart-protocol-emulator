@@ -1,0 +1,222 @@
+; AVR UPDI programmer 쪽: 단선 반이중 UART 8E2, 활성화 펄스, BREAK 두 번, SYNCH 55h, LDCS/STCS, KEY 로 SIB 읽기를 호스트 명령으로 하는 펌웨어
+; AVR UPDI programmer side (docs/updi.md), after the UPDI chapter of the Microchip
+; tinyAVR 1-series data sheet (ATtiny417/814/816/817, DS40002288A, chapter 33).
+; Pin: P0 = UPDI, open drain (the target has a pull-up). One hart.
+; Frames (33.3.1): start bit, 8 data bits LSB first, even parity, two stop bits. Every
+; instruction is preceded by SYNCH (55h). Before the first byte of an answer the
+; programmer waits for the target's guard time; after the target's last byte it waits at
+; least one bit before sending (33.3.2.4).
+; Host commands (FIFO), answers in brackets (status 0 ok, 1 no answer, 2 parity error,
+; 3 stop bit error, 4 the line did not come back high after the enable pulse):
+;   01h      enable: UPDI low for 0.48 us, wait for the target to let the line go, SYNCH,
+;            LDCS STATUSA [status, STATUSA]
+;   02h      recovery: two BREAKs of 13 bits, SYNCH, LDCS STATUSB [status, STATUSB]
+;   03h a    LDCS a (0 to 15) [status, value]
+;   04h a d  STCS a, d [0]
+;   05h      KEY with SIB, 16 bytes [status, bytes received]; the SIB at 0xA0
+; Settings: 0x00 0x01 bit time in ticks (high, low; 0: 400, 62.5 kbit/s), 0x02 answer wait
+;   in bit times (0: 200; the default guard time is 128 bits).
+.equ UPDI, 0
+.equ S_BTH, 0x00
+.equ S_BTL, 0x01
+.equ S_WT, 0x02
+.equ BHH, 0x03          ; half a bit time
+.equ BHL, 0x04
+.equ SIB, 0xA0
+
+        rel UPDI
+        ldi r0, 0x80
+        ldi r1, 0
+        crcpoly r0, r1          ; x + 1: bit 15 of the CRC register is the parity
+        ld r0, S_BTH
+        ld r1, S_BTL
+        or r0, r1
+        jnz in1
+        ldi r0, 0x01            ; 400 ticks
+        st r0, S_BTH
+        ldi r0, 0x90
+        st r0, S_BTL
+in1:    ld r0, S_BTH
+        ld r1, S_BTL
+        shr r0
+        jnc in2
+        shr r1
+        ldi r2, 0x80
+        or r1, r2
+        jmp in3
+in2:    shr r1
+in3:    st r0, BHH
+        st r1, BHL
+        ld r0, S_WT
+        cmpi r0, 0
+        jnz cmd
+        ldi r0, 200
+        st r0, S_WT
+
+cmd:    rxb r7
+        cmpi r7, 1
+        jz  en
+        cmpi r7, 2
+        jz  brk
+        cmpi r7, 5
+        jz  key
+        rxb r6                  ; CS address
+        cmpi r7, 3
+        jz  ldcs
+        rxb r5                  ; STCS data
+        call sync
+        mov r0, r6
+        ldi r1, 0xC0
+        or r0, r1
+        call tx
+        mov r0, r5
+        call tx
+        ldi r0, 0
+        txb r0
+        jmp cmd
+
+; Enable (33.3.2.1.1): the line low for more than 200 ns (12 ticks), then released; the
+; target holds it low until it is ready; SYNCH once it is high again.
+en:     low UPDI
+        ldi r0, 0
+        ldi r0, 0
+        ldi r0, 0
+        ldi r0, 0
+        ldi r0, 0
+        ldi r0, 0
+        ldi r0, 0
+        ldi r0, 0
+        ldi r0, 0
+        ldi r0, 0
+        ldi r0, 0
+        rel UPDI                ; 12 ticks: 0.48 us
+        ldi r0, 0x30            ; wait up to 0.5 ms for the line to go low and high again
+        ldi r1, 0xD4
+        tsetr r0, r1
+        waitp.to UPDI, 0
+        tsetr r0, r1
+        waitp.to UPDI, 1
+        jz  en4
+        tsetr r0, r1
+        twait                   ; the target is ready; the enable SYNCH 0.5 ms later
+        ldi r6, 0
+        jmp ldcs                ; SYNCH, then LDCS STATUSA (no second SYNCH, 33.3.2.1.1)
+en4:    ldi r0, 4
+        txb r0
+        ldi r0, 0
+        txb r0
+        jmp cmd
+
+; Recovery (33.3.2.3): BREAK twice (13 low bits each, 2 bits high between), SYNCH,
+; LDCS STATUSB.
+brk:    ldi r2, 2
+br1:    low UPDI
+        ld r0, S_BTH
+        ld r1, S_BTL
+        tsetr r0, r1
+        ldi r3, 13
+br2:    twait
+        djnz r3, br2
+        rel UPDI
+        twait
+        twait
+        djnz r2, br1
+        ldi r6, 1
+ldcs:   call sync
+ldcs1:  mov r0, r6
+        ldi r1, 0x80
+        or r0, r1
+        call tx
+        call rx
+        mov r6, r0
+        mov r0, r7
+        txb r0                  ; status
+        txb r6
+        jmp cmd
+
+; KEY with SIB (33.3.3.8, 33.3.7): 16 bytes.
+key:    call sync
+        ldi r0, 0xE5
+        call tx
+        ldi r6, SIB
+ky1:    call rx                 ; (rx uses r1..r5)
+        cmpi r7, 0
+        jnz ky2
+        st r0, [r6]
+        addi r6, 1
+        cmpi r6, SIB+16
+        jnz ky1
+ky2:    txb r7
+        mov r0, r6
+        addi r0, 0x60           ; bytes stored: r6 - SIB
+        txb r0
+        jmp cmd
+
+; SYNCH: 55h, at least one bit after the line went idle.
+sync:   ldi r0, 0x55
+        jmp tx
+
+; Send r0: start, 8 bits LSB first, even parity, 2 stop bits; two bit times idle before
+; (rx returns in the middle of the last stop bit: 1.5 bits after that frame ended).
+tx:     ldi r1, 0
+        crcset r1, r1
+        crc r0, 8
+        crcgh r2                ; bit 7: the parity bit
+        ld r3, S_BTH
+        ld r4, S_BTL
+        tsetr r3, r4
+        twait
+        twait                   ; idle: at least one bit after the target's last stop bit
+        low UPDI                ; start bit
+        ldi r1, 8
+tx1:    twait
+        shout.lsb.od r0, UPDI
+        djnz r1, tx1
+        twait
+        shout.od r2, UPDI       ; parity
+        twait
+        rel UPDI                ; stop bits
+        twait
+        twait
+        ret
+
+; Receive into r0 within S_WT bit times; r7 = status (0, 1 none, 2 parity, 3 stop bit).
+rx:     ld r5, S_WT
+        ld r3, S_BTH
+        ld r4, S_BTL
+rx0:    tsetr r3, r4
+        waitp.to UPDI, 0
+        jnz rx1
+        djnz r5, rx0
+        ldi r7, 1
+        ldi r0, 0
+        ret
+rx1:    ld r1, BHH
+        ld r2, BHL
+        tsetr r1, r2
+        twait                   ; the middle of the start bit
+        tsetr r3, r4
+        ldi r1, 8
+rx2:    twait
+        shin.lsb r0, UPDI
+        djnz r1, rx2
+        twait
+        shin r1, UPDI           ; parity
+        ldi r2, 0
+        crcset r2, r2
+        crc r0, 8
+        crc r1, 1
+        crcgh r2                ; bit 7 = 0 when even
+        ldi r7, 0
+        shl r2
+        jnc rx3
+        ldi r7, 2
+rx3:    twait
+        shin r1, UPDI           ; stop bit 1
+        jnz rx4
+        ldi r7, 3
+rx4:    twait
+        shin r1, UPDI           ; stop bit 2
+        jnz rx5
+        ldi r7, 3
+rx5:    ret

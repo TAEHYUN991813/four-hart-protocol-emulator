@@ -1,0 +1,20 @@
+# shift 장치(pe_pblock) 단독 wrapper(tb_su.v)로 test_su.py 를 돌리는 Makefile
+# Usage: make -f Makefile.su -B [COCOTB_TEST_FILTER=<test name>] [SU_SRC=<dir with pe_pblock.v>]
+# The chip's Makefile is left as it is; this one compiles src/pe_pblock.v and tb_su.v only.
+
+SIM ?= icarus
+TOPLEVEL_LANG ?= verilog
+SU_SRC ?= $(PWD)/../src
+SIM_BUILD = sim_build/su
+VERILOG_SOURCES = $(SU_SRC)/pe_pblock.v $(PWD)/tb_su.v
+TOPLEVEL = tb_su
+COCOTB_TEST_MODULES ?= test_su
+
+ifneq ($(SU_ADV0),)
+COMPILE_ARGS += -DSU_ADV_VAL=0
+endif
+ifneq ($(NODUMP),)
+COMPILE_ARGS += -DNODUMP
+endif
+
+include $(shell cocotb-config --makefiles)/Makefile.sim

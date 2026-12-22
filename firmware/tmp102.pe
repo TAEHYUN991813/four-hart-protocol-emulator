@@ -1,0 +1,536 @@
+; TI TMP102 온도 센서의 장치 쪽 동작(레지스터, 변환 주기, ALERT, SMBus alert 응답)을 두 hart 로 흉내 내는 펌웨어
+; Pins: P6 = SCL, P7 = SDA, P0 = ALERT, all open drain (the TMP102 never drives SCL).
+; Address 1001000 (ADD0 = GND, Table 6-4); AW is the address byte with R/W = 0.
+; Source: TI SBOS397I (August 2007, revised June 2024). Section numbers below refer to it.
+;
+; Hart 0 is the two-wire interface (6.3): pointer register, byte-by-byte register writes,
+; MSB/LSB reads, the SMBus alert response (6.3.7) with arbitration on every bit it sends,
+; and the general call reset (6.3.8). Hart 1 is the inside of the device: the conversion
+; cycle (6.4.1, Table 6-5), shutdown and one-shot (6.4.3, 6.4.4), the result format
+; (6.5.2, Tables 6-2, 6-3), the limit comparison with the fault queue (6.5.3.4, 6.5.4),
+; comparator and interrupt mode (6.4.5), the AL bit (6.5.3.8) and the ALERT pin (6.5.3.3).
+;
+; Sensor input: the host writes two bytes to the FIFO at any time, the temperature in the
+; 13-bit format of Table 6-3 (left adjusted, 1 LSB = 0.0625 C = 08h in the low byte, high
+; byte first; the low 3 bits are ignored). The next conversion end takes them. Default
+; after power-up: 25.0 C (0C80h). Always send both bytes.
+;
+; Data memory (each byte has one writer, except the event flags: hart 0 sets them to 1,
+; hart 1 clears them after acting on them):
+;   0 PTR (h0)  1-2 temperature (h1)  3-4 configuration host bits (h0)  5-6 TLOW (h0)
+;   7-8 THIGH (h0)  9-10 sensor input (h1)  11 OS bit, 12 AL bit, ORed into the
+;   configuration bytes on reads (h1)  13 RDC, 14 ARQ, 15 GCR, 16 OSR (events)
+;   17 AST alert pending, 18 ACZ alert response byte (h1)  19-20 fault counts (h1)
+; Registers: hart 0 rxbyte r0 r1, txbyte r0 r4, write path r2 to r5. Hart 1 r6 alert
+; state (bit 0 comparator active, 1 interrupt pending, 2 armed for TLOW, 3 cause TLOW),
+; r7 flow (0 continuous conversion, 1 delay, 2 one-shot), wait r0 to r5.
+.equ SCL, 6
+.equ SDA, 7
+.equ ALERT, 0
+.equ AW, 0x90
+.equ ARA, 0x19          ; alert response address 0001 100, read
+.equ PTR, 0
+.equ TH, 1
+.equ TL, 2
+.equ CH, 3
+.equ CL, 4
+.equ LH, 5
+.equ LL, 6
+.equ HH, 7
+.equ HL, 8
+.equ INH, 9
+.equ INL, 10
+.equ OVH, 11            ; CH + 8
+.equ OVL, 12            ; CL + 8
+.equ RDC, 13
+.equ ARQ, 14
+.equ GCR, 15
+.equ OSR, 16
+.equ AST, 17
+.equ ACZ, 18
+.equ FQH, 19
+.equ FQL, 20
+; Time base 100 us (2500 ticks of 40 ns). Conversion 10 ms (5.5 typical), then a delay so
+; that one conversion starts every 1 / rate: 4 s, 1 s, 250 ms, 125 ms (Table 6-5).
+.equ BASEH, 0x09
+.equ BASEL, 0xC4
+.equ TCONV, 100
+.equ P00H, 0x9B         ; 0.25 Hz: 4 s - 10 ms = 39900 base periods
+.equ P00L, 0xDC
+.equ P01H, 0x26         ; 1 Hz: 9900
+.equ P01L, 0xAC
+.equ P10H, 0x09         ; 4 Hz: 2400
+.equ P10L, 0x60
+.equ P11H, 0x04         ; 8 Hz: 1150
+.equ P11L, 0x7E
+
+; ---------------------------------------------------------------- hart 0: bus
+        rel SCL
+        rel SDA
+        tset 0                  ; expired timer: waitp.to polls once
+h0rst:  ldi r0, 0               ; power-up values (6.5.3, 6.5.4), also general call reset
+        st r0, PTR
+        st r0, LL
+        st r0, HL
+        ldi r0, 0x60
+        st r0, CH
+        ldi r0, 0x80
+        st r0, CL
+        ldi r0, 0x4B
+        st r0, LH
+        ldi r0, 0x50
+        st r0, HH
+idle:   rel SDA
+        waitp SDA, 1
+        waitp SDA, 0
+        waitp.to SCL, 1         ; SDA fell while SCL high: START
+        jz idle
+start:  waitp SCL, 0
+        call rxbyte
+        cmpi r0, AW
+        jz wr
+        cmpi r0, AW+1
+        jz rd
+        cmpi r0, ARA
+        jz ara
+        cmpi r0, 0
+        jnz idle                ; another address (also an HS-mode code: no ACK, 6.3.9)
+        call ackb               ; general call: only the reset 06h is taken
+        call rxbyte
+        cmpi r0, 6
+        jnz idle
+        call ackb
+        ldi r0, 1
+        st r0, GCR
+        jmp h0rst
+
+; Write: pointer (P1 P0), then MSB and LSB of that register, each stored when it arrives.
+wr:     call ackb
+        call rxbyte
+        call ackb
+        ldi r5, 3
+        and r5, r0
+        st r5, PTR
+        add r5, r5
+        addi r5, TH             ; r5 = MSB address (rxbyte uses r1)
+        ldi r2, 2
+wl:     call rxbyte
+        call ackb
+        cmpi r2, 0
+        jz wl                   ; a third byte: ACK, ignore
+        addi r2, 0xFF
+        cmpi r5, CH
+        jz wch
+        jc wnx                  ; temperature register: read only
+        cmpi r5, CL
+        jz wcl
+        mov r3, r5
+        shr r3                  ; C: odd address, an MSB
+        jc wst
+        ldi r4, 0xF8            ; limit LSB: 13 bits are kept, D2..D0 read 0
+        and r0, r4
+wst:    st r0, [r5]
+wnx:    addi r5, 1
+        jmp wl
+wch:    mov r3, r0
+        ldi r4, 0x1F            ; F1 F0 POL TM SD from the host, R1 R0 = 11 (6.5.3.5)
+        and r0, r4
+        ldi r4, 0x60
+        or r0, r4
+        st r0, CH
+        ldi r4, 0x81            ; OS = 1 together with SD = 1: one-shot request (6.4.4)
+        and r3, r4
+        cmpi r3, 0x81
+        jnz wnx
+        st r3, OSR
+        jmp wnx
+wcl:    ldi r4, 0xD0            ; CR1 CR0 EM from the host, AL is read only (6.5.3.8)
+        and r0, r4
+        st r0, CL
+        jmp wnx
+
+; Read: MSB, LSB, MSB, ... of the pointed register while the controller ACKs.
+rd:     low SDA
+        ldi r0, 1
+        st r0, RDC              ; a read of any register clears an interrupt (6.5.4)
+        ld r1, PTR
+        add r1, r1
+        addi r1, TH
+        ldi r2, 0
+        waitp SCL, 1
+        waitp SCL, 0
+rbyte:  mov r3, r1
+        add r3, r2
+        ld r0, [r3]
+        cmpi r1, CH
+        jnz rb2
+        addi r3, 8              ; configuration: OS and AL come from hart 1
+        ld r4, [r3]
+        or r0, r4
+rb2:    call txbyte
+        ldi r3, 1
+        xor r2, r3
+        waitp SCL, 1
+        shin r3, SDA            ; Z = controller ACK
+        waitp SCL, 0
+        jz rbyte
+        jmp idle
+
+; Alert response (6.3.7): ACK while an interrupt-mode alert is pending and not yet
+; answered or cleared by a read, then send the address byte with the cause in its LSB.
+; A 1 bit that reads back 0 means a device with a lower address won: let go, keep ALERT.
+ara:    ld r0, CH
+        ldi r3, 2
+        and r0, r3              ; TM: interrupt mode only
+        jz idle
+        ld r0, AST
+        ld r3, ARQ
+        ld r4, RDC
+        or r3, r4
+        jnz idle
+        cmpi r0, 0
+        jz idle
+        low SDA
+        waitp SCL, 1
+        waitp SCL, 0
+        ld r0, ACZ
+        ldi r4, 8
+ab:     shout.od r0, SDA
+        waitp SCL, 1
+        ldi r3, 1
+        and r3, r0              ; Z: this bit was 0
+        jz an
+        shin r3, SDA            ; Z: released but low, arbitration lost
+        jz idle
+an:     waitp SCL, 0
+        djnz r4, ab
+        rel SDA
+        ldi r0, 1
+        st r0, ARQ
+        jmp idle
+
+; ACK the byte just received (8th SCL fall seen), hold it through the 9th clock.
+ackb:   low SDA
+        waitp SCL, 1
+        waitp SCL, 0
+        rel SDA
+        ret
+
+; Send r0 MSB first just after an SCL fall; release SDA after the 8th fall.
+txbyte: ldi r4, 8
+tb:     shout.od r0, SDA
+        waitp SCL, 1
+        waitp SCL, 0
+        djnz r4, tb
+        rel SDA
+        ret
+
+; Receive one byte into r0; START or STOP inside leaves the call (from i2c_target.pe).
+rxbyte: ldi r1, 8
+rb:     waitp SCL, 1
+        shin r0, SDA
+        jz rb0
+rb1:    waitp.to SCL, 0
+        jnz rbf
+        waitp.to SDA, 0
+        jnz start
+        jmp rb1
+rb0:    waitp.to SCL, 0
+        jnz rbf
+        waitp.to SDA, 1
+        jnz idle
+        jmp rb0
+rbf:    djnz r1, rb
+        ret
+
+; ---------------------------------------------------------------- hart 1: device
+hart1:  rel ALERT
+        ldi r0, 0x0C            ; sensor input 25.0 C until the host sends one
+        st r0, INH
+        ldi r0, 0x80
+        st r0, INL
+        ldi r0, BASEH
+        ldi r1, BASEL
+        tsetr r0, r1
+h1rst:  ldi r0, 0               ; power-up state, also general call reset (6.3.8, 6.5.4)
+        st r0, TH               ; reads 0 C until the first conversion (6.3.1)
+        st r0, TL
+        st r0, RDC
+        st r0, ARQ
+        st r0, GCR
+        st r0, OSR
+        st r0, AST
+        st r0, FQH
+        st r0, FQL
+        ldi r6, 0
+conv:   ldi r7, 0               ; a conversion starts at once (Figure 6-5)
+cv:     ldi r0, 0
+        st r0, OVH              ; OS reads 0 during a conversion (6.4.4)
+        ldi r4, 0
+        ldi r5, TCONV
+        call wait
+        call result
+        ld r0, CH
+        ldi r1, 1
+        and r1, r0
+        jz cont
+        cmpi r7, 0
+        jnz sh_os               ; after a one-shot: back to shutdown
+        jmp shut
+cont:   ld r0, CL               ; delay from CR1 CR0
+        shl r0
+        jc c1
+        shl r0
+        jc c01
+        ldi r4, P00H
+        ldi r5, P00L
+        jmp rest
+c01:    ldi r4, P01H
+        ldi r5, P01L
+        jmp rest
+c1:     shl r0
+        jc c11
+        ldi r4, P10H
+        ldi r5, P10L
+        jmp rest
+c11:    ldi r4, P11H
+        ldi r5, P11L
+rest:   ldi r7, 1               ; SD during the delay shuts down at once
+        call wait
+        ld r0, CH
+        ldi r1, 1
+        and r1, r0
+        jz conv
+shut:   ldi r0, 1               ; entering shutdown clears an interrupt (6.5.4)
+        st r0, RDC
+sh_os:  ldi r0, 0x80
+        st r0, OVH              ; shut down, no conversion running: OS reads 1
+sh_l:   ldi r7, 0
+        ldi r4, 0
+        ldi r5, 1
+        call wait
+        ld r0, CH
+        ldi r1, 1
+        and r1, r0
+        jz conv                 ; SD cleared: continuous conversion again
+        ld r0, OSR
+        cmpi r0, 0
+        jz sh_l
+        ldi r0, 0
+        st r0, OSR
+        ldi r7, 2               ; one-shot conversion
+        jmp cv
+
+; Wait r4:r5 base periods. Each period first takes the sensor input, acts on the events
+; from hart 0 and drives the ALERT pin and the AL bit, then waits for the period timer.
+wait:   rxb.nb r0
+        jz w_e
+        st r0, INH
+        rxb r0
+        st r0, INL
+w_e:    ld r0, GCR
+        cmpi r0, 0
+        jnz h1rst               ; general call reset
+        ld r1, RDC
+        ld r2, ARQ
+        or r1, r2               ; a read, an alert response or shutdown
+        jz w_s
+        ldi r1, 2
+        and r1, r6
+        jz w_k
+        ldi r1, 0xFD            ; interrupt cleared, active again only at the other limit
+        and r6, r1
+        ldi r1, 4
+        xor r6, r1
+        ldi r1, 0
+        st r1, AST              ; before ARQ, so hart 0 does not answer twice
+w_k:    ldi r1, 0
+        st r1, RDC
+        st r1, ARQ
+w_s:    ld r0, CH
+        ldi r1, 1               ; active = TM ? interrupt : comparator
+        ldi r2, 2
+        and r2, r0
+        jz w_a
+        ldi r1, 2
+w_a:    and r1, r6              ; Z: not active
+        ldi r1, 0
+        jz w_b
+        ldi r1, 4
+w_b:    ldi r2, 4
+        and r2, r0              ; POL: active low (0) or active high (1)
+        xor r1, r2              ; Z: active == POL, the pull-up gives the level
+        jz w_r
+        low ALERT
+        jmp w_l
+w_r:    rel ALERT
+w_l:    ldi r1, 1               ; AL = comparator inactive, inverted by POL
+        and r1, r6
+        ldi r3, 0x20
+        jz w_p
+        ldi r3, 0
+w_p:    cmpi r2, 0
+        jz w_q
+        ldi r1, 0x20
+        xor r3, r1
+w_q:    st r3, OVL
+        ldi r1, 1
+        and r1, r0
+        and r1, r7              ; SD in the delay: return at once
+        jnz w_x
+        twait
+        addi r5, 0xFF
+        jc w_n
+        addi r4, 0xFF
+w_n:    mov r1, r4
+        or r1, r5
+        jnz wait
+w_x:    ret
+
+; End of a conversion: temperature register, limit comparison, fault queue, comparator
+; state, interrupt state and the alert response byte.
+result: ld r0, INH
+        ld r1, INL
+        ld r2, CL
+        ldi r3, 0x10
+        and r3, r2              ; EM
+        ldi r5, 0xF0            ; r5 = mask of the limit LSB in this format
+        jz r_n
+        ldi r5, 0xF8
+        and r1, r5              ; 13 bits, D0 = 1 (Table 6-9)
+        ldi r3, 1
+        or r1, r3
+        jmp r_s
+r_n:    ldi r3, 0x80            ; 12 bits: input << 1, D3..D0 = 0
+        mov r2, r0
+        add r2, r2
+        xor r2, r0              ; bit 7: input bits 15 and 14 differ, outside 12 bits
+        test r2, r3
+        jz r_k
+        ldi r1, 0               ; 8000h below -128 C, 7FF0h from 128 C (Table 6-2)
+        test r0, r3
+        ldi r0, 0x80
+        jnz r_s
+        ldi r0, 0x7F
+        ldi r1, 0xF0
+        jmp r_s
+r_k:    add r0, r0
+        add r1, r1              ; C: bit 7 of the low byte moves up
+        jnc r_m
+        ldi r3, 1
+        or r0, r3
+r_m:    ldi r3, 0xF0
+        and r1, r3
+r_s:    st r0, TH
+        st r1, TL
+        ldi r3, 0x80            ; signed compare: bias the sign bits
+        xor r0, r3
+        ldi r4, 0
+        ld r2, HH
+        xor r2, r3
+        cmp r0, r2
+        jnz r_a
+        ld r2, HL
+        and r2, r5
+        cmp r1, r2
+r_a:    jc r_b
+        ldi r4, 1               ; T >= THIGH
+r_b:    ld r2, LH
+        xor r2, r3
+        cmp r0, r2
+        jnz r_c
+        ld r2, LL
+        and r2, r5
+        cmp r1, r2
+r_c:    ldi r5, 0
+        jnc r_d
+        ldi r5, 1               ; T < TLOW
+r_d:    ld r0, CH               ; Q = 1, 2, 4, 6 from F1 F0 (Table 6-12)
+        shr r0
+        shr r0
+        shr r0
+        ldi r1, 3
+        and r0, r1
+        add r0, r0
+        jnz r_q
+        ldi r0, 1
+r_q:    ld r1, FQH              ; consecutive counts, saturating at 7
+        cmpi r4, 0
+        jz r_h0
+        cmpi r1, 7
+        jnc r_h1
+        addi r1, 1
+        jmp r_h1
+r_h0:   ldi r1, 0
+r_h1:   st r1, FQH
+        ld r2, FQL
+        cmpi r5, 0
+        jz r_l0
+        cmpi r2, 7
+        jnc r_l1
+        addi r2, 1
+        jmp r_l1
+r_l0:   ldi r2, 0
+r_l1:   st r2, FQL
+        ldi r4, 0               ; r4 = Q faults at THIGH, r5 = Q faults at TLOW
+        cmp r1, r0
+        jc r_e1
+        ldi r4, 1
+r_e1:   ldi r5, 0
+        cmp r2, r0
+        jc r_e2
+        ldi r5, 1
+r_e2:   ldi r1, 1               ; comparator (both modes, AL): on at THIGH, off at TLOW
+        and r1, r6
+        jnz r_co
+        cmpi r4, 0
+        jz r_it
+        ldi r1, 1
+        or r6, r1
+        jmp r_it
+r_co:   cmpi r5, 0
+        jz r_it
+        ldi r1, 0xFE
+        and r6, r1
+r_it:   ld r0, CH
+        ldi r1, 2
+        and r1, r0              ; TM
+        jnz r_tm
+        ldi r1, 0xF1            ; comparator mode: no interrupt state, armed for THIGH
+        and r6, r1
+        ldi r1, 0
+        st r1, AST
+        ret
+r_tm:   ldi r1, 2
+        and r1, r6
+        jnz r_x                 ; pending: nothing new until it is cleared
+        ldi r1, 4
+        and r1, r6
+        jnz r_il
+        cmpi r4, 0
+        jz r_x
+        ldi r1, 0xF7            ; cause THIGH
+        and r6, r1
+        jmp r_ip
+r_il:   cmpi r5, 0
+        jz r_x
+        ldi r1, 8               ; cause TLOW
+        or r6, r1
+r_ip:   ldi r1, 2
+        or r6, r1
+        ldi r1, 8               ; response byte: address, LSB = cause, POL inverts it
+        and r1, r6
+        shr r1
+        shr r1
+        shr r1
+        ldi r2, 4
+        and r2, r0
+        jz r_z
+        ldi r2, 1
+        xor r1, r2
+r_z:    ldi r2, AW
+        or r1, r2
+        st r1, ACZ
+        ldi r1, 1
+        st r1, AST              ; last: hart 0 sees a complete response byte
+r_x:    ret

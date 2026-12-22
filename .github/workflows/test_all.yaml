@@ -1,0 +1,188 @@
+name: test_all
+
+# Every cocotb module of test/ at RTL, as a matrix of shards. Started by hand only:
+# there is no push trigger on purpose, because one full run uses about as many runner
+# minutes as the regression takes on the author's machine (see the plan below), and the
+# repository's Actions minutes are for its owner to spend. The `test` workflow (push)
+# keeps running test/test.py alone.
+#
+# Shard plan (.github/ci_shards.json, written by tools/ci_shards.py):
+#   - Source of the times: evidence/regression_698c6c5_20261113/summary.tsv, the full run of
+#     branch int5b on 2026-11-13 on the author's machine (129 modules, 707 tests, 65,484 s
+#     of test time added up, at most five modules at a time on a shared 32-core machine,
+#     beside another regression for part of the run). A module of test/ that was not in
+#     that run is planned at its one measured time (MEASURED_S of tools/ci_shards.py:
+#     test_four_board, 909 s) or else at 300 s.
+#     test_reset_release is timed from its run with three failing tests (454 s; its
+#     passing rerun after the test change 02664a6 took 448 s of test time).
+#   - Modules are packed longest first into shards of at most 2,400 s of that time; a
+#     module longer than that is a shard of its own. The plan has 30 shards; the four
+#     long modules stand alone: test_tmp102 (4,255 s: its two real-time tests 1,571 s and
+#     1,084 s), test_timecode (3,268 s: 1,967 s and 1,301 s), test_lin (2,828 s, 13
+#     tests of at most 375 s) and test_dali_ext (2,704 s: test_dali_scene_fade 1,915 s).
+#   - Runner speed is not measured yet (TODO(verify): the first run gives the ratio). A
+#     GitHub-hosted runner job may take 6 hours; the longest shard would need a runner
+#     more than 5.0 times slower than the author's machine to reach that. If the first
+#     run shows a ratio above 3, split test_tmp102 by test with COCOTB_TEST_FILTER
+#     (test_tmp102_realtime_conversion_and_rates, test_tmp102_realtime_linux_driver and
+#     the other six as three shards) and lower the budget: `tools/ci_shards.py write
+#     --budget 1200`.
+#   - Cost of one full run at a ratio of 1: about 68,200 s of test time, 1,137 runner
+#     minutes, plus set-up of each shard (apt, pip: about 1 minute, 28 times).
+#   - test_thirdparty needs the packages of test/requirements-thirdparty.txt, which this
+#     workflow does not install: its 14 tests are reported as skipped here.
+#   - `max_parallel` limits how many shards run at once (default 8).
+#   - `modules` runs only the named modules (space separated, without .py) in one job
+#     instead of the plan, for a cheap trial: for example "test test_bridge".
+#
+# Each module runs whole, as in the local regression, with the make command that
+# tools/ci_shards.py gives it (`ci_shards.py runs` lists them): most modules use the chip's
+# test/Makefile, test_tickgen runs with test/Makefile.tickgen and test_mbist twice with
+# test/Makefile.mbist (MODEL=pdk, MODEL=fault). A failing run does not stop the others; the
+# shard fails at the end if any of its runs failed. The summary job adds up TESTS, PASS,
+# FAIL and SKIP of every results.xml and fails unless every planned run reported and none
+# failed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      modules:
+        description: "Only these modules, space separated (empty: the whole shard plan)"
+        required: false
+        default: ""
+      max_parallel:
+        description: "Shards running at once"
+        required: false
+        default: "8"
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v6
+
+      - name: Planted bugs still apply to the RTL (tools/ctl_apply.sh)
+        run: bash tools/ctl_apply.sh .
+      - name: No combinational loop in the chip top (tools/loop_check.py)
+        run: |
+          pip install yowasp-yosys==0.55.0.0.post944
+          YOSYS=yowasp-yosys python3 tools/loop_check.py
+      - name: Structure of the chip top and the board wrappers (tools/struct_check.py)
+        run: |
+          YOSYS=yowasp-yosys python3 tools/struct_check.py
+          YOSYS=yowasp-yosys python3 tools/struct_check.py --selftest
+
+      - name: Shard plan
+        id: plan
+        env:
+          ONLY: ${{ inputs.modules }}
+        run: |
+          python3 tools/ci_shards.py check
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, os
+          only = os.environ.get("ONLY", "").split()
+          if only:
+              inc = [{"shard": "pick", "modules": " ".join(only), "seconds": 0}]
+          else:
+              inc = json.load(open(".github/ci_shards.json"))["include"]
+          print("matrix=" + json.dumps({"include": inc}))
+          EOF
+
+  test:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(inputs.max_parallel) }}
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: shard ${{ matrix.shard }}
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - name: Install iverilog
+        shell: bash
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+
+      - name: Setup python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install Python packages
+        shell: bash
+        run: pip install -r test/requirements.txt
+
+      - name: Run the modules of this shard
+        shell: bash
+        env:
+          MODULES: ${{ matrix.modules }}
+        # writes test/out/<run>.log, <run>.xml and summary.txt; exit 1 if a run failed
+        run: python3 tools/ci_shards.py run $MODULES
+
+      - name: Upload logs and results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-all-${{ matrix.shard }}
+          path: test/out/*
+
+  summary:
+    needs: [plan, test]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v6
+
+      - name: Download every shard
+        uses: actions/download-artifact@v8
+        with:
+          pattern: test-all-*
+          path: shards
+          merge-multiple: true
+
+      - name: Add up
+        env:
+          MATRIX: ${{ needs.plan.outputs.matrix }}
+        run: |
+          python3 - <<'EOF'
+          import glob, json, os, sys, xml.etree.ElementTree as ET
+          sys.path.insert(0, "tools")
+          from ci_shards import runs
+          want = [r for s in json.loads(os.environ["MATRIX"])["include"] for m in s["modules"].split() for r, _ in runs(m)]
+          rows, tot = [], [0, 0, 0, 0]
+          missing = []
+          for m in want:
+              p = os.path.join("shards", m + ".xml")
+              if not os.path.exists(p):
+                  missing.append(m)
+                  continue
+              n = f = s = 0
+              for tc in ET.parse(p).getroot().iter("testcase"):
+                  n += 1
+                  if tc.find("skipped") is not None: s += 1
+                  elif tc.find("failure") is not None or tc.find("error") is not None: f += 1
+              rows.append((m, n, n - f - s, f, s))
+              for i, v in enumerate((n, n - f - s, f, s)): tot[i] += v
+          out = ["| run | tests | pass | fail | skip |", "|---|---|---|---|---|"]
+          out += [f"| {m} | {n} | {p} | {f} | {s} |" for m, n, p, f, s in rows]
+          out.append(f"| **{len(rows)} of {len(want)} runs** | **{tot[0]}** | **{tot[1]}** | **{tot[2]}** | **{tot[3]}** |")
+          if missing: out.append(f"\nNo results.xml: {' '.join(missing)}")
+          open(os.environ["GITHUB_STEP_SUMMARY"], "a").write("\n".join(out) + "\n")
+          print("\n".join(out))
+          sys.exit(1 if missing or tot[2] or not rows else 0)
+          EOF
+
+      - name: Upload the merged results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-all-merged
+          path: shards/*

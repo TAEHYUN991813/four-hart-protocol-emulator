@@ -1,0 +1,325 @@
+; EnDat 2.2 master(hart 0)와 encoder 흉내(hart 1): CLOCK 500 kHz(1 MHz 이하), 첫 falling edge 위치 latch, 2T 뒤 mode command 6 bit, DATA 방향 전환, start bit, F1, F2, 위치 LSB 먼저, CRC5(x^5+x^3+x+1, 1Fh 시작, 반전), recovery tm
+; HEIDENHAIN EnDat 2.2 position transfer (docs/endat.md). Pins: CLOCK P0 (master
+; output, idle high), DATA P1 (driven by the master for the mode command, by the encoder
+; for its answer; low when idle, a pull-down when nobody drives). Both harts on the same
+; pins are a loopback (each drives DATA only in its own periods).
+; A transfer: the first falling edge of CLOCK starts it (the encoder saves its position);
+; clock periods are counted from that edge. Periods 1 and 2: 2T; periods 3..8: the mode
+; command, the master changes DATA at the falling edges; period 9: the master lets go;
+; from period 10 the encoder drives DATA: low while it computes, then at a rising edge the
+; start bit (1), then F1 (error 1, 1 = error), F2 (error 2, inverted: 1 = no error; only
+; for EnDat 2.2 commands), the position LSB first, the CRC MSB first; the master reads
+; each bit at the next rising edge. Then CLOCK stays high; the encoder holds DATA high
+; for the recovery time tm from the last rising edge, then low.
+; Mode commands: 000111 position (EnDat 2.1), 111000 position with additional data (EnDat
+; 2.2; here without additional data words). CRC: x^5 + x^3 + x + 1 from 11111 over F1,
+; F2 (2.2) and the position bits in the order sent, sent inverted.
+; Hart 0, master. Host commands 01h (000111) and 02h (111000); answer: status (0 good,
+; 1 no start bit within 64 clocks, 2 CRC wrong), F1, F2, position 4 bytes LSB first, the
+; CRC received. Data memory 0x00 position bits (0 = 25), 0x01 half clock period in ticks
+; (0 = 25: 500 kHz).
+; Hart 1, encoder. Position at 0x04..0x07 (LSB first), 0x08 bits (0 = 25), 0x09 F1
+; (bit 0), 0x0A clocks of computing time (0 = 2), 0x0B, 0x0C tm in ticks (0 = 500:
+; 20 us). With 0x0F = 1 it takes 4 host bytes as a new position while it idles (only
+; when hart 0 does not use the host FIFO: the two harts share it). It answers 000111
+; and 111000 and ignores other mode commands (DATA stays low). 0x0D transfers answered,
+; 0x0E others.
+.equ CLK, 0
+.equ DAT, 1
+.equ M_N, 0x00
+.equ M_HALF, 0x01
+.equ E_POS, 0x04
+.equ E_N, 0x08
+.equ E_F1, 0x09
+.equ E_TCAL, 0x0A
+.equ E_TMH, 0x0B
+.equ E_TML, 0x0C
+.equ E_CNT, 0x0D
+.equ E_BAD, 0x0E
+.equ E_HOST, 0x0F
+.equ M_POS, 0xA0                ; master: the position received
+
+; ---------------------------------------------------------------- hart 0: master
+; r0 bits, r1 count, r2 temp, r3 pointer, r4 bits left, r5 command, r6 r7 period / temp
+        high CLK
+        ldi r0, 0x58            ; CRC5 x^5 + x^3 + x + 1 (0Bh) left aligned: 5800h
+        ldi r1, 0
+        crcpoly r0, r1
+        ld r0, M_N
+        cmpi r0, 0
+        jnz m0
+        ldi r0, 25
+        st r0, M_N
+m0:     ld r0, M_HALF
+        cmpi r0, 0
+        jnz mcmd
+        ldi r0, 25
+        st r0, M_HALF
+mcmd:   rxb r5
+        ld r1, M_HALF
+        ldi r0, 0
+        tsetr r0, r1
+        ldi r0, 0x07            ; 000111 in bits 5..0, sent from bit 5
+        cmpi r5, 2
+        jnz mc1
+        ldi r0, 0x38            ; 111000
+mc1:    shl r0
+        shl r0
+        ldi r1, 2               ; periods 1, 2: 2T (DATA driven low from period 2)
+mc2:    twait
+        low CLK
+        cmpi r1, 1
+        jnz mc3
+        low DAT
+mc3:    twait
+        high CLK
+        djnz r1, mc2
+        ldi r1, 6               ; periods 3..8: the mode bits
+mc4:    twait
+        low CLK
+        shout r0, DAT
+        twait
+        high CLK
+        djnz r1, mc4
+        twait                   ; period 9: let go
+        low CLK
+        rel DAT
+        twait
+        high CLK
+        ldi r1, 64              ; poll for the start bit, at most 64 clocks
+mc5:    twait
+        low CLK
+        twait
+        shin r2, DAT            ; the bit the encoder put out at the last rising edge
+        high CLK
+        jnz mc6
+        djnz r1, mc5
+        ldi r0, 1
+        txb r0
+        jmp mcmd
+mc6:    ldi r0, 0xF8            ; start bit seen: CRC from 11111
+        ldi r1, 0
+        crcset r0, r1
+        call mbit               ; F1
+        mov r6, r2
+        ldi r7, 1
+        cmpi r5, 2
+        jnz mc7
+        call mbit               ; F2 (EnDat 2.2)
+        mov r7, r2
+mc7:    ldi r3, M_POS           ; the position, LSB first, into 4 bytes
+        ldi r0, 0
+        st r0, [r3]
+        addi r3, 1
+        st r0, [r3]
+        addi r3, 1
+        st r0, [r3]
+        addi r3, 1
+        st r0, [r3]
+        ldi r3, M_POS
+        ld r4, M_N
+        ldi r1, 8
+mc8:    call mbit
+        ld r0, [r3]
+        shr r0
+        cmpi r2, 0
+        jz mc9
+        ldi r2, 0x80
+        or r0, r2
+mc9:    st r0, [r3]
+        djnz r1, mc10
+        ldi r1, 8
+        addi r3, 1
+mc10:   djnz r4, mc8
+        crcgh r4                ; the CRC as computed, in bits 7..3
+        ldi r1, 5
+        ldi r0, 0
+mc13:   call mbit               ; the CRC, MSB first, into r0 bits 4..0
+        shl r0
+        or r0, r2
+        djnz r1, mc13
+        ld r1, M_N              ; align the last byte: shift right for the bits not used
+        ldi r2, 7               ; (after the last clock: between two bits it would not
+        and r1, r2              ; fit in half a clock period)
+        jz mc12
+        ldi r2, 8
+        sub r2, r1
+        ld r1, [r3]
+mc11:   shr r1
+        djnz r2, mc11
+        st r1, [r3]
+mc12:   shr r4
+        shr r4
+        shr r4
+        ldi r2, 0x1F
+        xor r4, r2              ; sent inverted
+        ldi r2, 0
+        cmp r4, r0
+        jz mc14
+        ldi r2, 2
+mc14:   txb r2
+        txb r6
+        txb r7
+        ldi r3, M_POS
+        ldi r1, 4
+mc15:   ld r2, [r3]
+        txb r2
+        addi r3, 1
+        djnz r1, mc15
+        txb r0
+        waitp DAT, 0            ; recovery: wait for the encoder to drop DATA
+        jmp mcmd
+; One clock: the bit the encoder put out at the last rising edge, read just before the
+; next one, in r2 (0 or 1), fed to the CRC.
+mbit:   twait
+        low CLK
+        twait
+        ldi r2, 0
+        shin r2, DAT
+        high CLK
+        crc r2, 1
+        ret
+
+; ---------------------------------------------------------------- hart 1: encoder
+; r0 bits out, r1 count, r2 temp, r3 pointer, r4 bits left, r5 mode, r6 r7 period / temp
+hart1:  low DAT                 ; idle: DATA low
+        ldi r0, 0x58
+        ldi r1, 0
+        crcpoly r0, r1
+        ld r0, E_N
+        cmpi r0, 0
+        jnz e0
+        ldi r0, 25
+        st r0, E_N
+e0:     ld r0, E_TCAL
+        cmpi r0, 0
+        jnz e1
+        ldi r0, 2
+        st r0, E_TCAL
+e1:     ld r0, E_TMH
+        ld r1, E_TML
+        or r0, r1
+        jnz eidle
+        ldi r0, 0x01
+        st r0, E_TMH
+        ldi r0, 0xF4
+        st r0, E_TML
+; Idle: the first falling edge of CLOCK starts a transfer; meanwhile (0x0F = 1) 4 host
+; bytes set a new position.
+eidle:  ldi r6, 0x01
+        ldi r7, 0
+        tsetr r6, r7
+        waitp.to CLK, 0
+        jnz e2
+        ld r0, E_HOST
+        cmpi r0, 0
+        jz eidle
+        rxb.nb r0
+        jz eidle
+        ldi r3, E_POS
+        st r0, [r3]
+        ldi r1, 3
+ei1:    rxb r0
+        addi r3, 1
+        st r0, [r3]
+        djnz r1, ei1
+        jmp eidle
+e2:     rel DAT                 ; period 1: the encoder lets go
+        ldi r3, E_POS           ; the position at this edge
+        ld r4, [r3]
+        addi r3, 1
+        ld r5, [r3]
+        addi r3, 1
+        ld r6, [r3]
+        addi r3, 1
+        ld r7, [r3]
+        ldi r3, 0xB0            ; saved at 0xB0..0xB3
+        st r4, [r3]
+        addi r3, 1
+        st r5, [r3]
+        addi r3, 1
+        st r6, [r3]
+        addi r3, 1
+        st r7, [r3]
+        ldi r1, 2               ; periods 1, 2
+e3:     waitp CLK, 1
+        waitp CLK, 0
+        djnz r1, e3
+        ldi r1, 6               ; periods 3..8: the mode bits at the rising edges
+e4:     waitp CLK, 1
+        shin r5, DAT
+        waitp CLK, 0
+        djnz r1, e4
+        waitp CLK, 1            ; period 9: the master lets go
+        waitp CLK, 0
+        low DAT                 ; period 10: the encoder drives DATA
+        ldi r0, 0x3F
+        and r5, r0
+        cmpi r5, 0x07
+        jz e5
+        cmpi r5, 0x38
+        jz e5
+        ld r0, E_BAD            ; another command: no answer; wait for CLOCK to stop
+        addi r0, 1
+        st r0, E_BAD
+e9:     ldi r6, 0x03
+        ldi r7, 0xE8
+        tsetr r6, r7
+        waitp.to CLK, 0
+        jz eidle
+        waitp CLK, 1
+        jmp e9
+e5:     ld r1, E_TCAL           ; computing time: DATA low for that many clocks
+e6:     waitp CLK, 1
+        waitp CLK, 0
+        djnz r1, e6
+        ldi r0, 0xF8            ; CRC from 11111
+        ldi r1, 0
+        crcset r0, r1
+        waitp CLK, 1
+        high DAT                ; start bit
+        ld r0, E_F1             ; F1 (bit 0)
+        call ebit
+        cmpi r5, 0x38
+        jnz e7
+        ld r0, E_F1             ; F2 = not F1 (EnDat 2.2)
+        ldi r2, 1
+        xor r0, r2
+        call ebit
+e7:     ldi r3, 0xB0            ; the position, LSB first
+        ld r0, [r3]
+        ld r4, E_N
+        ldi r1, 8
+e8:     call ebit
+        djnz r1, e10
+        ldi r1, 8
+        addi r3, 1
+        ld r0, [r3]
+e10:    djnz r4, e8
+        crcgh r0                ; the CRC, inverted, MSB first (bits 7..3)
+        ldi r2, 0xF8
+        xor r0, r2
+        ldi r1, 5
+e11:    waitp CLK, 0
+        waitp CLK, 1
+        shout r0, DAT
+        djnz r1, e11
+        waitp CLK, 0            ; the master's last rising edge: recovery high for tm
+        waitp CLK, 1
+        high DAT
+        ld r6, E_TMH
+        ld r7, E_TML
+        tsetr r6, r7
+        twait
+        low DAT
+        ld r0, E_CNT
+        addi r0, 1
+        st r0, E_CNT
+        jmp eidle
+; At the next rising edge, put out bit 0 of r0 (rotating r0 right) and feed it to the CRC.
+ebit:   waitp CLK, 0
+        waitp CLK, 1
+        mov r2, r0
+        shout.lsb r0, DAT
+        crc r2, 1
+        ret

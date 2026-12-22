@@ -1,0 +1,340 @@
+; 433 MHz OOK 기저대역 부호: EV1527/PT2262 형 리모컨(동기 1:31, 비트 1:3/3:1, 24 펄스 비트)과 Manchester 센서 틀(IEEE 802.3 방향, 1024 bit/s) 송신(hart 0)과 수신(hart 1)
+; OOK baseband codes (docs/ook.md): the pin is the data input of an OOK transmitter (1 =
+; carrier on) or the data output of an OOK receiver. Hart 0 sends, hart 1 receives; each
+; picks its code from the data memory (TMODE, RMODE: 0 remote code, 1 Manchester).
+; Remote code (EV1527 / PT2262 pulse format, unit T): a word is a sync (T high, 31 T
+; low) and 24 pulse bits, most significant first: 0 = T high + 3 T low, 1 = 3 T high +
+; T low. EV1527 sends 20 code bits and 4 data bits this way; a PT2262 trit is two pulse
+;   bits (00 = 0, 11 = 1, 01 = F). The sender sends R words and a closing sync. The
+;   receiver measures each high and low in units of U ticks: low >= 8 x high is a sync,
+;   otherwise the longer of the two must be at least twice the shorter (high longer: 1);
+;   a code is reported when two words in a row are the same, once per transmission
+;   (a low of more than 510 units ends a transmission).
+; Manchester (IEEE 802.3 direction: first half the complement of the bit, second half
+;   the bit, so 1 rises in the middle): preamble of 16 ones, a 0 start bit, then the
+;   length n, n bytes and their 8-bit sum, each byte least significant bit first. The
+;   receiver takes 8 or more ones then the 0, and re-times every bit on its middle edge.
+; Host to hart 0: code: 3 bytes (bits 23..16, 15..8, 7..0), then R (repeats); Manchester:
+; n (1 to 31), then n bytes. Hart 1 to host: code: 3 bytes; Manchester: n, n bytes.
+.equ TX, 0
+.equ RX, 1
+.equ TH, 0x22           ; T = 8750 ticks (350 us)
+.equ TL, 0x2E
+.equ U, 625             ; receiver unit for the remote code: 25 us
+.equ MHH, 0x2F          ; Manchester half bit: 12,207 ticks (1024 bit/s)
+.equ MHL, 0xAF
+.equ MQH, 0x47          ; three quarters of a bit: 18,310 ticks
+.equ MQL, 0x86
+.equ PREMIN, 8          ; ones needed before the start bit
+.equ TMODE, 0x00
+.equ RMODE, 0x01
+.equ TCNT, 0x02         ; transmissions sent
+.equ RCNT, 0x03         ; codes or frames reported
+.equ RERR, 0x04         ; bad pulses, bad bit timing, wrong sums
+.equ RWRD, 0x05         ; remote code: words received
+.equ RCD, 0x06          ; remote code: the last word, 3 bytes
+.equ KMAT, 0x09         ; remote code: words equal to RCD in a row - 1 (0xFF: none yet)
+.equ RBUF, 0x20         ; Manchester bytes received (frame buffer)
+
+; ================= hart 0: sender
+; r0 byte, r1..r3 code, r4 repeats / count, r5 bit count, r6, r7 temp
+        low TX
+        ld r6, TMODE
+        cmpi r6, 0
+        jnz m_0
+c_0:    rxb r1
+        rxb r2
+        rxb r3
+        rxb r4
+        ldi r6, TH
+        ldi r7, TL
+        tsetr r6, r7
+c_w:    call csync
+        mov r0, r1
+        call c8
+        mov r0, r2
+        call c8
+        mov r0, r3
+        call c8
+        djnz r4, c_w
+        call csync
+        call cnt
+        jmp c_0
+; Sync: T high, 31 T low (the last T of it in the next bit's twait).
+csync:  twait
+        high TX
+        twait
+        low TX
+        ldi r5, 30
+cs1:    twait
+        djnz r5, cs1
+        ret
+; 8 pulse bits of r0, most significant first. Each edge one tick after a period boundary.
+c8:     ldi r5, 8
+c81:    shl r0
+        twait
+        high TX
+        jnc c82
+        twait
+        twait
+c82:    twait
+        low TX
+        jc c83
+        twait
+        twait
+c83:    djnz r5, c81
+        ret
+
+m_0:    rxb r4                  ; n
+        ldi r6, MHH
+        ldi r7, MHL
+        tsetr r6, r7
+        twait
+        ldi r5, 16
+m_1:    ldi r0, 1               ; preamble
+        shr r0
+        call mbit
+        djnz r5, m_1
+        ldi r0, 0
+        shr r0
+        call mbit               ; start bit 0
+        mov r0, r4
+        mov r3, r4              ; the sum starts with n
+        call mbyte
+m_2:    rxb r0
+        add r3, r0
+        call mbyte
+        djnz r4, m_2
+        mov r0, r3
+        call mbyte
+        twait
+        nop                     ; (edges two ticks after the boundary, as in the cells)
+        low TX
+        call cnt
+        jmp m_0
+
+; Manchester byte r0, least significant bit first (r0 is lost, r2 used). A call inside
+; mbyte would be a second level, so mbit is written out here.
+mbyte:  ldi r2, 8
+mb0:    shr r0
+        twait
+        jc mb1
+        high TX                 ; 0: high, then low
+        twait
+        nop
+        low TX
+        djnz r2, mb0
+        ret
+mb1:    low TX                  ; 1: low, then high
+        twait
+        nop
+        high TX
+        djnz r2, mb0
+        ret
+; One Manchester bit, C = its value.
+mbit:   twait
+        jc mbt1
+        high TX
+        twait
+        nop
+        low TX
+        ret
+mbt1:   low TX
+        twait
+        nop
+        high TX
+        ret
+cnt:    ld r0, TCNT
+        addi r0, 1
+        st r0, TCNT
+        ret
+
+; ================= hart 1: receiver
+hart1:  ld r7, RMODE
+        cmpi r7, 0
+        jnz n_h
+; Remote code. r0 sync limit, r1 high units, r2 low units, r3 bit count (0xFF hunting),
+; r4:r5:r6 bits, r7 bit / temp
+        ldi r0, 0xFF
+        st r0, KMAT
+k_0:    ldi r3, 0xFF
+k_h:    waitp RX, 1
+        ldi r1, 0
+k_1:    tset U                  ; high: count units
+        waitp.to RX, 0
+        jnz k_2
+        addi r1, 1
+        jnc k_1
+        ldi r1, 255
+        jmp k_1
+k_2:    cmpi r1, 2
+        jc k_err                ; a glitch
+        ldi r0, 255             ; sync limit: 8 x high (255 when that does not fit)
+        cmpi r1, 32
+        jnc k_2a
+        mov r0, r1
+        shl r0
+        shl r0
+        shl r0
+k_2a:   ldi r2, 0
+k_3:    tset U                  ; low: count units up to the sync limit
+        waitp.to RX, 1
+        jnz k_bit
+        addi r2, 1
+        cmp r2, r0
+        jc k_3
+; A sync: the end of a word and the start of the next one.
+        cmpi r3, 24
+        jnz k_s1
+        ld r7, RWRD
+        addi r7, 1
+        st r7, RWRD
+        ld r7, RCD
+        cmp r7, r4
+        jnz k_new
+        ld r7, RCD+1
+        cmp r7, r5
+        jnz k_new
+        ld r7, RCD+2
+        cmp r7, r6
+        jnz k_new
+        ld r7, KMAT
+        addi r7, 1
+        st r7, KMAT
+        cmpi r7, 1
+        jnz k_s1                ; the second equal word is reported, later ones not
+        txb r4
+        txb r5
+        txb r6
+        ld r7, RCNT
+        addi r7, 1
+        st r7, RCNT
+        jmp k_s1
+k_new:  st r4, RCD
+        st r5, RCD+1
+        st r6, RCD+2
+        ldi r7, 0
+        st r7, KMAT
+k_s1:   ldi r3, 0
+        ldi r2, 0               ; wait for the next high; 512 units of low end the
+        ldi r7, 2               ; transmission
+k_s2:   tset U
+        waitp.to RX, 1
+        jnz k_h
+        djnz r2, k_s2
+        djnz r7, k_s2
+        ldi r7, 0xFF
+        st r7, KMAT
+        jmp k_h
+k_bit:  cmpi r2, 2
+        jc k_err
+        cmpi r3, 24
+        jnc k_0                 ; hunting, or a 25th bit: hunt
+        cmp r2, r1
+        jc k_one                ; high longer: 1
+        mov r7, r1              ; 0: the low at least twice the high
+        shl r7
+        cmp r2, r7
+        jc k_err
+        ldi r7, 0
+        jmp k_add
+k_one:  mov r7, r2              ; 1: the high at least twice the low
+        shl r7
+        cmp r1, r7
+        jc k_err
+        ldi r7, 1
+k_add:  shl r4                  ; r4:r5:r6 << 1, then the bit
+        shl r5
+        jnc ka1
+        addi r4, 1
+ka1:    shl r6
+        jnc ka2
+        addi r5, 1
+ka2:    add r6, r7
+        addi r3, 1
+        jmp k_h
+k_err:  ld r7, RERR
+        addi r7, 1
+        st r7, RERR
+        jmp k_0
+
+; Manchester. r0 bit, r1 bytes left (0xFF: the length comes next), r2 bit count,
+; r3 0 in the preamble, else the buffer pointer, r4 ones / sum, r5 byte, r6, r7 temp
+n_h:    ldi r3, 0
+        ldi r4, 0
+        waitp RX, 0
+        waitp RX, 1             ; a rising edge: the middle of a 1
+n_b:    ldi r6, MQH
+        ldi r7, MQL
+        tsetr r6, r7
+        twait                   ; three quarters of a bit after the middle edge
+        ldi r6, MHH
+        ldi r7, MHL
+        tsetr r6, r7            ; the next middle edge within half a bit
+        shin r0, RX
+        jz n_1                  ; first half low: a 1
+        waitp.to RX, 0
+        jz n_bad
+        ldi r0, 0
+        jmp n_g
+n_1:    waitp.to RX, 1
+        jz n_bad
+        ldi r0, 1
+n_g:    cmpi r3, 0
+        jnz n_d
+        cmpi r0, 0
+        jnz n_o
+        cmpi r4, PREMIN
+        jc n_h                  ; a 0 after too few ones
+        ldi r3, RBUF            ; the start bit
+        ldi r2, 8
+        ldi r1, 0xFF
+        jmp n_b
+n_o:    addi r4, 1
+        jnc n_b
+        ldi r4, 255
+        jmp n_b
+n_d:    shr r5                  ; least significant bit first
+        cmpi r0, 0
+        jz n_d1
+        ldi r6, 0x80
+        or r5, r6
+n_d1:   djnz r2, n_b
+        ldi r2, 8
+        cmpi r1, 0xFF
+        jnz n_d2
+        mov r1, r5              ; the length: 1 to 31
+        cmpi r1, 0
+        jz n_bad
+        cmpi r1, 32
+        jnc n_bad
+        mov r4, r5              ; the sum starts with n
+        addi r1, 1              ; n bytes and the sum
+        jmp n_b
+n_d2:   cmpi r1, 1
+        jz n_sum
+        st r5, [r3]
+        addi r3, 1
+        add r4, r5
+        addi r1, -1
+        jmp n_b
+n_sum:  cmp r4, r5
+        jnz n_bad
+        mov r1, r3
+        addi r1, 0xE0           ; - RBUF: n
+        txb r1
+        ldi r3, RBUF
+n_r:    ld r0, [r3]
+        txb r0
+        addi r3, 1
+        djnz r1, n_r
+        ld r0, RCNT
+        addi r0, 1
+        st r0, RCNT
+        jmp n_h
+n_bad:  cmpi r3, 0
+        jz n_h                  ; lost while hunting: no error
+        ld r0, RERR
+        addi r0, 1
+        st r0, RERR
+        jmp n_h

@@ -1,0 +1,442 @@
+; W25Q128JV SPI NOR flash 장치 흉내: hart 0 은 명령 해독과 응답, hart 1 은 BUSY 시간과 창 지우기를 맡는 펌웨어
+; Section numbers refer to the Winbond W25Q128JV datasheet, Revision F (March 27, 2018).
+; Pins (the board mapping of spi_device.pe): P2 = CLK, P3 = DI, P4 = DO, P5 = /CS.
+; SPI mode 0 and mode 3 (6.1): DI is sampled after each CLK rise, DO changes after each
+; CLK fall, MSB first (8.1.2 note 1). Every wait is on a level, so mode 0 and mode 3 run
+; the same code. DO is released while /CS is high (4.1) and while the device takes the
+; instruction, the address and program data.
+; Instructions (8.1.2), all others are ignored:
+;   9Fh  JEDEC ID: EFh 40h 18h (8.1.1, 8.2.27); DO is released after the third byte
+;        (from the next CLK fall on)
+;   05h  status register 1, repeated until /CS rises (8.2.4); accepted while BUSY
+;   06h  write enable, 04h write disable (8.2.1, 8.2.3)
+;   03h  read data, 0Bh fast read with one dummy byte (8.2.6, 8.2.7)
+;   02h  page program (8.2.13), 20h sector erase 4 KB (8.2.15), C7h/60h chip erase (8.2.18)
+; Status register 1 (7.1): S0 BUSY, S1 WEL, S7-S2 read 0. While BUSY only 05h is
+; accepted (7.1.1). 02h, 20h, C7h/60h need WEL = 1 and do nothing without it (8.2.1).
+; They run only when /CS rises on a byte boundary right after the last byte of the
+; instruction (8.2.13, 8.2.15, 8.2.18); a page program needs at least one data byte
+; (8.1.2 note 3). Then BUSY and WEL read 1 for the set time, and both clear together at
+; its end (7.1.1, 7.1.2). 06h and 04h take effect when /CS rises after their 8 bits.
+; Array: flash bytes 000000h-00007Fh are the frame buffer (ld/st 20h-9Fh; the host fills
+; it with FRAME_W and reads it with CAP_R). Every other address reads FFh and ignores
+; programs. A page program ANDs each data byte into the window (a program only turns
+; bits from 1 to 0, 8.2.13) and its address wraps inside the 256-byte page.
+; A sector erase of sector 0 (000000h-000FFFh) and a chip erase set the window to FFh.
+; Simplifications: data is ANDed while it arrives (one byte late), so a page program
+; cut by /CS inside a data byte does not start (BUSY and WEL stay) but the whole data
+; bytes before the cut one are already in the window; more than 256 data bytes AND
+; again instead of replacing the earlier ones; a read does not wrap from FFFFFFh to
+; 000000h.
+; End of a transfer: every wait for a CLK level times out after TMO ticks, then /CS is
+; looked at for one tick. /CS must stay high longer than that to be seen, and DO is
+; released up to that long after /CS rises.
+.equ CLK, 2
+.equ DI, 3
+.equ DO, 4
+.equ CS, 5
+.equ TMO, 32              ; ticks. The look at /CS takes 7 ticks; with TMO = 32 it can only
+                          ; meet a CLK edge when the half period is 17 ticks or more, where
+                          ; the delay is harmless (with 16 it hit 1.0 to 1.4 MHz)
+.equ WIN, 0x20            ; load/store address of flash byte 000000h
+.equ WEND, 0xA0           ; one past the window
+.equ FFB, 0xFE            ; data memory byte that holds FFh: read pointer outside the window
+
+; data memory
+.equ SR, 0x00             ; status register 1, BUSY and WEL
+.equ JOB, 0x01            ; hart 0 -> hart 1: 0 none, else the address of the time
+                          ; setting, +1 when the window is to be erased
+; host settings (DATA_W before the run): busy time = P x N ticks of 40 ns, P and N 16 bit
+; (P high, P low, N high, N low). N = 0 counts as 65536. P must be at least 8.
+.equ TPP, 0xA0            ; page program tPP
+.equ TSE, 0xA4            ; sector erase tSE
+.equ TCE, 0xA8            ; chip erase tCE
+
+; ---------------------------------------------------------------- hart 0: bus
+; Registers between /CS and the decode: r2-r4 the JEDEC ID, r6 its byte count, r7 the
+; bit count of the first status byte, r5 status register 1.
+idle:   rel DO
+        waitp CS, 1
+        ldi r2, 0xEF
+        ldi r3, 0x40
+        ldi r4, 0x18
+        ldi r6, 3
+        ldi r7, 8
+        ldi r1, 8
+        waitp CS, 0
+        tset TMO
+i0:     waitp.to CLK, 0
+        jz ti0
+        tset TMO
+        ld r5, SR               ; for the decode right after bit 0
+i1:     waitp.to CLK, 1
+        jz ti1
+        shin r0, DI
+        djnz r1, i0
+        cmpi r0, 0x9F           ; the two instructions that answer at once come first
+        jz rdid
+        cmpi r0, 0x05
+        jz sr0
+        shr r5                  ; C = BUSY: everything else is ignored (7.1.1)
+        jc idle
+        mov r6, r0              ; r6 = instruction, r5 bit 0 = WEL
+; Every other instruction takes the next byte at once and is sorted out after it, so the
+; decode does not cost a CLK period: /CS rising before the first bit of that byte ends a
+; one-byte instruction (06h, 04h, C7h, 60h); a whole byte is A23-A16 of 03h, 0Bh, 02h
+; or 20h. r7 = 8 from idle counts its bits.
+b1:     waitp.to CLK, 0
+        jz tb1
+        tset TMO
+b1h:    waitp.to CLK, 1
+        jz tb1h
+        shin r2, DI
+        djnz r7, b1
+        cmpi r6, 0x03
+        jz addr
+        cmpi r6, 0x0B
+        jz addr
+        cmpi r6, 0x02
+        jz addr
+        cmpi r6, 0x20
+        jz addr
+        jmp idle                ; more clocks after a one-byte instruction, or unknown
+
+; 05h: status register 1, MSB first, again and again until /CS rises (8.2.4).
+sr0:    waitp.to CLK, 0
+        jz ts0
+        shout r5, DO
+        tset TMO
+sr1:    waitp.to CLK, 1
+        jz ts1
+        djnz r7, sr0
+        ld r5, SR
+        ldi r7, 8
+        jmp sr0
+
+; 9Fh: EFh 40h 18h (8.2.27), ignored while BUSY.
+rdid:   shr r5
+        jc idle
+id0:    waitp.to CLK, 0
+        jz tid0
+        shout r2, DO
+        tset TMO
+id1:    waitp.to CLK, 1
+        jz tid1
+        djnz r7, id0
+        mov r2, r3
+        mov r3, r4
+        ldi r7, 8
+        djnz r6, id0
+idz:    waitp.to CLK, 0         ; the last bit is held until the falling edge (9.7)
+        jz tidz
+        jmp idle
+
+; Address A23-A16 in r2, A15-A8 in r3, A7-A0 in r4; r7 = 0 when A23-A8 = 0, the page
+; that holds the window.
+addr:   call rbyte
+        mov r3, r0
+        mov r7, r2
+        or r7, r3
+        cmpi r6, 0x03
+        jz rd3
+        call rbyte
+        mov r4, r0
+        cmpi r6, 0x02
+        jz prog
+        cmpi r6, 0x20
+        jz wend
+; 0Bh: the first data byte is looked up during the dummy byte (8.2.7).
+fd0:    waitp.to CLK, 0
+        jz tfd0
+        tset TMO
+fd1:    waitp.to CLK, 1
+        jz tfd1
+        ldi r5, FFB
+        test r7, r7
+        jnz fd2
+        cmpi r4, 0x80
+        jnc fd2
+        mov r5, r4
+        addi r5, WIN
+fd2:    ldi r1, 7
+fd3:    waitp.to CLK, 0
+        jz tfd3
+        tset TMO
+fd4:    waitp.to CLK, 1
+        jz tfd4
+        djnz r1, fd3
+        ld r0, [r5]
+        jmp rw7
+
+; 03h: the last address byte is taken here, so the first data byte is ready at once.
+rd3:    test r7, r7
+        jnz rd3o
+        ldi r1, 8
+a0:     waitp.to CLK, 0
+        jz ta0
+        tset TMO
+a1:     waitp.to CLK, 1
+        jz ta1
+        shin r4, DI
+        djnz r1, a0
+        cmpi r4, 0x80
+        jnc rdo
+        mov r5, r4
+        addi r5, WIN
+        ld r0, [r5]
+; Read: r0 = byte being sent, r5 = its load/store address. The pointer moves on during
+; bit 7; outside the window it stays on FFB.
+rw7:    waitp.to CLK, 0
+        jz trw7
+        shout r0, DO
+        tset TMO
+        addi r5, 1
+        cmpi r5, WEND
+        jc rw5
+        ldi r5, FFB
+rw5:    ldi r1, 7
+rh7:    waitp.to CLK, 1
+        jz trh7
+rw6:    waitp.to CLK, 0
+        jz trw6
+        shout r0, DO
+        tset TMO
+rh6:    waitp.to CLK, 1
+        jz trh6
+        djnz r1, rw6
+        ld r0, [r5]
+        jmp rw7
+rd3o:   call rbyte              ; A23-A8 not 0: FFh from the start
+rdo:    ldi r5, FFB
+        ldi r0, 0xFF
+        jmp rw7
+
+; 02h: each data byte is ANDed into the window one byte late, while bit 7 of the next
+; byte comes in, or when /CS rises; so no CLK period carries much extra work. r2 = the
+; byte waiting for its store, r4 = its offset in the page, r5 = its load/store address,
+; r7 = the first offset outside the window (80h in page 0, 0 in any other page), C =
+; the waiting byte is in the window. The pointers are set up during bit 7 of the first
+; data byte, where nothing waits yet.
+prog:   shr r5                  ; C = WEL: without it nothing happens (8.2.13)
+        jnc idle
+pf0:    waitp.to CLK, 0         ; bit 7 of the first data byte
+        jz tpf0
+        tset TMO
+pf1:    waitp.to CLK, 1
+        jz tpf1
+        shin r0, DI
+        addi r4, 0xFF           ; one before the first byte
+        mov r5, r4
+        addi r5, WIN
+        test r7, r7
+        ldi r7, 0x80
+        jz p7s
+        ldi r7, 0
+        jmp p7s
+p70:    waitp.to CLK, 0         ; bit 7 of a later data byte
+        jz tp70
+        tset TMO
+p71:    waitp.to CLK, 1
+        jz tp71
+        shin r0, DI
+        jnc p7s                 ; C from cmp: the waits, tset and shin leave it
+        ld r3, [r5]
+        and r3, r2
+        st r3, [r5]
+p7s:    ldi r1, 7
+pb0:    waitp.to CLK, 0         ; bits 6..0
+        jz tpb0
+        tset TMO
+pb1:    waitp.to CLK, 1
+        jz tpb1
+        shin r0, DI
+        djnz r1, pb0
+        mov r2, r0
+        addi r4, 1              ; A7-A0 only: wraps inside the page (8.2.13)
+        addi r5, 1
+        cmp r4, r7
+        jmp p70
+tp70:   waitp.to CS, 1          ; /CS high before bit 7: on a byte boundary
+        jnz pend
+        tset TMO
+        jmp p70
+tp71:   waitp.to CS, 1
+        jnz pend
+        tset TMO
+        jmp p71
+tpf0:   call cs                 ; /CS high before any data byte: not executed
+        jmp pf0
+tpf1:   call cs
+        jmp pf1
+tpb0:   call cs                 ; /CS high inside a byte: not executed
+        jmp pb0
+tpb1:   call cs
+        jmp pb1
+pend:   jnc pe1                 ; at least one whole data byte came (8.1.2 note 3); C from cmp
+        ld r3, [r5]
+        and r3, r2
+        st r3, [r5]
+pe1:    ldi r1, TPP
+        jmp start
+
+; The last address byte of 20h has been taken: the erase runs if /CS rises before
+; another CLK rise.
+wend:   tset TMO
+w0:     waitp.to CLK, 0
+        jz tw0
+        tset TMO
+w1:     waitp.to CLK, 1
+        jz tw1
+        jmp idle                ; more clocks: not executed
+tw0:    waitp.to CS, 1
+        jnz run
+        tset TMO
+        jmp w0
+tw1:    waitp.to CS, 1
+        jnz run
+        tset TMO
+        jmp w1
+run:    shr r5                  ; C = WEL (8.2.15)
+        jnc idle
+        ldi r1, TSE             ; sector 0 holds the window
+        test r2, r2
+        jnz start
+        cmpi r3, 0x10
+        jnc start
+        ldi r1, TSE+1
+start:  ldi r0, 3               ; BUSY and WEL
+        st r0, SR
+        st r1, JOB              ; after SR: hart 1 clears SR when the time is over
+        jmp idle
+wren:   ldi r0, 2
+        st r0, SR
+        jmp idle
+wrdi:   ldi r0, 0
+        st r0, SR
+        jmp idle
+; /CS rose right after the 8 bits of the instruction.
+run1:   cmpi r6, 0x06
+        jz wren
+        cmpi r6, 0x04
+        jz wrdi
+        cmpi r6, 0xC7
+        jz ce
+        cmpi r6, 0x60
+        jnz idle
+ce:     shr r5                  ; C = WEL (8.2.18)
+        jnc idle
+        ldi r1, TCE+1           ; the window is erased
+        jmp start
+
+; Receive one byte into r0, MSB first. /CS high: the instruction is dropped.
+rbyte:  ldi r1, 8
+rb0:    waitp.to CLK, 0
+        jz rbt0
+        tset TMO
+rb1:    waitp.to CLK, 1
+        jz rbt1
+        shin r0, DI
+        djnz r1, rb0
+        ret
+rbt0:   waitp.to CS, 1
+        jnz idle
+        tset TMO
+        jmp rb0
+rbt1:   waitp.to CS, 1
+        jnz idle
+        tset TMO
+        jmp rb1
+
+; Timeouts: look at /CS for one tick; still low, back to the same wait, so an edge that
+; came during the look is not lost.
+tb1:    waitp.to CS, 1          ; /CS high: before the first bit, a one-byte instruction ends
+        jnz b1cs
+        tset TMO
+        jmp b1
+tb1h:   waitp.to CS, 1
+        jnz b1cs
+        tset TMO
+        jmp b1h
+b1cs:   cmpi r7, 8
+        jz run1
+        jmp idle
+tfd0:   call cs
+        jmp fd0
+tfd1:   call cs
+        jmp fd1
+tfd3:   call cs
+        jmp fd3
+tfd4:   call cs
+        jmp fd4
+ti0:    call cs
+        jmp i0
+ti1:    call cs
+        jmp i1
+ts0:    call cs
+        jmp sr0
+ts1:    call cs
+        jmp sr1
+tid0:   call cs
+        jmp id0
+tid1:   call cs
+        jmp id1
+tidz:   call cs
+        jmp idz
+ta0:    call cs
+        jmp a0
+ta1:    call cs
+        jmp a1
+trw7:   call cs
+        jmp rw7
+trh7:   call cs
+        jmp rh7
+trw6:   call cs
+        jmp rw6
+trh6:   call cs
+        jmp rh6
+cs:     waitp.to CS, 1
+        jnz idle
+        tset TMO
+        ret
+
+; ---------------------------------------------------------------- hart 1: busy time
+; Power-up state (7.1.2): BUSY = WEL = 0. Hart 0 reads SR only after a whole instruction
+; byte on the pins, long after these stores.
+hart1:  ldi r0, 0
+        st r0, SR
+        st r0, JOB
+        ldi r0, 0xFF
+        ldi r1, FFB
+        st r0, [r1]
+h1i:    ld r2, JOB
+        cmpi r2, 0
+        jz h1i
+        mov r3, r2
+        ldi r7, 0xFE
+        and r3, r7              ; r3 = address of the time setting
+        shr r2                  ; C = erase the window
+        jnc h1t
+        ldi r4, WIN
+        ldi r1, 0x80
+h1e:    st r0, [r4]             ; r0 = FFh
+        addi r4, 1
+        djnz r1, h1e
+h1t:    ld r4, [r3]
+        addi r3, 1
+        ld r5, [r3]
+        addi r3, 1
+        ld r6, [r3]
+        addi r3, 1
+        ld r7, [r3]
+        tsetr r4, r5
+h1w:    twait
+        addi r7, 0xFF           ; N - 1, C = 0 on a borrow
+        jc h1n
+        addi r6, 0xFF
+h1n:    mov r1, r6
+        or r1, r7
+        jnz h1w
+        ldi r1, 0
+        st r1, JOB
+        st r1, SR               ; BUSY and WEL clear together
+        jmp h1i

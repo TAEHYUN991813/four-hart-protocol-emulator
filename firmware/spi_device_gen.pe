@@ -1,0 +1,146 @@
+; SPI device(모드 0 과 3): 주소 바이트와 자동 증가로 데이터 메모리 레지스터를 읽고 쓰며 MISO 를 GPI 값 N tick 만큼 늦추는 펌웨어
+; Pins: P2=SCK, P3=MOSI, P4=MISO, P5=CS_N (board mapping of spi_device.pe). One hart.
+; Mode 0 and mode 3 without a setting: MOSI is sampled after each SCK rise and MISO
+; changes after each SCK fall. The waits are on levels, so the SCK level at the CS fall
+; (low in mode 0, high in mode 3) needs no special case. MSB first.
+; First byte after the CS fall: {R/W, A6..A0}. R/W = 1: the next bytes read registers
+; A, A+1, ...; R/W = 0: the next bytes are written to A, A+1, ... The address wraps
+; from 0x7F to 0x00.
+; Registers = load/store addresses 0x00 to 0x7F: 0x00-0x1F the data memory (host DATA_W
+; while stopped, DATA_R at any time), 0x20-0x7F the frame buffer bytes 0 to 95 (FRAME_W,
+; CAP_R). The firmware never initializes them.
+; MISO: driven low from the CS fall through the first byte and during writes, register
+; data during reads, released while CS is high.
+; Skew: N = GPI (ui_in[7:3], 0 to 31) is read at every CS fall. Each MISO data change
+; comes N ticks later than with N = 0.
+; Read timing: the work between bytes is split between the low half of bit 7 (address
+; step, bit counter) and the high half of bit 0 (load the next register), so no SCK
+; period carries more than two extra ticks.
+; End of a transfer: the TMO timer restarts every bit; when it runs out during a wait the
+; firmware checks CS (one tick) and waits again at the same place if CS is still low.
+; CS must stay high > TMO ticks.
+; Framing error: CS rising after k = 1 to 7 SCK rises of a byte pushes 0xE0 + k to the
+; host FIFO (txb.nb: dropped when the FIFO is full).
+; r0 data, r1 bits left (the framing check reads it), r2 = N + 1, r3 delay count,
+; r4 address, r5 scratch, r7 address mask.
+.equ SCK, 2
+.equ MOSI, 3
+.equ MISO, 4
+.equ CS, 5
+.equ TMO, 64
+
+        ldi r7, 0x7F
+idle:   rel MISO
+        waitp CS, 1
+        waitp CS, 0
+        tset TMO
+        gpi r2
+        addi r2, 1
+        mov r3, r2
+        ldi r1, 8
+        low MISO
+c0:     waitp.to SCK, 0
+        jz tc0
+        tset TMO
+c1:     waitp.to SCK, 1
+        jz tc1
+        shin r0, MOSI           ; R/W, Z = 1 for a write
+        ldi r4, 0
+        ldi r1, 7
+        jz w0
+
+; Read: address bits 6..0, then the registers.
+a0:     waitp.to SCK, 0
+        jz ta0
+        tset TMO
+a1:     waitp.to SCK, 1
+        jz ta1
+        shin r4, MOSI
+        djnz r1, a0
+        ld r0, [r4]
+s7:     waitp.to SCK, 0         ; bit 7
+        jz ts7
+d7:     djnz r3, d7
+        shout r0, MISO
+        mov r3, r2
+        tset TMO
+        addi r4, 1              ; address of the next byte
+        and r4, r7
+        ldi r1, 7
+h7:     waitp.to SCK, 1
+        jz th7
+s6:     waitp.to SCK, 0         ; bits 6..0
+        jz ts6
+d6:     djnz r3, d6
+        shout r0, MISO
+        mov r3, r2
+        tset TMO
+h6:     waitp.to SCK, 1
+        jz th6
+        djnz r1, s6
+        ld r0, [r4]
+        jmp s7
+
+; Write: address bits 6..0, then the data bytes.
+w0:     waitp.to SCK, 0
+        jz tw0
+        tset TMO
+w1:     waitp.to SCK, 1
+        jz tw1
+        shin r4, MOSI
+        djnz r1, w0
+        ldi r1, 8
+b0:     waitp.to SCK, 0
+        jz tb0
+        tset TMO
+b1:     waitp.to SCK, 1
+        jz tb1
+        shin r0, MOSI
+        djnz r1, b0
+        st r0, [r4]
+        addi r4, 1
+        and r4, r7
+        ldi r1, 8
+        jmp b0
+
+; Timeouts: back to the same wait, so an edge that comes during the check is not lost.
+tc0:    call cs
+        jmp c0
+tc1:    call cs
+        jmp c1
+ta0:    call cs
+        jmp a0
+ta1:    call cs
+        jmp a1
+ts7:    call cs0
+        jmp s7
+th7:    call cs0
+        jmp h7
+ts6:    call cs
+        jmp s6
+th6:    call cs
+        jmp h6
+tw0:    call cs
+        jmp w0
+tw1:    call cs
+        jmp w1
+tb0:    call cs
+        jmp b0
+tb1:    call cs
+        jmp b1
+cs:     waitp.to CS, 1          ; the timer has run out: a one-tick look at CS
+        jnz end
+        tset TMO
+        ret
+; The same for the waits before the first rise of a read byte: CS high there is a clean end.
+cs0:    waitp.to CS, 1
+        jnz idle
+        tset TMO
+        ret
+; CS is high. r1 = 8: the transfer ended on a byte boundary.
+end:    ldi r5, 0xE8
+        sub r5, r1              ; 0xE0 + rises seen in the cut byte
+        cmpi r5, 0xE0
+        jz idle
+        txb.nb r5
+        jmp idle

@@ -1,0 +1,308 @@
+; BiSS-C master(hart 0)와 BiSS-C 위치 encoder slave 흉내(hart 1): LAT, Ack, Start, CDS, 위치, nE/nW, 반전 CRC6(0x43), stop bit, timeout
+; BiSS C point-to-point, single-cycle sensor data (docs/ssi_biss.md). MA (clock from the
+; master) and SLO (data from the slave) both idle high. A frame starts with a falling edge
+; on MA; the first rising edge is LAT (the slave latches its data). The slave changes SLO
+; at rising edges: ACK = 0 at the next one, zeros while it is busy, then the start bit 1,
+; CDS, NPOS position bits (MSB first), nE and nW (0 = error, warning), the CRC6 of the
+; position and the two flags (x^6 + x + 1, start 0) inverted, then the stop bit 0. The
+; master stops the clock (MA high) after the stop bit edge; the slave sets SLO high when
+; MA has been still for its timeout.
+; NPOS is 17 to 24: NTOP = NPOS - 16, SH1 = 8 - NTOP, MSK1 = 2^NTOP - 1.
+;
+; Hart 0, master: MA out, SLO in. Any host byte reads one frame at HALF ticks per clock half
+; (25: 500 kHz). It samples SLO one tick before each rising edge, waits up to NACK clocks
+; for ACK (line delay) and NSTART clocks for the start bit (processing time). Chip to
+; host, 4 bytes: flags, position (3 bytes, high first). Flags: bit 0 CRC wrong, bit 1 nE
+; (error), bit 2 nW (warning), bit 3 CDS, bit 4 no ACK, bit 5 no start bit, bit 6 SLO not
+; high within 60 us after the frame, bit 7 SLO low before the frame (not read).
+; MACK: clocks from LAT to the ACK sample; MTOH:MTOL: ticks from the last rising edge to
+; SLO high (the slave's timeout).
+; Hart 1, slave: MA in, SLO out. POS (3 bytes), STEP (signed, added after each frame),
+; SFLG (bit 1 error, bit 0 warning), CDSV (bit 0), BUSY (zeros after ACK) in data memory.
+.equ MA, 0
+.equ SLO, 1
+.equ HALF, 25
+.equ NTOP, 8            ; NPOS = 24
+.equ SH1, 0
+.equ MSK1, 0xFF
+.equ NACK, 20
+.equ NSTART, 40
+.equ TMO, 500           ; slave timeout: 20 us
+.equ POS, 0
+.equ STEP, 3
+.equ SFLG, 4
+.equ CDSV, 5
+.equ BUSY, 6
+.equ SFRM, 7
+.equ SR1, 8             ; slave: prepared frame parts
+.equ SR2, 9
+.equ SR3, 10
+.equ SR4, 11            ; nE, nW in bits 7, 6
+.equ SR5, 12            ; inverted CRC in bits 7..2
+.equ MACK, 13
+.equ MTOH, 14
+.equ MTOL, 15
+.equ MCDS, 16
+
+; ---------------------------------------------------------------- hart 0: master
+        high MA
+        ldi r0, 0x0C            ; CRC6 x^6 + x + 1, left aligned
+        ldi r1, 0
+        crcpoly r0, r1
+mreq:   rxb r0
+        ldi r7, 0
+        ldi r1, 0
+        ldi r2, 0
+        ldi r3, 0
+        shin r0, SLO
+        jnz m0
+        ldi r7, 0x80            ; the slave is not idle
+        jmp mrep
+m0:     tset HALF
+        twait
+        nop
+        low MA                  ; the frame starts
+        twait
+        nop
+        high MA                 ; LAT
+        ldi r6, NACK
+ma:     twait
+        nop
+        low MA
+        twait
+        shin r0, SLO
+        high MA
+        jz mack                 ; SLO 0: acknowledge
+        djnz r6, ma
+        ldi r7, 0x10
+        jmp mend
+mack:   ldi r0, NACK+1
+        sub r0, r6
+        st r0, MACK
+        ldi r6, NSTART
+ms:     twait
+        nop
+        low MA
+        twait
+        shin r0, SLO
+        high MA
+        jnz mstr                ; SLO 1: start bit
+        djnz r6, ms
+        ldi r7, 0x20
+        jmp mend
+mstr:   ldi r6, 1
+        call mbits              ; CDS
+        st r0, MCDS
+        ldi r6, 0
+        crcset r6, r6           ; the CRC covers the position and the flags only
+        ldi r6, NTOP
+        call mbits
+        ldi r1, MSK1
+        and r1, r0
+        ldi r6, 8
+        call mbits
+        mov r2, r0
+        ldi r6, 8
+        call mbits
+        mov r3, r0
+        ldi r6, 2
+        call mbits
+        mov r4, r0              ; nE, nW in bits 1, 0
+        crcgh r5                ; CRC of the position and the flags, bits 7..2
+        ldi r6, 6
+        call mbits              ; the CRC as sent (inverted); its last edge is the stop bit edge
+        tset 1500               ; 4 ticks after that edge: time the slave's timeout
+        ldi r6, 0x3F
+        xor r0, r6
+        and r0, r6
+        shr r5
+        shr r5
+        cmp r0, r5
+        jz mc1
+        ldi r0, 1
+        or r7, r0
+mc1:    ldi r0, 2
+        test r4, r0
+        jnz mc2
+        or r7, r0               ; nE = 0: error
+mc2:    ldi r0, 1
+        test r4, r0
+        jnz mc3
+        ldi r0, 4
+        or r7, r0               ; nW = 0: warning
+mc3:    ld r0, MCDS
+        ldi r6, 1
+        and r0, r6
+        shl r0
+        shl r0
+        shl r0
+        or r7, r0               ; CDS in bit 3
+        jmp mwt
+mend:   tset 1500
+mwt:    waitp.to.frz SLO, 1     ; the slave's timeout ends
+        jnz me1
+        ldi r0, 0x40
+        or r7, r0
+me1:    tgeth r4
+        tgetl r5
+        ldi r0, 0x05            ; 1500 + 4 - count left
+        ldi r6, 0xE0
+        sub r6, r5
+        jnc me2
+        addi r0, -1
+me2:    sub r0, r4
+        st r0, MTOH
+        st r6, MTOL
+mrep:   txb r7
+        txb r1
+        txb r2
+        txb r3
+        jmp mreq
+
+; mbits: r6 clocks; SLO is shifted into r0 one tick before each rising edge and fed to the
+; CRC. Edges two ticks after each boundary: both halves are HALF ticks.
+mbits:  twait
+        nop
+        low MA
+        twait
+        shin r0, SLO
+        high MA
+        crc r0, 1
+        djnz r6, mbits
+        ret
+
+; ---------------------------------------------------------------- hart 1: slave
+hart1:  high SLO
+        ldi r0, 0x0C
+        ldi r1, 0
+        crcpoly r0, r1
+        call prep
+swt:    waitp MA, 0             ; a frame starts
+        tset TMO
+        waitp.to MA, 1          ; LAT: the prepared data is sent
+        jz sto
+        ldi r0, 0
+        ldi r6, 1
+        call sbits              ; ACK
+        jz sto
+        ld r6, BUSY
+        cmpi r6, 0
+        jz s1
+        ldi r0, 0
+        call sbits              ; busy: zeros
+        jz sto
+s1:     ldi r0, 0x80
+        ldi r6, 1
+        call sbits              ; start bit
+        jz sto
+        ld r0, CDSV
+        shr r0
+        ldi r0, 0
+        jnc s2
+        ldi r0, 0x80
+s2:     ldi r6, 1
+        call sbits              ; CDS
+        jz sto
+        ld r0, SR1
+        ldi r6, NTOP
+        call sbits
+        jz sto
+        ld r0, SR2
+        ldi r6, 8
+        call sbits
+        jz sto
+        ld r0, SR3
+        ldi r6, 8
+        call sbits
+        jz sto
+        ld r0, SR4
+        ldi r6, 2
+        call sbits
+        jz sto
+        ld r0, SR5
+        ldi r6, 6
+        call sbits
+        jz sto
+sstp:   ldi r0, 0
+        ldi r6, 1
+        call sbits              ; stop bit, and 0 at any further edge
+        jnz sstp
+sto:    high SLO                ; timeout: ready
+        ld r0, SFRM
+        addi r0, 1
+        st r0, SFRM
+        ld r1, POS              ; POS += STEP, modulo 2^NPOS
+        ld r2, POS+1
+        ld r3, POS+2
+        ld r0, STEP
+        ldi r4, 0
+        cmpi r0, 0x80
+        jc sp
+        ldi r4, 0xFF
+sp:     add r3, r0
+        jnc sp1
+        addi r2, 1
+        jnc sp1
+        addi r1, 1
+sp1:    add r2, r4
+        jnc sp2
+        addi r1, 1
+sp2:    add r1, r4
+        ldi r0, MSK1
+        and r1, r0
+        st r1, POS
+        st r2, POS+1
+        st r3, POS+2
+        call prep
+        jmp swt
+
+; sbits: r6 bits of r0, bit 7 first, one at each rising edge of MA. Z = 1 when MA has not
+; moved for TMO ticks.
+sbits:  tset TMO
+        waitp.to MA, 0
+        jz sbr
+        tset TMO
+        waitp.to MA, 1
+        jz sbr
+        shout r0, SLO
+        djnz r6, sbits
+        cmpi r6, 1
+sbr:    ret
+
+; prep: SR1..SR5 from POS, SFLG; the CRC unit computes the CRC6.
+prep:   ld r1, POS
+        ld r2, POS+1
+        ld r3, POS+2
+        ldi r0, MSK1
+        and r1, r0
+        ld r4, SFLG             ; nE = not error, nW = not warning
+        ldi r0, 3
+        xor r4, r0
+        and r4, r0
+        ldi r0, 0
+        crcset r0, r0
+        crc r1, NTOP
+        crc r2, 8
+        crc r3, 8
+        crc r4, 2
+        crcgh r5
+        ldi r0, 0xFC            ; inverted
+        xor r5, r0
+        and r5, r0
+        st r5, SR5
+        st r2, SR2
+        st r3, SR3
+        shl r4
+        shl r4
+        shl r4
+        shl r4
+        shl r4
+        shl r4
+        st r4, SR4
+        ldi r6, SH1
+        cmpi r6, 0
+        jz pr2
+pr1:    shl r1
+        djnz r6, pr1
+pr2:    st r1, SR1
+        ret

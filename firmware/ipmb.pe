@@ -1,0 +1,323 @@
+; IPMB 응답 노드: I2C target 으로 요청 message 를 받아 두 checksum 을 검사하고, 응답(Get Device ID, Get Self Test Results, 완료 코드)을 요청자 주소로 master write 해 보내는 펌웨어(중재와 clock stretching 포함)
+; Sources: Intel IPMB Communications Protocol Specification v1.0 rev 1.0 (1999):
+; Table 1-2 the checksum (2's complement, the bytes plus the checksum sum to 0 mod 256);
+; 1.11 only master writes, 7-bit addresses, no repeated START; 2.5 a valid request gets a
+; response, a busy node may NAK; 2.5.1 a request with a bad checksum is ignored; 2.9 an
+; unexpected response is ignored; 2.11 / Figure 2-2 request rsSA, netFn(even)/rsLUN, chk,
+; rqSA, rqSeq/rqLUN, cmd, data, chk and response rqSA, netFn(odd)/rqLUN, chk, rsSA,
+; rqSeq/rsLUN, cmd, completion code, data, chk; Table 4-1 timing (T5 request to response).
+; Command and completion code values are those of the IPMI v2.0 specification as quoted by
+; secondary sources (docs/i2c_maps.md): netFn 06h App, cmd 01h Get Device ID, cmd 04h Get
+; Self Test Results (55h 00h: no error), C1h invalid command, C2h invalid for the LUN, C7h
+; request data length invalid. SMBus 3.2 Table 2 (tHIGH at most 50 us) gives the bus idle
+; rule used before sending.
+; Pins: P6 SCL, P7 SDA, both open drain with pull-ups (rxbyte reads them with rdp).
+;
+; Data memory (DATA_W before the run, DATA_R at any time):
+;   0x00 OWN   own slave address in the 8-bit (write) form, 0: the default SA (0x72)
+;   0x01 NDEV  bytes of Get Device ID response data at DEV, 0: the default 11 bytes
+;   0x02 COK   responses sent, 0x03 CBAD requests dropped, 0x04 CFAIL responses not
+;              delivered (mod 256); 0x05 LAST code of the last message (docs/i2c_maps.md),
+;              stored before its counter
+;   0x06 LEN   length of the last request (rsSA not counted)
+;   0xA0 DEV   Get Device ID data (up to 16 bytes)
+;   0x20-0x3F  request buffer, 0x40-0x5F response buffer (frame buffer)
+.equ SCL, 6
+.equ SDA, 7
+.equ OWN, 0x00
+.equ NDEV, 0x01
+.equ COK, 0x02
+.equ CBAD, 0x03
+.equ CFAIL, 0x04
+.equ LAST, 0x05
+.equ LEN, 0x06
+.equ DEV, 0xA0
+.equ RQ, 0x20
+.equ RS, 0x40
+.equ SA, 0x72
+.equ HALF, 125                  ; SCL low and high 5 us: 100 kHz
+.equ TIDLE, 1375                ; 55 us of SCL and SDA high: the bus is idle
+.equ TRIES, 3
+.equ RETRY, 2500                ; 100 us between tries
+
+        rel SCL
+        rel SDA
+        ld r3, OWN
+        test r3, r3
+        jnz i1
+        ldi r3, SA
+        st r3, OWN
+i1:     ld r3, NDEV
+        test r3, r3
+        jnz i2
+        ldi r3, 11              ; IPMI 2.0 Get Device ID: device ID 01h, revision 01h,
+        st r3, NDEV             ; firmware 1.00, IPMI version 02h (2.0), no additional
+        ldi r1, DEV             ; device support, manufacturer 000000h, product 0000h
+        ldi r2, 11
+        ldi r3, 0
+i3:     st r3, [r1]
+        addi r1, 1
+        djnz r2, i3
+        ldi r1, DEV
+        ldi r3, 1
+        st r3, [r1]
+        addi r1, 1
+        st r3, [r1]
+        addi r1, 1
+        st r3, [r1]
+        addi r1, 2
+        ldi r3, 2
+        st r3, [r1]
+i2:     ldi r3, 0
+        st r3, COK
+        st r3, CBAD
+        st r3, CFAIL
+        st r3, LAST
+
+idle:   rel SDA
+        waitp SDA, 1
+        waitp SDA, 0
+        shin r7, SCL            ; SDA fell while SCL was high: START
+        jz idle
+start:  ldi r2, RQ
+        waitp SCL, 0
+        call rxbyte
+        ld r3, OWN
+        cmp r0, r3              ; own address, write
+        jnz idle
+        call ackb
+rl:     call rxbyte             ; message bytes until the STOP
+        cmpi r2, RQ+32
+        jz long
+        st r0, [r2]
+        addi r2, 1
+        call ackb
+        jmp rl
+long:   ldi r7, 0x85            ; longer than 32 bytes: the 33rd is not ACKed
+        jmp drop
+
+; STOP: check and answer the request in RQ (r2 - RQ bytes).
+stop:   mov r3, r2
+        addi r3, -32             ; - RQ
+        jz idle
+        st r3, LEN
+        ldi r7, 0x81            ; shorter than netFn, chk, rqSA, seq, cmd, chk
+        cmpi r3, 6
+        jc drop
+        ldi r7, 0x82            ; connection header checksum: rsSA + netFn/LUN + chk
+        ld r4, OWN
+        ld r0, RQ
+        add r4, r0
+        ld r0, RQ+1
+        add r4, r0
+        jnz drop
+        ldi r7, 0x83            ; message checksum: rqSA .. chk
+        ldi r1, RQ+2
+        addi r3, -2
+        ldi r4, 0
+c2:     ld r0, [r1]
+        add r4, r0
+        addi r1, 1
+        djnz r3, c2
+        test r4, r4
+        jnz drop
+        ldi r7, 0x84            ; odd netFn: a response, not expected here
+        ld r0, RQ
+        ldi r1, 4
+        test r0, r1
+        jnz drop
+
+        ld r4, RQ+2             ; response header: rqSA
+        st r4, RS
+        ldi r7, 0xFC
+        and r0, r7
+        addi r0, 4              ; netFn + 1
+        ld r1, RQ+3
+        ldi r7, 3
+        and r1, r7              ; rqLUN
+        or r0, r1
+        st r0, RS+1
+        add r4, r0
+        ldi r1, 0
+        sub r1, r4
+        st r1, RS+2             ; checksum of the connection header
+        ld r0, OWN
+        st r0, RS+3             ; rsSA
+        ld r0, RQ+3
+        ldi r7, 0xFC
+        and r0, r7              ; rqSeq
+        ld r1, RQ
+        ldi r7, 3
+        and r1, r7              ; rsLUN
+        or r0, r1
+        st r0, RS+4
+        ld r0, RQ+4
+        st r0, RS+5             ; cmd
+        ldi r2, RS+7            ; response data
+        ldi r3, 0xC2            ; invalid for the LUN
+        test r1, r1
+        jnz cc
+        ldi r3, 0xC1            ; invalid command
+        ld r1, RQ
+        ldi r7, 0xFC
+        and r1, r7
+        cmpi r1, 0x18           ; netFn 06h (App)
+        jnz cc
+        cmpi r0, 1
+        jz gdid
+        cmpi r0, 4
+        jnz cc
+        ldi r3, 0xC7            ; Get Self Test Results takes no request data
+        ld r1, LEN
+        cmpi r1, 6
+        jnz cc
+        ldi r0, 0x55            ; no error
+        st r0, [r2]
+        addi r2, 1
+        ldi r0, 0
+        st r0, [r2]
+        addi r2, 1
+        ldi r3, 0
+        jmp cc
+gdid:   ldi r3, 0xC7            ; Get Device ID takes no request data
+        ld r1, LEN
+        cmpi r1, 6
+        jnz cc
+        ldi r1, DEV
+        ld r4, NDEV
+gd1:    ld r0, [r1]
+        st r0, [r2]
+        addi r1, 1
+        addi r2, 1
+        djnz r4, gd1
+        ldi r3, 0
+cc:     st r3, RS+6             ; completion code
+        ldi r1, RS+3            ; message checksum over rsSA .. last data byte
+        ldi r4, 0
+c3:     ld r0, [r1]
+        add r4, r0
+        addi r1, 1
+        cmp r1, r2
+        jnz c3
+        ldi r0, 0
+        sub r0, r4
+        st r0, [r2]
+        addi r2, 1
+        mov r3, r2              ; end of the response
+
+; Send RS .. r3 - 1 as one master write (the first byte is rqSA with W = 0).
+        ldi r6, TRIES
+send:
+sf:     tset TIDLE
+        waitp.to SCL, 0         ; Z: SCL stayed high for TIDLE
+        jnz sf
+        shin r7, SDA
+        jz sf
+        low SDA                 ; START
+        tset HALF
+        twait                   ; tHD;STA
+        low SCL
+        ldi r2, RS
+s1:     ld r0, [r2]
+        call wbyte
+        test r5, r5
+        jnz s2
+        addi r2, 1
+        cmp r2, r3
+        jnz s1
+        call pstop
+        ldi r7, 0x01
+        ldi r1, COK
+        jmp cnt
+s2:     cmpi r5, 2
+        jz s3                   ; arbitration lost: both lines already let go
+        call pstop              ; NACK
+s3:     tset RETRY
+        twait
+        djnz r6, send
+        ldi r7, 0xC0            ; not delivered
+        ldi r1, CFAIL
+        jmp cnt
+
+drop:   ldi r1, CBAD
+cnt:    st r7, LAST
+        ld r0, [r1]
+        addi r0, 1
+        st r0, [r1]
+        jmp idle
+
+; Master: send r0 MSB first with SCL low on entry; r5 = 0 ACK, 1 NACK, 2 arbitration
+; lost (SCL and SDA released). A target may stretch SCL: the HIGH time counts from the
+; rise seen, and the period is restarted there.
+wbyte:  ldi r1, 8
+wb1:    shout.od r0, SDA        ; r0 bit 0 = the bit sent
+        twait
+        rel SCL
+        waitp SCL, 1
+        tset HALF
+        ldi r7, 1
+        test r0, r7
+        jz wb2
+        shin r7, SDA
+        jz wlost                ; sent 1, SDA low: another master
+wb2:    twait
+        low SCL
+        djnz r1, wb1
+        rel SDA                 ; the ACK clock
+        twait
+        rel SCL
+        waitp SCL, 1
+        tset HALF
+        ldi r5, 0
+        shin r7, SDA
+        jz wb3
+        ldi r5, 1
+wb3:    twait
+        low SCL
+        ret
+wlost:  ldi r5, 2
+        ret
+
+; STOP from SCL low: SDA low, SCL high, tSU;STO, SDA high.
+pstop:  low SDA
+        twait
+        rel SCL
+        waitp SCL, 1
+        tset HALF
+        twait
+        rel SDA
+        ret
+
+; ACK the byte just received (8th SCL fall seen), hold it through the 9th clock.
+ackb:   low SDA
+        waitp SCL, 1
+        waitp SCL, 0
+        rel SDA
+        ret
+
+; Receive one byte into r0 after an SCL fall. A START inside goes to start, a STOP to
+; stop; SCL and SDA are read in one sample (rdp) while SCL is high.
+rxbyte: ldi r1, 8
+rx:     waitp SCL, 1
+        shin r0, SDA
+        jz rx0
+rx1:    rdp r7                  ; SDA high: SDA low with SCL high is a START
+        shl r7
+        jnc rx1a
+        shl r7
+        jc rx1
+        jmp rxf
+rx1a:   shl r7
+        jnc rxf
+        jmp start
+rx0:    rdp r7                  ; SDA low: SDA high with SCL high is a STOP
+        shl r7
+        jc rx0a
+        shl r7
+        jc rx0
+        jmp rxf
+rx0a:   shl r7
+        jnc rxf
+        jmp stop
+rxf:    djnz r1, rx
+        ret

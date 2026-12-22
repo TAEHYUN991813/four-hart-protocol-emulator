@@ -1,0 +1,237 @@
+; 8 비트 PC, 데이터 메모리 ld/st, frame buffer ld/st 를 호스트 SPI 만으로 판정하게 하는 self test 펌웨어
+; Used by fpga/gen_script.py, mode 0 self test sections 7 to 9. Before the start the host
+; writes data memory bytes 0, 1 (DATA_W) and frame buffer words 40, 45, 61 (FRAME_W).
+; Hart 0 runs from word 144 on, with a call into a subroutine above word 127, and
+; hart 1 starts above word 200, so every check below fails if the PC were 7 bits wide.
+;   FIFO      A + B, then the same byte loaded back from data memory 16
+;   data      16 = A + B (absolute st), 17 = A ^ B (register st), 18, 19 = frame
+;             bytes 80, 81 (absolute and register ld), 20 = hart 1 result
+;   frame     byte 90 (word 45 hi) = A ^ B (absolute st), byte 123 (word 61 lo) =
+;             byte 80 + byte 81 (register st, address above 127)
+;   STATUS    pc0 = done, pc1 = h1end
+.equ SETA, 0
+.equ SETB, 1
+.equ FB, 0x20
+
+        jmp far
+        nop                 ; padding: far starts at word 144
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+far:    ld r0, SETA         ; setting A from the host
+        ld r1, SETB         ; setting B
+        call sum            ; r2 = A + B, the subroutine sits above word 127 too
+        txb r2
+        st r2, 16           ; absolute store
+        mov r4, r0
+        xor r4, r1
+        ldi r3, 17
+        st r4, [r3]         ; register store
+        ld r5, FB+80        ; frame byte 80, absolute load
+        ldi r3, FB+81
+        ld r6, [r3]         ; frame byte 81, register load
+        st r5, 18
+        st r6, 19
+        st r4, FB+90        ; frame byte 90 = word 45 hi, absolute store
+        add r5, r6
+        ldi r3, FB+123
+        st r5, [r3]         ; frame byte 123 = word 61 lo, register store (address 155)
+        ld r7, 16           ; load back the first store
+        txb r7
+done:   halt
+sum:    mov r2, r0
+        add r2, r1
+        ret
+        nop                 ; padding: hart1 starts at word 216
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+hart1:  ldi r0, 0xC3
+        ldi r1, 3
+h1:     addi r0, 1          ; three passes above word 200: r0 = 0xC6
+        djnz r1, h1
+        st r0, 20
+h1end:  halt

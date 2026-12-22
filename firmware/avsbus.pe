@@ -1,0 +1,580 @@
+; AVSBus(PMBus 1.3.1 Part III) 3선: hart 0 은 한 rail slave(StartCode, 32 bit sub-frame, CRC3, SlaveAck, StatusResponse, status 응답 frame, 34 clock resync, alert), hart 1 은 호스트 명령으로 frame 을 보내고 응답을 받는 master
+; AVSBus, 3-wire mode (docs/avsbus.md), after the PMBus Power System Management Protocol
+; Specification Part III (AVSBus) Revision 1.3.1 (SMIF, 13 March 2015): 5.2 to 5.8, 6.1
+; to 6.11, 7.1 to 7.4, 8.1 to 8.9, 9. The clock is lowered to 40 kHz (tp is 20..200 ns
+; there): the slave decodes a sub-frame between its last fall and the next rise.
+; Pins: P2 AVS_Clock and P3 AVS_MData (master outputs), P4 AVS_SData (slave output).
+; A transmitter launches a bit at the clock rise, a receiver takes it at the fall; fields
+; MSB first; the clock idles low, both data lines idle high.
+; Master sub-frame: 01 (StartCode), Cmd (00 write and commit, 01 write and hold, 11 read),
+; CmdGroup, CmdDataType (4), Select (4), CmdData (16, all 1s for a read), CRC (3). Slave
+; sub-frame, right after it: SlaveAck (2), 0, StatusResponse (5: VDone, StatusAlert,
+; AVS_Control, two manufacturer bits), then 21 1s (write) or CmdData and 5 1s (read),
+; CRC (3). CRC-3 x^3 + x + 1 over the first 29 bits, register starting at 0. While the
+; master sends a sub-frame that follows idle, the slave sends a Status Response frame
+; (prefix 00 or 11, 0, StatusResponse, 1s, CRC).
+;
+; Hart 0, the slave, one rail (select 0; 15 = broadcast for writes and the status read):
+; voltage 1 mV/LSB with VMIN/VMAX checked (11b outside), transition rate, current and
+; temperature (read only), voltage reset (write only, data 0), power mode (0 or 3..7),
+; AVSBus status (write 1 to clear; VDone always 1 here), version 0 (select 15). SlaveAck
+; 10b for a bad CRC, 11b for anything else not done, 00b done. Write and hold keeps the
+; value pending; write and commit sets it. 34 clocks with MData high resynchronize it.
+; While status bits other than VDone are set it pulls SData low when idle (alert) and
+; sets StatusAlert. A master sub-frame may follow the previous one at once (overlapping
+; the slave sub-frame) or after idle.
+;
+; Hart 1, the master, run by host commands (FIFO):
+;   01h c s dh dl  one frame: c = Cmd << 5 | CmdGroup << 4 | CmdDataType, s = Select ->
+;                  [status frame prefix bits and StatusResponse, SlaveAck, StatusResponse,
+;                   data high, data low, CRC flags (bit 0 status frame, bit 1 response)]
+;   02h            resynchronize: 40 clocks with MData high -> [SData level]
+;   03h            SData level while idle (alert) -> [0 or 1]
+.equ CLK, 2
+.equ MD, 3
+.equ SD, 4
+; slave
+.equ VOUT, 0x00         ; voltage, high byte first
+.equ VDEF, 0x02         ; reset value
+.equ VMIN, 0x04
+.equ VMAX, 0x06
+.equ RATE, 0x08
+.equ CURR, 0x0A
+.equ TEMP, 0x0C
+.equ PMODE, 0x0E
+.equ STH, 0x0F          ; AVSBus status (VDone is added when read)
+.equ STL, 0x10
+.equ HOLD, 0x11         ; held voltage (2)
+.equ C_FR, 0x13         ; master sub-frames taken
+.equ C_CRC, 0x14        ; with a bad CRC
+.equ IB, 0x15           ; master sub-frame received (4)
+.equ OB, 0x19           ; slave sub-frame to send (4)
+; master
+.equ MHPH, 0x1D         ; clock half period in ticks, high and low byte (0: 312, 40 kHz)
+.equ MHPL, 0x1E
+.equ MB, 0xA0           ; master: sent (4), status frame (4), response (4)
+
+; ---------------- hart 0: slave ----------------
+        ld r0, VMAX
+        ld r1, VMAX+1
+        or r0, r1
+        jnz sv1
+        ldi r0, 0x03            ; 900 mV default, 600..1200 mV
+        st r0, VDEF
+        st r0, VOUT
+        ldi r0, 0x84
+        st r0, VDEF+1
+        st r0, VOUT+1
+        ldi r0, 0x02
+        st r0, VMIN
+        ldi r0, 0x58
+        st r0, VMIN+1
+        ldi r0, 0x04
+        st r0, VMAX
+        ldi r0, 0xB0
+        st r0, VMAX+1
+        ldi r0, 0x0A
+        st r0, RATE
+        st r0, RATE+1
+sv1:    ldi r0, 0x60            ; CRC-3: x^3 + x + 1 left aligned
+        ldi r1, 0
+        crcpoly r0, r1
+        rel SD
+
+; idle: SData shows the alert; look for the StartCode 01 at the falls
+sidle:  call sresp              ; r5 = StatusResponse, r4 = alert (80h or 0)
+        ldi r1, 0xFF
+        cmpi r4, 0
+        jz  si1
+        ldi r1, 0
+si1:    mov r6, r1              ; status frame: prefix 00 or 11, 0, StatusResponse
+        shout r1, SD            ; idle level: 1, or 0 for an alert
+        ldi r2, 0xC0
+        and r6, r2
+        or r6, r5
+        st r6, OB
+        ldi r0, 0xFF
+        st r0, OB+1
+        st r0, OB+2
+        st r0, OB+3
+        call ocrc
+        ldi r7, 0               ; ones in a row on MData
+si2:    call wrise
+        call wfall
+        shin r0, MD
+        jnz si2                 ; 1: still idle
+si3:    call wrise              ; the 0 came; now the 1 of the StartCode
+        call wfall
+        shin r0, MD
+        jz  si3                 ; 00: keep waiting for the 1
+        ldi r0, 0x01            ; 01 in
+        ldi r2, 0               ; the CRC-3 is fed bit by bit as they come
+        crcset r2, r2
+        crc r0, 2
+        ldi r6, 2               ; bits done in this sub-frame
+        ld r1, OB               ; out bits 7, 6 went as the idle level
+        shl r1
+        shl r1
+        jmp blk
+
+; One 32-bit block: out bits from OB (r1 = the current byte), in bits into IB (r0);
+; r6 bits already done. Ends at the 32nd fall.
+blk0:   ldi r6, 0
+        ld r1, OB
+        ldi r0, 0
+        crcset r0, r0
+blk:    ldi r5, IB
+        ldi r4, OB
+bk1:    call wrise
+        shout r1, SD            ; launch at the rise
+        call wfall
+        shin r0, MD             ; take at the fall
+        jz  bk2
+        addi r7, 1              ; ones on MData in a row
+        cmpi r7, 34
+        jz  sidle               ; resynchronize
+        jmp bk3
+bk2:    ldi r7, 0
+bk3:    crc r0, 1
+        addi r6, 1
+        mov r2, r6
+        ldi r3, 7
+        and r2, r3
+        jnz bk1
+        st r0, [r5]             ; a byte in, the next byte out
+        addi r5, 1
+        addi r4, 1
+        ld r1, [r4]
+        cmpi r6, 32
+        jnz bk1
+
+; a sub-frame is in: 01 start? then CRC, decode, answer in the next block
+        ld r0, IB
+        ldi r2, 0xC0
+        and r0, r2
+        cmpi r0, 0x40
+        jnz sidle               ; no StartCode: the bus went idle
+        ld r0, C_FR
+        addi r0, 1
+        st r0, C_FR
+        crcgh r0                ; all 32 bits fed: 0 when the CRC is right
+        ldi r2, 0xE0
+        and r0, r2
+        jz  sa0
+        ldi r0, 0xFF            ; bad CRC: SlaveAck 10b, nothing done
+        st r0, OB+1
+        st r0, OB+2
+        ld r0, C_CRC
+        addi r0, 1
+        st r0, C_CRC
+        ldi r1, 0x80
+        jmp sa
+sa0:    call exe                ; r1 = SlaveAck in bits 7, 6 (uses r0..r7)
+        ldi r7, 0               ; the ones count starts again after a good sub-frame
+sa:     call sresp
+        or r1, r5               ; SlaveAck, 0, StatusResponse
+        st r1, OB
+        ldi r0, 0xF8
+        st r0, OB+3
+        call ocrc
+        jmp blk0
+
+; StatusResponse into r5 (bits 4..0); r4 = 80h when an alert is pending
+sresp:  ld r4, STH
+        ld r5, STL
+        or r4, r5
+        ldi r5, 0x14            ; VDone 1, AVS_Control 1
+        cmpi r4, 0
+        jz  sr1
+        ldi r5, 0x1C            ; and StatusAlert
+        ldi r4, 0x80
+sr1:    ret
+
+; CRC-3 over the first 29 bits of OB into the low 3 bits of OB+3
+ocrc:   ldi r2, 0
+        crcset r2, r2
+        ld r2, OB
+        crc r2, 8
+        ld r2, OB+1
+        crc r2, 8
+        ld r2, OB+2
+        crc r2, 8
+        ld r2, OB+3
+        shr r2
+        shr r2
+        shr r2
+        crc r2, 5
+        crcgh r2                ; bits 7..5
+        shr r2
+        shr r2
+        shr r2
+        shr r2
+        shr r2
+        ld r3, OB+3
+        ldi r5, 0xF8
+        and r3, r5
+        or r3, r2
+        st r3, OB+3
+        ret
+
+wrise:  shin r2, CLK
+        jz  wrise
+        ret
+wfall:  shin r2, CLK
+        jnz wfall
+        ret
+
+; execute the sub-frame in IB; r1 = SlaveAck (00h done, C0h not); read data in OB+1, OB+2
+exe:    ldi r0, 0xFF
+        st r0, OB+1
+        st r0, OB+2
+        ldi r1, 0xC0
+        ld r0, IB               ; 01 C1 C0 G T3 T2 T1
+        ldi r3, 0x08
+        test r0, r3
+        jnz ex9                 ; group 1: not supported
+        mov r4, r0              ; type
+        shl r4
+        ldi r3, 0x0E
+        and r4, r3
+        ld r2, IB+1             ; T0 S3 S2 S1 S0 D15 D14 D13
+        shl r2
+        jnc ex1
+        addi r4, 1
+ex1:    mov r5, r2              ; select
+        shr r5
+        shr r5
+        shr r5
+        shr r5
+        ld r6, IB+1             ; data high: D15..D13 and D12..D8
+        ldi r3, 7
+        and r6, r3
+        shl r6
+        shl r6
+        shl r6
+        shl r6
+        shl r6
+        ld r7, IB+2
+        mov r3, r7
+        shr r3
+        shr r3
+        shr r3
+        or r6, r3
+        ldi r3, 7               ; data low: D7..D5 and D4..D0
+        and r7, r3
+        shl r7
+        shl r7
+        shl r7
+        shl r7
+        shl r7
+        ld r3, IB+3
+        shr r3
+        shr r3
+        shr r3
+        or r7, r3
+        ldi r3, 0x30            ; Cmd
+        and r0, r3
+        cmpi r0, 0x30
+        jz  erd
+        cmpi r0, 0x20
+        jz  ex9                 ; 10b reserved
+        cmpi r5, 0              ; writes: rail 0 or broadcast
+        jz  ew0
+        cmpi r5, 15
+        jnz ex9
+ew0:    cmpi r4, 14
+        jz  wst
+        cmpi r4, 1
+        jz  wrt
+        cmpi r4, 5
+        jz  wpm
+        cmpi r4, 4
+        jz  wrs
+        cmpi r4, 0
+        jnz ex9
+        ld r2, VMIN             ; voltage within VMIN..VMAX
+        cmp r6, r2
+        jc  ex9
+        jnz ev1
+        ld r2, VMIN+1
+        cmp r7, r2
+        jc  ex9
+ev1:    ld r2, VMAX
+        cmp r2, r6
+        jc  ex9
+        jnz ev2
+        ld r2, VMAX+1
+        cmp r2, r7
+        jc  ex9
+ev2:    cmpi r0, 0x10
+        jz  ehold
+        st r6, VOUT             ; write and commit
+        st r7, VOUT+1
+        ldi r1, 0
+ex9:    ret
+ehold:  st r6, HOLD             ; write and hold: pending only
+        st r7, HOLD+1
+        ldi r1, 0
+        ret
+wst:    ld r2, STH              ; write 1 to clear
+        xor r6, r2
+        and r6, r2
+        st r6, STH
+        ld r2, STL
+        xor r7, r2
+        and r7, r2
+        st r7, STL
+        ldi r1, 0
+        ret
+wrt:    st r6, RATE
+        st r7, RATE+1
+        ldi r1, 0
+        ret
+wpm:    cmpi r6, 0              ; 0, 3..7
+        jnz ex9
+        cmpi r7, 8
+        jnc ex9
+        cmpi r7, 1
+        jz  ex9
+        cmpi r7, 2
+        jz  ex9
+        st r7, PMODE
+        ldi r1, 0
+        ret
+wrs:    or r6, r7               ; data must be 0
+        jnz ex9
+        ld r2, VDEF
+        st r2, VOUT
+        ld r2, VDEF+1
+        st r2, VOUT+1
+        ldi r1, 0
+        ret
+erd:    cmpi r4, 14             ; reads
+        jz  rst
+        cmpi r4, 15
+        jz  rver
+        cmpi r5, 0
+        jnz ex9
+        ldi r2, VOUT
+        cmpi r4, 0
+        jz  rd1
+        ldi r2, RATE
+        cmpi r4, 1
+        jz  rd1
+        ldi r2, CURR
+        cmpi r4, 2
+        jz  rd1
+        ldi r2, TEMP
+        cmpi r4, 3
+        jz  rd1
+        cmpi r4, 5
+        jnz ex9
+        ldi r6, 0               ; power mode
+        ld r7, PMODE
+        jmp rd2
+rd1:    ld r6, [r2]
+        addi r2, 1
+        ld r7, [r2]
+rd2:    st r6, OB+1
+        st r7, OB+2
+        ldi r1, 0
+        ret
+rst:    cmpi r5, 0              ; status: rail 0 or broadcast
+        jz  rs1
+        cmpi r5, 15
+        jnz ex9
+rs1:    ld r6, STH
+        ldi r2, 0x80            ; VDone
+        or r6, r2
+        ld r7, STL
+        jmp rd2
+rver:   cmpi r5, 15             ; version 0000b, select 1111b
+        jnz ex9
+        ldi r6, 0
+        ldi r7, 0
+        jmp rd2
+
+; ---------------- hart 1: master ----------------
+hart1:  ld r0, MHPH
+        ld r1, MHPL
+        or r0, r1
+        jnz mh1
+        ldi r0, 0x01
+        st r0, MHPH
+        ldi r0, 0x38
+        st r0, MHPL
+mh1:    ldi r0, 0x60            ; CRC-3 (the CRC unit is per hart)
+        ldi r1, 0
+        crcpoly r0, r1
+        low CLK
+        high MD
+mcmd:   rxb r0
+        cmpi r0, 1
+        jz  mfr
+        cmpi r0, 2
+        jz  mrs
+        cmpi r0, 3
+        jnz mcmd
+        shin r0, SD             ; alert: SData low while idle
+        ldi r0, 0
+        jz  mal
+        ldi r0, 1
+mal:    txb r0
+        jmp mcmd
+mrs:    ld r1, MHPH             ; 40 clocks with MData high
+        ld r0, MHPL
+        tsetr r1, r0
+        ldi r3, 40
+mr1:    high CLK
+        twait
+        low CLK
+        twait
+        djnz r3, mr1
+        shin r0, SD
+        ldi r0, 0
+        jz  mal
+        ldi r0, 1
+        jmp mal
+
+; one frame: build the sub-frame, 64 clocks, check both CRCs
+mfr:    rxb r1                  ; Cmd Grp Type
+        rxb r2                  ; select
+        rxb r3                  ; data high
+        rxb r4                  ; data low
+        ldi r6, MB
+        mov r0, r1              ; 01 C1 C0 G T3 T2 T1
+        shr r0
+        ldi r5, 0x40
+        or r0, r5
+        st r0, [r6]
+        addi r6, 1
+        mov r0, r1              ; T0 S3..S0 D15..D13
+        ldi r5, 1
+        and r0, r5
+        shl r0
+        shl r0
+        shl r0
+        shl r0
+        ldi r5, 0x0F
+        and r2, r5
+        or r0, r2
+        shl r0
+        shl r0
+        shl r0
+        mov r5, r3
+        shr r5
+        shr r5
+        shr r5
+        shr r5
+        shr r5
+        or r0, r5
+        st r0, [r6]
+        addi r6, 1
+        shl r3                  ; D12..D5
+        shl r3
+        shl r3
+        mov r5, r4
+        shr r5
+        shr r5
+        shr r5
+        shr r5
+        shr r5
+        or r3, r5
+        st r3, [r6]
+        addi r6, 1
+        shl r4                  ; D4..D0 and the CRC
+        shl r4
+        shl r4
+        ldi r0, 0
+        crcset r0, r0
+        ldi r6, MB
+        ld r0, [r6]
+        crc r0, 8
+        addi r6, 1
+        ld r0, [r6]
+        crc r0, 8
+        addi r6, 1
+        ld r0, [r6]
+        crc r0, 8
+        mov r0, r4
+        shr r0
+        shr r0
+        shr r0
+        crc r0, 5
+        crcgh r0
+        shr r0
+        shr r0
+        shr r0
+        shr r0
+        shr r0
+        or r4, r0
+        addi r6, 1
+        st r4, [r6]
+        ldi r6, MB              ; bytes out
+        ldi r7, MB+4            ; bytes in
+        ldi r5, 8
+        ldi r3, 8
+        ld r2, MHPH             ; 64 clocks: our sub-frame, then MData high
+        ld r0, MHPL
+        tsetr r2, r0
+        ld r1, [r6]             ; one instruction to the rise, as after every twait
+mb2:    high CLK
+        shout r1, MD            ; launch at the rise
+        twait
+        low CLK
+        shin r0, SD             ; take at the fall
+        addi r3, -1
+        jz  mby
+        twait
+        jmp mb2
+mby:    st r0, [r7]             ; a byte boundary: done in the low phase, so the
+        addi r6, 1              ; rises stay on the timer grid
+        addi r7, 1
+        addi r5, -1
+        jz  mbe
+        ld r1, [r6]
+        cmpi r5, 5
+        jnc mb6
+        ldi r1, 0xFF            ; the slave's turn: MData high
+mb6:    ldi r3, 8
+        twait
+        jmp mb2
+mbe:    twait
+        high MD
+        ldi r5, 0               ; CRC flags
+        ldi r6, MB+4
+        call mcrc
+        jnz mb3
+        ldi r5, 1
+mb3:    ldi r6, MB+8
+        call mcrc
+        jnz mb4
+        ldi r0, 2
+        or r5, r0
+mb4:    ldi r6, MB+4
+        ld r0, [r6]
+        txb r0
+        ldi r6, MB+8
+        ld r0, [r6]
+        txb r0
+        addi r6, 1
+        ld r0, [r6]
+        txb r0
+        addi r6, 1
+        ld r0, [r6]
+        txb r0
+        txb r5
+        jmp mcmd
+
+; Z = 1 when the 32 bits at [r6] have a right CRC-3
+mcrc:   ldi r0, 0
+        crcset r0, r0
+        ldi r3, 4
+mc1:    ld r0, [r6]
+        crc r0, 8
+        addi r6, 1
+        djnz r3, mc1
+        crcgh r0
+        ldi r1, 0xE0
+        and r0, r1
+        ret

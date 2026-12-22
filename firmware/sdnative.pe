@@ -1,0 +1,405 @@
+; SD 카드 native 1 bit 모드 흉내: CMD 선 48 bit 명령과 CRC7, R1/R2/R3/R6/R7 응답, 식별(CMD0/8/55/ACMD41/2/3), CMD7 선택, CMD17 한 블록을 DAT0 와 CRC16 으로 내보내는 펌웨어
+; SD memory card on the SD bus, 1-bit mode (docs/sdnative.md), after the SD Physical
+; Layer Simplified Specification 9.10: 4.2 identification (CMD0, CMD8, CMD55 + ACMD41,
+; CMD2, CMD3), 4.3 data transfer (CMD7, CMD17), 4.5 CRC7 and CRC16, 4.7.2 command format,
+; 4.9 responses R1, R2, R3, R6, R7, 4.10.1 card status, 5.1 OCR, 5.2 CID, 3.6 bus
+; (start bit 0, end bit 1, MSB first). The timing tables (4.12) are removed from the
+; simplified edition; the response 5 clocks after the command (two Z bits, then P bits)
+; is quoted from version 1.10 (secondary).
+; Pins: P2 CLK (from the host), P3 CMD (host commands; card responses push-pull, released
+; otherwise), P4 DAT0 (card data, released otherwise). The card takes CMD at the CLK rise
+; and changes its outputs after the CLK fall. One hart.
+;   CMD0 idle, no response. CMD8: R7 with VHS and the check pattern echoed (no response
+;   for a VHS other than 0001b). CMD55: R1 with APP_CMD. ACMD41: R3, OCR busy (bit 31 0)
+;   for INIT answers, then ready with CCS 1; busy for ever without CMD8 or with HCS 0.
+;   CMD2: R2 with the CID (and its CRC7), state ident. CMD3: R6 with the RCA, state stby.
+;   CMD7 with the RCA: R1 (R1b, no busy needed), state tran; another RCA deselects (no
+;   response). CMD13 with the RCA: R1. CMD17 in tran: R1, 8 clocks, then the block on DAT0
+;   (start bit 0, 512 bytes, CRC16, end bit 1); block 0 holds the 64-byte window, the
+;   rest reads 00h. A command with a bad CRC7 or end bit, an unknown one or one not
+;   allowed in the state gets no response; COM_CRC_ERROR or ILLEGAL_COMMAND shows in the
+;   next R1 or R6, then clears.
+;   Every response's start bit comes 5 clocks after the command's end bit: CMD released
+;   for 2 clocks, driven high for 3 (P bits), then the response.
+.equ CLK, 2
+.equ CMD, 3
+.equ DAT, 4
+.equ STATE, 0x00        ; 0 idle, 1 ready, 2 ident, 3 stby, 4 tran
+.equ F8, 0x01           ; CMD8 seen
+.equ APP, 0x02          ; the next command is an ACMD
+.equ ERR, 0x03          ; status byte 1: 80h COM_CRC_ERROR, 40h ILLEGAL_COMMAND
+.equ ICNT, 0x04         ; ACMD41 busy answers left
+.equ INIT, 0x05         ; ACMD41 busy answers (0: 2)
+.equ RCAH, 0x06         ; RCA (0: 1234h)
+.equ RCAL, 0x07
+.equ C_CMD, 0x08        ; responses sent
+.equ C_BAD, 0x09        ; bad CRC or end bit
+.equ C_BLK, 0x0A        ; blocks sent
+.equ RD, 0x0B           ; 1: a block follows the response
+.equ CB, 0x10           ; command received (6 bytes)
+.equ RB, 0x18           ; response (6 bytes)
+.equ R2H, 0xA0          ; R2: 3Fh, then the CID at A1h..B0h (B0h = CRC7 << 1 | 1)
+.equ CID, 0xA1
+.equ WIN, 0x20          ; block 0 window (frame buffer, 64 bytes)
+.equ R3B, 0x60          ; R3 (frame buffer, 6 bytes; byte 1 set per ACMD41)
+
+        ld r0, INIT
+        cmpi r0, 0
+        jnz i1
+        ldi r0, 2
+        st r0, INIT
+i1:     ld r0, RCAH
+        ld r1, RCAL
+        or r0, r1
+        jnz i2
+        ldi r0, 0x12
+        st r0, RCAH
+        ldi r0, 0x34
+        st r0, RCAL
+i2:     ldi r0, 0x12            ; CRC7 x^7 + x^3 + 1, left aligned
+        ldi r1, 0
+        crcpoly r0, r1
+        crcset r1, r1
+        ldi r2, R2H
+        ldi r0, 0x3F
+        st r0, [r2]
+        ldi r2, CID             ; the CID's own CRC7 over its bytes 0..14
+        ldi r3, 15
+i3:     ld r0, [r2]
+        crc r0, 8
+        addi r2, 1
+        djnz r3, i3
+        crcgh r0
+        ldi r1, 1
+        or r0, r1
+        st r0, [r2]
+        ldi r0, 0x3F            ; R3: 0 0 111111, OCR, 1111111 1
+        st r0, R3B
+        ldi r0, 0xFF            ; 2.8..3.6 V
+        st r0, R3B+2
+        st r0, R3B+5
+        ldi r0, 0x80            ; 2.7..2.8 V
+        st r0, R3B+3
+        ldi r0, 0
+        st r0, R3B+4
+reset:  ldi r0, 0
+        st r0, STATE
+        st r0, F8
+        st r0, APP
+        ld r0, INIT
+        st r0, ICNT
+
+; ---- wait for a command: a start bit 0 at a CLK rise ----
+idle:   rel CMD
+        rel DAT
+cw:     call wr
+        shin r0, CMD
+        jnz cw
+        ldi r0, 0x12            ; CRC7 again (the block CRC16 changes the polynomial)
+        ldi r1, 0
+        crcpoly r0, r1
+        crcset r1, r1
+        ldi r0, 0
+        ldi r4, CB
+        ldi r5, 6               ; bytes
+        ldi r3, 7               ; the start bit is in already
+cb1:    call wr
+        shin r0, CMD
+        djnz r3, cb1
+        st r0, [r4]
+        cmpi r5, 1
+        jz  cb2                 ; the CRC7 byte is not fed
+        crc r0, 8
+cb2:    addi r4, 1
+        ldi r3, 8
+        djnz r5, cb1
+        call wf                 ; the end bit's fall: decode until 2 falls later
+        ld r6, CB+5             ; CRC7 << 1 | end bit
+        crcgh r0
+        ldi r1, 1
+        or r0, r1
+        cmp r0, r6
+        jz  dec
+        ld r0, ERR              ; bad CRC or end bit: no response
+        ldi r1, 0x80
+        or r0, r1
+        st r0, ERR
+        ld r0, C_BAD
+        addi r0, 1
+        st r0, C_BAD
+        jmp cw
+
+; ---- decode: r7 = index, r5 = state; a response in RB (or R2 at R2H) ----
+dec:    ld r7, CB
+        ldi r1, 0x3F
+        and r7, r1
+        ld r6, APP
+        ldi r1, 0
+        st r1, APP              ; APP_CMD covers the next command only
+        st r1, RD
+        ld r5, STATE
+        cmpi r7, 0
+        jz  reset
+        cmpi r6, 0
+        jz  dc0
+        cmpi r7, 41
+        jz  a41
+dc0:    cmpi r7, 2
+        jz  c2
+        call wf                 ; fall k+1 here or later: NCR 5 or more for the rest
+        cmpi r7, 55
+        jz  c55
+        cmpi r7, 17
+        jz  c17
+        cmpi r7, 13
+        jz  c13
+        cmpi r7, 8
+        jz  c8
+        cmpi r7, 3
+        jz  c3
+        cmpi r7, 7
+        jz  c7
+ill:    ld r0, ERR              ; illegal: no response
+        ldi r1, 0x40
+        or r0, r1
+        st r0, ERR
+        jmp cw
+
+c55:    ldi r0, 1
+        st r0, APP
+        ldi r6, 0x20            ; R1 with APP_CMD
+        jmp r1r
+c13:    call rca
+        jnz cw
+        ldi r6, 0
+        jmp r1r
+c17:    cmpi r5, 4
+        jnz ill
+        ldi r0, 1
+        st r0, RD
+        ldi r6, 0
+        jmp r1r
+
+c8:     cmpi r5, 0
+        jnz ill
+        ld r0, CB+3
+        ldi r1, 0x0F
+        and r0, r1
+        cmpi r0, 1
+        jnz cw                  ; voltage not supported: no response
+        st r0, F8
+        st r0, RB+3             ; VHS 0001b echoed
+        ldi r0, 0x08            ; R7: 0 0 001000, 20 bits 0, VHS, check pattern
+        st r0, RB
+        ldi r0, 0
+        st r0, RB+1
+        st r0, RB+2
+        ld r0, CB+4
+        st r0, RB+4
+        jmp crc6
+
+; ACMD41 and CMD2 take fall k+1 within one clock of the end bit, so their responses
+; start exactly 5 clocks after it (NID)
+a41:    call wf
+        cmpi r5, 0
+        jnz ill
+        ldi r0, 0x00            ; busy
+        ld r1, F8
+        cmpi r1, 0
+        jz  a2
+        ld r1, CB+1
+        ldi r2, 0x40            ; HCS
+        test r1, r2
+        jz  a2
+        ld r1, ICNT
+        cmpi r1, 0
+        jz  a1
+        addi r1, -1
+        st r1, ICNT
+        jmp a2
+a1:     ldi r0, 0xC0            ; ready, CCS
+        ldi r1, 1
+        st r1, STATE
+a2:     st r0, R3B+1
+        ldi r6, R3B
+        ldi r5, 6
+        jmp send
+
+c2:     call wf
+        cmpi r5, 1
+        jnz ill
+        ldi r0, 2
+        st r0, STATE
+        ldi r6, R2H             ; R2: 0 0 111111, the CID with its CRC7 and end bit
+        ldi r5, 17
+        jmp send
+
+c3:     cmpi r5, 2
+        jz  c3a
+        cmpi r5, 3
+        jnz ill
+c3a:    ldi r0, 3
+        st r0, STATE
+        ldi r0, 0x03            ; R6: 0 0 000011, RCA, status bits 23, 22, 19, 12..0
+        st r0, RB
+        ld r0, RCAH
+        st r0, RB+1
+        ld r0, RCAL
+        st r0, RB+2
+        ld r0, ERR
+        ldi r1, 0xC0
+        and r0, r1
+        mov r1, r5
+        shl r1
+        addi r1, 1
+        or r0, r1
+        st r0, RB+3
+        ldi r0, 0
+        st r0, RB+4
+        st r0, ERR
+        jmp crc6
+
+c7:     call rca
+        jnz c7d
+        cmpi r5, 3
+        jc  ill                 ; idle, ready, ident
+        ldi r0, 4
+        st r0, STATE
+        ldi r6, 0
+        jmp r1r
+c7d:    cmpi r5, 4              ; another card selected: this one goes to stby
+        jnz cw
+        ldi r0, 3
+        st r0, STATE
+        jmp cw
+
+; R1: the index, the status (state before the command), r6 = byte 0 (APP_CMD 20h)
+r1r:    st r7, RB
+        ldi r0, 0
+        st r0, RB+1
+        ld r0, ERR
+        st r0, RB+2
+        mov r0, r5
+        shl r0
+        addi r0, 1              ; READY_FOR_DATA
+        st r0, RB+3
+        st r6, RB+4
+        ldi r0, 0
+        st r0, ERR
+crc6:   ldi r0, 0               ; CRC7 of the first five bytes, end bit 1
+        crcset r0, r0
+        ld r0, RB
+        crc r0, 8
+        ld r0, RB+1
+        crc r0, 8
+        ld r0, RB+2
+        crc r0, 8
+        ld r0, RB+3
+        crc r0, 8
+        ld r0, RB+4
+        crc r0, 8
+        crcgh r0
+        ldi r1, 1
+        or r0, r1
+        st r0, RB+5
+        ldi r6, RB
+        ldi r5, 6
+
+; r5 bytes from [r6], called after fall k+1 (k: the end bit's clock): CMD released for 2
+; clocks after the command, high for 3, then the bits, each after a fall
+send:   call wf                 ; fall k+2
+        high CMD                ; P bits
+        call wf
+        call wf
+        ld r1, [r6]
+        ldi r3, 8
+sd1:    call wf                 ; fall k+5 for the start bit
+        shout r1, CMD
+        djnz r3, sd1
+        addi r6, 1
+        ld r1, [r6]
+        ldi r3, 8
+        djnz r5, sd1
+        call wf
+        rel CMD
+        ld r0, C_CMD
+        addi r0, 1
+        st r0, C_CMD
+        ld r0, RD
+        cmpi r0, 0
+        jz  cw
+
+; CMD17: 8 clocks after the response, the block on DAT0 with its CRC16
+        ldi r0, 0x10            ; x^16 + x^12 + x^5 + 1
+        ldi r1, 0x21
+        crcpoly r0, r1
+        ldi r0, 0
+        crcset r0, r0
+        ld r7, CB+1             ; block 0?
+        ld r0, CB+2
+        or r7, r0
+        ld r0, CB+3
+        or r7, r0
+        ld r0, CB+4
+        or r7, r0
+        ldi r4, WIN
+        ldi r3, 8
+dn:     call wf
+        djnz r3, dn
+        low DAT                 ; start bit
+        ldi r6, 8               ; 8 x 64 bytes
+dg:     ldi r5, 64
+db:     ldi r1, 0
+        cmpi r7, 0
+        jnz db1
+        cmpi r6, 8
+        jnz db1
+        ld r1, [r4]             ; the window: the first 64 bytes of block 0
+        addi r4, 1
+db1:    crc r1, 8
+        ldi r3, 8
+db2:    call wf
+        shout r1, DAT
+        djnz r3, db2
+        djnz r5, db
+        djnz r6, dg
+        crcgh r1
+        ldi r3, 8
+dq1:    call wf
+        shout r1, DAT
+        djnz r3, dq1
+        crcgl r1
+        ldi r3, 8
+dq2:    call wf
+        shout r1, DAT
+        djnz r3, dq2
+        call wf
+        high DAT                ; end bit
+        call wf
+        rel DAT
+        ld r0, C_BLK
+        addi r0, 1
+        st r0, C_BLK
+        jmp cw
+
+; Z = 1 when the argument's RCA is this card's
+rca:    ld r0, CB+1
+        ld r1, RCAH
+        cmp r0, r1
+        jnz rc1
+        ld r0, CB+2
+        ld r1, RCAL
+        cmp r0, r1
+rc1:    ret
+
+; wait for a CLK rise / fall
+wr:     shin r2, CLK
+        jnz wr
+wr1:    shin r2, CLK
+        jz  wr1
+        ret
+wf:     shin r2, CLK
+        jz  wf
+wf1:    shin r2, CLK
+        jnz wf1
+        ret

@@ -1,0 +1,62 @@
+; Protocol Block 의 간격 분류 수신(EDGE emode 2)으로 Manchester 형식 프레임을 받아 data RAM 에 두는 보드 판 펌웨어
+; G5-a board example (PE_SU_ABSORB_PLAN 29.1). The watched lane is rxp of PINSV; the unit drives no
+; pin while receiving (PINS bit 7 rel_idle, no clock pin), so the chip's uio_oe stays 0.
+; Settings for a half bit of 120 ns (8.33 Mbit/s cells from an SPI MOSI at 8.33 MHz with two
+; SPI bits per cell): MIDMIN 18 (0.75 bit), MIDWIN 30 (1.25 bit), ENDGAP 48 (2 bits), glitch 4,
+; sync after 12 alternating bits. Per frame: the bytes go to 0xA0.., the count to 0x00, the
+; frame count to 0x01; then it waits for the next frame. Change the .equ lines for another rate.
+.equ PINSV, 0xE6           ; PINS: rel_idle | txp 6 << 4 | rxp 6 (the watched lane)
+.equ MIDMIN, 18
+.equ MIDWIN, 30
+.equ ENDGAP, 48
+
+        ldi r0, PINSV
+        pbwrite PINS, r0            ; rel_idle: the lane is released, txp = rxp
+        ldi r0, 0x80
+        pbwrite LEN, r0             ; page 1, 8-bit words
+        ldi r0, 12
+        pbwrite 25, r0              ; ECNT: 12 alternating bits
+        ldi r0, MIDMIN
+        pbwrite 26, r0
+        ldi r0, MIDWIN
+        pbwrite 27, r0
+        ldi r0, ENDGAP
+        pbwrite 28, r0
+        ldi r0, 0x84
+        pbwrite 24, r0              ; EDGE: emode 2, glitch 4
+        ldi r0, 0x84
+        pbwrite CTRL, r0            ; on, clocked, one lane, LSB first
+        ldi r5, 0               ; frames
+        st r5, 0x01             ; data RAM keeps its value over a soft reset
+frm:    ldi r6, 0x01
+wf:     pbread r1, STAT
+        and r1, r6
+        jz wf                   ; frame bit
+        ldi r4, 0xA0
+        ldi r6, 0x04            ; STAT rx empty
+        ldi r7, 0x20            ; FLAG fend
+lp:     pbread r1, STAT
+        and r1, r6
+        jnz chk
+        pbread r1, RXD
+        st r1, [r4]
+        addi r4, 1
+        jmp lp
+chk:    pbread r1, FLAG
+        and r1, r7
+        jz lp
+dr:     pbread r1, STAT
+        and r1, r6
+        jnz done
+        pbread r1, RXD
+        st r1, [r4]
+        addi r4, 1
+        jmp dr
+done:   ldi r1, 0x20
+        pbwrite FLAG, r1            ; clear fend
+        mov r1, r4
+        addi r1, 0x60           ; - 0xA0: bytes in this frame
+        st r1, 0x00
+        addi r5, 1
+        st r5, 0x01
+        jmp frm

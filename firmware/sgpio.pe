@@ -1,0 +1,311 @@
+; SGPIO(SFF-8485) initiator(hart 0)와 target(hart 1): SClock 100 kHz, SLoad 로 bit stream 끝 표시와 L0~L3, drive 당 SDataOut 3 bit(activity, locate, fail), SDataIn, 64 ms reset
+; Serial GPIO after SFF-8485 Rev 0.7 (docs/sgpio.md). All four lines are open drain
+; (low or released, 2 k pull-ups on the bus, Table 4 / 6.2).
+; Pins: P0 SClock, P1 SLoad, P2 SDataOut (initiator outputs, target inputs), P3 SDataIn
+; (target output, initiator input). Both harts on the same four pins are a loopback: the
+; initiator writes P0..P2 only, the target writes P3 only.
+; Timing (Figure 6, 7.2): the initiator changes SLoad and SDataOut right after the
+; rising edge of SClock and latches SDataIn at the falling edge; the target changes
+; SDataIn after the rising edge and latches SLoad and SDataOut at the falling edge.
+; Bit stream (7.3, Figure 7): SLoad is 1 in the last bit of a stream, then carries the
+; vendor bits L0..L3 in the first four bits of the next one, then 0. Drive n owns bits
+; 3n, 3n+1, 3n+2: ODn.0 activity, ODn.1 locate, ODn.2 fail (7.4, clause 8); IDn.0..2 on
+; SDataIn (7.5). A drive byte below keeps ODn.k / IDn.k in bit k.
+;
+; Hart 0, initiator. Data memory: 0x00..0x0F OD bits of drives 0..15 (host DATA_W before
+; the run, or host bytes); 0x10 drives per stream (4..16, 0 = 4); 0x11 L3..L0 in bits
+; 3..0; 0x12, 0x13 half SClock period in ticks (hi, lo; 0 = 125, 100 kHz); 0x14 streams
+; sent; 0xA0..0xAF IDn bits latched from the target; 0x1C SDataIn changes seen.
+; Host to chip: one byte per change, d << 3 | OD bits (drive d 0..15), or 0x80 | L bits;
+; one byte is taken after each drive; a drive's bits are read when its turn comes, the L
+; bits at the start of a stream. Chip to host: d << 3 | ID bits
+; when drive d's SDataIn bits change (dropped if the FIFO is full; 0x1C counts them all).
+;
+; Hart 1, target. Data memory: 0xD0..0xDF IDn bits it sends for drives 0..15 (host
+; DATA_W before the run); 0x1A reset time-out in steps of 1 ms (0 = 64). It reports:
+; 0xB0..0xBF ODn bits of the last whole stream (applied at its end); 0x15 L bits of that
+; stream; 0x16 its drives; 0x17 streams received; 0x18 resets (SClock, SLoad and SDataOut
+; high for the time-out: every indicator off, 7.1); 0x19 SLoad errors (a 1 that is neither
+; an L bit nor after five 0s: the target waits for five 0s and a 1 again). Indicators of
+; drives 0 and 1 also drive gpo: uo[2] activity 0, uo[3] locate 0, uo[4] fail 0, uo[5..7]
+; the same for drive 1. Chip to host: d << 3 | OD bits when drive d's bits change.
+; The time-out steps are tsetr 0x62, 0x62 = 25,186 ticks (1.0074 ms), so 64 steps are
+; 64.5 ms.
+.equ CLK, 0
+.equ SLD, 1
+.equ SDO, 2
+.equ SDI, 3
+.equ I_ND, 0x10
+.equ I_LV, 0x11
+.equ I_HH, 0x12
+.equ I_HL, 0x13
+.equ I_CNT, 0x14
+.equ T_LV, 0x15
+.equ T_ND, 0x16
+.equ T_CNT, 0x17
+.equ T_RST, 0x18
+.equ T_ERR, 0x19
+.equ T_RTO, 0x1A
+.equ T_LB, 0x1B                ; L bits of the stream being received
+.equ I_CHG, 0x1C
+.equ I_ID, 0xA0
+.equ T_OD, 0xB0
+.equ T_STG, 0xC0
+.equ T_ID, 0xD0
+
+; ---------------------------------------------------------------- hart 0: initiator
+; r0 temp, r1 OD byte being sent, r2 bits left in the drive, r3 drive index, r4 SDataIn
+; bits, r5 L bits (shifted out), r6 drives left, r7 temp
+        ld r0, I_HH
+        ld r1, I_HL
+        or r1, r0
+        jnz is1
+        ldi r1, 125
+is1:    ld r0, I_HH
+        tsetr r0, r1
+        low SLD                 ; bus in use, no bit stream yet: SLoad 0, then SClock 0
+        twait
+        nop                     ; two ticks after the boundary, as every SClock edge
+        low CLK
+        ld r0, I_ND
+        cmpi r0, 0
+        jnz istr
+        ldi r0, 4
+        st r0, I_ND
+istr:   ld r6, I_ND
+        ld r5, I_LV
+        ldi r0, 0x0F
+        and r5, r0
+        ldi r3, 0
+idrv:   ld r1, [r3]             ; ODn bits of this drive
+        ldi r2, 3
+ibit:   twait                   ; SClock rising edge, two ticks after the boundary
+        nop                     ; like the falling edge, so high = low = the half period
+        rel CLK
+        shout.lsb.od r1, SDO    ; ODn.k
+        shr r5                  ; C = L bit in bits 0..3, then 0
+        jc isl1
+        cmpi r2, 1              ; last bit of the last drive: SLoad 1
+        jnz isl0
+        cmpi r6, 1
+        jnz isl0
+isl1:   rel SLD
+        jmp isl2
+isl0:   low SLD
+isl2:   twait                   ; SClock falling edge: latch SDataIn
+        shin.lsb r4, SDI
+        low CLK
+        djnz r2, ibit
+        shr r4                  ; IDn bits from bits 7..5 to 2..0
+        shr r4
+        shr r4
+        shr r4
+        shr r4
+        mov r7, r3
+        addi r7, I_ID
+        ld r0, [r7]
+        cmp r0, r4
+        jz inew
+        st r4, [r7]             ; changed: store, count, tell the host
+        ld r0, I_CHG
+        addi r0, 1
+        st r0, I_CHG
+        mov r0, r3
+        shl r0
+        shl r0
+        shl r0
+        or r0, r4
+        txb.nb r0
+inew:   rxb.nb r0               ; one host byte per drive
+        jz inx
+        mov r7, r0
+        shl r7                  ; C = bit 7: L bits
+        jnc ihd
+        ldi r7, 0x0F
+        and r0, r7
+        st r0, I_LV
+        jmp inx
+ihd:    shr r7                  ; r7 = r0 << 1: drive = bits 6..3
+        shr r7
+        shr r7
+        shr r7
+        ldi r4, 0x0F
+        and r7, r4
+        ldi r4, 7
+        and r0, r4
+        st r0, [r7]
+inx:    addi r3, 1
+        djnz r6, idrv
+        ld r0, I_CNT
+        addi r0, 1
+        st r0, I_CNT
+        jmp istr
+
+; ---------------------------------------------------------------- hart 1: target
+; r0 temp, r1 OD bits of the drive being received (in at bit 7), r2 bits left in the
+; drive, r3 staging address, r4 SLoad 0s in a row, r5 bit index (0..3 L bits, 4 after;
+; 0xFF not in sync), r6 time-out steps / temp, r7 SDataIn bits of the drive
+hart1:  rel SDI
+        ldi r0, 0
+        gpo r0
+        ld r0, T_RTO
+        cmpi r0, 0
+        jnz ts1
+        ldi r0, 64
+        st r0, T_RTO
+ts1:    ldi r4, 0
+tunsy:  ldi r5, 0xFF            ; out of sync: SDataIn released
+        rel SDI
+; Next bit: wait for the rising edge, send IDn.k, wait for the falling edge, latch.
+tbit:   call wrise
+        cmpi r5, 0xFF
+        jz tb1
+        cmpi r3, T_STG+16       ; drives above 15: released (7.5)
+        jnc tb0
+        shout.lsb.od r7, SDI
+        jmp tb1
+tb0:    rel SDI
+tb1:    call wfall
+        shin.lsb r1, SDO        ; ODn.k
+        shin r0, SLD            ; Z = 1: SLoad 0
+        jnz tsl1
+        addi r4, 1              ; SLoad 0: count, up to 255
+        jnc tsl0
+        ldi r4, 0xFF
+tsl0:   cmpi r5, 0xFF
+        jz tbit
+        cmpi r5, 4
+        jnc tnx
+        addi r5, 1              ; L bit 0
+        jmp tnx
+tsl1:   cmpi r4, 5              ; SLoad 1 after five 0s: end of a stream
+        jnc tend
+        ldi r4, 0
+        cmpi r5, 0xFF
+        jz tbit                 ; out of sync: wait for five 0s and a 1
+        cmpi r5, 4
+        jnc terr
+        mov r0, r5              ; L bit 1: set bit r5 of T_LB
+        ldi r6, 1
+tl1:    cmpi r0, 0
+        jz tl2
+        shl r6
+        addi r0, -1
+        jmp tl1
+tl2:    ld r0, T_LB
+        or r0, r6
+        st r0, T_LB
+        addi r5, 1
+        jmp tnx
+terr:   ld r0, T_ERR            ; a 1 in the middle: lose sync
+        addi r0, 1
+        st r0, T_ERR
+        jmp tunsy
+; One bit of a drive done: after the third, store the drive and take the next.
+tnx:    djnz r2, tbit
+        call tdrv
+        jmp tbit
+
+; End of a stream: this bit was the last one. Store its drive, apply the whole stream.
+tend:   ldi r4, 0
+        cmpi r5, 0xFF
+        jz tstart               ; first sync: nothing to apply
+        cmpi r2, 1
+        jnz tst0                ; the stream did not end on a drive's third bit
+        call tdrv
+tst0:   ld r0, T_LB
+        st r0, T_LV
+        mov r6, r3
+        addi r6, 0x40           ; - T_STG: drives in the stream
+        st r6, T_ND
+        ld r0, T_CNT
+        addi r0, 1
+        st r0, T_CNT
+        cmpi r6, 17
+        jc tst1
+        ldi r6, 16              ; only 16 are stored
+tst1:   cmpi r6, 0
+        jz tstart
+        ldi r3, T_STG
+tap:    ld r0, [r3]             ; staging -> T_OD, report changes
+        addi r3, -16            ; T_OD - T_STG
+        ld r7, [r3]
+        st r0, [r3]
+        cmp r0, r7
+        jz tap1
+        mov r7, r3
+        addi r7, 0x50           ; - T_OD
+        shl r7
+        shl r7
+        shl r7
+        or r7, r0
+        txb.nb r7
+tap1:   addi r3, 17             ; T_STG - T_OD + 1
+        djnz r6, tap
+        ldi r6, T_OD+1          ; indicators of drives 0 and 1 on gpo
+        ld r0, [r6]
+        shl r0
+        shl r0
+        shl r0
+        ldi r6, T_OD
+        ld r7, [r6]
+        or r0, r7
+        gpo r0
+tstart: ldi r5, 0               ; the next bit is bit 0 of drive 0
+        ldi r0, 0
+        st r0, T_LB
+        ldi r3, T_STG
+        call tnew
+        jmp tbit
+; Store the drive just received at [r3] (16 at most), then set up the next drive.
+tdrv:   shr r1                  ; OD bits from bits 7..5 to 2..0
+        shr r1
+        shr r1
+        shr r1
+        shr r1
+        cmpi r3, T_STG+16
+        jnc td1
+        st r1, [r3]
+td1:    addi r3, 1
+tnew:   ldi r2, 3
+        mov r7, r3
+        addi r7, 16             ; T_ID - T_STG
+        ld r7, [r7]             ; IDn bits for the drive
+        ret
+
+; Wait for SClock high / low in steps of 25,186 ticks; T_RTO steps with SClock, SLoad
+; and SDataOut all high turn every indicator off (7.1), once.
+wrise:  ldi r0, 0x62
+        tsetr r0, r0
+        waitp.to CLK, 1
+        jz wrise                ; SClock low: not a reset, wait on
+        ret
+wfall:  ldi r6, 0
+wf0:    ldi r0, 0x62
+        tsetr r0, r0
+        waitp.to CLK, 0
+        jnz wret
+        rdp r0                  ; SLoad and SDataOut high too?
+        shr r0
+        shr r0
+        jnc wfall
+        shr r0
+        jnc wfall
+        addi r6, 1
+        ld r0, T_RTO
+        cmp r6, r0
+        jnz wf0
+        ldi r0, 0               ; reset: indicators off, count, out of sync
+        gpo r0
+        ldi r6, T_OD
+wf1:    st r0, [r6]
+        addi r6, 1
+        cmpi r6, T_OD+16
+        jnz wf1
+        ld r0, T_RST
+        addi r0, 1
+        st r0, T_RST
+        ldi r5, 0xFF
+        rel SDI
+        waitp CLK, 0
+wret:   ret

@@ -1,0 +1,142 @@
+#!/bin/bash
+# 대조군(test/controls*.sh)과 formal 변이(formal/run_*.sh)의 sed 가 지금 소스를 실제로 바꾸는지만 검사하는 도구
+# Usage: tools/ctl_apply.sh [repo root]   (default: the repo that holds this script)
+# Prints one line per planted bug whose edit no longer changes its file (NOT_APPLIED), whose sed
+# fails (SED_ERROR, for example a list read with the wrong field order) or whose
+# file is missing (NOFILE), and exits 1 if there is any. No simulation or proof is run.
+# Each script reads its own list format; the table below copies each script's apply rule
+# (field order, which file, sed or exact-text replace). A script with a list that is not in
+# the table is reported as UNKNOWN_FORMAT, so a new script cannot be skipped silently.
+set -u
+ROOT=$(realpath "${1:-$(dirname "$(realpath "$0")")/..}")
+cd "$ROOT" || exit 2
+OUT=$(mktemp); trap 'rm -f "$OUT"' EXIT
+
+# list body: the lines between the line with <<'LIST' and the line LIST
+body() { awk "/<<'LIST'/{f=1;next} /^LIST\$/{f=0} f" "$1"; }
+
+# sed -e SCRIPT on FILE (controls form)
+sed_e() {  # tag name file script
+  local tag=$1 name=$2 file=$3 script=$4
+  [ -f "$file" ] || { echo "$tag NOFILE $name ($file)" >> "$OUT"; return; }
+  local t; t=$(mktemp)
+  if ! sed -e "$script" "$file" > "$t" 2>/dev/null; then echo "$tag SED_ERROR $name ($file)" >> "$OUT"
+  elif cmp -s "$t" "$file"; then echo "$tag NOT_APPLIED $name ($file)" >> "$OUT"; fi
+  rm -f "$t"
+}
+# sed "s<d>FROM<d>TO<d>" on FILE (formal form)
+sed_s() {  # tag idx file delim from to
+  local tag=$1 i=$2 file=$3 d=$4 from=$5 to=$6
+  [ -f "$file" ] || { echo "$tag NOFILE mutant $i ($file)" >> "$OUT"; return; }
+  local t; t=$(mktemp)
+  if ! sed "s$d$from$d$to$d" "$file" > "$t" 2>/dev/null; then echo "$tag SED_ERROR mutant $i ($file: $from)" >> "$OUT"
+  elif cmp -s "$t" "$file"; then echo "$tag NOT_APPLIED mutant $i ($file: $from)" >> "$OUT"; fi
+  rm -f "$t"
+}
+# sed "RANGE s/FROM/TO/" on FILE (formal form with an address range, run_formal_pbiso.sh)
+sed_r() {  # tag idx file range from to
+  local tag=$1 i=$2 file=$3 r=$4 from=$5 to=$6
+  [ -f "$file" ] || { echo "$tag NOFILE mutant $i ($file)" >> "$OUT"; return; }
+  local t; t=$(mktemp)
+  if ! sed "$r s/$from/$to/" "$file" > "$t" 2>/dev/null; then echo "$tag SED_ERROR mutant $i ($file: $r $from)" >> "$OUT"
+  elif cmp -s "$t" "$file"; then echo "$tag NOT_APPLIED mutant $i ($file: $r $from)" >> "$OUT"; fi
+  rm -f "$t"
+}
+# m = src/pe_mbist.v, c = src/pe_mbist_col.v, anything else = both (controls_mbist.sh and
+# run_formal_mbist.sh: a planted bug must change every file it names)
+mbist_files() { case $1 in m) echo src/pe_mbist.v;; c) echo src/pe_mbist_col.v;; *) echo src/pe_mbist.v src/pe_mbist_col.v;; esac; }
+# exact text that must occur once (formal capture and shm form)
+exact() {  # tag idx file from
+  local tag=$1 i=$2 file=$3 from=$4
+  [ -f "$file" ] || { echo "$tag NOFILE mutant $i ($file)" >> "$OUT"; return; }
+  python3 -c 'import sys; sys.exit(0 if open(sys.argv[1]).read().count(sys.argv[2]) == 1 else 1)' "$file" "$from" \
+    || echo "$tag NOT_APPLIED mutant $i ($file: $from)" >> "$OUT"
+}
+
+for s in test/controls*.sh formal/run_*.sh; do
+  n=$(body "$s" | wc -l)
+  if [ "$n" -eq 0 ]; then
+    # a script that compares an edited copy with its source but has no LIST body keeps its
+    # planted bugs somewhere this tool cannot read: report it instead of skipping it
+    grep -q 'cmp -s' "$s" && echo "$s UNKNOWN_FORMAT (compares an edited copy, no LIST body)" >> "$OUT"
+    continue
+  fi
+  case "$s" in
+    test/controls.sh)
+      body "$s" | grep -v '^#' | while IFS='@' read -r name file script _; do
+        for f1 in ${file//+/ }; do   # a+b.v: the same script on each file, each must change
+          case "$f1" in firmware/*) f=$f1;; *) f=src/$f1;; esac
+          sed_e "$s" "$name" "$f" "$script"; done; done;;
+    test/controls_symmetry.sh|test/controls_host.sh)
+      body "$s" | grep -v '^#' | while IFS='@' read -r name file script _; do sed_e "$s" "$name" "src/$file" "$script"; done;;
+    test/controls_gaps.sh)
+      body "$s" | grep -v '^#' | while IFS='@' read -r name file script _; do sed_e "$s" "$name" "$file" "$script"; done;;
+    test/controls_inject.sh|test/controls_can_fc.sh|test/controls_inject_can.sh)
+      body "$s" | grep -v '^#' | while IFS='@' read -r name file script _; do sed_e "$s" "$name" "firmware/$file" "$script"; done;;
+    test/controls_margin.sh)
+      body "$s" | grep -v '^#' | while IFS='@' read -r name script; do sed_e "$s" "$name" firmware/margin_i2c.pe "$script"; done;;
+    test/controls_mbist.sh)
+      body "$s" | grep -v '^#' | while IFS='@' read -r name files script _; do
+        for f in $(mbist_files "$files"); do sed_e "$s" "$name" "$f" "$script"; done; done;;
+    test/controls_can_j7.sh)
+      body "$s" | grep -v '^#' | while IFS='@' read -r name script _; do sed_e "$s" "$name" firmware/can_gen.pe "$script"; done;;
+    test/controls_can_tx.sh)
+      # an empty script with an environment is a control by environment only (no edit to check)
+      body "$s" | grep -v '^#' | while IFS='@' read -r name script envs _; do
+        [ -z "$script" ] && [ -n "$envs" ] && continue
+        sed_e "$s" "$name" firmware/can_gen.pe "$script"; done;;
+    test/controls_tickgen.sh)
+      body "$s" | grep -v '^#' | while IFS='@' read -r name script _; do sed_e "$s" "$name" src/pe_tickgen.v "$script"; done;;
+    test/controls_su.sh)
+      body "$s" | grep -v '^#' | while IFS='@' read -r name script _; do sed_e "$s" "$name" src/pe_pblock.v "$script"; done;;
+    test/controls_sym.sh)
+      body "$s" | grep -v '^#' | while IFS='@' read -r name script _; do sed_e "$s" "$name" src/pe_sym.v "$script"; done;;
+    formal/run_formal.sh|formal/run_formal_iso.sh|formal/run_formal_pel.sh)
+      case "$s" in *run_formal.sh) f=src/pe_fifo.v;; *iso*) f=src/pe_core.v;; *) f=src/pe_pel.v;; esac
+      i=0; body "$s" | while IFS='|' read -r from to; do i=$((i+1)); sed_s "$s" $i "$f" / "$from" "$to"; done;;
+    formal/run_formal_por.sh|formal/run_formal_coreiso.sh)
+      i=0; body "$s" | while IFS='|' read -r file from to addr; do i=$((i+1))
+        if [ -n "$addr" ]; then sed_r "$s" $i "src/$file" "$addr" "$from" "$to"; else sed_s "$s" $i "src/$file" / "$from" "$to"; fi; done;;
+    formal/run_formal_mbist.sh)
+      # this proof uses the collar of 2a8ba839 (see the script), not the one in src/
+      # (76334603 의 게시판, 같은 blob ec0046e2: 2a8ba839 is the published form of 76334603, which is in no published branch; src/pe_mbist_col.v is the same blob ec0046e2 in both)
+      col=$(mktemp); cp "formal/ref/pe_mbist_col_2a8ba839.v" "$col" 2>/dev/null || echo "$s NOFILE collar formal/ref/pe_mbist_col_2a8ba839.v" >> "$OUT"
+      i=0; body "$s" | while IFS='@' read -r _ where from to; do i=$((i+1))
+        for f in $(mbist_files "$where"); do [ "$f" = src/pe_mbist_col.v ] && f=$col; sed_s "$s" $i "$f" / "$from" "$to"; done; done
+      rm -f "$col";;
+    formal/run_formal_tickgen.sh)
+      i=0; body "$s" | while IFS='@' read -r _ from to; do i=$((i+1)); sed_s "$s" $i src/pe_tickgen.v / "$from" "$to"; done;;
+    formal/run_formal_mbist_col2.sh)
+      i=0; body "$s" | while IFS='@' read -r _ from to; do i=$((i+1)); sed_s "$s" $i src/pe_mbist_col.v / "$from" "$to"; done;;
+    formal/run_formal_pulse.sh|formal/run_formal_sym.sh)
+      case "$s" in *pulse*) f=src/pe_pulse.v;; *) f=src/pe_sym.v;; esac
+      i=0; body "$s" | while IFS='@' read -r from to; do i=$((i+1)); sed_s "$s" $i "$f" / "$from" "$to"; done;;
+    formal/run_formal_frule.sh)
+      i=0; body "$s" | while IFS='@' read -r _ from to; do i=$((i+1)); sed_s "$s" $i src/pe_frule.v / "$from" "$to"; done;;
+    formal/run_formal_su.sh)
+      i=0; body "$s" | while IFS='|' read -r _ from to; do i=$((i+1)); sed_s "$s" $i src/pe_pblock.v / "$from" "$to"; done;;
+    formal/run_formal_su_line.sh|formal/run_formal_su_pins.sh|formal/run_formal_su_hm.sh|formal/run_formal_su_pdbl.sh|formal/run_formal_su_rxgate.sh|formal/run_formal_su_rxn.sh|formal/run_formal_su_fast.sh|formal/run_formal_su_rbp.sh)
+      i=0; body "$s" | while IFS='#' read -r _ from to; do i=$((i+1)); sed_s "$s" $i src/pe_pblock.v / "$from" "$to"; done;;
+    formal/run_formal_pad.sh)
+      i=0; body "$s" | while IFS='#' read -r _ from to; do i=$((i+1)); sed_s "$s" $i src/pe_pad.v / "$from" "$to"; done;;
+    formal/run_formal_pad_pb.sh)
+      i=0; body "$s" | while IFS='#' read -r file from to; do i=$((i+1))
+        sed_s "$s" $i "src/$file" / "$from" "$to"; done;;
+    formal/run_formal_pad_pb_model.sh)
+      i=0; body "$s" | while IFS='#' read -r file from to; do i=$((i+1))
+        case "$file" in props) f=formal/pe_pad_pb_model_props.sv;; *) f=src/$file;; esac
+        sed_s "$s" $i "$f" / "$from" "$to"; done;;
+    formal/run_formal_pb_merge.sh)
+      i=0; body "$s" | while IFS='#' read -r _ from to; do i=$((i+1)); sed_s "$s" $i src/project.v / "$from" "$to"; done;;
+    formal/run_formal_pbiso.sh)
+      i=0; body "$s" | while IFS='#' read -r range from to; do i=$((i+1)); sed_r "$s" $i src/project.v "$range" "$from" "$to"; done;;
+    formal/run_formal_capture.sh)
+      i=0; body "$s" | while IFS='|' read -r from _; do i=$((i+1)); exact "$s" $i src/pe_capture.v "$from"; done;;
+    formal/run_formal_shm.sh)
+      i=0; body "$s" | while IFS= read -r line; do i=$((i+1)); exact "$s" $i src/pe_shm.v "${line%%' %%% '*}"; done;;
+    *) echo "$s UNKNOWN_FORMAT ($n list lines)" >> "$OUT";;
+  esac
+done
+cat "$OUT"
+[ -s "$OUT" ] && exit 1
+exit 0

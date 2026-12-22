@@ -1,0 +1,92 @@
+; NES/SNES 게임 패드: hart 0 은 4021 shift register 흉내(LATCH 동안 병렬 적재, CLK 상승마다 한 bit), hart 1 은 LATCH 12 us 와 CLK 12 us 주기로 8 또는 16 bit 를 읽는 console
+; NES and SNES controller ports (docs/gamepad.md). The pad side follows the TI CD4021B
+; data sheet (SCHS024C): while PARALLEL/SERIAL is high the parallel inputs are loaded
+; asynchronously and Q8 shows the first one; while it is low each CLOCK rise shifts one
+; stage on, and the serial input (tied to ground in the pad) follows the last stage.
+; Button order and levels from nesdev.org ("Standard controller", "SNES controller"),
+; port timing from J. Christy's SNES pinout and protocol FAQ (as quoted by RepairFAQ).
+; Pins: P0 LATCH (console out), P1 CLK (console out, high when idle), P2 DATA (pad out).
+;
+; Hart 0, the pad: buttons from the data memory, 1 = pressed (NES: A B Select Start Up
+; Down Left Right in BTN0 bits 0..7; SNES: B Y Select Start Up Down Left Right in BTN0,
+; A X L R in BTN1 bits 0..3, bits 4..7 the ID 0000). On the wire a pressed button is 0;
+; after the 8 (MODE 0) or 16 (MODE 1) bits the line is 0. DATA is push-pull.
+;
+; Hart 1, the console: on any host byte, LATCH high 12 us, 6 us, then 8 or 16 clocks of
+; 6 us low and 6 us high; DATA taken at each CLK fall; the report (1 = pressed) goes to
+; the host as BTN0 and, for the SNES, BTN1.
+.equ LATCH, 0
+.equ CLK, 1
+.equ DATA, 2
+.equ MODE, 0x00         ; 0 NES (8 bits), 1 SNES (16 bits)
+.equ BTN0, 0x01         ; pad buttons, first byte (bit 0 first)
+.equ BTN1, 0x02         ; second byte (SNES)
+.equ C_RD, 0x03         ; latch pulses the pad saw
+
+; ---------------- hart 0: pad ----------------
+        waitp LATCH, 1          ; nothing before the first latch pulse
+pad:    ld r4, BTN0             ; parallel load: wire level = not pressed
+        ldi r2, 0xFF
+        xor r4, r2
+        ldi r5, 0               ; NES: 0 after the eight bits
+        ld r3, MODE
+        cmpi r3, 0
+        jz  pd1
+        ld r5, BTN1
+        xor r5, r2
+pd1:    mov r2, r4
+        shout.lsb r2, DATA      ; Q8: the first button
+        shin r2, LATCH
+        jnz pad                 ; loaded again while LATCH is high
+        ld r2, C_RD
+        addi r2, 1
+        st r2, C_RD
+        ldi r3, 8
+pw0:    shin r2, LATCH          ; CLK low (or still low)
+        jnz pad
+        shin r2, CLK
+        jnz pw0
+pw1:    shin r2, LATCH          ; CLK rise: shift
+        jnz pad
+        shin r2, CLK
+        jz  pw1
+        shr r4
+        djnz r3, pw2
+        mov r4, r5              ; the next eight stages
+        ldi r5, 0               ; then the grounded serial input
+        ldi r3, 8
+pw2:    mov r2, r4
+        shout.lsb r2, DATA
+        jmp pw0
+
+; ---------------- hart 1: console ----------------
+hart1:  low LATCH
+        high CLK
+con:    rxb r0
+        ldi r3, 8
+        ld r6, MODE
+        cmpi r6, 0
+        jz  cn0
+        ldi r3, 16
+cn0:    tset 150                ; 6 us; every line change right after a twait
+        high LATCH
+        twait
+        twait                   ; 12 us
+        low LATCH
+cn1:    twait                   ; 6 us
+        low CLK
+        shin.lsb r4, DATA       ; taken at the fall; bit 0 first
+        cmpi r3, 9
+        jnz cn2
+        mov r5, r4              ; first eight
+cn2:    twait
+        high CLK
+        djnz r3, cn1
+        ldi r2, 0xFF
+        cmpi r6, 0
+        jz  cn3
+        xor r5, r2
+        txb r5
+cn3:    xor r4, r2
+        txb r4
+        jmp con

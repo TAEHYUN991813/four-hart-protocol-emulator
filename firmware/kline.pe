@@ -1,0 +1,543 @@
+; K-Line 진단 tester(hart 0)와 ECU(hart 1): ISO 9141-2 5-baud init(33h, 55h, KB1, KB2, 반전 응답), ISO 14230-2 fast init(25/25 ms)와 StartCommunication, 10400 baud 8N1, 합 checksum, W1~W5 와 P1~P4 시간
+; K-Line diagnostics (docs/kline.md). The tester uses P0, the ECU P1, both open drain on
+; the one K-Line (idle high through a pull-up, a 0 pulls it low); on a board the two pins
+; go on the same wire, or each on its own transceiver. A node does not read back its own
+; bytes (the K-Line echo is not checked).
+; Times: every slow time is a number of units of MSU ticks (data memory 0x00, 0x01; 0 =
+; 25,000 ticks = 1 ms), the UART bit is BIT ticks (0x02, 0x03; 0 = 2,404 ticks: 10,400
+; baud -0.02 %). The 5-baud bit is 200 units. Bytes: start bit 0, 8 data bits LSB first,
+; stop bit 1 (the 5-baud address too: 33h as it is). Checksum: the 8-bit sum of all bytes
+; before it.
+;   tester: W5 300 (idle before an init; data memory 0x0C in 2-unit steps, 0 = 150), W4 30 (KB2 to its complement), P4 5 (between
+;     its bytes), P3 55 (before a request), TiniL 25 low and TWuP 50 in all; it takes the
+;     sync within W1 60..300, KB1 within W2 20, KB2 within W3 20, the inverted address
+;     within W4 50, the first answer byte within P2 50 and the next within P1 20 each.
+;   ECU: W1 100, W2 10, W3 10, W4 30, P2 30 (20 of them telling that the request has
+;     ended), P1 2.
+; Hart 0, tester. Host commands, answers in brackets:
+;   01h a      5-baud init with address a [status, KB1, KB2]: 0 good, 1 no sync, 2 sync
+;              not 55h or too early, 3 no key bytes, 4 no inverted address or a wrong one
+;   02h        fast init and StartCommunication C1 33 F1 81 66 [status, n, n bytes]
+;   03h n d..  a request of n bytes (the checksum added) [status, n, n bytes]: status 0
+;              good, 1 no answer, 2 wrong checksum (the bytes are given)
+; Hart 1, ECU. Takes the 5-baud address 33h (then sync, KB1, KB2 from 0x06, 0x07, 0 = 08h,
+; the inverted KB2 within W4 50, the inverted address), the fast init (a low of 22 to 28
+; units) and StartCommunication 81h (answer C1h E9h 8Fh). Requests: 3 header bytes, the
+; service, its parameters, the checksum; answer: service + 40h, the parameters, the data
+; bytes at 0x09, 0x0A; the header is 48h 6Bh address after 5-baud key bytes 08 08 or
+; 94 94, or 80h + length, the tester's address, its address after a fast init or KB2 8Fh
+; (ISO 14230). A wrong checksum: no answer. Address at 0x08 (0 = 10h).
+; Data memory: 0x10 5-baud inits, 0x11 fast inits, 0x12 answers, 0x13 wrong checksums,
+; 0x14 lows that were neither init.
+.equ TK, 0
+.equ EK, 1
+.equ MSUH, 0x00
+.equ MSUL, 0x01
+.equ BITH, 0x02
+.equ BITL, 0x03
+.equ BHH, 0x04                  ; BIT / 2
+.equ BHL, 0x05
+.equ E_KB1, 0x06
+.equ E_KB2, 0x07
+.equ E_ADR, 0x08
+.equ E_D0, 0x09
+.equ E_D1, 0x0A
+.equ E_MODE, 0x0B               ; 0 ISO 9141-2 headers, 1 ISO 14230 headers
+.equ T_W5, 0x0C                 ; tester: W5 in 2-unit steps (0 = 150: 300 units)
+.equ T_KB1, 0x0D                ; tester: the key bytes received
+.equ T_KB2, 0x0E
+.equ C_5B, 0x10
+.equ C_FI, 0x11
+.equ C_ANS, 0x12
+.equ C_CS, 0x13
+.equ C_LOW, 0x14
+.equ T_BUF, 0x60                ; tester: received bytes (frame buffer, not used by
+.equ T_OUT, 0x40                ; the protocol); bytes to send
+.equ E_BUF, 0xD0                ; ECU: received bytes (32)
+
+; ---------------------------------------------------------------- hart 0: tester
+; r0 byte, r1 count, r2 status, r3 pointer, r4 count, r5 command / address, r6 r7 period
+        rel TK
+        call kdef
+tcmd:   rxb r5
+        cmpi r5, 2
+        jz tfast
+        jc t5b
+        rxb r4                  ; 03h: n bytes, then the checksum
+        ldi r3, T_OUT
+        mov r1, r4
+        ldi r2, 0
+tc1:    rxb r0
+        st r0, [r3]
+        add r2, r0
+        addi r3, 1
+        djnz r1, tc1
+        st r2, [r3]
+        addi r4, 1
+        ldi r1, 55              ; P3
+        call twu
+        jmp tsend
+; Fast init: W5 idle, 25 units low, 25 high, then StartCommunication.
+tfast:  ldi r0, 0xC1
+        st r0, T_OUT
+        ldi r0, 0x33
+        st r0, T_OUT+1
+        ldi r0, 0xF1
+        st r0, T_OUT+2
+        ldi r0, 0x81
+        st r0, T_OUT+3
+        ldi r0, 0x66
+        st r0, T_OUT+4
+        ldi r4, 5
+        call tw5
+        low TK                  ; TiniL
+        ldi r1, 25
+        call twu
+        rel TK
+        ldi r1, 25              ; the rest of TWuP
+        call twu
+; Send r4 bytes from T_OUT with P4 between them, then take the answer.
+tsend:  ldi r3, T_OUT
+ts1:    ld r0, [r3]
+        call ttx
+        addi r3, 1
+        addi r4, -1
+        jz trsp
+        ldi r1, 5               ; P4
+        call twu
+        jmp ts1
+trsp:   ldi r3, T_BUF
+        ldi r4, 0               ; bytes
+        ldi r5, 0               ; sum
+        ldi r1, 50              ; P2
+tr1:    call trx
+        cmpi r2, 1
+        jz tr2                  ; no byte: the answer has ended
+        st r0, [r3]
+        addi r3, 1
+        addi r4, 1
+        add r5, r0
+        ldi r1, 20              ; P1
+        jmp tr1
+tr2:    ldi r2, 1               ; status
+        cmpi r4, 0
+        jz tr3
+        ldi r2, 0
+        addi r3, -1             ; the checksum: sum of the bytes before it
+        ld r0, [r3]
+        sub r5, r0
+        cmp r5, r0
+        jz tr3
+        ldi r2, 2
+tr3:    txb r2
+        txb r4
+        ldi r3, T_BUF
+        cmpi r4, 0
+        jz tcmd
+tr4:    ld r0, [r3]
+        txb r0
+        addi r3, 1
+        djnz r4, tr4
+        jmp tcmd
+; 5-baud init.
+t5b:    rxb r5                  ; address
+        ldi r0, 0
+        st r0, T_KB1
+        st r0, T_KB2
+        call tw5
+        ldi r4, 10              ; start, 8 bits, stop at 200 units each
+        mov r0, r5
+        low TK
+tb1:    ldi r1, 200
+        call twu
+        cmpi r4, 3              ; after bit 7: the stop bit
+        jc tb2
+        shr r0
+        jnc tb3
+tb2:    rel TK
+        jmp tb4
+tb3:    low TK
+tb4:    djnz r4, tb1
+        ldi r1, 0               ; sync within 256 units (W1 300 is not reached: 255 + byte)
+        call trx
+        ldi r4, 1
+        cmpi r2, 1
+        jz tbx
+        ldi r4, 2
+        cmpi r0, 0x55
+        jnz tbx
+        cmpi r1, 196            ; units left: more than 255 - 60 means too early
+        jnc tbx
+        ldi r4, 3
+        ldi r1, 20              ; W2
+        call trx
+        cmpi r2, 0
+        jnz tbx
+        st r0, T_KB1
+        ldi r1, 20              ; W3
+        call trx
+        cmpi r2, 0
+        jnz tbx
+        st r0, T_KB2
+        ldi r1, 30              ; W4
+        call twu
+        ld r0, T_KB2
+        ldi r1, 0xFF
+        xor r0, r1
+        call ttx                ; inverted KB2
+        ldi r4, 4
+        ldi r1, 50              ; W4 max
+        call trx
+        cmpi r2, 0
+        jnz tbx
+        ldi r1, 0xFF
+        xor r0, r1
+        cmp r0, r5
+        jnz tbx
+        ldi r4, 0
+tbx:    txb r4
+        ld r0, T_KB1
+        txb r0
+        ld r0, T_KB2
+        txb r0
+        jmp tcmd
+
+; Wait W5 (300 units, idle high): its own loop, as it is called.
+tw5:    ld r6, MSUH
+        ld r7, MSUL
+        tsetr r6, r7
+        ld r1, T_W5
+        cmpi r1, 0
+        jnz tw51
+        ldi r1, 150
+tw51:   twait
+        twait
+        djnz r1, tw51
+        ret
+; Wait r1 units (r1 = 0: 256).
+twu:    ld r6, MSUH
+        ld r7, MSUL
+        tsetr r6, r7
+twu1:   twait
+        djnz r1, twu1
+        ret
+; Send r0 at BIT: start, 8 bits LSB first, stop.
+ttx:    ld r6, BITH
+        ld r7, BITL
+        tsetr r6, r7
+        low TK
+        ldi r1, 8
+ttx1:   twait
+        shout.lsb.od r0, TK
+        djnz r1, ttx1
+        twait
+        rel TK
+        twait
+        ret
+; Take a byte into r0 whose start bit comes within r1 units (0: 256): r2 = 0 good, 1 none,
+; 2 stop bit 0; r1 = the units left.
+trx:    ld r6, MSUH
+        ld r7, MSUL
+trx1:   tsetr r6, r7
+        waitp.to TK, 0
+        jnz trx2
+        djnz r1, trx1
+        ldi r2, 1
+        ret
+trx2:   ld r6, BHH              ; the middle of the start bit
+        ld r7, BHL
+        tsetr r6, r7
+        ld r6, BITH
+        ld r7, BITL
+        twait
+        tsetr r6, r7
+        ldi r2, 8
+trx3:   twait
+        shin.lsb r0, TK
+        djnz r2, trx3
+        twait
+        shin r2, TK             ; stop bit: Z = 1 if 0
+        ldi r2, 0
+        jnz trx4
+        ldi r2, 2
+trx4:   ret
+
+; ---------------------------------------------------------------- hart 1: ECU
+; r0 byte, r1 count, r2 status, r3 pointer, r4 count, r5 sum, r6 r7 period
+hart1:  rel EK
+        call kdef
+        ld r0, E_KB1
+        cmpi r0, 0
+        jnz e0
+        ldi r0, 0x08
+        st r0, E_KB1
+        st r0, E_KB2
+e0:     ld r0, E_ADR
+        cmpi r0, 0
+        jnz eidle
+        ldi r0, 0x10
+        st r0, E_ADR
+; Idle: a falling edge is a byte, or the start of a long low (an init).
+eidle:  waitp EK, 0
+        call erx0
+        cmpi r2, 0
+        jz emsg
+        ldi r3, 0               ; low past the byte: count the units until it rises
+el1:    ld r6, MSUH
+        ld r7, MSUL
+        tsetr r6, r7
+        waitp.to EK, 1
+        jnz el2
+        addi r3, 1
+        jnc el1
+        ldi r3, 255
+        jmp el1
+el2:    cmpi r3, 21             ; 22 to 28 units in all: the fast init
+        jc elow
+        cmpi r3, 28
+        jc efast
+        cmpi r3, 150            ; 150 or more: a 5-baud start bit
+        jnc e5b
+elow:   ld r0, C_LOW
+        addi r0, 1
+        st r0, C_LOW
+        jmp eidle
+; Fast init: StartCommunication follows within TWuP and the rest.
+efast:  ld r0, C_FI
+        addi r0, 1
+        st r0, C_FI
+        ldi r0, 1
+        st r0, E_MODE
+        ldi r1, 0
+        call erx
+        cmpi r2, 0
+        jnz eidle
+; A request: the first byte is in r0; more until a gap of 20 units (P1 max).
+emsg:   ldi r3, E_BUF
+em1:    cmpi r3, E_BUF+32
+        jnc em2
+        st r0, [r3]
+        addi r3, 1
+em2:    ldi r1, 20
+        call erx
+        cmpi r2, 0
+        jz em1
+        cmpi r2, 2
+        jz eidle
+        ldi r5, 0               ; checksum: the sum of all bytes but the last
+        ldi r4, E_BUF
+        addi r3, -1
+em3:    cmp r4, r3
+        jz em4
+        ld r0, [r4]
+        add r5, r0
+        addi r4, 1
+        jmp em3
+em4:    ld r0, [r3]
+        cmp r5, r0
+        jz em5
+        ld r0, C_CS
+        addi r0, 1
+        st r0, C_CS
+        jmp eidle
+; The answer, built at 0xF0 after the 3 header bytes.
+em5:    ldi r4, 0xF3
+        ldi r6, E_BUF+3
+        ld r0, [r6]             ; the service
+        cmpi r0, 0x81
+        jnz em6
+        ldi r0, 0xC1            ; StartCommunication: positive answer, key bytes E9 8F
+        st r0, [r4]
+        addi r4, 1
+        ldi r0, 0xE9
+        st r0, [r4]
+        addi r4, 1
+        ldi r0, 0x8F
+        st r0, [r4]
+        addi r4, 1
+        jmp em8
+em6:    addi r0, 0x40           ; service + 40h, the parameters, two data bytes
+        st r0, [r4]
+        addi r4, 1
+em7:    addi r6, 1
+        cmp r6, r3
+        jz em9
+        ld r0, [r6]
+        st r0, [r4]
+        addi r4, 1
+        jmp em7
+em9:    ld r0, E_D0
+        st r0, [r4]
+        addi r4, 1
+        ld r0, E_D1
+        st r0, [r4]
+        addi r4, 1
+em8:    ldi r6, 0xF0            ; header
+        ld r0, E_MODE
+        cmpi r0, 0
+        jnz emk
+        ldi r0, 0x48
+        st r0, [r6]
+        addi r6, 1
+        ldi r0, 0x6B
+        jmp emh
+emk:    mov r0, r4              ; ISO 14230: 80h + length, the tester, the ECU
+        addi r0, 0x0D           ; - F3h: the length from the service on
+        ldi r1, 0x80
+        or r0, r1
+        st r0, [r6]
+        addi r6, 1
+        ldi r0, E_BUF+2
+        ld r0, [r0]
+emh:    st r0, [r6]
+        addi r6, 1
+        ld r0, E_ADR
+        st r0, [r6]
+        ldi r5, 0               ; checksum
+        ldi r6, 0xF0
+ec1:    ld r0, [r6]
+        add r5, r0
+        addi r6, 1
+        cmp r6, r4
+        jnz ec1
+        st r5, [r4]
+        addi r4, 1
+        ldi r1, 10              ; P2: 20 units of gap already, 10 more
+        call ewu
+        ldi r3, 0xF0
+ec2:    ld r0, [r3]
+        call etx
+        addi r3, 1
+        cmp r3, r4
+        jz ec3
+        ldi r1, 2               ; P1
+        call ewu
+        jmp ec2
+ec3:    ld r0, C_ANS
+        addi r0, 1
+        st r0, C_ANS
+        jmp eidle
+; 5-baud address: the line rose at the start of bit 0; read the bits in their middles.
+e5b:    ldi r1, 100
+        call ewu
+        ldi r4, 8
+e5b1:   shin.lsb r0, EK
+        ldi r1, 200
+        call ewu
+        djnz r4, e5b1
+        shin r2, EK             ; stop bit
+        jz elow
+        cmpi r0, 0x33
+        jnz elow
+        ldi r1, 200             ; the end of the stop bit, then W1 100
+        call ewu
+        ldi r0, 0x55
+        call etx
+        ldi r1, 10              ; W2
+        call ewu
+        ld r0, E_KB1
+        call etx
+        ldi r1, 10              ; W3
+        call ewu
+        ld r0, E_KB2
+        call etx
+        ldi r1, 50              ; the inverted KB2 within W4 max
+        call erx
+        cmpi r2, 0
+        jnz elow
+        ld r1, E_KB2
+        xor r0, r1
+        cmpi r0, 0xFF
+        jnz elow
+        ldi r1, 30              ; W4
+        call ewu
+        ldi r0, 0xCC            ; the inverted address
+        call etx
+        ld r0, C_5B
+        addi r0, 1
+        st r0, C_5B
+        ldi r1, 0               ; ISO 14230 if KB2 is 8Fh
+        ld r0, E_KB2
+        cmpi r0, 0x8F
+        jnz e5c
+        ldi r1, 1
+e5c:    st r1, E_MODE
+        jmp eidle
+
+; Wait r1 units.
+ewu:    ld r6, MSUH
+        ld r7, MSUL
+        tsetr r6, r7
+ewu1:   twait
+        djnz r1, ewu1
+        ret
+; Send r0 at BIT.
+etx:    ld r6, BITH
+        ld r7, BITL
+        tsetr r6, r7
+        low EK
+        ldi r1, 8
+etx1:   twait
+        shout.lsb.od r0, EK
+        djnz r1, etx1
+        twait
+        rel EK
+        twait
+        ret
+; Take a byte within r1 units (erx) or from the start edge just seen (erx0): r2 = 0
+; good, 1 none, 2 stop bit 0.
+erx:    ld r6, MSUH
+        ld r7, MSUL
+erx1:   tsetr r6, r7
+        waitp.to EK, 0
+        jnz erx0
+        djnz r1, erx1
+        ldi r2, 1
+        ret
+erx0:   ld r6, BHH
+        ld r7, BHL
+        tsetr r6, r7
+        ld r6, BITH
+        ld r7, BITL
+        twait
+        tsetr r6, r7
+        ldi r2, 8
+erx2:   twait
+        shin.lsb r0, EK
+        djnz r2, erx2
+        twait
+        shin r2, EK
+        ldi r2, 0
+        jnz erx3
+        ldi r2, 2
+erx3:   ret
+
+; Defaults and BIT / 2, for both harts (each runs it at start; the same values).
+kdef:   ld r0, MSUH
+        ld r1, MSUL
+        or r0, r1
+        jnz kd0
+        ldi r0, 0x61
+        st r0, MSUH
+        ldi r0, 0xA8
+        st r0, MSUL
+kd0:    ld r0, BITH
+        ld r1, BITL
+        or r0, r1
+        jnz kd1
+        ldi r0, 0x09
+        st r0, BITH
+        ldi r0, 0x64
+        st r0, BITL
+kd1:    ld r0, BITH
+        ld r1, BITL
+        shr r0
+        jnc kd2
+        shr r1
+        ldi r2, 0x80
+        or r1, r2
+        jmp kd3
+kd2:    shr r1
+kd3:    st r0, BHH
+        st r1, BHL
+        ret

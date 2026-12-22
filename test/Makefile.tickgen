@@ -1,0 +1,16 @@
+# 분수 tick 생성기(pe_tickgen) 단독 wrapper(tb_tickgen.v)로 test_tickgen.py 를 돌리는 Makefile
+# Usage: make -f Makefile.tickgen -B [COCOTB_TEST_FILTER=<test>] [TG_SRC=<dir with pe_tickgen.v>]
+
+SIM ?= icarus
+TOPLEVEL_LANG ?= verilog
+TG_SRC ?= $(PWD)/../src
+SIM_BUILD = sim_build/tickgen
+VERILOG_SOURCES = $(TG_SRC)/pe_tickgen.v $(PWD)/tb_tickgen.v
+TOPLEVEL = tb_tickgen
+COCOTB_TEST_MODULES ?= test_tickgen
+
+ifneq ($(NODUMP),)
+COMPILE_ARGS += -DNODUMP
+endif
+
+include $(shell cocotb-config --makefiles)/Makefile.sim

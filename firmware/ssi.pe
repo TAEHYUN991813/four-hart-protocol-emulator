@@ -1,0 +1,236 @@
+; SSI 절대 encoder master(hart 0)와 encoder 흉내(hart 1): 첫 하강 edge 에서 위치 latch, 상승 edge 마다 MSB 부터, Gray/binary, error bit, monoflop 시간 tm
+; SSI (synchronous serial interface) of absolute encoders (docs/ssi_biss.md). Clock and
+; data both idle high. At the first falling clock edge the encoder loads its position; at
+; the first rising edge it puts out the most significant bit, at each later rising edge
+; the next bit; the master samples at the falling edges. After the last bit the encoder
+; holds data low for the monoflop time tm, then high (ready).
+; Frame: NBITS position bits (Gray code when GRAY = 1), then an error bit when EBIT = 1;
+; NTOT = NBITS + EBIT bits, 24 at most. The other constants follow from them:
+; FIRSTB = NTOT mod 8 (8 for 0), PRESH = 24 - NTOT, MSK1:MSK2:MSK3 = 2^NBITS - 1.
+;
+; Hart 0, master: CLK out, DAT in. Any host byte reads one frame with HALF ticks per clock
+; half (25: 500 kHz). It first waits up to 50 us for DAT high. Chip to host, 4 bytes:
+; flags, position (3 bytes, binary, high byte first). Flags: bit 0 the error bit, bit 1
+; DAT was not low after the last bit (no encoder), bit 2 DAT did not go high within
+; 40 us after the frame, bit 3 DAT was not high before the frame (no frame read).
+; MTMH:MTML: ticks from the last rising clock edge to DAT high (tm).
+; Hart 1, encoder: CLK in, DAT out. Position POS (3 bytes, binary, high first) and STEP
+; (signed, added after each frame) in data memory, error bit EFLAG; the next frame's bits
+; are prepared after tm, before DAT goes high.
+.equ CLK, 0
+.equ DAT, 1
+.equ HALF, 25
+.equ NBITS, 23
+.equ EBIT, 1
+.equ GRAY, 1
+.equ NTOT, 24
+.equ FIRSTB, 8
+.equ PRESH, 0
+.equ MSK1, 0x7F
+.equ MSK2, 0xFF
+.equ MSK3, 0xFF
+.equ TMO, 375           ; encoder: 15 us without a clock edge ends the frame
+.equ POS, 0             ; encoder position, 3 bytes
+.equ STEP, 3
+.equ EFLAG, 4
+.equ EFRM, 5            ; encoder: frames sent
+.equ TXR, 6             ; encoder: the next frame's bits, left aligned, 3 bytes
+.equ MTMH, 9            ; master: measured tm
+.equ MTML, 10
+
+; ---------------------------------------------------------------- hart 0: master
+        high CLK
+mreq:   rxb r0
+        ldi r7, 0
+        tset 1250
+        waitp.to DAT, 1         ; the encoder must be ready
+        jnz m0
+        ldi r7, 8
+        jmp mrep
+m0:     tset HALF
+        twait
+        low CLK                 ; falling 1: the encoder loads its position
+        ldi r1, 0
+        ldi r2, 0
+        ldi r3, 0
+        ldi r5, FIRSTB
+        ldi r6, NTOT
+        twait
+        high CLK                ; rising 1: the MSB comes out
+mb:     twait
+        low CLK                 ; falling: take the bit of the last rising edge
+        cmpi r5, 0
+        jnz mb0
+        mov r1, r2
+        mov r2, r3
+        ldi r5, 8
+mb0:    shin r3, DAT
+        addi r5, -1
+        twait
+        high CLK
+        djnz r6, mb
+        twait                   ; half a period after the last rising edge
+        shin r0, DAT
+        jz m1
+        ldi r0, 2               ; DAT high: nothing drove it low
+        or r7, r0
+m1:     tset 1000
+        waitp.to.frz DAT, 1     ; tm ends
+        jnz m2
+        ldi r0, 4
+        or r7, r0
+m2:     tgeth r4
+        tgetl r5
+        ldi r0, 0x03            ; tm = 1000 - count left + HALF + 2 (from the last rising
+        ldi r6, 0xE8            ; edge to tset)
+        sub r6, r5
+        jnc m3
+        addi r0, -1
+m3:     sub r0, r4
+        addi r6, HALF+2
+        jnc m3b
+        addi r0, 1
+m3b:    st r0, MTMH
+        st r6, MTML
+        ldi r0, EBIT            ; the error bit is the last one
+        cmpi r0, 0
+        jz m4
+        ldi r0, 1
+        and r0, r3
+        or r7, r0
+        shr r3                  ; drop it: r1:r2:r3 >>= 1
+        shr r2
+        jnc m5
+        addi r3, 0x80
+m5:     shr r1
+        jnc m4
+        addi r2, 0x80
+m4:     ldi r0, GRAY
+        cmpi r0, 0
+        jz mrep
+        mov r4, r1              ; binary = Gray ^ (Gray >> 1) ^ (Gray >> 2) ^ ...
+        mov r5, r2
+        mov r6, r3
+mg:     shr r6
+        shr r5
+        jnc mg1
+        addi r6, 0x80
+mg1:    shr r4
+        jnc mg2
+        addi r5, 0x80
+mg2:    xor r1, r4
+        xor r2, r5
+        xor r3, r6
+        mov r0, r4
+        or r0, r5
+        or r0, r6
+        jnz mg
+mrep:   txb r7
+        txb r1
+        txb r2
+        txb r3
+        jmp mreq
+
+; ---------------------------------------------------------------- hart 1: encoder
+hart1:  high DAT
+        call prep
+ewt:    waitp CLK, 0            ; falling 1: load the output register
+        ld r1, TXR
+        ld r2, TXR+1
+        ld r3, TXR+2
+        ldi r5, 8
+er:     tset TMO
+        waitp.to CLK, 1
+        jz eend
+        shout r1, DAT           ; rising: the next bit, MSB first (zeros after the last)
+        tset TMO
+        waitp.to CLK, 0
+        jz eend
+        djnz r5, er
+        mov r1, r2
+        mov r2, r3
+        ldi r3, 0
+        ldi r5, 8
+        jmp er
+eend:   ld r0, EFRM
+        addi r0, 1
+        st r0, EFRM
+        ld r1, POS              ; POS += STEP (sign extended), modulo 2^NBITS
+        ld r2, POS+1
+        ld r3, POS+2
+        ld r0, STEP
+        ldi r4, 0
+        cmpi r0, 0x80
+        jc ep
+        ldi r4, 0xFF
+ep:     add r3, r0
+        jnc ep1
+        addi r2, 1
+        jnc ep1
+        addi r1, 1
+ep1:    add r2, r4
+        jnc ep2
+        addi r1, 1
+ep2:    add r1, r4
+        ldi r0, MSK1
+        and r1, r0
+        ldi r0, MSK2
+        and r2, r0
+        ldi r0, MSK3
+        and r3, r0
+        st r1, POS
+        st r2, POS+1
+        st r3, POS+2
+        call prep
+        high DAT                ; ready: tm is over
+        jmp ewt
+
+; prep: TXR = ((Gray or binary of POS) << EBIT | error bit) << PRESH, left aligned.
+prep:   ld r1, POS
+        ld r2, POS+1
+        ld r3, POS+2
+        ldi r0, GRAY
+        cmpi r0, 0
+        jz pp1
+        mov r4, r1              ; Gray = b ^ (b >> 1)
+        mov r5, r2
+        mov r6, r3
+        shr r6
+        shr r5
+        jnc pg1
+        addi r6, 0x80
+pg1:    shr r4
+        jnc pg2
+        addi r5, 0x80
+pg2:    xor r1, r4
+        xor r2, r5
+        xor r3, r6
+pp1:    ldi r6, EBIT
+        cmpi r6, 0
+        jz pp3
+        ld r7, EFLAG            ; r1:r2:r3 <<= 1 with the error bit in bit 0
+        ldi r0, 1
+        and r7, r0
+        shl r1
+        shl r2
+        jnc pp2
+        addi r1, 1
+pp2:    shl r3
+        jnc pp2b
+        addi r2, 1
+pp2b:   or r3, r7
+pp3:    ldi r6, PRESH           ; left align
+        cmpi r6, 0
+        jz pp6
+pp4:    shl r1
+        shl r2
+        jnc pp5
+        addi r1, 1
+pp5:    shl r3
+        jnc pp5b
+        addi r2, 1
+pp5b:   djnz r6, pp4
+pp6:    st r1, TXR
+        st r2, TXR+1
+        st r3, TXR+2
+        ret

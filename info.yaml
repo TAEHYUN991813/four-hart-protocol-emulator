@@ -1,0 +1,79 @@
+# Tiny Tapeout project information
+project:
+  title:        "Four-Hart Protocol Emulator"      # Project title
+  author:       "Taehyun Kim"      # Your name
+  discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
+  description:  "Bus protocols from firmware: four small processors whose instructions are pin operations timed to the clock, programs loaded over SPI"      # One line description of what your project does
+  language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
+  clock_hz:     50000000       # Clock frequency in Hz (or 0 if not applicable)
+
+  # How many tiles your design occupies? A single tile is about 202x155 uM.
+  tiles: "8x4"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 6x2, 8x2, 3x4, 4x4, 5x4, 6x4 or 8x4
+
+  # Your top module name must start with "tt_um_". Make it unique by including your github username:
+  top_module:  "tt_um_taehyun9999_protocol_emulator"
+
+  # List your project's source files here.
+  # Source files must be in ./src and you must list each source file separately, one per line.
+  # Don't forget to also update `PROJECT_SOURCES` in test/Makefile.
+  source_files:
+    - "project.v"
+    - "pe_core.v"
+    - "pe_pad.v"
+    - "pe_tickgen.v"
+    - "pe_hart_regs.v"
+    - "pe_ffmem.v"
+    - "pe_rf.v"
+    - "pe_shm.v"
+    - "pe_progmem.v"
+    - "pe_progmem1k.v"
+    - "RM_IHPSG13_1P_512x16_c2_bm_bist.v"
+    - "RM_IHPSG13_1P_1024x16_c2_bm_bist.v"
+    - "pe_fifo.v"
+    - "pe_capture.v"
+    - "pe_hostif.v"
+    - "pe_pel.v"
+    - "pe_dly.v"
+    - "pe_dbg.v"
+    - "pe_mbist.v"
+    - "pe_mbist_col.v"
+    - "pe_pblock.v"
+    - "pe_pulse.v"
+    - "pe_frule.v"
+    - "pe_sym.v"
+
+# The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
+# This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
+pinout:
+  # Inputs
+  ui[0]: "host SCK"
+  ui[1]: "host CS_N"
+  ui[2]: "host MOSI"
+  ui[3]: "gpi0"
+  ui[4]: "gpi1"
+  ui[5]: "gpi2"
+  ui[6]: "gpi3"
+  ui[7]: "gpi4"
+
+  # Outputs
+  uo[0]: "host MISO"
+  uo[1]: "data ready (core 0)"
+  uo[2]: "gpo0"
+  uo[3]: "gpo1"
+  uo[4]: "gpo2"
+  uo[5]: "gpo3"
+  uo[6]: "gpo4"
+  uo[7]: "gpo5"
+
+  # Bidirectional pins
+  uio[0]: "P0 / USB D+ / RMII TX_EN"
+  uio[1]: "P1 / USB D- / RMII TXD0"
+  uio[2]: "P2 / RMII TXD1"
+  uio[3]: "P3"
+  uio[4]: "P4 / 10BASE-T TD+ / RMII RXD0 / SpW Dout"
+  uio[5]: "P5 / 10BASE-T TD- / RMII RXD1 / SpW Sout"
+  uio[6]: "P6 / 10BASE-T receive / RMII CRS_DV / SpW Din"
+  uio[7]: "P7 / SpW Sin"
+
+# Do not change!
+yaml_version: 6

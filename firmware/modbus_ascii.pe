@@ -1,0 +1,283 @@
+; Modbus ASCII master(hart 1): 7E1 또는 7N2, ':' 시작, 16진 문자 두 개씩, LRC, CR LF 끝, 문자 사이 시간초과, 응답 시간초과
+; Modbus ASCII master on hart 1 (docs/modbus_master.md), MODBUS over Serial Line V1.02
+; 2.5.2. Same host interface as modbus_master.pe: the host sends n (1 to 29), then n
+; bytes (slave address, function, data); the master sends ':', two hex digits per byte
+; (high nibble first, '0'-'9' and 'A'-'F'), the LRC as two digits, CR, LF; then reports
+; status, count, then count bytes.
+;   status 0: reply from the addressed slave; the bytes are address, function, data
+;             (the LRC is checked and left out)
+;   status 1: no ':' within the response time-out
+;   status 2: reply with a wrong LRC, or shorter than 3 bytes
+;   status 3: reply with a character error: parity, framing, not a hex digit, an odd
+;             number of digits, no LF after CR, a gap over the inter-character time-out,
+;             more than MMAX bytes
+;   status 4: broadcast (address 0) sent; the turnaround delay has passed
+; Characters before ':' are ignored, a ':' inside a frame starts it again, and a reply
+; from another slave address is ignored; the response time-out then goes on from where
+; it was when that reply's ':' came.
+.equ MTX, 3
+.equ MRX, 4
+.equ MDE, 5
+.equ MBIT, 1302         ; 19200 bit/s
+.equ MHBIT, 651
+.equ MUNIT, 2500        ; time-out unit: 100 us
+.equ MPAR, 0x08         ; 0: even parity; otherwise no parity and 2 stop bits
+.equ MTOH, 0x09         ; response time-out, units of 100 us (0: 65536)
+.equ MTOL, 0x0A
+.equ MTAH, 0x0B         ; broadcast turnaround delay, units of 100 us (0: 65536)
+.equ MTAL, 0x0C
+.equ MSAD, 0x0D         ; address of the request
+.equ MSVH, 0x0E         ; time-out left when a reply's ':' came
+.equ MSVL, 0x0F
+.equ MOTH, 0x10         ; replies from another slave, ignored
+.equ MREQ, 0x11         ; requests sent
+.equ MICH, 0x12         ; inter-character time-out, units of 100 us (0: 65536)
+.equ MICL, 0x13
+.equ MSKP, 0x14         ; characters before ':', ignored
+.equ MCE, 0x15          ; character error flag of the reply being received
+.equ MBUF, 0xE0         ; request, then reply: MMAX bytes
+.equ MBUFN, 0x20        ; 256 - MBUF
+.equ MMAX, 31
+
+; ---------------------------------------------------------------- hart 1
+; r0 byte or character, r1:r2 time-out count, r3 parity mask (sending) or LRC sum
+; (receiving), r4 count, r5 buffer pointer, r6 byte being sent or temp, r7 byte being
+; built from two digits (a 1 shifted out marks the second digit)
+hart1:  high MTX
+        low MDE
+mreq:   rxb r4
+        ldi r6, 0x1F
+        and r4, r6
+        jz mreq
+        cmpi r4, 30
+        jnc mreq                ; 1 to 29 bytes: room for the LRC in MMAX
+        ldi r3, 0
+        ldi r5, MBUF
+mr1:    rxb r0
+        st r0, [r5]
+        add r3, r0              ; LRC: the sum of the bytes ...
+        addi r5, 1
+        djnz r4, mr1
+        ldi r0, 0
+        sub r0, r3              ; ... two's complemented (6.2.1)
+        st r0, [r5]
+        mov r4, r5
+        addi r4, MBUFN+1        ; n + 1 bytes to send
+        ldi r5, MBUF
+        ld r0, [r5]
+        st r0, MSAD
+        ldi r3, 0x80
+        high MDE
+        tset MBIT
+        ldi r0, ':'
+        call mtxc
+ms_1:   ld r6, [r5]
+        mov r0, r6
+        shr r0
+        shr r0
+        shr r0
+        shr r0
+        call mnib               ; high nibble first
+        mov r0, r6
+        call mnib
+        addi r5, 1
+        djnz r4, ms_1
+        ldi r0, 13
+        call mtxc
+        ldi r0, 10
+        call mtxc
+        twait                   ; end of the last stop bit
+        low MDE
+        ld r0, MREQ
+        addi r0, 1
+        st r0, MREQ
+        ld r0, MSAD
+        ld r1, MTAH
+        ld r2, MTAL
+        cmpi r0, 0
+        jnz mw_r
+; Broadcast: no reply; the turnaround delay counts time with the line idle.
+mb1:    call mwait
+        jnz mb1
+        ldi r0, 4
+        jmp mrep0
+mw_r:   ld r1, MTOH
+        ld r2, MTOL
+mw_1:   call mwait
+        jnz mw_2
+        ldi r0, 1
+        jmp mrep0
+mw_2:   call mrxc
+        cmpi r0, ':'
+        jz ma_0
+        ld r0, MSKP             ; not the start of a frame: ignored
+        addi r0, 1
+        st r0, MSKP
+        jmp mw_1
+ma_0:   st r1, MSVH
+        st r2, MSVL
+ma_1:   ldi r5, MBUF
+        ldi r3, 0
+        ldi r7, 1
+        st r3, MCE
+ma_2:   ld r1, MICH
+        ld r2, MICL
+        call mwait
+        jz ma_x                 ; inter-character time-out
+        call mrxc
+        cmpi r0, ':'
+        jz ma_1                 ; ':' starts the frame again
+        cmpi r0, 13
+        jz ma_cr
+        addi r0, 0xD0           ; - '0'
+        cmpi r0, 10
+        jc ma_h
+        addi r0, 0xF9           ; - 7: 'A' becomes 10
+        cmpi r0, 10
+        jc ma_x
+        cmpi r0, 16
+        jnc ma_x
+ma_h:   shl r7
+        shl r7
+        shl r7
+        shl r7                  ; C = 1: the second digit of a byte
+        or r7, r0
+        jnc ma_2
+        cmpi r5, MBUF+MMAX
+        jnc ma_x                ; too long
+        st r7, [r5]
+        add r3, r7
+        addi r5, 1
+        ldi r7, 1
+        jmp ma_2
+ma_cr:  cmpi r7, 1
+        jnz ma_x                ; a single digit before CR
+        ld r1, MICH
+        ld r2, MICL
+        call mwait
+        jz ma_x
+        call mrxc
+        cmpi r0, 10
+        jnz ma_x
+        ld r0, MCE
+        cmpi r0, 0
+        jnz ma_x                ; parity or framing error in the frame
+        ldi r0, 2
+        cmpi r5, MBUF+3
+        jc mrep0                ; shorter than address, function and LRC
+        cmpi r3, 0
+        jnz mrep0               ; the sum with the LRC is 0 when right
+        ldi r6, MBUF
+        ld r0, [r6]
+        ld r6, MSAD
+        cmp r0, r6
+        jz mok
+        ld r0, MOTH             ; another slave: wait on
+        addi r0, 1
+        st r0, MOTH
+        ld r1, MSVH
+        ld r2, MSVL
+        jmp mw_1
+; Character error: wait until the line is quiet for the inter-character time-out, so
+; that the rest of the frame is not taken for the next reply.
+ma_x:   ld r1, MICH
+        ld r2, MICL
+        call mwait
+        jz ma_x1
+        call mrxc
+        jmp ma_x
+ma_x1:  ldi r0, 3
+        jmp mrep0
+mok:    ldi r0, 0
+        txb r0
+        mov r4, r5
+        addi r4, MBUFN
+        addi r4, -1             ; without the LRC: 2 bytes at least
+        txb r4
+        ldi r5, MBUF
+mok1:   ld r0, [r5]
+        txb r0
+        addi r5, 1
+        djnz r4, mok1
+        jmp mreq
+mrep0:  txb r0
+        ldi r0, 0
+        txb r0
+        jmp mreq
+
+; Wait r1:r2 units of MUNIT (0: 65536) for a start bit on MRX. Z = 0: a start bit;
+; Z = 1: none.
+mwait:  tset MUNIT
+        waitp.to MRX, 0
+        jnz mwr
+        addi r2, -1
+        jc mw1
+        addi r1, -1
+mw1:    mov r6, r1
+        or r6, r2
+        jnz mwait
+mwr:    ret
+
+; The hex digit of the low nibble of r0, sent (falls into mtxc).
+mnib:   ldi r7, 15
+        and r0, r7
+        cmpi r0, 10
+        jc mn1
+        addi r0, 7              ; 10 becomes 'A'
+mn1:    addi r0, '0'
+; One character r0: start, 7 data bits LSB first, even parity (or a second stop bit),
+; stop. Each edge one tick after a period boundary; called inside a period, returns
+; inside the stop bit. r3 = 0x80.
+mtxc:   twait
+        low MTX
+        ldi r1, 7
+        ldi r2, 0
+mt1:    twait
+        shout.lsb r0, MTX
+        test r0, r3             ; the bit just sent is now bit 7
+        jz mt2
+        addi r2, 1
+mt2:    djnz r1, mt1
+        ld r1, MPAR
+        cmpi r1, 0
+        jz mt3
+        ldi r2, 1               ; no parity: a second stop bit
+mt3:    twait
+        shout.lsb r2, MTX       ; parity: the count of ones, bit 0
+        twait
+        high MTX
+        ret
+
+; One character after its start edge into r0 (7 bits); a parity or framing error sets
+; MCE. The 8th slot shifted in is the parity bit (the first stop bit without parity).
+; Returns in the middle of the stop bit (without parity: of the first stop bit).
+mrxc:   tset MHBIT
+        twait
+        tset MBIT
+        shin r6, MRX
+        jnz mrbad               ; the start bit is gone at its middle
+        ldi r4, 8
+        ldi r6, 0
+mrx1:   twait
+        shin.lsb r0, MRX
+        jz mrx2
+        addi r6, 1
+mrx2:   djnz r4, mrx1
+        ld r4, MPAR
+        cmpi r4, 0
+        jnz mrx3
+        shr r6
+        jc mrbad                ; an odd count of ones
+        twait
+        shin r4, MRX
+        jz mrbad                ; stop bit low
+        jmp mrx4
+mrx3:   mov r4, r0
+        shl r4
+        jnc mrbad               ; no parity: the first stop bit is low
+mrx4:   ldi r4, 0x7F
+        and r0, r4
+        ret
+mrbad:  ldi r4, 1
+        st r4, MCE
+        ret

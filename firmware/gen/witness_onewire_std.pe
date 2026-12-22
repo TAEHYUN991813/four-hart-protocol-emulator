@@ -1,0 +1,435 @@
+; onewire_std: tools/specgen.py 가 사양표 spec/onewire_std.json 에서 생성한 1-Wire 감시 hart 펌웨어(손으로 고치지 말 것)
+; 1-Wire standard speed, link layer: reset, presence and time slots on DQ. Source: Maxim DS18B20 data sheet, AC Electrical Characteristics and 1-Wire signaling (Initialization Procedure: Reset and Presence Pulses; Read/Write Time Slots); Maxim application note 126, 1-Wire Communication Through Software (standard speed timing A to J). Editions not recorded, as in docs/onewire.md and docs/ds18b20.md.
+; Generated file; docs/spec_tables.md. Hart 1 reads DQ and never drives it; hart 0 halts.
+; Checks (code: rule, threshold in ticks of 40 ns, unit of the logged value in ticks):
+;   1 tRSTL        min 12000 ticks (480000 ns), value in 64  [DS18B20 AC table, tRSTL (reset time low, 480 us minimum); Initialization Procedure]
+;   2 tPDHIGH_min  min   375 ticks (15000 ns), value in  2  [DS18B20 AC table, tPDHIGH (presence-detect high, 15 us minimum); Initialization Procedure]
+;   3 tPDHIGH_max  max  1500 ticks (60000 ns), value in 16  [DS18B20 AC table, tPDHIGH (presence-detect high, 60 us maximum); Initialization Procedure]
+;   4 tPDLOW_min   min  1500 ticks (60000 ns), value in  8  [DS18B20 AC table, tPDLOW (presence-detect low, 60 us minimum); Initialization Procedure]
+;   5 tPDLOW_max   max  6000 ticks (240000 ns), value in 64  [DS18B20 AC table, tPDLOW (presence-detect low, 240 us maximum); Initialization Procedure]
+;   6 tRSTH        min 12000 ticks (480000 ns), value in 64  [DS18B20 AC table, tRSTH (reset time high, 480 us minimum: the master's receive time after a reset); Initialization Procedure]
+;   7 tSLOT        min  1500 ticks (60000 ns), value in  8  [DS18B20 AC table, tSLOT (time slot, 60 us minimum); Read/Write Time Slots (every slot at least 60 us). Measured fall to fall: the table's choice (see source_note)]
+;   8 tLOW1        min    25 ticks (1000 ns), value in  1  [DS18B20 AC table, tLOW1 and tLOWR (write-1 and read low time, 1 us minimum; a write 0, tLOW0, is longer); Read/Write Time Slots]
+;   9 tREC         min    25 ticks (1000 ns), value in  1  [DS18B20 AC table, tREC (recovery time, 1 us minimum); Read/Write Time Slots (at least 1 us of recovery between slots)]
+; A master low longer than 3000 ticks is a reset pulse; the first low that starts less
+; than 12000 ticks after a reset pulse's rise is its presence pulse (the table's frame).
+; Counters: 0x10 + code - 1 (stop at 255); 0x19 reset pulses, 0x1A presence pulses, 0x1B
+; time slots, 0x1C FIFO pairs dropped. Log: code, value pairs in a ring of 8 at
+; 0xE0..0xEF, 0x1D the next entry; with 0x1E nonzero each pair also goes to the host FIFO.
+; Timing: every edge is caught by a waitp.frz, which stops the timer in the tick it sees
+; the edge, so the time is read whole and exact to the tick. Then a short window of SP
+; ticks (waitp.to.frz) times an interval below 1 us, the checks of tLOW1 and tREC; when
+; it ends the timer restarts for the long phase, loaded with 65535 less the ticks since
+; the edge, so 65535 less the count read at the next edge is the interval (65535 when
+; the timer ran out), and the edge just caught is handled while the interval runs.
+.equ WPIN, 0
+.equ SP, 33
+.equ OFL, 39
+.equ OFS, 4
+.equ WC, 16
+.equ WC0, 15
+.equ WCN, -15
+.equ WRS, 25
+.equ WPD, 26
+.equ WSL, 27
+.equ WDR, 28
+.equ WLI, 29
+.equ WFIFO, 30
+.equ WLOG, 224
+.equ VRH, 0
+.equ VRL, 1
+.equ VLH, 2
+.equ VLL, 3
+.equ VYG, 4
+.equ VSC, 5
+.equ VHH, 6
+.equ VHL, 7
+.equ H_INIT, 0
+.equ H_RST, 1
+.equ H_PD, 2
+.equ H_SLOT, 3
+.equ L_PD, 4
+.equ L_SLOT, 5
+
+        halt                    ; hart 0: nothing
+; r0 temp, r1 continuation (1: a short interval follows), r2:r3 the interval (ticks) or the logged value, r4 code / temp,
+; r5 temp, r6 state (H_* while the line is high, L_* while low), r7 0xFF
+hart1:  ldi r0, 0
+        ldi r2, WDR+1
+wi1:    addi r2, 0xFF           ; counters 0x10..0x1C
+        st r0, [r2]
+        cmpi r2, WC
+        jnz wi1
+        ldi r2, VHL+1
+wi2:    addi r2, 0xFF           ; variables 0x00..0x07
+        st r0, [r2]
+        cmpi r2, 0
+        jnz wi2
+        ldi r0, WLOG
+        st r0, WLI
+        ldi r7, 0xFF
+        ldi r6, H_INIT
+        waitp WPIN, 1           ; the line high
+        tsetr r7, r7
+; The line is high: the high runs until the fall.
+hw:     waitp.frz WPIN, 0
+hwg:    tgeth r2                ; the high: 65535 less it
+        tgetl r3
+        tset SP                 ; the short window of the low
+        waitp.to.frz WPIN, 1    ; @wait 33
+hwj:    jz hwl
+        tgetl r4                ; a short low: SP + 3 less it
+        ldi r5, 251            ; 255 - OFS
+        tsetr r7, r5            ; the high from its rise
+        st r4, VSC
+        xor r2, r7
+        xor r3, r7
+        ldi r1, 1
+        jmp fp                  ; the fall, then the short low
+hs2:    ld r4, VSC
+        ldi r3, SP+3
+        sub r3, r4
+        ldi r2, 0
+        ldi r1, 0
+        jmp rp                  ; then the next fall
+hwl:    ldi r5, 216            ; 255 - OFL: the low goes on
+        tsetr r7, r5            ; the low from its fall
+        xor r2, r7
+        xor r3, r7
+        ldi r1, 0
+        jmp fp
+; The line is low: the low runs until the rise.
+lw:     waitp.frz WPIN, 1
+lwg:    tgeth r2                ; the low: 65535 less it
+        tgetl r3
+        tset SP                 ; the short window of the high
+        waitp.to.frz WPIN, 0    ; @wait 33
+lwj:    jz lwl
+        tgetl r4                ; a short high: SP + 3 less it
+        ldi r5, 251            ; 255 - OFS
+        tsetr r7, r5            ; the low from its fall
+        st r4, VSC
+        xor r2, r7
+        xor r3, r7
+        ldi r1, 1
+        jmp rp                  ; the rise, then the short high
+ls2:    ld r4, VSC
+        ldi r3, SP+3
+        sub r3, r4
+        ldi r2, 0
+        ldi r1, 0
+        jmp fp                  ; then the next rise
+lwl:    ldi r5, 216            ; 255 - OFL: the high goes on
+        tsetr r7, r5            ; the high from its rise
+        xor r2, r7
+        xor r3, r7
+        ldi r1, 0
+        jmp rp
+; A fall; r2:r3 = the high before it in ticks, r6 the state. Then lw, or hs2 when
+; r1 is 1 (the low after this fall was short).
+fp:
+        st r2, VHH
+        st r3, VHL
+        ld r0, VYG
+        cmpi r0, 0
+        jz fpy1
+        ld r4, VRH
+        ld r5, VRL
+        add r5, r3
+        adc r4, r2
+        jnc fpy0
+        ldi r4, 0xFF
+        ldi r5, 0xFF
+fpy0:   st r4, VRH
+        st r5, VRL
+        cmpi r4, 46             ; still below tRSTH?
+        jc fpy1
+        jnz fpy2
+        cmpi r5, 224
+        jc fpy1
+fpy2:   ldi r0, 0               ; no longer: tRSTH holds from here
+        st r0, VYG
+fpy1:
+        cmpi r6, H_RST
+        jnz fps
+        cmpi r2, 46           ; after a reset pulse: within the presence window?
+        jc fpp
+        jnz fpn
+        cmpi r3, 224
+        jnc fpn
+fpp:                           ; PD_FALL
+; tPDHIGH_min: min 375 ticks (15000 ns), logged in units of 2 ticks
+        cmpi r2, 1
+        jc wv2
+        jnz wk1
+        cmpi r3, 119
+        jnc wk1
+wv2:
+        shr r2
+        rrc r3
+        ldi r4, 2
+        call wrep
+        ld r2, VHH
+        ld r3, VHL
+wk1:
+; tPDHIGH_max: max 1500 ticks (60000 ns), logged in units of 16 ticks
+        cmpi r2, 5
+        jc wk3
+        jnz wr4
+        cmpi r3, 221
+        jc wk3
+wr4:
+        shr r2
+        rrc r3
+        shr r2
+        rrc r3
+        shr r2
+        rrc r3
+        shr r2
+        rrc r3
+        ldi r4, 3
+        call wrep
+wk3:
+        ld r0, WPD
+        addi r0, 1
+        jc wn5
+        st r0, WPD
+wn5:
+        ldi r6, L_PD
+        jmp fpx
+fps:  cmpi r6, H_INIT
+        jz fpe                 ; no rise seen yet
+; tREC: min 25 ticks (1000 ns), logged in units of 1 ticks
+        cmpi r2, 0
+        jc wv7
+        jnz wk6
+        cmpi r3, 25
+        jnc wk6
+wv7:
+        ldi r4, 9
+        call wrep
+        ld r2, VHH
+        ld r3, VHL
+wk6:
+        cmpi r6, H_SLOT
+        jnz fpn
+        ld r4, VLL              ; the last slot's low and this high
+        add r3, r4
+        ld r4, VLH
+        adc r2, r4
+        jnc fpt
+        ldi r2, 0xFF
+        ldi r3, 0xFF
+fpt:
+; tSLOT: min 1500 ticks (60000 ns), logged in units of 8 ticks
+        cmpi r2, 5
+        jc wv9
+        jnz wk8
+        cmpi r3, 220
+        jnc wk8
+wv9:
+        shr r2
+        rrc r3
+        shr r2
+        rrc r3
+        shr r2
+        rrc r3
+        ldi r4, 7
+        call wrep
+wk8:
+fpn:                           ; SLOT_FALL
+        ld r0, VYG
+        cmpi r0, 0
+        jz fpe
+        ld r2, VRH
+        ld r3, VRL
+; tRSTH: min 12000 ticks (480000 ns), logged in units of 64 ticks
+        cmpi r2, 46
+        jc wv11
+        jnz wk10
+        cmpi r3, 224
+        jnc wk10
+wv11:
+        shr r2
+        rrc r3
+        shr r2
+        rrc r3
+        shr r2
+        rrc r3
+        shr r2
+        rrc r3
+        shr r2
+        rrc r3
+        shr r2
+        rrc r3
+        ldi r4, 6
+        call wrep
+wk10:
+fpe:  ldi r6, L_SLOT
+fpx:  cmpi r1, 0
+        jz lw
+        jmp hs2
+; A rise; r2:r3 = the low before it in ticks, r6 the state. Then hw, or ls2 when
+; r1 is 1 (the high after this rise was short).
+rp:
+        ld r0, VYG
+        cmpi r0, 0
+        jz rpy1
+        ld r4, VRH
+        ld r5, VRL
+        add r5, r3
+        adc r4, r2
+        jnc rpy0
+        ldi r4, 0xFF
+        ldi r5, 0xFF
+rpy0:   st r4, VRH
+        st r5, VRL
+        cmpi r4, 46             ; still below tRSTH?
+        jc rpy1
+        jnz rpy2
+        cmpi r5, 224
+        jc rpy1
+rpy2:   ldi r0, 0               ; no longer: tRSTH holds from here
+        st r0, VYG
+rpy1:
+        cmpi r6, L_PD
+        jnz rps
+        st r2, VHH              ; PD_RISE
+        st r3, VHL
+; tPDLOW_min: min 1500 ticks (60000 ns), logged in units of 8 ticks
+        cmpi r2, 5
+        jc wv13
+        jnz wk12
+        cmpi r3, 220
+        jnc wk12
+wv13:
+        shr r2
+        rrc r3
+        shr r2
+        rrc r3
+        shr r2
+        rrc r3
+        ldi r4, 4
+        call wrep
+        ld r2, VHH
+        ld r3, VHL
+wk12:
+; tPDLOW_max: max 6000 ticks (240000 ns), logged in units of 64 ticks
+        cmpi r2, 23
+        jc wk14
+        jnz wr15
+        cmpi r3, 113
+        jc wk14
+wr15:
+        shr r2
+        rrc r3
+        shr r2
+        rrc r3
+        shr r2
+        rrc r3
+        shr r2
+        rrc r3
+        shr r2
+        rrc r3
+        shr r2
+        rrc r3
+        ldi r4, 5
+        call wrep
+wk14:
+        ldi r6, H_PD
+        jmp rpx
+rps:  cmpi r2, 11           ; a master low: longer than a slot's?
+        jc rpl
+        jnz rpt
+        cmpi r3, 185
+        jc rpl
+rpt:                           ; RST_RISE
+; tRSTL: min 12000 ticks (480000 ns), logged in units of 64 ticks
+        cmpi r2, 46
+        jc wv17
+        jnz wk16
+        cmpi r3, 224
+        jnc wk16
+wv17:
+        shr r2
+        rrc r3
+        shr r2
+        rrc r3
+        shr r2
+        rrc r3
+        shr r2
+        rrc r3
+        shr r2
+        rrc r3
+        shr r2
+        rrc r3
+        ldi r4, 1
+        call wrep
+wk16:
+        ld r0, WRS
+        addi r0, 1
+        jc wn18
+        st r0, WRS
+wn18:
+        ldi r0, 0
+        st r0, VRH
+        st r0, VRL
+        ldi r0, 1
+        st r0, VYG
+        ldi r6, H_RST
+        jmp rpx
+rpl:                           ; SLOT_RISE
+        st r2, VLH
+        st r3, VLL
+; tLOW1: min 25 ticks (1000 ns), logged in units of 1 ticks
+        cmpi r2, 0
+        jc wv20
+        jnz wk19
+        cmpi r3, 25
+        jnc wk19
+wv20:
+        ldi r4, 8
+        call wrep
+wk19:
+        ld r0, WSL
+        addi r0, 1
+        jc wn21
+        st r0, WSL
+wn21:
+        ldi r6, H_SLOT
+rpx:  cmpi r1, 0
+        jz hw
+        jmp ls2
+
+; A violation: code r4, value r2:r3 (more than 255 logs 255): the log, its counter,
+; the FIFO if asked.
+wrep:   cmpi r2, 0
+        jz wrv
+        ldi r3, 255
+wrv:    ld r0, WLI
+        st r4, [r0]
+        addi r0, 1
+        st r3, [r0]
+        addi r0, 1
+        cmpi r0, WLOG+16
+        jnz wrl
+        ldi r0, WLOG
+wrl:    st r0, WLI
+        addi r4, WC0            ; counter address WC + code - 1
+        ld r0, [r4]
+        addi r0, 1
+        jc wrp1
+        st r0, [r4]
+wrp1:   addi r4, WCN            ; back to the code
+        ld r0, WFIFO
+        cmpi r0, 0
+        jz wrp3
+        txb.nb r4
+        jz wrp2
+        txb r3
+        ret
+wrp2:   ld r0, WDR
+        addi r0, 1
+        jc wrp3
+        st r0, WDR
+wrp3:   ret

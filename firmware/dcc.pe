@@ -1,0 +1,298 @@
+; DCC(NMRA S-9.1, S-9.2) command station 송신(hart 0)과 decoder 수신(hart 1): 1 은 반 bit 58 us, 0 은 100 us, preamble 16 bit, error detection byte, 주소 일치
+; DCC on the logic side (docs/dcc.md): one pin whose level is the track polarity, so it
+; changes at every half bit. A "1" is two halves of 58 us, a "0" two halves of 100 us.
+; Packet: preamble of ones, a 0 (packet start bit), the address byte, then for each further
+; byte a 0 (data byte start bit) and the byte (MSB first), the last byte being the error
+; detection byte (XOR of all others), then a 1 (packet end bit).
+;
+; Hart 0, command station on DCC. Host to chip (FIFO): n (1 to 5), then n bytes (address
+; and instructions); the station appends the error detection byte. Each host packet is
+; sent once, after the packet being sent; with no host packet it sends idle packets
+; (FF 00 FF) so that the track never stops. Preamble PRE ones. Halves are exact: 1,450
+; and 2,500 ticks.
+; Hart 1, decoder on DIN (the same pin by default). It times every half bit between two
+; edges: 51 to 65 us is a "1" half, 89 us and more a "0" half (the decoder windows 52-64
+; and 90-10000 us of S-9.1 with one microsecond of margin for the edge detection),
+; anything else breaks the packet. A packet needs at least 10 one bits (20 halves) before its start bit; the end
+; bit counts toward the next preamble. A packet with a wrong error detection byte is
+; dropped (DERR). Packets for address DADDR or broadcast (0): reported to the host as
+; n, bytes (with the error byte), and a speed/direction instruction 01DCSSSS is kept in
+; DDIR (D) and DSPD (CSSSS); broadcast reset (00 00 00) sets DSPD to 0. Idle packets are
+; counted in DIDL, other addresses in DOTH.
+.equ DCC, 0
+.equ DIN, 0
+.equ H1H, 0x05          ; 1,448 = 1,450 - 2 ticks (58 us half)
+.equ H1L, 0xA8
+.equ H0H, 0x09          ; 2,498 = 2,500 - 2 ticks (100 us half)
+.equ H0L, 0xC2
+.equ PRE, 16
+.equ STG, 0             ; station: host packet being collected: n, bytes
+.equ SIDX, 6
+.equ SFULL, 7
+.equ SPKT, 8            ; host packets sent
+.equ SIDLE, 9           ; idle packets sent
+.equ CUR, 10            ; packet being sent: count (with the error byte), bytes
+.equ DADDR, 0x10        ; decoder address (host, before start)
+.equ DSPD, 0x11
+.equ DDIR, 0x12
+.equ DOK, 0x13          ; packets for this decoder or broadcast
+.equ DERR, 0x14         ; wrong error detection byte
+.equ DOTH, 0x15         ; other addresses
+.equ DIDL, 0x16         ; idle packets
+.equ DOVR, 0x17         ; reports lost (FIFO full)
+.equ RBUF, 0xA0         ; decoder: received bytes, 8 at most
+
+; ---------------------------------------------------------------- hart 0: command station
+        ldi r7, 0x55            ; levels: shout r7 alternates 0, 1, 0, ...
+        ldi r0, 0
+        st r0, SFULL
+        st r0, SPKT
+        st r0, SIDLE
+        ldi r0, STG
+        st r0, SIDX
+        tset 100
+spkt:   ld r0, SFULL
+        cmpi r0, 0
+        jz sidl
+        ld r6, STG              ; copy the host packet
+        ldi r5, STG+1
+        ldi r4, CUR+1
+        ldi r3, 0               ; XOR
+sc1:    ld r0, [r5]
+        st r0, [r4]
+        xor r3, r0
+        addi r5, 1
+        addi r4, 1
+        djnz r6, sc1
+        st r3, [r4]             ; error detection byte
+        ld r6, STG
+        addi r6, 1
+        st r6, CUR
+        ldi r0, 0
+        st r0, SFULL
+        ld r0, SPKT
+        addi r0, 1
+        st r0, SPKT
+        jmp spre
+sidl:   ldi r0, 3               ; idle packet FF 00 FF
+        st r0, CUR
+        ldi r0, 0xFF
+        st r0, CUR+1
+        st r0, CUR+3
+        ldi r0, 0
+        st r0, CUR+2
+        ld r0, SIDLE
+        addi r0, 1
+        st r0, SIDLE
+spre:   ldi r6, PRE
+sp1:    ldi r0, 0x80
+        call dbit
+        djnz r6, sp1
+        ld r6, CUR
+        ldi r5, CUR+1
+sb:     ldi r0, 0               ; packet start bit / data byte start bit
+        call dbit
+        ld r0, [r5]
+        call dbit
+        call dbit
+        call dbit
+        call dbit
+        call dbit
+        call dbit
+        call dbit
+        call dbit
+        addi r5, 1
+        djnz r6, sb
+        ldi r0, 0x80            ; packet end bit
+        call dbit
+        jmp spkt
+
+; dbit: send r0 bit 7 (r0 shifts left). Each half: twait, the level one tick later, the
+; next period set one tick after that, so a half is H + 2 ticks. Takes one host byte
+; into the staging buffer per bit.
+dbit:   shl r0
+        jc db1
+        ldi r2, H0H
+        ldi r3, H0L
+        jmp db2
+db1:    ldi r2, H1H
+        ldi r3, H1L
+        nop
+db2:    twait
+        shout r7, DCC
+        tsetr r2, r3
+        twait
+        shout r7, DCC
+        tsetr r2, r3
+        ld r1, SFULL
+        cmpi r1, 0
+        jnz dbr
+        rxb.nb r1
+        jz dbr
+        ld r4, SIDX
+        st r1, [r4]
+        addi r4, 1
+        st r4, SIDX
+        cmpi r4, STG+1
+        jz dbr                  ; only n so far
+        ld r1, STG
+        addi r1, STG+1
+        cmp r4, r1
+        jnz dbr
+        ldi r1, 1               ; n bytes are in
+        st r1, SFULL
+        ldi r4, STG
+        st r4, SIDX
+dbr:    ret
+
+; ---------------------------------------------------------------- hart 1: decoder
+hart1:  ldi r5, 0
+dh1:    call edge
+        cmpi r4, 1
+        jnz dh2
+        cmpi r5, 200
+        jnc dh1
+        addi r5, 1
+        jmp dh1
+dh2:    cmpi r4, 0
+        jnz hart1               ; a broken half
+        cmpi r5, 20
+        jc hart1                ; fewer than 10 one bits
+        call edge               ; second half of the packet start bit
+        cmpi r4, 0
+        jnz hart1
+        ldi r6, RBUF
+dbyte:  ldi r1, 8
+db8:    call edge
+        mov r5, r4
+        call edge
+        cmp r4, r5
+        jnz hart1               ; halves of different kinds
+        cmpi r4, 2
+        jz hart1
+        shl r7
+        or r7, r4
+        djnz r1, db8
+        st r7, [r6]
+        addi r6, 1
+        call edge               ; separator: 0 = another byte, 1 = end
+        mov r5, r4
+        call edge
+        cmp r4, r5
+        jnz hart1
+        cmpi r4, 0
+        jnz dend
+        cmpi r6, RBUF+8
+        jnz dbyte
+        jmp hart1               ; too long
+dend:   cmpi r4, 1
+        jnz hart1
+        mov r1, r6              ; bytes received
+        addi r1, 0x60           ; - RBUF
+        ldi r5, 2               ; the end bit counts toward the next preamble
+        cmpi r1, 3
+        jc dh1                  ; under 3 bytes: not a packet
+        ldi r6, RBUF            ; XOR of all bytes must be 0
+        ldi r3, 0
+        mov r2, r1
+dx1:    ld r0, [r6]
+        xor r3, r0
+        addi r6, 1
+        djnz r2, dx1
+        cmpi r3, 0
+        jz dx2
+        ld r0, DERR
+        addi r0, 1
+        st r0, DERR
+        jmp dh1
+dx2:    ldi r6, RBUF            ; address
+        ld r0, [r6]
+        cmpi r0, 0xFF
+        jnz dx3
+        ld r0, DIDL
+        addi r0, 1
+        st r0, DIDL
+        jmp dh1
+dx3:    cmpi r0, 0
+        jz dx4
+        ld r3, DADDR
+        cmp r0, r3
+        jz dx4
+        ld r0, DOTH
+        addi r0, 1
+        st r0, DOTH
+        jmp dh1
+dx4:    ldi r6, RBUF+1          ; instruction
+        ld r0, [r6]
+        cmpi r0, 0
+        jnz dx5
+        st r0, DSPD             ; reset
+dx5:    ldi r3, 0xC0
+        and r3, r0
+        cmpi r3, 0x40
+        jnz dx6                 ; not speed and direction
+        ldi r3, 0x1F
+        and r3, r0
+        st r3, DSPD
+        ldi r3, 0x20
+        and r3, r0
+        shr r3
+        shr r3
+        shr r3
+        shr r3
+        shr r3
+        st r3, DDIR
+dx6:    ld r0, DOK
+        addi r0, 1
+        st r0, DOK
+        txb.nb r1               ; report: n, bytes
+        jz dovr
+        ldi r6, RBUF
+        mov r2, r1
+dx7:    ld r0, [r6]
+        txb r0
+        addi r6, 1
+        djnz r2, dx7
+        jmp dh1
+dovr:   ld r0, DOVR
+        addi r0, 1
+        st r0, DOVR
+        jmp dh1
+
+; edge: wait for the next change of DIN; r2:r3 = ticks since the previous change (the
+; timer restarts 4 ticks after each change it catches, added back; 65,535 at most), r4 =
+; 1 for a "1" half (1,275 to 1,625 ticks), 0 for a "0" half (2,225 and more), 2 else.
+edge:   shin r0, DIN
+        jz eg0
+        waitp.frz DIN, 0
+        jmp eg1
+eg0:    waitp.frz DIN, 1
+eg1:    tgeth r2
+        tgetl r3
+        ldi r0, 0xFF
+        tsetr r0, r0
+        xor r2, r0
+        xor r3, r0
+        addi r3, 4
+        jnc eg2
+        addi r2, 1
+eg2:    ldi r4, 2
+        cmpi r2, 0x04           ; under 1,275 = 0x04FB (51 us): broken
+        jc egr
+        jnz eg3
+        cmpi r3, 0xFB
+        jc egr
+eg3:    cmpi r2, 0x06           ; up to 1,625 = 0x0659 (65 us): a one half
+        jc eg1h
+        jnz eg4
+        cmpi r3, 0x5A
+        jc eg1h
+eg4:    cmpi r2, 0x08           ; from 2,225 = 0x08B1 (89 us): a zero half
+        jc egr
+        jnz eg0h
+        cmpi r3, 0xB1
+        jc egr
+eg0h:   ldi r4, 0
+        ret
+eg1h:   ldi r4, 1
+egr:    ret

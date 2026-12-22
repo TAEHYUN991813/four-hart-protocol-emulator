@@ -1,0 +1,37 @@
+; JTAG TAP을 리셋해 32비트 IDCODE를 읽어 호스트로 보내는 펌웨어(제조 후 프로토콜 추가 예시)
+; P0=TCK, P1=TMS, P2=TDI, P3=TDO
+.equ HALF, 10
+.equ TCK, 0
+.equ TMS, 1
+.equ TDI, 2
+.equ TDO, 3
+
+        low TCK
+        low TDI
+        high TMS
+        tset HALF
+        ldi r1, 5
+reset:  call clock
+        djnz r1, reset
+        low TMS
+        call clock
+        high TMS
+        call clock
+        low TMS
+        call clock
+        call clock
+        ldi r2, 4
+byte:   ldi r1, 8
+        ldi r3, 0
+bit:    shin.lsb r3, TDO
+        call clock
+        djnz r1, bit
+        txb r3
+        djnz r2, byte
+        halt
+
+clock:  twait
+        high TCK
+        twait
+        low TCK
+        ret

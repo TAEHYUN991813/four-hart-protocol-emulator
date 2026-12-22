@@ -1,0 +1,155 @@
+; N64 joybus 단선 양방향: hart 0 은 표준 controller 흉내(0x00/0xFF 정보, 0x01 상태 4 byte, 1 us 단위 bit), hart 1 은 호스트 명령을 보내고 답을 받는 console
+; Nintendo 64 joybus on one open-drain line (docs/gamepad.md), after the n64brew.dev
+; "Joybus Protocol" page and raphnet's gc_n64_usb-v3 sources (secondary sources, the
+; protocol has no public specification): bits of 4 us, a 0 is 3 us low and 1 us high, a 1
+; is 1 us low and 3 us high, bytes MSB first; the console ends its command with a stop
+; bit of 1 us low (3 us long), the controller its reply with 2 us low (4 us long); the
+; line is high when idle and a device only pulls it low. Commands: FFh reset and info,
+; 00h info (05h 00h, then the accessory status: 02h nothing in the slot), 01h state (A B
+; Z Start Up Down Left Right, RST 0 L R C-Up C-Down C-Left C-Right, then X and Y in two's
+; complement). FFh also sets the stick to (0, 0). Other commands get no reply.
+; Pin: P3 DATA, open drain (external pull-up).
+;
+; Hart 0, the controller: samples each bit 2 us after its fall, answers 2 us after the
+; console stop bit ends; one-byte commands only. Its state is in the data memory (BT0,
+; BT1, SX, SY).
+; Hart 1, the console: for a host byte c it sends c and the stop bit, then takes the
+; reply (3 bytes for 00h and FFh, 4 for 01h, none for others) and gives the host [status
+; (0 ok, 1 no reply, 2 no stop bit), the bytes].
+.equ DAT, 3
+.equ BT0, 0x00          ; A B Z Start Up Down Left Right (bit 7 = A)
+.equ BT1, 0x01          ; RST 0 L R C-Up C-Down C-Left C-Right (bit 7 = RST)
+.equ SX, 0x02           ; stick X, two's complement
+.equ SY, 0x03
+.equ C_CMD, 0x04        ; commands the controller answered
+.equ INF, 0x05          ; info reply: 05h, 00h, then the accessory status (07h; 0: 02h)
+.equ ST, 0x07
+.equ RX, 0x10           ; console: reply bytes received
+
+; ---------------- hart 0: controller ----------------
+        ldi r0, 0x05
+        st r0, INF
+        ldi r0, 0
+        st r0, INF+1
+        ld r0, ST
+        cmpi r0, 0
+        jnz ctl
+        ldi r0, 2
+        st r0, ST
+ctl:    rel DAT
+        ldi r3, 8
+cb:     waitp DAT, 0            ; a bit starts with the fall
+        tset 50
+        twait                   ; 2 us: 0 still low, 1 back high
+        shin r0, DAT
+        waitp DAT, 1
+        djnz r3, cb
+        waitp DAT, 0            ; console stop bit: 1 us low
+        waitp DAT, 1
+        tset 25                 ; the reply starts 2 us after the stop bit
+        cmpi r0, 0x01
+        jz  cs
+        cmpi r0, 0xFF
+        jz  cr
+        cmpi r0, 0x00
+        jnz ctl                 ; not supported: no reply
+ci:     ldi r4, INF             ; info: 05h 00h status
+        ldi r5, 3
+        jmp go
+cr:     ldi r1, 0               ; reset: stick to (0, 0)
+        st r1, SX
+        st r1, SY
+        jmp ci
+cs:     ldi r4, BT0             ; state: four bytes
+        ldi r5, 4
+go:     ld r1, [r4]
+        ldi r3, 8
+        twait
+tb0:    twait                   ; 1 us slots: low, the bit, the bit, high
+tb1:    low DAT
+        twait
+        shout.od r1, DAT
+        twait
+        twait
+        rel DAT
+        djnz r3, tb0
+        addi r4, 1
+        ld r1, [r4]
+        ldi r3, 8
+        djnz r5, tb0
+        twait
+        low DAT                 ; controller stop bit: 2 us low
+        twait
+        twait
+        rel DAT
+        ld r1, C_CMD
+        addi r1, 1
+        st r1, C_CMD
+        jmp ctl
+
+; ---------------- hart 1: console ----------------
+hart1:  rel DAT
+con:    rxb r0
+        mov r6, r0              ; command
+        ldi r3, 8
+        tset 25
+cc0:    twait
+        low DAT
+        twait
+        shout.od r0, DAT
+        twait
+        twait
+        rel DAT
+        djnz r3, cc0
+        twait
+        low DAT                 ; console stop bit: 1 us low, 2 us high
+        twait
+        rel DAT
+        ldi r5, 3               ; reply length
+        cmpi r6, 0x01
+        jnz cc2
+        ldi r5, 4
+cc2:    cmpi r6, 0x00
+        jz  cc3
+        cmpi r6, 0xFF
+        jz  cc3
+        cmpi r6, 0x01
+        jnz none
+cc3:    ldi r4, RX
+cr0:    ldi r3, 8
+cr1:    tset 2500               ; 100 us for the next bit to start
+        waitp.to DAT, 0
+        jz  none
+        tset 50
+        twait                   ; 2 us after the fall
+        shin r0, DAT
+        tset 250
+        waitp.to DAT, 1         ; 10 us at most low
+        jz  none
+        djnz r3, cr1
+        st r0, [r4]
+        addi r4, 1
+        djnz r5, cr0
+        tset 250                ; controller stop bit
+        waitp.to DAT, 0
+        jz  nost
+        waitp.to DAT, 1
+        jz  nost
+        ldi r0, 0
+        txb r0
+        ldi r5, 3
+        cmpi r6, 0x01
+        jnz cr2
+        ldi r5, 4
+cr2:    ldi r4, RX
+cr3:    ld r0, [r4]
+        txb r0
+        addi r4, 1
+        djnz r5, cr3
+        jmp con
+none:   ldi r0, 1
+        txb r0
+        jmp con
+nost:   ldi r0, 2
+        txb r0
+        jmp con

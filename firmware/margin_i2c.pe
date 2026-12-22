@@ -1,0 +1,229 @@
+; I2C 컨트롤러가 SDA 변경 시점을 SCL 하강 edge 기준 20 ns 단위로 옮기며 target 의 ACK 와 읽은 값으로 통과/실패를 세어 eye 와 shmoo 지도를 data memory 에 남기는 펌웨어
+; Margin scan, first version: the chip measures the data valid window of an I2C target
+; by itself. P0 = SCL (open drain), P1 = SDA. Run both harts (CTRL = 3, START1 = label
+; hart1). docs/margin.md has the method, the map layout and the measurements.
+;
+; Hart 1 runs SCL with exactly H ticks low and H ticks high (H from the row table), so the
+; launcher (pelsel SCL, falling) stays locked on it. Hart 0 runs the transfers: per trial
+; START, the address byte with R/W = 1, the target's ACK, one data byte read, NACK, STOP.
+; Every change of SDA in the address byte is placed by plaunchr at the next SCL fall plus
+; OFF clocks (20 ns steps), so the offset is the one knob being scanned. A trial passes
+; when the target ACKs and the byte read equals EXP. For each row (an SCL half period) and
+; each offset OFF0 .. OFF0 + NOFF - 1 the map gets the number of passing trials out of K;
+; per row the firmware also stores the longest run of offsets where all K trials passed.
+; SDA is driven push-pull from the START to the end of the address byte (the launcher
+; sets only the output bit; the target never drives SDA then), released from the ACK on.
+; Offsets are as commanded; with this firmware's SCL as the reference every launch lands
+; one clock later at the pins (measured in test/test_margin.py, docs/margin.md).
+;
+; Settings, written by the host with DATA_W before the run:
+;   0x00 OFF0   first offset, signed clocks from the SCL fall
+;   0x01 NOFF   offsets per row (step 1 clock), NROW x NOFF <= 96
+;   0x02 K      trials per offset, 1 to 255
+;   0x03 NROW   rows, 1 to 8
+;   0x04 ADDR   address byte: A6..A0 and R/W = 1 (bit 0 must be 1)
+;   0x05 EXP    data byte the target returns
+;   0x06 WARM   SCL periods before the first trial of a row (launcher lock: 48 or more)
+;   0x07 DONE   the firmware writes 0 at start and 1 when the map is complete
+;   0x08..0x0F  H of rows 0..7: SCL low time = high time = H ticks (40 ns), 10 or more
+; Results (DATA_R):
+;   0x10 + 2r   LEFT of row r: first offset (signed clocks) of the longest all-pass run
+;   0x11 + 2r   WIDTH of row r: length of that run in clocks, 0 when no offset passed
+;   0xA0 + r x NOFF + i   passing trials at offset OFF0 + i of row r
+.equ SCL, 0
+.equ SDA, 1
+.equ S_OFF0, 0
+.equ S_NOFF, 1
+.equ S_K, 2
+.equ S_NROW, 3
+.equ S_ADDR, 4
+.equ S_EXP, 5
+.equ S_WARM, 6
+.equ S_DONE, 7
+.equ S_HALF, 8
+.equ S_RES, 16
+.equ MAP, 0xA0
+; Work bytes in the frame buffer (Ethernet and capture unused)
+.equ W_ROW, 0x20
+.equ W_I, 0x21
+.equ W_PASS, 0x22
+.equ W_K, 0x23
+.equ W_PTR, 0x24
+.equ W_H2, 0x25                 ; H - 6: STOP edges 5 clocks before the end of a phase
+.equ W_H, 0x26                  ; SCL half period for hart 1, 0 = SCL stopped
+
+; ===================================================================== hart 0
+        ldi r0, 0
+        st r0, W_H
+        st r0, S_DONE
+        st r0, W_ROW
+        rel SCL
+        rel SDA
+        pelsel SCL, 0           ; launcher reference: SCL falling edges
+        ldi r0, MAP
+        st r0, W_PTR
+row:    ld r1, W_ROW
+        ld r2, S_NROW
+        cmp r1, r2
+        jnc done                ; row >= NROW
+        addi r1, S_HALF
+        ld r3, [r1]
+        st r3, W_H              ; hart 1 takes the new period
+        addi r3, -6
+        st r3, W_H2
+        ld r5, S_WARM
+wrm:    call fr                 ; let the launcher lock on the new period
+        djnz r5, wrm
+        ld r6, W_H2             ; r6, r7: STOP delay, kept through the row
+        ldi r7, 0
+        ld r0, S_OFF0           ; r0 = offset of this point
+        ld r1, S_NOFF
+        st r1, W_I
+pt:     ldi r1, 0
+        st r1, W_PASS
+        ld r1, S_K
+        st r1, W_K
+
+; ---- one trial at offset r0
+tr:     call fr                 ; bus free: SDA high for two SCL periods
+        call fr                 ; SCL has just risen
+        ld r3, S_ADDR
+        ldi r4, 8
+        low SDA                 ; START, early in the high phase
+ab:     shl r3                  ; C = next address bit, MSB first
+        jc ab1
+        plaunchr SDA, 0, r0     ; SDA = bit at the next SCL fall + r0 clocks
+        jmp ab2
+ab1:    plaunchr SDA, 1, r0
+ab2:    call fr                 ; the target latches the bit at this rise
+        djnz r4, ab
+        rel SDA                 ; R/W = 1 is on the line, the bus stays high
+        call fr                 ; ACK bit
+        shin r2, SDA            ; Z = 1: ACK (low)
+        jnz nak
+        ldi r4, 8
+rb:     call fr                 ; data byte, MSB first
+        shin r3, SDA
+        djnz r4, rb
+        call fr                 ; NACK (SDA released)
+        ld r5, S_EXP
+        cmp r3, r5
+        jnz fl9
+        ldi r2, 1               ; pass
+        jmp stp
+nak:    call fr                 ; NACK: start the flush one clock later
+fl9:    ldi r4, 9               ; failed: nine more clocks with SDA released end any
+fl1:    call fr                 ; byte a confused target may still be sending
+        djnz r4, fl1
+        ldi r2, 0
+stp:    waitp SCL, 0            ; STOP: SDA low near the end of the low phase,
+        tsetr r7, r6
+        twait
+        low SDA
+        waitp SCL, 1            ; then high near the end of the high phase
+        tsetr r7, r6
+        twait
+        rel SDA
+        ld r1, W_PASS
+        add r1, r2
+        st r1, W_PASS
+        ld r1, W_K
+        addi r1, -1
+        st r1, W_K
+        jnz tr
+        ld r1, W_PASS           ; point done: store the count
+        ld r3, W_PTR
+        st r1, [r3]
+        addi r3, 1
+        st r3, W_PTR
+        addi r0, 1              ; next offset
+        ld r1, W_I
+        addi r1, -1
+        st r1, W_I
+        jnz pt
+        call eye
+        ld r1, W_ROW
+        addi r1, 1
+        st r1, W_ROW
+        jmp row
+done:   ldi r0, 0
+        st r0, W_H              ; stop SCL
+        ldi r0, 1
+        st r0, S_DONE
+        halt
+
+; fr: wait for SCL low, then for SCL high (returns just after a rise)
+fr:     waitp SCL, 0
+        waitp SCL, 1
+        ret
+
+; eye: longest run of entries equal to K in the row just written (W_PTR - NOFF on)
+eye:    ld r1, W_PTR
+        ld r2, S_NOFF
+        sub r1, r2              ; r1 = first entry of the row
+        ld r3, S_K
+        ldi r4, 0               ; current run
+        ldi r5, 0               ; longest run
+        ldi r6, 0               ; index of its last entry
+        ldi r7, 0               ; index
+ey1:    ld r0, [r1]
+        cmp r0, r3
+        jz ey2
+        ldi r4, 0
+        jmp ey3
+ey2:    addi r4, 1
+        cmp r5, r4              ; C = 1: longest < current
+        jnc ey3
+        mov r5, r4
+        mov r6, r7
+ey3:    addi r1, 1
+        addi r7, 1
+        cmp r7, r2
+        jnz ey1
+        ld r0, S_OFF0           ; LEFT = OFF0 + last - longest + 1
+        add r0, r6
+        sub r0, r5
+        addi r0, 1
+        ld r1, W_ROW
+        shl r1
+        addi r1, S_RES
+        st r0, [r1]
+        addi r1, 1
+        st r5, [r1]
+        ret
+
+; ===================================================================== hart 1
+; SCL generator: H ticks low, H ticks high, from W_H; 0 stops it with SCL released.
+; Before each new period it gives one short SCL period (4 ticks, 8 clocks). The launcher
+; takes a short interval as a restart, the next long one as a pause, and learns the
+; period afresh from the one after: exact, so the predicted fall is exact once locked.
+; Without it a change of a few clocks counts as consistent and is tracked slowly.
+hart1:  ldi r0, 0
+        ldi r1, 8               ; let hart 0 clear W_H first (it is kept by soft reset)
+h1d:    djnz r1, h1d
+h1w:    rel SCL
+        ld r1, W_H
+        test r1, r1
+        jz h1w
+h1n:    mov r2, r1
+        ldi r3, 2
+        tsetr r0, r3
+        twait
+        low SCL
+        twait
+        rel SCL
+        twait
+        low SCL                 ; 4 ticks after the previous fall
+        tsetr r0, r2
+h1l:    twait                   ; end of the low phase
+        rel SCL
+        ld r1, W_H
+        cmp r1, r2
+        jnz h1x
+        twait                   ; end of the high phase
+        low SCL
+        jmp h1l
+h1x:    twait                   ; W_H changed: finish the high phase
+        test r1, r1
+        jz h1w
+        jmp h1n

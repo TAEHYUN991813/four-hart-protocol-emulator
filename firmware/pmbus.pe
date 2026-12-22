@@ -1,0 +1,375 @@
+; PMBus 1.3 장치: smbus_target.pe 의 SMBus 골격(PEC, timeout) 위에 PAGE, OPERATION, VOUT_MODE, READ_VOUT(ULINEAR16), READ_IOUT·READ_TEMPERATURE_1(LINEAR11 정규화), STATUS_BYTE/WORD/CML, CLEAR_FAULTS 를 얹은 펌웨어
+; PMBus device with two outputs (docs/pmbus.md), after PMBus Part II Revision 1.3.1.
+; Pins: P6 = SCL, P7 = SDA, open drain, one hart. The bus layer is that of
+; smbus_target.pe: SMBus 3.2 protocols, PEC (CRC-8) checked when the host sends one and
+; sent when the host reads past the data, 25 to 35 ms clock low timeout.
+; Commands (Appendix I), W = write bytes, R = read bytes:
+;   00h PAGE         W1 R1  0, 1 or FFh (all outputs); other values: invalid data
+;   01h OPERATION    W1 R1  per page; bit 7 = output on (STATUS OFF bit)
+;   03h CLEAR_FAULTS W0     clears STATUS_CML (and so the CML bit)
+;   20h VOUT_MODE       R1  14h: ULINEAR16, exponent -12; a write is invalid data (8.3.1)
+;   78h STATUS_BYTE     R1  bit 6 OFF (this page's output off), bit 1 CML
+;   79h STATUS_WORD     R2  low byte = STATUS_BYTE, high byte 0
+;   7Eh STATUS_CML   W1 R1  bit 7 unsupported command, 6 invalid data, 5 PEC failed,
+;                           1 other; a write clears the bits set in its data (10.2.4)
+;   8Bh READ_VOUT       R2  ULINEAR16, the page's value set by the host (2^-12 V)
+;   8Ch READ_IOUT       R2  LINEAR11 of the page's value set by the host (1/256 A)
+;   8Dh READ_TEMPERATURE_1 R2  LINEAR11 of the value set by the host (1/16 degC)
+; LINEAR11 (7.3): the firmware starts from the host's fixed point value and exponent and
+; shifts right (exponent + 1) until the mantissa fits 11 bits.
+; Faults (10.8, 10.9): unsupported command NACKed, CML bit 7; a wrong PEC NACKed, the
+; write dropped, bit 5; too many bytes NACKed, bit 6; a write to VOUT_MODE or a PAGE
+; outside 0, 1, FFh: bit 6. Reads with PAGE = FFh give page 0.
+; Data memory (DATA_W before the run; 0 means the default): 0x00 ADDR (40h), 0x01 REP
+;   (timeout, 10 x 65535 ticks); 0x07 PAGE, 0x08 STATUS_CML, 0x09 OPERATION page 0,
+;   0x0A OPERATION page 1; host values: 0x0C VOUT page 0, 0x0E VOUT page 1, 0x10 IOUT
+;   page 0, 0x12 IOUT page 1, 0x14 temperature (16 bits each, low byte first).
+.equ SCL, 6
+.equ SDA, 7
+.equ S_ADDR, 0
+.equ S_REP, 1
+.equ S_AW, 2
+.equ M_CMD, 3
+.equ M_D0, 4
+.equ M_D1, 5
+.equ M_N, 6             ; bytes after the command
+.equ PAGE, 7
+.equ CML, 8
+.equ OP0, 9
+.equ VOUT0, 0x0C
+.equ IOUT0, 0x10
+.equ TEMP, 0x14
+.equ RB, 0x18           ; read data: two bytes
+.equ ADDR, 0x40
+.equ REP, 10
+
+        rel SCL
+        rel SDA
+        ld r3, S_ADDR
+        cmpi r3, 0
+        jnz i_a
+        ldi r3, ADDR
+        st r3, S_ADDR
+i_a:    shl r3
+        st r3, S_AW
+        ld r3, S_REP
+        cmpi r3, 0
+        jnz i_r
+        ldi r3, REP
+        st r3, S_REP
+i_r:    ldi r3, 0x07
+        ldi r4, 0
+        crcpoly r3, r4          ; PEC: CRC-8, left aligned, MSB first
+        ldi r6, 0xFF
+        tset 0
+idle:   rel SDA
+        ldi r2, 0xFF
+idl1:   waitp SDA, 1
+        waitp SDA, 0
+        waitp.to SCL, 1         ; START
+        jz  idl1
+        ldi r3, 0
+        crcset r3, r3
+start:  waitp SCL, 0
+        call rxbyte
+        crc r0, 8
+        ld r3, S_AW
+        xor r3, r0
+        shr r3                  ; Z: own address, C: read
+        jnz idle
+        jc  read
+        ldi r2, 0               ; the command comes next
+        st r2, M_N
+ack:    low SDA
+        call wsh
+        waitp SCL, 0
+        rel SDA
+        call rxbyte
+        crc r0, 8
+        cmpi r2, 0
+        jnz wd
+        st r0, M_CMD            ; command: supported?
+        mov r1, r0
+        call wlen
+        cmpi r5, 0xFE
+        jnz ack1
+        ldi r0, 0x80            ; unsupported command: NACK
+        jmp fault
+ack1:   ldi r2, 1
+        st r2, M_N
+        jmp ack
+wd:     ld r1, M_CMD            ; data or PEC byte number r2
+        call wlen
+        cmpi r5, 0xFF
+        jz  winv                ; a read-only command written
+        mov r1, r2
+        sub r1, r5              ; 1..wlen data, wlen+1 PEC
+        jc  wd1
+        jz  wd1
+        cmpi r1, 1
+        jnz wmany
+        crcgh r3                ; PEC: the register is 0 when right
+        cmpi r3, 0
+        jnz wpec
+        call commit
+        ldi r2, 0xFD            ; nothing more
+        st r2, M_N
+        jmp ack
+wd1:    ldi r1, M_CMD           ; store data byte r2 at M_D0 + r2 - 1
+        add r1, r2
+        st r0, [r1]
+        addi r2, 1
+        st r2, M_N
+        jmp ack
+wpec:   ldi r0, 0x20            ; PEC failed: NACK, nothing done
+        jmp fault
+winv:
+wmany:  ldi r0, 0x40            ; too many bytes or data for a read-only command: NACK
+fault:  ld r1, CML
+        or r1, r0
+        st r1, CML
+        jmp idle
+
+; Read: the command's bytes, then the PEC, then FFh while the host ACKs.
+read:   low SDA
+        call rdat               ; RB, RB+1, r7 = length (while SCL is low)
+        call wsh
+        ldi r4, RB
+        ldi r2, 0
+rd_b:   waitp SCL, 0
+        cmp r2, r7
+        jz  rd_p
+        jnc rd_f
+        ld r0, [r4]
+        addi r4, 1
+        crc r0, 8
+        jmp rd_s
+rd_p:   crcgh r0
+        jmp rd_s
+rd_f:   ldi r0, 0xFF
+        ldi r2, 0xF0
+rd_s:   addi r2, 1
+        ldi r1, 8
+rd_1:   shout.od r0, SDA
+        call wsh
+        waitp SCL, 0
+        djnz r1, rd_1
+        rel SDA
+        call wsh
+        shin r3, SDA
+        jz  rd_b
+        jmp idle
+
+; STOP inside rxbyte: a write without PEC is complete when all its bytes came.
+pstop:  ld r1, M_CMD
+        call wlen
+        ld r1, M_N
+        addi r1, -1
+        cmp r1, r5
+        jnz idle
+        call commit
+        jmp idle
+
+; Write length of command r1 into r5: FEh unsupported, FFh read only (any write is
+; invalid data).
+wlen:   ldi r5, 1
+        cmpi r1, 0x00
+        jz  wl9
+        cmpi r1, 0x01
+        jz  wl9
+        cmpi r1, 0x7E
+        jz  wl9
+        ldi r5, 0
+        cmpi r1, 0x03
+        jz  wl9
+        ldi r5, 0xFF
+        cmpi r1, 0x20
+        jz  wl9
+        cmpi r1, 0x78
+        jz  wl9
+        cmpi r1, 0x79
+        jz  wl9
+        cmpi r1, 0x8B
+        jz  wl9
+        cmpi r1, 0x8C
+        jz  wl9
+        cmpi r1, 0x8D
+        jz  wl9
+        ldi r5, 0xFE
+wl9:    ret
+
+; Carry out a complete write (M_CMD, M_D0).
+commit: ld r1, M_CMD
+        ld r0, M_D0
+        ld r3, CML
+        cmpi r1, 0x00
+        jz  cpage
+        cmpi r1, 0x01
+        jz  cop
+        cmpi r1, 0x03
+        jz  cclr
+        cmpi r1, 0x7E
+        jz  ccml
+        ldi r0, 0x40            ; a read-only command written: invalid data
+cbad:   or r3, r0
+        st r3, CML
+        ret
+cpage:  cmpi r0, 0xFF
+        jz  cp1
+        cmpi r0, 2
+        jnc cbad
+cp1:    st r0, PAGE
+        ret
+cop:    ld r1, PAGE
+        cmpi r1, 1
+        jz  cop1
+        st r0, OP0
+        cmpi r1, 0
+        jz  cop2
+cop1:   st r0, OP0+1
+cop2:   ret
+ccml:   ldi r1, 0xFF
+        xor r0, r1
+        and r3, r0
+        st r3, CML
+        ret
+cclr:   ldi r3, 0
+        st r3, CML
+        ret
+
+; Read data of M_CMD into RB, RB+1; r7 = length (wsh and rxbyte use r5).
+rdat:   ld r1, M_CMD
+        ld r3, PAGE
+        cmpi r3, 1
+        jz  rd0
+        ldi r3, 0               ; page 0 (also for FFh)
+rd0:    ldi r7, 1
+        ld r2, PAGE
+        cmpi r1, 0x00
+        jz  rdx
+        ldi r2, OP0
+        add r2, r3
+        ld r2, [r2]
+        cmpi r1, 0x01
+        jz  rdx
+        ldi r2, 0x14            ; ULINEAR16, exponent -12
+        cmpi r1, 0x20
+        jz  rdx
+        ld r2, CML
+        cmpi r1, 0x7E
+        jz  rdx
+        ldi r2, OP0             ; STATUS_BYTE: OFF (bit 6) when OPERATION bit 7 is 0, CML (bit 1)
+        add r2, r3
+        ld r2, [r2]
+        ldi r0, 0x40
+        shl r2
+        jnc sb1
+        ldi r0, 0
+sb1:    ld r2, CML
+        cmpi r2, 0
+        jz  sb2
+        ldi r2, 0x02
+        or r0, r2
+sb2:    mov r2, r0
+        cmpi r1, 0x78
+        jz  rdx
+        ldi r7, 2
+        ldi r0, 0
+        st r0, RB+1
+        cmpi r1, 0x79
+        jz  rdx
+        shl r3
+        cmpi r1, 0x8B
+        jz  rvout
+        ldi r4, 0xF8            ; IOUT: 1/256 A, exponent -8
+        ldi r0, IOUT0
+        add r3, r0
+        cmpi r1, 0x8C
+        jz  rlin
+        ldi r4, 0xFC            ; temperature: 1/16 degC, exponent -4
+        ldi r3, TEMP
+        cmpi r1, 0x8D
+        jz  rlin
+        ldi r7, 0               ; nothing to read: FFh
+        ret
+rdx:    st r2, RB
+        ret
+rvout:  ldi r0, VOUT0
+        add r3, r0
+        ld r2, [r3]
+        st r2, RB
+        addi r3, 1
+        ld r2, [r3]
+        st r2, RB+1
+        ret
+
+; LINEAR11 of the 16-bit value at [r3] with exponent r4: shift right until the
+; mantissa fits 11 bits (-1024..1023).
+rlin:   ld r2, [r3]
+        addi r3, 1
+        ld r3, [r3]
+ln1:    mov r0, r3
+        addi r0, 4              ; FCh..03h: fits
+        cmpi r0, 8
+        jc  ln3
+        shr r2
+        mov r0, r3
+        shr r3                  ; arithmetic shift right of r3:r2
+        jnc ln2
+        ldi r1, 0x80
+        or r2, r1
+ln2:    shl r0
+        jnc ln2a
+        ldi r1, 0x80
+        or r3, r1
+ln2a:   addi r4, 1
+        jmp ln1
+ln3:    st r2, RB
+        ldi r0, 7
+        and r3, r0
+        shl r4
+        shl r4
+        shl r4
+        or r3, r4
+        st r3, RB+1
+        ret
+
+; Wait for SCL to rise, at most REP x 65535 ticks.
+wsh:    ld r5, S_REP
+        tsetr r6, r6
+ws1:    waitp.to SCL, 1
+        jnz ws2
+        tsetr r6, r6
+        djnz r5, ws1
+        jmp tout
+ws2:    tset 0
+        ret
+tout:   rel SDA
+        tset 0
+        jmp idle
+
+; One byte into r0, MSB first; returns after its 8th SCL fall. START inside goes to
+; start, STOP to pstop.
+rxbyte: ldi r1, 8
+rb:     ld r5, S_REP
+        tsetr r6, r6
+rbw:    waitp.to SCL, 1
+        jnz rbu
+        tsetr r6, r6
+        djnz r5, rbw
+        jmp tout
+rbu:    tset 0
+        shin r0, SDA
+        jz  rb0
+rb1:    waitp.to SCL, 0
+        jnz rbf
+        waitp.to SDA, 0
+        jnz start
+        jmp rb1
+rb0:    waitp.to SCL, 0
+        jnz rbf
+        waitp.to SDA, 1
+        jnz pstop
+        jmp rb0
+rbf:    djnz r1, rb
+        ret

@@ -1,0 +1,207 @@
+; I2C target(일반화): 데이터 메모리의 주소, general call, 레지스터 주소 바이트와 자동 증가를 갖는 16바이트 레지스터 맵, 필요한 곳의 클록 스트레칭, GPI N에 따른 SDA 변경 지연(skew)을 갖는 펌웨어. 시뮬레이션 전용
+; Pins: P6=SCL, P7=SDA, open drain. One hart.
+;
+; Settings in the data memory, written with DATA_W before the run. 0 means the
+; default; the firmware writes the default back.
+;   0x00 ADDR   own 7-bit address (default 0x42)
+;   0x01 GC     nonzero: answer the general call address (default 0: ignore it)
+;   0x02 STR    nonzero: clock stretching (default 0: never touches SCL)
+;   0x03 STEP   skew step in ticks, 2 or more (default 4)
+;   0x04 TSU    ticks SDA is held stable before a stretched SCL is released (default 32)
+;   0x05 PTR    register pointer; the host may preset it, the firmware keeps it current
+;   0x06        own address byte, write form (firmware work byte)
+;   0x10..0x1F  registers 0 to 15 (register index = pointer mod 16)
+; Write: S A+W ack ptr ack d0 ack d1 ... P  -> reg[ptr], reg[ptr+1], ...
+; Read : S A+R ack d ack d ... d nack P     -> reg[ptr], reg[ptr+1], ...
+; A wrong address gets no ACK. A START or STOP inside a written byte ends it.
+; General call (GC nonzero), S 0x00: ACK, then the second byte:
+;   06h reset (pointer = 0) and 04h are ACKed and given to the host; later bytes NACKed.
+;   odd (hardware general call, controller address): it and all later bytes are ACKed
+;   and given to the host. Other codes (00h and the rest) get no ACK.
+;   GC bytes go to the host FIFO. When the FIFO is full the byte gets no ACK, or with
+;   STR the target holds SCL low until the host has read a byte.
+; Skew: N = GPI (ui_in[7:3]) is read at every SCL fall where the target changes SDA
+; (ACK on, ACK off, data bits, release for the host ACK); that change comes N x STEP
+; ticks later than with N = 0.
+; Stretching (STR nonzero): at each of those falls the target pulls SCL low as soon
+; as it sees the fall, does its work (address decision, load, FIFO, skew delay),
+; changes SDA, waits TSU and releases SCL. After the 8th bit of a byte it pulls SCL
+; low before it knows the address; for another address it lets go again.
+; Received bytes are stored during the ACK clock, after the ACK is out.
+.equ SCL, 6
+.equ SDA, 7
+.equ S_ADDR, 0
+.equ S_GC, 1
+.equ S_STR, 2
+.equ S_STEP, 3
+.equ S_TSU, 4
+.equ S_PTR, 5
+.equ S_AW, 6
+.equ REG, 16
+.equ ADDR, 0x42
+.equ STEP, 4
+.equ TSU, 32
+
+; r0 byte, r1 bit count, r2 register pointer, r3 scratch, r4 STR, r5 mode,
+; r6 = 0, r7 = STEP.
+        rel SCL
+        rel SDA
+        ld r3, S_ADDR
+        cmpi r3, 0
+        jnz i_a
+        ldi r3, ADDR
+        st r3, S_ADDR
+i_a:    shl r3
+        st r3, S_AW
+        ld r7, S_STEP
+        cmpi r7, 0
+        jnz i_t
+        ldi r7, STEP
+        st r7, S_STEP
+i_t:    ld r3, S_TSU
+        cmpi r3, 0
+        jnz i_p
+        ldi r3, TSU
+        st r3, S_TSU
+i_p:    ld r2, S_PTR
+        ld r4, S_STR
+        ldi r6, 0
+        tset 0                  ; expired timer: waitp.to polls once
+idle:   rel SDA
+        rel SCL
+        waitp SDA, 1
+        waitp SDA, 0
+        waitp.to SCL, 1         ; SDA fell while SCL high: START
+        jz idle
+got_s:  waitp SCL, 0
+        call rxbyte             ; returns after the 8th fall and the skew delay
+        ld r3, S_AW
+        xor r3, r0
+        shr r3                  ; Z: own address, C: read
+        jz own
+        cmpi r0, 0              ; general call (write only)
+        jnz idle
+        ld r3, S_GC
+        cmpi r3, 0
+        jz idle
+        ldi r5, 3               ; mode 3: general call second byte next
+        jmp ack
+own:    jc read
+        ldi r5, 0               ; mode 0: address; register address byte next
+
+; ACK the byte in r0, then use it during the 9th clock.
+; Modes: 0 address, 1 register address, 2 data, 3 GC second byte, 4 GC data, 5 refuse.
+ack:    low SDA
+        call go
+        cmpi r5, 2
+        jz a_dat
+        jnc a_end               ; 3, 4: general call, done before the ACK
+        cmpi r5, 0
+        jz a_nx
+        mov r2, r0              ; 1: register address
+        st r2, S_PTR
+a_nx:   addi r5, 1
+        jmp a_end
+a_dat:  ldi r3, 15
+        and r3, r2
+        addi r3, REG
+        st r0, [r3]
+        addi r2, 1
+        st r2, S_PTR
+a_end:  waitp SCL, 1
+        waitp SCL, 0
+        call hold
+        rel SDA
+        call go
+        call rxbyte
+        cmpi r5, 3
+        jc ack                  ; 0 to 2: always ACK
+        jnz g_more
+        ldi r5, 5               ; 3: after 06h or 04h refuse more bytes
+        cmpi r0, 4
+        jz g_push
+        cmpi r0, 6
+        jnz g_hw
+        ldi r2, 0               ; 06h: reset
+        st r2, S_PTR
+        jmp g_push
+g_hw:   mov r3, r0
+        shr r3                  ; C = bit B
+        jnc nack                ; 00h and other codes: ignore
+        ldi r5, 4
+        jmp g_push
+g_more: cmpi r5, 4
+        jnz nack                ; 5
+g_push: txb.nb r0
+        jnz ack
+        cmpi r4, 0
+        jnz g_push              ; stretching: wait for the host
+nack:   call go                 ; SDA stays released: NACK
+        jmp idle
+
+; Read: ACK the address, then send registers while the host ACKs.
+read:   low SDA
+        call go
+        waitp SCL, 1
+r_byte: ldi r3, 15
+        and r3, r2
+        addi r3, REG
+        ld r0, [r3]
+        addi r2, 1
+        st r2, S_PTR
+        ldi r1, 8
+        waitp SCL, 0
+r_bit:  call hold
+        shout.od r0, SDA
+        call go
+        waitp SCL, 1
+        waitp SCL, 0
+        djnz r1, r_bit
+        call hold
+        rel SDA                 ; release for the host ACK
+        call go
+        waitp SCL, 1
+        shin r3, SDA            ; Z = host ACK
+        jz r_byte
+        jmp idle
+
+; Receive one byte into r0, then fall into hold at its 8th SCL fall. A START or STOP
+; inside the byte leaves the call.
+rxbyte: ldi r1, 8
+rb:     waitp SCL, 1
+        shin r0, SDA
+        jz rb0
+rb1:    waitp.to SCL, 0
+        jnz rbf
+        waitp.to SDA, 0
+        jnz got_s               ; repeated START
+        jmp rb1
+rb0:    waitp.to SCL, 0
+        jnz rbf
+        waitp.to SDA, 1
+        jnz idle                ; STOP
+        jmp rb0
+rbf:    djnz r1, rb
+; At an SCL fall where the target changes SDA next: hold SCL when stretching, then
+; wait N x STEP ticks (N = GPI). The time from here to the return does not depend
+; on anything but N.
+hold:   cmpi r4, 0
+        jz h_s
+        low SCL
+h_s:    gpi r3
+        test r3, r3
+        tsetr r6, r7
+        jz h_r
+h_l:    twait
+        djnz r3, h_l
+h_r:    ret
+
+; After an SDA change: when stretching, keep SDA stable TSU ticks, release SCL.
+go:     cmpi r4, 0
+        jz g_r
+        ld r3, S_TSU
+        tsetr r6, r3
+        twait
+        tset 0
+        rel SCL
+g_r:    ret

@@ -1,0 +1,278 @@
+; 호스트 표에서 고른 자리(바이트, 비트)에 패리티·데이터·CRC·정지 비트·비트 폭·글리치 오류를 넣어 보내고 NAK 면 다시 보내는 UART 송신 펌웨어
+; Error injector, UART side (docs/inject.md). One hart (CTRL = 1). P0 = TX (chip to the
+; receiver under test), P1 = RX (its one-byte answer, 8N1: 0x06 ACK, anything else NAK).
+; The packet is LEN payload bytes and a CRC-8 byte (x^8 + x^2 + x + 1, start 0, over the
+; payload), each as 8E1: start, 8 data bits LSB first, even parity, one stop bit.
+;
+; Data memory, written with DATA_W before the run:
+;   0x00 BIT    ticks per bit (40 ns each), 20 or more, 32 + VAL or more for a GLITCH
+;   0x01 LEN    payload bytes, 1 to 8 (the CRC byte is wire byte LEN)
+;   0x02 MAX    attempts at most, 1 to 255
+;   0x03 TRY    firmware: attempts made for the last packet
+;   0x04 RES    firmware: last answer (0x06 ACK, the NAK byte, 0 no answer in 164 us)
+;   0x08..0x0F  payload
+;   0x10..0x1F  table, four entries of four bytes: POS, TB, VAL, CNT
+;       POS  wire byte 0 .. LEN (LEN = the CRC byte); 16 and up never match
+;       TB   bits 3..0 type, bits 7..4 bit B (0 start, 1..8 data bit 0..7, 9 parity, 10 stop)
+;       VAL  value of the type
+;       CNT  times left; an entry with CNT 0 is off. CNT drops by one each time an attempt
+;            reaches POS, so CNT = n corrupts n attempts in a row.
+;   types: 1 FLIP   the byte goes out XOR VAL, with the parity and the CRC of the true byte
+;          2 PAR    the parity bit inverted
+;          4 STOP   the stop bit sent low (framing error), then the line idles high
+;          6 LONG   bit B lasts BIT + VAL ticks, every later edge moves by VAL
+;          7 SHORT  bit B lasts BIT - VAL ticks
+;          8 GLITCH the level inverted for VAL ticks around the middle of bit B
+;                   (from BIT/2 - VAL/2 ticks after the bit start; BIT/2 - VAL/2 >= 16)
+; Host: any FIFO byte sends the packet; the firmware answers with RES once it is ACKed
+; or MAX attempts were made. The line idles 150 ticks before every character.
+.equ TX, 0
+.equ RX, 1
+.equ S_BIT, 0
+.equ S_LEN, 1
+.equ S_MAX, 2
+.equ S_TRY, 3
+.equ S_RES, 4
+.equ PAY, 8
+.equ TAB, 0x10
+; scratch in the frame buffer (Ethernet and capture unused)
+.equ K, 0x20                    ; wire byte index
+.equ CRCB, 0x21                 ; CRC-8 of the payload
+.equ XN, 0x22                   ; BIT - 2: tsetr value of a normal bit
+.equ CT, 0x23                   ; type at this byte (0 none)
+.equ CB, 0x24                   ; bit B at this byte
+.equ CV, 0x25                   ; VAL at this byte
+.equ CX, 0x26                   ; tsetr value of the long or short bit
+.equ GD, 0x27                   ; glitch: delay loop count to its start
+.equ HI, 0x28                   ; frame bits 8..10: d7, parity, stop
+.equ PT, 0x40                   ; per wire byte: type (0x40..), bit (0x50..),
+                                ; VAL (0x60..), entry address (0x70..)
+.equ T_FLIP, 1
+.equ T_PAR, 2
+.equ T_STOP, 4
+.equ T_LONG, 6
+.equ T_SHORT, 7
+.equ T_GLITCH, 8
+
+        high TX
+        ldi r0, 0               ; r0 stays 0 (high byte of every tsetr)
+        ldi r1, 7
+        crcpoly r1, r0          ; CRC-8 polynomial 0x07, left aligned
+main:   rxb r7                  ; host: send the packet
+        st r0, S_TRY
+att:    ld r1, S_TRY
+        addi r1, 1
+        st r1, S_TRY
+        call plan
+        crcset r0, r0
+        ld r2, S_LEN
+        ldi r1, PAY
+acr:    ld r3, [r1]
+        crc r3, 8
+        addi r1, 1
+        djnz r2, acr
+        crcgh r3
+        st r3, CRCB
+        ld r1, S_BIT
+        addi r1, -2
+        st r1, XN               ; a bit lasts XN + 2 ticks: tsetr runs 2 ticks after twait
+        st r0, K
+        tset 150                ; line idle before the first character
+
+; ---- one character
+chr:    ld r1, K
+        ld r2, S_LEN
+        cmp r1, r2              ; C: a payload byte, Z: the CRC byte
+        jnc ch1
+        addi r1, PAY
+        ld r3, [r1]
+        jmp ch2
+ch1:    ld r3, CRCB
+ch2:    ld r1, K                ; the plan of this byte: CT, CB, CV, one count used
+        addi r1, PT
+        ld r7, [r1]
+        st r7, CT
+        addi r1, 16
+        ld r6, [r1]
+        st r6, CB
+        addi r1, 16
+        ld r6, [r1]
+        st r6, CV
+        test r7, r7
+        jz ch3
+        addi r1, 16
+        ld r2, [r1]             ; entry address
+        addi r2, 3
+        ld r6, [r2]
+        addi r6, -1
+        st r6, [r2]
+ch3:    mov r5, r3              ; even parity of the true byte -> r6
+        ldi r6, 0
+        ldi r4, 8
+cp:     shr r5
+        jnc cp1
+        addi r6, 1
+cp1:    djnz r4, cp
+        ldi r4, 1
+        and r6, r4
+        cmpi r7, T_FLIP
+        jnz ca1
+        ld r4, CV
+        xor r3, r4              ; wrong byte on the line
+ca1:    cmpi r7, T_PAR
+        jnz ca2
+        ldi r4, 1
+        xor r6, r4              ; wrong parity bit
+ca2:    ldi r5, 4               ; stop bit 1 (bit 2 of HI)
+        cmpi r7, T_STOP
+        jnz ca3
+        ldi r5, 0               ; stop bit 0
+ca3:    shl r6
+        or r5, r6               ; parity in bit 1
+        mov r2, r3
+        shl r2                  ; r2 = d6..d0, start 0; C = d7
+        jnc ca4
+        addi r5, 1              ; d7 in bit 0
+ca4:    st r5, HI
+        ldi r4, 0xFF            ; r4 = the bit to change, 0xFF none
+        ld r6, CV
+        cmpi r7, T_LONG
+        jz cl
+        cmpi r7, T_SHORT
+        jz cs
+        cmpi r7, T_GLITCH
+        jnz eb0
+        ld r1, S_BIT            ; glitch start BIT/2 - VAL/2 ticks after the bit start
+        shr r1
+        shr r6
+        sub r1, r6
+        addi r1, -15            ; 15 ticks of path from the bit start (see below)
+        st r1, GD
+        jmp cb
+cl:     ld r1, XN
+        add r1, r6
+        st r1, CX
+        jmp cb
+cs:     ld r1, XN
+        sub r1, r6
+        st r1, CX
+cb:     ld r4, CB
+eb0:    ldi r1, 0
+
+; ---- bit r1 of the character: r2 shifts out LSB first, r6 = tsetr value of this bit
+eb:     ld r6, XN
+        cmp r1, r4
+        jnz eb1
+        ld r7, CT
+        cmpi r7, T_GLITCH
+        jz eb1
+        ld r6, CX               ; the long or short bit
+eb1:    twait                   ; bit start
+        shout.lsb r2, TX        ; bit 7 of r2 is now the level on the line
+        tsetr r0, r6
+        cmp r1, r4
+        jnz eb3
+        ld r7, CT
+        cmpi r7, T_GLITCH
+        jnz eb3
+        ld r5, GD               ; 7 ticks after the bit start
+eg0:    djnz r5, eg0
+        mov r5, r2
+        ldi r7, 0x80
+        xor r5, r7              ; bit 7: the other level
+        mov r7, r2              ; bit 7: the level
+        ld r6, CV
+        addi r6, -1
+        jz eg2
+        shout r5, TX            ; GD + 15 ticks after the bit start
+eg1:    djnz r6, eg1
+        shout r7, TX            ; VAL ticks later
+        jmp eb3
+eg2:    shout r5, TX
+        shout r7, TX            ; VAL = 1: one tick
+eb3:    addi r1, 1
+        cmpi r1, 8
+        jnz eb4
+        ld r2, HI               ; d7, parity, stop
+eb4:    cmpi r1, 11
+        jnz eb
+        twait                   ; end of the stop bit
+        high TX
+        tset 150                ; idle before the next character
+        ld r1, K
+        addi r1, 1
+        st r1, K
+        ld r2, S_LEN
+        cmp r2, r1              ; C: K > LEN, the CRC byte was the last
+        jnc chr
+
+; ---- the answer: one 8N1 byte on RX within 4095 ticks
+        tset 4095
+        waitp.to RX, 0
+        jz noans
+        ld r1, S_BIT
+        mov r2, r1
+        shr r2
+        add r1, r2
+        addi r1, -4
+        tsetr r0, r1            ; to the middle of data bit 0
+        ld r6, XN
+        ldi r3, 8
+rcv:    twait
+        shin.lsb r5, RX
+        tsetr r0, r6
+        djnz r3, rcv
+        twait                   ; middle of the stop bit
+        st r5, S_RES
+        cmpi r5, 0x06
+        jz rep
+        ld r1, S_TRY
+        ld r2, S_MAX
+        cmp r1, r2              ; C: attempts left
+        jc att
+rep:    ld r5, S_RES
+        txb r5
+        jmp main
+noans:  st r0, S_RES
+        jmp rep
+
+; plan: copy the table entries with CNT > 0 and POS < 16 into the per-byte arrays
+; (type, bit, VAL, entry address); a later entry for the same POS wins
+plan:   ldi r1, PT
+        ldi r2, 16
+pl0:    st r0, [r1]
+        addi r1, 1
+        djnz r2, pl0
+        ldi r1, TAB
+        ldi r2, 4
+pl1:    mov r4, r1
+        addi r4, 3
+        ld r3, [r4]             ; CNT
+        test r3, r3
+        jz pl2
+        ld r3, [r1]             ; POS
+        cmpi r3, 16
+        jnc pl2
+        addi r3, PT
+        mov r4, r1
+        addi r4, 1
+        ld r6, [r4]             ; TB
+        mov r7, r6
+        shr r7
+        shr r7
+        shr r7
+        shr r7                  ; bit
+        ldi r5, 15
+        and r6, r5              ; type
+        st r6, [r3]
+        addi r3, 16
+        st r7, [r3]
+        addi r3, 16
+        addi r4, 1
+        ld r6, [r4]             ; VAL
+        st r6, [r3]
+        addi r3, 16
+        st r1, [r3]             ; entry address
+pl2:    addi r1, 4
+        djnz r2, pl1
+        ret

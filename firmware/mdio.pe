@@ -1,0 +1,254 @@
+; MDIO(IEEE 802.3 Clause 22) 관리 인터페이스: hart 0 은 STA(MDC 생성, 읽기/쓰기, 무응답 검출), hart 1 은 PHY(주소 비교, 레지스터 32개)
+; The original IEEE 802.3 text was not available; the frame and turnaround rules follow
+; the TI DP83848C datasheet (SNLS266E, 6.4.3.2, Table 6-4, Figures 6-2 and 6-3), which
+; describes the Clause 22 management interface.
+; Pins: P2 = MDC (the STA drives it, the PHY reads it), P3 = MDIO (both, three-state;
+; the line needs a pull-up, 1.5 kOhm in the DP83848C text). Both harts may use the same
+; two pins: only one side drives MDIO at a time, and every pin write changes one bit.
+; Frame (Table 6-4), MSB first, sampled on the rising edge of MDC:
+;   read   <32 ones><01><10><AAAAA><RRRRR><Z0><16 data bits from the PHY><idle>
+;   write  <32 ones><01><01><AAAAA><RRRRR><10><16 data bits from the STA><idle>
+; Settings in the data memory, written by the host (DATA_W) before the run:
+;   0x00 PHYAD  address of the PHY on hart 1, 0 to 31
+;   0x01 HALF   MDC half period of the STA on hart 0, in ticks of 40 ns (5: 2.5 MHz)
+; PHY registers: register r is {0xA0 + r (bits 15..8), 0xC0 + r (bits 7..0)}; the host
+; presets them with DATA_W and reads them with DATA_R. Registers are plain storage.
+;
+; STA (hart 0). Host to chip (FIFO): 1 phy reg (read) or 2 phy reg hi lo (write); any
+; other first byte is dropped. Chip to host: read: status, hi, lo; write: status.
+; Status 0: done; 1: no PHY answered (the second turnaround bit of a read was 1, so the
+; data bits are the pull-up, FFFFh).
+; The STA changes MDIO one tick after the falling edge of MDC and samples MDIO at the
+; end of the low phase, just before it raises MDC. Bits the STA sends: MDC low and high
+; HALF ticks each. Bits it reads: low HALF + 1, high HALF - 1 ticks (the sample takes the
+; tick before the rise). The STA releases MDIO at the falling edge that starts the first
+; turnaround bit of a read, and after the last data bit of a write.
+.equ MDC, 2
+.equ MDIO, 3
+.equ PHYAD, 0x00
+.equ HALF, 0x01
+.equ REGH, 0xA0
+.equ REGL, 0xC0
+
+; ---------------------------------------------------------------- hart 0: STA
+        low MDC
+        rel MDIO
+sta:    rxb r5                  ; 1 read, 2 write
+        cmpi r5, 1
+        jz s0
+        cmpi r5, 2
+        jnz sta
+s0:     rxb r4                  ; PHY address
+        rxb r3                  ; register address
+        cmpi r5, 2
+        jnz s1
+        rxb r6                  ; write data, bits 15..8
+        rxb r7                  ; bits 7..0
+s1:     ldi r0, 0x1F
+        and r3, r0
+        shl r3
+        shl r3                  ; r3 = {0, REGAD, 0, 0}
+        shr r4                  ; C = PHYAD bit 0
+        jnc s2
+        ldi r0, 0x80
+        or r3, r0               ; r3 = {PHYAD 0, REGAD, TA}
+s2:     ldi r0, 0x0F
+        and r4, r0
+        ld r2, HALF
+        cmpi r5, 2
+        jz wr
+        ldi r0, 0x60            ; ST 01, OP 10: read
+        or r4, r0               ; r4 = {ST, OP, PHYAD 4..1}
+        call head
+        ldi r1, 6
+f2r:    twait                   ; PHYAD 0, REGAD
+        low MDC
+        shout r3, MDIO
+        twait
+        high MDC
+        djnz r1, f2r
+rd:     twait                   ; first turnaround bit: nobody drives MDIO
+        low MDC
+        rel MDIO
+        twait
+        ldi r0, 0
+        high MDC
+        twait                   ; second turnaround bit: 0 from the PHY
+        low MDC
+        twait
+        shin r0, MDIO           ; r0 = 1: no PHY answered
+        high MDC
+        ldi r1, 8
+d1:     twait                   ; data 15..8
+        low MDC
+        twait
+        shin r6, MDIO
+        high MDC
+        djnz r1, d1
+        ldi r1, 8
+d2:     twait                   ; data 7..0
+        low MDC
+        twait
+        shin r7, MDIO
+        high MDC
+        djnz r1, d2
+        twait
+        low MDC
+        txb r0
+        txb r6
+        txb r7
+        jmp sta
+
+wr:     ldi r0, 0x02            ; TA of a write: 1 then 0
+        or r3, r0
+        ldi r0, 0x50            ; ST 01, OP 01: write
+        or r4, r0
+        call head
+        ldi r1, 8
+f2w:    twait                   ; PHYAD 0, REGAD, TA
+        low MDC
+        shout r3, MDIO
+        twait
+        high MDC
+        djnz r1, f2w
+        ldi r1, 8
+f3:     twait                   ; write data
+        low MDC
+        shout r6, MDIO
+        twait
+        high MDC
+        djnz r1, f3
+        ldi r1, 8
+f4:     twait
+        low MDC
+        shout r7, MDIO
+        twait
+        high MDC
+        djnz r1, f4
+        twait                   ; idle: MDIO released after the last bit
+        low MDC
+        rel MDIO
+        ldi r0, 0
+        txb r0
+        jmp sta
+
+; Preamble (32 ones) and the first byte after it, r4 = {ST, OP, PHYAD 4..1}, on a
+; twait grid of r2 = HALF ticks that starts here.
+head:   ldi r0, 0
+        tsetr r0, r2
+        ldi r0, 0xFF
+        ldi r1, 32
+pre:    twait
+        low MDC
+        shout r0, MDIO
+        twait
+        high MDC
+        djnz r1, pre
+        ldi r1, 8
+f1:     twait
+        low MDC
+        shout r4, MDIO
+        twait
+        high MDC
+        djnz r1, f1
+        ret
+
+; ---------------------------------------------------------------- hart 1: PHY
+; Every bit is read one tick after the rising edge of MDC is seen. MDIO driven by the PHY
+; changes just after a rising edge, so the STA has the rest of the period to sample it.
+; Between two rising edges at most four ticks of work follow the sample, so a field
+; boundary costs no more than a bit inside a field: the counters and registers of the
+; next fields are loaded in earlier bits.
+hart1:  rel MDIO
+        ld r5, PHYAD
+hunt:   ldi r1, 32              ; 32 ones in a row before any frame is taken
+hp:     waitp MDC, 0
+        waitp MDC, 1
+        shin r0, MDIO           ; Z = 1: the bit is 0
+        jz hunt
+        djnz r1, hp
+hs:     ldi r2, 0               ; PHYAD
+        ldi r4, 0               ; OP
+        waitp MDC, 0            ; more ones until the 0 of the start <01>
+        waitp MDC, 1
+        shin r0, MDIO
+        jnz hs
+        ldi r3, 5               ; after five shifts r3 = 0xA0 + REGAD
+        ldi r6, 5               ; REGAD bits
+        waitp MDC, 0
+        waitp MDC, 1
+        shin r0, MDIO
+        jz hunt                 ; <00>: not a start, look for a preamble again
+        ldi r1, 5               ; PHYAD bits
+        ldi r7, 23              ; REGAD, turnaround and data of another PHY's frame
+        waitp MDC, 0            ; OP
+        waitp MDC, 1
+        shin r4, MDIO
+        jz o0
+        waitp MDC, 0            ; 1x: only 10 (read) is valid
+        waitp MDC, 1
+        shin r4, MDIO
+        jz pa
+        jmp hunt                ; 11: not a frame
+o0:     waitp MDC, 0            ; 0x: only 01 (write) is valid
+        waitp MDC, 1
+        shin r4, MDIO
+        jz hunt                 ; 00: not a frame
+pa:     waitp MDC, 0            ; PHYAD
+        waitp MDC, 1
+        shin r2, MDIO
+        djnz r1, pa
+        cmp r2, r5
+        jnz other
+pr:     waitp MDC, 0            ; REGAD
+        waitp MDC, 1
+        shin r3, MDIO
+        djnz r6, pr
+        cmpi r4, 1
+        jz pw
+        waitp MDC, 0            ; read: the first turnaround bit, MDIO left alone
+        waitp MDC, 1
+        low MDIO                ; second turnaround bit: 0
+        ld r6, [r3]
+        addi r3, 0x20
+        ldi r1, 8
+ph:     waitp MDC, 0            ; data 15..8, each bit after a rising edge
+        waitp MDC, 1
+        shout r6, MDIO
+        djnz r1, ph
+        ld r7, [r3]
+        ldi r1, 8
+pl:     waitp MDC, 0            ; data 7..0
+        waitp MDC, 1
+        shout r7, MDIO
+        djnz r1, pl
+        waitp MDC, 0
+        waitp MDC, 1            ; data bit 0 has been sampled
+        rel MDIO
+        jmp hunt
+pw:     waitp MDC, 0            ; write: turnaround must be 1 then 0
+        waitp MDC, 1
+        shin r0, MDIO
+        jz hunt
+        ldi r1, 8
+        waitp MDC, 0
+        waitp MDC, 1
+        shin r0, MDIO
+        jnz hunt
+pwh:    waitp MDC, 0
+        waitp MDC, 1
+        shin r6, MDIO
+        djnz r1, pwh
+        ldi r1, 8
+pwl:    waitp MDC, 0
+        waitp MDC, 1
+        shin r7, MDIO
+        djnz r1, pwl
+        st r6, [r3]             ; both bytes when the frame is complete
+        addi r3, 0x20
+        st r7, [r3]
+        jmp hunt
+other:  waitp MDC, 0            ; another PHY's frame: r7 = 23 bits to let pass
+        waitp MDC, 1
+        djnz r7, other
+        jmp hunt

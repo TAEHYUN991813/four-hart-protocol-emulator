@@ -1,0 +1,139 @@
+; 두 hart 동시 실행 브리지: hart 0 은 I2C target 으로 받은 바이트를 데이터 메모리 ring 에 넣고, hart 1 은 같은 순간에 그 바이트를 UART 로 내보낸다
+; No host traffic: the two harts talk only through the data memory.
+; Pins: P6 = SCL, P7 = SDA (open drain, the target never stretches SCL), P0 = UART TX.
+; I2C, 7-bit address 0x4D:
+;   Write: S 0x9A A d0 A d1 A ... P   each byte goes to the ring; a byte that finds the
+;          ring full gets no ACK (NACK), so the controller knows to stop and retry
+;   Read : S 0x9B A n A n ... N P     n = bytes in the ring not yet sent on the UART
+; UART: 8N1, BIT ticks per bit (default 50 = 500 kbaud), LSB first. A byte leaves the
+; ring after its stop bit has started.
+; Data memory: 0x00..0x0F ring (15 bytes usable), 0x10 HEAD (written by hart 0 only),
+; 0x11 TAIL (written by hart 1 only). Hart 1 clears both at start.
+.equ SCL, 6
+.equ SDA, 7
+.equ TX, 0
+.equ ADDRW, 0x9A
+.equ HEAD, 0x10
+.equ TAIL, 0x11
+.equ BIT, 50
+
+; ---- hart 0: I2C target
+        rel SCL
+        rel SDA
+        tset 0                  ; expired timer: waitp.to polls once
+idle:   rel SDA
+        waitp SDA, 1
+        waitp SDA, 0
+        waitp.to SCL, 1         ; SDA fell while SCL high: START
+        jz idle
+start:  waitp SCL, 0
+        call rxbyte
+        ldi r3, ADDRW
+        xor r3, r0
+        shr r3                  ; Z: address matches, C: read bit
+        jnz idle
+        jc read
+        low SDA                 ; ACK the address
+        call ackw
+
+; r4 = HEAD, r6 = next HEAD, r7 = 1 when the ring is full; worked out before the byte
+; arrives so the ACK follows the 8th SCL fall at once
+wloop:  ld r4, HEAD
+        ld r5, TAIL
+        mov r6, r4
+        addi r6, 1
+        ldi r7, 15
+        and r6, r7
+        ldi r7, 0
+        cmp r6, r5
+        jnz wroom
+        ldi r7, 1
+wroom:  call rxbyte
+        test r7, r7
+        jnz wfull
+        low SDA                 ; ACK
+        st r0, [r4]
+        st r6, HEAD
+        call ackw
+        jmp wloop
+wfull:  waitp SCL, 1            ; no ACK: SDA stays released for the 9th clock
+        waitp SCL, 0
+        jmp wloop
+
+read:   low SDA                 ; ACK the address
+        call count
+        waitp SCL, 1
+        waitp SCL, 0
+rloop:  call txbyte
+        call count              ; next value, while the controller drives its ACK
+        waitp SCL, 1
+        shin r3, SDA            ; Z = controller ACK
+        waitp SCL, 0
+        jnz idle
+        jmp rloop
+
+; r0 = (HEAD - TAIL) mod 16
+count:  ld r0, HEAD
+        ld r5, TAIL
+        sub r0, r5
+        ldi r5, 15
+        and r0, r5
+        ret
+
+; Receive one byte into r0. A START or STOP inside the byte leaves the call.
+rxbyte: ldi r1, 8
+rb:     waitp SCL, 1
+        shin r0, SDA
+        jz rb0
+rb1:    waitp.to SCL, 0
+        jnz rbf
+        waitp.to SDA, 0
+        jnz start               ; repeated START
+        jmp rb1
+rb0:    waitp.to SCL, 0
+        jnz rbf
+        waitp.to SDA, 1
+        jnz idle                ; STOP
+        jmp rb0
+rbf:    djnz r1, rb
+        ret
+
+; Send r0, MSB first, starting just after an SCL fall.
+txbyte: ldi r1, 8
+tb:     shout.od r0, SDA
+        waitp SCL, 1
+        waitp SCL, 0
+        djnz r1, tb
+        rel SDA
+        ret
+
+; Hold the ACK through the 9th clock, release SDA after its fall.
+ackw:   waitp SCL, 1
+        waitp SCL, 0
+        rel SDA
+        ret
+
+; ---- hart 1: UART transmitter
+hart1:  ldi r0, 0
+        st r0, HEAD
+        st r0, TAIL
+        high TX
+uwait:  ld r4, HEAD
+        ld r5, TAIL
+        cmp r4, r5
+        jz uwait
+        ld r0, [r5]
+        addi r5, 1
+        ldi r7, 15
+        and r5, r7
+        tset BIT                ; the start bit begins on a fresh period
+        low TX
+        ldi r1, 8
+ubit:   twait
+        shout.lsb r0, TX
+        djnz r1, ubit
+        twait
+        high TX                 ; stop bit
+        st r5, TAIL
+        twait
+        jmp uwait

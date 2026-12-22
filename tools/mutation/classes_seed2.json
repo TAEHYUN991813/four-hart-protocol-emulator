@@ -1,0 +1,318 @@
+{
+ "pe_capture_000": {
+  "class": "equivalent",
+  "note": "last is rewritten every clock after reset and read only while armed; arming takes a host transaction or a program (re-read on int2: unchanged)"
+ },
+ "pe_capture_008": {
+  "class": "equivalent",
+  "note": "dt reset value is cleared at arm (re-read on int2: unchanged)"
+ },
+ "pe_capture_020": {
+  "class": "equivalent",
+  "note": "div restarts at 0 on arm (re-read on int2: unchanged)"
+ },
+ "pe_capture_026": {
+  "class": "equivalent",
+  "note": "a soft reset sets dt to 1 instead of 0; dt is cleared again at arm and read only while recording"
+ },
+ "pe_eth_rx_001": {
+  "class": "unreached",
+  "note": "since resets to 0 instead of 63, so an edge in clocks 2 to 4 after reset is not a middle edge; the two copies stay apart only while the line keeps changing less than 80 ns apart from then until the receiver is armed (at least one host transfer later) and right into a preamble of 16 or 17 alternations; no specification says what a receiver does with such power-up chatter"
+ },
+ "pe_eth_rx_002": {
+  "class": "equivalent",
+  "note": "S_SKIP returns to S_HUNT only on quiet (since >= END_GAP = 18); since only grows until the next edge, which is then a middle edge with gap >= 18 > MID_MAX and sets alt to 1 before alt is read"
+ },
+ "pe_eth_rx_009": {
+  "class": "equivalent",
+  "note": "fcs_last is cleared at the SFD before it is read (re-read on int2: unchanged)"
+ },
+ "pe_eth_rx_024": {
+  "class": "equivalent",
+  "note": "waddr reset value; every write sets waddr in the same clock (re-read on int2: unchanged)"
+ },
+ "pe_eth_rx_025": {
+  "class": "unreached",
+  "note": "alt starts at 1 instead of 0 at arm; it is read only when the line is busy as the receiver is armed (first middle edge within MID_MAX of the last) and that bit differs from the stale lastbit; the count is then one higher, so 15 alternations from a 1 after the arm pass; no test arms during a preamble (the first campaign called it equivalent, which missed the busy line)"
+ },
+ "pe_eth_rx_026": {
+  "class": "equivalent",
+  "note": "bitcnt is cleared at the SFD (re-read on int2: unchanged)"
+ },
+ "pe_eth_rx_029": {
+  "class": "equivalent",
+  "note": "we is 1 for the reset itself only; the write it causes stores 0 into word 0, which already holds 0"
+ },
+ "pe_eth_rx_033": {
+  "class": "equivalent",
+  "note": "lastbit is read before it is written only at the first middle edge after power-on, when that edge comes within MID_MAX of the previous one; if its bit is 1 the original counts alt = 1 and the mutant 0, and then both count alike, so the original's count is the mutant's plus 1 until the next restart; counted from that 1 to the 1 before the closing 1 the original's count is odd, so original >= 16 exactly when original >= 17, that is when mutant >= 16 (at saturation 31 they meet): the data start is the same"
+ },
+ "pe_eth_rx_039": {
+  "class": "equivalent",
+  "note": "uc_ok is set at the SFD before use (re-read on int2: unchanged)"
+ },
+ "pe_eth_tx_016": {
+  "class": "equivalent",
+  "note": "the CRC is preset to all ones at every frame start (re-read on int2: unchanged)"
+ },
+ "pe_ffmem_002": {
+  "class": "equivalent",
+  "note": "the generate index slice i[ABITS+1:0] is two bits wider; compared with waddr it has the same value (proven by the formal check)"
+ },
+ "pe_ffmem_009": {
+  "class": "equivalent",
+  "note": "the generate index slice i[ABITS:0] is one bit wider; compared with waddr it has the same value (proven by the formal check)"
+ },
+ "pe_fifo_001": {
+  "class": "equivalent",
+  "note": "FIFO word reset value; read only after a push has written it (re-read on int2: unchanged)"
+ },
+ "pe_fifo_014": {
+  "class": "equivalent",
+  "note": "FIFO word reset value; read only after a push has written it (re-read on int2: unchanged)"
+ },
+ "pe_host_spi_001": {
+  "class": "equivalent",
+  "note": "soft_rst is unknown during reset only; it is rewritten every clock after reset (re-read on int2: unchanged)"
+ },
+ "pe_host_spi_007": {
+  "class": "equivalent",
+  "note": "hi_byte reset value; PROG_W and FRAME_W always write the high byte before it is used (re-read on int2: unchanged)"
+ },
+ "pe_host_spi_013": {
+  "class": "equivalent",
+  "note": "mosi_s is a two-stage synchronizer, rewritten within two clocks and sampled only at SCK edges (re-read on int2: unchanged)"
+ },
+ "pe_host_spi_021": {
+  "class": "equivalent",
+  "note": "stop_r is unknown during reset only; it is rewritten every clock after reset (re-read on int2: unchanged)"
+ },
+ "pe_host_spi_047": {
+  "class": "equivalent",
+  "note": "rx_cancel_r is unknown during reset only; it is rewritten every clock after reset (re-read on int2: unchanged)"
+ },
+ "pe_host_spi_050": {
+  "class": "equivalent",
+  "note": "prog_addr reset value; every command that uses it loads an address first (re-read on int2: unchanged)"
+ },
+ "pe_pel_037": {
+  "class": "equivalent",
+  "note": "fire_val reset value; every launch loads it at arm (re-read on int2: unchanged)"
+ },
+ "pe_progmem_000": {
+  "class": "equivalent",
+  "note": "BIST tie-off of the SRAM wrapper (both instances): in the model the tests simulate (macro/.../RM_IHPSG13_1P_core_behavioral_bm_bist.v, compiled with FUNCTIONAL) every port reaches the array through a mux on A_BIST_EN, which is tied 0, so the mux outputs are the functional pins at every time and the simulation is the same event for event"
+ },
+ "pe_progmem_002": {
+  "class": "equivalent",
+  "note": "BIST tie-off of the SRAM wrapper (both instances): in the model the tests simulate (macro/.../RM_IHPSG13_1P_core_behavioral_bm_bist.v, compiled with FUNCTIONAL) every port reaches the array through a mux on A_BIST_EN, which is tied 0, so the mux outputs are the functional pins at every time and the simulation is the same event for event"
+ },
+ "pe_progmem_003": {
+  "class": "equivalent",
+  "note": "BIST tie-off of the SRAM wrapper (both instances): in the model the tests simulate (macro/.../RM_IHPSG13_1P_core_behavioral_bm_bist.v, compiled with FUNCTIONAL) every port reaches the array through a mux on A_BIST_EN, which is tied 0, so the mux outputs are the functional pins at every time and the simulation is the same event for event"
+ },
+ "pe_progmem_004": {
+  "class": "equivalent",
+  "note": "BIST tie-off of the SRAM wrapper (both instances): in the model the tests simulate (macro/.../RM_IHPSG13_1P_core_behavioral_bm_bist.v, compiled with FUNCTIONAL) every port reaches the array through a mux on A_BIST_EN, which is tied 0, so the mux outputs are the functional pins at every time and the simulation is the same event for event"
+ },
+ "pe_progmem_005": {
+  "class": "equivalent",
+  "note": "BIST tie-off of the SRAM wrapper (both instances): in the model the tests simulate (macro/.../RM_IHPSG13_1P_core_behavioral_bm_bist.v, compiled with FUNCTIONAL) every port reaches the array through a mux on A_BIST_EN, which is tied 0, so the mux outputs are the functional pins at every time and the simulation is the same event for event"
+ },
+ "pe_progmem_008": {
+  "class": "equivalent",
+  "note": "BIST tie-off of the SRAM wrapper (both instances): in the model the tests simulate (macro/.../RM_IHPSG13_1P_core_behavioral_bm_bist.v, compiled with FUNCTIONAL) every port reaches the array through a mux on A_BIST_EN, which is tied 0, so the mux outputs are the functional pins at every time and the simulation is the same event for event"
+ },
+ "project_000": {
+  "class": "equivalent",
+  "note": "falling-edge synchronizer flop: unknown during reset, rewritten one clock after it (re-read on int2: unchanged)"
+ },
+ "project_032": {
+  "class": "unreached",
+  "note": "gpi_s resets to 31: the Ethernet receive line reads 1 in the first clock, one edge for the idle receiver's middle-edge timer, which then agrees again within 32 clocks unless the line toggles faster than every 80 ns until the receiver is armed (as pe_eth_rx_001)"
+ },
+ "project_038": {
+  "class": "unreached",
+  "note": "rxn_s resets to 1: the falling-edge sample of the receive line reads 1 until the first falling clock edge, one edge for the idle receiver's middle-edge timer (as project_032)"
+ },
+ "s2_pe_capture_009": {
+  "class": "equivalent",
+  "note": "div unknown after reset; arming sets it to 0, and the tick it gives is used only while recording"
+ },
+ "s2_pe_eth_rx_005": {
+  "class": "equivalent",
+  "note": "CRC register reset value; preset to all ones at the SFD before any data bit"
+ },
+ "s2_pe_eth_rx_011": {
+  "class": "equivalent",
+  "note": "alt reset value; arming sets alt to 0 before the receiver hunts"
+ },
+ "s2_pe_eth_rx_014": {
+  "class": "equivalent",
+  "note": "uc_ok and bc_ok are also updated with the seventh byte, but they are read only for the decision at the sixth"
+ },
+ "s2_pe_eth_rx_017": {
+  "class": "equivalent",
+  "note": "sr unknown after reset; eight data bits are shifted in before a byte is taken from it"
+ },
+ "s2_pe_eth_rx_026": {
+  "class": "equivalent",
+  "note": "bc_ok reset value; set to 1 at the SFD before use"
+ },
+ "s2_pe_eth_rx_029": {
+  "class": "unreached",
+  "note": "last resets to 1, one edge for the idle receiver's middle-edge timer in the first clock; it agrees again within 32 clocks unless the line toggles faster than every 80 ns until the receiver is armed (as pe_eth_rx_001)"
+ },
+ "s2_pe_eth_rx_031": {
+  "class": "equivalent",
+  "note": "we unknown only while rst_n is low; the frame buffer writes only on a known 1 and every other block is in reset"
+ },
+ "s2_pe_eth_rx_045": {
+  "class": "unreached",
+  "note": "lastbit resets to 1: the first middle edge after power-on that comes within MID_MAX of the last (the line busy as the receiver is armed) counts one alternation more or less than the original, so a preamble whose count after the arm sits on 15 or 16 is taken differently; no test arms during a preamble"
+ },
+ "s2_pe_eth_tx_015": {
+  "class": "equivalent",
+  "note": "fcs_q reset value; set at the start of every frame before use"
+ },
+ "s2_pe_eth_tx_031": {
+  "class": "equivalent",
+  "note": "CRC reset value; preset at the start of every frame"
+ },
+ "s2_pe_eth_tx_037": {
+  "class": "equivalent",
+  "note": "len_q reset value; set at the start of every frame before use"
+ },
+ "s2_pe_fifo_021": {
+  "class": "equivalent",
+  "note": "FIFO word reset value; read only after a push has written it (as pe_fifo_014)"
+ },
+ "s2_pe_host_spi_003": {
+  "class": "equivalent",
+  "note": "cs_s resets to 110 (CS_N low in the newest stage): the synchronizer is rewritten from the pin within three clocks, before any SCK edge can be taken"
+ },
+ "s2_pe_host_spi_023": {
+  "class": "equivalent",
+  "note": "DATA_W sets bit 8 of prog_addr, which only PROG_W and PROG_R use for the program memory; both load their own address before it matters (in PROG_R the memory is read at the stale address only before the address byte, and that word is replaced before tx_sr loads one), and the data memory and the frame buffer use bits 7 to 0 and 5 to 0"
+ },
+ "s2_pe_host_spi_026": {
+  "class": "unreached",
+  "note": "LINE_CFG bit 2 (append the FCS) resets to 1: a frame sent before the first LINE_CFG write would carry an FCS; the documents give the reset value of bits 3 and 4 only, and every test writes LINE_CFG before it sends"
+ },
+ "s2_pe_host_spi_031": {
+  "class": "equivalent",
+  "note": "cap_addr unknown after reset; CAP_R loads an address before reading, and nothing else reads the capture memory through it"
+ },
+ "s2_pe_host_spi_044": {
+  "class": "equivalent",
+  "note": "tx_sr reset value; MISO is bit 7, still 0, and the register is cleared every clock while CS_N is high"
+ },
+ "s2_pe_host_spi_046": {
+  "class": "equivalent",
+  "note": "rx_byte reset value; every use of it is in the clock its byte arrives"
+ },
+ "s2_pe_pel_002": {
+  "class": "equivalent",
+  "note": "rem reset value; loaded at every accepted arm before a reservation reads it"
+ },
+ "s2_pe_pel_011": {
+  "class": "equivalent",
+  "note": "age unknown after reset; the first interval (e_init) sets it before a tracked update reads it"
+ },
+ "s2_pe_pel_028": {
+  "class": "equivalent",
+  "note": "gap_q after a soft reset; per_v is 0 then, and the first edge rewrites gap_q before an interval can read it"
+ },
+ "s2_pe_pel_042": {
+  "class": "equivalent",
+  "note": "fire is 1 for the first clock after reset with pin 0, value 0, hart 0: it writes the 0 that hart 0's output bit 0 already holds"
+ },
+ "s2_pe_progmem_005": {
+  "class": "equivalent",
+  "note": "BIST tie-off of the SRAM wrapper (both instances): in the model the tests simulate (macro/.../RM_IHPSG13_1P_core_behavioral_bm_bist.v, compiled with FUNCTIONAL) every port reaches the array through a mux on A_BIST_EN, which is tied 0, so the mux outputs are the functional pins at every time and the simulation is the same event for event"
+ },
+ "s2_pe_progmem_007": {
+  "class": "equivalent",
+  "note": "BIST tie-off of the SRAM wrapper (both instances): in the model the tests simulate (macro/.../RM_IHPSG13_1P_core_behavioral_bm_bist.v, compiled with FUNCTIONAL) every port reaches the array through a mux on A_BIST_EN, which is tied 0, so the mux outputs are the functional pins at every time and the simulation is the same event for event"
+ },
+ "s2_pe_usb_fs_007": {
+  "class": "equivalent",
+  "note": "ph3 < 3 against <= 3: ph3 is 3 only when ph is 0, where bnd_a already holds, and ph stays below 25 (asserted and proved in pe_usb_fs.v)"
+ },
+ "s2_pe_usb_fs_010": {
+  "class": "equivalent",
+  "note": "oe reset value: rewritten every clock; while rst_n is low the pins follow the core (USB not selected) and everything else is in reset"
+ },
+ "s2_pe_usb_fs_011": {
+  "class": "unreached",
+  "note": "a soft reset during a transmission leaves the second-half pin value of that clock in lv1 for one more clock; the pins are released (uio_oe 0) from that clock, so only uio_out of a released pin shows it"
+ },
+ "s2_pe_usb_fs_013": {
+  "class": "equivalent",
+  "note": "bitn reset value; arming and the start of a transmission set it to 0 before use"
+ },
+ "s2_pe_usb_fs_017": {
+  "class": "gap",
+  "note": "sr starts at 255 at arm, so when the bus is already in SE0 at the arm a bus reset needs 33 SE0 decisions after it instead of 32; test_usb_fs_reset_count_exact pins the count from idle J and after an SOF, but the arm instant (host SPI or a hart) is not specified to a bit decision, so no exact check of the SE0-at-arm case is written"
+ },
+ "s2_pe_usb_fs_020": {
+  "class": "equivalent",
+  "note": "tpos reset value; a transmission sets it to 0 at its start, and its read address is used only while transmitting"
+ },
+ "s2_pe_usb_fs_021": {
+  "class": "unreached",
+  "note": "a soft reset keeps a received word that is waiting for the frame buffer port (wbusy) pending, so it is written after the reset; no test soft-resets while a store and a received byte collide"
+ },
+ "s2_pe_usb_fs_022": {
+  "class": "equivalent",
+  "note": "wdata reset value; set in the same clock as every write"
+ },
+ "s2_pe_usb_fs_026": {
+  "class": "unreached",
+  "note": "ph resets to 1, so until the first change of D+ after reset every bit decision is a third of a half clock later; the first edge sets the phase. Only an SE0 held from power-on into a bus reset could show it, by at most one decision"
+ },
+ "s2_pe_usb_fs_033": {
+  "class": "equivalent",
+  "note": "tcrc unknown after reset; set at the end of byte 0 of a transmission before it is read"
+ },
+ "s2_pe_usb_fs_041": {
+  "class": "equivalent",
+  "note": "hs reset value; set at the start of a transmission before use"
+ },
+ "s2_pe_usb_fs_043": {
+  "class": "equivalent",
+  "note": "c16ok unknown after reset; set at every byte boundary, and read only for DATA packets of 3 or more bytes"
+ },
+ "s2_pe_usb_fs_052": {
+  "class": "unreached",
+  "note": "during the CRC16 field tpos counts down instead of up; the field ends at the same bit, only the frame buffer read address differs, which a host sees only by CAP_R during a USB transmission"
+ },
+ "s2_pe_usb_fs_055": {
+  "class": "equivalent",
+  "note": "pidn reset value; set by the PID byte, and with no PID byte pid_ok is 0 so good is 0 anyway"
+ },
+ "s2_pe_usb_fs_058": {
+  "class": "equivalent",
+  "note": "pid_ok reset value; the end of SYNC clears it before the PID byte and before good is read"
+ },
+ "s2_pe_usb_fs_061": {
+  "class": "equivalent",
+  "note": "the line state is already J when the EOP ends, so the deleted cur <= LJ changes nothing (proven by the formal check)"
+ },
+ "s2_pe_usb_fs_068": {
+  "class": "equivalent",
+  "note": "waddr reset value; set in the same clock as every write"
+ },
+ "s2_project_009": {
+  "class": "unreached",
+  "note": "gpi_m resets to 31: the Ethernet receive line reads 1 in the second clock, one edge for the idle receiver's middle-edge timer (as project_032)"
+ },
+ "s2_project_016": {
+  "class": "equivalent",
+  "note": "rxn_s unknown until the first falling clock edge after reset; the receiver is idle and its timer recovers at once"
+ },
+ "s2_project_034": {
+  "class": "equivalent",
+  "note": "gpi_s resets to 1 (general input 3); it is rewritten from the synchronizer two clocks after reset, and nothing reads the general inputs before a hart runs, which needs a host transfer"
+ }
+}

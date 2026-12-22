@@ -1,0 +1,745 @@
+; 범용 Protocol Block(pe_pblock 레인 쌍 + 기호층 pe_sym) 위에서 SpaceWire 링크 상태 기계, credit, 패킷 echo, time-code 를 맡는 펌웨어(hart 0 이 장치와 수신·송신, hart 1 이 ring 과 credit 계획)
+; SpaceWire node on the generic Protocol Block (docs/pblock.md: lane pair and symbol link, symbol
+; layer pe_sym, quiet watch), ECSS-E-ST-50-12C Rev.1 (15 May 2019). It replaces spw.pe, which
+; ran on the dedicated DS line unit pe_spw; the data link layer (5.5) is the same: the link
+; state machine of Figure 5-19, flow control with FCTs and credit counts, echo of every packet
+; received, the last time-code kept. The encoding layer (5.4) is settings of the Protocol Block:
+;   DS on the pins      table mode, one segment a bit, lane pair (SLNK pair_tx, pair_rx):
+;                       D = uio P4 out, S = P5 out, D = P6 in, S = P7 in
+;   characters, parity  pe_sym: marker at bit 0 (flag), lengths 9 (data) and 3 (control), odd
+;                       parity over P, the flag and the previous character's other bits
+;   Nulls               fill FA FB = ESC FCT (never split), dropped as the pair DA DB on receive
+;   first Null P = 0    the parity history restarts at a transmit start
+;   disconnect          quiet watch on the pair (page 3, qpair, qarm1), QIET clocks
+; The unit belongs to one hart (SU_OWN, hart 0 after reset), so hart 0 does every access to
+; it: receive, the writes of FCTs, N-Chars and time-codes, errors. Hart 1 keeps the ring
+; read side, the transmit credit and the FCT plan, and hands hart 0 one symbol at a time
+; (TXP, TXL, TXH). Sending priority (5.5.6) is the symbol layer's (TXPRI v2, docs/pblock.md): a
+; time-code is a two-symbol unit of class H (ESC and its data character, never split), an FCT
+; a unit of class M, N-Chars go through the queue (class N), Nulls are the fill; CLS 0 gives
+; H > M > N. Each is written when its class has room. Receive takes a whole RX FIFO entry at
+; once with RXN (page 2 sel 29: the head and its repeats, value in SNAP).
+; Host: the settings below with DATA_W, START1 = label hart1, CTRL = 3. A time-code to send is
+; one byte into the host FIFO (value in bits 5:0, type bits 7:6 = 00), sent in Run.
+;
+; Settings (DATA_W while the harts are stopped):
+;   0x00 MODE   bit 0 LinkStart, bit 1 AutoStart, bit 2 LinkDisabled (5.5.3)
+;   0x01 RUNL   bit period in Run in clocks (DIVI); 0 = 5 (10 Mbit/s at 50 MHz); 1 = 50 Mbit/s
+;               with SLNK seg1 (direct shift, 4f 31.5a), 2 and more with seg1 0
+; Status (DATA_R at any time), as spw.pe:
+;   0x02 STATE  0 ErrorReset, 1 ErrorWait, 2 Ready, 3 Started, 4 Connecting, 5 Run
+;   0x07 TIME   last broadcast code received, 0x08 NTIME their count
+;   0x09 NERR   times Run was left on an error, 0x0A LERR the last cause: disconnect 0x40,
+;               parity 0x20, ESC 0x10, overflow 0x08, 1 an N-Char without receive credit,
+;               2 transmit credit above 56
+;   0x0B NPKT   packet ends (EOP or EEP) hart 1 handed to hart 0 (TXP), not a count of those
+;               that went out on the line
+;   0x10 NTDROP time-codes from the host dropped: written outside Run (5.5.9 a), or at an
+;               ErrorReset (5.5.7.2 b 1) waiting in BCP, in TXP or in the symbol layer's H
+;               unit; not one already on the line (counted by hart 1)
+; Shared: 0x03 WP (ring write index, hart 0), 0x04 RP (read index, hart 1), 0x05 FCTC (FCTs
+; received, hart 0), 0x06 NSENT (N-Chars handed to hart 0, hart 1), 0x0D TXP/0x0E TXL/0x0F TXH
+; (the next symbol to queue, hart 1 -> hart 0), 0x13 ERRQ (hart 1's error).
+; The ring holds 256 N-Chars in the shared SRAM: data at 0x100 + i, a flag at 0x200 + i
+; (0 data, 1 EEP, 2 EOP; cleared at the start, then by hart 1 as it reads each one or drops
+; it at an error).
+.equ MODE, 0x00
+.equ RUNL, 0x01
+.equ STATE, 0x02
+.equ WP, 0x03
+.equ RP, 0x04
+.equ FCTC, 0x05
+.equ NSENT, 0x06
+.equ TIME, 0x07
+.equ NTIME, 0x08
+.equ NERR, 0x09
+.equ LERR, 0x0A
+.equ NPKT, 0x0B
+.equ TXP, 0x0D
+.equ TXL, 0x0E
+.equ TXH, 0x0F
+.equ NTDROP, 0x10
+.equ TDH, 0x11                   ; ErrorReset: a time-code in the H unit was flushed (hart 0 -> hart 1)
+.equ ERRQ, 0x13
+.equ PH, 0x15                   ; Run: the step of the idle work (hart 0)
+.equ BCP, 0x16                  ; a time-code from the host waiting (hart 1)
+.equ BCL, 0x17
+.equ BCH, 0x18
+.equ XIDX, 24                   ; page 2: window address (0x80 | register: the symbol layer)
+.equ XDAT, 25                   ; page 2: window data, steps XIDX
+.equ SLNK, 27
+.equ RXH, 28                    ; page 2: bits 9..8 of the RX FIFO head
+.equ RXN, 29                    ; page 2: {empty, 0, 0, 0, repeats} of the head, takes it
+.equ SNL, 30                    ; page 2: bits 7..0 of the entry RXN took
+.equ SNH, 31                    ; page 2: {snap_v, 0 x5, bits 9..8}
+.equ SPMH, 27                   ; page 3
+.equ QIET, 28                   ; page 3
+.equ Y_CTRL, 0x80
+.equ Y_PSEL, 0x81
+.equ Y_TQL, 0x85
+.equ Y_STAT, 0x87
+.equ Y_FAL, 0x88
+.equ Y_TUL, 0x92                ; class symbol, then TUH {cls, more, 0, 0, 0, bits 9..8}
+.equ Y_TUS, 0x94                ; {0, 0, H ready, H assembling, M ready, 0, 0, 0}
+.equ QCLK, 38                   ; disconnect: 38 clocks without a bit (with the synchronizers
+                                ; about 820 ns after the last edge; 5.4.8: 727 ns to 1 us)
+
+; ---------------------------------------------------------------- hart 0
+        ldi r0, 0
+        st r0, STATE            ; first: hart 1 waits on it
+        st r0, NTIME
+        st r0, NERR
+        st r0, LERR
+        st r0, NPKT
+        st r0, WP
+        ldi r0, 0x46            ; txp 4 (D P4, S P5), rxp 6 (D P6, S P7)
+        pbwrite PINS, r0
+        ldi r0, 1               ; table mode, one segment a bit: bit 0 low, bit 1 high
+        pbwrite W00, r0
+        pbwrite W10, r0
+        ldi r0, 0
+        pbwrite W01, r0
+        pbwrite W11, r0
+        ldi r0, 0xDC
+        pbwrite LVL, r0
+        ldi r0, 0x20            ; rpt: repeated symbols share one RX FIFO entry
+        pbwrite SMP, r0
+        ldi r0, 0x89            ; page 3: quiet watch on the pair, from the first change
+        pbwrite LEN, r0
+        ldi r0, 0x30
+        pbwrite SPMH, r0
+        ldi r0, 0x09            ; page 2; one-bit TXD entries (the reset bits)
+        pbwrite LEN, r0
+        ld r1, RUNL             ; RUNL 1 (50 Mbit/s in Run): SLNK seg1 from the start, so the
+        cmpi r1, 1              ; frame that runs from Started on switches to direct shift when
+        ldi r0, 0x0F            ; Run writes DIVI 1 (docs/pblock.md "Direct shift": a rate change in a
+        jnz sl_0                ; frame that started with seg1); seg1 does nothing at DIVI 5
+        ldi r0, 0x2F
+sl_0:   pbwrite SLNK, r0            ; SLNK pair_rx, pair_tx, sym_rx, sym_tx (+ seg1)
+        ldi r0, Y_PSEL          ; symbol layer: the SpaceWire character layer
+        pbwrite XIDX, r0
+        ldi r0, 0x11            ; PSEL pf 1, pc 1
+        pbwrite XDAT, r0
+        ldi r0, 0x08            ; MARK marker at bit 0
+        pbwrite XDAT, r0
+        ldi r0, 0x39            ; LENA LEN[1] 3, LEN[0] 9
+        pbwrite XDAT, r0
+        ldi r0, Y_FAL
+        pbwrite XIDX, r0
+        ldi r1, 7               ; FA = DA = ESC (1 1 1), FB = DB = FCT (1 0 0)
+        ldi r2, 1
+        ldi r0, 0
+        pbwrite XDAT, r1            ; FAL
+        pbwrite XDAT, r0            ; FAH
+        pbwrite XDAT, r2            ; FBL
+        pbwrite XDAT, r0            ; FBH
+        pbwrite XDAT, r1            ; DAL
+        pbwrite XDAT, r0            ; DAH
+        pbwrite XDAT, r2            ; DBL
+        pbwrite XDAT, r0            ; DBH
+        ldi r0, 0xFF
+        pbwrite XDAT, r0            ; DML
+        ldi r0, 3
+        pbwrite XDAT, r0            ; DMH
+        ldi r0, 0xA4            ; on, table mode, LSB first: the pair keeps its levels
+        pbwrite CTRL, r0
+ereset: ldi r0, Y_TUS           ; ErrorReset (5.5.7.2): a time-code still in the H unit (ready
+        pbwrite XIDX, r0            ; or assembling, not yet on the line) is emptied by the symbol
+        pbread r0, XDAT            ; layer off below; hart 1 counts it from TDH (before STATE 0)
+        ldi r1, 0x30
+        and r0, r1
+        st r0, TDH
+        ldi r0, Y_CTRL          ; symbol layer off, no more bits
+        pbwrite XIDX, r0
+        ldi r0, 0
+        pbwrite XDAT, r0
+        ldi r0, 0x01            ; flush the TX FIFO, stop the line
+        pbwrite CMD, r0
+        tset 160                ; 6.4 us from the stop of the line; with the nop, rdp below
+        nop                     ; sees the pins after the stop (one clock) and the pad inputs
+        rdp r0                  ; the lines as they stopped: D = P4, S = P5
+        ldi r1, 0x30
+        and r1, r0              ; {S, D}
+        jz er_c                 ; D = S = 0: nothing to reset
+        cmpi r1, 0x30
+        jnz er_one
+        ldi r0, 1               ; D = S = 1 (5.4.4 d, e): bit 1 (S falls), then bit 0 (D
+        pbwrite TXD, r0             ; falls one Run bit, 2 clocks = 40 ns, later)
+er_one: ldi r0, 0               ; one line high: bit 0 drops it (D = 0, S = 1: S toggles;
+        pbwrite TXD, r0             ; D = 1, S = 0: D falls), as soon after the stop as possible
+er_c:
+        ldi r0, 5               ; 10 Mbit/s (5.4.10.1) from here on, for the restart (a reset
+        pbwrite DIVI, r0            ; bit still queued may take it: 5 clocks, inside 5.4.4 e)
+        ldi r0, 0x89            ; quiet watch off (re-armed in ErrorWait)
+        pbwrite LEN, r0
+        ldi r0, 0
+        pbwrite QIET, r0
+        ldi r0, 0x09
+        pbwrite LEN, r0
+        ldi r0, 0
+        st r0, STATE
+        st r0, ERRQ
+        ldi r4, 0               ; r4 = receive credit
+        ldi r7, 0               ; r7 = FCTs received
+        st r7, FCTC
+        ld r3, WP               ; r3 = ring write index (hart 1 drops what it holds)
+er_t:   twait
+        ld r0, MODE
+        ldi r1, 4
+        and r0, r1
+        jz ew_in
+        tset 160
+        jmp er_t                ; LinkDisabled: stay
+ew_in:  tset 320                ; ErrorWait 12.8 us, counted from its start
+        ldi r0, Y_STAT          ; clear the layer's sticky bits
+        pbwrite XIDX, r0
+        ldi r0, 0xF0
+        pbwrite XDAT, r0
+        ldi r0, 0xFF            ; and every FLAG bit (quiet, over)
+        pbwrite FLAG, r0
+        ldi r0, 0x89            ; ErrorWait (5.5.7.3): receiver on, disconnect watch armed
+        pbwrite LEN, r0
+        ldi r0, QCLK
+        pbwrite QIET, r0
+        ldi r0, 0x09
+        pbwrite LEN, r0
+        ldi r0, 0x02            ; RX flush: the layer's history restarts
+        pbwrite CMD, r0
+        ldi r0, Y_CTRL
+        pbwrite XIDX, r0
+        ldi r0, 0xFE            ; everything but tx_on
+        pbwrite XDAT, r0
+        ldi r5, 0               ; r5 = gotNull seen
+        ldi r0, 1
+        st r0, STATE
+ew_l:   call chk
+        tgeth r0
+        tgetl r1
+        or r0, r1
+        jnz ew_l
+        ldi r0, 2               ; Ready (5.5.7.4)
+        st r0, STATE
+rd_l:   ld r0, MODE
+        shr r0                  ; C = LinkStart
+        jc start
+        call chk
+        ld r0, MODE
+        shr r0
+        shr r0                  ; C = AutoStart
+        jnc rd_l
+        cmpi r5, 0              ; gotNull
+        jz rd_l
+start:  ldi r0, Y_CTRL          ; Started (5.5.7.5): transmitter on, Nulls only
+        pbwrite XIDX, r0
+        ldi r0, 0xFF            ; CTRL all on: drop and fill pairs, odd parity, rx, tx
+        pbwrite XDAT, r0
+        ldi r0, 3
+        st r0, STATE
+        tset 320
+st_l:   cmpi r5, 0
+        jnz st_g
+        call chk
+        jmp st_t
+st_g:   pbread r1, FLAG            ; after gotNull: a Null sent goes to Connecting before any
+        shl r1                  ; character is judged, so the far end's first FCT, which may
+        jc ereset               ; follow its first Null closely, is taken in Connecting
+        ldi r0, Y_STAT
+        pbwrite XIDX, r0
+        pbread r1, XDAT
+        mov r0, r1
+        ldi r2, 0x40            ; the layer's "fill sent": a Null sent
+        and r0, r2
+        jnz conn
+        ldi r0, 0x10            ; parity error
+        and r1, r0
+        jnz ereset
+        pbread r0, STAT
+        ldi r1, 4               ; rx empty
+        and r0, r1
+        jz ereset
+st_t:   tgeth r0
+        tgetl r1
+        or r0, r1
+        jnz st_l
+        jmp ereset              ; 12.8 us without the other end
+conn:   ldi r0, 4               ; Connecting (5.5.7.6): hart 1 plans one FCT per 8 N-Chars of room
+        st r0, STATE
+        ldi r5, 0               ; r5 = an FCT sent
+        tset 320
+cn_l:   pbread r1, FLAG            ; disconnect
+        shl r1
+        jc ereset
+        ldi r0, Y_STAT
+        pbwrite XIDX, r0
+        pbread r1, XDAT
+        mov r0, r1
+        ldi r2, 0x10            ; parity error
+        and r0, r2
+        jnz ereset
+        pbread r2, RXH
+        pbread.nb r0, RXD
+        jz cn_q
+        cmpi r0, 1              ; FCT (flag 1, type 0, bits 9..8 0)
+        jnz ereset              ; an N-Char, a broadcast code: an error
+        cmpi r2, 0
+        jnz ereset
+        addi r7, 1              ; gotFCT
+        st r7, FCTC
+cn_q:   ldi r0, Y_TUS
+        pbwrite XIDX, r0
+        pbread r1, XDAT
+        ldi r0, 0x08
+        and r1, r0
+        jnz cn_t                ; class M holds the FCT: not loaded yet
+        cmpi r5, 0              ; an FCT sent (M empty after it) and gotFCT: Run
+        jz cn_f
+        cmpi r7, 0
+        jnz run_in
+cn_f:   ld r0, TXP              ; an FCT from hart 1
+        cmpi r0, 2
+        jnz cn_t
+        ldi r0, Y_TUL           ; the FCT into class M
+        pbwrite XIDX, r0
+        ldi r0, 1
+        pbwrite XDAT, r0
+        ldi r0, 0x80            ; TUH: cls 2 (M), one symbol
+        pbwrite XDAT, r0
+        ldi r0, 0
+        st r0, TXP
+        addi r4, 8
+        ldi r5, 1
+cn_t:   tgeth r0
+        tgetl r1
+        or r0, r1
+        jnz cn_l
+        jmp ereset
+run_in: ldi r0, 5               ; Run (5.5.7.7)
+        st r0, STATE
+        ld r0, RUNL             ; the operating rate (5.4.10.4)
+        cmpi r0, 0
+        jnz ri_1
+        ldi r0, 5
+ri_1:   pbwrite DIVI, r0            ; RUNL 1 with SLNK seg1 (set at the start): direct shift from here
+        ldi r0, 0
+        st r0, PH
+        ldi r5, 0x80            ; r5 = RXN bit 7, rx empty
+; Run: every symbol received is taken first; the work for the line and the checks are cut
+; into short steps, one per pass with the RX FIFO empty, so a symbol never waits long.
+; RXN takes the whole head entry in one read (its value and repeats in one transaction, so
+; no merge or pop comes between); r6 = the copies left after this one.
+run:    pbread r6, RXN
+        test r6, r5
+        jnz r_idle              ; rx empty
+        pbread r1, SNL             ; bits 7..0 of the entry taken
+        pbread r2, SNH             ; bits 9..8
+        rrc r2                  ; C = bit 8 (data bit 7)
+        rrc r1                  ; r1 = data byte or the control type, C = flag
+        jc r_ctl
+r_data: addi r4, -1              ; a data character; C = 0: there was no receive credit
+        jnc cr_err
+        stx r1, 1:[r3]          ; ring data at 0x100 + i (its flag is 0)
+        addi r3, 1              ; the ring index wraps at 256
+        st r3, WP
+        st r7, FCTC             ; FCTs are counted in r7, stored on the paths with slack
+        addi r6, -1             ; C = 1: another copy of the same character
+        jc r_data
+        jmp run
+r_ctl:  jnz r_end               ; Z from rrc r1: type 0, an FCT
+        addi r7, 1              ; FCT: eight more N-Chars may be sent (5.5.4 e)
+        add r7, r6              ; and one per repeat
+        jmp run
+r_end:  cmpi r1, 3
+        jz r_esc
+r_e1:   addi r4, -1              ; EEP (1) or EOP (2): into the ring with its flag
+        jnc cr_err
+        stx r1, 2:[r3]          ; ring flag at 0x200 + i
+        addi r3, 1
+        st r3, WP
+        addi r6, -1
+        jc r_e1
+        jmp run
+r_esc:  cmpi r6, 0              ; ESC: the next symbol must be a data character (5.4.8)
+        jnz esc_err             ; ESC ESC
+re_w:   pbread r1, FLAG
+        shl r1
+        jc dc_err
+        pbread r6, RXN
+        test r6, r5
+        jnz re_w
+        pbread r1, SNL
+        pbread r2, SNH
+        rrc r2
+        rrc r1
+        jc esc_err              ; ESC then EOP, EEP or ESC (ESC FCT is dropped as a Null)
+        st r1, TIME             ; a broadcast code (5.6.3)
+        ld r0, NTIME
+        addi r0, 1
+        st r0, NTIME
+        addi r6, -1             ; the repeats are data characters equal to its value
+        jc r_data
+        jmp run
+; The receive budget (docs/pblock.md, RX FIFO): the RX FIFO merges only a symbol equal to the last
+; one; with two entries (before B6) an entry had to be taken before a third different symbol
+; arrived: at 10 Mbit/s a control character (4 bits) is 10 ticks, two are 20, so every path
+; from one RXN read to the next is at most 19 ticks (a data character, 10 bits, is 25 ticks).
+; The sixteen entries of B6b leave more room; the 19 ticks are kept.
+; Longest paths from run to the next RXN read, in ticks (one instruction a tick):
+;   FIFO empty, step t0 to p3      17   t0 to cn, cm or ch 18   p4 18
+;   FIFO empty, step tn (N-Char)   16   tm (FCT) 17   th1 15   th2 18 (time-code, two steps)
+;   a data character 17, an EOP or EEP 19, an FCT 12, an ESC to the wait for its data 16
+; Each further copy of a repeated entry is 8 ticks (data) or 7 (EOP, EEP), less than a
+; symbol. A sustained stream is a rate limit, not a gap: data 17 and EOP/EEP 19 ticks against
+; 25 and 10 on the line, so data, EOP, EEP again and again (45 ticks) needs 55; the receive
+; credit window of 16 (hart 1) keeps what the other end may send ahead within what the RX FIFO
+; holds (docs/spacewire.md, Limits). One step per pass; PH (0x15) is the next step.
+r_idle: ld r0, PH
+        jtab r0
+        jmp t0                  ; 0 check what hart 1 hands over (TXP) and room in its class
+        jmp tn                  ; 1 an N-Char into the queue
+        jmp p4                  ; 2 the parity and transmit credit checks
+        jmp tm                  ; 3 an FCT into class M
+        jmp th1                 ; 4 a time-code into class H: ESC
+        jmp th2                 ; 5 and its data character
+t0:     ld r0, TXP              ; (TXP 0 nothing, 1 an N-Char, 2 an FCT, 3 a time-code)
+        jtab r0
+        jmp p3
+        jmp cn
+        jmp cm
+        jmp ch
+cn:     ldi r1, Y_STAT          ; the queue: entries[1:0] below 2
+        pbwrite XIDX, r1
+        pbread r1, XDAT
+        ldi r2, 2
+        and r1, r2
+        jnz run                 ; full: look again (a busy line is at most 56 N-Chars
+        ldi r0, 1               ; without a new FCT, then the checks run)
+        st r0, PH
+        jmp run
+cm:     ldi r1, Y_TUS
+        pbwrite XIDX, r1
+        pbread r1, XDAT
+        ldi r2, 0x08            ; M ready
+        and r1, r2
+        jnz run
+        ldi r0, 3
+        st r0, PH
+        jmp run
+ch:     ldi r1, Y_TUS
+        pbwrite XIDX, r1
+        pbread r1, XDAT
+        ldi r2, 0x30            ; H ready or assembling
+        and r1, r2
+        jnz run
+        ldi r0, 4
+        st r0, PH
+        jmp run
+tn:     ldi r1, Y_TQL           ; an N-Char into the queue
+        pbwrite XIDX, r1
+        ld r1, TXL
+        pbwrite XDAT, r1
+        ld r1, TXH
+        pbwrite XDAT, r1            ; TQH: queued
+        ldi r1, 0
+        st r1, TXP
+        st r1, PH
+        jmp run
+tm:     ldi r1, Y_TUL           ; an FCT (credit + 8) into class M
+        pbwrite XIDX, r1
+        addi r4, 8
+        ldi r1, 1
+        pbwrite XDAT, r1
+        ldi r1, 0x80            ; TUH: cls 2 (M), one symbol
+        pbwrite XDAT, r1
+        ldi r1, 0
+        st r1, TXP
+        st r1, PH
+        jmp run
+th1:    ldi r1, Y_TUL           ; a time-code: one unit of class H, ESC then the data
+        pbwrite XIDX, r1            ; character; the line takes it only when both are written
+        ldi r0, 7
+        pbwrite XDAT, r0
+        ldi r0, 0x60            ; TUH: cls 1 (H), more = 1
+        pbwrite XDAT, r0
+        ldi r0, 5
+        st r0, PH
+        jmp run
+th2:    ldi r0, Y_TUL
+        pbwrite XIDX, r0
+        ld r1, TXL
+        pbwrite XDAT, r1
+        ld r1, TXH
+        ldi r0, 0x40            ; TUH: cls 1 (H), more = 0, bits 9..8
+        or r1, r0
+        pbwrite XDAT, r1
+        ldi r1, 0
+        st r1, TXP
+        st r1, PH
+        jmp run
+p3:     st r7, FCTC
+        pbread r1, FLAG            ; quiet (disconnect) or over (an RX word dropped)
+        ldi r0, 0x84
+        and r1, r0
+        jnz fl_err
+        ldi r0, 2
+        st r0, PH
+        jmp run
+p4:     ldi r1, Y_STAT          ; the layer's parity error
+        pbwrite XIDX, r1
+        pbread r1, XDAT
+        ldi r0, 0x10
+        and r1, r0
+        jnz pa_err
+        ld r0, ERRQ             ; hart 1 saw a transmit credit error
+        cmpi r0, 0
+        jnz r_fail
+        ldi r0, 0
+        st r0, PH
+        jmp run
+fl_err: shl r1
+        jnc ov_err
+dc_err: ldi r0, 0x40
+        jmp r_fail
+cr_err: ldi r0, 1               ; an N-Char with no receive credit (5.5.5)
+        jmp r_fail
+pa_err: ldi r0, 0x20
+        jmp r_fail
+esc_err: ldi r0, 0x10
+        jmp r_fail
+ov_err: ldi r0, 0x08
+r_fail: st r0, LERR
+        ld r0, NERR
+        addi r0, 1
+        st r0, NERR
+        jmp ereset
+
+; chk (ErrorWait, Ready, Started): a disconnect, or after gotNull a parity error or any
+; character, goes to ErrorReset. Before gotNull what is received is not a character
+; (the receiver looks for the first Null, 5.4.6): symbols are dropped, and a parity error
+; restarts the layer one bit later (a receiver that started inside a character).
+; r5 = gotNull seen; the first time the layer drops a Null, what came before it goes.
+chk:    pbread r1, FLAG
+        shl r1
+        jc ck_x
+        ldi r0, Y_STAT
+        pbwrite XIDX, r0
+        pbread r1, XDAT
+        cmpi r5, 0
+        jnz ck_g
+        mov r0, r1
+        shl r0                  ; C = drop seen: gotNull
+        jc ck_n
+        ldi r0, 0x10
+        and r1, r0
+        jz ck_d
+        ldi r0, 0x02            ; RX flush: s_sync
+        pbwrite CMD, r0
+        ldi r0, Y_STAT
+        pbwrite XIDX, r0
+        ldi r0, 0x10
+        pbwrite XDAT, r0
+ck_d:   pbread.nb r0, RXD
+        ret
+ck_n:   ldi r5, 1
+ck_dr:  pbread.nb r0, RXD          ; drop what came before the first Null
+        jnz ck_dr
+        ret
+ck_g:   ldi r0, 0x10
+        and r1, r0
+        jnz ck_x
+        pbread r0, STAT
+        ldi r1, 4               ; rx empty
+        and r0, r1
+        jz ck_x
+        ret
+ck_x:   jmp ereset              ; out of the call: one level, nothing to unwind
+
+; ---------------------------------------------------------------- hart 1
+.org 512                        ; hart 1 in the second program segment
+; Outside Connecting and Run it follows the write index and forgets what it planned. In
+; Connecting and Run it plans FCTs: the N-Chars held in the ring plus the receive credit
+; planned stay at most 16 (the receive credit window, B7; 56 before), one FCT whenever 8 more
+; fit (5.5.4 k, o, p: a lower receive credit maximum than 56 is allowed): with F8 = RP at the
+; reset plus 8 x FCTs planned (mod 256), held + planned credit = (F8 - RP) mod 256. The
+; transmit credit (FCTs received from the other end, at most 56, h1_ce) is not changed.
+; It hands hart 0 one thing at a time in TXP (1 an N-Char, 2 an FCT, 3 a time-code; TXL,
+; TXH its value), in the order of 5.5.6: a time-code (Run), an FCT, an N-Char with transmit
+; credit (Run; 5.5.4 d, f). The next N-Char is read from the ring before the slot is free
+; (r6 1 data, 2 an end; r1, r2 its value), so it is handed over a few ticks after hart 0
+; has taken the last one.
+hart1:  ldi r0, 0               ; ring flags 0 (then hart 1 clears each one it reads);
+        ldi r1, 0               ; 15 us, done before hart 0 reaches Connecting (19.2 us)
+        st r0, NTDROP
+        st r0, BCP              ; nothing waiting yet (h1_rst counts what BCP, TXP and TDH hold)
+        st r0, TXP
+        st r0, TDH
+clr_f:  stx r0, 2:[r1]
+        addi r1, 1
+        stx r0, 2:[r1]
+        addi r1, 1
+        stx r0, 2:[r1]
+        addi r1, 1
+        stx r0, 2:[r1]
+        addi r1, 1
+        jnz clr_f
+        ld r4, WP               ; r4 = ring read index: nothing held yet
+h1_rst: ld r0, WP               ; the N-Chars dropped (r4 up to WP) lose their flags here: an EOP
+h1_cf:  cmp r4, r0              ; or EEP flag left behind would make the data character written
+        jz h1_cd                ; at that place one turn of the ring later a packet end
+        ldi r1, 0
+        stx r1, 2:[r4]
+        addi r4, 1
+        jmp h1_cf
+h1_cd:  ld r0, BCP              ; a time-code waiting in BCP is dropped at an ErrorReset
+        cmpi r0, 0              ; (5.5.7.2 b 1) and counted for the host
+        jz h1_cz
+        ld r0, NTDROP
+        addi r0, 1
+        st r0, NTDROP
+h1_cz:  ld r0, TXP              ; a time-code handed to hart 0 but not taken
+        cmpi r0, 3
+        jnz h1_cy
+        ld r0, NTDROP
+        addi r0, 1
+        st r0, NTDROP
+h1_cy:  ld r0, TDH              ; a time-code hart 0 found in the H unit at its ErrorReset
+        cmpi r0, 0
+        jz h1_cx
+        ld r0, NTDROP
+        addi r0, 1
+        st r0, NTDROP
+        ldi r0, 0
+        st r0, TDH
+h1_cx:  ldi r0, 0
+        st r0, TXP
+        st r0, BCP
+        st r0, ERRQ             ; a credit check of the last Run that read FCTC after hart 0
+                                ; cleared it (ErrorReset) is dropped here, before any new Run
+        ldi r7, 0               ; r7 = FCTs planned, not yet handed over
+        ldi r6, 0               ; r6 = the N-Char read ahead: 0 none
+        ldi r3, 0               ; r3 = N-Chars sent since Run began
+        st r3, NSENT
+        ld r4, WP               ; r4 = ring read index
+        st r4, RP
+        mov r5, r4              ; r5 = F8, counted from the read index: no credit planned yet
+        rxb.nb r1               ; a time-code from the host outside Run is dropped (5.5.9 a)
+        jz h1_rn                ; and counted for the host
+        ld r1, NTDROP
+        addi r1, 1
+        st r1, NTDROP
+h1_rn:  ld r0, STATE
+        cmpi r0, 4
+        jc h1_rst
+h1_l:   ld r0, STATE
+        cmpi r0, 4
+        jc h1_rst
+        mov r0, r5              ; room for 8 more within 16: plan an FCT
+        sub r0, r4
+        cmpi r0, 9
+        jnc h1_p
+        addi r5, 8
+        addi r7, 1
+h1_p:   cmpi r6, 0
+        jnz h1_w                ; one is read ahead already
+        ld r0, STATE
+        cmpi r0, 5
+        jnz h1_w
+        ld r1, WP
+        cmp r1, r4
+        jz h1_w                 ; nothing held
+        ld r0, FCTC             ; transmit credit = 8 x FCTs - N-Chars sent
+        shl r0
+        shl r0
+        shl r0
+        sub r0, r3
+        jz h1_w
+        cmpi r0, 57
+        jnc h1_ce
+        ldx r0, 2:[r4]          ; the flag
+        cmpi r0, 0
+        jnz h1_e
+        ldx r0, 1:[r4]          ; data d: value d << 1
+        mov r1, r0
+        shl r1
+        ldi r2, 0
+        rlc r2
+        ldi r6, 1
+        jmp h1_w
+h1_e:   shl r0                  ; EEP (1) -> 3, EOP (2) -> 5: 1 | type << 1
+        addi r0, 1
+        mov r1, r0
+        ldi r2, 0
+        ldi r6, 2
+h1_w:   ld r0, TXP
+        cmpi r0, 0
+        jz h1_go
+        ld r0, STATE            ; the slot is busy: wait here, read ahead first if nothing is
+        cmpi r0, 4
+        jc h1_rst
+h1_wr:  ld r0, STATE            ; a time-code from the host (Run) waits in BCP
+        cmpi r0, 5
+        jnz h1_wx
+        ld r0, BCP
+        cmpi r0, 0
+        jnz h1_wn
+        rxb.nb r0
+        jz h1_wn
+        shl r0                  ; data character d: value d << 1, C = d7
+        st r0, BCL
+        ldi r0, 0
+        rlc r0
+        st r0, BCH
+        ldi r0, 1
+        st r0, BCP
+h1_wn:  cmpi r6, 0
+        jz h1_l
+        jmp h1_w
+h1_wx:  rxb.nb r0               ; outside Run a time-code from the host is dropped (5.5.9 a),
+        jz h1_wn                ; not kept for the next Run, and counted for the host
+        ld r0, NTDROP
+        addi r0, 1
+        st r0, NTDROP
+        jmp h1_wn
+h1_go:  ld r0, BCP              ; the slot is free: a time-code, an FCT, the N-Char read ahead
+        cmpi r0, 0
+        jnz h1_bc
+        cmpi r7, 0
+        jnz h1_f
+        cmpi r6, 0
+        jz h1_wr
+        st r1, TXL
+        st r2, TXH
+        ldi r0, 1
+        st r0, TXP
+        cmpi r6, 2
+        jnz h1_a
+        ldi r0, 0
+        stx r0, 2:[r4]          ; clear the flag for the next turn of the ring
+        ld r0, NPKT
+        addi r0, 1
+        st r0, NPKT
+h1_a:   ldi r6, 0
+        addi r4, 1
+        st r4, RP
+        addi r3, 1
+        st r3, NSENT
+        jmp h1_l
+h1_bc:  ld r0, BCL
+        st r0, TXL
+        ld r0, BCH
+        st r0, TXH
+        ldi r0, 0
+        st r0, BCP
+        ldi r0, 3
+        st r0, TXP
+        jmp h1_l
+h1_f:   ldi r0, 1               ; FCT: value 1 (flag 1, type 0)
+        st r0, TXL
+        ldi r0, 0
+        st r0, TXH
+        ldi r0, 2
+        st r0, TXP
+        addi r7, -1
+        jmp h1_l
+h1_ce:  ldi r0, 2               ; transmit credit above 56 (5.5.5)
+        st r0, ERRQ
+        jmp h1_w

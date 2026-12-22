@@ -1,0 +1,14 @@
+# 공유 SRAM 중재기(pe_shm) 단독으로 test_shm_unit.py 를 돌리는 Makefile (PDK SRAM 동작 모델)
+# Usage: make -f Makefile.shmunit -B [SHM_SRC=<dir with pe_shm.v>] [COCOTB_TEST_FILTER=<test>]
+
+SIM ?= icarus
+TOPLEVEL_LANG ?= verilog
+SHM_SRC ?= $(PWD)/../src
+SIM_BUILD = sim_build/shmunit
+M512 = $(PWD)/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist
+VERILOG_SOURCES = $(SHM_SRC)/pe_shm.v $(M512)/RM_IHPSG13_1P_core_behavioral_bm_bist.v $(M512)/RM_IHPSG13_1P_512x16_c2_bm_bist.v
+COMPILE_ARGS += -DFUNCTIONAL
+TOPLEVEL = pe_shm
+COCOTB_TEST_MODULES ?= test_shm_unit
+
+include $(shell cocotb-config --makefiles)/Makefile.sim

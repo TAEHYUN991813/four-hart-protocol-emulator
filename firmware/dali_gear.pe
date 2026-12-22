@@ -1,0 +1,572 @@
+; DALI control gear(IEC 62386-101/102 일부): forward frame 의 Manchester 반 bit 폭 판정과 해독, 주소(short, group, broadcast), DAPC, 질의에 대한 backward frame 송신, 두 번 보내기 설정 명령
+; IEC 62386 itself was not read. Sources:
+;   TI SLAA422A (DALI with the MSP430): forward frame = start bit, address byte, data
+;     byte, two stop bits; backward frame = start bit, data byte, two stop bits;
+;     Manchester; 7 to 22 Te from a forward frame to its backward frame.
+;   Microchip PIC UART DALI mode: forward to backward 5.5 to 10.5 ms (IEC 62386-101
+;     edition 2); 1200 baud.
+;   US patent 8,680,969 quoting IEC 62386: half bit 334 to 500 us.
+;   python-dali (sde1000), dali/gear/general.py and dali/address.py, written from
+;     IEC 62386-102: command numbers, address byte layouts, QUERY STATUS bits, which
+;     commands must be sent twice and which use DTR0.
+;   test/test_pegen.py and firmware/gen/dali_tx.json: 1 = low then high.
+;
+; P = DP, the DALI line at logic level: idle high, a gear sends by pulling it low (open
+; drain). Te = 10417 ticks (416.68 us). One hart.
+;
+; Receiver. Every time between edges must be one half bit (333.3 to 500 us) or two (666.7
+; to 1000 us); anything else, or the line low for longer, drops the frame (NERR). No edge
+; for 3 Te with the line high ends the frame. 16 data bits: a forward frame for control
+; gear; any other count (8: another gear's backward frame, 24: an IEC 62386-103 frame)
+; is counted in NOTH and ignored.
+;
+; Control gear. Data memory (host DATA_W while stopped, DATA_R any time):
+;   0 MAGIC: 0xDA when bytes 1 to 3 and 5 to 7 hold settings. Any other value at the start sets
+;     the defaults: short address none (0xFF), no groups, MAX 254, MIN 1, POWER ON 254.
+;   1 SA short address 0 to 63 or 0xFF   2, 3 groups 0 to 7, 8 to 15 (bit = group)
+;   4 ACTUAL LEVEL  5 MAX LEVEL  6 MIN LEVEL  7 POWER ON LEVEL  8 DTR0
+;   (4 to 7 in the order of the queries 0xA0 to 0xA3, 2 and 3 of 0xC0 and 0xC1)
+;   9 status: bit 3 limit error, bit 7 power failure (set at the start)
+;   10 to 12 pending send-twice command: flag, address byte, opcode
+;   13 ELAP: ms since the last frame ended (1 ms base period, saturates at 255)
+;   14 NFRM 16-bit frames  15 NERR frame errors  16 NOTH frames of other lengths
+;   17, 18 the last 16-bit frame
+; The physical minimum is 1. There is no fading: a new level takes effect at once.
+; Addressing: 0AAAAAAS short, 100GGGGS group, 1111110S unaddressed (only without a short
+; address), 1111111S broadcast; 101xxxx1 and 110xxxx1 special commands (DTR0 = 0xA3).
+; S = 0: direct arc power (DAPC) with the second byte: 255 nothing, 0 off, otherwise
+; clamped to MIN..MAX (limit error when clamped). S = 1: a command:
+;   0 OFF, 5 RECALL MAX LEVEL, 6 RECALL MIN LEVEL (arc power commands clear the power
+;   failure bit and set or clear the limit error);
+;   sent twice within 100 ms, nothing in between: 0x20 RESET, 0x2A SET MAX LEVEL,
+;   0x2B SET MIN LEVEL, 0x2D SET POWER ON LEVEL (from DTR0), 0x60 + g ADD TO GROUP,
+;   0x70 + g REMOVE FROM GROUP, 0x80 SET SHORT ADDRESS (DTR0 = 0AAAAAA1 or 0xFF);
+;   queries, answered with a backward frame 18 Te (7.5 ms) after the forward frame ends:
+;   0x90 STATUS, 0x91 CONTROL GEAR PRESENT, 0x93 LAMP POWER ON, 0x94 LIMIT ERROR,
+;   0x95 RESET STATE, 0x96 MISSING SHORT ADDRESS, 0x98 CONTENT DTR0, 0xA0 ACTUAL
+;   LEVEL, 0xA1 MAX LEVEL, 0xA2 MIN LEVEL, 0xA3 POWER ON LEVEL, 0xC0, 0xC1 GROUPS.
+;   A yes/no query answers 0xFF for yes and nothing for no. Other commands are ignored.
+.equ DP, 0
+.equ TEH, 0x28          ; Te = 10417 ticks
+.equ TEL, 0xB1
+.equ RUNH, 0x7A         ; 3 Te = 31251 ticks: timeout for the next edge
+.equ RUNL, 0x13
+.equ PERH, 0x61         ; idle base period 1 ms = 25000 ticks
+.equ PERL, 0xA8
+.equ PMH, 0x61          ; the same less the 4 ticks from a waitp.to timeout to its tsetr
+.equ PML, 0xA4
+; Frozen timer v after a run of e ticks: v = RUN + 7 - e (meas restarts 7 ticks after
+; the edge). Short: e 8333 to 12500 -> v 18758 to 22925; long: e 16667 to 25000 ->
+; v 6258 to 14591.
+.equ E1H, 0x59          ; 22926: shorter than a half bit
+.equ E1L, 0x8E
+.equ S1H, 0x49          ; 18758
+.equ S1L, 0x46
+.equ E2H, 0x39          ; 14592: between a half bit and two
+.equ E2L, 0x00
+.equ L1H, 0x18          ; 6258
+.equ L1L, 0x72
+.equ TWMAX, 82          ; second of a pair: starts at most 82 ms after the first ended
+.equ MAGIC, 0
+.equ SA, 1
+.equ G0, 2
+.equ G1, 3
+.equ ACT, 4
+.equ MAXL, 5
+.equ MINL, 6
+.equ PONL, 7
+.equ DTR0, 8
+.equ STAT, 9
+.equ PEND, 10
+.equ PA, 11
+.equ PO, 12
+.equ ELAP, 13
+.equ NFRM, 14
+.equ NERR, 15
+.equ NOTH, 16
+.equ LA, 17
+.equ LO, 18
+
+        rel DP
+        ld r0, MAGIC
+        cmpi r0, 0xDA
+        jz warm
+        ldi r0, 0xFF
+        st r0, SA
+        ldi r0, 0
+        st r0, G0
+        st r0, G1
+        st r0, DTR0
+        ldi r0, 254
+        st r0, MAXL
+        st r0, PONL
+        ldi r0, 1
+        st r0, MINL
+        ldi r0, 0xDA
+        st r0, MAGIC
+warm:   ldi r0, 0
+        st r0, PEND
+        st r0, NFRM
+        st r0, NERR
+        st r0, NOTH
+        st r0, STAT
+        ld r4, PONL             ; power on: POWER ON LEVEL, clamped like DAPC
+        cmpi r4, 0xFF
+        jnz w1
+        ldi r4, 254
+w1:     call arc
+        ld r0, STAT
+        ldi r7, 0x80            ; power failure: no arc power command since power-on
+        or r0, r7
+        st r0, STAT
+idle0:  ldi r6, 0
+        st r6, ELAP
+        ldi r0, PERH
+        ldi r7, PERL
+        tsetr r0, r7
+idle:   waitp.to DP, 0
+        jz itick
+        call meas               ; restart the timer as at every edge
+        ld r6, ELAP             ; r6: ms since the last frame
+        ldi r3, 0
+        ldi r4, 0
+        ldi r5, 0
+; State BS: start bit, low half. Next edge: rising, after one half bit.
+        waitp.to.frz DP, 1
+        jz ferr
+        call meas
+        call cls
+        cmpi r0, 1
+        jnz ferr
+; State M1: middle of a 1 bit, line high.
+sm1:    waitp.to.frz DP, 0
+        jz fend1
+        call meas
+        call cls
+        cmpi r0, 1
+        jz sb1
+        call e0                 ; two half bits: the next bit is a 0
+; State M0: middle of a 0 bit, line low.
+sm0:    waitp.to.frz DP, 1
+        jz ferr
+        call meas
+        call cls
+        cmpi r0, 1
+        jz sb0
+        call e0
+        addi r4, 1              ; a 1
+        jmp sm1
+; State B1: boundary after a 1, line low; the next bit is a 1.
+sb1:    waitp.to.frz DP, 1
+        jz ferr
+        call meas
+        call cls
+        cmpi r0, 1
+        jnz ferr
+        call e0
+        addi r4, 1
+        jmp sm1
+; State B0: boundary after a 0, line high; the next bit is a 0.
+sb0:    waitp.to.frz DP, 0
+        jz fend0
+        call meas
+        call cls
+        cmpi r0, 1
+        jnz ferr
+        call e0
+        jmp sm0
+
+itick:  ldi r0, PMH              ; next period from the timeout: 4 ticks spent already
+        ldi r7, PML
+        tsetr r0, r7
+        ld r0, ELAP
+        addi r0, 1
+        jc idle
+        st r0, ELAP
+        jmp idle
+
+ferr:   ld r0, NERR             ; then wait for 3 Te of idle line
+        addi r0, 1
+        st r0, NERR
+fe1:    waitp DP, 1
+        call meas
+        waitp.to DP, 0
+        jnz fe1
+        jmp idle0
+
+; Frame end. Backward frame 18 Te after the end of the forward frame: the last edge was
+; the end (B0) or one half bit before it (M1); the timeout came 3 Te after that edge.
+fend1:  ldi r1, 16
+        jmp fend
+fend0:  ldi r1, 15
+fend:   ldi r0, TEH
+        ldi r7, TEL
+        tsetr r0, r7            ; Te grid for the settling time and the answer
+        cmpi r5, 16
+        jz f16
+        ld r0, NOTH
+        addi r0, 1
+        st r0, NOTH
+        jmp idle0
+f16:    ld r0, NFRM
+        addi r0, 1
+        st r0, NFRM
+        st r3, LA
+        st r4, LO
+        ld r0, PEND             ; any 16-bit frame ends a pending pair
+        ldi r7, 0
+        st r7, PEND
+        cmpi r0, 0
+        jz adr
+        cmpi r6, TWMAX+1
+        jnc adr
+        ld r0, PA
+        cmp r0, r3
+        jnz adr
+        ld r0, PO
+        cmp r0, r4
+        jz xcfg
+; Address byte r3, second byte r4. r6 = settling periods for an answer.
+adr:    mov r6, r1
+        mov r0, r3
+        shl r0
+        jc ad1
+        shr r0                  ; 0AAAAAAS: (A >> 1) & 63
+        shr r0
+        ld r7, SA
+        cmp r0, r7
+        jz forus
+        jmp idle0
+ad1:    mov r0, r3
+        ldi r7, 0xE0
+        and r0, r7
+        cmpi r0, 0x80
+        jz grp
+        cmpi r0, 0xA0
+        jz spc
+        cmpi r0, 0xC0
+        jz spc
+        mov r0, r3
+        ldi r7, 0xFE
+        and r0, r7
+        cmpi r0, 0xFE
+        jz forus
+        cmpi r0, 0xFC
+        jnz idle0
+        ld r0, SA
+        cmpi r0, 0xFF
+        jz forus
+        jmp idle0
+grp:    mov r0, r3              ; 100GGGGS
+        shr r0
+        ldi r7, 15
+        and r0, r7
+        ld r7, G0
+        cmpi r0, 8
+        jc gr1
+        ld r7, G1
+        addi r0, 0xF8
+gr1:    cmpi r0, 0
+        jz gr3
+gr2:    shr r7
+        djnz r0, gr2
+gr3:    ldi r0, 1
+        and r7, r0
+        jz idle0
+        jmp forus
+spc:    cmpi r3, 0xA3           ; DTR0 data
+        jnz idle0
+        st r4, DTR0
+        jmp idle0
+
+forus:  ldi r7, 1
+        and r7, r3
+        jnz cmdx
+        cmpi r4, 0xFF           ; DAPC: MASK changes nothing (no fading here)
+        jz idle0
+        call arc
+        jmp idle0
+cmdx:   cmpi r4, 0
+        jz c0
+        cmpi r4, 5
+        jz c5
+        cmpi r4, 6
+        jz c6
+        cmpi r4, 0x90
+        jnc qry
+        cmpi r4, 0x20           ; send-twice commands: wait for the repeat
+        jz pend
+        cmpi r4, 0x2A
+        jz pend
+        cmpi r4, 0x2B
+        jz pend
+        cmpi r4, 0x2D
+        jz pend
+        cmpi r4, 0x80
+        jz pend
+        jnc idle0
+        cmpi r4, 0x60
+        jc idle0
+pend:   ldi r0, 1
+        st r0, PEND
+        st r3, PA
+        st r4, PO
+        jmp idle0
+c0:     ldi r4, 0
+        jmp c9
+c5:     ld r4, MAXL
+        jmp c9
+c6:     ld r4, MINL
+c9:     call arc
+        jmp idle0
+
+; Second frame of a pair: execute opcode r4.
+xcfg:   ld r0, DTR0
+        cmpi r4, 0x20
+        jz xrst
+        cmpi r4, 0x2A
+        jz xmax
+        cmpi r4, 0x2B
+        jz xmin
+        cmpi r4, 0x2D
+        jz xpon
+        cmpi r4, 0x80
+        jz xsa
+        mov r1, r4              ; 0x60 to 0x7F: groups
+        ldi r7, 7
+        and r1, r7
+        ldi r7, 1
+xg1:    cmpi r1, 0
+        jz xg2
+        add r7, r7
+        addi r1, 0xFF
+        jmp xg1
+xg2:    ldi r2, G0              ; r7 = group bit, r2 = its byte
+        mov r1, r4
+        ldi r0, 8
+        and r1, r0
+        jz xg3
+        ldi r2, G1
+xg3:    ld r0, [r2]
+        or r0, r7
+        mov r1, r4
+        ldi r5, 0x10
+        and r1, r5
+        jz xg4                  ; 0x6x: add
+        xor r0, r7              ; 0x7x: remove
+xg4:    st r0, [r2]
+        jmp idle0
+xrst:   ldi r0, 254
+        st r0, MAXL
+        st r0, PONL
+        st r0, ACT
+        ldi r0, 1
+        st r0, MINL
+        ldi r0, 0
+        st r0, G0
+        st r0, G1
+        st r0, STAT
+        jmp idle0
+xmax:   cmpi r0, 0xFF
+        jnz xm1
+        ldi r0, 254
+xm1:    ld r7, MINL
+        cmp r0, r7
+        jnc xm2
+        mov r0, r7
+xm2:    st r0, MAXL
+        ld r7, ACT
+        cmp r0, r7
+        jnc idle0
+        st r0, ACT
+        jmp idle0
+xmin:   cmpi r0, 1
+        jnc xn1
+        ldi r0, 1
+xn1:    ld r7, MAXL
+        cmp r7, r0
+        jnc xn2
+        mov r0, r7
+xn2:    st r0, MINL
+        ld r7, ACT
+        cmpi r7, 0
+        jz idle0
+        cmp r7, r0
+        jnc idle0
+        st r0, ACT
+        jmp idle0
+xpon:   st r0, PONL
+        jmp idle0
+xsa:    cmpi r0, 0xFF
+        jz xs1
+        mov r7, r0
+        ldi r5, 0x81
+        and r7, r5
+        cmpi r7, 1
+        jnz idle0
+        shr r0
+xs1:    st r0, SA
+        jmp idle0
+
+; Queries: r0 = the answer, or no answer.
+qry:    ld r2, ACT
+        ld r5, STAT
+        ld r7, MAXL             ; r7 = 0x20 in reset state
+        cmpi r7, 254
+        ldi r7, 0
+        jnz q1
+        ld r0, MINL
+        cmpi r0, 1
+        jnz q1
+        ld r0, PONL
+        cmpi r0, 254
+        jnz q1
+        ld r0, G0
+        ld r1, G1
+        or r0, r1
+        jnz q1
+        ldi r7, 0x20
+q1:     cmpi r4, 0x90
+        jnz q2
+        mov r0, r5              ; limit error, power failure
+        or r0, r7
+        cmpi r2, 0
+        jz q11
+        ldi r1, 4               ; lamp on
+        or r0, r1
+q11:    ld r1, SA
+        cmpi r1, 0xFF
+        jnz ans
+        ldi r1, 0x40            ; missing short address
+        or r0, r1
+        jmp ans
+q2:     ldi r0, 0xFF
+        cmpi r4, 0x91
+        jz ans
+        cmpi r4, 0x93
+        jnz q3
+        cmpi r2, 0
+        jnz ans
+        jmp idle0
+q3:     cmpi r4, 0x94
+        jnz q4
+        ldi r1, 8
+        and r1, r5
+        jnz ans
+        jmp idle0
+q4:     cmpi r4, 0x95
+        jnz q5
+        cmpi r7, 0
+        jnz ans
+        jmp idle0
+q5:     cmpi r4, 0x96
+        jnz q6
+        ld r1, SA
+        cmpi r1, 0xFF
+        jz ans
+        jmp idle0
+q6:     ld r0, DTR0
+        cmpi r4, 0x98
+        jz ans
+        mov r7, r4              ; 0xA0 to 0xA3: bytes 4 to 7
+        addi r7, 0x64
+        cmpi r7, 8
+        jnc q7
+        cmpi r7, 4
+        jnc q8
+        jmp idle0
+q7:     mov r7, r4              ; 0xC0, 0xC1: bytes 2, 3
+        addi r7, 0x42
+        cmpi r7, 4
+        jnc idle0
+        cmpi r7, 2
+        jc idle0
+q8:     ld r0, [r7]
+        jmp ans
+
+; Backward frame: wait out the settling time on the Te grid (r1 periods), then a start
+; bit and 8 bits MSB first, each half bit Te long; then the line is released.
+; (r6 periods)
+ans:    addi r6, 0xFF
+an1:    twait
+        djnz r6, an1
+        twait
+        low DP                  ; start bit: low, high
+        twait
+        rel DP
+        ldi r7, 8
+ab:     shl r0
+        jc ab1
+        twait
+        rel DP
+        twait
+        low DP
+        jmp ab2
+ab1:    twait
+        low DP
+        twait
+        rel DP
+ab2:    djnz r7, ab
+        twait
+        rel DP
+        jmp idle0
+
+; Restart the run timer (3 Te) 7 ticks after the edge; r1:r2 = frozen timer.
+meas:   tgeth r1
+        tgetl r2
+        ldi r0, RUNH
+        ldi r7, RUNL
+        tsetr r0, r7
+        ret
+
+; r0 = 1 for a half bit, 2 for two half bits; anything else goes to ferr.
+cls:    cmpi r1, E1H
+        jc c1a
+        jnz ferr
+        cmpi r2, E1L
+        jnc ferr
+c1a:    ldi r0, 1
+        cmpi r1, S1H
+        jc c2a
+        jnz c2x
+        cmpi r2, S1L
+        jnc c2x
+c2a:    cmpi r1, E2H
+        jc c3a
+        jnz ferr
+        cmpi r2, E2L
+        jnc ferr
+c3a:    ldi r0, 2
+        cmpi r1, L1H
+        jc ferr
+        jnz c2x
+        cmpi r2, L1L
+        jc ferr
+c2x:    ret
+
+; Shift a 0 into r3:r4 and count it in r5 (the caller adds 1 for a 1).
+e0:     add r3, r3
+        add r4, r4
+        jnc e0a
+        addi r3, 1
+e0a:    addi r5, 1
+        ret
+
+; Arc power request r4 (0 off, 1 to 254): ACT, limit error, power failure cleared.
+arc:    ld r0, STAT
+        ldi r7, 0x77
+        and r0, r7
+        cmpi r4, 0
+        jz arcs
+        ld r7, MINL
+        cmp r4, r7
+        jc arcn
+        ld r7, MAXL
+        cmp r7, r4
+        jnc arcs
+arcn:   mov r4, r7
+        ldi r7, 8
+        or r0, r7
+arcs:   st r4, ACT
+        st r0, STAT
+        ret
