@@ -469,6 +469,18 @@ async def _changes(sig, out):
         out.append(get_sim_time("ps"))
 
 
+async def _changes01(sig, out):
+    """Times at which sig goes between 0 and 1 (a change from or to X or Z is not counted:
+    the first value after reset is not a toggle)."""
+    last = str(sig.value)
+    while True:
+        await Edge(sig)
+        v = str(sig.value)
+        if last in ("0", "1") and v in ("0", "1") and v != last:
+            out.append(get_sim_time("ps"))
+        last = v
+
+
 @cocotb.test(skip=CORNER == "none")
 @no_late_at_end
 async def test_sdf_hold_margin(dut):
@@ -758,8 +770,13 @@ async def test_sdf_tight_hold(dut):
     its CLK pin and before the next (both times positive, the smallest reported). The MBIST
     run must pass with the clock count of its formula. _tight_more then moves the first six of
     d5e01a4c as well: its MBIST run with a stuck column must fail with at least 4,096 failing
-    reads, and both RMII frames must be received with a good FCS."""
+    reads, and both RMII frames must be received with a good FCS. _tight_extra (test/tight_extra.py)
+    then moves the hold_ffs of a00336ae that the two runs leave still (the FIFO entry, the symbol
+    layer, the frame buffer write queue, core 0's CRC polynomial): its symbol firmware must end
+    with its marker and its RMII frames must be received with a good FCS. A D change is counted
+    only between 0 and 1 (_changes01), so the first value after reset does not count."""
     from bisect import bisect_right
+    from tight_extra import _tight_extra
     up = dut.user_project
     md5, nl = nl_table(os.environ.get("NETLIST", ""))
     cocotb.log.info(f"corner {CORNER}: netlist MD5 {md5}, names of {nl['run']} (test/nl_names.py)")
@@ -770,9 +787,10 @@ async def test_sdf_tight_hold(dut):
     for name, _, _, _, h in ffs:
         rec[name] = ([], [])
         tasks.append(cocotb.start_soon(_rises(h["CLK"], rec[name][0])))
-        tasks.append(cocotb.start_soon(_changes(h["D"], rec[name][1])))
+        tasks.append(cocotb.start_soon(_changes01(h["D"], rec[name][1])))
     mb, st, reads = await _tight_run(b, HOLDTIGHT)
     mbf, rxs = await _tight_more(b)
+    mark, rxe = await _tight_extra(b)
     for t in tasks:
         t.cancel()
     cycles = ((mb[8] & 3) << 16) | (mb[9] << 8) | mb[10]
@@ -784,6 +802,9 @@ async def test_sdf_tight_hold(dut):
     assert mb[:8] == [0x40 | MBIST_U_PROG1] + [0] * 7 and cycles == MBIST_CLOCKS, f"MBIST {mb}"
     assert mbf[0] == 0x60 | MBIST_U_PROG1 and fails >= 4096, f"MBIST with a stuck column {mbf}"
     assert all(r["done"] == 1 and r["fcs_ok"] == 1 for r in rxs), f"RMII receive {rxs}"
+    cocotb.log.info(f"corner {CORNER}: _tight_extra symbol marker {mark:#04x}; RMII (rbw) receive statuses {rxe}")
+    assert mark == 0x5A, f"_tight_extra symbol firmware did not end: marker {mark:#04x}"
+    assert all(r["done"] == 1 and r["fcs_ok"] == 1 for r in rxe), f"_tight_extra RMII receive {rxe}"
     bad = []
     for name, q, src, sta, _ in ffs:
         clk, dch = rec[name]

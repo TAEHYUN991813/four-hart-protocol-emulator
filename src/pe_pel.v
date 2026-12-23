@@ -21,7 +21,7 @@ module pe_pel (
   output wire              busy,        // a reservation is pending
   output reg               locked,
   output reg               err,         // sticky, cleared by soft_rst
-  output wire [15:0]       period_q     // per[15:0], 8.8 fixed point
+  output wire [22:0]       period_q     // per, 15.8 fixed point
 `ifdef FORMAL
   // Observation ports for the formal properties only (not present in synthesis).
   , output wire            dbg_pend,
@@ -116,7 +116,7 @@ module pe_pel (
   wire err_set = (arm && !arm_acc) || past || (cancel && pend);
 
   assign busy     = pend;
-  assign period_q = per[15:0];
+  assign period_q = per;
 
   // control state: cleared by rst_n and soft_rst
   always @(posedge clk or negedge rst_n) begin

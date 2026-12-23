@@ -241,7 +241,7 @@ module tt_um_taehyun9999_protocol_emulator (
   wire [1:0]  pel_arm_hart;
   wire [2:0]  pel_fire_pin, pel_arm_pin, pel_ref_pin;
   wire [7:0]  pel_arm_off;
-  wire [15:0] pel_period;
+  wire [22:0] pel_period;   // period estimate of the launcher, 15.8 fixed point
   // Launcher requests of each core; core 0 wins an arm in the same clock and core 1 then
   // waits as for a busy launcher. A fire goes to the core of the arming hart.
   wire        pel_arm0, pel_arm_h0, pel_arm_v0, pel_arm1, pel_arm_h1, pel_arm_v1;
@@ -261,6 +261,18 @@ module tt_um_taehyun9999_protocol_emulator (
   wire        dly_we0, dly_rcal0, dly_we1, dly_rcal1;
   wire [2:0]  dly_sel0, dly_sel1;
   wire [7:0]  dly_rdata0, dly_rdata1;
+  // v4 pelper: dlyr.cal with sel 1 to 3 reads the launcher's period estimate: 1 the fraction,
+  // 2 the integer part mod 256, 3 its upper 7 bits. sel 0 and 4 to 7 read the calibration
+  // value, as before. The estimate changes at a reference edge only, all bits in one clock.
+  wire [7:0]  dly_rd0, dly_rd1;     // read data of u_dly
+  wire        dly_per0 = dly_rcal0 && !dly_sel0[2] && dly_sel0[1:0] != 2'd0;
+  wire        dly_per1 = dly_rcal1 && !dly_sel1[2] && dly_sel1[1:0] != 2'd0;
+  assign dly_rdata0 = !dly_per0    ? dly_rd0 :
+                      !dly_sel0[1] ? pel_period[7:0] :
+                      !dly_sel0[0] ? pel_period[15:8] : {1'b0, pel_period[22:16]};
+  assign dly_rdata1 = !dly_per1    ? dly_rd1 :
+                      !dly_sel1[1] ? pel_period[7:0] :
+                      !dly_sel1[0] ? pel_period[15:8] : {1'b0, pel_period[22:16]};
 
   // SRAM self test (pe_mbist, docs/mbist.md), started and read by the host only (MBIST
   // 0x48, MBIST_R 0x49). mb_en[i] switches macro i to its BIST pins and mb_hold[i] keeps
@@ -1225,7 +1237,7 @@ module tt_um_taehyun9999_protocol_emulator (
       .pc3         (pc3),
       .pel_locked  (pel_locked),
       .pel_err     (pel_err),
-      .pel_period  (pel_period),
+      .pel_period  (pel_period[15:0]),
       .cont_in     (cont_q),
       .cont_take   (cont_take),
       .dbg_we      (dbg_we),
@@ -1281,12 +1293,12 @@ module tt_um_taehyun9999_protocol_emulator (
       .sel0    (dly_sel0),
       .wdata0  (dm_wdata),
       .rcal0   (dly_rcal0),
-      .rdata0  (dly_rdata0),
+      .rdata0  (dly_rd0),
       .we1     (dly_we1),
       .sel1    (dly_sel1),
       .wdata1  (dm_wdata1),
       .rcal1   (dly_rcal1),
-      .rdata1  (dly_rdata1),
+      .rdata1  (dly_rd1),
       // fine edges: the Protocol Block's (G4 tap address)
       .fine_pins(su_fine),
       .fine_tsel(su_tsel),

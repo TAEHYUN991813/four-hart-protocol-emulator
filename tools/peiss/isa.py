@@ -528,7 +528,8 @@ def _stx(m, h, rs, page, ra):
 # of part D2). A write lands at the end of the edge (a read
 # of the same edge by the other core sees the old value; core 0's write wins over core 1's
 # of the same register). The model keeps the registers only: it has no delay, so a
-# lockstep program must leave the enable bit 0. dlyr.cal reads Machine.dly_cal.
+# lockstep program must leave the enable bit 0. dlyr.cal reads Machine.dly_cal. pelper (v4)
+# reads a byte of Machine.pel_per, the launcher's period estimate (15.8 fixed point).
 def _dlyw(m, h, rs, sel):
     m.wr_dly = (sel, h.r[rs] & (0xFF if sel == 0 else 0xBF))
 
@@ -539,6 +540,12 @@ def _dlyr(m, h, rd, sel):
 
 def _dlyr_cal(m, h, rd):
     h.r[rd] = m.dly_cal
+
+
+def _pelper(sel):
+    def fn(m, h, rd):
+        h.r[rd] = m.pel_per >> 8 * (sel - 1) & 0xFF
+    return fn
 
 
 # Fractional tick generator of the hart (int6, docs/tickgen.md): Machine.tg[h.id] is a
@@ -803,6 +810,9 @@ def _rows():
     add("dlyr", 0xF8F8, 0xF008, (("rd", 8, 3, "r"), ("sel", 0, 3, "u")), _dlyr,
         "dlyr r{0},{1}", "pin")
     add("dlyr.cal", 0xF8FF, 0xF048, (("rd", 8, 3, "r"),), _dlyr_cal, "dlyr.cal r{0}", "pin")
+    for sel, b in ((1, "frac"), (2, "int"), (3, "hi")):  # v4: the launcher's period
+        add("pelper", 0xF8FF, 0xF048 | sel, (("rd", 8, 3, "r"),), _pelper(sel),
+            "pelper r{0}," + b, "pin")
     # Opcode F with bits 5:3 = 101 (int6): the hart's fractional tick generator.
     for i, mn in enumerate(("tfn", "tfk", "tfm")):
         add(mn, 0xF8F8, 0xF028 | (i << 6), (("ra", 8, 3, "r"), R0), _tfw(i), mn + " r{0},r{1}",

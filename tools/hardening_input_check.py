@@ -3,8 +3,8 @@
 """Hardening input check. Python 3 and git, no other package.
 
 The layout in gds/ and the netlist in gl/ come from one hardening run of the local Tiny Tapeout
-flow (evidence/physical_rc1_02469ed2_20261209). Its inputs are recorded in
-evidence/hardening_input_a5e5cff8_20261210/inputs.txt. This tool checks, for a commit REV of
+flow (evidence/physical_rc1_6b7d6b93_20261221). Its inputs are recorded in
+evidence/hardening_input_a3aca5e2_20261222/inputs.txt. This tool checks, for a commit REV of
 this repository (default HEAD):
 
   1. the git tree of src/ and macro/ and the blob of info.yaml at REV equal the run's inputs
@@ -30,8 +30,8 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-INPUTS = "evidence/hardening_input_a5e5cff8_20261210"
-RUN = "evidence/physical_rc1_02469ed2_20261209"
+INPUTS = "evidence/hardening_input_a3aca5e2_20261222"
+RUN = "evidence/physical_rc1_6b7d6b93_20261221"
 OUTPUTS = [  # file in this repository, name in the run's artifacts.md5
     ("gl/tt_um_taehyun9999_protocol_emulator.v", "nl/tt_um_taehyun9999_protocol_emulator.nl.v"),
     ("gds/tt_um_taehyun9999_protocol_emulator.gds", "gds/tt_um_taehyun9999_protocol_emulator.gds"),

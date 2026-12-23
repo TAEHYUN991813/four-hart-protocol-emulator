@@ -27,6 +27,10 @@ import sys
 def main(resolved, syn, spec):
     r = json.load(open(resolved))
     txt = open(syn).read()
+    # SYNTH_KEEP_HIERARCHY_MODULES leaves other modules in the netlist; keep only the top module
+    m = re.search(r"^module\s+" + re.escape(r["DESIGN_NAME"]) + r"\b.*?^endmodule", txt, re.M | re.S)
+    if m:
+        txt = m.group(0)
     cells = [c for c in re.findall(r"^\s+(\w+)\s+(\\\S+|\w+)\s*\((.*?)\);", txt, re.M | re.S)
              if c[0] not in ("module", "input", "output", "inout", "wire", "assign")]
     d = json.load(open(syn + ".json"))

@@ -19,7 +19,11 @@ read must be the model's. The programs also have short loops of gpo and pelsel w
 the test fails unless that happens for both registers. The same for the delay line
 registers (gen.py b_dly; branch int5 part D1): they are compared in every clock, and both
 cores must write one of them in the same clock. The programs leave the lines bypassed
-(enable bit 0), since the model has no delay.
+(enable bit 0), since the model has no delay. The model has no launcher either: what pelper
+reads (v4) is the RTL's period estimate before each edge, so this checks the read, not the
+estimate (test_pel_model does). Each seed starts with a random estimate by backdoor, which
+stays until the second reference edge: the random pins never make a period of 256 clocks.
+With the default seeds each of the three bytes must be read with a value other than 0.
 
 With the shift units (test_iss_chip_random_su) both programs also use pbread/pbwrite (gen.py su=True);
 each core's owner hart (SU_OWN bit 0 for core 0, bit 1 for core 1) reaches its core's unit
@@ -101,6 +105,7 @@ class ChipProbe:
         h = u.u_host
         self.run, self.soft_rst, self.hcore = h.run, h.soft_rst, h.hcore
         self.byte_valid, self.hstate, self.rx_byte = h.byte_valid, h.state, h.rx_byte
+        self.pel_per = u.u_pel.per
         self.pops = [u.out_pop, u.out_pop1]
         self.out_rdata = [u.out_rdata, u.out_rdata1]
         self.ext_out, self.ext_oe, self.ui = dut.ext_out, dut.ext_oe, dut.ui_in
@@ -146,6 +151,8 @@ class ChipLockstep:
         self.edges = 0
         # clocks where both cores wrote gpo / pelsel / one delay line register, different values
         self.races = [0, 0, 0]
+        self.per_reads = [0, 0, 0]   # pelper frac, int, hi that read a value other than 0
+        self.pel_per = 0             # the RTL's period estimate before the next edge
         self.c = None
         self.su_cmp = False
 
@@ -182,6 +189,7 @@ class ChipLockstep:
             q.extend(mem[(rptr + i) % 4] for i in range(count))
         self.c = c
         self.inp, self.rdata = p.inputs()
+        self.pel_per = int(p.pel_per.value)
 
     def fail(self, what, model, rtl):
         lines = [f"seed {self.seed}: mismatch at edge {self.edges}: {what}", f"  model: {model}",
@@ -216,8 +224,13 @@ class ChipLockstep:
             self._drive()
             await ReadOnly()
             inp, rdata = self.inp, self.rdata
-            popped = self.c.step(**inp)
             c0, c1 = self.c.cores
+            c0.pel_per = c1.pel_per = self.pel_per
+            popped = self.c.step(**inp)
+            for m in (c0, c1):
+                if m.last_exec is not None and m.last_exec[1] == "pelper":
+                    sel = (m.trace[-1][3] & 3) - 1
+                    self.per_reads[sel] += (self.pel_per >> 8 * sel & 0xFF) != 0
             for k, (a, b) in enumerate(((c0.wr_gpo, c1.wr_gpo), (c0.wr_sel, c1.wr_sel))):
                 self.races[k] += a is not None and b is not None and a != b
             a, b = c0.wr_dly, c1.wr_dly
@@ -225,6 +238,7 @@ class ChipLockstep:
             if inp["host_pop"] and popped is not None and popped != rdata:
                 self.fail(f"byte popped by the host from core {inp['host_core']}", popped, rdata)
             self.inp, self.rdata = self.p.inputs()
+            self.pel_per = int(self.p.pel_per.value)
             self.compare()
 
     def compare(self):
@@ -278,6 +292,7 @@ class ChipBench(Bench):
     async def start(self):
         await super().start()
         self.probe = ChipProbe(self.dut)
+        self.per_reads = [0, 0, 0]
 
     async def host(self, rng, stim, ls, run):
         got = [[], []]
@@ -323,6 +338,7 @@ class ChipBench(Bench):
                            (u.u_prog1.u_sram.i_SRAM_1P_behavioral_bm_bist.memory, p1.words)):
             for i, w in enumerate(words):
                 mem[i].value = w
+        u.u_pel.per.value = random.Random(seed).randrange(1 << 23)   # for pelper, no reset clears it but rst_n
         await ClockCycles(dut.clk, 1)
         for cmd, s1 in ((0x02, p0.start1), (0x04, p1.start1)):
             await self.xfer([cmd] + ([s1 >> 8, s1 & 0xFF] if s1 > 255 else [s1]))
@@ -365,6 +381,7 @@ class ChipBench(Bench):
         if int(self.probe.steal.value):
             ls.fail("steal flag", 0, 1)
         peer = (p0.text + p1.text).count("rxp") + (p0.text + p1.text).count("txp")
+        self.per_reads = [x + y for x, y in zip(self.per_reads, ls.per_reads)]
         return ls.edges - start, peer, ls.races
 
 
@@ -398,9 +415,11 @@ async def test_iss_chip_random(dut):
     # Coverage: core 0 and core 1 writing gpo, pelsel and one delay line register in the
     # same clock (core 0 wins)
     assert len(seeds) < 30 or all(races), f"same-clock writes not reached: {races}"
+    assert len(seeds) < 30 or all(b.per_reads), f"pelper bytes not reached: {b.per_reads}"
     dut._log.info(f"PASS {len(seeds)} seeds {seeds[0]}..{seeds[-1]}, {total} clocks, "
                   f"{peer} rxp/txp in the programs, both cores writing in one clock: "
-                  f"gpo {races[0]}, pelsel {races[1]}, delay line register {races[2]}")
+                  f"gpo {races[0]}, pelsel {races[1]}, delay line register {races[2]}; pelper "
+                  f"frac, int, hi not 0: {b.per_reads}")
 
 
 @cocotb.test(skip=GL)

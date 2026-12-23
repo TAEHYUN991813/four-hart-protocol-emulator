@@ -131,7 +131,12 @@ tree, the number of uncommitted paths under src and the date.
 
 verify-src takes the stamp found at PATH or above it (PATH may be the run folder, a file in
 it such as final/nl/*.nl.v, or a folder that holds runs/wokwi) or the commit of --src-rev,
-and exits 1 unless the src hash equals HEAD:src of DIR and src is clean. With
+and exits 1 unless the src hash equals HEAD:src of DIR and src is clean. A netlist file
+outside the stamped run folder (gl/ of a tree whose run sits in runs/wokwi) must also have the md5
+of that run's final/nl/<name>.nl.v, else it fails (a netlist of another run is not passed by the
+stamp found above it); with no stamp (a clone without the run folder, --src-rev) it must have
+the md5 of the netlist in the artifacts.md5 of the run recorded in evidence/ (RUN of
+tools/hardening_input_check.py). With
 HARD_GATE_ALLOW_SRC_MISMATCH=1 a mismatch only prints a warning (stdout and stderr), exit 0.
 """
 import glob
@@ -1381,10 +1386,56 @@ def cmd_stamp(args):
     return 0
 
 
+def bind_netlist(it, path, stamp, tree):
+    """A netlist file outside the stamped run folder (e.g. gl/ of the tree, whose stamp is found in
+    runs/wokwi above it) must be that run's netlist: its md5 equals final/nl/<name>.nl.v of the run.
+    Without this the stamp of whatever run sits above PATH would pass a netlist of another run.
+    Without a stamp (a clone with no run folder, --src-rev), the netlist must have the md5 that the
+    run recorded in the tree's evidence (RUN of tools/hardening_input_check.py, its artifacts.md5)."""
+    if not os.path.isfile(path):
+        return
+    if not stamp:
+        md5 = lambda f: hashlib.md5(open(f, "rb").read()).hexdigest()
+        hic = os.path.join(tree, "tools", "hardening_input_check.py")
+        m = re.search(r'^RUN = "([^"]+)"', open(hic).read(), re.M) if os.path.isfile(hic) else None
+        rec = os.path.join(tree, m.group(1), "artifacts.md5") if m else None
+        name = os.path.basename(path); stem = name[:-len(".nl.v")] if name.endswith(".nl.v") else name[:-len(".v")]
+        want = None
+        if rec and os.path.isfile(rec):
+            for line in open(rec):
+                f = line.split()
+                if len(f) == 2 and f[1] == f"nl/{stem}.nl.v":
+                    want = f[0]
+        if want is None:
+            it.fail(f"no stamp for {path} and no recorded run netlist md5 for {stem} in the tree's evidence")
+            return
+        a = md5(path)
+        it.info(f"netlist {path} md5 {a[:8]}, recorded run netlist ({m.group(1)}) md5 {want[:8]}")
+        if a != want:
+            it.fail(f"{path} is not the netlist recorded for the hardening run (md5 {a[:8]} vs {want[:8]})")
+        return
+    run = os.path.dirname(os.path.abspath(stamp))
+    p = os.path.abspath(path)
+    if p.startswith(run + os.sep):
+        return
+    name = os.path.basename(p)
+    stem = name[:-len(".nl.v")] if name.endswith(".nl.v") else name[:-len(".v")] if name.endswith(".v") else name
+    ref = os.path.join(run, "final", "nl", stem + ".nl.v")
+    md5 = lambda f: hashlib.md5(open(f, "rb").read()).hexdigest()
+    if not os.path.isfile(ref):
+        it.fail(f"{path} is outside the stamped run {run} and the run has no final/nl/{stem}.nl.v to compare it with")
+        return
+    a, b = md5(p), md5(ref)
+    it.info(f"netlist {path} md5 {a[:8]}, stamped run final/nl/{stem}.nl.v md5 {b[:8]}")
+    if a != b:
+        it.fail(f"{path} is not the netlist of the stamped run {run} (md5 {a[:8]} vs {b[:8]})")
+
+
 def cmd_verify_src(args):
     tree = os.path.abspath(args.tree)
     stamp = find_stamp(args.path)
     it = check_source(2, stamp, tree, args.src_rev)
+    bind_netlist(it, args.path, stamp, tree)
     print(it.text())
     if it.status == "PASS":
         print("VERIFY_SRC PASS")

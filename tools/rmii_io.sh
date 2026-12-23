@@ -40,6 +40,9 @@ case "$VER" in
   3.1.0.dev4)
     ENVD=/nix/store/hwpn9njs9l4ymgm41gc7gr46m8q9yk5v-openroad-2026-02-17-python3-3.13.13-env/bin/openroad
     SCR=/nix/store/qs4izsy8n6gxz4zr31bjpwcq83nq2422-python3-3.13.13-env/lib/python3.13/site-packages/librelane/scripts ;;
+  3.1.0rc1)
+    ENVD=/nix/store/5ksvpjf6v893xnylrr4z127qxwbl6mg9-openroad-26.4.post5-python3-3.14.10-env/bin/openroad
+    SCR=/nix/store/c71pi327p8z322294z4kv2bj3pcrdaj2-python3-3.14.10-env/lib/python3.14/site-packages/librelane/scripts ;;
   *) die "no OpenROAD path known for LibreLane $VER" ;;
 esac
 IMG=${LIBRELANE_IMAGE:-ghcr.io/librelane/librelane:$VER}

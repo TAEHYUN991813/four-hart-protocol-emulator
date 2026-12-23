@@ -17,7 +17,7 @@ some subroutines in the other segment (call and the assembler's lcall, ret with 
 return address) and jump to a block there and back (ljmp), and it reaches the whole 1 KB of
 the core's shared SRAM with ldx/stx (the test bench fills it first). A program for one
 core of a two-core run (peer) also writes and reads the delay line registers (dlyw, dlyr,
-dlyr.cal; part D1), always with the enable bit 0.
+dlyr.cal; part D1), always with the enable bit 0, and reads the launcher's period (pelper, v4).
 
 With tick=True (int6, the tick generator of docs/tickgen.md) a program also writes k and M of
 its hart's generator from any registers (tfk, tfm), starts it with N of 0 to 40 clocks (tfn
@@ -304,10 +304,12 @@ class _HartGen:
             k = r.random()
             if k < 0.6:
                 self.emit(f"dlyw {sel}, r{rc}")
-            elif k < 0.9:
+            elif k < 0.8:
                 self.emit(f"dlyr r{rt}, {sel}", f"add r{rv}, r{rt}")
-            else:
+            elif k < 0.85:
                 self.emit(f"dlyr.cal r{rt}", f"xor r{rv}, r{rt}")
+            else:
+                self.emit(f"pelper r{rt}, {r.choice(('frac', 'int', 'hi'))}", f"xor r{rv}, r{rt}")
         self.emit(f"djnz r{rc}, {lab}")
 
     def b_su(self, prot):

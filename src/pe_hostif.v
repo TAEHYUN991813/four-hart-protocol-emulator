@@ -39,6 +39,10 @@
 //                  while both harts are stopped (settings for the firmware; else wdrop)
 //   0x13 DATA_R    w: address, then r: bytes with auto increment, at any time (0 outside
 //                  the data memory)
+//   0x18 DATA_RD   w: address, one dummy byte (answered 0x00), then r: bytes as DATA_R. The
+//                  first byte then has a whole SPI byte for its read-ahead, as the later
+//                  ones have, in place of one SCK period (v3 draft, docs/host_read_steal.md)
+//   0x1C           DATA_RD of core 1
 //   0x20 FIFO_W    w: bytes for the core
 //   0x21 FIFO_R    r: bytes from the core
 //   0x30 CAP_CFG   w: pin mask, {pre[2:0], deep, prescale[3:0]}, then optionally trigger
@@ -52,6 +56,8 @@
 //                  is then read from the capture SRAM like the deep entries.
 //                  A first byte with bit 7 set selects the deep memory: its bit 0 is bit 8
 //                  of the entry, a second byte bits 7 to 0 (entry 0 = oldest kept)
+//   0x36 CAP_RD    as CAP_R with one dummy byte (answered 0x00) after the address byte or
+//                  bytes: the first frame buffer word is read ahead too (v3 draft)
 //   0x33 CAP_STOP  no data
 //   0x34 PEL_R     r: period estimate of the launcher, hi (integer, mod 256) then lo
 //                  (fraction /256) pairs, repeating
@@ -198,7 +204,9 @@ module pe_hostif (
              S_DW_ADDR = 6'd27, S_DW = 6'd28, S_DR_ADDR = 6'd29, S_DR = 6'd30,
              S_START1B = 6'd31, S_DBG_A = 6'd32, S_DBG_W = 6'd33, S_DBG_R = 6'd34,
              S_MBIST = 6'd35, S_MBIST_R = 6'd36, S_SU_OWN = 6'd37, S_LW_ADDR = 6'd38, S_LW = 6'd39,
-             S_CONT = 6'd40;   // v2 C2
+             S_CONT = 6'd40,   // v2 C2
+             S_DRD_ADDR = 6'd41, S_DRD_DUMMY = 6'd42,    // v3: DATA_RD
+             S_CRD_ADDR = 6'd43, S_CRD_DUMMY = 6'd44;    // v3: CAP_RD
 
   // Revision of this RTL, STATUS byte 11. An RTL from before the byte answers 0x50
   // there, so 0x50 is never used as a revision. 0x01: branch int5b (reset synchronizer,
@@ -218,7 +226,9 @@ module pe_hostif (
   // 0x0B: int9_line from the commit after 06f17f6b (4c R-3: in line mode RX_ARM, arm or cancel,
   // clears done, fcs ok and len of RX_STATUS, and fcs ok reads 1 only with done).
   // 0x0E: v2 (C1 pelsel.oe open-drain launch, C2 pin contention flags read by CONT_R 0x35).
-  localparam [7:0] RTL_REV = 8'h0E;
+  // 0x0F: v3 draft (DATA_RD 0x18, 0x1C and CAP_RD 0x36: host reads with a dummy byte).
+  // 0x10: v4 (pelper: the firmware reads the launcher's period estimate).
+  localparam [7:0] RTL_REV = 8'h10;
 
   reg [2:0] sck_s, cs_s;
   // CS_N ends a transaction only after four clocks high in a row: a shorter high pulse (a
@@ -247,8 +257,8 @@ module pe_hostif (
   reg       rx_arm_r, rx_cancel_r;
   reg       wdrop;       // sticky: a PROG_W or DATA_W write was dropped (hart running)
   // One flag of the command, read only in the states that command enters: hcore (0x10 to
-  // 0x17, 0x20 to 0x23), STATUS2 (0x05), START3 (0x04), DBG_R (0x51), and for CAP_R (0x32,
-  // cleared there) the deep memory, set by its first address byte.
+  // 0x17, 0x18, 0x1C, 0x20 to 0x23), STATUS2 (0x05), START3 (0x04), DBG_R (0x51), and for
+  // CAP_R and CAP_RD (0x32, 0x36, cleared there) the deep memory, set by the first address byte.
   reg       cmdf;
   assign    hcore     = cmdf;
   wire      hstat2    = cmdf;   // STATUS2: the hart fields of core 1
@@ -289,30 +299,36 @@ module pe_hostif (
   // the one after the last), DATA_W writes the data byte (only data memory addresses,
   // only while both harts are stopped), FRAME_W writes the word (only while fb_ok), CAP_R
   // reads frame buffer word cap_draddr unless that word holds a capture entry (cap_view).
-  wire [7:0]  dr_a   = (state == S_DR_ADDR) ? rx_byte : prog_addr[7:0] + 8'd1;
-  wire        dr_go  = selected && byte_valid && (state == S_DR_ADDR || state == S_DR) && hram(dr_a);
+  // DATA_RD and CAP_RD make no access at their address byte: the one for the first byte or
+  // word is at the byte_valid of the dummy byte, with the address latched before it.
+  wire        drd_d  = (state == S_DRD_DUMMY);
+  wire        crd_d  = (state == S_CRD_DUMMY);
+  wire [7:0]  dr_nx  = prog_addr[7:0] + {7'd0, !drd_d};
+  wire [7:0]  dr_a   = (state == S_DR_ADDR) ? rx_byte : dr_nx;
+  wire        dr_go  = selected && byte_valid && (state == S_DR_ADDR || state == S_DR || drd_d) && hram(dr_a);
   wire        dw_go  = byte_valid && (state == S_DW) && !run_any && hram(prog_addr[7:0]);
   wire        ew_go  = byte_valid && (state == S_EW_LO) && fb_ok;
   wire        cr_go  = selected && byte_valid && !cap_rdeep && !cap_view &&
-                       ((state == S_CR_ADDR && !rx_byte[7]) || (state == S_CR_DATA && cap_lo));
+                       ((state == S_CR_ADDR && !rx_byte[7]) || (state == S_CR_DATA && cap_lo) || crd_d);
   wire [9:0]  dr_b   = smap(dr_a);
   wire [9:0]  dw_b   = smap(prog_addr[7:0]);
   // A PROG_W word or DATA_W byte that prog_we or dw_go leaves out because a hart runs.
   wire        w_lost = byte_valid && run_any && ((state == S_PW_LO) || (state == S_DW && hram(prog_addr[7:0])));
   assign x_req   = dr_go || dw_go || ew_go || cr_go;
-  assign x_core  = hcore && (state == S_DR_ADDR || state == S_DR || state == S_DW_ADDR || state == S_DW);
+  assign x_core  = hcore && (state == S_DR_ADDR || state == S_DR || state == S_DW_ADDR || state == S_DW || drd_d);
   assign x_we    = dw_go || ew_go;
   assign x_word  = dw_go ? dw_b[9:1] : ew_go ? {3'b100, prog_addr[5:0]} : dr_go ? dr_b[9:1] :
                    {3'b100, cap_draddr[5:0]};
   assign x_wdata = dw_go ? {rx_byte, rx_byte} : {hi_byte, rx_byte};
   assign x_bm    = dw_go ? (prog_addr[0] ? 16'h00FF : 16'hFF00) : 16'hFFFF;
   // Read-ahead: the next DATA_R byte is known one SPI byte early, the first one when 7
-  // address bits are in (both bytes of a word), the next CAP_R word one word early.
-  wire [7:0]  pr_a   = (state == S_DR_ADDR) ? {rx_sr[6:0], 1'b0} : prog_addr[7:0] + 8'd1;
+  // address bits are in (both bytes of a word), the next CAP_R word one word early. The
+  // first byte of DATA_RD and word of CAP_RD: from the clock after the address byte on.
+  wire [7:0]  pr_a   = (state == S_DR_ADDR) ? {rx_sr[6:0], 1'b0} : dr_nx;
   wire [9:0]  pr_b   = smap(pr_a);
-  assign p_req   = selected && (((state == S_DR_ADDR && bitcnt == 3'd7) || state == S_DR) && hram(pr_a) ||
-                                (state == S_CR_DATA && !cap_rdeep));
-  assign p_word  = (state == S_CR_DATA) ? {3'b100, cap_addr[5:0] + 6'd1} : pr_b[9:1];
+  assign p_req   = selected && (((state == S_DR_ADDR && bitcnt == 3'd7) || state == S_DR || drd_d) && hram(pr_a) ||
+                                ((state == S_CR_DATA || crd_d) && !cap_rdeep));
+  assign p_word  = (state == S_CR_DATA || crd_d) ? {3'b100, cap_addr[5:0] + {5'd0, !crd_d}} : pr_b[9:1];
   assign in_push    = byte_valid && (state == S_FIFO_W) && !in_full;
   assign in_data    = rx_byte;
   // Pop only after a byte has really been shifted out, so raising CS never loses data.
@@ -461,7 +477,7 @@ module pe_hostif (
         if (byte_valid) begin
           case (state)
             S_CMD: begin
-              cmdf <= rx_byte[2] || (rx_byte[5] && !rx_byte[4] && rx_byte[1]) || (rx_byte[6] && rx_byte[0]);
+              cmdf <= (rx_byte[2] && rx_byte != 8'h36) || (rx_byte[5] && !rx_byte[4] && rx_byte[1]) || (rx_byte[6] && rx_byte[0]);
               case (rx_byte)
                 8'h01: state <= S_CTRL;
                 8'h02, 8'h04: state <= S_START1;
@@ -473,6 +489,7 @@ module pe_hostif (
                 8'h11, 8'h15: state <= S_PR_ADDR;
                 8'h12, 8'h16: state <= S_DW_ADDR;
                 8'h13, 8'h17: state <= S_DR_ADDR;
+                8'h18, 8'h1C: state <= S_DRD_ADDR;   // v3: DATA_RD
                 8'h20, 8'h22: state <= S_FIFO_W;
                 8'h21, 8'h23: state <= S_FIFO_R;
                 8'h30: state <= S_CAP_MASK;
@@ -481,6 +498,7 @@ module pe_hostif (
                 8'h33: stop_r <= 1'b1;
                 8'h34: state <= S_PEL_HI;
                 8'h35: state <= S_CONT;   // v2 C2: CONT_R
+                8'h36: state <= S_CRD_ADDR;   // v3: CAP_RD
                 8'h40: state <= S_EW_ADDR;
                 8'h41: state <= S_ETX;
                 8'h42: state <= S_ECFG;
@@ -538,6 +556,11 @@ module pe_hostif (
               prog_addr <= {2'b0, rx_byte};
               state     <= S_DR;
             end
+            S_DRD_ADDR: begin
+              prog_addr <= {2'b0, rx_byte};
+              state     <= S_DRD_DUMMY;
+            end
+            S_DRD_DUMMY: state <= S_DR;
             S_DW, S_DR: prog_addr <= prog_addr + 10'd1;
             S_PR_LO: begin
               prog_addr <= prog_addr + 10'd1;
@@ -564,7 +587,7 @@ module pe_hostif (
               endcase
               if (!stat_idx[2]) stat_idx <= stat_idx + 4'd1;
             end
-            S_CR_ADDR: begin
+            S_CR_ADDR, S_CRD_ADDR: begin
               if (rx_byte[7] && !cap_rdeep) begin
                 // First of two address bytes: deep memory, bit 0 = entry bit 8.
                 cmdf      <= 1'b1;
@@ -572,9 +595,10 @@ module pe_hostif (
               end else begin
                 cap_addr <= cap_rdeep ? {cap_addr[8], rx_byte} : {3'd0, rx_byte[5:0]};
                 cap_lo   <= 1'b0;
-                state    <= S_CR_DATA;
+                state    <= (state == S_CRD_ADDR) ? S_CRD_DUMMY : S_CR_DATA;
               end
             end
+            S_CRD_DUMMY: state <= S_CR_DATA;
             S_CR_DATA: begin
               cap_lo <= !cap_lo;
               if (cap_lo) cap_addr <= cap_rdeep ? cap_addr + 9'd1 : {3'd0, cap_addr[5:0] + 6'd1};

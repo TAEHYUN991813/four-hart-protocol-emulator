@@ -9,6 +9,15 @@
   and no hart waits (STATUS byte 6 bit 5 stays 0); with both harts doing that there is no
   free edge for most bytes, the host takes the edge it needs (the steal flag rises) and
   the bytes are still right; soft reset clears the flag.
+- test_shm_dummy_read_same_data: DATA_RD (0x18, 0x1C) and CAP_RD (0x36), v3 draft
+  (docs/host_read_steal.md), return what DATA_R and CAP_R return, one dummy byte later.
+- test_shm_dummy_read_no_steal: all four harts run the longest ld/st run of the
+  repository's firmware in a loop; 1,000 reads with the new commands at SCK = clk/8 leave
+  the steal flag at 0 and return the right bytes. Controls, the same load: DATA_R and CAP_R
+  each set the flag.
+- test_shm_dummy_read_limits: what the dummy byte does not cover, the flag set and the bytes
+  right in each case: both harts loading in every tick, and a read of a word that the
+  harts' loops keep storing to (a store drops the word read ahead).
 - test_shm_rmii100_stress: both harts run back-to-back ld/st loops (the port is asked for
   on 16 of every 18 edges) while the Protocol Block with firmware/rmii_pb.pe sends and
   receives 128-byte frames as RMII at 100 Mbit/s (one buffer word every 8 clocks). The frame
@@ -29,12 +38,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 sys.path.insert(0, HERE)
 from eth_frame import build_frame  # noqa: E402
+from peasm import assemble  # noqa: E402
 from test import Bench  # noqa: E402
 from test_eth_rx import read_buffer, rx_status  # noqa: E402
 from test_rmii import (RX_ARM, MAC, PEER, check_tx, fcs, host_send, wait_not_busy)  # noqa: E402
 from test_su_lmod import PhyPB, line_settings, pb_fw  # noqa: E402
 
 DATA_W, DATA_R, STATUS = 0x12, 0x13, 0x03
+CAP_R, FRAME_W = 0x32, 0x40
+DATA_RD, DATA_RD1, CAP_RD = 0x18, 0x1C, 0x36    # with a dummy byte (v3 draft)
+RUN = 9     # longest run of ld/st/ldx/stx in a row in firmware/ (assembled words, 157 files)
 
 
 async def steal_flag(b):
@@ -56,6 +69,72 @@ def program(harts, n=8):
     h0 = ["loop0:"] + ["  " + x for x in hammer(0x10, n)] + ["  jmp loop0"]
     h1 = ["hart1:"] + ["  " + x for x in hammer(0x00, n)] + ["  jmp hart1"]
     return "\n".join(h0 + (h1 if harts == 3 else [])) + "\n"
+
+
+async def xfer8(b, data, gap=8):
+    """Bench.xfer at SCK = clk/8, the fastest: a byte is 64 clocks, the shortest read-ahead
+    window the link allows. CS_N stays high for gap clocks after it."""
+    async def put(ui, clocks):
+        b.ui = ui
+        b.dut.ui_in.value = ui
+        await ClockCycles(b.dut.clk, clocks)
+    rx = []
+    await put(b.ui & ~3, 4)
+    for byte in data:
+        value = 0
+        for bit in range(7, -1, -1):
+            await put((b.ui & ~5) | (byte >> bit & 1) << 2, 4)
+            value = value << 1 | int(b.dut.uo_out.value) & 1
+            await put(b.ui | 1, 4)
+        rx.append(value)
+    await put(b.ui & ~1, 4)
+    await put(b.ui | 2, gap)
+    return rx
+
+
+async def fill(b, rng):
+    """Random bytes in the data memories of both cores and in the frame buffer, all harts
+    stopped. Returns them as the host reads them: two maps by ld/st address, the 128 bytes."""
+    await b.xfer([0x01, 0])
+    dm = []
+    for cmd in (DATA_W, 0x16):
+        lo, hi = [[rng.randrange(256) for _ in range(n)] for n in (0x20, 0x60)]
+        await b.xfer([cmd, 0x00] + lo)
+        await b.xfer([cmd, 0xA0] + hi)
+        dm.append(lo + [0] * 0x80 + hi)
+    fb = [rng.randrange(256) for _ in range(128)]
+    await b.xfer([FRAME_W, 0] + fb)
+    return dm[0], dm[1], fb
+
+
+async def run_all(b, n):
+    """Both harts of both cores run loops of n ld/st from a soft reset, the steal flag 0."""
+    words, labels = assemble(program(3, n))
+    h3 = labels["hart1"]
+    await b.xfer([0x01, 0])
+    await b.xfer([0x14, 0] + [x for w in words for x in (w >> 8, w & 0xFF)])
+    await b.xfer([0x04, h3 >> 8, h3 & 0xFF])
+    await b.run_program(text=program(3, n), harts=0)
+    await restart(b)
+
+
+async def restart(b):
+    await b.xfer([0x01, 4])
+    await b.xfer([0x01, 0x1B])
+    await ClockCycles(b.dut.clk, 50)
+    assert await steal_flag(b) == 0, "soft reset clears the flag"
+
+
+async def until_steal(b, reads, rng):
+    """(command bytes, expected bytes) pairs read in turn until the steal flag is set, at most
+    100 of them. Returns the number of reads it took, None if the flag stayed 0."""
+    for k in range(100):
+        cmd, want = reads[k % len(reads)]
+        got = (await xfer8(b, cmd + [0] * len(want), rng.randrange(8, 48)))[len(cmd):]
+        assert got == want, (cmd, got, want)
+        if await steal_flag(b):
+            return k + 1
+    return None
 
 
 @cocotb.test(timeout_time=20, timeout_unit="ms")
@@ -98,6 +177,91 @@ async def test_shm_host_read_ahead(dut):
     dut._log.info(f"steal flag: one hart loading {one}, both harts loading {both}")
     assert one == 0, "the read-ahead found free edges: no hart may have waited"
     assert both == 1, "no free edge: the host must have taken a hart's edge"
+
+
+@cocotb.test(timeout_time=20, timeout_unit="ms")
+@no_late_at_end
+async def test_shm_dummy_read_same_data(dut):
+    b = Bench(dut)
+    await b.start()
+    dm0, dm1, fb = await fill(b, random.Random(1))
+    for old, new, dm in ((DATA_R, DATA_RD, dm0), (0x17, DATA_RD1, dm1)):
+        for addr in (0x00, 0x1D, 0xA1):                 # 0x20 to 0x9F read 0; 0xFF wraps to 0x00
+            want = [dm[(addr + k) & 0xFF] for k in range(100)]
+            assert (await b.xfer([old, addr] + [0] * 100))[2:] == want, (old, addr)
+            assert (await b.xfer([new, addr] + [0] * 101))[2:] == [0] + want, (new, addr)
+    for word in (0, 37):                                # word 63 wraps to 0
+        want = [fb[(2 * word + k) % 128] for k in range(60)]
+        assert (await b.xfer([CAP_R, word] + [0] * 60))[2:] == want, word
+        assert (await b.xfer([CAP_RD, word] + [0] * 61))[2:] == [0] + want, word
+    # Capture entries: the default view in words 0 to 31, then the deep memory.
+    for deep, addr in ((0x00, [0]), (0x10, [0x80, 0])):
+        await b.xfer([0x30, 0xFF, deep])
+        await b.xfer([0x31])
+        for k in range(6):
+            b.drive(3, k & 1)
+            await ClockCycles(dut.clk, 20 + 7 * k)
+        await b.xfer([0x33])
+        old = (await b.xfer([CAP_R] + addr + [0] * 8))[1 + len(addr):]
+        assert old != fb[:8] and any(old), "entries, not the frame buffer"
+        assert (await b.xfer([CAP_RD] + addr + [0] * 9))[1 + len(addr):] == [0] + old, (deep, old)
+
+
+@cocotb.test(timeout_time=40, timeout_unit="ms")
+@no_late_at_end
+async def test_shm_dummy_read_no_steal(dut):
+    b = Bench(dut)
+    await b.start()
+    rng = random.Random(2)
+    dm0, dm1, fb = await fill(b, rng)
+    await run_all(b, RUN)
+    # The loops store to 0x0A, 0x0D, 0x1A and 0x1D only: the bytes read are not theirs.
+    still = list(range(0x00, 0x08)) + list(range(0x10, 0x18)) + list(range(0xA0, 0xF8))
+    count = {DATA_RD: 0, DATA_RD1: 0, CAP_RD: 0}
+    for k in range(1000):
+        cmd, n = (DATA_RD, DATA_RD1, CAP_RD)[k % 3], rng.randrange(1, 4)
+        if cmd == CAP_RD:
+            a = rng.randrange(64)
+            want = [fb[(2 * a + j) % 128] for j in range(n)]
+        else:
+            a = rng.choice([x for x in still if x + n - 1 in still])
+            want = (dm0 if cmd == DATA_RD else dm1)[a:a + n]
+        got = (await xfer8(b, [cmd, a, 0] + [0] * n, rng.randrange(8, 48)))[2:]
+        assert got == [0] + want, (k, cmd, a, got, want)
+        count[cmd] += 1
+        if k % 100 == 99:
+            assert await steal_flag(b) == 0, f"a hart waited in reads {k - 99} to {k}"
+    dut._log.info(f"no steal in {count} reads at clk/8 (DATA_RD, DATA_RD of core 1, CAP_RD)")
+    # Controls: the same load, the commands without the dummy byte.
+    for name, cmd in (("DATA_R", [DATA_R, 0xC0]), ("DATA_R of core 1", [0x17, 0xC0]), ("CAP_R", [CAP_R, 5])):
+        await restart(b)
+        want = {DATA_R: dm0[0xC0:0xC2], 0x17: dm1[0xC0:0xC2], CAP_R: fb[10:12]}[cmd[0]]
+        took = await until_steal(b, [(cmd, want)], rng)
+        dut._log.info(f"control {name}: steal flag after {took} reads")
+        assert took, f"{name} did not steal: the load does not test the read-ahead window"
+
+
+@cocotb.test(timeout_time=40, timeout_unit="ms")
+@no_late_at_end
+async def test_shm_dummy_read_limits(dut):
+    b = Bench(dut)
+    await b.start()
+    rng = random.Random(3)
+    dm0, dm1, fb = await fill(b, rng)
+    # Both harts loading in every tick for longer than the dummy byte.
+    await run_all(b, 100)
+    for name, cmd, want in (("DATA_RD", [DATA_RD, 0xC0, 0], dm0[0xC0:0xC2]),
+                            ("DATA_RD of core 1", [DATA_RD1, 0xC0, 0], dm1[0xC0:0xC2]),
+                            ("CAP_RD", [CAP_RD, 5, 0], fb[10:12])):
+        await restart(b)
+        took = await until_steal(b, [(cmd, want)], rng)
+        dut._log.info(f"every tick ld/st, {name}: steal flag after {took} reads")
+        assert took, f"{name}: no free edge, the host must have taken a hart's"
+    # The loops of the no-steal test, reading the bytes they store (copies of 0x11, 0x14).
+    await run_all(b, RUN)
+    took = await until_steal(b, [([DATA_RD, 0x1A, 0], [dm0[0x11]]), ([DATA_RD, 0x1D, 0], [dm0[0x14]])], rng)
+    dut._log.info(f"word stored by the loops, DATA_RD: steal flag after {took} reads")
+    assert took, "a store just before the access drops the word read ahead"
 
 
 @cocotb.test(timeout_time=40, timeout_unit="ms")

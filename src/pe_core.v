@@ -127,7 +127,7 @@ module pe_core #(
     output reg         pel_ref_oe,    // v2 C1: pelsel.oe, launches armed now write the enable bit
     // Delay line registers (pe_dly, branch int5 part D1), shared by all harts: dlyw writes
     // register dly_sel with rd (on dm_wdata), dlyr reads it or, with dly_rcal, the
-    // calibration value.
+    // calibration value (dly_sel 1 to 3: a byte of the launcher's period, v4 pelper).
     output wire        dly_we,
     output wire [2:0]  dly_sel,
     output wire        dly_rcal,
@@ -687,7 +687,8 @@ module pe_core #(
             is_ld = 1'b1;
           end
         end else if (ins[4:3] == 2'b01 && !ins[5]) begin
-          // dlyw sel, rs / dlyr rd, sel / dlyr.cal rd: delay line register ins[2:0]. Only
+          // dlyw sel, rs / dlyr rd, sel / dlyr.cal rd: delay line register ins[2:0]
+          // (pelper rd, frac|int|hi is dlyr.cal with ins[2:0] = 1 to 3, v4). Only
           // their own encodings (ins[7:5] = 100 and 0q0): 1111 0xxx 1100 1xxx does nothing
           // (int6; before, the whole ins[4:3] = 01 group was decoded by ins[7] alone).
           if (ins[7:6] == 2'b10) begin

@@ -158,6 +158,46 @@ TABLES = {
                      ("_45451_", "u_core1.crcB[12]", "u_core1.crcA[12]", 88.0),
                      ("_45801_", "u_shm.xq[14]", "u_shm.pd[14]", 88.9)],
     },
+    # v2 (6b7d6b93, src a3aca5e2), final/nl of 07_WT/v2_nop0_m2adj_20261221/runs/wokwi (local
+    # LibreLane 3.1.0rc1). Picked by GATE/rc1_ff43_20261209/nl_names_pick.py from its post-route
+    # STA (57-openroad-stapostpnr), by the rules of d5e01a4c.
+    "a00336ae": {
+        "run": "v2 (6b7d6b93)",
+        # Falling-edge flip-flops reset by rst_s with the smallest recovery slack: the first
+        # eleven, the same set in all three corners (fast 6.905 to 7.103 ns). Then the three
+        # rising-edge ones with the smallest removal slack (fast 0.276 to 0.277 ns, all with an
+        # RTL name) and the two with the smallest recovery slack (fast 13.467 and 13.468 ns).
+        "reset_ffs": [("_45041_", "u_mbc3.o_w", "falling"), ("_45049_", "u_mbc3.o_bg[2]", "falling"),
+                      ("_45050_", "u_mbc3.bist_men", "falling"), ("_45045_", "mb_din3[15]", "falling"),
+                      ("_45047_", "u_mbc3.o_bg[0]", "falling"), ("_45036_", "mb_addr3[5]", "falling"),
+                      ("_45037_", "mb_addr3[6]", "falling"), ("_45035_", "mb_addr3[4]", "falling"),
+                      ("_45038_", "mb_addr3[7]", "falling"), ("_45034_", "mb_addr3[3]", "falling"),
+                      ("_45048_", "u_mbc3.o_bg[1]", "falling"),
+                      ("_46006_", "u_dly.out_p[2]", "rising"), ("_46007_", "u_dly.out_p[3]", "rising"),
+                      ("_46002_", "u_dly.oe_p[2]", "rising"),
+                      ("_46780_", "u_pblock1.rqv[59]", "rising"), ("_46777_", "u_pblock1.rqv[56]", "rising")],
+        "rst_s": ("_44886_", "rst_s"), "rst_m": ("_44885_", "rst_m"),
+        # RESET_B nets of the first falling-edge one and of the first removal one.
+        "reset_nets": [("_45041_", "net12508"), ("_46006_", "net12742")],
+        # Hold, fast corner: the first six of the report (five in u_sym, one in u_shm's store
+        # queue), then the first in the report, one per path, that the loop or the host moves on
+        # purpose, in rank order: the read path of core 0's shared SRAM that the host reads while
+        # the harts store (u_shm.xq, rank 24, as in d5e01a4c), core 0's CRC polynomial register
+        # (u_core.polyB, rank 50, set by crcpoly; the CRC registers crcA/crcB of both cores are not
+        # in the first 1,000 hold paths) and the host's input FIFO that the SPI writes
+        # (u_in_fifo.mem1, rank 56; u_host.tx_sr of d5e01a4c is not in the first 1,000). The last
+        # two are category substitutes, not the rule as is. The first six are not what
+        # _tight_run or _tight_more were written to move (those target 2ad37f2 and d5e01a4c).
+        "hold_ffs": [("_46113_", "u_sym.nx[0]", "u_sym.hu1[0]", 68.8),
+                     ("_46133_", "u_sym.tsr[8]", "u_sym.tsr[9]", 75.2),
+                     ("_46146_", "u_sym.tq1[6]", "u_sym.tql[6]", 76.7),
+                     ("_45805_", "u_shm.qd2[15]", "lw_data[15]", 77.5),
+                     ("_46140_", "u_sym.tq1[0]", "u_sym.tql[0]", 77.7),
+                     ("_46122_", "u_sym.nx[9]", "u_sym.hu1[9]", 78.6),
+                     ("_45833_", "u_shm.xq[11]", "u_shm.pd[11]", 85.3),
+                     ("_45163_", "u_core.polyB[14]", "u_core.polyA[14]", 89.2),
+                     ("_47338_", "u_in_fifo.mem1[1]", "u_in_fifo.mem1[1]", 89.5)],
+    },
 }
 
 FF = re.compile(r"sg13cmos5l_s?df")

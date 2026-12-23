@@ -23,7 +23,7 @@ from late_check import no_late_at_end
 from test import Bench  # first: it puts tools/ on the path for fw_host
 from fw_host import dropped, rtl_rev  # noqa: E402
 
-RTL_REV = 0x0E
+RTL_REV = 0x10
 SPIN = "loop: jmp loop\n"
 
 

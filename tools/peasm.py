@@ -24,7 +24,9 @@ system code 12, waitp bits 11:9 and 5:4); every older program assembles to the s
 Delay lines of P0 to P3 (branch int5 part D1, docs/dly.md), on opcode 0xF like ljmp and
 ldx: 'dlyw sel, rs' writes delay line register sel (0 to 3 the outputs of P0 to P3, 4 to
 7 their inputs) with rs = {enable, 0, tap[5:0]}, 'dlyr rd, sel' reads it back and
-'dlyr.cal rd' reads {in range, 0, taps per clock[5:0]}.
+'dlyr.cal rd' reads {in range, 0, taps per clock[5:0]}. 'pelper rd, frac|int|hi' (v4, the word
+of dlyr.cal with 1, 2, 3 in bits 2:0) reads a byte of the launcher's period estimate: the
+fraction (/256), the integer part mod 256, and its upper 7 bits.
 
 Fractional tick generator of each hart (int6, docs/tickgen.md), on opcode 0xF as well:
 'tfn ra, rb', 'tfk ra, rb', 'tfm ra, rb' set N (and start), k, M = {ra, rb}; 'twait.f' waits
@@ -56,6 +58,7 @@ CRC_RD = {"crcgh": 4, "crcgl": 5}
 ALU_C = {"adc": 1, "sbc": 2}  # ALU bit 4: add and sub with C in
 ROT_C = {"rlc": 6, "rrc": 7}  # ALU bit 4: shl and shr through C
 # Protocol Block registers (docs/pblock.md, Register map), for the sel operand of pbread/pbwrite (int7).
+PEL_BYTES = {"frac": 1, "int": 2, "hi": 3}  # pelper (v4)
 SU_REGS = {n: i for i, n in enumerate(("ctrl", "pins", "pin2", "clkc", "divi", "divk", "divm",
                                        "divh", "w00", "w01", "w10", "w11", "lvl", "len", "stuf",
                                        "smp", "txd", "txo", "rxw", "rxd", "stat", "flag", "sync",
@@ -207,6 +210,11 @@ def encode(line, syms, pc=0):
             return 0xF048 | (reg(a[0]) << 8)
         need(2)
         return 0xF008 | (reg(a[0]) << 8) | rng(value(a[1], syms), 0, 7, "delay line register")
+    if m == "pelper":  # pelper rd, frac|int|hi: a byte of the launcher's period estimate (v4)
+        need(2)
+        if a[1].lower() not in PEL_BYTES:
+            raise AsmError(f"pelper reads frac, int or hi, not {a[1]}")
+        return 0xF048 | (reg(a[0]) << 8) | PEL_BYTES[a[1].lower()]
     if m in ("low", "high", "rel"):
         need(1)
         low = {"low": 0, "high": 1, "rel": 3}[m]

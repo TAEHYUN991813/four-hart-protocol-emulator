@@ -128,6 +128,9 @@ class Machine:
         self.inj = None
         self.evf = 0   # event flags 7 to 4 of this core (evs, evc, waite; branch int6)
         self.dly_cal = 0x99
+        # The launcher's period estimate, 23 bits (pelper, v4). The launcher is not modeled:
+        # the lockstep test sets this from the RTL before every edge.
+        self.pel_per = 0
         # Fractional tick generators, one per hart (int6, docs/tickgen.md): stepped at every
         # edge with run = the hart's run bit and not halted; tg_in[h] are the write and take
         # inputs of this edge, left by the executing hart's tfn/tfk/tfm/twait.f.
