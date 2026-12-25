@@ -1,5 +1,9 @@
 # USB full speed on the Protocol Block (`firmware/usb_fs_pb.pe`)
 
+![Timing diagram of D+ and D-. First a host packet in blue: sync and IN, then address 0. After a gray gap the chip's packet in green: DATA1, the bytes 12 01 00 02 00 00 00 08, then CRC. One bit lasts 83 ns.](fig/wave_usb.png)
+
+*The host sends an IN token to address 0, endpoint 0; after a short gap the chip, as the device, answers with a DATA1 packet holding the first 8 bytes of its device descriptor (12 01 00 02 00 00 00 08) and its CRC. Each packet starts with a sync pattern and ends with both lines low. From the simulation of the USB test (`test_usb_fs_turn_pb`) on the submitted RTL, not from a board ([the data](fig/src/README.md#the-waveforms)).*
+
 USB 2.0 full speed (12 Mb/s) needs 4.17 clocks per bit at the fixed 50 MHz chip clock, about two hart ticks, so the bit-level work (NRZI, bit stuffing, SYNC, EOP, clock recovery, CRC16) is done by the generic Protocol Block of core 0 in line mode ([pblock.md](pblock.md)) and the firmware handles whole packets. The chip has no USB hardware: a host preset (`usb_fs` of `tools/line_presets.py`, written with `LINE_W`) and the firmware's own writes of the block's registers set it up, and the packets go through the frame buffer, the host commands `FRAME_TX`, `RX_ARM`, `RX_STATUS` and the hart instructions `txframe`, `rxarm`, `rxwait`, `rxbytes` that every line-mode protocol uses.
 
 `firmware/usb_fs_pb.pe` is a full-speed HID device on that block: it answers every request of a Linux-like enumeration within the bus turnaround and sends interrupt IN reports. On the FPGA board a PC's USB host enumerated it on the v1 RTL in 3 of 3 runs ([evidence](../evidence/board_submitted_45bdd3f5_20261208)); not yet on v2 or on a chip. What a test on the chip needs is in [Demonstration with a Linux host](#demonstration-with-a-linux-host).

@@ -1,5 +1,9 @@
 # 10BASE-T (`firmware/eth_pb.pe`)
 
+![Timing diagram of TD+ on pin P4 and TD- on pin P5, both driven by the chip in green, TD- the inverse of TD+. Above them the bits 1 0 1 0 1 0 1 0 (end of preamble), 1 0 1 0 1 0 1 1 (start of frame 0xD5, highlighted) and 1 1 1 1 1 1 1 1 (destination 0xFF). One bit lasts 100 ns.](fig/wave_eth.png)
+
+*The chip sends the end of the preamble (0x55), the start-of-frame byte 0xD5 and the first byte of a broadcast destination (0xFF) on the differential pair TD+ and TD-. Each bit is a change in its middle, up for 1 and down for 0, at 10 Mbit/s. From the simulation of the Ethernet test (`test_eth_pb`) on the submitted RTL, not from a board ([the data](fig/src/README.md#the-waveforms)).*
+
 10BASE-T is a setting of the Protocol Block of core 0 (`src/pe_pblock.v`, [pblock.md](pblock.md)): the
 Manchester line code, the end of frame, the link pulses, the receiver and the address filter are
 set by `firmware/eth_pb.pe` and by the host's line settings; there is no Ethernet hardware of its

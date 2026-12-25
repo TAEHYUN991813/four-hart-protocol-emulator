@@ -1,0 +1,1191 @@
+==== firmware/abz.pe
+abz.pe: UNDECIDED  (151 words)
+  hart 0 (entry 0): UNDECIDED, 1 twait reached, 0 always in time, 15676 states, registers joined at anchors after 64 states
+    line 96: not decided: period-from-register
+  hart 1 (entry 65): NO-DEADLINE, 0 twait reached, 0 always in time, 29698 states
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/adb.pe
+adb.pe: PASS  (342 words)
+  hart 0 (entry 0): PASS, 8 twait reached, 8 always in time, least margin 110 timer unit(s), 55198 states, registers joined at anchors after 64 states
+  hart 1 (entry 175): PASS, 11 twait reached, 11 always in time, least margin 1 timer unit(s), 28194 states, registers joined at anchors after 64 states
+==== firmware/amiga_kbd_computer.pe
+amiga_kbd_computer.pe: PASS  (18 words)
+  hart 0 (entry 0): PASS, 2 twait reached, 2 always in time, least margin 624 timer unit(s), 85 states
+==== firmware/amiga_kbd_keyboard.pe
+amiga_kbd_keyboard.pe: PASS  (80 words)
+  hart 0 (entry 0): PASS, 3 twait reached, 3 always in time, least margin 497 timer unit(s), 62061 states, registers joined at anchors after 64 states
+==== firmware/apa102.pe
+apa102.pe: PASS  (94 words)
+  hart 0 (entry 0): PASS, 18 twait reached, 18 always in time, least margin 0 timer unit(s), 10439 states
+==== firmware/arinc429.pe
+arinc429.pe: PASS  (204 words)
+  hart 0 (entry 0): PASS, 5 twait reached, 5 always in time, least margin 88 timer unit(s), 3614 states
+  hart 1 (entry 78): NO-DEADLINE, 0 twait reached, 0 always in time, 400001 states, registers joined at anchors after 16 states
+==== firmware/autobaud.pe
+autobaud.pe: UNDECIDED  (38 words)
+  hart 0 (entry 0): UNDECIDED, 2 twait reached, 0 always in time, 88 states
+    line 37: not decided: period-from-register
+    line 41: not decided: period-from-register
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/avrisp.pe
+avrisp.pe: UNDECIDED  (435 words)
+  hart 0 (entry 0): UNDECIDED, 0 twait reached, 0 always in time, 400001 states, registers joined at anchors after 16 states
+    state-budget at line(s) [87]
+  hart 1 (entry 267): UNDECIDED, 5 twait reached, 3 always in time, least margin 499 timer unit(s), 24833 states, registers joined at anchors after 64 states
+    line 505: not decided: period-from-register
+    line 508: not decided: period-from-register
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+  reason state-budget: more than 400000 abstract states
+==== firmware/avsbus.pe
+avsbus.pe: UNDECIDED  (503 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 36269 states
+  hart 1 (entry 324): UNDECIDED, 6 twait reached, 0 always in time, 2971 states
+    line 429: not decided: period-from-register
+    line 431: not decided: period-from-register
+    line 523: not decided: period-from-register
+    line 528: not decided: period-from-register
+    line 540: not decided: period-from-register
+    line 542: not decided: period-from-register
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/biss.pe
+biss.pe: PASS  (251 words)
+  hart 0 (entry 0): PASS, 8 twait reached, 8 always in time, least margin 14 timer unit(s), 2334 states
+  hart 1 (entry 122): NO-DEADLINE, 0 twait reached, 0 always in time, 1886 states
+==== firmware/can.pe
+can.pe: UNDECIDED  (131 words)
+  hart 0 (entry 0): UNDECIDED, 5 twait reached, 3 always in time, least margin 97 timer unit(s), 63958 states, registers joined at anchors after 64 states
+    line 59: not decided: host-fifo, merged-paths
+    line 97: not decided: host-fifo, merged-paths
+  hart 1 (entry 9): UNDECIDED, 5 twait reached, 3 always in time, least margin 97 timer unit(s), 63733 states, registers joined at anchors after 64 states
+    line 59: not decided: host-fifo, merged-paths
+    line 97: not decided: host-fifo, merged-paths
+  reason host-fifo: a blocking rxb/txb lies between the time anchor and the twait; its length is set by the host
+  reason merged-paths: more timer states at one program point than the tool keeps exactly
+==== firmware/can_dist.pe
+can_dist.pe: VIOLATION (worst-path)  (157 words)
+  hart 0 (entry 0): UNDECIDED, 1 twait reached, 0 always in time, 15 states
+    line 59: not decided: period-from-register
+  hart 1 (entry 10): VIOLATION, 5 twait reached, 2 always in time, least margin 7 timer unit(s), 7181 states
+    line 120: LATE (worst-path). 0 instruction(s) run after the anchor at line 119 (tsetr r5, r6), period 0 unit(s) of 1 tick(s); at most period - 1 fit
+    line 135: LATE (worst-path). 0 instruction(s) run after the anchor at line 134 (tsetr r5, r6), period 0 unit(s) of 1 tick(s); at most period - 1 fit
+    line 145: LATE (worst-path). 1 instruction(s) run after the anchor at line 141 (tsetr r5, r6), period 0 unit(s) of 1 tick(s); at most period - 1 fit
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/can_gen.pe
+Traceback (most recent call last):
+  File "tools/petime.py", line 816, in <module>
+    main()
+  File "tools/petime.py", line 787, in main
+    res = analyse(f.read(), *opts)
+  File "tools/petime.py", line 663, in analyse
+    assert len(lines) == len(words), "line map does not match the assembler"
+AssertionError: line map does not match the assembler
+==== firmware/cbm_iec.pe
+cbm_iec.pe: PASS  (205 words)
+  hart 0 (entry 0): PASS, 2 twait reached, 2 always in time, least margin 3 timer unit(s), 106757 states
+==== firmware/cbm_iec_bug_drop.pe
+cbm_iec_bug_drop.pe: PASS  (206 words)
+  hart 0 (entry 0): PASS, 2 twait reached, 2 always in time, least margin 3 timer unit(s), 107920 states
+==== firmware/cbm_iec_bug_gap.pe
+cbm_iec_bug_gap.pe: PASS  (204 words)
+  hart 0 (entry 0): PASS, 2 twait reached, 2 always in time, least margin 3 timer unit(s), 104759 states
+==== firmware/cbm_iec_bug_hold.pe
+cbm_iec_bug_hold.pe: PASS  (211 words)
+  hart 0 (entry 0): PASS, 2 twait reached, 2 always in time, least margin 3 timer unit(s), 107783 states
+==== firmware/cbm_iec_bug_rfd.pe
+cbm_iec_bug_rfd.pe: PASS  (204 words)
+  hart 0 (entry 0): PASS, 2 twait reached, 2 always in time, least margin 3 timer unit(s), 70807 states
+==== firmware/cbm_iec_bug_tv.pe
+cbm_iec_bug_tv.pe: PASS  (205 words)
+  hart 0 (entry 0): PASS, 2 twait reached, 2 always in time, least margin 3 timer unit(s), 106757 states
+==== firmware/cbm_iec_bug_tye.pe
+cbm_iec_bug_tye.pe: PASS  (205 words)
+  hart 0 (entry 0): PASS, 2 twait reached, 2 always in time, least margin 3 timer unit(s), 106757 states
+==== firmware/cec.pe
+cec.pe: VIOLATION (worst-path)  (353 words)
+  hart 0 (entry 0): VIOLATION, 6 twait reached, 4 always in time, least margin 1219 timer unit(s), 61252 states, registers joined at anchors after 64 states
+    line 358: not decided: host-fifo
+    line 419: LATE (worst-path). 1310 instruction(s) run after the anchor at line 419 (twait), period 1250 unit(s) of 1 tick(s); at most period - 1 fit
+  reason host-fifo: a blocking rxb/txb lies between the time anchor and the twait; its length is set by the host
+==== firmware/cjtag.pe
+cjtag.pe: UNDECIDED  (116 words)
+  hart 0 (entry 0): UNDECIDED, 2 twait reached, 2 always in time, least margin 3 timer unit(s), 400001 states, registers joined at anchors after 16 states
+    state-budget at line(s) [156]
+  reason state-budget: more than 400000 abstract states
+==== firmware/clkfollow_tx.pe
+clkfollow_tx.pe: NO-DEADLINE  (55 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+==== firmware/crc.pe
+crc.pe: NO-DEADLINE  (22 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+==== firmware/dali_gear.pe
+dali_gear.pe: UNDECIDED  (455 words)
+  hart 0 (entry 0): UNDECIDED, 8 twait reached, 7 always in time, least margin 10411 timer unit(s), 122393 states, registers joined at anchors after 64 states
+    line 491: not decided: merged-paths, unbounded-loop
+  reason merged-paths: more timer states at one program point than the tool keeps exactly
+  reason unbounded-loop: a loop without a time anchor is bounded only by data
+==== firmware/dali_gear_addr.pe
+dali_gear_addr.pe: UNDECIDED  (489 words)
+  hart 0 (entry 0): UNDECIDED, 6 twait reached, 5 always in time, least margin 10412 timer unit(s), 172008 states, registers joined at anchors after 64 states
+    line 489: not decided: merged-paths, unbounded-loop
+  reason merged-paths: more timer states at one program point than the tool keeps exactly
+  reason unbounded-loop: a loop without a time anchor is bounded only by data
+==== firmware/dali_gear_scene.pe
+dali_gear_scene.pe: UNDECIDED  (512 words)
+  hart 0 (entry 0): UNDECIDED, 6 twait reached, 5 always in time, least margin 10412 timer unit(s), 264266 states, registers joined at anchors after 64 states
+    line 512: not decided: merged-paths, unbounded-loop
+  reason merged-paths: more timer states at one program point than the tool keeps exactly
+  reason unbounded-loop: a loop without a time anchor is bounded only by data
+==== firmware/dcc.pe
+dcc.pe: VIOLATION (worst-path)  (243 words)
+  hart 0 (entry 0): VIOLATION, 2 twait reached, 1 always in time, least margin 1447 timer unit(s), 114053 states, registers joined at anchors after 64 states
+    line 121: LATE (worst-path). 103 instruction(s) run after the anchor at line 53 (tset 100), period 100 unit(s) of 1 tick(s); at most period - 1 fit
+  hart 1 (entry 97): NO-DEADLINE, 0 twait reached, 0 always in time, 89817 states, registers joined at anchors after 64 states
+==== firmware/display.pe
+display.pe: PASS  (115 words)
+  hart 0 (entry 0): PASS, 6 twait reached, 6 always in time, least margin 1 timer unit(s), 36757 states
+  hart 1 (entry 48): PASS, 11 twait reached, 11 always in time, least margin 20 timer unit(s), 115079 states
+==== firmware/dly_train.pe
+dly_train.pe: PASS  (220 words)
+  hart 0 (entry 0): PASS, 3 twait reached, 3 always in time, least margin 2 timer unit(s), 63537 states, registers joined at anchors after 64 states
+==== firmware/dmx.pe
+dmx.pe: UNDECIDED  (165 words)
+  hart 0 (entry 0): UNDECIDED, 7 twait reached, 7 always in time, least margin 88 timer unit(s), 400001 states, registers joined at anchors after 16 states
+    state-budget at line(s) [91]
+  hart 1 (entry 87): PASS, 3 twait reached, 3 always in time, least margin 49 timer unit(s), 6284 states, registers joined at anchors after 64 states
+  reason state-budget: more than 400000 abstract states
+==== firmware/dmx512_rx.pe
+dmx512_rx.pe: PASS  (132 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+  hart 1 (entry 29): PASS, 3 twait reached, 3 always in time, least margin 49 timer unit(s), 6733 states, registers joined at anchors after 64 states
+==== firmware/dmx512_tx.pe
+dmx512_tx.pe: PASS  (141 words)
+  hart 0 (entry 0): PASS, 8 twait reached, 8 always in time, least margin 90 timer unit(s), 13562 states, registers joined at anchors after 64 states
+  hart 1 (entry 101): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+==== firmware/ds1302.pe
+ds1302.pe: NO-DEADLINE  (324 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 6472 states, registers joined at anchors after 64 states
+  hart 1 (entry 121): NO-DEADLINE, 0 twait reached, 0 always in time, 26485 states
+==== firmware/ds1302_bug_bit7.pe
+ds1302_bug_bit7.pe: NO-DEADLINE  (324 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 6384 states, registers joined at anchors after 64 states
+  hart 1 (entry 121): NO-DEADLINE, 0 twait reached, 0 always in time, 26485 states
+==== firmware/ds1302_bug_chain.pe
+ds1302_bug_chain.pe: NO-DEADLINE  (324 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 6472 states, registers joined at anchors after 64 states
+  hart 1 (entry 121): NO-DEADLINE, 0 twait reached, 0 always in time, 26485 states
+==== firmware/ds1302_bug_leap.pe
+ds1302_bug_leap.pe: NO-DEADLINE  (324 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 6472 states, registers joined at anchors after 64 states
+  hart 1 (entry 121): NO-DEADLINE, 0 twait reached, 0 always in time, 21370 states
+==== firmware/ds1302_bug_tear.pe
+ds1302_bug_tear.pe: NO-DEADLINE  (324 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 6472 states, registers joined at anchors after 64 states
+  hart 1 (entry 121): NO-DEADLINE, 0 twait reached, 0 always in time, 14302 states
+==== firmware/ds1302_tick10us.pe
+ds1302_tick10us.pe: NO-DEADLINE  (324 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 6472 states, registers joined at anchors after 64 states
+  hart 1 (entry 121): NO-DEADLINE, 0 twait reached, 0 always in time, 26485 states
+==== firmware/ds18b20.pe
+ds18b20.pe: UNDECIDED  (302 words)
+  hart 0 (entry 0): PASS, 3 twait reached, 3 always in time, least margin 749 timer unit(s), 35927 states, registers joined at anchors after 64 states
+  hart 1 (entry 268): UNDECIDED, 2 twait reached, 0 always in time, 2021 states
+    line 375: not decided: host-fifo
+    line 381: not decided: host-fifo
+  reason host-fifo: a blocking rxb/txb lies between the time anchor and the twait; its length is set by the host
+==== firmware/dshot.pe
+dshot.pe: PASS  (196 words)
+  hart 0 (entry 0): PASS, 4 twait reached, 4 always in time, least margin 3 timer unit(s), 243 states
+==== firmware/edge_learn.pe
+edge_learn.pe: NO-DEADLINE  (25 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 95 states
+==== firmware/edge_rx.pe
+edge_rx.pe: NO-DEADLINE  (50 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 10144 states
+==== firmware/edid.pe
+edid.pe: NO-DEADLINE  (94 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 13525 states, registers joined at anchors after 64 states
+==== firmware/eeprom24.pe
+eeprom24.pe: NO-DEADLINE  (109 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 20266 states, registers joined at anchors after 64 states
+==== firmware/eeprom256.pe
+eeprom256.pe: NO-DEADLINE  (163 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 27102 states, registers joined at anchors after 64 states
+==== firmware/eeprom93.pe
+eeprom93.pe: NO-DEADLINE  (244 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 30022 states, registers joined at anchors after 64 states
+  hart 1 (entry 216): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+==== firmware/endat.pe
+endat.pe: UNDECIDED  (274 words)
+  hart 0 (entry 0): UNDECIDED, 10 twait reached, 0 always in time, 72263 states
+    line 69: not decided: period-from-register
+    line 74: not decided: period-from-register
+    line 78: not decided: period-from-register
+    line 81: not decided: period-from-register
+    line 84: not decided: period-from-register
+    line 87: not decided: period-from-register
+    line 90: not decided: period-from-register
+    line 92: not decided: period-from-register
+    line 174: not decided: period-from-register
+    line 176: not decided: period-from-register
+  hart 1 (entry 136): UNDECIDED, 1 twait reached, 0 always in time, 26835 states
+    line 313: not decided: period-from-register
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/eth_pb.pe
+Traceback (most recent call last):
+  File "tools/petime.py", line 816, in <module>
+    main()
+  File "tools/petime.py", line 787, in main
+    res = analyse(f.read(), *opts)
+  File "tools/petime.py", line 663, in analyse
+    assert len(lines) == len(words), "line map does not match the assembler"
+AssertionError: line map does not match the assembler
+==== firmware/fram.pe
+fram.pe: NO-DEADLINE  (145 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 29685 states, registers joined at anchors after 64 states
+==== firmware/gen/dali_tx.pe
+dali_tx.pe: PASS  (51 words)
+  hart 0 (entry 0): PASS, 15 twait reached, 15 always in time, least margin 10407 timer unit(s), 92844 states
+==== firmware/gen/nec_ir.pe
+nec_ir.pe: PASS  (68 words)
+  hart 0 (entry 0): PASS, 34 twait reached, 34 always in time, least margin 14052 timer unit(s), 83758 states
+==== firmware/gen/witness_i2c_fm.pe
+witness_i2c_fm.pe: NO-DEADLINE  (164 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+  hart 1 (entry 1): NO-DEADLINE, 0 twait reached, 0 always in time, 85735 states
+==== firmware/gen/witness_i2c_fmp.pe
+witness_i2c_fmp.pe: NO-DEADLINE  (164 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+  hart 1 (entry 1): NO-DEADLINE, 0 twait reached, 0 always in time, 85735 states
+==== firmware/gen/witness_i2c_sm.pe
+witness_i2c_sm.pe: NO-DEADLINE  (298 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+  hart 1 (entry 1): NO-DEADLINE, 0 twait reached, 0 always in time, 400001 states, registers joined at anchors after 16 states
+==== firmware/gen/witness_onewire_std.pe
+witness_onewire_std.pe: NO-DEADLINE  (332 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+  hart 1 (entry 1): NO-DEADLINE, 0 twait reached, 0 always in time, 400001 states, registers joined at anchors after 16 states
+==== firmware/gen/witness_spi_mode0.pe
+witness_spi_mode0.pe: NO-DEADLINE  (236 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+  hart 1 (entry 1): NO-DEADLINE, 0 twait reached, 0 always in time, 388510 states, registers joined at anchors after 16 states
+==== firmware/gen/witness_spi_mode1.pe
+witness_spi_mode1.pe: NO-DEADLINE  (236 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+  hart 1 (entry 1): NO-DEADLINE, 0 twait reached, 0 always in time, 341791 states, registers joined at anchors after 16 states
+==== firmware/gen/witness_spi_mode2.pe
+witness_spi_mode2.pe: NO-DEADLINE  (236 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+  hart 1 (entry 1): NO-DEADLINE, 0 twait reached, 0 always in time, 388510 states, registers joined at anchors after 16 states
+==== firmware/gen/witness_spi_mode3.pe
+witness_spi_mode3.pe: NO-DEADLINE  (236 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+  hart 1 (entry 1): NO-DEADLINE, 0 twait reached, 0 always in time, 341791 states, registers joined at anchors after 16 states
+==== firmware/gen/witness_uart_8e1_230400.pe
+witness_uart_8e1_230400.pe: NO-DEADLINE  (142 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+  hart 1 (entry 1): NO-DEADLINE, 0 twait reached, 0 always in time, 13670 states
+==== firmware/gen/witness_uart_8n1_115200.pe
+witness_uart_8n1_115200.pe: NO-DEADLINE  (130 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+  hart 1 (entry 1): NO-DEADLINE, 0 twait reached, 0 always in time, 9727 states
+==== firmware/gen/witness_uart_8o2_460800.pe
+witness_uart_8o2_460800.pe: NO-DEADLINE  (146 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+  hart 1 (entry 1): NO-DEADLINE, 0 twait reached, 0 always in time, 12845 states
+==== firmware/gen/ws2812.pe
+ws2812.pe: PASS  (41 words)
+  hart 0 (entry 0): PASS, 9 twait reached, 9 always in time, least margin 1 timer unit(s), 89264 states
+==== firmware/glitch.pe
+glitch.pe: VIOLATION (every-run)  (20 words)
+  hart 0 (entry 0): VIOLATION, 2 twait reached, 0 always in time, 785 states
+    line 35: LATE (every-run). 0 instruction(s) run after the anchor at line 34 (tsetr r2, r3), period 0 unit(s) of 1 tick(s); at most period - 1 fit
+    line 38: LATE (every-run). 0 instruction(s) run after the anchor at line 37 (tsetr r4, r5), period 0 unit(s) of 1 tick(s); at most period - 1 fit
+==== firmware/hd44780.pe
+hd44780.pe: PASS  (95 words)
+  hart 0 (entry 0): PASS, 6 twait reached, 6 always in time, least margin 10 timer unit(s), 570 states
+==== firmware/hdlc.pe
+hdlc.pe: PASS  (506 words)
+  hart 0 (entry 0): PASS, 16 twait reached, 16 always in time, least margin 1 timer unit(s), 94598 states, registers joined at anchors after 64 states
+  hart 1 (entry 311): NO-DEADLINE, 0 twait reached, 0 always in time, 8084 states, registers joined at anchors after 64 states
+==== firmware/hdq_device.pe
+hdq_device.pe: PASS  (44 words)
+  hart 0 (entry 0): PASS, 3 twait reached, 3 always in time, least margin 255 timer unit(s), 864 states
+==== firmware/hdq_host.pe
+hdq_host.pe: UNDECIDED  (62 words)
+  hart 0 (entry 0): UNDECIDED, 8 twait reached, 7 always in time, least margin 255 timer unit(s), 2558 states
+    line 69: not decided: pin-wait-timeout
+  reason pin-wait-timeout: a waitp.to lies between the time anchor and the twait; it may use the period up
+==== firmware/hx711.pe
+hx711.pe: UNDECIDED  (81 words)
+  hart 0 (entry 0): UNDECIDED, 6 twait reached, 5 always in time, least margin 2 timer unit(s), 13053 states, registers joined at anchors after 64 states
+    line 27: not decided: host-fifo
+  reason host-fifo: a blocking rxb/txb lies between the time anchor and the twait; its length is set by the host
+==== firmware/i2c_master.pe
+i2c_master.pe: UNDECIDED  (78 words)
+  hart 0 (entry 0): UNDECIDED, 15 twait reached, 6 always in time, least margin 26 timer unit(s), 60034 states
+    line 16: not decided: host-fifo
+    line 40: not decided: host-fifo
+    line 53: not decided: host-fifo
+    line 56: not decided: pin-wait
+    line 63: not decided: host-fifo
+    line 66: not decided: pin-wait
+    line 74: not decided: pin-wait
+    line 80: not decided: host-fifo
+    line 84: not decided: pin-wait
+  reason host-fifo: a blocking rxb/txb lies between the time anchor and the twait; its length is set by the host
+  reason pin-wait: a waitp/waitp2 lies between the time anchor and the twait; its length is set by the other device
+==== firmware/i2c_master_gen.pe
+i2c_master_gen.pe: UNDECIDED  (254 words)
+  hart 0 (entry 0): UNDECIDED, 7 twait reached, 0 always in time, 71946 states, registers joined at anchors after 64 states
+    line 229: not decided: period-from-register
+    line 237: not decided: period-from-register
+    line 246: not decided: period-from-register
+    line 255: not decided: host-fifo, period-from-register
+    line 263: not decided: period-from-register
+    line 280: not decided: host-fifo, period-from-register
+    line 301: not decided: period-from-register
+  reason host-fifo: a blocking rxb/txb lies between the time anchor and the twait; its length is set by the host
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/i2c_sniff.pe
+i2c_sniff.pe: NO-DEADLINE  (128 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 10957 states
+  hart 1 (entry 82): NO-DEADLINE, 0 twait reached, 0 always in time, 400001 states, registers joined at anchors after 16 states
+==== firmware/i2c_target.pe
+i2c_target.pe: PASS  (134 words)
+  hart 0 (entry 0): PASS, 4 twait reached, 4 always in time, least margin 2 timer unit(s), 11509 states, registers joined at anchors after 64 states
+==== firmware/i2c_target_gen.pe
+i2c_target_gen.pe: UNDECIDED  (157 words)
+  hart 0 (entry 0): UNDECIDED, 1 twait reached, 0 always in time, 21034 states, registers joined at anchors after 64 states
+    line 206: not decided: period-from-register
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/i2c_target_gen_m.pe
+i2c_target_gen_m.pe: UNDECIDED  (158 words)
+  hart 0 (entry 0): UNDECIDED, 1 twait reached, 0 always in time, 36374 states, registers joined at anchors after 64 states
+    line 215: not decided: period-from-register
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/i2c_target_pelwin.pe
+i2c_target_pelwin.pe: NO-DEADLINE  (118 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 7598 states, registers joined at anchors after 64 states
+==== firmware/i2c_uart_bridge.pe
+i2c_uart_bridge.pe: PASS  (115 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 4831 states
+  hart 1 (entry 92): PASS, 3 twait reached, 3 always in time, least margin 47 timer unit(s), 164 states
+==== firmware/i2s.pe
+i2s.pe: PASS  (298 words)
+  hart 0 (entry 0): PASS, 9 twait reached, 9 always in time, least margin 0 timer unit(s), 28281 states, registers joined at anchors after 64 states
+  hart 1 (entry 99): NO-DEADLINE, 0 twait reached, 0 always in time, 88401 states
+==== firmware/i2s_frac.pe
+i2s_frac.pe: NO-DEADLINE  (305 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+  hart 1 (entry 106): NO-DEADLINE, 0 twait reached, 0 always in time, 88401 states
+==== firmware/i3c_ctrl.pe
+i3c_ctrl.pe: UNDECIDED  (212 words)
+  hart 0 (entry 0): UNDECIDED, 21 twait reached, 0 always in time, 20778 states, registers joined at anchors after 64 states
+    line 58: not decided: period-from-register
+    line 96: not decided: period-from-register
+    line 98: not decided: period-from-register
+    line 106: not decided: period-from-register
+    line 175: not decided: period-from-register
+    line 181: not decided: period-from-register
+    line 183: not decided: period-from-register
+    line 187: not decided: period-from-register
+    line 189: not decided: period-from-register
+    line 196: not decided: period-from-register
+    line 198: not decided: period-from-register
+    line 200: not decided: period-from-register
+    line 206: not decided: period-from-register
+    line 208: not decided: period-from-register
+    line 210: not decided: period-from-register
+    line 220: not decided: period-from-register
+    line 222: not decided: period-from-register
+    line 239: not decided: period-from-register
+    line 241: not decided: period-from-register
+    line 248: not decided: period-from-register
+    line 250: not decided: period-from-register
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/i3c_target.pe
+i3c_target.pe: NO-DEADLINE  (185 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 36324 states, registers joined at anchors after 64 states
+==== firmware/inject_can.pe
+inject_can.pe: UNDECIDED  (283 words)
+  hart 0 (entry 0): UNDECIDED, 3 twait reached, 1 always in time, least margin 3 timer unit(s), 400001 states, registers joined at anchors after 16 states
+    line 102: not decided: period-from-register
+    line 115: not decided: period-from-register
+    state-budget at line(s) [359]
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+  reason state-budget: more than 400000 abstract states
+==== firmware/inject_i2c.pe
+inject_i2c.pe: UNDECIDED  (309 words)
+  hart 0 (entry 0): UNDECIDED, 18 twait reached, 1 always in time, least margin 19 timer unit(s), 80954 states
+    line 240: not decided: merged-paths, period-from-register
+    line 243: not decided: period-from-register
+    line 246: not decided: period-from-register
+    line 249: not decided: period-from-register
+    line 275: not decided: merged-paths, period-from-register
+    line 278: not decided: period-from-register
+    line 281: not decided: period-from-register
+    line 286: not decided: period-from-register
+    line 294: not decided: period-from-register
+    line 297: not decided: period-from-register
+    line 300: not decided: period-from-register
+    line 303: not decided: period-from-register
+    line 311: not decided: period-from-register
+    line 314: not decided: period-from-register
+    line 317: not decided: period-from-register
+    line 320: not decided: period-from-register
+    line 323: not decided: period-from-register
+  reason merged-paths: more timer states at one program point than the tool keeps exactly
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/inject_spi.pe
+inject_spi.pe: UNDECIDED  (198 words)
+  hart 0 (entry 0): UNDECIDED, 6 twait reached, 1 always in time, least margin 19 timer unit(s), 69349 states
+    line 144: not decided: period-from-register
+    line 148: not decided: period-from-register
+    line 152: not decided: period-from-register
+    line 173: not decided: merged-paths, period-from-register
+    line 194: not decided: merged-paths, period-from-register
+  reason merged-paths: more timer states at one program point than the tool keeps exactly
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/inject_uart.pe
+inject_uart.pe: UNDECIDED  (213 words)
+  hart 0 (entry 0): UNDECIDED, 4 twait reached, 0 always in time, 106461 states
+    line 170: not decided: merged-paths, period-from-register
+    line 199: not decided: merged-paths, period-from-register
+    line 221: not decided: period-from-register
+    line 225: not decided: period-from-register
+  reason merged-paths: more timer states at one program point than the tool keeps exactly
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/iolink.pe
+iolink.pe: PASS  (236 words)
+  hart 0 (entry 0): PASS, 10 twait reached, 10 always in time, least margin 324 timer unit(s), 13074 states
+==== firmware/ipmb.pe
+ipmb.pe: UNDECIDED  (262 words)
+  hart 0 (entry 0): UNDECIDED, 8 twait reached, 8 always in time, least margin 113 timer unit(s), 400001 states, registers joined at anchors after 16 states
+    state-budget at line(s) [199]
+  reason state-budget: more than 400000 abstract states
+==== firmware/iso7816.pe
+iso7816.pe: PASS  (438 words)
+  hart 0 (entry 0): PASS, 2 twait reached, 2 always in time, least margin 0 timer unit(s), 7 states
+  hart 1 (entry 6): PASS, 17 twait reached, 17 always in time, least margin 1115 timer unit(s), 297955 states, registers joined at anchors after 64 states
+==== firmware/j1708.pe
+j1708.pe: UNDECIDED  (194 words)
+  hart 0 (entry 0): UNDECIDED, 8 twait reached, 0 always in time, 34215 states, registers joined at anchors after 64 states
+    line 72: not decided: period-from-register
+    line 84: not decided: period-from-register
+    line 85: not decided: period-from-register
+    line 88: not decided: period-from-register
+    line 98: not decided: period-from-register
+    line 101: not decided: period-from-register
+    line 102: not decided: period-from-register
+    line 128: not decided: period-from-register
+  hart 1 (entry 86): UNDECIDED, 3 twait reached, 0 always in time, 126429 states
+    line 142: not decided: period-from-register
+    line 147: not decided: period-from-register
+    line 150: not decided: period-from-register
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/j1850.pe
+j1850.pe: PASS  (307 words)
+  hart 0 (entry 0): PASS, 7 twait reached, 7 always in time, least margin 179 timer unit(s), 25974 states, registers joined at anchors after 64 states
+  hart 1 (entry 158): PASS, 3 twait reached, 3 always in time, least margin 183 timer unit(s), 21579 states, registers joined at anchors after 64 states
+==== firmware/joybus.pe
+joybus.pe: PASS  (124 words)
+  hart 0 (entry 0): PASS, 9 twait reached, 9 always in time, least margin 11 timer unit(s), 961 states
+  hart 1 (entry 59): PASS, 7 twait reached, 7 always in time, least margin 22 timer unit(s), 3823 states
+==== firmware/jtag.pe
+jtag.pe: UNDECIDED  (81 words)
+  hart 0 (entry 0): UNDECIDED, 4 twait reached, 0 always in time, 10587 states, registers joined at anchors after 64 states
+    line 96: not decided: period-from-register
+    line 99: not decided: period-from-register
+    line 107: not decided: period-from-register
+    line 109: not decided: period-from-register
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/jtag_idcode.pe
+jtag_idcode.pe: UNDECIDED  (28 words)
+  hart 0 (entry 0): UNDECIDED, 2 twait reached, 1 always in time, least margin 8 timer unit(s), 341 states
+    line 33: not decided: host-fifo
+  reason host-fifo: a blocking rxb/txb lies between the time anchor and the twait; its length is set by the host
+==== firmware/jtag_tap.pe
+jtag_tap.pe: NO-DEADLINE  (268 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+  hart 1 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+==== firmware/jvc.pe
+jvc.pe: PASS  (151 words)
+  hart 0 (entry 0): PASS, 4 twait reached, 4 always in time, least margin 315 timer unit(s), 33265 states
+  hart 1 (entry 64): PASS, 2 twait reached, 2 always in time, least margin 977 timer unit(s), 12697 states, registers joined at anchors after 64 states
+==== firmware/keypad.pe
+keypad.pe: PASS  (103 words)
+  hart 0 (entry 0): PASS, 2 twait reached, 2 always in time, least margin 249 timer unit(s), 15321 states
+==== firmware/kline.pe
+kline.pe: UNDECIDED  (460 words)
+  hart 0 (entry 0): UNDECIDED, 9 twait reached, 0 always in time, 29849 states, registers joined at anchors after 64 states
+    line 213: not decided: period-from-register
+    line 214: not decided: period-from-register
+    line 221: not decided: period-from-register
+    line 230: not decided: period-from-register
+    line 233: not decided: period-from-register
+    line 235: not decided: period-from-register
+    line 252: not decided: period-from-register
+    line 255: not decided: period-from-register
+    line 258: not decided: period-from-register
+  hart 1 (entry 195): UNDECIDED, 7 twait reached, 0 always in time, 400001 states, registers joined at anchors after 16 states
+    line 471: not decided: period-from-register
+    line 480: not decided: period-from-register
+    line 483: not decided: period-from-register
+    line 485: not decided: period-from-register
+    line 502: not decided: period-from-register
+    line 505: not decided: period-from-register
+    line 508: not decided: period-from-register
+    state-budget at line(s) [398]
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+  reason state-budget: more than 400000 abstract states
+==== firmware/knx.pe
+knx.pe: UNDECIDED  (320 words)
+  hart 0 (entry 0): UNDECIDED, 14 twait reached, 13 always in time, least margin 2 timer unit(s), 400001 states, registers joined at anchors after 16 states
+    line 189: not decided: merged-paths, unbounded-loop
+    state-budget at line(s) [160]
+  reason merged-paths: more timer states at one program point than the tool keeps exactly
+  reason state-budget: more than 400000 abstract states
+  reason unbounded-loop: a loop without a time anchor is bounded only by data
+==== firmware/lin.pe
+lin.pe: UNDECIDED  (391 words)
+  hart 0 (entry 0): PASS, 11 twait reached, 11 always in time, least margin 648 timer unit(s), 17903 states, registers joined at anchors after 64 states
+  hart 1 (entry 163): UNDECIDED, 7 twait reached, 1 always in time, least margin 24998 timer unit(s), 333426 states, registers joined at anchors after 16 states
+    line 243: not decided: period-from-register, pin-wait-timeout
+    line 246: not decided: period-from-register
+    line 250: not decided: period-from-register
+    line 494: not decided: period-from-register
+    line 497: not decided: period-from-register
+    line 500: not decided: period-from-register
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+  reason pin-wait-timeout: a waitp.to lies between the time anchor and the twait; it may use the period up
+==== firmware/margin_i2c.pe
+margin_i2c.pe: UNDECIDED  (161 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 18 states
+  hart 1 (entry 132): UNDECIDED, 6 twait reached, 3 always in time, least margin 0 timer unit(s), 118 states
+    line 218: not decided: period-from-register
+    line 223: not decided: period-from-register
+    line 226: not decided: period-from-register
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/mbus.pe
+mbus.pe: PASS  (138 words)
+  hart 0 (entry 0): PASS, 9 twait reached, 9 always in time, least margin 1301 timer unit(s), 23745 states, registers joined at anchors after 64 states
+==== firmware/mdio.pe
+mdio.pe: UNDECIDED  (210 words)
+  hart 0 (entry 0): UNDECIDED, 22 twait reached, 0 always in time, 2212 states
+    line 64: not decided: period-from-register
+    line 67: not decided: period-from-register
+    line 70: not decided: period-from-register
+    line 73: not decided: period-from-register
+    line 76: not decided: period-from-register
+    line 78: not decided: period-from-register
+    line 82: not decided: period-from-register
+    line 84: not decided: period-from-register
+    line 89: not decided: period-from-register
+    line 91: not decided: period-from-register
+    line 95: not decided: period-from-register
+    line 108: not decided: period-from-register
+    line 111: not decided: period-from-register
+    line 115: not decided: period-from-register
+    line 118: not decided: period-from-register
+    line 122: not decided: period-from-register
+    line 125: not decided: period-from-register
+    line 128: not decided: period-from-register
+    line 141: not decided: period-from-register
+    line 144: not decided: period-from-register
+    line 148: not decided: period-from-register
+    line 151: not decided: period-from-register
+  hart 1 (entry 117): NO-DEADLINE, 0 twait reached, 0 always in time, 2770 states
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/mil1553.pe
+mil1553.pe: PASS  (437 words)
+  hart 0 (entry 0): PASS, 9 twait reached, 9 always in time, least margin 0 timer unit(s), 37620 states
+  hart 1 (entry 142): PASS, 9 twait reached, 9 always in time, least margin 0 timer unit(s), 18297 states
+==== firmware/modbus.pe
+modbus.pe: PASS  (240 words)
+  hart 0 (entry 0): PASS, 9 twait reached, 9 always in time, least margin 650 timer unit(s), 40551 states, registers joined at anchors after 64 states
+==== firmware/modbus256.pe
+modbus256.pe: PASS  (241 words)
+  hart 0 (entry 0): PASS, 9 twait reached, 9 always in time, least margin 650 timer unit(s), 35044 states, registers joined at anchors after 64 states
+==== firmware/modbus_ascii.pe
+modbus_ascii.pe: PASS  (223 words)
+  hart 0 (entry 0): PASS, 8 twait reached, 8 always in time, least margin 650 timer unit(s), 103480 states, registers joined at anchors after 64 states
+  hart 1 (entry 0): PASS, 8 twait reached, 8 always in time, least margin 650 timer unit(s), 103480 states, registers joined at anchors after 64 states
+==== firmware/modbus_master.pe
+modbus_master.pe: PASS  (182 words)
+  hart 0 (entry 0): PASS, 9 twait reached, 9 always in time, least margin 650 timer unit(s), 31278 states, registers joined at anchors after 64 states
+  hart 1 (entry 0): PASS, 9 twait reached, 9 always in time, least margin 650 timer unit(s), 31278 states, registers joined at anchors after 64 states
+==== firmware/modbus_master256.pe
+modbus_master256.pe: PASS  (186 words)
+  hart 0 (entry 0): PASS, 9 twait reached, 9 always in time, least margin 650 timer unit(s), 58295 states, registers joined at anchors after 64 states
+  hart 1 (entry 0): PASS, 9 twait reached, 9 always in time, least margin 650 timer unit(s), 58295 states, registers joined at anchors after 64 states
+==== firmware/morse.pe
+morse.pe: UNDECIDED  (269 words)
+  hart 0 (entry 0): UNDECIDED, 3 twait reached, 1 always in time, least margin 24993 timer unit(s), 101460 states, registers joined at anchors after 64 states
+    line 187: not decided: merged-paths, unbounded-loop
+    line 220: not decided: merged-paths, unbounded-loop
+  hart 1 (entry 183): PASS, 3 twait reached, 3 always in time, least margin 2924 timer unit(s), 12569 states, registers joined at anchors after 64 states
+  reason merged-paths: more timer states at one program point than the tool keeps exactly
+  reason unbounded-loop: a loop without a time anchor is bounded only by data
+==== firmware/nec_rx.pe
+nec_rx.pe: PASS  (90 words)
+  hart 0 (entry 0): PASS, 2 twait reached, 2 always in time, least margin 956 timer unit(s), 15156 states, registers joined at anchors after 64 states
+  hart 1 (entry 0): PASS, 2 twait reached, 2 always in time, least margin 956 timer unit(s), 15156 states, registers joined at anchors after 64 states
+==== firmware/net.pe
+net.pe: NO-DEADLINE  (360 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 23894 states
+==== firmware/nmea.pe
+nmea.pe: UNDECIDED  (306 words)
+  hart 0 (entry 0): UNDECIDED, 3 twait reached, 0 always in time, 5558 states, registers joined at anchors after 64 states
+    line 91: not decided: period-from-register
+    line 98: not decided: period-from-register
+    line 101: not decided: period-from-register
+  hart 1 (entry 264): PASS, 5 twait reached, 5 always in time, least margin 1 timer unit(s), 5522 states, registers joined at anchors after 64 states
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/nrf24.pe
+nrf24.pe: NO-DEADLINE  (511 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 400001 states, registers joined at anchors after 16 states
+==== firmware/nrf24_drv.pe
+nrf24_drv.pe: UNDECIDED  (160 words)
+  hart 0 (entry 0): UNDECIDED, 10 twait reached, 2 always in time, least margin 374 timer unit(s), 55573 states
+    line 179: not decided: period-from-register
+    line 180: not decided: period-from-register
+    line 184: not decided: period-from-register
+    line 187: not decided: period-from-register
+    line 196: not decided: period-from-register
+    line 199: not decided: period-from-register
+    line 206: not decided: period-from-register
+    line 208: not decided: period-from-register
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/onewire.pe
+onewire.pe: PASS  (99 words)
+  hart 0 (entry 0): PASS, 13 twait reached, 13 always in time, least margin 149 timer unit(s), 4799 states, registers joined at anchors after 64 states
+==== firmware/ook.pe
+ook.pe: PASS  (285 words)
+  hart 0 (entry 0): PASS, 9 twait reached, 9 always in time, least margin 8741 timer unit(s), 2920 states, registers joined at anchors after 64 states
+  hart 1 (entry 103): NO-DEADLINE, 0 twait reached, 0 always in time, 15189 states, registers joined at anchors after 64 states
+==== firmware/pca9555.pe
+pca9555.pe: NO-DEADLINE  (202 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 6110 states
+  hart 1 (entry 172): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+==== firmware/pdm.pe
+pdm.pe: PASS  (85 words)
+  hart 0 (entry 0): PASS, 5 twait reached, 5 always in time, least margin 1 timer unit(s), 5313 states, registers joined at anchors after 64 states
+  hart 1 (entry 41): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+==== firmware/peci.pe
+peci.pe: UNDECIDED  (387 words)
+  hart 0 (entry 0): UNDECIDED, 13 twait reached, 0 always in time, 19951 states, registers joined at anchors after 64 states
+    line 92: not decided: period-from-register
+    line 186: not decided: merged-paths, period-from-register
+    line 188: not decided: period-from-register
+    line 190: not decided: period-from-register
+    line 191: not decided: period-from-register
+    line 194: not decided: merged-paths, period-from-register
+    line 196: not decided: period-from-register
+    line 197: not decided: period-from-register
+    line 198: not decided: period-from-register
+    line 203: not decided: period-from-register
+    line 205: not decided: period-from-register
+    line 207: not decided: period-from-register
+    line 209: not decided: period-from-register
+  hart 1 (entry 148): UNDECIDED, 2 twait reached, 0 always in time, 6535 states, registers joined at anchors after 64 states
+    line 448: not decided: period-from-register
+    line 463: not decided: period-from-register
+  reason merged-paths: more timer states at one program point than the tool keeps exactly
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/picicsp.pe
+picicsp.pe: UNDECIDED  (512 words)
+  hart 0 (entry 0): UNDECIDED, 0 twait reached, 0 always in time, 400001 states, registers joined at anchors after 16 states
+    state-budget at line(s) [90]
+  hart 1 (entry 350): UNDECIDED, 10 twait reached, 2 always in time, least margin 2498 timer unit(s), 27700 states, registers joined at anchors after 64 states
+    line 565: not decided: period-from-register
+    line 567: not decided: period-from-register
+    line 569: not decided: period-from-register
+    line 570: not decided: period-from-register
+    line 581: not decided: period-from-register
+    line 587: not decided: period-from-register
+    line 598: not decided: period-from-register
+    line 599: not decided: period-from-register
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+  reason state-budget: more than 400000 abstract states
+==== firmware/pmbus.pe
+pmbus.pe: NO-DEADLINE  (319 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 83877 states, registers joined at anchors after 64 states
+==== firmware/pocsag.pe
+Traceback (most recent call last):
+  File "tools/petime.py", line 816, in <module>
+    main()
+  File "tools/petime.py", line 787, in main
+    res = analyse(f.read(), *opts)
+  File "tools/petime.py", line 663, in analyse
+    assert len(lines) == len(words), "line map does not match the assembler"
+AssertionError: line map does not match the assembler
+==== firmware/profibus.pe
+profibus.pe: UNDECIDED  (388 words)
+  hart 0 (entry 0): UNDECIDED, 11 twait reached, 0 always in time, 53025 states, registers joined at anchors after 64 states
+    line 389: not decided: period-from-register
+    line 395: not decided: period-from-register
+    line 403: not decided: period-from-register
+    line 405: not decided: period-from-register
+    line 408: not decided: period-from-register
+    line 411: not decided: period-from-register
+    line 419: not decided: period-from-register
+    line 434: not decided: period-from-register
+    line 441: not decided: period-from-register
+    line 445: not decided: period-from-register
+    line 451: not decided: period-from-register
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/ps2_device.pe
+ps2_device.pe: PASS  (108 words)
+  hart 0 (entry 0): PASS, 4 twait reached, 4 always in time, least margin 491 timer unit(s), 111111 states
+==== firmware/ps2_host.pe
+ps2_host.pe: PASS  (105 words)
+  hart 0 (entry 0): PASS, 1 twait reached, 1 always in time, least margin 2995 timer unit(s), 5042 states
+==== firmware/ps2_loop.pe
+ps2_loop.pe: PASS  (245 words)
+  hart 0 (entry 0): PASS, 2 twait reached, 2 always in time, least margin 2995 timer unit(s), 8078 states
+  hart 1 (entry 130): PASS, 4 twait reached, 4 always in time, least margin 491 timer unit(s), 80384 states
+==== firmware/psi5.pe
+psi5.pe: UNDECIDED  (286 words)
+  hart 0 (entry 0): UNDECIDED, 11 twait reached, 0 always in time, 63019 states
+    line 83: not decided: period-from-register
+    line 104: not decided: period-from-register
+    line 146: not decided: period-from-register
+    line 148: not decided: period-from-register
+    line 155: not decided: period-from-register
+    line 157: not decided: period-from-register
+    line 164: not decided: period-from-register
+    line 166: not decided: period-from-register
+    line 178: not decided: period-from-register
+    line 180: not decided: period-from-register
+    line 183: not decided: period-from-register
+  hart 1 (entry 164): UNDECIDED, 1 twait reached, 0 always in time, 17453 states
+    line 332: not decided: period-from-register
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/psx_host.pe
+psx_host.pe: PASS  (97 words)
+  hart 0 (entry 0): PASS, 5 twait reached, 5 always in time, least margin 46 timer unit(s), 5301 states, registers joined at anchors after 64 states
+==== firmware/psx_pad.pe
+psx_pad.pe: PASS  (101 words)
+  hart 0 (entry 0): PASS, 1 twait reached, 1 always in time, least margin 74 timer unit(s), 57149 states, registers joined at anchors after 64 states
+==== firmware/qi.pe
+qi.pe: UNDECIDED  (268 words)
+  hart 0 (entry 0): UNDECIDED, 3 twait reached, 0 always in time, 15957 states, registers joined at anchors after 64 states
+    line 63: not decided: period-from-register
+    line 106: not decided: period-from-register
+    line 108: not decided: period-from-register
+  hart 1 (entry 69): UNDECIDED, 1 twait reached, 0 always in time, 62336 states, registers joined at anchors after 64 states
+    line 236: not decided: period-from-register
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/qsfp.pe
+qsfp.pe: NO-DEADLINE  (236 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 51136 states, registers joined at anchors after 64 states
+==== firmware/rc5.pe
+rc5.pe: PASS  (111 words)
+  hart 0 (entry 0): PASS, 6 twait reached, 6 always in time, least margin 332 timer unit(s), 1655 states, registers joined at anchors after 64 states
+  hart 1 (entry 64): PASS, 1 twait reached, 1 always in time, least margin 33332 timer unit(s), 3829 states, registers joined at anchors after 64 states
+==== firmware/rc6.pe
+rc6.pe: PASS  (161 words)
+  hart 0 (entry 0): PASS, 4 twait reached, 4 always in time, least margin 328 timer unit(s), 6412 states
+  hart 1 (entry 78): PASS, 1 twait reached, 1 always in time, least margin 16655 timer unit(s), 27218 states
+==== firmware/rcmm.pe
+rcmm.pe: UNDECIDED  (172 words)
+  hart 0 (entry 0): UNDECIDED, 2 twait reached, 1 always in time, least margin 517 timer unit(s), 400001 states, registers joined at anchors after 16 states
+    line 101: not decided: host-fifo
+    state-budget at line(s) [208]
+  reason host-fifo: a blocking rxb/txb lies between the time anchor and the twait; its length is set by the host
+  reason state-budget: more than 400000 abstract states
+==== firmware/rcser.pe
+rcser.pe: UNDECIDED  (289 words)
+  hart 0 (entry 0): UNDECIDED, 11 twait reached, 9 always in time, least margin 50 timer unit(s), 400001 states, registers joined at anchors after 16 states
+    line 99: not decided: host-fifo, merged-paths
+    line 118: not decided: host-fifo, merged-paths
+    state-budget at line(s) [140]
+  hart 1 (entry 131): PASS, 7 twait reached, 7 always in time, least margin 29 timer unit(s), 235664 states, registers joined at anchors after 64 states
+  reason host-fifo: a blocking rxb/txb lies between the time anchor and the twait; its length is set by the host
+  reason merged-paths: more timer states at one program point than the tool keeps exactly
+  reason state-budget: more than 400000 abstract states
+==== firmware/rdm.pe
+rdm.pe: UNDECIDED  (381 words)
+  hart 0 (entry 0): UNDECIDED, 11 twait reached, 10 always in time, least margin 49 timer unit(s), 123169 states, registers joined at anchors after 64 states
+    line 344: not decided: merged-paths, unbounded-loop
+  reason merged-paths: more timer states at one program point than the tool keeps exactly
+  reason unbounded-loop: a loop without a time anchor is bounded only by data
+==== firmware/rffe.pe
+rffe.pe: UNDECIDED  (377 words)
+  hart 0 (entry 0): UNDECIDED, 16 twait reached, 0 always in time, 66874 states
+    line 115: not decided: period-from-register
+    line 117: not decided: period-from-register
+    line 118: not decided: period-from-register
+    line 120: not decided: period-from-register
+    line 169: not decided: period-from-register
+    line 171: not decided: period-from-register
+    line 185: not decided: period-from-register
+    line 189: not decided: period-from-register
+    line 198: not decided: period-from-register
+    line 202: not decided: period-from-register
+    line 209: not decided: period-from-register
+    line 212: not decided: period-from-register
+    line 216: not decided: period-from-register
+    line 219: not decided: period-from-register
+    line 228: not decided: period-from-register
+    line 230: not decided: period-from-register
+  hart 1 (entry 174): NO-DEADLINE, 0 twait reached, 0 always in time, 12971 states, registers joined at anchors after 64 states
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/rmii_pb.pe
+Traceback (most recent call last):
+  File "tools/petime.py", line 816, in <module>
+    main()
+  File "tools/petime.py", line 787, in main
+    res = analyse(f.read(), *opts)
+  File "tools/petime.py", line 663, in analyse
+    assert len(lines) == len(words), "line map does not match the assembler"
+AssertionError: line map does not match the assembler
+==== firmware/sbw.pe
+sbw.pe: UNDECIDED  (169 words)
+  hart 0 (entry 0): UNDECIDED, 3 twait reached, 3 always in time, least margin 24 timer unit(s), 400001 states, registers joined at anchors after 16 states
+    state-budget at line(s) [144]
+  reason state-budget: more than 400000 abstract states
+==== firmware/sdi12.pe
+sdi12.pe: PASS  (171 words)
+  hart 0 (entry 0): PASS, 9 twait reached, 9 always in time, least margin 10416 timer unit(s), 15899 states, registers joined at anchors after 64 states
+==== firmware/sdnative.pe
+sdnative.pe: NO-DEADLINE  (337 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 98537 states
+==== firmware/sdspi.pe
+sdspi.pe: PASS  (335 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 37153 states, registers joined at anchors after 64 states
+  hart 1 (entry 325): PASS, 1 twait reached, 1 always in time, least margin 998 timer unit(s), 656 states
+==== firmware/seatalk1.pe
+seatalk1.pe: PASS  (137 words)
+  hart 0 (entry 0): PASS, 10 twait reached, 10 always in time, least margin 2597 timer unit(s), 20518 states, registers joined at anchors after 64 states
+==== firmware/selftest_far.pe
+selftest_far.pe: NO-DEADLINE  (222 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 25 states
+  hart 1 (entry 216): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+==== firmware/sent.pe
+sent.pe: UNDECIDED  (288 words)
+  hart 0 (entry 0): PASS, 4 twait reached, 4 always in time, least margin 39 timer unit(s), 46372 states
+  hart 1 (entry 90): UNDECIDED, 0 twait reached, 0 always in time, 400001 states, registers joined at anchors after 16 states
+    state-budget at line(s) [359]
+  reason state-budget: more than 400000 abstract states
+==== firmware/servo.pe
+servo.pe: UNDECIDED  (339 words)
+  hart 0 (entry 0): UNDECIDED, 2 twait reached, 0 always in time, 97146 states, registers joined at anchors after 64 states
+    line 159: not decided: period-from-register
+    line 163: not decided: period-from-register
+  hart 1 (entry 200): UNDECIDED, 4 twait reached, 0 always in time, 7613 states
+    line 311: not decided: period-from-register
+    line 318: not decided: period-from-register
+    line 323: not decided: period-from-register
+    line 330: not decided: period-from-register
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/sgpio.pe
+sgpio.pe: UNDECIDED  (240 words)
+  hart 0 (entry 0): UNDECIDED, 3 twait reached, 0 always in time, 23144 states, registers joined at anchors after 64 states
+    line 67: not decided: period-from-register
+    line 82: not decided: period-from-register
+    line 95: not decided: period-from-register
+  hart 1 (entry 84): NO-DEADLINE, 0 twait reached, 0 always in time, 48742 states, registers joined at anchors after 64 states
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/sht1x.pe
+sht1x.pe: PASS  (184 words)
+  hart 0 (entry 0): PASS, 18 twait reached, 18 always in time, least margin 1 timer unit(s), 25774 states
+==== firmware/sirc.pe
+sirc.pe: PASS  (123 words)
+  hart 0 (entry 0): PASS, 4 twait reached, 4 always in time, least margin 300 timer unit(s), 32396 states
+  hart 1 (entry 55): PASS, 2 twait reached, 2 always in time, least margin 971 timer unit(s), 10080 states, registers joined at anchors after 64 states
+==== firmware/slip_ppp.pe
+slip_ppp.pe: UNDECIDED  (272 words)
+  hart 0 (entry 0): UNDECIDED, 3 twait reached, 2 always in time, least margin 214 timer unit(s), 8598 states, registers joined at anchors after 64 states
+    line 142: not decided: merged-paths, unbounded-loop
+  hart 1 (entry 102): PASS, 3 twait reached, 3 always in time, least margin 107 timer unit(s), 9281 states
+  reason merged-paths: more timer states at one program point than the tool keeps exactly
+  reason unbounded-loop: a loop without a time anchor is bounded only by data
+==== firmware/smbus_host.pe
+smbus_host.pe: UNDECIDED  (367 words)
+  hart 0 (entry 0): UNDECIDED, 7 twait reached, 0 always in time, 295065 states, registers joined at anchors after 64 states
+    line 322: not decided: period-from-register
+    line 334: not decided: period-from-register
+    line 343: not decided: period-from-register
+    line 352: not decided: host-fifo, period-from-register
+    line 364: not decided: period-from-register
+    line 381: not decided: host-fifo, period-from-register
+    line 411: not decided: period-from-register
+  reason host-fifo: a blocking rxb/txb lies between the time anchor and the twait; its length is set by the host
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/smbus_target.pe
+smbus_target.pe: NO-DEADLINE  (177 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 33356 states, registers joined at anchors after 64 states
+==== firmware/snes.pe
+snes.pe: PASS  (64 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+  hart 1 (entry 34): PASS, 4 twait reached, 4 always in time, least margin 145 timer unit(s), 157 states
+==== firmware/spdif.pe
+spdif.pe: UNDECIDED  (213 words)
+  hart 0 (entry 0): UNDECIDED, 9 twait reached, 0 always in time, 728 states
+    line 68: not decided: period-from-register
+    line 75: not decided: period-from-register
+    line 79: not decided: period-from-register
+    line 82: not decided: period-from-register
+    line 84: not decided: period-from-register
+    line 86: not decided: period-from-register
+    line 88: not decided: period-from-register
+    line 90: not decided: period-from-register
+    line 92: not decided: period-from-register
+  hart 1 (entry 40): UNDECIDED, 1 twait reached, 0 always in time, 3567 states
+    line 278: not decided: merged-paths, period-from-register
+  reason merged-paths: more timer states at one program point than the tool keeps exactly
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/spdif_frac.pe
+spdif_frac.pe: NO-DEADLINE  (216 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+  hart 1 (entry 50): NO-DEADLINE, 0 twait reached, 0 always in time, 3274 states
+==== firmware/spi_device.pe
+spi_device.pe: NO-DEADLINE  (90 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+==== firmware/spi_device_gen.pe
+spi_device_gen.pe: NO-DEADLINE  (107 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 90890 states, registers joined at anchors after 16 states
+==== firmware/spi_device_mode.pe
+spi_device_mode.pe: NO-DEADLINE  (111 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 43357 states
+==== firmware/spi_device_pel.pe
+spi_device_pel.pe: NO-DEADLINE  (89 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+==== firmware/spi_master.pe
+spi_master.pe: PASS  (20 words)
+  hart 0 (entry 0): PASS, 2 twait reached, 2 always in time, least margin 6 timer unit(s), 15893 states
+==== firmware/spi_master_gen.pe
+spi_master_gen.pe: UNDECIDED  (76 words)
+  hart 0 (entry 0): UNDECIDED, 5 twait reached, 0 always in time, 47770 states
+    line 72: not decided: period-from-register
+    line 75: not decided: period-from-register
+    line 79: not decided: period-from-register
+    line 105: not decided: period-from-register
+    line 107: not decided: period-from-register
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/spi_master_mcs.pe
+spi_master_mcs.pe: UNDECIDED  (98 words)
+  hart 0 (entry 0): UNDECIDED, 5 twait reached, 0 always in time, 48551 states
+    line 81: not decided: period-from-register
+    line 84: not decided: period-from-register
+    line 88: not decided: period-from-register
+    line 119: not decided: period-from-register
+    line 121: not decided: period-from-register
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/spw_pb.pe
+Traceback (most recent call last):
+  File "tools/petime.py", line 816, in <module>
+    main()
+  File "tools/petime.py", line 787, in main
+    res = analyse(f.read(), *opts)
+  File "tools/petime.py", line 663, in analyse
+    assert len(lines) == len(words), "line map does not match the assembler"
+AssertionError: line map does not match the assembler
+==== firmware/ssi.pe
+ssi.pe: PASS  (191 words)
+  hart 0 (entry 0): PASS, 5 twait reached, 5 always in time, least margin 16 timer unit(s), 530 states
+  hart 1 (entry 91): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+==== firmware/swd_host.pe
+swd_host.pe: UNDECIDED  (63 words)
+  hart 0 (entry 0): UNDECIDED, 8 twait reached, 6 always in time, least margin 2 timer unit(s), 1130 states
+    line 44: not decided: host-fifo
+    line 73: not decided: host-fifo
+  reason host-fifo: a blocking rxb/txb lies between the time anchor and the twait; its length is set by the host
+==== firmware/swd_host_gen.pe
+swd_host_gen.pe: UNDECIDED  (173 words)
+  hart 0 (entry 0): UNDECIDED, 6 twait reached, 0 always in time, 34814 states, registers joined at anchors after 64 states
+    line 84: not decided: period-from-register
+    line 87: not decided: period-from-register
+    line 196: not decided: host-fifo, period-from-register
+    line 199: not decided: period-from-register
+    line 207: not decided: period-from-register
+    line 209: not decided: period-from-register
+  reason host-fifo: a blocking rxb/txb lies between the time anchor and the twait; its length is set by the host
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/swd_md.pe
+swd_md.pe: UNDECIDED  (508 words)
+  hart 0 (entry 0): UNDECIDED, 8 twait reached, 0 always in time, 78072 states
+    line 97: not decided: period-from-register
+    line 102: not decided: period-from-register
+    line 166: not decided: period-from-register
+    line 169: not decided: period-from-register
+    line 249: not decided: period-from-register
+    line 252: not decided: period-from-register
+    line 257: not decided: period-from-register
+    line 259: not decided: period-from-register
+  hart 1 (entry 209): NO-DEADLINE, 0 twait reached, 0 always in time, 17344 states, registers joined at anchors after 64 states
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/swd_target.pe
+swd_target.pe: NO-DEADLINE  (114 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+==== firmware/swd_target_gen.pe
+swd_target_gen.pe: NO-DEADLINE  (255 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 108067 states, registers joined at anchors after 64 states
+==== firmware/swo.pe
+swo.pe: UNDECIDED  (279 words)
+  hart 0 (entry 0): PASS, 4 twait reached, 4 always in time, least margin 96 timer unit(s), 56 states
+  hart 1 (entry 56): UNDECIDED, 3 twait reached, 0 always in time, 3063 states
+    line 170: not decided: host-fifo, period-from-register
+    line 174: not decided: period-from-register
+    line 186: not decided: period-from-register
+  reason host-fifo: a blocking rxb/txb lies between the time anchor and the twait; its length is set by the host
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/tcp_echo.pe
+tcp_echo.pe: NO-DEADLINE  (507 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 49134 states
+==== firmware/timecode.pe
+timecode.pe: PASS  (388 words)
+  hart 0 (entry 0): PASS, 1 twait reached, 1 always in time, least margin 24967 timer unit(s), 267526 states, registers joined at anchors after 64 states
+  hart 1 (entry 161): PASS, 1 twait reached, 1 always in time, least margin 2457 timer unit(s), 96772 states, registers joined at anchors after 64 states
+==== firmware/tm1638.pe
+tm1638.pe: PASS  (122 words)
+  hart 0 (entry 0): PASS, 12 twait reached, 12 always in time, least margin 5 timer unit(s), 20431 states, registers joined at anchors after 64 states
+==== firmware/tmp102.pe
+tmp102.pe: UNDECIDED  (466 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 18241 states, registers joined at anchors after 64 states
+  hart 1 (entry 182): UNDECIDED, 1 twait reached, 0 always in time, 400001 states, registers joined at anchors after 16 states
+    line 410: not decided: host-fifo, merged-paths, unbounded-loop
+    state-budget at line(s) [317]
+  reason host-fifo: a blocking rxb/txb lies between the time anchor and the twait; its length is set by the host
+  reason merged-paths: more timer states at one program point than the tool keeps exactly
+  reason state-budget: more than 400000 abstract states
+  reason unbounded-loop: a loop without a time anchor is bounded only by data
+==== firmware/uart.pe
+uart.pe: PASS  (23 words)
+  hart 0 (entry 0): PASS, 3 twait reached, 3 always in time, least margin 47 timer unit(s), 37 states
+  hart 1 (entry 12): PASS, 2 twait reached, 2 always in time, least margin 47 timer unit(s), 38 states
+==== firmware/uart_gen.pe
+uart_gen.pe: UNDECIDED  (213 words)
+  hart 0 (entry 0): UNDECIDED, 5 twait reached, 0 always in time, 1835 states
+    line 51: not decided: period-from-register
+    line 60: not decided: period-from-register
+    line 66: not decided: period-from-register
+    line 68: not decided: period-from-register
+    line 70: not decided: period-from-register
+  hart 1 (entry 41): UNDECIDED, 3 twait reached, 0 always in time, 21836 states
+    line 122: not decided: period-from-register
+    line 130: not decided: period-from-register
+    line 138: not decided: period-from-register
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/updi.pe
+updi.pe: UNDECIDED  (180 words)
+  hart 0 (entry 0): UNDECIDED, 16 twait reached, 1 always in time, least margin 12499 timer unit(s), 14527 states, registers joined at anchors after 64 states
+    line 118: not decided: period-from-register
+    line 121: not decided: period-from-register
+    line 122: not decided: period-from-register
+    line 168: not decided: period-from-register
+    line 169: not decided: period-from-register
+    line 172: not decided: period-from-register
+    line 175: not decided: period-from-register
+    line 177: not decided: period-from-register
+    line 179: not decided: period-from-register
+    line 180: not decided: period-from-register
+    line 197: not decided: period-from-register
+    line 200: not decided: period-from-register
+    line 203: not decided: period-from-register
+    line 214: not decided: period-from-register
+    line 218: not decided: period-from-register
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/usb_dev.pe
+usb_dev.pe: VIOLATION (worst-path)  (258 words)
+  hart 0 (entry 0): VIOLATION, 2 twait reached, 1 always in time, least margin 9 timer unit(s), 186574 states, registers joined at anchors after 64 states
+    line 293: LATE (worst-path). 103 instruction(s) run after the anchor at line 127 (tset TURN), period 100 unit(s) of 1 tick(s); at most period - 1 fit
+==== firmware/usb_fs_pb.pe
+Traceback (most recent call last):
+  File "tools/petime.py", line 816, in <module>
+    main()
+  File "tools/petime.py", line 787, in main
+    res = analyse(f.read(), *opts)
+  File "tools/petime.py", line 663, in analyse
+    assert len(lines) == len(words), "line map does not match the assembler"
+AssertionError: line map does not match the assembler
+==== firmware/usb_fs_pb_reenum.pe
+Traceback (most recent call last):
+  File "tools/petime.py", line 816, in <module>
+    main()
+  File "tools/petime.py", line 787, in main
+    res = analyse(f.read(), *opts)
+  File "tools/petime.py", line 663, in analyse
+    assert len(lines) == len(words), "line map does not match the assembler"
+AssertionError: line map does not match the assembler
+==== firmware/usb_ls.pe
+usb_ls.pe: UNDECIDED  (106 words)
+  hart 0 (entry 0): UNDECIDED, 2 twait reached, 1 always in time, least margin 9 timer unit(s), 54866 states, registers joined at anchors after 64 states
+    line 136: not decided: host-fifo
+  reason host-fifo: a blocking rxb/txb lies between the time anchor and the twait; its length is set by the host
+==== firmware/usb_ls_h.pe
+usb_ls_h.pe: UNDECIDED  (118 words)
+  hart 0 (entry 0): UNDECIDED, 2 twait reached, 1 always in time, least margin 7 timer unit(s), 52360 states, registers joined at anchors after 64 states
+    line 142: not decided: host-fifo
+  reason host-fifo: a blocking rxb/txb lies between the time anchor and the twait; its length is set by the host
+==== firmware/usbpd_sink.pe
+usbpd_sink.pe: UNDECIDED  (498 words)
+  hart 0 (entry 0): UNDECIDED, 5 twait reached, 5 always in time, least margin 37 timer unit(s), 400001 states, registers joined at anchors after 16 states
+    state-budget at line(s) [116]
+  hart 1 (entry 420): NO-DEADLINE, 0 twait reached, 0 always in time, 5860 states, registers joined at anchors after 64 states
+  reason state-budget: more than 400000 abstract states
+==== firmware/vga.pe
+vga.pe: PASS  (114 words)
+  hart 0 (entry 0): PASS, 1 twait reached, 1 always in time, least margin 690 timer unit(s), 51481 states
+  hart 1 (entry 26): PASS, 9 twait reached, 9 always in time, least margin 74 timer unit(s), 23325 states
+==== firmware/w25q.pe
+w25q.pe: UNDECIDED  (349 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 69771 states, registers joined at anchors after 64 states
+  hart 1 (entry 311): UNDECIDED, 1 twait reached, 0 always in time, 858 states
+    line 432: not decided: period-from-register
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/w25q_quad.pe
+w25q_quad.pe: UNDECIDED  (481 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 127969 states, registers joined at anchors after 64 states
+  hart 1 (entry 443): UNDECIDED, 1 twait reached, 0 always in time, 858 states
+    line 588: not decided: period-from-register
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/wiegand.pe
+wiegand.pe: PASS  (184 words)
+  hart 0 (entry 0): PASS, 6 twait reached, 6 always in time, least margin 1239 timer unit(s), 10566 states, registers joined at anchors after 64 states
+  hart 1 (entry 79): PASS, 2 twait reached, 2 always in time, least margin 6 timer unit(s), 61289 states, registers joined at anchors after 64 states
+==== firmware/witness_i2c.pe
+witness_i2c.pe: NO-DEADLINE  (184 words)
+  hart 0 (entry 0): NO-DEADLINE, 0 twait reached, 0 always in time, 0 states
+  hart 1 (entry 1): NO-DEADLINE, 0 twait reached, 0 always in time, 129739 states
+==== firmware/witness_uart.pe
+witness_uart.pe: UNDECIDED  (168 words)
+  hart 0 (entry 0): UNDECIDED, 3 twait reached, 0 always in time, 561 states
+    line 61: not decided: period-from-register
+    line 64: not decided: period-from-register
+    line 67: not decided: period-from-register
+  hart 1 (entry 20): NO-DEADLINE, 0 twait reached, 0 always in time, 39677 states
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/ws2812.pe
+ws2812.pe: UNDECIDED  (36 words)
+  hart 0 (entry 0): UNDECIDED, 7 twait reached, 3 always in time, least margin 0 timer unit(s), 47485 states
+    line 45: not decided: period-from-register
+    line 47: not decided: period-from-register
+    line 49: not decided: period-from-register
+    line 51: not decided: period-from-register
+  reason period-from-register: the period comes from registers (tsetr) whose range does not decide the twait
+==== firmware/x10_tw523.pe
+x10_tw523.pe: PASS  (155 words)
+  hart 0 (entry 0): PASS, 1 twait reached, 1 always in time, least margin 244 timer unit(s), 13306 states, registers joined at anchors after 64 states
+==== firmware/x10_tw523_bug_block.pe
+x10_tw523_bug_block.pe: PASS  (154 words)
+  hart 0 (entry 0): PASS, 1 twait reached, 1 always in time, least margin 244 timer unit(s), 12545 states, registers joined at anchors after 64 states
+==== firmware/x10_tw523_bug_early.pe
+x10_tw523_bug_early.pe: PASS  (155 words)
+  hart 0 (entry 0): PASS, 1 twait reached, 1 always in time, least margin 244 timer unit(s), 13308 states, registers joined at anchors after 64 states
+==== firmware/x10_tw523_bug_echo.pe
+x10_tw523_bug_echo.pe: PASS  (157 words)
+  hart 0 (entry 0): PASS, 1 twait reached, 1 always in time, least margin 244 timer unit(s), 8691 states, registers joined at anchors after 64 states
+==== firmware/x10_tw523_bug_gap.pe
+x10_tw523_bug_gap.pe: PASS  (155 words)
+  hart 0 (entry 0): PASS, 1 twait reached, 1 always in time, least margin 244 timer unit(s), 13306 states, registers joined at anchors after 64 states
+==== firmware/x10_tw523_bug_sample.pe
+x10_tw523_bug_sample.pe: PASS  (155 words)
+  hart 0 (entry 0): PASS, 1 twait reached, 1 always in time, least margin 244 timer unit(s), 13317 states, registers joined at anchors after 64 states
+==== firmware/xy2.pe
+xy2.pe: PASS  (224 words)
+  hart 0 (entry 0): PASS, 21 twait reached, 21 always in time, least margin 0 timer unit(s), 15568 states
+==== firmware/zacwire.pe
+zacwire.pe: PASS  (117 words)
+  hart 0 (entry 0): PASS, 2 twait reached, 2 always in time, least margin 49 timer unit(s), 24215 states, registers joined at anchors after 64 states

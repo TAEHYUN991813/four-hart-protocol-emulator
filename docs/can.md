@@ -1,5 +1,9 @@
 # CAN firmware
 
+![Timing diagram of TXD from the chip and RXD, the bus. Fields above: start, identifier 0x123, length 4, data DE AD BE EF, CRC. A red line marks the ACK bit, where TXD is high and RXD is low.](fig/wave_can.png)
+
+*The chip sends a frame with identifier 0x123 and the four bytes DE AD BE EF at 125 kbit/s. At the ACK bit the chip sends recessive (1) and the bus is dominant (0): another node received the frame. The bus line is drawn green where it follows the chip and blue where only the other node can make it low. Recorded on an FPGA that holds the submitted RTL: the inputs of the simulated test were played into the chip, and its pins were recorded ([the data](fig/src/README.md#the-waveforms)).*
+
 Two firmwares use the same pins: `firmware/can_gen.pe` (CAN 2.0A and 2.0B, the general
 one, simulation only) and `firmware/can.pe` (the first CAN 2.0A version, unchanged, with
 its own test). This file first describes `can_gen.pe`; the part from

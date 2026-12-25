@@ -1,5 +1,9 @@
 # UART
 
+![Timing diagram of two UART lines. P1, driven by the other side in blue, carries a start bit, the bits 1 1 0 1 0 0 1 0 of 0x4B, and a stop bit. P0, driven by the chip in green, carries a start bit, the bits 0 0 0 1 0 0 1 0 of 0x48, and a stop bit. One bit lasts 2 microseconds.](fig/wave_uart.png)
+
+*The other side sends 'K' on P1 while the chip sends 'H' on P0, both at 500 kbit/s: a low start bit, eight data bits with the lowest first, and a high stop bit. Green lines are driven by the chip, blue lines by the other side. Recorded on an FPGA that holds the submitted RTL: the inputs of the simulated test were played into the chip, and its pins were recorded ([the data](fig/src/README.md#the-waveforms)).*
+
 | File | Role | Words |
 |---|---|---|
 | `firmware/uart_gen.pe` | General UART: 5 to 8 data bits, parity none / odd / even, 1 or 2 stop bits, bit time from the data memory or measured (autobaud), framing error, parity error, break and overrun reported. Hart 0 transmits, hart 1 receives, at the same time. | 213 of 512 (hart 1 starts at word 41) |

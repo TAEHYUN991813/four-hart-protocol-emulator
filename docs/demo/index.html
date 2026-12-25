@@ -90,9 +90,9 @@ code{font-size:.92em;overflow-wrap:anywhere}
 </section>
 <section>
 <h2>What runs on this page</h2>
-<p>The chip itself: its Verilog, translated to JavaScript, with the same program that ran on the FPGA board. One search takes about <span id="clk">340,000</span> of the chip's clocks. At 50 MHz that is 7 ms; here it takes a few seconds.</p>
+<p>The chip itself: its Verilog, translated to JavaScript, with the same program that ran on the FPGA board. One search takes about <span id="clk">340,000</span> of the chip's clocks. At 50 MHz that is 7 ms; here it takes 5 to 40 seconds.</p>
 <p>The model of the chip gets nothing but its pins: look for <code>chip.settle(ui_in, uio_in, rst_n)</code> in the source of this page. On 132 recorded tests with 190 million clocks its 24 outputs were the same as those of the Verilog at every half clock.</p>
-<p>The answer uses two fixed delays, measured once with 24 other settings.</p>
+<p>The answer uses two fixed delays of this simulation, the mean of 24 other settings. The run on the FPGA board took its own two delays from 64 open trials.</p>
 </section>
 </div>
 <div class="real">

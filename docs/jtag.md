@@ -1,5 +1,9 @@
 # JTAG (IEEE 1149.1)
 
+![Timing diagram of TCK, TMS and TDI, driven by the chip in green, and TDO from the target in blue. Above TMS: reset, then to Shift-DR, then Shift-DR for 32 clocks; above TDO: IDCODE 0x1BA00477, lowest bit first.](fig/wave_jtag.png)
+
+*As the debugger, the chip drives TCK, TMS and TDI: TMS high five times resets the target's TAP, a few TMS values lead it to Shift-DR, and 32 clocks shift the IDCODE 0x1BA00477 out of the target on TDO. Recorded on an FPGA that holds the submitted RTL: the inputs of the simulated test were played into the chip, and its pins were recorded ([the data](fig/src/README.md#the-waveforms)).*
+
 | File | Role | Words |
 |---|---|---|
 | `firmware/jtag.pe` | General JTAG adapter: the host orders TMS sequences and IR/DR shifts of 1 to 65535 bits through the FIFO and gets the TDO bits back. TCK speed from the data memory. One hart. | 81 of 512 |

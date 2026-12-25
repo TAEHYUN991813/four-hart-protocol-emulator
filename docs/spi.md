@@ -1,5 +1,9 @@
 # SPI master and SPI device
 
+![Timing diagram of CS, SCK, MOSI and MISO. CS goes low; 16 SCK periods follow. MOSI carries 0x80 then 0x00, driven by the host in blue. MISO carries 0x00 then 0xA5 = 1 0 1 0 0 1 0 1, driven by the chip in green after CS falls.](fig/wave_spi.png)
+
+*The host selects the chip, sends the command 0x80 on MOSI, and on the next byte the chip answers 0xA5 on MISO; the host reads each bit at the rising edge of SCK. The chip drives MISO (green) once it is selected; before that nobody drives it (gray). Recorded on an FPGA that holds the submitted RTL: the inputs of the simulated test were played into the chip, and its pins were recorded ([the data](fig/src/README.md#the-waveforms)).*
+
 Five firmwares:
 
 | File | Role | Words | Status |

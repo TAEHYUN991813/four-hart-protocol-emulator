@@ -1,0 +1,16 @@
+; USB D-(P1) 한 핀만 약 0.35 us 동안 1 로, 이어서 0 으로 구동했다 놓아, 이 비트에서 D- 의 출력과 입력이 살아 있는지 ILA 로 보는 짧은 펌웨어(D+ 는 풀업 그대로라 호스트에는 SE0 가 보이지 않음)
+.equ DM, 1
+        high DM                 ; D- driven 1
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        low DM                  ; D- driven 0: the line is discharged, the bus is J again
+        nop
+        nop
+        rel DM                  ; released
+end:    jmp end

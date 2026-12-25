@@ -1,5 +1,9 @@
 # Protocol Block (shift unit, SU)
 
+![The hart that owns the block hands words to a send FIFO. The bits are shifted out on one to four lanes, pass the line rules (stuffing, a waveform table) and reach the pins. On the way back the pins pass the line rules (NRZI, unstuffing), are sampled and shifted in, and words go through a receive FIFO to the hart. One bit timing, in whole or half clocks plus a fraction, serves both rows.](fig/chip4_pblock.png)
+
+*Inside the Protocol Block. The hart hands over and takes back whole words; the block puts each bit on the pins and reads it at the right clock, by the line rules that the program chose. Nothing in it knows a particular protocol.*
+
 `src/pe_pblock.v` is a general shift unit: the firmware describes how a bit looks on the pins
 (clock phase, lanes, bit order, a waveform table, a stuffing rule, a sample point) and hands
 it words; the unit moves the bits at clock resolution (20 ns) instead of one bit per

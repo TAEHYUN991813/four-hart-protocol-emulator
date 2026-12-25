@@ -22,7 +22,7 @@ print(f"""# OpenTimestamps proofs of this repository, checked against their file
 {files} proofs (`*.ots`) stamp {len(stamps)} different files: registrations, predictions, hash lists of scripts and tests, and the held-out commitments. (A file whose copy stands in more than one evidence folder counts once.) `ots_check.py` read them all from this repository's tree:
 
 - **{len(stamps) - len(absent)} of the {len(stamps)} files are here with the stamped bytes.** {len(kept)} were changed later for other work and their stamped bytes are kept in `evidence/ots_verify_20261210/stamped_originals/`.{gone}
-- **{len(inblock)} of the {len(stamps)} reach a Bitcoin block whose merkle root is the one the blockstream.info explorer gives** ({len(blocks)} blocks, `blocks.json`){f"; {len(pend)} were not in a block yet when this was made" if pend else ""}. {up} proofs in the tree still hold only the promise of the calendar servers; the copies that reach a block are in `upgraded/`, named by the first 16 digits of the file's SHA-256, and the proofs in the tree are unchanged.
+- **{len(inblock)} of the {len(stamps)} reach a Bitcoin block whose merkle root is the one the blockstream.info explorer gives** ({len(blocks)} blocks, `blocks.json`){f"; {len(pend)} {'was' if len(pend) == 1 else 'were'} not in a block yet when this was made" if pend else ""}. {up} proofs in the tree still hold only the promise of the calendar servers; the copies that reach a block are in `upgraded/`, named by the first 16 digits of the file's SHA-256, and the proofs in the tree are unchanged.
 
 ## What a proof shows, and what it does not
 

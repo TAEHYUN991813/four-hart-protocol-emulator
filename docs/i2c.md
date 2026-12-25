@@ -1,5 +1,9 @@
 # I2C master and target
 
+![Timing diagram of SCL and SDA. After START, SDA carries 1 0 0 0 0 1 0 0 (address 0x42, write) from the controller in blue, then an ACK where the chip pulls SDA low in green, then 0 0 0 0 0 0 0 0 (register number 0) and another ACK by the chip, then a repeated START.](fig/wave_i2c.png)
+
+*The controller sends START and the address 0x42 with the write bit; the chip, as the target, pulls SDA low for ACK (green), then acknowledges the register number in the same way before the controller starts again. The short spike before each ACK is real: the controller lets go of SDA about 0.8 us before the chip pulls it low. Recorded on an FPGA that holds the submitted RTL: the inputs of the simulated test were played into the chip, and its pins were recorded ([the data](fig/src/README.md#the-waveforms)).*
+
 | File | Role | Words | Checked on a board |
 |---|---|---|---|
 | `firmware/i2c_master.pe` | First master: one address and one length per command | 78 of 512 | no |

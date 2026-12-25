@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<!-- 심사위원이 처음 여는 소개 페이지: 주장과 파형, 찾는 방법, 시연과 영상, 결과, 유연성, 구조, 검증, 아직 보이지 못한 것 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Four-Hart Protocol Emulator</title>
+<meta name="description" content="A chip that runs bus protocols as firmware, and finds out when the other side reads.">
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#000;--soft:#434a52;--line:#000;--green:#d5e8d4;--blue:#dae8fc;--yellow:#fff2cc;--pink:#f8cecc;--link:#1b4a9c}
+@media(prefers-color-scheme:dark){:root{--bg:#14171c;--ink:#eef1f4;--soft:#b6bfc9;--line:#c9d1d9;--green:#23452a;--blue:#1f3b63;--yellow:#574713;--pink:#5a2422;--link:#a5caff}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Arial,"Liberation Sans",Helvetica,sans-serif;overflow-wrap:break-word}
+.in{max-width:1240px;margin:0 auto;padding:0 max(18px,3.4vw)}
+section{padding:clamp(44px,5.4vw,76px) 0}
+.green{background:var(--green)}.blue{background:var(--blue)}.pink{background:var(--pink)}
+h1,h2,h3{line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(31px,3.5vw,47px);letter-spacing:-.018em}
+h2{font-size:clamp(27px,2.9vw,38px);letter-spacing:-.014em;margin-bottom:16px}
+h3{font-size:21px;margin-bottom:8px}
+p{margin:0 0 14px;max-width:68ch}
+p:last-child{margin-bottom:0}
+a{color:var(--link);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+b{font-weight:700}
+.soft{color:var(--soft);font-size:15.5px}
+figure{margin:0}
+figcaption{font-size:15.5px;line-height:1.5;margin-top:12px;max-width:78ch}
+.waves figcaption span{white-space:nowrap}
+.card{display:grid;align-items:center;background:#fff;border:1.5px solid var(--line)}
+.card img{display:block;width:100%;height:auto}
+
+.top{border-bottom:1.5px solid var(--line)}
+.top .in{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 26px;padding-top:15px;padding-bottom:14px}
+.top b{margin-right:auto}
+.top nav{display:flex;gap:24px}
+.top a{color:inherit;text-decoration:none;font-size:16px}
+.top a:hover{text-decoration:underline}
+
+.hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7.3fr);gap:48px;align-items:center;padding-top:44px;padding-bottom:48px}
+.lead{font-size:18.5px;margin:20px 0 26px}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 14px}
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font-weight:700;text-decoration:none}
+.btn.first{background:var(--ink);color:var(--bg)}
+.btn:hover{text-decoration:underline}
+
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
+.brief{padding:34px 0}
+.brief h2{font-size:20px;letter-spacing:0;margin:0}
+.brief .three>div{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:8px}
+.brief .three>div+div{border-left:1.5px solid var(--line);padding-left:36px}
+
+.steps{list-style:none;margin:30px 0 0;padding:0}
+.buses{margin-top:28px}
+.steps>li,.buses>div{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0}
+.steps h3{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.steps h3 span{flex:none;width:38px;height:38px;display:grid;place-items:center;background:var(--yellow);border:1.5px solid var(--line)}
+.steps .card,.buses .card{margin-bottom:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+.two.gap{margin-top:36px;row-gap:14px}
+.side{display:grid;grid-template-columns:calc((100% - 72px)/3) minmax(0,1fr);gap:8px 36px}
+
+#video{scroll-margin-top:140px}
+.shot{display:block;border:1.5px solid var(--line);background:#fff;aspect-ratio:16/9;margin-bottom:16px;overflow:hidden}
+.shot img,.shot video{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.shot video{object-fit:contain;background:#fff}
+.shot p{display:none;padding:24px;color:#000}
+.shot.none video,.shot.none button{display:none}.shot.none p{display:block}
+#video .shot{position:relative}
+.play{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);min-height:44px;padding:0 18px;font-family:inherit;font-size:17px;cursor:pointer;white-space:nowrap}
+
+.wide{margin:30px 0}
+table{width:100%;border-collapse:collapse;margin:26px 0 16px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:11px 18px 11px 0;border-top:1.5px solid var(--line);font-weight:400}
+th:last-child,td:last-child{padding-right:0}
+thead th{border:0;font-weight:700}
+tbody th{font-weight:700}
+.runs th:first-child{width:27%}.runs td{width:36%}
+.checks th:first-child{width:24%}.checks td:last-child{width:11%}
+.part{margin-top:clamp(40px,4.4vw,64px)}
+.side h3{font-size:24px}
+
+.lanes{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:14px 18px;margin:30px 0}
+.lanes>div{display:contents}
+.lanes h3{font-size:17px;line-height:1.3;margin:0;padding:10px 14px;border:1.5px solid var(--line);background:var(--fill);align-content:center}
+.lanes h3 b{font-size:30px;line-height:1;margin-right:6px}
+.bus{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 4px;align-content:center}
+.bus li,.waves label span{--hex:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%);position:relative;padding:9px 21px;line-height:1.3;font-size:16px;font-weight:700;background:var(--line);clip-path:var(--hex)}
+.bus li::before,.waves label span::before{content:"";position:absolute;inset:1.6px;background:var(--fill);clip-path:var(--hex);z-index:-1}
+.ok{--fill:#d5e8d4}.model{--fill:#fff2cc}.fw{--fill:#f8cecc}
+.lanes h3,.bus li{color:#000}
+@media(prefers-color-scheme:dark){.lanes h3{border-color:#000}.bus li{background:#000}}
+
+.code{margin:30px 0 34px;align-items:center}
+pre{margin:0;padding:18px 20px;overflow-x:auto;background:var(--bg);border:1.5px solid var(--line);font:15px/1.6 "DejaVu Sans Mono",Menlo,Consolas,monospace}
+pre i{font-style:normal;color:var(--soft)}
+code{font:.93em "DejaVu Sans Mono",Menlo,Consolas,monospace}
+.pick{margin-bottom:0}
+.waves{display:flex;flex-wrap:wrap;gap:8px 4px;margin:14px 0 16px}
+.waves input{position:absolute;opacity:0;width:1px;height:1px}
+.waves label{cursor:pointer}
+.waves label span{--fill:var(--bg);background:var(--ink);display:grid;align-items:center;min-height:44px}
+.waves label:hover span{text-decoration:underline}
+.waves input:checked+label span{--fill:var(--ink);color:var(--bg)}
+.waves input:focus-visible+label{outline:3px solid var(--link);outline-offset:2px}
+.waves figure{display:none;flex:0 0 100%;margin-top:8px}
+#w-uart:checked~.w-uart,#w-spi:checked~.w-spi,#w-i2c:checked~.w-i2c,#w-usb:checked~.w-usb,#w-eth:checked~.w-eth,#w-jtag:checked~.w-jtag,#w-swd:checked~.w-swd,#w-ps2:checked~.w-ps2,#w-can:checked~.w-can{display:block}
+.phone{display:none}
+
+.facts{margin:26px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 40px}
+.facts li{border-top:1.5px solid var(--line);padding-top:12px}
+.end{border-top:1.5px solid var(--line)}
+.links{list-style:none;margin:20px 0 34px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 36px}
+.links a{font-weight:700}
+
+@media(max-width:1000px){.top nav{display:none}.hero .in{grid-template-columns:minmax(0,1fr);gap:30px;padding-top:32px;padding-bottom:36px}.three{gap:28px}.brief .three>div+div{padding-left:28px}}
+@media(max-width:760px){
+.waves .card,.die .card{display:block;overflow-x:auto}.waves img,.die img{width:700px}.phone{display:inline}
+#video{scroll-margin-top:20px}
+.side{grid-template-columns:minmax(0,1fr)}
+body{font-size:16.5px}.lead{font-size:17px;margin:14px 0 18px}
+.top .in{padding-top:11px;padding-bottom:10px}
+.hero .in{gap:22px;padding-top:22px;padding-bottom:30px}
+.btn{padding:0 18px}
+.three,.two,.facts,.links,.lanes{grid-template-columns:minmax(0,1fr)}
+.three{gap:34px}.brief .three{gap:22px}.brief .three>div+div{border-left:0;padding-left:0;border-top:1.5px solid var(--line);padding-top:20px}
+.lanes{gap:10px}.lanes>div+div{margin-top:12px}.lanes .bus{margin-bottom:14px}
+.runs th:first-child{width:25%}
+th,td{padding-right:12px}
+.checks,.checks tbody,.checks tr,.checks th,.checks td{display:block;width:auto!important;padding:0}.checks thead{display:none}
+.checks tr{border-top:1.5px solid var(--line);padding:12px 0}.checks th,.checks td{border:0;margin-bottom:4px}
+}
+@media(max-width:380px){.btn{padding:0 14px}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="in">
+<b>Four-Hart Protocol Emulator</b>
+<nav>
+<a href="#how">How it works</a>
+<a href="#results">Results</a>
+<a href="#flexibility">Flexibility</a>
+<a href="#structure">Structure</a>
+<a href="#checks">Checks</a>
+<a href="#limits">Limits</a>
+</nav>
+<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/tree/submission">Repository</a>
+</div></header>
+
+<main>
+<div class="hero green"><div class="in">
+<div>
+<h1>A chip that runs bus protocols as firmware, and finds out when the other side reads</h1>
+<p class="lead">Four small processors, called harts (hardware threads), set and read eight pins. A protocol is a program for them. Load another program, and the same circuit speaks another bus.</p>
+<p class="go"><a class="btn first" href="demo/index.html">Try the demo</a><a class="btn" href="#video">Watch the video</a></p>
+<p>In the demo you hide two numbers, and the chip finds them.</p>
+<p>Today the design runs in an FPGA. No silicon has been made.</p>
+</div>
+<figure>
+<picture class="card"><source media="(max-width:760px)" srcset="assets/hero_n_en.png"><img src="assets/hero_en.png" width="667" height="447" alt="Timing diagram. Under the host's clock, seven replies of the chip change from bit 1 to bit 2, each one step later than the one above. Two red lines mark the moments at which the host reads bit 1 and bit 2. The first reply changes before the first line and is read wrong. The next five change between the lines and are read right. The last changes after the second line and is read wrong."></picture>
+<figcaption>The chip answers in the place of a device. The other side, the host, reads each bit at a moment that no wire shows. The chip moves its reply one step per try. The two places where the result changes, from wrong to right and from right to wrong, show when the host reads. Then the designer of a device knows how early and how late a reply may come. This works on SPI, I2C and CAN.</figcaption>
+</figure>
+</div></div>
+
+<div class="brief"><div class="in three">
+<div><h2>A new protocol is a new program</h2>
+<p>We froze the circuit, and then a lottery picked 14 protocols. All 14 run in simulation with new firmware and the same circuit. <a href="#lottery">The lottery</a></p></div>
+<div><h2>Its answers were checked against hidden numbers</h2>
+<p>10,000 times the host hid its timing before the chip searched. 612 times it hid false numbers on purpose. The chip's answers matched all 9,388 true ones within 50 ns, and none of the false ones. <a href="#results">The results</a></p></div>
+<div><h2>Every number has a record</h2>
+<p>The links on this page lead to the logs, the tests and the proofs. The records also say what failed. <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/README.md">All records</a></p></div>
+</div></div>
+
+<section id="how"><div class="in">
+<h2>How it finds a moment that no wire shows</h2>
+<ol class="steps three">
+<li><h3><span>1</span>Take the place of a device</h3>
+<div class="card"><img src="assets/step1_en.png" width="387" height="195" alt="Block diagram. The host sends a clock to the chip, the chip sends a reply, and the host sends back what it read."></div>
+<p>The chip connects where an ordinary SPI, I2C or CAN device would connect. The host runs a small program that sends back what it read.</p></li>
+<li><h3><span>2</span>Move the reply, step by step</h3>
+<div class="card"><img src="assets/step2_en.png" width="387" height="199" alt="Two waveforms under one red line, the moment at which the host reads. In the first, the reply changes to bit 2 before the line, and the host sends back bit 2. In the second it changes after the line, and the host sends back bit 1."></div>
+<p>One step is 20 ns on SPI and I2C, and 40 ns on CAN. After each try the chip knows whether the host read it right. On CAN the host needs no program for this: when it misses the chip's acknowledge bit, it sends the frame again.</p></li>
+<li><h3><span>3</span>Keep the two ends</h3>
+<div class="card"><img src="assets/step3_en.png" width="387" height="197" alt="A measured strip of steps between two red lines, the moments at which the host reads. Between them 40 steps are read right. The lines are one bit apart, 44.4 steps of 20 ns. Close to each line and beyond it, the host reads wrong."></div>
+<p>The first and the last step that work show when the host reads, and how long one bit lasts. A change in the narrow yellow parts comes too close to a read and is read wrong too, so the window is a few steps shorter than the bit. The picture is a measurement on a microcontroller's own SPI unit at 1.125 MHz (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_k3b_v4_c16c4d8b_20261224/README.md">record</a>).</p></li>
+</ol>
+<div class="two gap">
+<p><b>What it is for.</b> A data sheet gives limits for every part and every temperature. The chip gives the range of the host on your bench, with its settings and its wires.</p>
+<p><b>How far it goes.</b> On the board the search has run at SPI clocks up to 1.1 MHz. In simulation the same program works up to 1.4 MHz, where its subroutine calls take too long, and our fastest one up to 3.5 MHz (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/sim_without_launcher_20261225/README.md#shorter-bits">details</a>).</p>
+</div>
+</div></section>
+
+<section class="blue"><div class="in">
+<h2>See it work</h2>
+<div class="two">
+<div>
+<a class="shot" href="demo/index.html"><img src="assets/demo.png" width="839" height="471" alt="The end of a search in the demo: a row of tries, green where the reply was read right, and a table with the chip's two answers beside the hidden numbers, each 5 ns off."></a>
+<h3>Hide two numbers from the chip</h3>
+<p>You are the host. Choose how long your bit lasts and when you read. The page runs the chip's own circuit, translated from Verilog to JavaScript. It finds both numbers, usually in less than a minute.</p>
+<p><a class="btn first" href="demo/index.html">Try the demo</a></p>
+</div>
+<div id="video">
+<div class="shot"><video controls preload="none" poster="assets/poster_en.png"><source src="assets/evidence_video_en.mp4" type="video/mp4"></video><p>The video is not in this copy of the page.</p></div>
+<h3>The evidence, in two minutes</h3>
+<p>The video shows one sealed trial with its real log lines, and then the results of all 15,000. It has subtitles and no sound. <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/board/README.md">Setups and results as text</a></p>
+</div>
+</div>
+</div></section>
+
+<section id="results"><div class="in">
+<h2>The host hid its timing, and the chip found it</h2>
+<p>The host was a microcontroller, an STM32G474, with our own firmware. It can read at any moment of its clock. Before each trial it drew two secret numbers: the length of one bit, and the moment of its read. Then it printed a seal, a SHA-256 code made from the two numbers. A seal does not show the numbers, but after it they cannot be changed without notice. Only after the chip's answer was written down did the host open the seal. In about one trial of 16 the sealed numbers were false on purpose, to see whether the comparison notices it.</p>
+<figure class="wide"><picture class="card"><source media="(max-width:760px)" srcset="assets/seal_n_en.png"><img src="assets/seal_en.png" width="1027" height="235" alt="One trial in five steps. The host hides two numbers. A seal fixes them and shows nothing. The chip searches. A PC writes the answer down. The seal is opened, and the answer must match. One seal in 16 is false on purpose and must not match."></picture></figure>
+<figure class="wide"><picture class="card"><source media="(max-width:760px)" srcset="assets/answers_n_en.png"><img src="assets/answers_en.png" width="1021" height="541" alt="Left: 10,000 trials, the host's secret moment of the read against the chip's answer. All answers lie along the line of an exact answer. Right: answer minus secret. In the first run 99.8 % of the answers are within 20 ns, one step of the chip. In the second run, close to the rise of the host's clock and with the length of the bit known, 99.4 % are."></picture></figure>
+<table class="runs">
+<thead><tr><th></th><th>First run</th><th>Second run: reads near the rise of the clock, as usual SPI hosts do</th></tr></thead>
+<tbody>
+<tr><th>Trials</th><td>10,000</td><td>5,000</td></tr>
+<tr><th>True seals</th><td><b>9,388 of 9,388</b> matched, both ends within 50 ns</td><td><b>4,657 of 4,657</b> matched, the late end within 90 ns</td></tr>
+<tr><th>False seals</th><td><b>612 of 612</b> noticed</td><td><b>343 of 343</b> noticed</td></tr>
+<tr><th>Read moment off by</th><td>6 ns on average, 29 ns at worst</td><td>6 ns on average, 31 ns at worst, once the bit length is known</td></tr>
+<tr><th>Record</th><td><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_known_answer_c16c4d8b_20261225/summary.md">first run</a></td><td><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_known_answer_zone_c16c4d8b_20261225/summary.md">second run</a></td></tr>
+</tbody></table>
+<p class="soft">One step of the chip is 20 ns. The wires and pins add two fixed delays, 12 and 119 ns. We measured them first, in 64 trials with known numbers. So the test shows that the answer follows the read; it does not measure these delays (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/faq.md#12-how-good-is-the-answer-without-the-64-trials-with-known-settings">more on the 64 trials</a>). In the second run the late end was allowed 90 ns; with the 80 ns that we had named first, 2 of its trials would have failed. Each seal also covers 96 random bits, so nobody can find the numbers by trying them all. The rules were time-stamped before each run.</p>
+
+<div class="part side">
+<h3>Eight hours, 47,522 searches, none wrong</h3>
+<p>Here the host was the microcontroller's own SPI unit. In 47,063 searches both ends were at most one step of 20 ns from what the host itself had measured. In the other 459 the host returned one wrong bit on purpose, and the chip noticed each one (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_k3b_v4_repeat_c16c4d8b_20261225/summary.md">record</a>).</p>
+</div>
+
+<div class="part side">
+<h3>The same search on three buses</h3>
+<p>The chip also met three controllers that are not ours: the hard SPI, I2C and CAN controllers of the Zynq device that holds the FPGA. Each ran its vendor's driver as it is. No wire leaves the device in these runs.</p>
+</div>
+<div class="three buses">
+<div><h3>SPI</h3><div class="card"><img src="assets/bus_spi_en.png" width="387" height="211" alt="SPI waveform: the change of MISO between two reads of the host is moved in 20 ns steps."></div>
+<p>The chip found the same two ends as the controller's own sweep, within one step of 20 ns, at two clock speeds (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_ps_spi_v2_27f8cb46_20261225/summary.md">record</a>).</p></div>
+<div><h3>I2C</h3><div class="card"><img src="assets/bus_i2c_en.png" width="387" height="211" alt="I2C waveform: the change of SDA between two reads of the host is moved in 20 ns steps."></div>
+<p>7,200 searches at 72 speeds, from 101 to 379 kHz. All were within one step of 20 ns of the controller's own sweep (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_i2c_window_27f8cb46_20261225/summary.md">record</a>).</p></div>
+<div><h3>CAN</h3><div class="card"><img src="assets/bus_can_en.png" width="386" height="191" alt="CAN waveform: the chip's acknowledge bit as usual, and ended earlier. When it ends before the controller reads, the controller sends the frame again."></div>
+<p>7,200 searches at 72 settings, from 103 to 335 kbit/s. Each was within 56 ns of the read moment set in the controller, after two fixed corrections measured before. The chip was told only the length of a bit, and the other side had no program that helps (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_can_sp_27f8cb46_20261225/summary.md">record</a>).</p></div>
+</div>
+</div></section>
+
+<section id="flexibility" class="green"><div class="in">
+<h2>Another program, another bus</h2>
+<p>The contest names nine protocols. The chip has programs and tests for all nine (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/brief.md">one by one, with limits</a>).</p>
+<div class="two code">
+<pre tabindex="0" aria-label="The sending half of the UART program, eleven instructions with comments">        high TX           <i>; the line rests high</i>
+tx:     rxb r0            <i>; wait for a byte</i>
+        tset BIT          <i>; count bit times, 2 us</i>
+        low TX            <i>; start bit</i>
+        ldi r1, 8
+txbit:  twait             <i>; wait for the bit's end</i>
+        shout.lsb r0, TX  <i>; next bit on the pin</i>
+        djnz r1, txbit    <i>; eight times</i>
+        twait
+        high TX           <i>; stop bit</i>
+        twait
+        jmp tx</pre>
+<div>
+<h3>This is a protocol</h3>
+<p>It is the sending half of a UART. Each line is one instruction and takes 40 ns. <code>twait</code> ends at an exact moment, however many instructions came before it, so all bits have the same length to the clock.</p>
+<p>Another processor runs the receiving half at the same time. The first picture below shows this program on the pins.</p>
+</div>
+</div>
+<p class="pick">Pick one, and look at its pins. <span class="phone">Swipe the picture sideways.</span></p>
+<div class="waves">
+<input type="radio" name="wave" id="w-uart" checked><label for="w-uart"><span>UART</span></label>
+<input type="radio" name="wave" id="w-spi"><label for="w-spi"><span>SPI</span></label>
+<input type="radio" name="wave" id="w-i2c"><label for="w-i2c"><span>I2C</span></label>
+<input type="radio" name="wave" id="w-usb"><label for="w-usb"><span>USB</span></label>
+<input type="radio" name="wave" id="w-eth"><label for="w-eth"><span>10 Mbit Ethernet</span></label>
+<input type="radio" name="wave" id="w-jtag"><label for="w-jtag"><span>JTAG</span></label>
+<input type="radio" name="wave" id="w-swd"><label for="w-swd"><span>SWD</span></label>
+<input type="radio" name="wave" id="w-ps2"><label for="w-ps2"><span>PS/2</span></label>
+<input type="radio" name="wave" id="w-can"><label for="w-can"><span>CAN</span></label>
+<figure class="w-uart"><div class="card"><img src="assets/wave_uart_en.png" width="1018" height="398" alt="Two data wires. Each byte has a start bit, eight data bits and a stop bit."></div>
+<figcaption>The other side sends the letter K. At the same time the chip sends H. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/firmware/uart.pe">The program</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/uart.md">notes</a></span></figcaption></figure>
+<figure class="w-spi"><div class="card"><img src="assets/wave_spi_en.png" width="1018" height="499" loading="lazy" alt="Select, clock and two data wires over two bytes."></div>
+<figcaption>The host sends 0x80. In the next byte the chip answers 0xA5. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/firmware/spi_device.pe">The program</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/spi.md">notes</a></span></figcaption></figure>
+<figure class="w-i2c"><div class="card"><img src="assets/wave_i2c_en.png" width="1018" height="359" loading="lazy" alt="Clock and data. After each eight bits the chip holds the data wire low for one bit."></div>
+<figcaption>The controller calls address 0x42. The chip answers each byte by pulling the data wire low. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/firmware/i2c_target.pe">The program</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/i2c.md">notes</a></span></figcaption></figure>
+<figure class="w-usb"><div class="card"><img src="assets/wave_usb_en.png" width="1018" height="325" loading="lazy" alt="Two wires, D+ and D-. A short packet from the host, then a longer one from the chip."></div>
+<figcaption>The host asks for data. After a short gap the chip answers with the first 8 bytes of its device descriptor. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/firmware/usb_fs_pb.pe">The program</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/usb_fs.md">notes</a></span></figcaption></figure>
+<figure class="w-eth"><div class="card"><img src="assets/wave_eth_en.png" width="1018" height="318" loading="lazy" alt="Two wires with opposite levels, 24 bits of 100 ns."></div>
+<figcaption>The chip sends a frame. This is its start. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/firmware/eth_pb.pe">The program</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/ethernet_pb.md">notes</a></span></figcaption></figure>
+<figure class="w-jtag"><div class="card"><img src="assets/wave_jtag_en.png" width="1018" height="467" loading="lazy" alt="Clock, mode and data from the chip, and the ID code coming back bit by bit."></div>
+<figcaption>Here the chip is the debugger. It reads the ID code of another chip, 0x1BA00477. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/firmware/jtag_idcode.pe">The program</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/jtag.md">notes</a></span></figcaption></figure>
+<figure class="w-swd"><div class="card"><img src="assets/wave_swd_en.png" width="1018" height="309" loading="lazy" alt="Clock and one data wire that both sides use in turn: request, acknowledge, 32 data bits."></div>
+<figcaption>Here a debugger looks into the chip. The chip answers with its ID code, 0x1BA01477. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/firmware/swd_target.pe">The program</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/swd.md">notes</a></span></figcaption></figure>
+<figure class="w-ps2"><div class="card"><img src="assets/wave_ps2_en.png" width="1018" height="311" loading="lazy" alt="Clock and data from the keyboard: start, eight data bits, parity and stop."></div>
+<figcaption>A keyboard reports that the key A is pressed. The chip reads one bit at each fall of the clock. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/firmware/ps2_host.pe">The program</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/ps2.md">notes</a></span></figcaption></figure>
+<figure class="w-can"><div class="card"><img src="assets/wave_can_en.png" width="1018" height="353" loading="lazy" alt="The wire on which the chip sends, and the bus. They differ in one bit, the acknowledge bit of the other node."></div>
+<figcaption>The chip sends a frame with four data bytes. Another node confirms it with the acknowledge bit. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/firmware/can.pe">The program</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/can.md">notes</a></span></figcaption></figure>
+</div>
+<p class="soft">Seven of these pictures are recordings: the inputs of a test were played into the FPGA, and its pins were recorded (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_v4_8ead8296_20261223/summary.md">record</a>). USB and Ethernet are taken from the simulation. There, SPI reaches 25 MHz, USB 12 Mb/s and Ethernet 10 Mb/s. In all, the repository has 99 protocol pages, from SpaceWire to Morse code; all but one, CAN FD, have firmware and tests (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/protocols.md">list</a>).</p>
+
+<div class="part" id="lottery">
+<h2>We froze the circuit. Then a lottery chose the protocols.</h2>
+<p>A finished chip cannot be changed, so a new protocol must fit into a program. We tested this twice. Each time we froze the circuit first. Then drand, a public source of random numbers, picked protocols from our lists of <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/heldout/candidates.tsv">28</a> and of <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/heldout/candidates_r4.tsv">20</a> candidates. We wrote the 14 that came out in firmware only. Seven of them failed at first, and none of the seven because of the circuit.</p>
+<div class="lanes">
+<div class="ok"><h3><b>7</b>passed at first</h3><ul class="bus"><li>PlayStation controller</li><li>TI Spy-Bi-Wire</li><li>TM1638 LEDs and keys</li><li>TI HDQ battery gauge</li><li>X10 home automation</li><li>M-Bus metering</li><li>DS1302 real-time clock</li></ul></div>
+<div class="model"><h3><b>3</b>failed at first: our test model was wrong</h3><ul class="bus"><li>HX711 load cell</li><li>RC-MM infrared</li><li>TCP echo</li></ul></div>
+<div class="fw"><h3><b>4</b>failed at first: our first firmware was wrong</h3><ul class="bus"><li>POCSAG paging</li><li>SeaTalk 1 marine</li><li>Commodore serial bus</li><li>Amiga keyboard</li></ul></div>
+</div>
+<p><b>All 14 now pass in simulation, and the circuit was not changed for any of them.</b> Their tests also pass on the submitted version, which is a later one (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/flexibility.md">rules, results and failures</a>).</p>
+</div>
+</div></section>
+
+<section id="structure"><div class="in">
+<h2>Four small processors and four helpers</h2>
+<figure class="wide"><picture class="card"><source media="(max-width:760px)" srcset="assets/chip_n_en.png"><img src="assets/chip_en.png" width="1027" height="532" alt="Block diagram. A host loads a protocol as a program over SPI into the chip's program memory. Four harts run it and set or read eight pins. The other device on the pins sees a real bus. Below the harts are four helpers that a program sets up: Protocol Block, edge launcher, delay lines and capture memory."></picture></figure>
+<ul class="facts">
+<li>The host in this picture is the computer that loads the program. The other device is the one the chip talks to.</li>
+<li>Each hart runs one instruction every 40 ns. One instruction can set a pin, shift a bit, or wait for an exact time.</li>
+<li>An edge is the moment when a signal changes. The edge launcher predicts the next edge of the other side's clock. It can change a pin on any 20 ns step before or after it.</li>
+<li>No part of the circuit is made for one protocol. The design fills 81 % of 8x4 Tiny Tapeout tiles and runs at 50 MHz (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/physical_v4_9cae4381_20261223/README.md">record</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/architecture.md">architecture</a>).</li>
+</ul>
+<figure class="wide part die"><div class="card"><img src="assets/chip0_en.png" width="1017" height="682" alt="Block diagram of the whole chip. The host link, an SPI device, loads core 0 and core 1. Each core has a program memory, a shared memory, two harts and a Protocol Block, the one of core 1 smaller; two 4-byte queues join the cores. In green, the way out: both cores and the edge launcher meet in a wired AND, then delay lines on P0 to P3, then the eight pins. In blue, the way in: pins, delay lines, a synchronizer of two flip-flops, and from there both cores, the edge launcher and the capture, which the host reads."></div>
+<figcaption>The whole chip. Green is the way out to the pins, blue the way in. Every hart reaches all eight pins. Where two of them drive the same pin, a 0 wins, as on an open-drain bus. <span class="phone">Swipe the picture sideways.</span></figcaption></figure>
+<figure class="wide part die"><div class="card"><img src="assets/chip3_en.png" width="1018" height="499" alt="Top, six steps in a row: the other side's clock, measure its period, predict the next edge, add an offset in steps of 20 ns, change the pin, the other side reads. A hart arms the change. Below, the same in time: the clock with one measured period, the next edge predicted one period later, and three replies that change three steps before that edge, on it, and three steps after it."></div>
+<figcaption>The edge launcher. It measures the period of a clock on a pin and predicts the next edge (dashed). It then changes the reply on that edge, or a chosen number of 20 ns steps before or after it. <span class="phone">Swipe the picture sideways.</span></figcaption></figure>
+<figure class="wide part die"><div class="card"><img src="assets/fig17_die_en.png" width="991" height="585" alt="The die from above, 1.72 by 0.71 mm. Five memories stand along the lower edge. Around them lie the colored marks of 5,081 flip-flops: two cores, their Protocol Blocks, the delay lines next to the pins, the capture unit and, in red at the upper edge, the edge launcher with 106."></div>
+<figcaption>The final layout, to scale. One colored mark is one flip-flop (one stored bit), in the color of its block. The edge launcher, which moves the reply to find the moment of a read, takes 106 of the 5,081 (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/fig/src/die/die_flops.tsv">the list</a>). <span class="phone">Swipe the picture sideways.</span></figcaption></figure>
+<p class="go"><a class="btn" href="layout.html">Open the layout in 3D</a></p>
+</div></section>
+
+<section id="checks" style="padding-top:0"><div class="in">
+<h2>How it was checked</h2>
+<table class="checks">
+<thead><tr><th>Check</th><th>What came out</th><th>Record</th></tr></thead>
+<tbody>
+<tr><th>Regression tests</th><td>239 simulation runs with 1,473 tests. None fail. 38 are skipped for stated reasons.</td><td><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/regression_r6_8c316b21_20261225/README.md">record</a></td></tr>
+<tr><th>Errors planted on purpose</th><td>We put 477 errors, one at a time, into copies of the circuit, the firmware and the test settings. The test named for each error failed every time. In the second lottery the tests had been fixed before the firmware was written. They caught 30 of 46 errors, and tests that came with the firmware caught the other 16 (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/heldout/planted_bugs_r4.md">list</a>).</td><td><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/controls_e80d7aa8_20261225/README.md">record</a></td></tr>
+<tr><th>Proof: harts do not disturb each other</th><td>Whatever one hart runs, it cannot change what another one does, or when, except through what they share, such as the pins. This is proved for every program and for any length of time. The proof also caught all 63 errors planted to test it (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/submission.md#claims-and-evidence">claim 4</a>).</td><td><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/noninterference_8c316b21_20261225/README.md">record</a></td></tr>
+<tr><th>Proof: the layout matches the source</th><td>The netlist of the final layout behaves like the source. This proof caught 12 of 14 planted changes. Inputs that show the other two were found in another way, and the rule that counts them came after that result.</td><td><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/gl_equiv_4ea9936d_20261223/README.md">record</a></td></tr>
+<tr><th>Official GitHub run</th><td>Tiny Tapeout's GitHub action built the layout from a public copy of the submitted source. The precheck passed 10 of 10, and the gate-level test 19 of 19. Only the viewer job failed, because GitHub Pages was off.</td><td><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/official_ci_v4_51475500121/README.md">record</a></td></tr>
+<tr><th>Replay in the FPGA</th><td>The inputs of 130 simulated tests were played into the FPGA. For 94 of them an outside decoder, sigrok, read what the test expects. The other 36 matched the simulation at every sample, within one clock (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/submission.md#claims-and-evidence">claim 8</a>).</td><td><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_v4_8ead8296_20261223/summary.md">record</a></td></tr>
+</tbody></table>
+</div></section>
+
+<section id="limits" class="pink"><div class="in">
+<h2>What is not shown yet</h2>
+<div class="three">
+<div><h3>No silicon</h3><p>Every hardware result on this page comes from the circuit in an FPGA, not from a made chip.</p></div>
+<div><h3>One outside partner</h3><p>The submitted version has worked with one device outside the FPGA board, the STM32G474, and it ran our own firmware. Earlier versions met more (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/README.md#real-devices">real devices</a>).</p></div>
+<div><h3>USB on the board</h3><p>Two USB tests of the submitted version failed on our board. A PC noticed a new device, but could not read it. In the second test the chip's answer started in time, but one of the two USB pins of the board rose 20 to 40 ns late. The settings of that pin lie in a damaged part of the FPGA. We have not proved that this is the cause. Before the damage, an earlier version passed on the same pins (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_usb_reenum2_29a6e79a_20261225/summary.md">record</a>).</p></div>
+</div>
+<p style="margin-top:28px"><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/overview.md#12-limits-and-known-issues">Every known limit</a></p>
+</div></section>
+</main>
+
+<footer class="end"><div class="in" style="padding-top:44px;padding-bottom:44px">
+<h2>Read more</h2>
+<ul class="links">
+<li><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/submission.md">One page for judges</a><br>claims, evidence and what is not shown</li>
+<li><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/overview.md">The full description</a><br>how the chip works, in thirteen sections</li>
+<li><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/novelty.md">What is new</a><br>and the related work</li>
+<li><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/faq.md#2-how-is-this-different-from-the-rp2040-pio-or-tis-pru">Why not an RP2040?</a><br>the difference from its PIO, and from TI's PRU</li>
+<li><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/claims.md">Check the claims yourself</a><br>commands and their expected output</li>
+<li><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/first_protocol/README.md">Add a protocol yourself</a><br>a worked example, step by step</li>
+</ul>
+<p class="soft">Entered in the Jane Street Protocol Emulator ASIC Competition, for Tiny Tapeout. Apache License 2.0.</p>
+</div></footer>
+
+<script>
+// 영상 파일이 없는 사본에서는 재생기 대신 안내 문장을 보임
+document.querySelector("#video source").addEventListener("error", e => e.target.closest(".shot").classList.add("none"));
+// The first picture stays clean until the video is started: a button in place of the browser's controls.
+{ const v = document.querySelector("#video video"), b = document.createElement("button"); b.className = "btn first play"; b.textContent = "\u25B6 Play"; v.controls = false; v.after(b); b.onclick = () => { b.remove(); v.controls = true; v.play(); v.focus(); }; }
+</script>
+</body>
+</html>

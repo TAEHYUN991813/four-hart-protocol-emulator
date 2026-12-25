@@ -337,11 +337,7 @@ entries:
       path: 'firmware'
       regex: '^firmware/(gen/)?[^/]+\.pe$'
     evidence_status: derived
-    mentions:
-      - file: 'docs/overview.md'
-        regex: 'the (\d+) firmware files of `int5b`: 39'
-      - file: 'docs/overview.md'
-        regex: 'for 39 of the (\d+) firmware files of `int5b`'
+    mentions: []
 
   - id: 'fw_files_mem512'
     value: 143
@@ -798,7 +794,7 @@ entries:
       kind: 'count_files'
       glob: ['test/test.py', 'test/test_*.py']
     evidence_status: derived
-    mentions:
+    mentions: []
 
   - id: 'tree_test_modules_mem512'
     value: 122
@@ -3326,6 +3322,169 @@ entries:
       - file: 'docs/faq.md'
         regex: 'on the board 86 of (\d+) transfer pairs'
 
+  - id: 'die_flops'
+    value: 5081
+    unit: 'flip-flops'
+    what: 'flip-flops of the final layout (rows of docs/fig/src/die/die_flops.tsv)'
+    rtl: 'src/ 8c316b21, official layout run 51475500121'
+    source: ['docs/fig/src/die/die_flops.tsv']
+    derive:
+      kind: 'tsv_rows'
+      file: 'docs/fig/src/die/die_flops.tsv'
+    evidence_status: derived
+    mentions:
+      - file: 'README.md'
+        regex: 'takes 106 of the ([\d,]+) flip-flops'
+      - file: 'docs/overview.md'
+        regex: 'takes 106 of the ([\d,]+) flip-flops'
+
+  - id: 'die_flops_launcher'
+    value: 106
+    unit: 'flip-flops'
+    what: 'flip-flops of the edge launcher in the final layout (rows of docs/fig/src/die/die_flops.tsv with the block launcher)'
+    rtl: 'src/ 8c316b21, official layout run 51475500121'
+    source: ['docs/fig/src/die/die_flops.tsv']
+    derive:
+      kind: 'count_regex'
+      files: 'docs/fig/src/die/die_flops.tsv'
+      regex: '\tlauncher\t'
+    evidence_status: derived
+    mentions:
+      - file: 'README.md'
+        regex: 'takes (\d+) of the 5,081 flip-flops'
+      - file: 'docs/overview.md'
+        regex: 'takes (\d+) of the 5,081 flip-flops'
+
+  - id: 'petime_v4_pass_a'
+    value: 57
+    unit: 'files'
+    what: 'tools/petime.py over the 183 firmware files of the submitted tree: PASS with the data memory unknown'
+    rtl: 'tree (firmware 956d066c)'
+    source: ['evidence/petime_v4_20261225/results.tsv']
+    derive:
+      kind: 'count_regex'
+      files: 'evidence/petime_v4_20261225/results.tsv'
+      regex: '^firmware/\S+\tfirmware\tPASS\t'
+    evidence_status: derived
+    mentions:
+      - file: 'docs/overview.md'
+        regex: '\): `PASS` (\d+), no deadline'
+      - file: 'docs/overview.md'
+        regex: 'That holds for (\d+) of the 183 firmware files'
+      - file: 'docs/novelty.md'
+        regex: 'a static checker that passes (\d+) of the 183'
+      - file: 'docs/novelty.md'
+        regex: 'of the 183 firmware files it says `PASS` for (\d+)'
+      - file: 'docs/verification.md'
+        regex: '`tools/petime.py` passes (\d+) \('
+      - file: 'docs/petime.md'
+        regex: '\| `PASS` \| (\d+) \| 61 \|'
+
+  - id: 'petime_v4_pass_b'
+    value: 61
+    unit: 'files'
+    what: 'tools/petime.py over the 183 firmware files of the submitted tree: PASS with every setting 0'
+    rtl: 'tree (firmware 956d066c)'
+    source: ['evidence/petime_v4_20261225/results.tsv']
+    derive:
+      kind: 'count_regex'
+      files: 'evidence/petime_v4_20261225/results.tsv'
+      regex: '^firmware/\S+\tfirmware\t\S+\tPASS$'
+    evidence_status: derived
+    mentions:
+      - file: 'docs/overview.md'
+        regex: 'with every setting at 0, `PASS` (\d+)'
+      - file: 'docs/overview.md'
+        regex: '\((\d+) when every setting is 0\)'
+      - file: 'docs/novelty.md'
+        regex: 'leaves 73 undecided \((\d+) and 67'
+      - file: 'docs/petime.md'
+        regex: '\| `PASS` \| 57 \| (\d+) \|'
+
+  - id: 'petime_v4_no_deadline'
+    value: 43
+    unit: 'files'
+    what: 'tools/petime.py over the 183 firmware files of the submitted tree: no twait that a hart reaches (both settings)'
+    rtl: 'tree (firmware 956d066c)'
+    source: ['evidence/petime_v4_20261225/results.tsv']
+    derive:
+      kind: 'count_regex'
+      files: 'evidence/petime_v4_20261225/results.tsv'
+      regex: '^firmware/\S+\tfirmware\tNO-DEADLINE\tNO-DEADLINE$'
+    evidence_status: derived
+    mentions:
+      - file: 'docs/overview.md'
+        regex: 'no deadline (\d+), `VIOLATION`'
+      - file: 'docs/overview.md'
+        regex: '; (\d+) more have no deadline to check'
+      - file: 'docs/verification.md'
+        regex: '(\d+) have no `twait` that a hart reaches'
+      - file: 'docs/petime.md'
+        regex: '\| `NO-DEADLINE` \| (\d+) \| 43 \|'
+
+  - id: 'petime_v4_undecided_a'
+    value: 73
+    unit: 'files'
+    what: 'tools/petime.py over the 183 firmware files of the submitted tree: UNDECIDED with the data memory unknown'
+    rtl: 'tree (firmware 956d066c)'
+    source: ['evidence/petime_v4_20261225/results.tsv']
+    derive:
+      kind: 'count_regex'
+      files: 'evidence/petime_v4_20261225/results.tsv'
+      regex: '^firmware/\S+\tfirmware\tUNDECIDED\t'
+    evidence_status: derived
+    mentions:
+      - file: 'docs/overview.md'
+        regex: '`UNDECIDED` (\d+) \(not a pass\)'
+      - file: 'docs/novelty.md'
+        regex: 'firmware files and leaves (\d+) undecided'
+      - file: 'docs/novelty.md'
+        regex: 'for 57 and `UNDECIDED` for (\d+)'
+      - file: 'docs/verification.md'
+        regex: '\. (\d+) are undecided, which is not a pass'
+      - file: 'docs/petime.md'
+        regex: '\| `UNDECIDED` \| (\d+) \| 67 \|'
+
+  - id: 'petime_v4_undecided_b'
+    value: 67
+    unit: 'files'
+    what: 'tools/petime.py over the 183 firmware files of the submitted tree: UNDECIDED with every setting 0'
+    rtl: 'tree (firmware 956d066c)'
+    source: ['evidence/petime_v4_20261225/results.tsv']
+    derive:
+      kind: 'count_regex'
+      files: 'evidence/petime_v4_20261225/results.tsv'
+      regex: '^firmware/\S+\tfirmware\t\S+\tUNDECIDED$'
+    evidence_status: derived
+    mentions:
+      - file: 'docs/overview.md'
+        regex: '`PASS` 61 and `UNDECIDED` (\d+)'
+      - file: 'docs/novelty.md'
+        regex: 'undecided \(61 and (\d+) with every setting'
+      - file: 'docs/petime.md'
+        regex: '\| `UNDECIDED` \| 73 \| (\d+) \|'
+
+  - id: 'petime_v4_not_read'
+    value: 7
+    unit: 'files'
+    what: 'tools/petime.py over the 183 firmware files of the submitted tree: files that the tool cannot read (.org)'
+    rtl: 'tree (firmware 956d066c)'
+    source: ['evidence/petime_v4_20261225/results.tsv']
+    derive:
+      kind: 'count_regex'
+      files: 'evidence/petime_v4_20261225/results.tsv'
+      regex: '^firmware/\S+\tfirmware\tNOT-READ\tNOT-READ$'
+    evidence_status: derived
+    mentions:
+      - file: 'docs/overview.md'
+        regex: 'and (\d+) files that the tool cannot read'
+      - file: 'docs/overview.md'
+        regex: ', and (\d+) cannot be read by the tool'
+      - file: 'docs/verification.md'
+        regex: 'and (\d+) cannot be read by the tool'
+      - file: 'docs/petime.md'
+        regex: '\| Not read \(`\.org`\) \| (\d+) \| 7 \|'
+
   - id: 'heldout_candidates'
     value: 28
     unit: 'candidates'
@@ -3341,6 +3500,22 @@ entries:
         regex: 'lists (\d+) candidates'
       - file: 'docs/flexibility.md'
         regex: 'None of the (\d+) has a firmware'
+
+  - id: 'heldout_candidates_r4'
+    value: 20
+    unit: 'candidates'
+    what: 'held-out protocol candidates of the fourth round (data rows of heldout/candidates_r4.tsv)'
+    rtl: 'tree'
+    source: ['heldout/candidates_r4.tsv']
+    derive:
+      kind: 'tsv_rows'
+      file: 'heldout/candidates_r4.tsv'
+    evidence_status: derived
+    mentions:
+      - file: 'README.md'
+        regex: 'from our lists of \d+ and of (\d+) candidates'
+      - file: 'docs/submission_details.md'
+        regex: 'from lists of 28 and (\d+) candidates'
 
   - id: 'heldout_candidates_sha256'
     value: '2ea0b1de277a5dfd260176f18f5bea8b600fbd507a6c28051919b9cfa5e2d782'
@@ -4237,7 +4412,7 @@ entries:
       file: 'evidence/regression_d66_4c72459/summary.tsv'
       column: 'fail'
     evidence_status: derived
-    mentions:
+    mentions: []
 
   - id: 'regd66_skip'
     value: 15
@@ -4828,7 +5003,7 @@ entries:
       kind: 'count_files'
       glob: 'evidence/receipts/*.json'
     evidence_status: derived
-    mentions:
+    mentions: []
 
   - id: 'evidence_runs_mem512'
     value: 18
@@ -4855,7 +5030,7 @@ entries:
       files: 'evidence/MANIFEST.sha256'
       regex: '^[0-9a-f]{64}  \S'
     evidence_status: derived
-    mentions:
+    mentions: []
 
   - id: 'evidence_files_hashed_mem512'
     value: 326
@@ -4898,7 +5073,7 @@ entries:
       kind: 'count_files'
       glob: 'src/*.v'
     evidence_status: derived
-    mentions:
+    mentions: []
 
   - id: 'src_verilog_files_mem512'
     value: 13
@@ -7410,13 +7585,7 @@ entries:
       - file: 'docs/verification.md'
         regex: '\(2026-11-13\) \| (\d+) `PASS`'
       - file: 'docs/verification.md'
-        regex: '`tools/petime.py` passed (\d+) of its 144 files'
-      - file: 'docs/verification.md'
         regex: 'gives a guarantee for the (\d+) files it passes'
-      - file: 'docs/overview.md'
-        regex: 'the 144 firmware files of `int5b`: (\d+) `PASS`'
-      - file: 'docs/overview.md'
-        regex: 'and before for (\d+) of the 144 firmware files'
   - id: 'petime_files_no_deadline'
     value: 34
     unit: 'files'
@@ -7429,8 +7598,6 @@ entries:
       regex: '^[AB] files NO-DEADLINE (\d+)$'
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
-        regex: '`PASS`, (\d+) without a deadline'
       - file: 'docs/petime.md'
         regex: '\| `NO-DEADLINE` \| (\d+) \| 34 \|'
       - file: 'docs/verification.md'
@@ -7447,8 +7614,6 @@ entries:
       regex: '^A files VIOLATION (\d+)$'
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
-        regex: 'without a deadline, (\d+) `VIOLATION`'
       - file: 'docs/petime.md'
         regex: '\| `VIOLATION` \| (\d+) \(all `worst-path`\)'
       - file: 'docs/verification.md'
@@ -7866,7 +8031,7 @@ entries:
     evidence_status: outside
     round: 1
     note: 'Raw file outside the repository: 04_LOCAL_FLOW/h1_617cb98/runs/wokwi/final/metrics.json on the author''s machine, key design__instance__utilization__stdcell. Replace the value when a later run passes.'
-    mentions:
+    mentions: []
 
   - id: 'h1_setup_ws_ns'
     value: 0.98566
@@ -7901,7 +8066,7 @@ entries:
     derive: none
     evidence_status: outside
     note: 'Raw file outside the repository: 04_LOCAL_FLOW/h1_617cb98/runs/wokwi/final/metrics.json on the author''s machine, key design__max_slew_violation__count. Replace the value when a later run passes.'
-    mentions:
+    mentions: []
 
   - id: 'h1_max_cap_violations'
     value: 1
@@ -7912,7 +8077,7 @@ entries:
     derive: none
     evidence_status: outside
     note: 'Raw file outside the repository: 04_LOCAL_FLOW/h1_617cb98/runs/wokwi/final/metrics.json on the author''s machine, key design__max_cap_violation__count. Replace the value when a later run passes.'
-    mentions:
+    mentions: []
 
   - id: 'h1_lvs_errors'
     value: 0
@@ -7923,7 +8088,7 @@ entries:
     derive: none
     evidence_status: outside
     note: 'Raw file outside the repository: 04_LOCAL_FLOW/h1_617cb98/runs/wokwi/final/metrics.json on the author''s machine, key design__lvs_error__count. Replace the value when a later run passes.'
-    mentions:
+    mentions: []
 
   - id: 'h1_route_drc_errors'
     value: 0
@@ -7934,7 +8099,7 @@ entries:
     derive: none
     evidence_status: outside
     note: 'Raw file outside the repository: 04_LOCAL_FLOW/h1_617cb98/runs/wokwi/final/metrics.json on the author''s machine, key route__drc_errors. Replace the value when a later run passes.'
-    mentions:
+    mentions: []
 
   - id: 'h1_antenna_violating_nets'
     value: 0
@@ -7945,7 +8110,7 @@ entries:
     derive: none
     evidence_status: outside
     note: 'Raw file outside the repository: 04_LOCAL_FLOW/h1_617cb98/runs/wokwi/final/metrics.json on the author''s machine, key antenna__violating__nets. Replace the value when a later run passes.'
-    mentions:
+    mentions: []
 
   - id: 'h1_magic_drc_items'
     value: 426567
@@ -8021,7 +8186,7 @@ entries:
     derive: none
     evidence_status: outside
     note: 'Raw log outside the repository: 04_LOCAL_FLOW/logs/int5h1_1113_0351/ on the authors machine.'
-    mentions:
+    mentions: []
 
   - id: 'prog_words_i5b'
     value: 1024
@@ -8120,7 +8285,7 @@ entries:
     derive: none
     evidence_status: in_repo
     note: 'summary.txt: ISO_KIND and ISO_PDR, POR_KIND and POR_PDR, PEL_KIND pass; a count made by a person.'
-    mentions:
+    mentions: []
 
   - id: 'formal_i5b_bounded_sets'
     value: 2
@@ -8131,7 +8296,7 @@ entries:
     derive: none
     evidence_status: in_repo
     note: 'summary.txt (coreiso) and formal/logs/int5b_20261113/shm.log; evidence/docs_record_20261211/int5.md states the depths.'
-    mentions:
+    mentions: []
 
   - id: 'int6_iso_caught'
     value: 13
@@ -8242,14 +8407,8 @@ entries:
     evidence_status: outside
     note: 'docs/petime.md, Shipped firmware: the run over the 144 files of int5b; its output is outside the repository.'
     mentions:
-      - file: 'docs/overview.md'
-        regex: '`VIOLATION`, (\d+) `UNDECIDED` \(which is not a pass'
-      - file: 'docs/overview.md'
-        regex: '(\d+) `UNDECIDED` \(which is not a pass\)'
       - file: 'docs/petime.md'
         regex: 'So the files are 39, 34, 3, (\d+) in A'
-      - file: 'docs/verification.md'
-        regex: '\. (\d+) are undecided, which is not a pass'
       - file: 'docs/verification.md'
         regex: 'is `UNDECIDED`: 39, 34, 3, (\d+)\.'
 
@@ -8263,8 +8422,6 @@ entries:
     evidence_status: outside
     note: 'docs/petime.md, Shipped firmware: the run over the 144 files of int5b; its output is outside the repository.'
     mentions:
-      - file: 'docs/overview.md'
-        regex: '\((\d+) with all settings at 0\)'
       - file: 'docs/petime.md'
         regex: 'in A and (\d+), 34, 5, 61 in B'
 
@@ -8685,7 +8842,7 @@ entries:
     derive: none
     evidence_status: outside
     note: 'evidence/docs_record_20261211/int5.md, D1, states it; the simulation logs are outside the repository.'
-    mentions:
+    mentions: []
 
   - id: 'd1_tests'
     value: 274
@@ -8696,7 +8853,7 @@ entries:
     derive: none
     evidence_status: outside
     note: 'evidence/docs_record_20261211/int5.md, D1, states it; the simulation logs are outside the repository.'
-    mentions:
+    mentions: []
 
   - id: 'd1_modules_from_full'
     value: 40
@@ -8707,7 +8864,7 @@ entries:
     derive: none
     evidence_status: outside
     note: 'evidence/docs_record_20261211/int5.md, D1, states it; the simulation logs are outside the repository.'
-    mentions:
+    mentions: []
 
   - id: 'd1_controls_caught'
     value: 43
@@ -10331,7 +10488,7 @@ entries:
       file: 'evidence/gl_equiv_d5e01a4c_20261209/run.log'
       regex: '^elapsed: (\d+) s'
     evidence_status: derived
-    mentions:
+    mentions: []
 
   - id: 'fin_gl_equiv_cutdly_s'
     value: 6204
@@ -10767,7 +10924,7 @@ entries:
       files: 'evidence/official_flow_int8su_44564070634/precheck_reports/results.md'
       regex: '\| ✅ \|$'
     evidence_status: derived
-    mentions:
+    mentions: []
 
   - id: 'int8_off_gl_pass'
     value: 19
@@ -10780,7 +10937,7 @@ entries:
       file: 'evidence/official_flow_int8su_44564070634/gl_test.log'
       regex: 'TESTS=19 PASS=(\d+) FAIL=0'
     evidence_status: derived
-    mentions:
+    mentions: []
 
   - id: 'int8_tdr_setup_ns'
     value: 2.020
@@ -10794,7 +10951,7 @@ entries:
       file: 'evidence/physical_int8su_tdr_20261120/local/gate.txt'
       regex: 'nom_slow_1p08V_125C: worst setup slack ([0-9.]+)'
     evidence_status: derived
-    mentions:
+    mentions: []
 
   - id: 'int8_tdr_hold_ns'
     value: 0.037
@@ -10808,7 +10965,7 @@ entries:
       file: 'evidence/physical_int8su_tdr_20261120/local/gate.txt'
       regex: 'nom_fast_1p32V_m40C: worst setup slack [0-9.]+, worst hold slack ([0-9.]+)'
     evidence_status: derived
-    mentions:
+    mentions: []
 
   - id: 'int8_su_spi_board_mhz'
     value: 12.5
@@ -11332,7 +11489,7 @@ entries:
       scale: 100
     evidence_status: derived
     round: 1
-    mentions:
+    mentions: []
 
   - id: 'h4d_gl_test_py_pass'
     value: 19
@@ -11430,7 +11587,7 @@ entries:
       file: 'evidence/sdf_h4d_d5b3ea52/summary.txt'
       regex: '^typ_test_20000 rc=0 TESTS=19 PASS=(\d+) FAIL=0'
     evidence_status: derived
-    mentions:
+    mentions: []
 
   - id: 'h4d_sdf_test_py_pass_fast'
     value: 19
@@ -11443,7 +11600,7 @@ entries:
       file: 'evidence/sdf_h4d_d5b3ea52/summary.txt'
       regex: '^fast_test_20000 rc=0 TESTS=19 PASS=(\d+) FAIL=0'
     evidence_status: derived
-    mentions:
+    mentions: []
 
   - id: 'h4d_sdf_cal_fast'
     value: 39
@@ -11472,7 +11629,7 @@ entries:
       file: 'evidence/sdf_h4d_d5b3ea52/measured_lines.txt'
       regex: 'DLY SDF corner slow: dlyr\.cal \[.*?\] \(\[(\d+), '
     evidence_status: derived
-    mentions:
+    mentions: []
 
   - id: 'h4d_sdf_tap_fast_rise_ps'
     value: 502.5
@@ -11487,7 +11644,7 @@ entries:
     evidence_status: derived
     round: 1
     note: 'The SDF files are outside the repository (MD5 in evidence/physical_h4d_2401643/artifacts.md5); sdf_tap_summary.txt is the output of test/dly_sdf.py on the converted files.'
-    mentions:
+    mentions: []
 
   - id: 'h4d_sdf_overclock_first_fail_slow_ns'
     value: 11
@@ -11515,7 +11672,7 @@ entries:
       file: 'evidence/sdf_h4d_d5b3ea52/measured_lines.txt'
       regex: 'corner typ: first failing clock period ([\d.]+) ns'
     evidence_status: derived
-    mentions:
+    mentions: []
 
   - id: 'h4d_sdf_overclock_first_fail_fast_ns'
     value: 4.5
@@ -11528,7 +11685,7 @@ entries:
       file: 'evidence/sdf_h4d_d5b3ea52/measured_lines.txt'
       regex: 'corner fast: first failing clock period ([\d.]+) ns'
     evidence_status: derived
-    mentions:
+    mentions: []
 
   - id: 'dly_cal_max'
     value: 45
@@ -11696,7 +11853,7 @@ entries:
       scale: 100
     round: 1
     evidence_status: derived
-    mentions:
+    mentions: []
 
   - id: 'h5_max_slew_violations'
     value: 1
@@ -11724,7 +11881,7 @@ entries:
       scale: 1000
     round: 1
     evidence_status: derived
-    mentions:
+    mentions: []
 
 
   - id: 'reset_retrace_bugs'
@@ -13245,7 +13402,7 @@ entries:
         regex: '(\d+) of 477 planted errors caught, and the one intact case passes'
 
   - id: 'ots_proofs'
-    value: 224
+    value: 226
     unit: 'files'
     what: 'different files stamped by the OpenTimestamps proofs (*.ots) of the tree, without the upgraded copies of evidence/ots_verify_20261210 and evidence/ots_verify_20261225; a copy of a file with its proof counts once'
     rtl: 'none (time evidence)'
@@ -14542,7 +14699,7 @@ entries:
           path: 'test'
           regex: '^test/test_(dmx512|modbus256|spi_device_mode|spi_master_mcs)\.py$'
     evidence_status: derived
-    mentions:
+    mentions: []
 
   - id: 'ka_trials'
     value: 10000
@@ -14877,7 +15034,7 @@ entries:
     evidence_status: derived
     mentions:
       - file: 'README.md'
-        regex: 'from our list of \d+, (\d+) in all'
+        regex: 'from our lists of \d+ and of \d+ candidates, (\d+) in all'
       - file: 'README.md'
         regex: 'All (\d+) run in simulation without a change'
       - file: 'README.md'

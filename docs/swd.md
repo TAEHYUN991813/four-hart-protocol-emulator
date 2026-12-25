@@ -1,5 +1,9 @@
 # ARM SWD (Serial Wire Debug)
 
+![Timing diagram of SWCLK and SWDIO. SWDIO carries the debugger's request (read ID) in blue, then after a turnaround the chip's ACK OK and the data 0x1BA01477 in green, then the debugger takes the wire back.](fig/wave_swd.png)
+
+*The debugger asks for the ID register; after one turnaround clock the chip, as the target, takes the single data wire and answers ACK OK and the value 0x1BA01477 with its parity. Green: the chip drives SWDIO; blue: the debugger does; gray: the turnaround clocks, when neither drives. The last small cell is the parity bit. Recorded on an FPGA that holds the submitted RTL: the inputs of the simulated test were played into the chip, and its pins were recorded ([the data](fig/src/README.md#the-waveforms)).*
+
 Four firmwares:
 
 | File | Role | Words |

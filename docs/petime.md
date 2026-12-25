@@ -5,8 +5,10 @@ The chip reports a missed period at run time: a `twait` that arrives after its p
 ```sh
 python3 tools/petime.py firmware/uart.pe                     # one file: full report
 python3 tools/petime.py firmware/apa102.pe --data 0=5        # with a setting the host writes (DATA_W)
-python3 tools/petime.py --data-default 0 firmware/*.pe       # several files: one line each and totals
+python3 tools/petime.py --data-default 0 $(grep -L '^ *\.org' firmware/*.pe)   # several files: one line each and totals
 ```
+
+The tool cannot read a file that uses `.org`; it stops with an `AssertionError`. Seven firmware files do ([below](#the-submitted-tree-2026-12-25)), so the third line leaves them out.
 
 | Verdict | Meaning | Exit code |
 |---|---|---|
@@ -117,6 +119,22 @@ Three limits that the protocol pages had measured on the RTL come out the same s
 | `hdlc.pe`, hart 0 | NRZ never late down to `HALF` 23, NRZI down to 24 ([hdlc.md](hdlc.md)) | `-D HALF=24`: `PASS`; `23`: late at line 191 (the NRZI bit loop); `22`: also at lines 85 and 123 (NRZ) |
 
 ## Shipped firmware
+
+### The submitted tree (2026-12-25)
+
+The 183 firmware files of the submitted tree, each run alone ([evidence](../evidence/petime_v4_20261225/summary.md)):
+
+| | Data memory unknown | Every setting 0 (`--data-default 0`) |
+|---|---|---|
+| `PASS` | 57 | 61 |
+| `NO-DEADLINE` | 43 | 43 |
+| `VIOLATION` | 3 | 5 |
+| `UNDECIDED` | 73 | 67 |
+| Not read (`.org`) | 7 | 7 |
+
+The violations are the files of the table [below](#cases-from-the-shipped-firmware). The seven files that the tool cannot read are `can_gen.pe`, `eth_pb.pe`, `pocsag.pe`, `rmii_pb.pe`, `spw_pb.pe`, `usb_fs_pb.pe` and `usb_fs_pb_reenum.pe`. `eth_pb.pe`, `rmii_pb.pe` and `usb_fs_pb.pe` have no `twait`, since the Protocol Block keeps their time; the tests of the other four read the late flag in simulation.
+
+### The tree of 2026-11-13, in detail
 
 All 143 files of `firmware/` and `firmware/gen/` on 2026-11-13 (commit `27e6d78`), in two settings. A: nothing is known about the data memory (the host may have written anything). B: `--data-default 0`, every byte the firmware does not store to is 0, as after a hard reset with no settings written. The runs took 560 s and 504 s on one core of a loaded machine.
 

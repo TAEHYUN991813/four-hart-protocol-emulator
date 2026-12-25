@@ -1,5 +1,9 @@
 # PS/2
 
+![Timing diagram of CLK and DAT, both driven by the keyboard in blue. DAT carries start 0, the bits 0 0 1 1 1 0 0 0 of 0x1C, parity 0 and stop 1. Short marks below DAT show the eleven falling CLK edges where the chip reads.](fig/wave_ps2.png)
+
+*The keyboard drives both CLK and DAT and sends 0x1C (key A pressed): a start bit, eight data bits with the lowest first, odd parity and a stop bit. The chip, as host, only listens here and reads DAT at each falling edge of CLK. Recorded on an FPGA that holds the submitted RTL: the inputs of the simulated test were played into the chip, and its pins were recorded ([the data](fig/src/README.md#the-waveforms)).*
+
 | File | Role | Words |
 |---|---|---|
 | `firmware/ps2_host.pe` | PS/2 host (the 8042 side of a PC): receives bytes from a keyboard or mouse, checks parity and the start and stop bits, asks for a resend after an error, sends bytes with inhibit and request to send, and holds the device off while the host FIFO is full. One hart. | 105 of 512 |

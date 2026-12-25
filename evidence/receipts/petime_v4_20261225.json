@@ -1,0 +1,34 @@
+{
+ "run": "petime_v4_20261225",
+ "claims": [
+  "C2"
+ ],
+ "proves": "tools/petime.py over the 183 firmware files of the submitted tree, each file alone, in two settings: 57 PASS with the data memory unknown and 61 with every setting 0; the three and five VIOLATION files are the ones docs/petime.md explains; 73 and 67 stay UNDECIDED; seven files that use .org cannot be read by the tool. The 16 copies made for tests are counted apart.",
+ "date": "2026-12-25T21:26+09:00 to 2026-12-25T21:47+09:00",
+ "commit": {
+  "id": "83dfec87",
+  "branch": "v4/demo-readme-director-1225",
+  "note": "firmware tree 956d066c, tools/petime.py blob c04b651b, tools/peasm.py blob ae017528"
+ },
+ "artifact": {
+  "kind": "static deadline check of the firmware",
+  "command": "run_petime.sh (python3 -B tools/petime.py <file>, and the same with --data-default 0, at most 900 s each)",
+  "python": "3.10"
+ },
+ "result": {
+  "summary": "183 firmware files, data memory unknown: PASS 57, NO-DEADLINE 43, VIOLATION 3 (cec.pe, dcc.pe, usb_dev.pe), UNDECIDED 73, not read 7; every setting 0: PASS 61, NO-DEADLINE 43, VIOLATION 5 (the same and can_dist.pe, glitch.pe), UNDECIDED 67, not read 7. 16 copies made for tests: PASS 11, NO-DEADLINE 5 in both settings",
+  "files": 199
+ },
+ "reproduce": "bash evidence/petime_v4_20261225/run_petime.sh . /tmp/petime 4",
+ "notes": "No run reached the limit of 900 s. The path of the repository is cut from the Python tracebacks of the seven unread files.",
+ "files": {
+  "petime_v4_20261225/count_petime.py": "2f40c6a7893b205514a8d776e84a64acec08a8dbda7e5028e214124bcbfbbd83",
+  "petime_v4_20261225/out_unknown.txt": "c719d7c9d9e5024b3f8df0d7889268a9be7e7b022534ff07a7762bfe98ed316c",
+  "petime_v4_20261225/out_zero.txt": "859120f17f7fa6dbb1537fdd6a9cc810b768459202180498dc54b24298c68d55",
+  "petime_v4_20261225/results.tsv": "c6fdb6ca533e251f35147aa85d0ee20758b7c4ef7086f572f6e461b5875e394e",
+  "petime_v4_20261225/run_petime.sh": "098e5d2a90fe12f311200224cbbc515d08ebc6d792996d8e36dfd455d4a98555",
+  "petime_v4_20261225/summary.md": "46561a5c6ed05388e799350dac495729f2333917dc419fa48ddad209198ffb23",
+  "petime_v4_20261225/totals.txt": "745a3fc2dc1541fc96f85b08529e83e3d077566121cfef423b1c1fc4e73ebda6"
+ },
+ "outside": []
+}

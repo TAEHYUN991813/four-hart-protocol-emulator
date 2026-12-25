@@ -1,6 +1,6 @@
 # The official GDS action on a GitHub-hosted runner, for a public copy of the v4 source (run 51475500121)
 
-The official Tiny Tapeout GDS action (`gds` workflow, `workflow_dispatch`) ran on GitHub-hosted runners (ubuntu-24.04) for a public copy of the submitted source: branch `v4` of the public copy, commit `37d62929`. Its `src/` (tree `8c316b21`), `macro/` (tree `76c290df`) and `info.yaml` (blob `82190b69`) are those of this repository's commit `8c79fb4a`; the 28 files of `src/` of the downloaded `tt_submission` have the blobs of `src/` here (the two other files there, `config_merged.json` and `user_config.json`, are written by the flow). It is not a run of the final submission commit; that run is still to come.
+The official Tiny Tapeout GDS action (`gds` workflow, `workflow_dispatch`) ran on GitHub-hosted runners (ubuntu-24.04) for a public copy of the submitted source: branch `v4` of the public copy, commit `37d62929`. Its `src/` (tree `8c316b21`), `macro/` (tree `76c290df`) and `info.yaml` (blob `82190b69`) are those of this repository's commit `8c79fb4a`; the 28 files of `src/` of the downloaded `tt_submission` have the blobs of `src/` here (the two other files there, `config_merged.json` and `user_config.json`, are written by the flow). It is not a run of the commit that is entered; the entry form links that one.
 
 | Job | Conclusion | Time (UTC) |
 |---|---|---|

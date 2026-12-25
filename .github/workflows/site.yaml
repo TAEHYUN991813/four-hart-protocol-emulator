@@ -1,0 +1,56 @@
+name: site
+
+# GitHub Pages: the project page of docs/site, the browser demo of docs/demo under demo/, and the 3D view of
+# the layout (layout.html). The viewer job of every `gds` run replaces the whole site with the 3D view alone,
+# so this workflow runs again after each `gds` run on this branch. It can also be started by hand.
+
+on:
+  workflow_dispatch:
+    inputs:
+      gds_run:
+        description: "Number of the gds run whose layout the site shows"
+        required: true
+  workflow_run:
+    workflows: [gds]
+    types: [completed]
+    branches: [submission]
+
+jobs:
+  site:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read # to read the artifact of the gds run
+      pages: write # to deploy to Pages
+      id-token: write # to verify the deployment originates from an appropriate source
+    steps:
+      - name: checkout repo
+        uses: actions/checkout@v6
+
+      - name: Download the layout of the gds run
+        uses: actions/download-artifact@v8
+        with:
+          name: tt_submission
+          run-id: ${{ inputs.gds_run || github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: layout
+
+      - name: Download the picture of the layout
+        uses: actions/download-artifact@v8
+        with:
+          name: gds_render
+          run-id: ${{ inputs.gds_run || github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: site
+
+      - name: Build the site
+        run: bash tools/make_site.sh layout/tt_submission site
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v5

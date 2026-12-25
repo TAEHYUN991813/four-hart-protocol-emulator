@@ -1,13 +1,13 @@
 <!-- 브라우저에서 여는 시연 docs/demo/index.html 의 설명: 여는 법, 무엇이 들어 있는지, 모형이 칩과 같은지 확인하는 법, 다시 만드는 법 -->
 # Demo: hide two numbers from the chip, in your browser
 
-Download [index.html](index.html) and open it. It is one file and needs no network and no installation. (GitHub shows the source of an HTML file, not the page.)
+[Open it here](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/), or download [index.html](index.html) and open it. It is one file and needs no network and no installation. (GitHub shows the source of an HTML file, not the page; the workflow [`site`](../../.github/workflows/site.yaml) puts the page on GitHub Pages.)
 
 ![A recording of the page. Two numbers are hidden. The chip moves the change of its reply through 48 positions; the page marks each one as read right or wrong. Then the chip's two answers appear beside the secret numbers, each 5 ns off.](search.gif)
 
-A recording of one search with two numbers that the page picked. Each of the 48 tries is shown for 0.15 s.
+A recording of one search with two numbers that the page picked. Each of the 48 tries is shown for 0.15 s. It begins with the end of the search, so that a still copy shows the result.
 
-You play the SPI host and hide two numbers: how long one of your bits lasts, and when you read the chip's reply. The chip sees only its pins. It moves its reply, gets back what the host read, and finds both numbers. One search takes 270,000 to 430,000 clocks of the chip, 5 to 15 seconds in a browser.
+You play the SPI host and hide two numbers: how long one of your bits lasts, and when you read the chip's reply. The chip sees only its pins. It moves its reply, gets back what the host read, and finds both numbers. One search takes 270,000 to 430,000 clocks of the chip, 5 to 40 seconds in a browser.
 
 ## What runs in the page
 

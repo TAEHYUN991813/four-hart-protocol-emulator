@@ -9,7 +9,7 @@ Per page: its title (first '# ' line), the firmware files it names that exist
 (firmware/...pe), the test modules it names that exist (test/test_*.py) with their test
 count in the full regression named by SUMMARY, the board evidence of BOARD (by hand: the
 pages whose protocol ran on an FPGA board, each with the RTL it ran on and the other side), the verdicts of REPLAY for its firmware files (recorded simulation
-inputs played into the v2 bit, no other device), and a link to its first heading that
+inputs played into the submitted RTL in the FPGA, no other device), and a link to its first heading that
 contains "Limit". check: exit 1 if docs/protocols.md is not what write would give.
 """
 import csv
@@ -20,7 +20,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SUMMARY = "evidence/regression_r6_8c316b21_20261225/summary.tsv"
-REPLAY = "evidence/board_v2_b9921653_20261222"
+REPLAY = ("evidence/board_v4_8ead8296_20261223/runs/*/*", "evidence/board_newfw_8ead8296_20261224/attempt2_0129/run*")
 OUT = "docs/protocols.md"
 V1 = "evidence/board_submitted_45bdd3f5_20261208"
 RETEST = "evidence/board_retest_submitted_0eeefc8d_20261123"
@@ -28,7 +28,8 @@ FOUR = "evidence/board_k2v2_four_harts_0eeefc8d_20261123"
 SPIDEV = "`333edc3a`: emulated against an STM32G474 SPI master (second run; the first differed, the G474 firmware's CS inverted)"
 BOARD = {
     "abz.md": [("`333edc3a`: A, B and Z counted by the TIM3 encoder interface and TIM2 of an STM32G474", "evidence/board_abz_g474_0eeefc8d_20261123")],
-    "can.md": [("v4: the hard CAN controller of the Zynq device around the FPGA with the vendor's driver, 40 of 40 frames each at 125 and 250 kbit/s", "evidence/board_ps_can_v2_27f8cb46_20261225/summary.md"),
+    "can.md": [("v4: the search for the moment a controller reads, from the acknowledge bit alone, against the hard CAN controller of the Zynq device around the FPGA, 72 settings", "evidence/board_can_sp_27f8cb46_20261225/summary.md"),
+               ("v4: frames with the same controller and the vendor's driver, 40 of 40 each at 125 and 250 kbit/s", "evidence/board_ps_can_v2_27f8cb46_20261225/summary.md"),
                ("v1: a KD240's CAN controller through a transceiver at 500 kbit/s, and with errors put in (`inject_can.pe`)", V1),
                ("`333edc3a`: the same controller, 250 and 500 kbit/s", RETEST),
                ("`1ea8457`: the same, 250 kbit/s", "evidence/board_area_cc9fbbae_20261118"),
@@ -39,7 +40,8 @@ BOARD = {
     "eeprom256_fram.md": [(SPIDEV + ", the FRAM only", "evidence/board_spidev_g474_0eeefc8d_20261123")],
     "eeprom93.md": [("`333edc3a`: emulated against an STM32G474 SPI1 master driven as a Microwire master", "evidence/board_mw_g474_0eeefc8d_20261123")],
     "ethernet_pb.md": [("v1: transmit only, ILA at the pads, nothing on the wire", V1)],
-    "i2c.md": [("512-word RTL: FPGA self test against a KD240 peer; the target against Xilinx AXI IIC under Linux (256-word RTL)", "evidence/board_1110e_selftest")],
+    "i2c.md": [("v4: the search for the moment the host reads, against the hard I2C controller of the Zynq device around the FPGA with the vendor's driver, 7,200 searches at 72 SCL rates", "evidence/board_i2c_window_27f8cb46_20261225/summary.md"),
+               ("512-word RTL: FPGA self test against a KD240 peer; the target against Xilinx AXI IIC under Linux (256-word RTL)", "evidence/board_1110e_selftest")],
     "jtag.md": [("v1: an STM32F446; the debug TAP's IDCODE right, the judge DIFFERS (the boundary-scan TAP's IDCODE is not the manual's) and JTAG-DP INCOMPLETE", V1)],
     "net.md": [("`333edc3a`: 10BASE-T transmit of frames made by the host to a PC network card, on the line unit removed since; `net.pe` not run", RETEST),
                ("`1ea8457`: the same", "evidence/board_area_cc9fbbae_20261118"),
@@ -48,8 +50,9 @@ BOARD = {
                   ("`333edc3a`: SPI device at 9 MHz against an STM32G474, 18 MHz not", "evidence/board_su_spi_device_0eeefc8d_20261122")],
     "sdspi.md": [(SPIDEV, "evidence/board_spidev_g474_0eeefc8d_20261123")],
     "spacewire.md": [("RTL `66bc7ba3`: a loop inside the FPGA with a third-party codec, no separate device; one error case differs from the simulation in LERR", "evidence/board_spwloop_2d74296b_20261128")],
-    "spi.md": [("v4: the search for the host's reading window, against an STM32G474", "evidence/board_k3b_v4_c16c4d8b_20261224"),
-               ("v4: the same against the hard SPI controller of the Zynq device around the FPGA", "evidence/board_ps_spi_v2_27f8cb46_20261225/summary.md"),
+    "spi.md": [("v4: the search for the moment the host reads, against an STM32G474 that hides its timing, 10,000 sealed trials", "evidence/board_known_answer_c16c4d8b_20261225/summary.md"),
+               ("v4: the same search compared with the host's own sweep", "evidence/board_k3b_v4_c16c4d8b_20261224"),
+               ("v4: the same comparison with the hard SPI controller of the Zynq device around the FPGA", "evidence/board_ps_spi_v2_27f8cb46_20261225/summary.md"),
                ("`333edc3a`: `spi_master_gen.pe` in modes 0 to 3 and LSB first against an STM32G474 slave with hardware NSS", "evidence/board_smg_g474_0eeefc8d_20261123"),
                ("`333edc3a`: `spi_device_pel.pe` against an STM32G474 master (first run differs, second agrees)", "evidence/board_pel_sweep_g474_0eeefc8d_20261123"),
                ("`333edc3a`: the shift unit as master at 12.5 MHz against an STM32G474", "evidence/board_su_spi_f6e7c3de_20261120"),
@@ -63,7 +66,7 @@ BOARD = {
     "uart.md": [("RTL `45aba6af`: a KD240's UART both ways at three rates; at the fastest, 304 kbaud, the chip got 4 of its 6 bytes", "evidence/board_int9_rxn_173b7c38_20261127"),
                 ("512-word RTL: FPGA self test against a KD240 peer", "evidence/board_1110e_selftest")],
     "usb_fs.md": [("v1: a PC's USB host, configured in 3 of 3 runs", V1),
-                  ("v4: a PC found the device and got no answer, most likely because of a damaged part of our FPGA board", "evidence/board_usb_reenum_c16c4d8b_20261225")],
+                  ("v4: not passed in two runs: a PC found the device and could not read it; one USB pin of our FPGA board, in its damaged part, rises late", "evidence/board_usb_reenum2_29a6e79a_20261225/summary.md")],
     "usb_ls.md": [("`333edc3a`: a PC's USB host, 10 of 10 (9 of 10 in the first batch)", RETEST),
                   ("`1ea8457` and F5t-d66: the same, 3 of 3 each", "evidence/board_usb_replug_20261119"),
                   ("`1ea8457`: with ILA and Wireshark", "evidence/board_ila_gui_cc9fbbae_20261119")],
@@ -100,15 +103,15 @@ def tests():
 
 
 def replays():
-    """{firmware file name: verdict} of the replay on the v2 bit, by the last run of each row"""
+    """{firmware file name: verdict} of the replay on the submitted RTL, by the last run of each row"""
     rows = {}
-    for f in sorted(glob.glob(os.path.join(ROOT, REPLAY, "runs/replay_*/RESULT_lines.txt")), key=lambda f: f.split("_2026")[-1]):
+    for f in sorted((f for d in REPLAY for f in glob.glob(os.path.join(ROOT, d, "RESULT_lines.txt"))), key=lambda f: f.split("_2026")[-1]):
         for m in re.finditer(r"^ALLPROTO (\S+) (\S+) run=(\S+)", open(f, encoding="utf8").read(), re.M):
             rows[m[1], m[3]] = m[2]
     out = {}
     for (fw, _), v in rows.items():
         out.setdefault(fw, set()).add(v)
-    return {fw: "SHORT" if vs - {"PASS", "BOARD_OWN_JUDGE:PASS"} else "PASS" if "PASS" in vs else "PASS (own judge)"
+    return {fw: "not passed" if vs - {"PASS", "BOARD_OWN_JUDGE:PASS"} else "PASS" if "PASS" in vs else "PASS (own judge)"
             for fw, vs in out.items()}
 
 
@@ -117,7 +120,7 @@ def replay_cell(fw, verdict):
     if not any(n in verdict for n in names):
         return "not run"
     return "<br>".join("%s: %s" % (v, ", ".join("`%s`" % n for n in names if verdict.get(n, "not run") == v))
-                       for v in ("PASS", "PASS (own judge)", "SHORT", "not run") if any(verdict.get(n, "not run") == v for n in names))
+                       for v in ("PASS", "PASS (own judge)", "not passed", "not run") if any(verdict.get(n, "not run") == v for n in names))
 
 
 def table():
@@ -139,11 +142,12 @@ def table():
     head = ("# Protocols, one row each\n\n"
             "Every protocol page of `docs/` with the firmware files it names, the test modules it names and their tests in the full regression of the submitted design, the RTL in `src/` ([evidence](../%s)), its FPGA board runs, and its section on limits. \\\n"
             "\"Board run\" names the RTL ([revisions.md](revisions.md); v4 is the submitted one) and the other side of each run. \\\n"
-            "\"Replay, v2 bit\" is not such a run: a replayer in the same FPGA plays the inputs recorded in the simulation into the chip, and the outputs are judged by a sigrok decoder, or only by our own comparison with the simulation (\"own judge\"); no other device takes part. SHORT is the first judgement, also of the second run; an offline rejudgement of that capture passes, and the judges' negative control missed its registered bar ([evidence](../%s/summary.md)). \\\n"
+            "\"Replay\" is not such a run: a replayer in the same FPGA plays the inputs recorded in the simulation into the submitted RTL (v4, bit `8ead8296`), and the outputs are judged by a sigrok decoder, or only by our own comparison with the simulation (\"own judge\"); no other device takes part ([evidence](../evidence/board_v4_8ead8296_20261223/summary.md), [the functions new in v4](../evidence/board_newfw_8ead8296_20261224/README.md)). \\\n"
+            "Four rows, of `psi5.pe`, `rffe.pe` and `sbw.pe`, were left out of these runs: with the v2 RTL their first judgement was SHORT, twice, and a rejudgement of the same capture passes ([evidence](../evidence/board_v2_b9921653_20261222/summary.md)). \\\n"
             "A page that says \"not on a board\" does not count this replay. \\\n"
             "Written by `python3 tools/protocol_table.py write`; `check` compares this page with what it would write. \\\n"
             "A page counts as a protocol page when the ledger entry `docs_protocol_pages` does not exclude it (%d pages); the other pages are listed in [README.md](README.md).\n\n"
-            "| Page | Firmware | Tests (tests in the regression) | Board run | Replay, v2 bit | Limits |\n|---|---|---|---|---|---|\n") % (SUMMARY, REPLAY, len(rows))
+            "| Page | Firmware | Tests (tests in the regression) | Board run | Replay, v4 | Limits |\n|---|---|---|---|---|---|\n") % (SUMMARY, len(rows))
     return head + "\n".join(rows) + "\n"
 
 
