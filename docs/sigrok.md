@@ -33,7 +33,7 @@ The other libraries libsigrok needs (glib, libusb, libftdi, libieee1284, libblue
 
 The edge log rounds a line the test changes inside a clock to the clock edge. Only MDIO needs better: its PHY models answer 10 ns after the MDC rise, and on the rounded waveform sigrok reads every read-data bit one MDC period late. That case takes the bench's FST dump instead (`FST=-fst`, read through GTKWave's `fst2vcd`, only `tb.p0` to `tb.p7`, 1 ns steps); the table shows both.
 
-**Waveforms from the boards.** The ILA captures of the self test (`evidence/board_1110e_selftest/ila/` for bit 1110e, and the same three files of the int1 bit of 2026-11-11: `zcu_uart.csv`, `zcu_spi.csv`, `zcu_i2c.csv`; 16,384 samples of `pin_in`, the level the chip sees, at the 50 MHz chip clock) are written to a VCD the same way. They are compared with `fpga/board/decode_ila.py` (same author) and with the frames that `fpga/gen_script.py` defines.
+**Waveforms from the boards.** The ILA captures of the self test (`evidence/board_1110e_selftest/ila/` for bit 1110e, and the same three files of the earlier bit of 2026-11-11: `zcu_uart.csv`, `zcu_spi.csv`, `zcu_i2c.csv`; 16,384 samples of `pin_in`, the level the chip sees, at the 50 MHz chip clock) are written to a VCD the same way. They are compared with `fpga/board/decode_ila.py` (same author) and with the frames that `fpga/gen_script.py` defines.
 
 **What is compared.** sigrok's decode, byte by byte (or frame by frame where the decoder gives frames), against what our model judged in the same run: the values the cocotb test printed from its model where it prints them (UART, CAN, PS/2, Modbus, NEC, SWD, W25Q, 1-Wire), otherwise the values the test asserts its model saw, rebuilt from the test module's own constants, seeds and generators (it is imported, not copied). A case passes when the bytes are equal, sigrok reports no error on lines that should be clean, and the cocotb test itself passed in that run.
 
@@ -43,7 +43,7 @@ Run everything (about 1 hour of simulation, one test at a time in `test/`):
 
 ```sh
 python3 tools/sigrok_judge.py all --work /tmp/sigrok_work --rerun \
-    --ila evidence/board_1110e_selftest/ila <folder of the int1 board capture>
+    --ila evidence/board_1110e_selftest/ila <folder of the 2026-11-11 board capture>
 ```
 
 `sim <case>` runs single cases, `board <ila dir>` only the board captures, `vcd-edges` and `vcd-ila` only convert. Without `--rerun` a case reuses the edge log already in the work folder.
@@ -87,7 +87,7 @@ Runs of 2026-12-25 on the tree of the submitted design, commit `6974dfd6` (src `
 |---|---|---|---|---|
 | bit 1110e (512-word design), `evidence/board_1110e_selftest/ila` | 00 / 01 | 12 FE 70 / A5 ED 01 | S 42W+A 5A+A C3+A P | 5 of 5 |
 
-The capture of the `int1` bit of 2026-11-11 is not in the repository and was not decoded again ([revisions.md](revisions.md#sigrok-results-of-2026-11-11)).
+The capture of the bit of 2026-11-11 is not in the repository and was not decoded again ([revisions.md](revisions.md#sigrok-results-of-2026-11-11)).
 
 ### Controls
 

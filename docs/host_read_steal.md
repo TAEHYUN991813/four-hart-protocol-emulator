@@ -1,10 +1,10 @@
 # Host reads of the shared SRAM with a dummy byte: design and the v3 build
 
-Status: the design below was written on branch `int5b` (2026-11-13). Its commands `0x18`, `0x1C` and `0x36` were added in v3 (branch `v3/dev-20261222`, `RTL_REV` `0x0F`) and are in the submitted RTL (v4, `0x10`); the RTL of v2 (`0x0E`) and before does not have them. A read with the dummy byte does not steal only under the condition given in [Draft build (v3)](#draft-build-v3); otherwise the `steal` flag still records it. [Draft build (v3)](#draft-build-v3) says what was built, where it differs from the design and the exact condition under which a read does not steal; the sections before it are the design as it was written, with its numbers. It answers item R-07 of the plan: can a host command that reads the shared SRAM be kept from taking a clock edge from a hart ("steal") by a dummy byte in the read command?
+Status: the design below was written on 2026-11-13. Its commands `0x18`, `0x1C` and `0x36` were added in v3 (`RTL_REV` `0x0F`) and are in the submitted RTL (v4, `0x10`); the RTL of v2 (`0x0E`) and before does not have them. A read with the dummy byte does not steal only under the condition given in [Draft build (v3)](#draft-build-v3); otherwise the `steal` flag still records it. [Draft build (v3)](#draft-build-v3) says what was built, where it differs from the design and the exact condition under which a read does not steal; the sections before it are the design as it was written, with its numbers. It answers item R-07 of the plan: can a host command that reads the shared SRAM be kept from taking a clock edge from a hart ("steal") by a dummy byte in the read command?
 
 ## What the RTL does now
 
-Read from `src/pe_shm.v` and `src/pe_hostif.v` of this branch; the two statements marked "test" are checked by `test/test_shm.py` `test_shm_host_read_ahead`.
+Read from `src/pe_shm.v` and `src/pe_hostif.v` as of 2026-11-13; the two statements marked "test" are checked by `test/test_shm.py` `test_shm_host_read_ahead`.
 
 - Each core has one single-port SRAM (`pe_shm`). One access per clock edge. A hart's `ld`/`st` (`h_req`) is refused at its edge when the zero fill, a host access (`x_req`) or an urgent line-unit access has the port; the hart then waits one tick and the sticky `steal` flag is set (STATUS byte 6 bit 5).
 - A host byte is answered one clock after `byte_valid`, so the host access is made at the `byte_valid` edge and cannot wait. That is the only reason a host read can steal.
@@ -57,7 +57,7 @@ What stays open after it, to be written into the contract sentence of the docume
 
 ## Size
 
-About 25 lines in `pe_hostif.v`, none in `pe_shm.v`; one formal claim and its planted bugs (the read-ahead dropped, the dummy access made at the address byte); two cocotb cases and controls; `pehost`, `fw_host.py`, `pins_mock.py`, the command tables. The RTL and tests are within a day. It was not built on this branch because the command format is a decision for the host library and the held-out procedure (plan items D-01 and 4.7 depend on a fixed command list), and because the `pe_shm` proof it should come with takes hours per run on the shared machine (its unbounded step did not converge in the runs on `int5`).
+About 25 lines in `pe_hostif.v`, none in `pe_shm.v`; one formal claim and its planted bugs (the read-ahead dropped, the dummy access made at the address byte); two cocotb cases and controls; `pehost`, `fw_host.py`, `pins_mock.py`, the command tables. The RTL and tests are within a day. It was not built then because the command format is a decision for the host library and the held-out procedure (plan items D-01 and 4.7 depend on a fixed command list), and because the `pe_shm` proof it should come with takes hours per run on the shared machine (its unbounded step did not converge in the runs of that time).
 
 Rule 2 (never steal, ready byte) is the stronger claim and is not proposed now: it changes what a read returns, needs the word-at-a-time form to be clean, and makes read time depend on the firmware.
 
@@ -67,7 +67,7 @@ Built on 2026-12-22 from the v2 RTL (`src/` tree `a3aca5e2`), `src/pe_hostif.v` 
 
 Different from the design:
 
-- **States, no flag.** The state register has had 6 bits since branch `int6` (41 of 64 codes in use in v2), so the address and dummy bytes are four new states, `S_DRD_ADDR`, `S_DRD_DUMMY`, `S_CRD_ADDR`, `S_CRD_DUMMY` (41 to 44), and not a second pass through the address states under a flag. No flip-flop is added, and the states of the present commands are left as they were.
+- **States, no flag.** The state register has 6 bits (41 of 64 codes in use in v2), so the address and dummy bytes are four new states, `S_DRD_ADDR`, `S_DRD_DUMMY`, `S_CRD_ADDR`, `S_CRD_DUMMY` (41 to 44), and not a second pass through the address states under a flag. No flip-flop is added, and the states of the present commands are left as they were.
 - **`cmdf`.** The command flag is set by bit 2 of the command byte, and CAP_R uses it for the deep memory. `0x36` has bit 2 set, so it is taken out of that term.
 - **An older RTL is not safe to try.** v2 and before ignore the new codes but stay in the command state, so the address byte is then taken as a command (address `0x01` is CTRL). A host must read STATUS byte 11 before it uses them.
 - **The window is 62 clocks, not 64.** Count the clocks from the `byte_valid` of the byte before (clock 0); at the fastest SCK (clk/8) the access is in clock 64. A word read ahead in clock k is in the buffer from clock k + 2, so the free edge must be in clocks 1 to 62.

@@ -7,7 +7,7 @@ pdk=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["PDK"])' 
 mkdir -p "$site/demo" "$site/assets"
 cp "$sub"/*.gds "$site/tinytapeout.gds"
 cp "$sub"/*.oas "$site/tinytapeout.oas"
-cp "$root/docs/demo/index.html" "$root/docs/demo/search.gif" "$site/demo/"
+cp "$root/docs/demo/index.html" "$root/docs/demo/program.html" "$root/docs/demo/search.gif" "$site/demo/"
 cp "$root/docs/site/index.html" "$site/"
 cp "$root"/docs/site/assets/* "$site/assets/"
 cat > "$site/layout.html" <<HTML

@@ -3,7 +3,7 @@
 | File | Role | Words |
 |---|---|---|
 | `firmware/i2s.pe` | I2S transmitter on hart 0, as the controller (drives SCK, WS and SD): plays a buffer of stereo 16-bit frames in a loop, word length 8 or 16 bits in slots of 4 to 255 bits. I2S receiver on hart 1, as a target (takes SCK and WS from outside): word length 8 or 16 bits from any slot length, stored in a ring in the data memory. Each runs alone, or both at once (a loopback over three wires). | 298 of 512 (hart 1 starts at word 99) |
-| `firmware/i2s_frac.pe` | `i2s.pe` with the transmitter on the fractional tick generator (int6): exact 32, 44.1 and 48 kHz, see Exact rates with the tick generator. | 305 of 512 (hart 1 starts at word 106) |
+| `firmware/i2s_frac.pe` | `i2s.pe` with the transmitter on the fractional tick generator: exact 32, 44.1 and 48 kHz, see Exact rates with the tick generator. | 305 of 512 (hart 1 starts at word 106) |
 
 Word counts are from `tools/peasm.py`. This protocol was not part of the design when the RTL was written. It uses only existing instructions (`twait` grid, `low`/`high`, `shout` for SD and for WS, `waitp`, `shin`, `ld`/`st` to the frame buffer and the data memory); the RTL is unchanged. Checked in simulation only, not on a board.
 
@@ -198,7 +198,9 @@ Each control is a text change of `i2s.pe` made by the test itself when `I2S_MUTA
 - No master clock (MCLK) output and no target-mode transmitter or controller-mode receiver.
 - Not tested: a real codec or microphone, gate-level simulation. On the board only `i2s_frac.pe`'s transmitter ran (decoded by sigrok from an ILA capture, section Exact rates); `i2s.pe` and the receiver were not.
 
-## Exact rates with the tick generator (`firmware/i2s_frac.pe`, int6)
+<a id="exact-rates-with-the-tick-generator-firmwarei2s_fracpe-int6"></a>
+
+## Exact rates with the tick generator (`firmware/i2s_frac.pe`)
 
 `i2s_frac.pe` is `i2s.pe` with the transmitter's grid on the hart's fractional tick generator
 (docs/tickgen.md): the SCK half period is N + k/M clocks from data memory 0x10 to 0x15 (N, k,
@@ -216,7 +218,7 @@ frame), 80 frames per rate, and decodes with the bus reader of the tests above
 | 44.1 kHz | 17 + 631/882 = 17.715 | 159 right | 44,099.984 Hz (-0.37 ppm) | 2 clocks | every edge | HALF 9: 43,402.8 Hz (-1.58 %) |
 | 32 kHz | 24 + 53/128 = 24.414 | 159 right | 31,999.995 Hz (-0.15 ppm) | 2 clocks | every edge | HALF 12: 32,552.1 Hz (+1.73 %) |
 
-The whole module with this test: TESTS=12 PASS=12 FAIL=0 (2026-11-18, RTL of int6 `8574ae4`,
+The whole module with this test: TESTS=12 PASS=12 FAIL=0 (2026-11-18, RTL `8574ae4`,
 Icarus Verilog 11.0, cocotb 2.0.1). The mean rate is exact by construction (any M consecutive periods take M N + k clocks); the
 fit is off by less than a ppm only because 80 frames of whole-clock edge times are a short
 span. Each SCK half is 16 to 18 clocks at 48 kHz in periods of 32 to 34 (HIGH and LOW 0.47 to

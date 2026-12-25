@@ -10,7 +10,7 @@
 | `firmware/i2c_master_gen.pe` | General master (this page, G4) | 254 of 512 | yes: FPGA board self test (ZCU104 chip, KD240 peer, bit 1110d, 2026-11-10: 508 passes, 0 fails), section 13, Fast-mode write, read, write then Sr read, address NACK and scan against the peer target 0x42 (pins moved to P6/P7 with `.equ`) |
 | `firmware/i2c_target.pe` | Target 0x42, 4 registers, skew knob | 134 of 512 | yes |
 | `firmware/i2c_target_gen.pe` | General target (this page, G5) | 157 of 512 | **no, simulation only** |
-| `firmware/i2c_target_gen_m.pe` | The same with `waitm` while SCL is high (int6, section Waiting on SCL and SDA together) | 158 of 512 | **no, simulation only** |
+| `firmware/i2c_target_gen_m.pe` | The same with `waitm` while SCL is high (section Waiting on SCL and SDA together) | 158 of 512 | **no, simulation only** |
 
 The two older files and their tests (`test/test.py` `test_i2c_master`, `test/test_device.py`) are unchanged; `i2c_target.pe` keeps its board-checked timing. Each new firmware runs on hart 0 alone (CTRL = 1). Load it, write its settings with DATA_W (`0x12`) while both harts are stopped, soft reset, run. A setting left at 0 means the default; the firmware writes the default back, so DATA_R shows the values in use.
 
@@ -48,7 +48,7 @@ Times on the bus, measured in simulation (no stretching): tLOW = T_LOW + 2 ticks
 | Fast-mode Plus | 11, 4 | 1000 kHz | 0.52 / 0.44 us | 13 us | the minimums pass (Fm+); tVD;DAT is above the Fm+ maximum of 0.45 us |
 | Fastest the firmware can clock | 1, 1 | 1316 kHz | 0.28 / 0.44 us | 15 us | data correct; tLOW is below the Fm+ minimum, so outside every mode |
 
-At Fast-mode Plus the first bit after a START comes from the command parsing code, which is longer than T_LOW: that LOW phase is longer (still legal) and the hart's late flag (STATUS byte 3 bit 3) is set. SDA changes late in that LOW phase, 13 us after the SCL fall (15 us at the fastest setting), so the controller does not meet the Fm+ tVD;DAT maximum of 0.45 us there; `test_i2c_master_speeds` judges tVD;DAT at Sm and Fm (0.76 us against 3.45 and 0.9 us) and only logs it at Fm+ and at the fastest setting. At 100 and 400 kHz the late flag stays clear. The numbers are those of the full regression of branch `int5e` (tree of `2f8eae4`, 2026-11-13).
+At Fast-mode Plus the first bit after a START comes from the command parsing code, which is longer than T_LOW: that LOW phase is longer (still legal) and the hart's late flag (STATUS byte 3 bit 3) is set. SDA changes late in that LOW phase, 13 us after the SCL fall (15 us at the fastest setting), so the controller does not meet the Fm+ tVD;DAT maximum of 0.45 us there; `test_i2c_master_speeds` judges tVD;DAT at Sm and Fm (0.76 us against 3.45 and 0.9 us) and only logs it at Fm+ and at the fastest setting. At 100 and 400 kHz the late flag stays clear. The numbers are those of the full regression of the tree of `2f8eae4` (2026-11-13).
 
 ### Commands (host FIFO)
 
@@ -150,7 +150,9 @@ For comparison, `i2c_target.pe` in `test_device.py` `test_i2c_target_max_speed` 
 
 With N = 31 at 400 kHz (Table 11 Fast-mode shape) the read fails without stretching and passes with it; the bus then still meets every Fast-mode minimum. At 100 and 400 kHz with Table 11 shaped clocks (LOW 5.3 / HIGH 4.7 us and 1.3 / 1.2 us) the target passes without stretching; its tVD;DAT was 740 and 840 ns (limits 3.45 and 0.9 us).
 
-### Waiting on SCL and SDA together (`i2c_target_gen_m.pe`, int6)
+<a id="waiting-on-scl-and-sda-together-i2c_target_gen_mpe-int6"></a>
+
+### Waiting on SCL and SDA together (`i2c_target_gen_m.pe`)
 
 While SCL is high, `i2c_target_gen.pe` polls SCL and SDA in turn (`waitp.to` with an expired
 timer, a loop of five instructions, 10 clocks) to tell the end of the bit from a repeated START

@@ -6,7 +6,7 @@
 
 This protocol was not part of the design when the RTL was written. It uses `waitp2` (a wait on two pins, `docs/architecture.md`), which the RTL in `src/` has. Checked in simulation, and on a board as said under Limits.
 
-DO has one driver at a time, and each hart releases only what it drove itself, so the program does the same on the RTL where the two harts share one pin output/enable register (the mem512 design) and on the int2 RTL, where each hart has its own pair and a pin is the wired AND of the two (`docs/dual_role.md` on that branch). The first version had hart 1 show busy and hart 0 switch DO to ready, and let hart 1's `rel` at the CS fall end hart 0's read data; on the int2 RTL hart 1's low stayed on the pin and every status check timed out ("busy too long"). On the int2 RTL ([revisions](verification.md#revisions)) the version of `17f58c9` still missed TCZ at the end of a READ: hart 0 drove the read data and could not wait for the next CLK rise and for CS low at once, so it let go of DO only when its wait for CLK timed out (1000 to 1390 ns). With `waitp2` its waits for CLK end on CS low too (`ob8`).
+DO has one driver at a time, and each hart releases only what it drove itself, so the program does the same on the RTL where the two harts share one pin output/enable register (the earlier 512-word design) and where each hart has its own pair and a pin is the wired AND of the two (`docs/dual_role.md`), as in `src/`. The first version had hart 1 show busy and hart 0 switch DO to ready, and let hart 1's `rel` at the CS fall end hart 0's read data; with per-hart registers hart 1's low stayed on the pin and every status check timed out ("busy too long"). Before `waitp2` existed ([revisions](verification.md#revisions)) the version of `17f58c9` still missed TCZ at the end of a READ: hart 0 drove the read data and could not wait for the next CLK rise and for CS low at once, so it let go of DO only when its wait for CLK timed out (1000 to 1390 ns). With `waitp2` its waits for CLK end on CS low too (`ob8`).
 
 Section numbers are those of the Microchip data sheet DS20001749K, "93AA46A/B/C, 93LC46A/B/C, 93C46A/B/C 1K Microwire Compatible Serial EEPROM" (2002-2013). The x16 organisation (B device) was chosen; the timing limits are those of the 2.5 V to 4.5 V column of Table 1-2.
 
@@ -75,22 +75,22 @@ Every CLK wait in hart 0 while it decodes (`rb`, `rbd`) times out after `TMO` = 
     T=<repo>/test; R=$T/sim_build/<name>; mkdir -p $R; cd $R
     PYTHONPATH=$T COCOTB_TESTCASE=<test> make -B -f $T/Makefile PWD=$T SIM_BUILD=$R/build COCOTB_TEST_MODULES=test_eeprom93
 
-Results on the int3 RTL (`src/` of this branch, with `waitp2`), 2026-11-12:
+Results on the one-core RTL with `waitp2`, 2026-11-12:
 
 | Test | What | This version | The version of `17f58c9` on the same RTL |
 |---|---|---|---|
-| `test_mw_ops` | 1 MHz, programming time 0.5 ms: READ of word 5; READ from 62 for 4 words with 3 leading 0s; WRITE and ERASE under EWDS; EWEN; WRITE 7 with the status polled; a start bit and a READ while CS is still high after ready; ERASE, WRAL (read back, 64 words), ERAL, WRITE 3, each with the status; EWDS and a refused WRITE; a WRITE cut after 12 data bits; the array compared with the model | PASS: every read equals the model, the dummy bit is 0, the sequential read wraps 63 to 0, refused and cut instructions start no cycle, busy 0.500 ms for each cycle, the array equals the model; TPD 140 to 160 ns over 951 edges, TSV 220 to 240 ns, counters (5, 3); TCZ 100 to 120 ns at the 6 CS falls that end no read, 140 to 160 ns at the 5 that end a read (TCZ 200 ns) | FAIL at TCZ (1080 ns), as on the int2 RTL |
-| `test_mw_2mhz` | 2 MHz (TCKH 250 ns): EWEN, WRITE 2, status, READ of 8 words | PASS: data right, busy 1.000 ms (default), TPD at most 160 ns, TSV at most 240 ns, TCZ 120 ns after the status and 150 ns after the read | FAIL at TCZ: DO still driven 300 ns after the last CS fall (an `IndexError` in `timing`), as on the int2 RTL |
+| `test_mw_ops` | 1 MHz, programming time 0.5 ms: READ of word 5; READ from 62 for 4 words with 3 leading 0s; WRITE and ERASE under EWDS; EWEN; WRITE 7 with the status polled; a start bit and a READ while CS is still high after ready; ERASE, WRAL (read back, 64 words), ERAL, WRITE 3, each with the status; EWDS and a refused WRITE; a WRITE cut after 12 data bits; the array compared with the model | PASS: every read equals the model, the dummy bit is 0, the sequential read wraps 63 to 0, refused and cut instructions start no cycle, busy 0.500 ms for each cycle, the array equals the model; TPD 140 to 160 ns over 951 edges, TSV 220 to 240 ns, counters (5, 3); TCZ 100 to 120 ns at the 6 CS falls that end no read, 140 to 160 ns at the 5 that end a read (TCZ 200 ns) | FAIL at TCZ (1080 ns), as before `waitp2` |
+| `test_mw_2mhz` | 2 MHz (TCKH 250 ns): EWEN, WRITE 2, status, READ of 8 words | PASS: data right, busy 1.000 ms (default), TPD at most 160 ns, TSV at most 240 ns, TCZ 120 ns after the status and 150 ns after the read | FAIL at TCZ: DO still driven 300 ns after the last CS fall (an `IndexError` in `timing`), as before `waitp2` |
 
 The release at the end of a read is two ticks after hart 0 sees CS low (the `waitp2` that ends and `jc obx`, then `rel DO`), about 40 ns more than hart 1's release after the status (`waitp CS, 0`, then `rel DO`). TPD did not change: the wait for the rise and the branch before `shout` take as many ticks as `waitp.to` and `jz` did.
 
-Before this version, the same two tests were run with the file of `17f58c9` on the mem512 RTL (one shared pin register: 2/2 PASS, TCZ 100 to 120 ns) and on the int2 RTL (each test FAIL at TCZ, the numbers above); that version is kept in the history for those RTLs.
+Before this version, the same two tests were run with the file of `17f58c9` on the 512-word RTL (one shared pin register: 2/2 PASS, TCZ 100 to 120 ns) and on the per-hart-register RTL without `waitp2` (each test FAIL at TCZ, the numbers above); that version is kept in the history for those RTLs.
 
 The CS low time between instructions in both tests is 600 ns, shorter than `TMO`; the CS fall counter catches such a pulse, so the next instruction is not misread.
 
 ## Controls
 
-Each change was made in a copy of `eeprom93.pe` and run with `MW_FW` pointing at it, on the int3 RTL (2026-11-12). All fail:
+Each change was made in a copy of `eeprom93.pe` and run with `MW_FW` pointing at it, on the same RTL (2026-11-12). All fail:
 
 | Change | Test | Caught by |
 |---|---|---|
@@ -105,10 +105,10 @@ Each change was made in a copy of `eeprom93.pe` and run with `MW_FW` pointing at
 
 - One organisation (x16). Programming times up to 65535 ticks (2.6 ms); the data sheet's maxima are 6 ms (TWC, TEC) and 15 ms (TWL), so the emulated cycle is always within them.
 - CLK up to 2 MHz (the 93LC46B limit at 2.5 V and up) checked; the 93XX46C's 3 MHz is not.
-- Needs `waitp2` (int3 RTL or later). On an older RTL a `waitp2` word is a `waitp` on its first pin (the bits of the second were ignored), so a read would end only at the next CLK edge; use the version of commit `17f58c9` there.
+- Needs `waitp2`, which the RTL in `src/` has. On an older RTL a `waitp2` word is a `waitp` on its first pin (the bits of the second were ignored), so a read would end only at the next CLK edge; use the version of commit `17f58c9` there.
 - A CS fall in the tick or two after a CLK rise, before hart 0 has shifted out the bit, leaves DO driven until hart 0 is back in its wait (the shift, the CS fall counter check and `djnz`, about 6 ticks): estimated up to about 280 ns after the CS fall, not measured; a host keeps CS high at least half a clock after the last rise in practice (the tests: 500 ns at 1 MHz).
 - A status check whose CS rise comes in the few ticks after hart 1's timer ran out but before hart 0 wrote ready to `ST` shows busy for about 200 ns, then ready.
-- On the board (bit `0eeefc8d`, 2026-11-23) the emulated 93LC46B answered an STM32G474 SPI1 master driven as a Microwire master, 14 of 14 steps as predicted ([evidence](../evidence/board_mw_g474_0eeefc8d_20261123)); the G474 runs our firmware, no real 93LC46B. At gate level only on a netlist of the int3 RTL synthesized with Yosys and the IHP typical library, not hardened: 2/2 with the same TPD, TCZ and TSV as at RTL.
+- On the board (bit `0eeefc8d`, 2026-11-23) the emulated 93LC46B answered an STM32G474 SPI1 master driven as a Microwire master, 14 of 14 steps as predicted ([evidence](../evidence/board_mw_g474_0eeefc8d_20261123)); the G474 runs our firmware, no real 93LC46B. At gate level only on a netlist of the one-core RTL with `waitp2` synthesized with Yosys and the IHP typical library, not hardened: 2/2 with the same TPD, TCZ and TSV as at RTL.
 
 ## Sources
 

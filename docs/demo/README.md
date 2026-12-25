@@ -1,7 +1,14 @@
-<!-- 브라우저에서 여는 시연 docs/demo/index.html 의 설명: 여는 법, 무엇이 들어 있는지, 모형이 칩과 같은지 확인하는 법, 다시 만드는 법 -->
-# Demo: hide two numbers from the chip, in your browser
+<!-- 브라우저에서 여는 시연 두 쪽(index.html, program.html)의 설명: 여는 법, 무엇이 들어 있는지, 모형이 칩과 같은지 확인하는 법, 다시 만드는 법 -->
+# Demo: the chip in your browser
 
-[Open it here](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/), or download [index.html](index.html) and open it. It is one file and needs no network and no installation. (GitHub shows the source of an HTML file, not the page; the workflow [`site`](../../.github/workflows/site.yaml) puts the page on GitHub Pages.)
+| Page | What you do |
+|---|---|
+| **[Hide two numbers](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/)** ([index.html](index.html)) | you are the host and keep two numbers secret; the chip finds them |
+| **[Change the program](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/program.html)** ([program.html](program.html)) | you change a line of a UART, LED, I2C or SPI program and see what the other side makes of it |
+
+The links open the pages. You can also download a file and open it: each is one file and needs no network and no installation. (GitHub shows the source of an HTML file, not the page; the workflow [`site`](../../.github/workflows/site.yaml) puts them on GitHub Pages.)
+
+## Hide two numbers
 
 ![A recording of the page. Two numbers are hidden. The chip moves the change of its reply through 48 positions; the page marks each one as read right or wrong. Then the chip's two answers appear beside the secret numbers, each 5 ns off.](search.gif)
 
@@ -9,7 +16,7 @@ A recording of one search with two numbers that the page picked. Each of the 48 
 
 You play the SPI host and hide two numbers: how long one of your bits lasts, and when you read the chip's reply. The chip sees only its pins. It moves its reply, gets back what the host read, and finds both numbers. One search takes 270,000 to 430,000 clocks of the chip, 5 to 40 seconds in a browser.
 
-## What runs in the page
+### What runs in the page
 
 | Part | Where it comes from |
 |---|---|
@@ -19,6 +26,20 @@ You play the SPI host and hide two numbers: how long one of your bits lasts, and
 | the page | [`docs/demo/src/page.html`](src/page.html) and [`docs/demo/src/page.js`](src/page.js), written by hand |
 
 The answer is computed from the first and the last position that were read right and two fixed delays of the simulation, the mean of 24 other settings.
+
+## Change the program
+
+![The page with the program of the LED strip. The button Lowest bit first has changed one line of the program. On the right the wire with its pulses and the bytes that the LEDs read, and below it the strip, which shows other colors than the computer sent.](program.png)
+
+Five programs are ready: a UART, a strip of WS2812B LEDs, an I2C temperature sensor, an SPI flash memory, and two square waves. For each there are three changes to try, and you can type your own. Each run takes about a second.
+
+| Part | Where it comes from |
+|---|---|
+| the chip | the same translation as on the first page |
+| the assembler | [`asm.js`](src/program/asm.js), [`tools/peasm.py`](../../tools/peasm.py) written again in JavaScript. It gives the same words for every `.pe` file of this repository |
+| the programs and the changes | [`programs.js`](src/program/programs.js). The first four give the same words as [`uart.pe`](../../firmware/uart.pe), [`ws2812.pe`](../../firmware/ws2812.pe), [`i2c_master.pe`](../../firmware/i2c_master.pe) and [`spi_master.pe`](../../firmware/spi_master.pe) |
+| the computer, the wires, the four devices | [`bench.js`](src/program/bench.js), written by hand. The devices are models: they show what a real one would read, not how a real one behaves at its limits |
+| the page | [`page.html`](src/program/page.html) and [`page.js`](src/program/page.js), written by hand |
 
 ## Is the model the chip?
 
@@ -41,11 +62,12 @@ The same trial with the Verilog itself, in the simulator of the main test: `pyth
 ## Build it again
 
 ```sh
-python3 tools/build_demo.py            # needs yosys, about 15 s
-python3 tools/build_demo.py --check    # does the file in the repository come from these sources?
-node docs/demo/src/test.js             # six settings without a browser, about 20 s
+python3 tools/build_demo.py            # both pages; needs yosys, about 15 s
+python3 tools/build_demo.py --check    # do the files in the repository come from these sources?
+node docs/demo/src/test.js             # first page: six settings without a browser, about 20 s
+node docs/demo/src/program/test.js     # second page: the assembler, every program and every change, about 10 s
 ```
 
-The file was made with Yosys 0.69. Another version can order the cells in another way; `--check` then reports a difference although the model behaves the same.
+The files were made with Yosys 0.69. Another version can order the cells in another way; `--check` then reports a difference although the model behaves the same.
 
 The memory models are from the IHP Open PDK (Copyright IHP PDK Authors, Apache License 2.0), see [`THIRD_PARTY.md`](../../THIRD_PARTY.md).

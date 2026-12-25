@@ -1,0 +1,68 @@
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798228917
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/.local/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/dash/testing/plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+                                                        Please use the pytest.hookimpl(tryfirst=True) decorator instead
+                                                         to configure the hooks.
+                                                         See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+                                                          @pytest.mark.tryfirst
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/cocotb/_init.py:102: DeprecationWarning: COCOTB_TESTCASE is deprecated in favor of COCOTB_TEST_FILTER
+                                                          _setup_regression_manager()
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_jtag_tap.test_tap_loopback (1/1)
+                                                            One chip scans itself: jtag.pe (unchanged) on hart 0 drives P0..P2 and reads P3,
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/jtag.pe+firmware/jtag_tap.pe+test text sha256=07630bc8facde652 words=349 defines=0
+   180.00ns INFO     cocotb.tb                          TAP loopback image: 349 words, hart 1 at 81
+1727980.00ns WARNING  py.warnings                        /dev/shm/ctl18_jtag_bug_27662/test/test_jtag_tap.py:167: DeprecationWarning: Use `signal.value_change` instead.
+                                                           await First(Edge(b.line(TDO)), Edge(b.dut.uio_oe))
+2083980.00ns INFO     cocotb.tb                          TAP loopback HALF 10 (TCK 1.250 MHz): FAIL USER, hart 0 late None, 82 TCK cycles
+2482580.00ns INFO     cocotb.tb                          TAP loopback HALF 8 (TCK 1.562 MHz): FAIL USER, hart 0 late None, 82 TCK cycles
+2881180.00ns INFO     cocotb.tb                          TAP loopback HALF 7 (TCK 1.786 MHz): FAIL USER, hart 0 late None, 82 TCK cycles
+3279780.00ns INFO     cocotb.tb                          TAP loopback HALF 6 (TCK 2.083 MHz): FAIL USER, hart 0 late None, 82 TCK cycles
+3473580.00ns INFO     cocotb.tb                          TAP loopback HALF 5 (TCK 2.500 MHz): FAIL IDCODE 0x37dce05b, hart 0 late None, 41 TCK cycles
+3667380.00ns INFO     cocotb.tb                          TAP loopback HALF 4 (TCK 3.125 MHz): FAIL IDCODE 0x37dce05b, hart 0 late None, 41 TCK cycles
+3667380.00ns INFO     cocotb.tb                          TAP loopback results: {10: ('FAIL USER', None), 8: ('FAIL USER', None), 7: ('FAIL USER', None), 6: ('FAIL USER', None), 5: ('FAIL IDCODE 0x37dce05b', None), 4: ('FAIL IDCODE 0x37dce05b', None)}
+3667380.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/jtag.pe+firmware/jtag_tap.pe+test text sha256=07630bc8facde652 words=349 defines=2
+5751180.00ns INFO     cocotb.tb                          TAP loopback with TMS on P5 (TCK P0, TDI P2, TDO P3), HALF 10: FAIL USER, hart 0 late None, 82 TCK cycles
+5751180.00ns WARNING  ..t_tap_loopback.test_tap_loopback {10: ('FAIL USER', None), 8: ('FAIL USER', None), 7: ('FAIL USER', None), 6: ('FAIL USER', None), ...}
+                                                         assert False
+                                                          +  where False = all(<generator object test_tap_loopback.<locals>.<genexpr> at 0x707df196f760>)
+                                                         Traceback (most recent call last):
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/regression.py", line 378, in func
+                                                             await with_timeout(f(*args, **kwargs), timeout, self._test.timeout_unit)
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 411, in with_timeout
+                                                             res = await First(timeout_timer, trigger)
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 203, in _wait
+                                                             return completed[0].result()
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                             return cast("Outcome[ResultType]", self._outcome).get()
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                             raise self.error
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 73, in _wait_callback
+                                                             return await trigger
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/task.py", line 493, in __await__
+                                                             return self.result()
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                             return cast("Outcome[ResultType]", self._outcome).get()
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                             raise self.error
+                                                           File "/dev/shm/ctl18_jtag_bug_27662/test/late_check.py", line 77, in run
+                                                             await fn(dut, *args, **kwargs)
+                                                           File "/dev/shm/ctl18_jtag_bug_27662/test/test_jtag_tap.py", line 673, in test_tap_loopback
+                                                             assert all(results[h][0] == "pass" and results[h][1] == 0 for h in (10, 8, 7, 6)), results
+                                                         AssertionError: {10: ('FAIL USER', None), 8: ('FAIL USER', None), 7: ('FAIL USER', None), 6: ('FAIL USER', None), ...}
+                                                         assert False
+                                                          +  where False = all(<generator object test_tap_loopback.<locals>.<genexpr> at 0x707df196f760>)
+5751180.00ns WARNING  cocotb.regression                  test_jtag_tap.test_tap_loopback failed
+5751180.00ns INFO     cocotb.regression                  *****************************************************************************************
+                                                         ** TEST                             STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         *****************************************************************************************
+                                                         ** test_jtag_tap.test_tap_loopback   FAIL     5751180.00          86.93      66157.44  **
+                                                         *****************************************************************************************
+                                                         ** TESTS=1 PASS=0 FAIL=1 SKIP=0               5751180.00          86.94      66150.41  **
+                                                         *****************************************************************************************
+make[1]: *** [/home/th/.local/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/controls18_sub3_20261226/heldout/sigrok_list/runs_ctl18/jtag/bug/results.xml] 오류 1
+make: *** [/home/th/.local/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] 오류 2

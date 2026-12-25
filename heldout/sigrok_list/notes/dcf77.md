@@ -1,21 +1,23 @@
-<!-- sigrok 행 dcf77(시각 부호 송신, 칩 = 송신기)의 출처·판정·속도·실패 기록 -->
-# dcf77 (계획 5 절 47 행)
+<!-- Source, judgement, speed and failure record of sigrok row dcf77 (time code transmitter, chip = transmitter) -->
+# dcf77 (plan section 5, row 47)
 
-- 칩의 역할: DCF77 시각 부호 송신(수신 모듈의 출력 꼴: high = 반송파가 줄어든 동안). hart 0 이 보내고 hart 1 이 분마다 59 비트 프레임을 만듭니다. 펌웨어 `fw/dcf77.pe`, 시험 `heldout/sigrok_list/test/test_dcf77.py`, 심은 오류 `fw/dcf77_bug.pe`.
-- 출처: PTB 의 DCF77 시각 부호 설명(초 0 ~ 58 의 비트 배치, 59 초는 펄스 없음, 0.1 s = 0, 0.2 s = 1, 비트 0 = 0, 비트 20 = 1, 분·시·일·요일·월·연 BCD LSB 먼저, 짝수 패리티 P1 21 ~ 28, P2 29 ~ 35, P3 36 ~ 58). 문서 원본은 이 세션에 없었고 기억한 배치로 썼습니다. 디코더 소스는 기대 글자의 꼴을 맞추는 데만 봤습니다.
-- **속도: 시간축을 줄여 (×25000).** 진짜 1 분은 60 s 라 시뮬레이션이 너무 깁니다. 펌웨어의 시간 단위를 25000 배 빠르게 두었습니다(1 초 = 40 us = 2000 클록, 0.1 s = 4 us). expect.json 에 `"samplerate_scale": 25000` 을 적어 judge_row.py 가 VCD 의 시간 단위를 25000 배로 늘려(표본율 4 kHz 로 보이게) sigrok 에 넘깁니다. 즉 디코더는 시간을 거짓으로 듣습니다. 실제 시간으로 돌리려면 `U = 31250, TPRE = 4` 로 어셈블합니다(20 ms 단위, 시뮬레이션은 하지 않았음).
-- 시험 모델이 보는 것: 실제 시간으로 되돌린 길이로, 초 간격 1000 ms ± 1 ms(분 표시 자리는 2000 ms), 펄스 100 / 200 ms ± 1 ms, 비트 0·20, 세 패리티, 두 프레임의 값(2026-12-26 토 13:59 CET, 다음 프레임 14:00: 분 59 → 0 과 시 13 → 14 올림).
-- 디코더가 보지 않는 것: 초 간격(디코더는 상승 edge 사이 1600 ~ 2400 ms 만 분 표시로 봄, 그 밖은 아무 값이나 받음), 펄스 길이 40 ~ 160 / 161 ~ 260 ms 로 넓게 받음, 패리티가 틀려도 `INVALID!` 만 내고 계속. 시작 펄스(앞 분의 58 초)는 디코더가 비트 번호를 모르는 동안이라 기대값에 없습니다. 자정에 날짜를 넘기지 않는 것(펌웨어 한계)은 시험하지 않았습니다.
-- 단어 수(peasm): 117 (심은 오류 118).
-- 심은 오류: 시 패리티 P2 를 뒤집어 냄. 시험은 첫 프레임의 패리티 검사에서 잡습니다.
-- 처음 실패와 까닭: 첫 실행 PASS(5.49 ms 시뮬레이션, 벽시계 844 s). 첫 판정은 공용 judge_row.py 의 timescale 문제(`2500000.0 ns` 꼴)로 decoded 0 of 34 였고, timescale 만 정수로 쓰는 래퍼로는 AGREES 입니다(notes/batch_C.md).
+- Role of the chip: DCF77 time code transmitter (in the form of the output of a receiver module: high = while the carrier is reduced). Hart 0 sends and hart 1 makes the 59-bit frame each minute. Firmware `fw/dcf77.pe`, test `heldout/sigrok_list/test/test_dcf77.py`, planted bug `fw/dcf77_bug.pe`.
+- Source: PTB's description of the DCF77 time code (bit layout of seconds 0 ~ 58, no pulse in second 59, 0.1 s = 0, 0.2 s = 1, bit 0 = 0, bit 20 = 1, minute, hour, day, weekday, month, year in BCD LSB first, even parity P1 21 ~ 28, P2 29 ~ 35, P3 36 ~ 58). The original document was not available in this session, and it was written with the layout as remembered. The decoder source was looked at only to match the form of the expected text.
+- **Speed: time base shortened (×25000).** A real 1 minute is 60 s, which makes the simulation too long. The time unit of the firmware was set 25000 times faster (1 second = 40 us = 2000 clocks, 0.1 s = 4 us). expect.json holds `"samplerate_scale": 25000`, so judge_row.py stretches the time unit of the VCD 25000 times (so that the sample rate looks like 4 kHz) and passes it to sigrok. That is, the decoder is told a false time. To run in real time, assemble with `U = 31250, TPRE = 4` (20 ms unit, not simulated).
+- What the test model looks at: with the lengths turned back into real time, second spacing 1000 ms ± 1 ms (2000 ms at the minute mark), pulses 100 / 200 ms ± 1 ms, bits 0·20, the three parities, the values of two frames (2026-12-26 Saturday 13:59 CET, next frame 14:00: minute 59 → 0 and hour 13 → 14 carry).
+- What the decoder does not look at: second spacing (the decoder takes only 1600 ~ 2400 ms between rising edges as the minute mark, and accepts any value otherwise), pulse lengths are accepted widely as 40 ~ 160 / 161 ~ 260 ms, and with a wrong parity it only prints `INVALID!` and goes on. The starting pulse (second 58 of the previous minute) is not in the expected values, because the decoder does not yet know the bit number. That the date is not advanced at midnight (a limit of the firmware) was not tested.
+- Words (peasm): 117 (planted bug 118).
+- Planted bug: sends the hour parity P2 inverted. The test catches it at the parity check of the first frame.
+- First failure and why: first run PASS (5.49 ms of simulation, wall clock 844 s). The first judgement was decoded 0 of 34 because of the timescale problem of the shared judge_row.py (form `2500000.0 ns`), and it is AGREES with the wrapper that only writes the timescale as an integer (notes/batch_C.md).
 
-## 확인 결과
+## Check results
 
-| 확인 | 결과 |
+| Check | Result |
 |---|---|
 | `run_row.sh dcf77` | PASS (TESTS=1 PASS=1, late flag 0) |
-| `judge_row.py dcf77` (01:23 에 timescale 을 고친 공용 판정기, 01:35 이전에 다시 돌림, date 01:35) | AGREES (34 of 34, 뒤집은 기록은 다름) |
-| 같은 판정, 고치기 전 공용 판정기 | DIFFERS, decoded 0 of 34 (timescale 문제) |
-| 같은 판정, timescale 만 정수로 쓴 래퍼 | AGREES (34 of 34, 두 프레임 전부, 뒤집은 기록은 다름) |
-| `FW=dcf77_bug.pe run_row.sh dcf77` | FAIL (rc 2, 첫 프레임의 패리티 검사 `AssertionError: parity`) |
+| `judge_row.py dcf77` (shared judge with the timescale fixed at 01:23, run again before 01:35, date 01:35) | AGREES (34 of 34, the flipped record differs) |
+| Same judgement, shared judge before the fix | DIFFERS, decoded 0 of 34 (timescale problem) |
+| Same judgement, wrapper that only writes the timescale as an integer | AGREES (34 of 34, both frames complete, the flipped record differs) |
+| `FW=dcf77_bug.pe run_row.sh dcf77` | FAIL (rc 2, parity check of the first frame `AssertionError: parity`) |
+
+*Translated from Korean on 2026-12-26; the first version is in the history of this file.*

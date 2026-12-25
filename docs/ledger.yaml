@@ -80,9 +80,6 @@ allow:
   - file: 'docs/revisions.md'
     regex: 'utilization 65\.9 %'
     reason: 'run L4d, the LITE reference build (LITE_NO_MBIST): design__instance__utilization 0.658616 in 07_WT/int6_lite4d_dev4/runs/wokwi/final/metrics.csv (source 23b8785); no evidence folder of that run in this tree'
-  - file: 'docs/faq.md'
-    regex: 'the 15 modules added since'
-    reason: 'modules of the tree that the first reading of 2026-11-12 did not count: 131 (tree_test_modules) less 116 (reg_modules)'
   - file: 'evidence/README.md'
     regex: '15 modules, 113 tests, 0 fails'
     reason: 'the fifteen modules run alone after the firmware changes and the merge (evidence/fwfix_20261113/summary.txt: 19 + 6 + 5 + 9 + 5 + 5 + 3 + 7 + 14 + 11 + 6 + 4 + 3 + 8 + 8 = 113), not a regression count'
@@ -159,7 +156,7 @@ allow:
     regex: 'the 129 firmware files of the repository|117 firmware files'
     reason: 'firmware of branch int5 at its steps and of int4 at 067e608 (test/check_asm_compat.py), not this tree'
   - file: 'docs/architecture.md'
-    regex: 'all 117 firmware files of `int4`'
+    regex: 'all 117 firmware files of that revision'
     reason: 'firmware of int4 at 067e608 (test/check_asm_compat.py --rev 067e608), not this tree'
   - file: 'docs/verification.md'
     regex: '101 modules, 555 tests|102 modules \(with the new `test_shm`\)|not a full regression: 40 modules'
@@ -565,8 +562,6 @@ entries:
       status: 'A'
     evidence_status: derived
     mentions:
-      - file: 'docs/faq.md'
-        regex: '`f34eee1` (\d+) more were added'
       - file: 'docs/verification.md'
         regex: 'while (\d+) firmware files were added in all'
       - file: 'docs/flexibility.md'
@@ -608,8 +603,6 @@ entries:
       regex: '\.pe$'
     evidence_status: derived
     mentions:
-      - file: 'docs/faq.md'
-        regex: 'the (\d+) files of `f34eee1`'
       - file: 'docs/flexibility.md'
         regex: '31 to (\d+): 110 added'
       - file: 'docs/flexibility.md'
@@ -634,8 +627,6 @@ entries:
       regex: '\.pe$'
     evidence_status: derived
     mentions:
-      - file: 'docs/faq.md'
-        regex: 'from 13 to (\d+) files'
       - file: 'docs/flexibility.md'
         regex: '\| 13 to (\d+) \(WS2812B'
       - file: 'docs/flexibility.md'
@@ -658,8 +649,6 @@ entries:
       regex: '\.pe$'
     evidence_status: derived
     mentions:
-      - file: 'docs/faq.md'
-        regex: 'from (\d+) to 31 files'
       - file: 'docs/flexibility.md'
         regex: '\| (\d+) to 31 \(WS2812B'
       - file: 'docs/overview.md'
@@ -776,9 +765,7 @@ entries:
       - file: 'evidence/README.md'
         regex: 'hold those (\d+) logs'
       - file: 'docs/faq.md'
-        regex: 'Of the (\d+) modules of the RTL suite'
-      - file: 'docs/faq.md'
-        regex: 'these counts are of the (\d+) modules of the regression'
+        regex: 'Of the (\d+) modules of the regression of 2026-11-12'
       - file: 'docs/evidence_grades.md'
         regex: 'whose (\d+) modules the first reading counted'
       - file: 'docs/evidence_grades.md'
@@ -1278,7 +1265,7 @@ entries:
       - file: 'docs/verification.md'
         regex: '(\d+) judge the pins with an independent model'
       - file: 'docs/faq.md'
-        regex: 'RTL suite, (\d+) judge the pins'
+        regex: 'regression of 2026-11-12, (\d+) judge the pins'
       - file: 'docs/overview.md'
         regex: 'In (\d+) of the 116 modules of the first reading the pins are judged'
 
@@ -2170,10 +2157,6 @@ entries:
         regex: 'self test sections 1 to 16, (\d+) passes, 0 fails; 512-word'
       - file: 'docs/verification.md'
         regex: '\| (\d+) passes of the whole script, 0 fails, fail section 0'
-      - file: 'docs/faq.md'
-        regex: 'deep capture, (\d+) passes and 0 fails'
-      - file: 'docs/info.md'
-        regex: 'on the same boards: (\d+) passes, 0 fails'
       - file: 'evidence/README.md'
         regex: '`pass_count` (\d+) \(0x117\)'
       - file: 'evidence/README.md'
@@ -2248,8 +2231,6 @@ entries:
         regex: 'bit md5 `(\w+)`\), self test sections 1 to 16'
       - file: 'docs/verification.md'
         regex: 'named by its MD5, `(\w+)`'
-      - file: 'docs/faq.md'
-        regex: 'bit md5 `(\w+)`\) passes sections 1 to 16'
       - file: 'evidence/README.md'
         regex: 'bit MD5 `(\w+)`, commit `422ec10`'
 
@@ -2271,10 +2252,6 @@ entries:
         regex: 'sections 1 to 15, (\d+) passes, 0 fails, and the same'
       - file: 'docs/verification.md'
         regex: '\| (\d+) passes of the whole script, 0 fails; ILA decode'
-      - file: 'docs/faq.md'
-        regex: 'same chip\. (\d+) passes and 0 fails in one run'
-      - file: 'docs/info.md'
-        regex: 'on the same chip \((\d+) passes, 0 fails\)'
       - file: 'docs/novelty.md'
         regex: 'section 15, part of (\d+) passes, 0 fails'
       - file: 'docs/swd.md'
@@ -2302,10 +2279,6 @@ entries:
         regex: 'same self test for 8 hours, ([\d,]+) passes, 0 fails; 256-word'
       - file: 'docs/verification.md'
         regex: '\| ([\d,]+) passes at the last sample \(17:51\)'
-      - file: 'docs/faq.md'
-        regex: 'in one run; ([\d,]+) passes and 0 fails over 8 hours'
-      - file: 'docs/info.md'
-        regex: 'ran for 8 hours: ([\d,]+) passes, 0 fails\. The one-core design'
       - file: 'docs/novelty.md'
         regex: '8 hours of the same self test, ([\d,]+) passes'
       - file: 'evidence/README.md'
@@ -2363,8 +2336,6 @@ entries:
         regex: '256-word design, 8 hours, ([\d,]+) passes, 0 fails'
       - file: 'docs/verification.md'
         regex: 'to the end \| ([\d,]+) passes, 0 fails'
-      - file: 'docs/info.md'
-        regex: 'also ran for 8 hours: ([\d,]+) passes'
       - file: 'evidence/README.md'
         regex: '([\d,]+) at the final read, 0 fails, both boards'
 
@@ -2847,7 +2818,7 @@ entries:
       - file: 'docs/verification.md'
         regex: 'faster than the (\d+) ns tick allows'
       - file: 'docs/faq.md'
-        regex: 'one instruction every (\d+) ns whatever the other does, and that'
+        regex: 'has its own turn every (\d+) ns, whatever the others run'
       - file: 'docs/submission_details.md'
         regex: 'one instruction per hart every (\d+) ns'
       - file: 'docs/overview.md'
@@ -2966,9 +2937,7 @@ entries:
     evidence_status: derived
     mentions:
       - file: 'docs/faq.md'
-        regex: 'time delta, so (\d+) entries cover'
-      - file: 'docs/faq.md'
-        regex: 'pull-up control\), (\d+) capture entries'
+        regex: 'so (\d+) entries cover a long trace'
       - file: 'docs/overview.md'
         regex: '(\d+) entries by default'
 
@@ -2986,9 +2955,7 @@ entries:
     evidence_status: derived
     mentions:
       - file: 'docs/faq.md'
-        regex: 'a deep mode keeps (\d+) entries'
-      - file: 'docs/faq.md'
-        regex: '32 capture entries, or (\d+) in the deep mode'
+        regex: 'A deep mode keeps (\d+) entries'
       - file: 'docs/architecture.md'
         regex: 'second SRAM macro, (\d+) of them'
       - file: 'docs/overview.md'
@@ -3012,15 +2979,15 @@ entries:
   - id: 'docs_protocol_pages'
     value: 99
     unit: 'pages'
-    what: 'protocol pages in docs/ (docs/*.md without the 39 general pages)'
+    what: 'protocol pages in docs/ (docs/*.md without the 40 general pages)'
     rtl: 'tree'
     source: ['docs']
     derive:
       kind: 'count_files'
       glob: 'docs/*.md'
-      exclude: ['docs/ai-use.md', 'docs/submission_details.md', 'docs/spare_bit_audit.md', 'docs/architecture.md', 'docs/capture.md', 'docs/dual_role.md', 'docs/faq.md', 'docs/flexibility.md', 'docs/info.md', 'docs/iss.md', 'docs/mutation.md', 'docs/novelty.md', 'docs/margin.md', 'docs/can_dist.md', 'docs/inject.md', 'docs/witness.md', 'docs/spec_tables.md', 'docs/sigrok.md', 'docs/pegen.md', 'docs/verification.md', 'docs/test_gaps.md', 'docs/evidence_grades.md', 'docs/reset_clock.md', 'docs/bringup.md', 'docs/petime.md', 'docs/thirdparty.md', 'evidence/docs_record_20261211/int5.md', 'docs/host_read_steal.md', 'docs/dly.md', 'docs/brief.md', 'docs/ledger*.md', 'docs/revisions.md', 'docs/submission.md', 'docs/mbist.md', 'docs/debug.md', 'docs/tickgen.md', 'docs/isa3.md', 'docs/overview.md', 'docs/README.md', 'docs/protocols.md', 'docs/claims.md']
+      exclude: ['docs/files.md', 'docs/ai-use.md', 'docs/submission_details.md', 'docs/spare_bit_audit.md', 'docs/architecture.md', 'docs/capture.md', 'docs/dual_role.md', 'docs/faq.md', 'docs/flexibility.md', 'docs/info.md', 'docs/iss.md', 'docs/mutation.md', 'docs/novelty.md', 'docs/margin.md', 'docs/can_dist.md', 'docs/inject.md', 'docs/witness.md', 'docs/spec_tables.md', 'docs/sigrok.md', 'docs/pegen.md', 'docs/verification.md', 'docs/test_gaps.md', 'docs/evidence_grades.md', 'docs/reset_clock.md', 'docs/bringup.md', 'docs/petime.md', 'docs/thirdparty.md', 'evidence/docs_record_20261211/int5.md', 'docs/host_read_steal.md', 'docs/dly.md', 'docs/brief.md', 'docs/ledger*.md', 'docs/revisions.md', 'docs/submission.md', 'docs/mbist.md', 'docs/debug.md', 'docs/tickgen.md', 'docs/isa3.md', 'docs/overview.md', 'docs/README.md', 'docs/protocols.md', 'docs/claims.md']
     evidence_status: derived
-    note: 'The pages left out are the 18 the README Documents table lists by name outside its protocol row, and test_gaps.md, evidence_grades.md, reset_clock.md, bringup.md, petime.md and thirdparty.md, and on int5b int5.md and host_read_steal.md, and dly.md (int5 part D1), and brief.md (the table the README had in a details block), and on int6 revisions.md, submission.md and the four pages of the int6 blocks (mbist.md, debug.md, tickgen.md, isa3.md); the three protocol pages new against mem512 are rmii.md, spacewire.md and canfd.md; on v4 submission_details.md (the long version of submission.md, 2026-12-25). A new general page must be added to `exclude`.'
+    note: 'files.md (2026-12-26, the source files in English) is left out too. The pages left out are the 18 the README Documents table lists by name outside its protocol row, and test_gaps.md, evidence_grades.md, reset_clock.md, bringup.md, petime.md and thirdparty.md, and on int5b int5.md and host_read_steal.md, and dly.md (int5 part D1), and brief.md (the table the README had in a details block), and on int6 revisions.md, submission.md and the four pages of the int6 blocks (mbist.md, debug.md, tickgen.md, isa3.md); the three protocol pages new against mem512 are rmii.md, spacewire.md and canfd.md; on v4 submission_details.md (the long version of submission.md, 2026-12-25). A new general page must be added to `exclude`.'
     mentions:
       - file: 'docs/overview.md'
         regex: '\((\d+) pages\) that gives pins'
@@ -3188,7 +3155,7 @@ entries:
       - file: 'docs/verification.md'
         regex: '`decode_ila\.py` (\d+) of 10'
       - file: 'docs/faq.md'
-        regex: '(\d+) of 10 on board captures'
+        regex: 'on (\d+) of 10 board captures'
       - file: 'evidence/README.md'
         regex: 'byte for byte, board (\d+) of 10'
 
@@ -3207,7 +3174,7 @@ entries:
       - file: 'docs/verification.md'
         regex: 'and (\d+) of 5 broken waveforms are flagged'
       - file: 'docs/faq.md'
-        regex: 'and flag (\d+) of 5 broken waveforms'
+        regex: 'flagged (\d+) of 5 broken waveforms'
       - file: 'evidence/README.md'
         regex: 'board 10 of 10, (\d+) of 5 broken waveforms flagged'
       - file: 'docs/sigrok.md'
@@ -3287,8 +3254,6 @@ entries:
     mentions:
       - file: 'docs/verification.md'
         regex: '\(sealed before the board run\) \| 25 \| (\d+) \|'
-      - file: 'docs/faq.md'
-        regex: 'limit \((\d+) on the board\)'
 
   - id: 'board_spi_pairs_pass'
     value: 86
@@ -3496,10 +3461,12 @@ entries:
       file: 'heldout/candidates.tsv'
     evidence_status: derived
     mentions:
+      - file: 'docs/faq.md'
+        regex: 'picked protocols from our list of (\d+) candidates'
       - file: 'docs/flexibility.md'
         regex: 'lists (\d+) candidates'
       - file: 'docs/flexibility.md'
-        regex: 'None of the (\d+) has a firmware'
+        regex: 'None of the (\d+) had a firmware'
 
   - id: 'heldout_candidates_r4'
     value: 20
@@ -3635,7 +3602,7 @@ entries:
       - file: 'docs/mutation.md'
         regex: 'adjusted scores (\d+\.\d) % \(seed 2\)'
       - file: 'docs/overview.md'
-        regex: 'mutants on `int2` \((\d+\.\d) % and 98\.9 %\)'
+        regex: 'mutants on an early one-core RTL \((\d+\.\d) % and 98\.9 %\)'
 
   - id: 'mut2_raw_pct'
     value: 88.6
@@ -4263,7 +4230,7 @@ entries:
       - file: 'docs/mutation.md'
         regex: '659 of the (\d+) unique mutants'
       - file: 'docs/overview.md'
-        regex: '\| (\d+) mutants on `int2` \(98'
+        regex: '\| (\d+) mutants on an early one-core RTL \(98'
 
   - id: 'regcan_modules'
     value: 5
@@ -5308,6 +5275,8 @@ entries:
     evidence_status: derived
     note: 'The grade is a judgement of the review sessions; the recipe only recounts the rows of the table.'
     mentions:
+      - file: 'docs/faq.md'
+        regex: '122 modules: (\d+) compare cited numbers'
       - file: 'docs/evidence_grades.md'
         regex: '(?m)^\| C \| \d+ \| (\d+) \|$'
 
@@ -5331,7 +5300,7 @@ entries:
       - file: 'docs/verification.md'
         regex: '81 modules compare cited numbers and (\d+) do not'
       - file: 'docs/faq.md'
-        regex: '81 that compare cited numbers and (\d+) that do not'
+        regex: '81 compare cited numbers, (\d+) do not'
 
   - id: 'grade_table_modules'
     value: 122
@@ -5345,6 +5314,8 @@ entries:
       regex: '^\| `test\w*` \|'
     evidence_status: derived
     mentions:
+      - file: 'docs/faq.md'
+        regex: 'applies a stricter rule to (\d+) modules'
       - file: 'docs/evidence_grades.md'
         regex: '(?m)^\| modules \| (\d+) \| 122 \|'
       - file: 'docs/overview.md'
@@ -5453,11 +5424,11 @@ entries:
     value: 15
     unit: 'steps'
     what: 'bring-up sequence on the RTL in simulation (test_bringup_all): steps that pass of the 16 (board is skipped)'
-    rtl: 'two-core RTL, src/ of bea5db6 (44 taps, RTL revision 0x02); host library and test of af204d5 (branch host_m), run of 2026-11-14'
-    source: ['evidence/host_bringup_af204d5/test_host_bringup.log']
+    rtl: 'the submitted RTL (src tree 8c316b21, RTL revision 0x10), run of 2026-12-26'
+    source: ['evidence/host_bringup_8c316b21/test_bringup_all.log']
     derive:
       kind: 'regex_in_file'
-      file: 'evidence/host_bringup_af204d5/test_host_bringup.log'
+      file: 'evidence/host_bringup_8c316b21/test_bringup_all.log'
       regex: 'BRINGUP bring-up: (\d+) PASS, 0 FAIL, 1 SKIP'
     evidence_status: derived
     note: 'Until the core1 step was added (af204d5) the sequence had 15 steps and 14 passed: evidence/fwfix_20261113/test_host_bringup.log, on the one-core RTL.'
@@ -5465,7 +5436,7 @@ entries:
       - file: 'docs/bringup.md'
         regex: '(?m)^bring-up: (\d+) PASS, 0 FAIL, 1 SKIP'
       - file: 'docs/bringup.md'
-        regex: 'the 16 steps \| (\d+) PASS, 1 SKIP'
+        regex: 'the 16 steps, on the submitted RTL [^|]*\| (\d+) PASS, 1 SKIP'
 
   - id: 'bringup_firmware_fault_controls'
     value: 5
@@ -9260,6 +9231,8 @@ entries:
     evidence_status: derived
     round: 3
     mentions:
+      - file: 'docs/faq.md'
+        regex: 'the next is (\d+\.\d+), 0\.584 and 1\.220 ns'
       - file: 'docs/verification.md'
         regex: '\| fast \| 2/2 \| PASS \((\d\.\d+) / '
       - file: 'docs/usb_fs.md'
@@ -9302,6 +9275,8 @@ entries:
     evidence_status: derived
     round: 3
     mentions:
+      - file: 'docs/faq.md'
+        regex: 'the next is 0\.400, (\d+\.\d+) and 1\.220 ns'
       - file: 'docs/verification.md'
         regex: '\| typ \| 2/2 \| PASS \((\d\.\d+) / '
       - file: 'docs/usb_fs.md'
@@ -9344,6 +9319,8 @@ entries:
     evidence_status: derived
     round: 3
     mentions:
+      - file: 'docs/faq.md'
+        regex: 'the next is 0\.400, 0\.584 and (\d+\.\d+) ns'
       - file: 'README.md'
         regex: 'lands ([\d.]+) ns from its ideal time'
         round: 2
@@ -10176,7 +10153,7 @@ entries:
       - file: 'docs/overview.md'
         regex: '\| Setup worst slack \(slow corner\) \| (\d+\.\d+) ns \|'
       - file: 'docs/faq.md'
-        regex: '\(netlist MD5 `4ea9936d`\) \| (\d+\.\d+) ns \|'
+        regex: '\| Setup, slow corner \| (\d+\.\d+) ns \|'
       - file: 'docs/verification.md'
         regex: 'setup worst slack (\d+\.\d+) ns \(slow\), 3\.127'
       - file: 'docs/submission_details.md'
@@ -10204,9 +10181,7 @@ entries:
       - file: 'docs/overview.md'
         regex: '\| Hold worst slack \(fast corner\) \| (\d+\.\d+) ns \|'
       - file: 'docs/faq.md'
-        regex: '\(netlist MD5 `4ea9936d`\) \| [\d.]+ ns \| (\d+\.\d+) ns \|'
-      - file: 'docs/faq.md'
-        regex: 'The fast-corner hold margin, (\d+\.\d+) ns'
+        regex: '\| Hold, fast corner \| (\d+\.\d+) ns \|'
       - file: 'docs/verification.md'
         regex: 'hold (\d+\.\d+) ns \(fast\), 0\.171'
       - file: 'docs/submission_details.md'
@@ -10234,7 +10209,7 @@ entries:
       - file: 'docs/overview.md'
         regex: '\| Utilization \(of it standard cells\) \| (\d+\.\d+) %'
       - file: 'docs/faq.md'
-        regex: '\| 0 / 0 / 1 \(a clock tree leaf buffer drives 9, the library default limit is 8\) \| (\d+\.\d+) % \|'
+        regex: 'In ours, (\d+\.\d+) % of the area is filled'
       - file: 'docs/verification.md'
         regex: 'utilization (\d+\.\d+) %, of which standard cells'
 
@@ -10315,6 +10290,8 @@ entries:
       file: 'evidence/regression_r6_8c316b21_20261225/summary.tsv'
     evidence_status: derived
     mentions:
+      - file: 'docs/faq.md'
+        regex: '(\d+) regression runs with'
       - file: 'docs/submission_details.md'
         regex: '\| RTL tests \| (\d+) runs, '
       - file: 'docs/overview.md'
@@ -10334,6 +10311,8 @@ entries:
       column: 'tests'
     evidence_status: derived
     mentions:
+      - file: 'docs/faq.md'
+        regex: 'regression runs with ([\d,]+) tests'
       - file: 'docs/submission_details.md'
         regex: '\| RTL tests \| \d+ runs, ([\d,]+) tests, none fail'
       - file: 'docs/overview.md'
@@ -10455,6 +10434,8 @@ entries:
       column: 'skip'
     evidence_status: derived
     mentions:
+      - file: 'docs/faq.md'
+        regex: 'none fail, (\d+) are skipped'
       - file: 'docs/overview.md'
         regex: '[\d,]+ pass, none fail, (\d+) skipped \(the reason'
       - file: 'docs/overview.md'
@@ -13402,7 +13383,7 @@ entries:
         regex: '(\d+) of 477 planted errors caught, and the one intact case passes'
 
   - id: 'ots_proofs'
-    value: 236
+    value: 241
     unit: 'files'
     what: 'different files stamped by the OpenTimestamps proofs (*.ots) of the tree, without the upgraded copies of evidence/ots_verify_20261210 and evidence/ots_verify_20261226; a copy of a file with its proof counts once'
     rtl: 'none (time evidence)'
@@ -14630,6 +14611,8 @@ entries:
     round: 3
     evidence_status: derived
     mentions:
+      - file: 'docs/faq.md'
+        regex: '\| Setup, slow corner \| [\d.]+ ns \| (\d+\.\d+) ns \|'
       - file: 'docs/submission_details.md'
         regex: 'setup worst slack (\d+\.\d+) ns against'
       - file: 'docs/verification.md'
@@ -15033,6 +15016,8 @@ entries:
       regex: '"[a-z0-9_]+"'
     evidence_status: derived
     mentions:
+      - file: 'docs/faq.md'
+        regex: 'All (\d+) run in simulation as firmware'
       - file: 'README.md'
         regex: 'later 6 of the 20 that were left, (\d+) in all'
       - file: 'README.md'

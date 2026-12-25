@@ -1,27 +1,27 @@
-<!-- 묶음 C(am230x, sda2506, avr_pdi, swim, dcf77) 작업 중 공용 도구에서 찾은 문제와 피해 간 방법 -->
-# 묶음 C: 공용 도구에서 찾은 문제
+<!-- Problems found in the shared tools while working on batch C (am230x, sda2506, avr_pdi, swim, dcf77), and how they were worked around -->
+# Batch C: problems found in the shared tools
 
-## judge_row.py 의 VCD timescale (묶음 A 가 먼저 적은 것과 같은 문제)
+## VCD timescale of judge_row.py (the same problem that batch A wrote down first)
 
-- 01:23 에 공용 judge_row.py 가 고쳐졌습니다(정수 timescale). 고친 판정기로 am230x, sda2506, avr_pdi, dcf77 은 래퍼 없이 AGREES 입니다. 아래는 고치기 전의 기록입니다.
+- At 01:23 the shared judge_row.py was fixed (integer timescale). With the fixed judge, am230x, sda2506, avr_pdi and dcf77 are AGREES without a wrapper. Below is the record from before the fix.
 
-- 증상: am230x 첫 판정이 `ROW_JUDGE am230x DIFFERS (decoded 0 of 22 expected)` 였습니다. 같은 VCD 를 sigrok-cli 에 직접 넣으면 `sr: input/vcd: Parsing timescale failed.` 다음에 `SamplerateError: Cannot decode without samplerate.` 로 끝납니다.
-- 원인: `judge_row.py` 의 `vcd()` 가 `float(e.get("samplerate_scale", 1))` 를 곱해 `$timescale 10.0 ns $end` 를 씁니다. sigrok-cli 0.7.2 의 VCD 입력은 소수점이 있는 timescale 을 읽지 못합니다.
-- 묶음 C 에 주는 영향: am230x 와 dcf77 은 표본율이 없으면 처음에 `SamplerateError` 로 아무것도 내지 않고(decoded 0), sda2506 은 데이터 모드의 `1e6 / samplerate` 에서 멈춰 읽은 바이트를 잃습니다(21 of 29). avr_pdi 는 표본율을 쓰지 않아 영향이 없습니다(공용 판정기로 AGREES). swim 은 아래 둘째 문제가 따로 있습니다. expect.json 쪽에서는 피할 수 없습니다(`samplerate_scale` 에 무엇을 넣어도 float 이 됩니다).
-- 피해 간 방법: 공용 파일은 고치지 않았습니다. 확인용으로 `/dev/shm/sigrok_C/judge_fixed.py`(임시, 저장소 밖)를 만들어 `judge_row.main` 을 그대로 부르되 `write_vcd` 에 넘기는 단위만 정수이면 `int` 로 바꿔 넘겼습니다. 판정 논리, expect, flip 은 judge_row.py 그대로입니다. 각 행 노트의 "판정" 줄에 공용 판정기 결과와 고친 래퍼 결과를 둘 다 적습니다.
-- 고치는 법(제안): `write_vcd` 에서 `f"{unit_ns:g}"` 로 쓰거나, `vcd()` 에서 정수이면 `int` 로 넘깁니다. dcf77 의 `samplerate_scale` 25000 은 `10 * 25000 = 250000 ns` 라 `:g` 로 쓰면 `250000` 이 되어 그대로 읽힙니다.
+- Symptom: the first judgement of am230x was `ROW_JUDGE am230x DIFFERS (decoded 0 of 22 expected)`. Giving the same VCD directly to sigrok-cli ends with `sr: input/vcd: Parsing timescale failed.` followed by `SamplerateError: Cannot decode without samplerate.`
+- Cause: `vcd()` of `judge_row.py` multiplies by `float(e.get("samplerate_scale", 1))` and writes `$timescale 10.0 ns $end`. The VCD input of sigrok-cli 0.7.2 cannot read a timescale with a decimal point.
+- Effect on batch C: without a sample rate, am230x and dcf77 give `SamplerateError` at the start and output nothing (decoded 0), and sda2506 stops at `1e6 / samplerate` in data mode and loses the bytes read (21 of 29). avr_pdi does not use the sample rate and is not affected (AGREES with the shared judge). swim has a second problem of its own, below. It cannot be avoided from the expect.json side (whatever is put in `samplerate_scale` becomes a float).
+- Workaround: the shared file was not changed. For checking, `/dev/shm/sigrok_C/judge_fixed.py` (temporary, outside the repository) was made, which calls `judge_row.main` as it is but changes only the unit passed to `write_vcd` to `int` when it is an integer. The judging logic, expect and flip are those of judge_row.py. The "judgement" line of each row note gives both the result of the shared judge and that of the fixed wrapper.
+- How to fix (proposal): write `f"{unit_ns:g}"` in `write_vcd`, or pass an `int` in `vcd()` when it is an integer. The `samplerate_scale` 25000 of dcf77 gives `10 * 25000 = 250000 ns`, so with `:g` it is written as `250000` and read as it is.
 
-## swim 디코더는 VCD 입력에서 시작하지 못합니다 (sigrok-cli 0.7.2)
+## The swim decoder cannot start on VCD input (sigrok-cli 0.7.2)
 
-- 증상: `sigrok-cli -i x.vcd -I vcd -P swim:swim=p0` 가 timescale 을 정수로 고친 VCD 에서도 `AttributeError: 'Decoder' object has no attribute 'samplerate'` (pd.py 116 행, `start()`) 로 끝나고 `Failed to start decode session.` 을 냅니다.
-- 원인: swim 의 `start()` 가 표본율을 읽는데, sigrok-cli 0.7.2 는 VCD 입력의 표본율을 디코더 세션이 시작된 뒤에야 metadata 로 넘깁니다. 같은 기록을 `sigrok-cli -i x.vcd -I vcd -o x.sr -O srzip` 로 세션 파일로 바꾸면 표본율이 시작 전에 알려져 디코딩됩니다(/dev/shm 에서 확인: 진입 순서 일부를 담은 기록에서 `synchronization frame` 이 나옴). VCD 입력 모듈에는 표본율 옵션이 없고(`numchannels, skip, downsample, compress`), `--config samplerate=` 도 듣지 않습니다.
-- 영향: judge_row.py(VCD 만 씀)로는 swim 행이 어떤 기록이든 판정되지 않습니다(예외로 끝남). 디코더와 판정기 판 사이의 문제이지 칩 기록의 문제가 아닙니다.
-- 피해 간 방법: `/dev/shm/sigrok_C/judge_fixed.py` 에 `VIA_SR=1` 이면 judge_row.py 가 만든 VCD 를 srzip 으로 바꿔 같은 `-P`, `-A` 로 디코딩하는 길을 더했습니다(expect, flip, 비교는 judge_row.py 그대로). swim 노트에는 두 결과를 다 적습니다. 판정기를 고친다면 `.sr` 로 바꾸는 단계를 넣는 것이 가장 작은 변경으로 보입니다.
+- Symptom: `sigrok-cli -i x.vcd -I vcd -P swim:swim=p0` ends with `AttributeError: 'Decoder' object has no attribute 'samplerate'` (pd.py line 116, `start()`) even on a VCD with the timescale fixed to an integer, and prints `Failed to start decode session.`
+- Cause: `start()` of swim reads the sample rate, and sigrok-cli 0.7.2 passes the sample rate of a VCD input as metadata only after the decoder session has started. If the same record is turned into a session file with `sigrok-cli -i x.vcd -I vcd -o x.sr -O srzip`, the sample rate is known before the start and it decodes (checked in /dev/shm: `synchronization frame` appears on a record holding part of the entry sequence). The VCD input module has no sample rate option (`numchannels, skip, downsample, compress`), and `--config samplerate=` has no effect either.
+- Effect: with judge_row.py (which uses only VCD) the swim row cannot be judged on any record (it ends with an exception). This is a problem between the versions of the decoder and the judge, not a problem of the chip record.
+- Workaround: a path was added to `/dev/shm/sigrok_C/judge_fixed.py` which, with `VIA_SR=1`, turns the VCD made by judge_row.py into srzip and decodes it with the same `-P`, `-A` (expect, flip and comparison are those of judge_row.py). The swim note gives both results. If the judge is fixed, adding a step that converts to `.sr` looks like the smallest change.
 
-## 확인용 래퍼 전문 (/dev/shm/sigrok_C/judge_fixed.py, 저장소 밖)
+## Full text of the checking wrapper (/dev/shm/sigrok_C/judge_fixed.py, outside the repository)
 
 ```python
-# judge_row.py 를 그대로 부르되 VCD timescale 을 정수 꼴로 쓰게 고친 임시 판정 래퍼(묶음 C 확인용)
+# temporary judging wrapper that calls judge_row.py as it is, fixed to write the VCD timescale in integer form (for the batch C checks)
 import sys
 WT = "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/sigrok_list_sub3_20261226"
 sys.path.insert(0, WT + "/heldout/sigrok_list")
@@ -56,3 +56,5 @@ if os.environ.get("VIA_SR"):
     j.sj.decode = dec
 sys.exit(j.main(sys.argv[1:]))
 ```
+
+*Translated from Korean on 2026-12-26; the first version is in the history of this file.*

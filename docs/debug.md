@@ -1,8 +1,10 @@
-# Debug unit: breakpoints, single steps and injected instructions (branch `int6`)
+<a id="debug-unit-breakpoints-single-steps-and-injected-instructions-branch-int6"></a>
 
-`src/pe_dbg.v` lets the host stop a hart at a program address, run one instruction of a hart at a time, and run an instruction of its own on any hart, through the host SPI link that is already there. With it the same reference model that judges the RTL in simulation (`tools/peiss`) can follow a chip one instruction at a time, using only what a host on a board can read.
+# Debug unit: breakpoints, single steps and injected instructions
 
-With every debug register at its reset value the cores take their run bits unchanged and no instruction is replaced: a host that never sends the two debug commands has the chip as it was.
+`src/pe_dbg.v` lets the host stop a hart at a program address, run one instruction of a hart at a time, and run an instruction of its own on any hart, through the host SPI link. With it the same reference model that judges the RTL in simulation (`tools/peiss`) can follow a chip one instruction at a time, using only what a host on a board can read.
+
+With every debug register at its reset value the cores take their run bits unchanged and no instruction is replaced, as if there were no debug unit.
 
 ## What it does
 
@@ -13,7 +15,7 @@ With every debug register at its reset value the cores take their run bits uncha
 | Injected instruction | A 16-bit word replaces the fetched instruction of the chosen hart's next clock and runs whatever the run bit, a breakpoint or `halt` say. The PC stays where it is, unless the word is `jmp` or `ljmp`. The instruction the hart was about to run is fetched again and runs next |
 | Flags | Z and C of the four harts in one byte |
 
-There is no extra read port into the register file. The host reads a register by injecting `txb rN` and taking the byte from the core's output FIFO, and writes one by injecting `ldi rN, value`. The PCs, the run and halted bits and the late flags are in STATUS and STATUS2 as before.
+There is no extra read port into the register file. The host reads a register by injecting `txb rN` and taking the byte from the core's output FIFO, and writes one by injecting `ldi rN, value`. The PCs, the run and halted bits and the late flags are in STATUS and STATUS2.
 
 What an injection costs the hart: one tick. Its timer counts in that tick like in any other, and a `txb` puts its byte in front of whatever the firmware sends next. The reference model runs the same word the same way, so a lockstep stays exact; a host that inspects a running protocol firmware should stop the hart first.
 
@@ -40,7 +42,7 @@ An injection is one transaction, `50 09 hh wh wl`. Steps and injections are take
 
 ## How it is built
 
-- **Breakpoint match as a flip-flop.** A hart's PC only changes in its own clock, so the comparison of the PC with the breakpoint address is registered in the other hart's clock and is exact when the hart's clock comes. Around a soft reset the flip-flop is loaded from the addresses the reset sets (0 and the START1 or START3 value), so a breakpoint on a hart's first word holds it. The cores take `go = (run and not match) or step` in place of the run bits; nothing else in the run path changed. A step is one tick of the hart (its own clock and the clock after) at every write phase, but a start by CTRL, a stop by CTRL and the clear of a breakpoint act at the clock the host's byte or the match lands in: go can begin or end in the other hart's clock, so the hart's tick generator can count one clock more or less than whole ticks there (0 or 1 clock of phase per resume; `test_int6_cross.test_go_phase_on_resume`). The hart itself executes in the same clocks either way. Aligning the run part to the hart's tick (a flip-flop per hart loaded from the run bit the CTRL byte is about to write) was tried for the panel review of 2026-11-14 (R-6) and taken back: the reference model takes CTRL's run bits clock by clock, so `test_iss_diff.test_iss_random_tick` failed on a stop and restart with a running generator, and the review's rule was to keep the RTL then. A host-level lockstep across a resume with a running generator has to allow the one clock.
+- **Breakpoint match as a flip-flop.** A hart's PC only changes in its own clock, so the comparison of the PC with the breakpoint address is registered in the other hart's clock and is exact when the hart's clock comes. Around a soft reset the flip-flop is loaded from the addresses the reset sets (0 and the START1 or START3 value), so a breakpoint on a hart's first word holds it. The cores take `go = (run and not match) or step` in place of the run bits; nothing else is added to the run path. A step is one tick of the hart (its own clock and the clock after) at every write phase, but a start by CTRL, a stop by CTRL and the clear of a breakpoint act at the clock the host's byte or the match lands in: go can begin or end in the other hart's clock, so the hart's tick generator can count one clock more or less than whole ticks there (0 or 1 clock of phase per resume; `test_int6_cross.test_go_phase_on_resume`). The hart itself executes in the same clocks either way. A host-level lockstep across a resume with a running generator has to allow the one clock.
 - **Injection at the instruction register.** The fetched word of a hart is registered one clock before the hart runs it. The injected word goes into that register instead (one multiplexer in front of it, behind the program SRAM's output), together with a flag. In the flagged clock the hart executes, and the PC write is held unless the word is `jmp` or `ljmp`. Because the fetch address in that clock is the held PC, the replaced word comes back for the hart's next clock.
 - **Size.** 79 flip-flops in `pe_dbg` (four breakpoints, the match and stop bits, the steps and one injection) and one more per core.
 
@@ -70,3 +72,7 @@ Not covered: the lockstep on an FPGA or on silicon (the test is RTL simulation),
 - An injected instruction that stalls has no effect beyond its tick: it is not tried again. A load or store that loses the shared SRAM to the host or the Protocol Block at that edge is such a stall; with the harts stopped and the Protocol Block idle it does not happen.
 - An injected `call` writes the link register and does not jump. An injected conditional branch never jumps.
 - The injection register is shared by the four harts: one injection at a time.
+
+## How it got here
+
+[revisions.md](revisions.md). Aligning the run part to the hart's tick (a flip-flop per hart loaded from the run bit the CTRL byte is about to write) was tried for the panel review of 2026-11-14 (R-6) and taken back: the reference model takes the run bits clock by clock, so `test_iss_diff.test_iss_random_tick` failed on a stop and restart with a running generator, and the review's rule was to keep the RTL then. So the run part is not aligned.

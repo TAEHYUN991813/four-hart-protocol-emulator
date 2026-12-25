@@ -1,0 +1,62 @@
+{
+ "row": "usb_power_delivery",
+ "ref": "ff431522",
+ "spec": {
+  "row": "usb_power_delivery",
+  "module": "test_usbpd",
+  "testcase": "test_pd_contract",
+  "fw": "usbpd_sink.pe",
+  "pd": "usb_power_delivery:cc1=p0:fulltext=yes",
+  "ann": "usb_power_delivery",
+  "flip_ch": "p0",
+  "need": "3,4",
+  "earlier": "133_usbpd_sink"
+ },
+ "flip": {
+  "test": {
+   "tests": 1,
+   "passed": 1,
+   "pass": true,
+   "wall_s": 172
+  },
+  "scale": 1,
+  "decoded_n": 208,
+  "decoded_head": [
+   "Preamble",
+   "#1    (2.515180ms): (r3) SRC[0]: SOURCE CAP - [1] [Fixed] 5V 3A (15W) [comm_cap] - [2] [Fixed] 9V 2A (18W) - [3] [Fixed] 15V 1.5A (22.5W)",
+   "(r3) SRC[0]: SOURCE CAP",
+   "SYNC-1",
+   "SOP",
+   "SYNC-1",
+   "SYNC-1",
+   "SYNC-2",
+   "0x1",
+   "H:31a1"
+  ],
+  "same_as_earlier": false,
+  "earlier_n": 4,
+  "flip": {
+   "ch": "p0",
+   "from_ns": 4580940,
+   "to_ns": 4585140,
+   "annotation": "0x0"
+  },
+  "flip_differs": true,
+  "flip_first_diff": [
+   81,
+   "SYNC-1",
+   "Bad CRC 956b00f0 != 19ad70f0"
+  ],
+  "verdict3": "DETECTED"
+ },
+ "finished": "2026-12-26 05:22:01",
+ "bug": {
+  "test": {
+   "tests": 1,
+   "passed": 0,
+   "pass": false,
+   "wall_s": 67
+  },
+  "verdict4": "CAUGHT"
+ }
+}

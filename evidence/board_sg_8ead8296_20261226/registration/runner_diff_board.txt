@@ -1,0 +1,30 @@
+2c2
+< # [남은 펌웨어 3 차 사본 12-25, sub2, PREREG_board_rest3.md] run_board_rest2.sh 에서 만듦. 폴더, 행 표 이름, 등록 파일 이름, 증거 폴더 이름, 행 실행기 이름만 다르고, 2 차의 진단 단계는 뺌
+---
+> # [sigrok 목록 사본 12-26, sub2, PREREG_board_sg.md] run_board_rest3.sh 에서 만듦. 폴더, 행 표 이름, 등록 파일 이름, 증거 폴더 이름, 행 실행기 이름만 다름
+10c10
+< J=<work>; V4=$J/GATE/v3v4_20261222/board_rest_v4_20261225/board3; Y03=$J/GATE/v2_20261220/zcu104_g_y03; S=$J/GATE/v2_20261220/soak_v2
+---
+> J=<work>; V4=$J/GATE/v3v4_20261222/board_rest_v4_20261225/board_sg; Y03=$J/GATE/v2_20261220/zcu104_g_y03; S=$J/GATE/v2_20261220/soak_v2
+16,17c16,17
+< LC_ALL=C sha256sum -c --quiet SHA256SUMS_board_rest3.txt || stop "a registered file changed"
+< [ -f SHA256SUMS_board_rest3.txt.ots ] || stop "the registration is not stamped"
+---
+> LC_ALL=C sha256sum -c --quiet SHA256SUMS_board_sg.txt || stop "a registered file changed"
+> [ -f SHA256SUMS_board_sg.txt.ots ] || stop "the registration is not stamped"
+27c27
+< for r in rest3_rows.tsv; do o=$(ROWS=$r PRECHECK_ONLY=1 REPLAY_OUT=$V4/log/precheck_$r bash run_replay_rest3_y03.sh $D 2>&1 | tail -1); echo "$o" | cut -c1-160; case "$o" in PRECHECK_PASS*) ;; *) stop "precheck of $r";; esac; done
+---
+> for r in sg_rows.tsv; do o=$(ROWS=$r PRECHECK_ONLY=1 REPLAY_OUT=$V4/log/precheck_$r bash run_replay_sg_y03.sh $D 2>&1 | tail -1); echo "$o" | cut -c1-160; case "$o" in PRECHECK_PASS*) ;; *) stop "precheck of $r";; esac; done
+32,33c32,33
+< O=$E/board_rest3_v4_${m}_$(date +%Y%m%d_%H%M); mkdir -p $O; cp $0 PREREG_board_rest3.md SHA256SUMS_board_rest3.txt* $O/
+< echo "remaining firmware replay (rest3) on the v4 bit pid $$ start $(date '+%F %T') ($O)" > /tmp/jane_zcu104.owner
+---
+> O=$E/board_sg_v4_${m}_$(date +%Y%m%d_%H%M); mkdir -p $O; cp $0 PREREG_board_sg.md SHA256SUMS_board_sg.txt* $O/
+> echo "sigrok list firmware replay on the v4 bit pid $$ start $(date '+%F %T') ($O)" > /tmp/jane_zcu104.owner
+58,59c58,59
+<   step RUN$n $O/run$n.out env ROWS=rest3_rows.tsv REPLAY_OUT=$O/run$n bash run_replay_rest3_y03.sh $D
+<   python3 -B tools/judge_board_newfw.py $O/run$n replay/rest3_rows.tsv | tee $O/run$n.verdict
+---
+>   step RUN$n $O/run$n.out env ROWS=sg_rows.tsv REPLAY_OUT=$O/run$n bash run_replay_sg_y03.sh $D
+>   python3 -B tools/judge_board_newfw.py $O/run$n replay/sg_rows.tsv | tee $O/run$n.verdict

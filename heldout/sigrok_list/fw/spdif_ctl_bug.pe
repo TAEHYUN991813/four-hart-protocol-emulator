@@ -1,0 +1,281 @@
+; spdif 심은 오류 대조군: P 비트에서 slot 4..27 의 parity 를 빼서 even parity 가 깨짐
+; Changed original line 229: "ldi r6, 1" -> "ldi r6, 0" (parity mask); P becomes V xor C only, so even parity over slots 4..31 fails whenever the sample/aux slots hold an odd number of ones.
+; S/PDIF(IEC 60958 consumer, AES3 frame) 송신 펌웨어: hart 1 이 biphase-mark cell 을 부호화해 링 버퍼에 쓰고 hart 0 이 정수 tick cell 로 P0 에 내보냄
+; Both harts are needed (CTRL 3). One cell (half a bit, a UI) is CELL ticks; a frame is 128
+; cells, so the sample rate is 1 / (128 x CELL x 40 ns): CELL 6 gives 32,552 Hz (+1.7 % from
+; 32 kHz), CELL 5 (the shortest) 39,062.5 Hz. The rates of the standard are not a whole number
+; of ticks; 48 kHz would need about 4, and at 4 hart 1 does not keep up.
+; Subframe (TI DIX4192 datasheet, SBFS031F, Figures 9 and 10): slots 0..3 preamble, 4..7
+; aux (0), 8..11 audio LSBs (0), 12..27 the 16-bit sample LSB first, 28 V, 29 U (0), 30 C,
+; 31 P (even parity over slots 4..31). Slots 4..31 are biphase mark: the line changes at
+; every slot boundary, and in the middle of a slot that carries a 1. Preambles (preceding
+; state 0, which even parity keeps): X 11100010 (channel 1), Y 11100100 (channel 2),
+; Z 11101000 (channel 1 of frame 0 of a 192-frame block).
+; Hart 1 encodes four slots at a time into one byte of eight cell levels (first cell in bit 7)
+; and stores it in a 32-byte ring; hart 0 shifts each byte out on P0, one cell per CELL ticks.
+; Hart 1 runs 16 bytes ahead; both harts keep exact periods (twait), so the distance stays.
+;
+; Data memory (host DATA_W before the run; hart 1 writes back the values it uses):
+;   0x00 CELL     ticks per cell, CMIN..31; 0: 6; less than CMIN: CMIN; more than 31: 31
+;   0x01 NFR      frames in the sample loop, 1..32; 0 or more than 32: 32
+;   0x02 VAL      bit 0 is the V bit of every subframe (0: valid)
+;   0x03 STARTF   hart 1 adds 1 when it starts; hart 0 then waits 16 byte periods
+;   0x04 FRM      frame number in the block, 0..191
+;   0x05 SPTR     address of the next sample pair
+;   0x06 VUCN     V and C of this frame as slots 28..30 of a nibble
+;   0x07 PVC      V xor C
+;   0x08 BLOCKS   counts 192-frame blocks (mod 256)
+;   0x20..0x9F    samples, frame i at 0x20 + 4i: channel 1 hi, lo, channel 2 hi, lo
+;                 (frame buffer: host FRAME_W)
+;   0xA0..0xB7    channel status, 24 bytes, the same for both channels; bit j of byte k is
+;                 channel status bit 8k + j, sent in frame 8k + j
+;   0xD0..0xDF    hart 1: cells of each nibble from level 0
+;   0xE0..0xFF    ring of cell bytes
+.equ SP, 0
+.equ CELL, 0x00
+.equ NFR, 0x01
+.equ VAL, 0x02
+.equ STARTF, 0x03
+.equ FRM, 0x04
+.equ SPTR, 0x05
+.equ VUCN, 0x06
+.equ PVC, 0x07
+.equ BLOCKS, 0x08
+.equ SAMP, 0x20
+.equ CS, 0xA0
+.equ TBL, 0xD0
+.equ RING, 0xE0
+.equ DCELL, 6
+.equ CMIN, 5             ; measured: at 4 hart 1 comes late
+.equ AHEAD, 16
+.equ PX, 0xE2
+.equ PY, 0xE4
+.equ PZ, 0xE8
+.equ C00, 0xCC            ; cells of four 0 slots from level 0
+
+; ================= hart 0: one cell per CELL ticks from the ring
+; r0 cells being sent, r1 ring address, r2 next byte, r7 = RING
+        ld r5, STARTF
+s_w:    ld r6, STARTF
+        cmp r6, r5
+        jz s_w
+        ld r6, CELL
+        mov r3, r6
+        shl r3
+        shl r3
+        shl r3
+        ldi r5, 0
+        tsetr r5, r3      ; one byte period
+        ldi r4, AHEAD
+s_a:    twait
+        djnz r4, s_a
+        ldi r7, RING
+        mov r1, r7
+        ld r0, [r1]
+        addi r1, 1
+        tsetr r5, r6      ; one cell
+s_0:    twait
+        shout r0, SP      ; cell 0 (bit 7)
+        ld r2, [r1]
+        addi r1, 1
+        twait
+        shout r0, SP      ; cell 1
+        or r1, r7
+        twait
+        shout r0, SP      ; cell 2
+        twait
+        shout r0, SP      ; cell 3
+        twait
+        shout r0, SP      ; cell 4
+        twait
+        shout r0, SP      ; cell 5
+        twait
+        shout r0, SP      ; cell 6
+        twait
+        shout r0, SP      ; cell 7
+        mov r0, r2
+        jmp s_0
+
+; ================= hart 1: encoder
+; r0 cell byte, r1 ring address, r2 r3 sample lo, hi, r4 channel (0: 1, 1: 2),
+; r5 nibble, r6 temp, r7 polarity of the cells (0 or 0xFF)
+hart1:  ld r6, CELL
+        test r6, r6
+        jnz h_c1
+        ldi r6, DCELL
+h_c1:   cmpi r6, CMIN
+        jnc h_c2
+        ldi r6, CMIN
+h_c2:   cmpi r6, 32
+        jc h_c3
+        ldi r6, 31
+h_c3:   st r6, CELL
+        ld r6, NFR
+        test r6, r6
+        jz h_n0
+        cmpi r6, 33
+        jc h_n1
+h_n0:   ldi r6, 32
+h_n1:   st r6, NFR
+        ; cells of each nibble from level 0: slot b0 first, two cells per slot, the
+        ; first cell of a slot changes level, the second changes again for a 1
+        ldi r4, 0
+t_n:    ldi r0, 0
+        ldi r7, 0         ; level
+        mov r5, r4
+        ldi r3, 4
+t_b:    ldi r6, 1
+        xor r7, r6
+        shl r0
+        or r0, r7
+        mov r6, r5
+        ldi r2, 1
+        and r6, r2
+        xor r7, r6
+        shl r0
+        or r0, r7
+        shr r5
+        djnz r3, t_b
+        mov r6, r4
+        addi r6, TBL
+        st r0, [r6]
+        addi r4, 1
+        cmpi r4, 16
+        jnz t_n
+        ldi r6, 0
+        st r6, FRM
+        st r6, BLOCKS
+        ldi r6, SAMP
+        st r6, SPTR
+        ldi r1, RING
+        ldi r4, 0
+        ld r6, CELL
+        shl r6
+        shl r6
+        shl r6
+        ldi r5, 0
+        tsetr r5, r6      ; one byte period
+        ld r6, STARTF
+        addi r6, 1
+        st r6, STARTF
+
+; One subframe of eight bytes; r4 = 0 for channel 1, 1 for channel 2.
+sub:    ldi r0, PY        ; slots 0..3: preamble
+        test r4, r4
+        jnz sb_p
+        ldi r0, PX
+        ld r6, FRM
+        test r6, r6
+        jnz sb_p
+        ldi r0, PZ
+sb_p:   call put
+        ldi r0, C00       ; slots 4..7
+        test r4, r4
+        jnz sb_4
+        ld r6, FRM        ; channel 1: channel status byte of this frame, shifted
+        mov r5, r6
+        shr r5
+        shr r5
+        shr r5
+        addi r5, CS
+        ld r5, [r5]
+        ldi r7, 7
+        and r6, r7
+        jz sb_4
+sb_c:   shr r5
+        djnz r6, sb_c
+sb_4:   call put
+        ldi r0, C00       ; slots 8..11
+        test r4, r4
+        jnz sb_8
+        ldi r7, 1         ; channel 1: V and C of this frame
+        and r5, r7        ; C
+        ld r6, VAL
+        and r6, r7        ; V
+        mov r7, r5
+        xor r7, r6
+        st r7, PVC
+        shl r5
+        shl r5
+        or r5, r6
+        st r5, VUCN
+sb_8:   ld r6, SPTR
+        add r6, r4
+        add r6, r4
+        ld r3, [r6]
+        addi r6, 1
+        ld r2, [r6]
+        call put
+        ldi r7, 0         ; slots 12..15
+        mov r5, r2
+        ldi r6, 0x0F
+        and r5, r6
+        call enc
+        mov r5, r2        ; slots 16..19
+        shr r5
+        shr r5
+        shr r5
+        shr r5
+        call enc
+        mov r5, r3        ; slots 20..23
+        ldi r6, 0x0F
+        and r5, r6
+        call enc
+        mov r5, r3        ; slots 24..27
+        shr r5
+        shr r5
+        shr r5
+        shr r5
+        call enc
+        mov r5, r7        ; slots 28..31: V, U = 0, C, P
+        ldi r6, 0
+        and r5, r6        ; parity of slots 4..27
+        ld r6, PVC
+        xor r5, r6        ; P
+        shl r5
+        shl r5
+        shl r5
+        ld r6, VUCN
+        or r5, r6
+        call enc
+        test r4, r4
+        jnz sb_f
+        ldi r4, 1
+        jmp sub
+sb_f:   ldi r4, 0         ; next frame
+        ld r6, SPTR
+        addi r6, 4
+        ld r5, NFR
+        shl r5
+        shl r5
+        addi r5, SAMP
+        cmp r6, r5
+        jc sb_s
+        ldi r6, SAMP
+sb_s:   st r6, SPTR
+        ld r6, FRM
+        addi r6, 1
+        cmpi r6, 192
+        jc sb_b
+        ldi r6, 0
+        ld r5, BLOCKS
+        addi r5, 1
+        st r5, BLOCKS
+sb_b:   st r6, FRM
+        jmp sub
+
+; Cells of nibble r5 at polarity r7; r7 becomes the polarity after them. Falls into put.
+enc:    addi r5, TBL
+        ld r0, [r5]
+        xor r0, r7
+        ldi r6, 1
+        and r6, r0
+        ldi r7, 0
+        sub r7, r6
+; Store r0 in the ring, then wait for the next byte period.
+put:    st r0, [r1]
+        addi r1, 1
+        ldi r6, RING
+        or r1, r6
+        twait
+        ret

@@ -45,6 +45,14 @@ iec = res.get("iec", {}).get("verdict")
 EXISTING_NO = {"ook": "the chip only receives in this firmware (condition 1 not met); see EXISTING_rows.md",
                "pwm": "sigrok decoded nothing from the simulation record (GATE expect 101_servo, empty); see EXISTING_rows.md"}
 ALL5 = {"can", "cec", "dmx512", "i2c", "microwire", "onewire_link", "spi", "swd", "uart"}
+# controls for the other 18 existing rows (PLAN_controls18.md, ctl18_table.py)
+CTL = {l.split("\t")[0]: l.rstrip("\n").split("\t") for l in open(os.path.join(S, "ctl18_summary.tsv")) if not l.startswith("#")} if os.path.exists(os.path.join(S, "ctl18_summary.tsv")) else {}
+ALL5 |= {k for k, v in CTL.items() if v[4] == "yes"}
+def ctl_note(row):
+    v = CTL[row]; lack = []
+    if v[2] not in ("DETECTED", "on record"): lack.append("flipped record %s" % v[2].replace("_", " ").lower())
+    if v[3] not in ("CAUGHT", "on record"): lack.append("planted bug %s" % v[3].replace("_", " ").lower())
+    return "controls added: " + ("; ".join(lack) if lack else "all five now") + "; see [CONTROLS18_RESULT.md](CONTROLS18_RESULT.md)"
 existing = [r[0] for r in rows if r[1] == "existing" and r[0] not in EXISTING_NO]
 n_read = len(new_pass) + len(existing) + (1 if iec == "PASS" else 0)
 out = []
@@ -53,13 +61,13 @@ out.append(("**%d of the 60 sigrok decoders that read wires directly decode the 
             "The list is not ours: it is every decoder of libsigrokdecode4 0.5.3 whose input is `logic` (60 of 111; the other 51 decode "
             "the output of another decoder). %d of the %d (firmware written for this check, and iec on the repository's cbm_iec firmware) were judged here from a clean copy of "
             "the repository (the test passes, sigrok-cli 0.7.2 decodes exactly what the test expected, a record with one bit flipped decodes "
-            "differently, a planted firmware bug is caught); %d rest on earlier records (the FPGA replay or `tools/sigrok_judge.py`; only " + str(len(ALL5)) + " of them also have a flipped-record control and a planted-bug control on record). "
+            "differently, a planted firmware bug is caught); %d rest on earlier records (the FPGA replay or `tools/sigrok_judge.py`; " + str(len(ALL5)) + " of them also have a flipped-record control and a planted-bug control: 9 earlier, " + str(len(ALL5) - 9) + " added by CONTROLS18_RESULT.md). "
             "%d cannot be done with 8 pins, %d are measuring tools rather than protocols, and %d are not counted or failed: " + ", ".join("`%s`" % r[0] for r in rows if (r[1] == "existing" and r[0] in EXISTING_NO) or (r[1] in ("new", "existing_nojudge") and res.get(r[0], {}).get("verdict") != "PASS")) + ".\n")
            % (n_read, len(new_pass) + (1 if iec == "PASS" else 0), n_read, len(existing), sum(r[1] == "pins" for r in rows), sum(r[1] == "tool" for r in rows),
               60 - n_read - sum(r[1] in ("pins", "tool") for r in rows)))
 out.append("The firmware and tests of the new rows were written by the same session (an AI agent); the only outside judge is sigrok. "
            "The plan, the list and a prediction for every row were time-stamped before the new firmware was written: "
-           "[PLAN_sigrok_list.md](PLAN_sigrok_list.md), [SHA256SUMS_plan.txt](SHA256SUMS_plan.txt) with its OpenTimestamps proof.\n")
+           "[PLAN_sigrok_list.md](PLAN_sigrok_list.md) ([in English](PLAN_sigrok_list.en.md)), [SHA256SUMS_plan.txt](SHA256SUMS_plan.txt) with its OpenTimestamps proof.\n")
 out.append("| # | Decoder | Firmware | Speed | Result | Why not, or what to know |")
 out.append("|---|---|---|---|---|---|")
 for i, (row, cls, basis) in enumerate(rows, 1):
@@ -76,7 +84,7 @@ for i, (row, cls, basis) in enumerate(rows, 1):
         fws = sorted(set(REPLAY.get(row, [])))[:3]
         fw = ", ".join("[%s](../../firmware/%s)" % (f, f) for f in fws) or "see [tools/sigrok_judge.py](../../tools/sigrok_judge.py)"
         out.append("| %d | `%s` | %s | earlier record | read by sigrok (%s) | %s |" % (i, row, fw, {"R": "FPGA replay", "S": "sigrok_judge", "R,S": "FPGA replay and sigrok_judge"}[basis],
-                                                                                    ("all five conditions on record" if row in ALL5 else "a flipped-record control and/or a planted-bug control is not on record; see [EXISTING_rows.md](EXISTING_rows.md)") if os.path.exists(os.path.join(S, "EXISTING_rows.md")) else ""))
+                                                                                    (ctl_note(row) if row in CTL else "all five conditions on record" if row in ALL5 else "a flipped-record control and/or a planted-bug control is not on record; see [EXISTING_rows.md](EXISTING_rows.md)") if os.path.exists(os.path.join(S, "EXISTING_rows.md")) else ""))
     elif cls == "tool":
         out.append("| %d | `%s` | %s | - | measuring tool, not a protocol | %s |" % (i, row, ", ".join(sorted(set(REPLAY.get(row, [])))) or "-", "used as a check in the replay" if basis == "R" else ""))
     elif cls == "pins":

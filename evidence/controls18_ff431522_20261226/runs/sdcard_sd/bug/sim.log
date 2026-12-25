@@ -1,0 +1,58 @@
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798228630
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/.local/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/dash/testing/plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+                                                        Please use the pytest.hookimpl(tryfirst=True) decorator instead
+                                                         to configure the hooks.
+                                                         See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+                                                          @pytest.mark.tryfirst
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/cocotb/_init.py:102: DeprecationWarning: COCOTB_TESTCASE is deprecated in favor of COCOTB_TEST_FILTER
+                                                          _setup_regression_manager()
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_sdnative.test_sdn_identify_read (1/1)
+                                                            400 kHz: 74 clocks, CMD0, CMD8, ACMD41 until ready, CMD2, CMD3, CMD7, CMD13, CMD17
+   180.00ns WARNING  py.warnings                        /dev/shm/ctl18_sdcard_sd_bug_4173603/test/test_sdnative.py:165: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/ctl18_sdcard_sd_bug_4173603/test/../firmware/sdnative.pe' mode='r' encoding='utf8'>
+                                                          words, _ = await load(b, open(FW, encoding="utf8").read(), 1, data=d)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/sdnative.pe sha256=b41a62bc23b66f7c words=337 defines=0
+16615280.00ns WARNING  ..tify_read.test_sdn_identify_read block 0
+                                                          assert ([120, 120, 120, 120, 120, 120, ...] == ([120, 120, 120, 120, 120, 120, ...] + ([0] * 448)) and 25080 == 59286)
+                                                           +  where 59286 = crc16([120, 120, 120, 120, 120, 120, ...])
+                                                          Traceback (most recent call last):
+                                                            File "/home/th/.local/lib/python3.10/site-packages/cocotb/regression.py", line 378, in func
+                                                              await with_timeout(f(*args, **kwargs), timeout, self._test.timeout_unit)
+                                                            File "/home/th/.local/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 411, in with_timeout
+                                                              res = await First(timeout_timer, trigger)
+                                                            File "/home/th/.local/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 203, in _wait
+                                                              return completed[0].result()
+                                                            File "/home/th/.local/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                              return cast("Outcome[ResultType]", self._outcome).get()
+                                                            File "/home/th/.local/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                              raise self.error
+                                                            File "/home/th/.local/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 73, in _wait_callback
+                                                              return await trigger
+                                                            File "/home/th/.local/lib/python3.10/site-packages/cocotb/task.py", line 493, in __await__
+                                                              return self.result()
+                                                            File "/home/th/.local/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                              return cast("Outcome[ResultType]", self._outcome).get()
+                                                            File "/home/th/.local/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                              raise self.error
+                                                            File "/dev/shm/ctl18_sdcard_sd_bug_4173603/test/late_check.py", line 77, in run
+                                                              await fn(dut, *args, **kwargs)
+                                                            File "/dev/shm/ctl18_sdcard_sd_bug_4173603/test/test_sdnative.py", line 213, in test_sdn_identify_read
+                                                              assert data == win + [0] * 448 and crc == crc16(data) and endb == 1, "block 0"
+                                                          AssertionError: block 0
+                                                          assert ([120, 120, 120, 120, 120, 120, ...] == ([120, 120, 120, 120, 120, 120, ...] + ([0] * 448)) and 25080 == 59286)
+                                                           +  where 59286 = crc16([120, 120, 120, 120, 120, 120, ...])
+16615280.00ns WARNING  cocotb.regression                  test_sdnative.test_sdn_identify_read failed
+16615280.00ns INFO     cocotb.regression                  **********************************************************************************************
+                                                          ** TEST                                  STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **********************************************************************************************
+                                                          ** test_sdnative.test_sdn_identify_read   FAIL    16615280.00         280.91      59148.28  **
+                                                          **********************************************************************************************
+                                                          ** TESTS=1 PASS=0 FAIL=1 SKIP=0                   16615280.00         280.92      59146.53  **
+                                                          **********************************************************************************************
+make[1]: *** [/home/th/.local/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/controls18_sub3_20261226/heldout/sigrok_list/runs_ctl18/sdcard_sd/bug/results.xml] 오류 1
+make: *** [/home/th/.local/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] 오류 2

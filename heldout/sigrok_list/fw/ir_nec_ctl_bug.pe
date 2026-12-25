@@ -1,0 +1,77 @@
+; ir_nec 심은 오류 대조군: 바이트를 MSB 부터 보냄
+; Changed original line 55: 'shr r0' -> 'shl r0'; each byte is now sent MSB first, but NEC sends address, ~address, command, ~command LSB first, so every byte decodes bit-reversed.
+; NEC IR envelope (562.5 us unit: 9 ms leader, 4.5 ms space, 0 = 1+1 units, 1 = 1+3 units, LSB first, end burst): pegen.py 로 레벨표에서 생성한 단선 송신 펌웨어
+; slot 14062 ticks (562480 ns), idle 0, lsb first, drive push
+; zero [1, 0]  one [1, 0, 0, 0]  preamble 24 slots  postamble 1 slots  gap 250000 ticks
+; Host: n (1 to 128), then n bytes; the chip answers n after the frame and the gap.
+.equ PIN, 0
+        low 0
+        ldi r6, 54
+        ldi r7, 238
+cmd:    rxb r3
+        test r3, r3
+        jz cmd
+        mov r4, r3
+        ldi r2, 0x20
+fill:   rxb r0
+        st r0, [r2]
+        addi r2, 1
+        djnz r3, fill
+        mov r3, r4
+        ldi r2, 0x20
+        tsetr r6, r7
+        twait
+        high 0    ; preamble
+        twait
+        twait
+        twait
+        twait
+        twait
+        twait
+        twait
+        twait
+        twait
+        twait
+        twait
+        twait
+        twait
+        twait
+        twait
+        twait
+        low 0
+        twait
+        twait
+        twait
+        twait
+        twait
+        twait
+        twait
+byte:   ld r0, [r2]
+        addi r2, 1
+        ldi r1, 8
+bit:
+        twait
+        high 0
+        twait
+        low 0
+        shl r0
+        jc one
+        jmp nxt
+one:
+        twait
+        twait
+nxt:    djnz r1, bit
+        djnz r3, byte
+        twait
+        high 0    ; postamble
+        twait
+        low 0
+        ldi r5, 244
+        ldi r1, 36
+        tsetr r5, r1
+        twait
+        twait
+        twait
+        twait
+        txb r4
+        jmp cmd

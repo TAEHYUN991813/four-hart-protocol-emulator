@@ -1,0 +1,37 @@
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798229680
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/.local/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/dash/testing/plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+                                                        Please use the pytest.hookimpl(tryfirst=True) decorator instead
+                                                         to configure the hooks.
+                                                         See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+                                                          @pytest.mark.tryfirst
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/cocotb/_init.py:102: DeprecationWarning: COCOTB_TESTCASE is deprecated in favor of COCOTB_TEST_FILTER
+                                                          _setup_regression_manager()
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_ps2.test_ps2_device_keys (1/1)
+                                                            Device firmware: BAT 0xAA at start, then scan codes from the FIFO, every frame and
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/ps2_device.pe sha256=7900bcbff99295a8 words=108 defines=0
+14863560.00ns INFO     cocotb.tb                          PS2 device keys aa 1c f0 1c 00 ff 80 01 7f 1c 2e 2b b8 56 9d; low (39.92, 39.92) high (40.08, 40.08) setup (19.96, 20.08) hold (20.08, 20.12) idle (81.04, 633.56) us; errors 15
+14863560.00ns WARNING  ..device_keys.test_ps2_device_keys ["frame {'t': 653640000.0, 'byte': 170, 'start': True, 'parity': False, 'stop': True}", "frame {'t': 1635280000.0, 'by... 'parity': False, 'stop': True}", "frame {'t': 4458400000.0, 'byte': 0, 'start': True, 'parity': False, 'stop': True}"]
+                                                          assert not ["frame {'t': 653640000.0, 'byte': 170, 'start': True, 'parity': False, 'stop': True}", "frame {'t': 1635280000.0, 'by...y': False, 'stop': True}", "frame {'t': 5399440000.0, 'byte': 255, 'start': True, 'parity': False, 'stop': True}", ...]
+                                                          Traceback (most recent call last):
+                                                            File "/dev/shm/ctl18_ps2_bug_228126/test/late_check.py", line 77, in run
+                                                              await fn(dut, *args, **kwargs)
+                                                            File "/dev/shm/ctl18_ps2_bug_228126/test/test_ps2.py", line 564, in test_ps2_device_keys
+                                                              assert not errors, errors[:5]
+                                                          AssertionError: ["frame {'t': 653640000.0, 'byte': 170, 'start': True, 'parity': False, 'stop': True}", "frame {'t': 1635280000.0, 'by... 'parity': False, 'stop': True}", "frame {'t': 4458400000.0, 'byte': 0, 'start': True, 'parity': False, 'stop': True}"]
+                                                          assert not ["frame {'t': 653640000.0, 'byte': 170, 'start': True, 'parity': False, 'stop': True}", "frame {'t': 1635280000.0, 'by...y': False, 'stop': True}", "frame {'t': 5399440000.0, 'byte': 255, 'start': True, 'parity': False, 'stop': True}", ...]
+14863560.00ns WARNING  cocotb.regression                  test_ps2.test_ps2_device_keys failed
+14863560.00ns INFO     cocotb.regression                  ***************************************************************************************
+                                                          ** TEST                           STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ***************************************************************************************
+                                                          ** test_ps2.test_ps2_device_keys   FAIL    14863560.00         370.32      40136.71  **
+                                                          ***************************************************************************************
+                                                          ** TESTS=1 PASS=0 FAIL=1 SKIP=0            14863560.00         370.33      40135.65  **
+                                                          ***************************************************************************************
+make[1]: *** [/home/th/.local/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/controls18_sub3_20261226/heldout/sigrok_list/runs_ctl18/ps2/bug/results.xml] 오류 1
+make: *** [/home/th/.local/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] 오류 2

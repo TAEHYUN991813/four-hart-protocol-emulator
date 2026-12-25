@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<!-- 프로그램을 고르고 고쳐서 JavaScript 로 옮긴 칩에서 돌리고, 배선과 상대 장치를 보는 시연 (tools/build_demo.py 가 파일 하나로 묶음) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Change the program, change the protocol</title>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#14171c);--ink:light-dark(#000000,#eef1f4);--soft:light-dark(#4a5058,#aab3bd);--line:light-dark(#000000,#c9d1d9);
+--host:light-dark(#dae8fc,#1f3b63);--hostline:light-dark(#2f62b5,#8fb8f5);--chip:light-dark(#d5e8d4,#23452a);--chipline:light-dark(#2f7d32,#8fd08a);
+--bad:light-dark(#f8cecc,#5a2422);--badline:light-dark(#b3261e,#f2a099);--none:light-dark(#8d959e,#7d8792);--page:light-dark(#f4f6f8,#1b2027)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+main,header,footer{max-width:1240px;margin:0 auto;padding:0 max(18px,3vw)}
+header{padding-top:clamp(22px,4vw,44px)}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.08;margin:0 0 12px;text-wrap:balance}
+h2{font-size:21px;line-height:1.25;margin:0 0 8px}
+h3{font-size:16px;margin:16px 0 6px}
+p{margin:0 0 12px;max-width:72ch}
+a{color:var(--hostline)}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 14px;font-weight:700;border:1.5px solid var(--line);border-radius:0;background:var(--bg);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--hostline);outline-offset:2px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 20px}
+.pick button[aria-pressed=true]{background:var(--host)}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;align-items:start;margin-bottom:44px}
+textarea{display:block;width:100%;height:min(560px,62vh);resize:vertical;padding:12px;border:1.5px solid var(--line);border-radius:0;background:var(--page);color:var(--ink);font:14px/1.45 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;white-space:pre;overflow:auto;tab-size:8}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.acts .go{flex:1 1 180px}
+#say{min-height:1.25em;margin:0 0 8px;font-size:21px;line-height:1.25;font-weight:700;scroll-margin-top:8px}
+#say.no{color:var(--badline)}
+#tries{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#tries button{font-weight:400}
+#tries button[aria-pressed=true]{background:var(--host);font-weight:700}
+#note{margin:8px 0;min-height:3.1em}
+.wires{border:1.5px solid var(--line);padding:12px 14px}
+svg{display:block;width:100%;height:auto;font-family:Arial,Helvetica,sans-serif;touch-action:pan-y;cursor:grab;user-select:none}
+.view{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.view button{min-width:44px;padding:6px 10px}
+#at{flex:1 1 220px;font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums}
+.key{font-size:15px;margin:0 0 6px}
+.key b{display:inline-block;width:22px;height:4px;margin:0 6px 4px 0;vertical-align:middle}
+.key span{margin-right:16px;white-space:nowrap}
+.sides{border:1.5px solid var(--line);border-top:0;display:grid;grid-template-columns:1fr 1fr}
+.sides>div{padding:12px 14px}
+.sides>div+div{border-left:1.5px solid var(--line)}
+.sides h3{margin-top:0}
+#dev{background:var(--host)}#pc{background:var(--page)}
+.big{font-size:22px;font-weight:700;overflow-wrap:anywhere;margin:2px 0 6px}
+input[type=text]{width:100%;min-height:44px;padding:6px 10px;border:1.5px solid var(--line);background:var(--bg)}
+select{min-height:44px;padding:4px 8px;border:1.5px solid var(--line);background:var(--bg)}
+input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--hostline)}
+.row{display:flex;gap:6px;margin:6px 0 8px}
+.row i{flex:1 1 0;max-width:44px;aspect-ratio:1;border:1.5px solid var(--line);border-radius:50%;background:var(--none)}
+.row input[type=color]{flex:1 1 0;max-width:44px;height:44px;padding:0;border:1.5px solid var(--line);background:none;cursor:pointer}
+table{border-collapse:collapse;width:100%;max-width:900px;margin-bottom:14px}
+td code{margin-right:14px}
+td p code,td+td code{margin-right:0}
+td,th{text-align:left;vertical-align:top;padding:6px 14px 6px 0;border-top:1px solid var(--line)}
+code{font:14px/1.45 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;white-space:nowrap}
+.more{margin-bottom:44px}
+@media(max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}textarea{height:46vh}}
+@media(max-width:560px){.sides{grid-template-columns:minmax(0,1fr)}.sides>div+div{border-left:0;border-top:1.5px solid var(--line)}}
+</style>
+</head>
+<body>
+<header>
+<h1>Change the program. The protocol changes.</h1>
+<p>No part of this chip is made for one protocol. A serial port, an LED strip, an I2C bus: each is a program of 20 to 80 instructions. Pick one, change a line and run it. The page shows the wires, and what the device at the other end makes of them.</p>
+</header>
+<main>
+<div class="pick" id="pick" role="group" aria-label="Programs"></div>
+<div class="bench">
+<section>
+<h2 id="title"></h2>
+<div id="tries" role="group" aria-label="Changes to try"></div>
+<p id="note"></p>
+<textarea id="text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="The program"></textarea>
+<div class="acts"><button class="go" id="go">Run it in the chip</button><button id="undo">Original program</button></div>
+</section>
+<section>
+<p id="say" role="status">Loading the chip ...</p>
+<div class="wires">
+<p class="key"><span><b style="background:var(--chipline)"></b>the chip drives</span> <span><b style="background:var(--hostline)"></b>the other side drives</span> <span><b style="background:var(--none)"></b>nobody: a resistor holds it high</span></p>
+<svg id="w" role="img" aria-label="The wires between the chip and the other side, over time"></svg>
+<div class="view"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">&minus;</button><button id="all">All</button><span id="at"></span></div>
+</div>
+<div class="sides">
+<div id="dev"></div>
+<div id="pc"></div>
+</div>
+</section>
+</div>
+<section class="more">
+<h2>The instructions used here</h2>
+<p>A hart is one of the four small processors of the chip. It runs one instruction every 40 ns and has eight registers of one byte, r0 to r7.</p>
+<table>
+<tbody>
+<tr><td><code>high 0</code><code>low 0</code><code>rel 0</code></td><td>drive pin 0 to 1, drive it to 0, let it go</td></tr>
+<tr><td><code>tset 50</code></td><td>start a period of 50 steps of 40 ns</td></tr>
+<tr><td><code>twait</code></td><td>wait for the end of the period; the next one begins at that moment. If the instructions before it took longer than the period, it does not wait, and the late flag is set</td></tr>
+<tr><td><code>twait.t 0</code></td><td>the same, and flip pin 0 at the moment the period ends</td></tr>
+<tr><td><code>tsetr r7, r6</code></td><td>as <code>tset</code>, with the number from two registers</td></tr>
+<tr><td><code>waitp 1, 0</code></td><td>wait until pin 1 is 0</td></tr>
+<tr><td><code>shout r0, 0</code></td><td>put the highest bit of r0 on pin 0 and rotate r0 by one; <code>shout.lsb</code> takes the lowest, <code>shout.od</code> only pulls low</td></tr>
+<tr><td><code>shin r0, 1</code></td><td>shift the level of pin 1 into r0</td></tr>
+<tr><td><code>rxb r0</code><code>txb r0</code></td><td>take a byte from the computer, give one to it</td></tr>
+<tr><td><code>ldi r1, 8</code> <code>mov r4, r3</code> <code>addi r2, 1</code></td><td>load a number, copy a register, add a number</td></tr>
+<tr><td><code>ld r0, [r2]</code> <code>st r0, [r2]</code></td><td>read or write the byte of the data memory at the address in r2</td></tr>
+<tr><td><code>test r4, r6</code> <code>cmpi r5, 1</code></td><td>AND two registers, or compare with a number, only to see whether the result is 0</td></tr>
+<tr><td><code>jmp x</code> <code>jz x</code> <code>jnz x</code> <code>djnz r1, x</code></td><td>go to the label x: always, if the last result was 0, or if it was not. <code>djnz</code> takes 1 from r1 and goes to x unless r1 is now 0</td></tr>
+<tr><td><code>call x</code> <code>ret</code></td><td>go to x and come back</td></tr>
+<tr><td><code>nop</code></td><td>do nothing for one step</td></tr>
+<tr><td><code>hart1:</code></td><td>the label where the second hart starts</td></tr>
+</tbody>
+</table>
+<p>There are more, for checksums, for a second bit clock and for the shift unit that the USB and Ethernet programs use: <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/architecture.md">the full description</a> (<code>twait.t</code> is on <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/isa3.md">a page of its own</a>).</p>
+</section>
+<section class="more">
+<h2>What runs on this page</h2>
+<p>The chip is its Verilog, translated to JavaScript. On 132 recorded tests with 190 million clocks its 24 outputs were the same as those of the Verilog at every half clock. The first four programs give the same words as the firmware files of the repository. The assembler gives the same words as the one of the repository for all its programs. The devices at the other end are written by hand for this page.</p>
+<p>The same model on another page: <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/">hide two numbers, and the chip finds them</a>. More about the chip: <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/">the project page</a>.</p>
+</section>
+</main>
+<footer><p><small>The memory models of the chip are translated from the IHP Open PDK (Copyright IHP PDK Authors, Apache License 2.0).</small></p></footer>
+<script src="chip.js"></script>
+<script src="asm.js"></script>
+<script src="bench.js"></script>
+<script src="programs.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

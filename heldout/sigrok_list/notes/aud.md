@@ -1,28 +1,30 @@
-<!-- sigrok 행 aud: 칩이 Renesas AUD 분기 추적 출력(SH7055S 하드웨어 매뉴얼 19.3)을 흉내 내는 행의 출처·판정·한계 -->
-# aud (묶음 D, 49 번)
+<!-- sigrok row aud: source, judgement and limits of the row where the chip imitates the Renesas AUD branch trace output (SH7055S hardware manual 19.3) -->
+# aud (batch D, number 49)
 
-- 칩의 역할: AUD 분기 추적 출력을 내는 쪽(디버거가 받는 대상 MCU 의 AUD 흉내). hart 0 이 분기 목적 주소 목록을 앞 주소와 견주어 4/8/16/32 비트 가운데 필요한 만큼만 내보냅니다. P0 AUDCK(쉬지 않고 돎), P1 nAUDSYNC, P2..P5 AUDATA0..AUDATA3.
-- 펌웨어: `fw/aud.pe`, 90 단어. 심은 오류: `fw/aud_bug.pe`(니블 마스크 0x1C, AUDATA3 를 늘 0 으로, 90 단어).
-- 시험: `heldout/sigrok_list/test/test_aud.py`. 주소 6 개 0x00401A2C(32 비트), 0x00401A3E(8 비트), 0x00401A37(4 비트), 0x00405F00(16 비트), 0xFFFF8010(32 비트), 0x0040A5C3(32 비트). 호스트가 시작 전에 data memory 에 씁니다(0 번 = 개수, 1 번부터 4 바이트씩, 28..31 = 앞 주소).
+- Role of the chip: the side that drives the AUD branch trace output (it imitates the AUD of the target MCU that a debugger receives). Hart 0 compares each address in a list of branch target addresses with the previous address and sends only as many of 4/8/16/32 bits as needed. P0 AUDCK (runs without stopping), P1 nAUDSYNC, P2..P5 AUDATA0..AUDATA3.
+- Firmware: `fw/aud.pe`, 90 words. Planted bug: `fw/aud_bug.pe` (nibble mask 0x1C, AUDATA3 always 0, 90 words).
+- Test: `heldout/sigrok_list/test/test_aud.py`. 6 addresses 0x00401A2C (32 bits), 0x00401A3E (8 bits), 0x00401A37 (4 bits), 0x00405F00 (16 bits), 0xFFFF8010 (32 bits), 0x0040A5C3 (32 bits). The host writes them into data memory before the start (number 0 = count, from number 1 in groups of 4 bytes, 28..31 = previous address).
 
-## 출처
-- Renesas SH7055S 하드웨어 매뉴얼(Rev.2.0, 07/03, renesas.com 웹 문서를 읽음), 19 장 AUD: "Pin Functions in Branch Trace Mode" 표(AUDSYNC high = 유효 데이터 없음, low = 주소 출력 중; 대기 중 AUDATA = 0011; 분기 때 AUDATA3..2 = 10, AUDATA1..0 = 00/01/10/11 이 4/8/16/32 비트, 앞의 "끝까지 출력된" 주소와 견줌; 주소는 A3–A0, A7–A4, … 순), 19.3.2(1000/1001/1010/1011 을 한 클록 낸 뒤 AUDSYNC 를 낮추고 주소; 비교 주소 초기값 H'00000000; 주소가 끝나면 AUDSYNC 를 올리고 0011), 26.3.12 표 26.17(AUDCK = φ/2, 듀티 40~60 %, 데이터·SYNC 지연 40 ns 이하, hold 0 ns 이상).
-- 시험 모델은 이 표와 절로 썼습니다. 매뉴얼의 그림 26.25 가 지연을 AUDCK 의 어느 edge 에서 재는지 글로 뚜렷하지 않아, 이 펌웨어는 AUDCK 하강과 같은 클록에 데이터·SYNC 를 바꾸고(지연 0) 시험은 rising AUDCK 앞뒤 20 ns 안에 변화가 없는지만 봅니다(이 값은 시험이 정한 것).
+## Source
+- Renesas SH7055S hardware manual (Rev.2.0, 07/03, the web document on renesas.com was read), chapter 19 AUD: table "Pin Functions in Branch Trace Mode" (AUDSYNC high = no valid data, low = address being output; AUDATA = 0011 while waiting; at a branch AUDATA3..2 = 10, AUDATA1..0 = 00/01/10/11 means 4/8/16/32 bits, compared with the previous address that was "output to the end"; the address goes in the order A3–A0, A7–A4, …), 19.3.2 (after one clock of 1000/1001/1010/1011, AUDSYNC goes low and the address follows; the initial value of the comparison address is H'00000000; when the address ends, AUDSYNC goes high and 0011 is driven), 26.3.12 table 26.17 (AUDCK = φ/2, duty 40~60 %, data and SYNC delay 40 ns or less, hold 0 ns or more).
+- The test model was written from this table and these sections. The text of the manual does not make clear from which AUDCK edge figure 26.25 measures the delay, so this firmware changes data and SYNC in the same clock as the fall of AUDCK (delay 0), and the test only looks that there is no change within 20 ns before and after the rising AUDCK (this value was set by the test).
 
-## 판정
-| 확인 | 결과 |
+## Judgement
+| Check | Result |
 |---|---|
 | `run_row.sh aud` | PASS (34 s) |
-| `judge_row.py aud` | AGREES (decoded 6 of 6, 뒤집은 기록은 다름) |
-| `FW=aud_bug.pe run_row.sh aud` | FAIL (모델이 읽은 주소 0x401224, 0x401236, … AUDATA3 가 빠짐) |
+| `judge_row.py aud` | AGREES (decoded 6 of 6, the flipped record differs) |
+| `FW=aud_bug.pe run_row.sh aud` | FAIL (addresses read by the model 0x401224, 0x401236, … AUDATA3 is missing) |
 | late flag | 0 |
 
-- 시험은 주소 값뿐 아니라 니블 개수가 "달라진 비트에 필요한 최소" 인지도 봅니다(매뉴얼의 비교 규칙). 명령 니블 뒤 AUDSYNC low 인 클록 수가 명령과 정확히 같아야 합니다.
-- expect: `0x%08X` 글자 6 개. 뒤집기: 첫 주소의 첫 니블(C)이 나오는 클록의 AUDATA0.
-- 속도: 느리게. AUDCK 893 kHz(반주기 14 tick). 매뉴얼의 AUDCK 는 φ/2(예 φ 40 MHz 면 20 MHz)입니다. hart 로는 클록 한 주기에 최소 4 tick 이 들고 주소 비교·니블 꺼내기 때문에 반주기 14 tick 으로 두었습니다.
+- The test looks at the address values and also whether the number of nibbles is "the minimum needed for the bits that changed" (the comparison rule of the manual). The number of clocks with AUDSYNC low after the command nibble must be exactly what the command says.
+- expect: 6 texts `0x%08X`. Flip: AUDATA0 in the clock where the first nibble (C) of the first address appears.
+- Speed: slower. AUDCK 893 kHz (half period 14 ticks). The AUDCK of the manual is φ/2 (for example 20 MHz for φ 40 MHz). A hart needs at least 4 ticks for one clock period, and because of the address comparison and taking out the nibbles the half period was set to 14 ticks.
 
-## 디코더가 보지 않는 것
-- 시간(지연, 듀티), 명령 뒤 니블이 모자라거나 남는 경우(모자라면 말없이 버림, 남는 니블은 무시), 압축 규칙(필요보다 많은 니블을 내도 같은 주소를 냄), 분기 중 끼어든 분기(매뉴얼의 10xx 다시 내기)는 이 행에서도 만들지 않았습니다. RAM monitor 모드는 하지 않았습니다(디코더도 분기 추적만).
+## What the decoder does not look at
+- Timing (delay, duty), too few or too many nibbles after the command (too few are dropped without a message, extra nibbles are ignored), the compression rule (it gives the same address even if more nibbles than needed are sent), and a branch that interrupts a branch (the 10xx re-output of the manual) was not made in this row either. RAM monitor mode was not done (the decoder also does only branch trace).
 
-## 처음 실패와 까닭
-- 처음 판은 앞 주소를 load/store 주소 64..67 에 두었습니다. 시험은 통과했지만 그 주소는 data memory 가 아니라(0x20..0x9F 는 호스트 DATA_W 가 버림) 기대한 자리가 아니었으므로 28..31 로 옮기고 주소를 6 개로 줄여 다시 돌렸습니다(위 표는 옮긴 뒤의 결과).
+## First failures and why
+- The first version put the previous address at load/store address 64..67. The test passed, but that address is not data memory (the host DATA_W to 0x20..0x9F is dropped) and so not the expected place. It was moved to 28..31, the addresses were reduced to 6, and it was run again (the table above is the result after the move).
+
+*Translated from Korean on 2026-12-26; the first version is in the history of this file.*

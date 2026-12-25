@@ -1,6 +1,8 @@
-# ISA additions of branch `int6`: edges on every clock, waits on patterns and events
+<a id="isa-additions-of-branch-int6-edges-on-every-clock-waits-on-patterns-and-events"></a>
 
-Four small additions to the core (`src/pe_core.v`), all on instruction bits that the assembler has always written as 0. Every firmware of the repository assembles to the same words as before (`test/check_asm_compat.py`: 145 files, 32,857 words), so no existing program changes its behaviour.
+# Instruction additions: edges on every clock, waits on patterns and events
+
+Four small additions to the core (`src/pe_core.v`): pin edges on a 20 ns grid, a clock output, waits on patterns and events. Their bits are 0 in other programs, which assemble to the same words (`test/check_asm_compat.py`: 145 files, 32,857 words).
 
 | Instruction | Word | Meaning |
 |---|---|---|
@@ -13,7 +15,7 @@ Four small additions to the core (`src/pe_core.v`), all on instruction bits that
 
 `z` is `.frz` (the timer freezes on a match), `e` is `.to` (give up when the timer period ends, Z = 1; Z = 0 on a match), as for `waitp`.
 
-**After a timeout the timer stays at the end of its period.** A `.to` wait (`waitp.to`, `waitp2.to`, `waitm.to`, `waite.to`) that gives up leaves the count at 0 and does not load it again (`src/pe_core.v`, OP_WAITP and SYS_TWAIT). Every later `.to` wait that is reached before a `tset`, `tsetr` or `twait` therefore gives up at once; a wait that ends by its pin or event (Z = 0) does not load the count either. A loop that waits in steps of one period must load the timer in every turn (`tsetr` inside the loop, not once before it). This is what made the first keyboard firmware of the fourth blind round (amiga_kbd; F1 of the failures document of that session, run on the v2 RTL) end its 2 ms time-out after 1 ms. `tools/tmo_lint.py` reports every path from the timeout exit of a `.to` wait to the next `.to` wait without a reload; known cases that are meant are in `tools/tmo_lint_allow.txt` with their reason.
+**After a timeout the timer stays at the end of its period.** A `.to` wait (`waitp.to`, `waitp2.to`, `waitm.to`, `waite.to`) that gives up leaves the count at 0 and does not load it again (`src/pe_core.v`, OP_WAITP and SYS_TWAIT). Every later `.to` wait that is reached before a `tset`, `tsetr` or `twait` therefore gives up at once; a wait that ends by its pin or event (Z = 0) does not load the count either. A loop that waits in steps of one period must load the timer in every turn (`tsetr` inside the loop, not once before it). This is what made the first keyboard firmware of the fourth blind round (amiga_kbd; F1 of the failures document of that session, run on an earlier RTL) end its 2 ms time-out after 1 ms. `tools/tmo_lint.py` reports every path from the timeout exit of a `.to` wait to the next `.to` wait without a reload; known cases that are meant are in `tools/tmo_lint_allow.txt` with their reason.
 
 ## Why
 
@@ -55,7 +57,7 @@ Either way a launch on another output bit of the hart keeps its bit (`test_int6_
 | `test_isa3_waite` | hart 0 wakes on the flag hart 1 sets, then on a host byte; after `evc` the same flag no longer wakes it (`waite.to` runs out); then the end of the period and room in the FIFO |
 | `test_isa3_lockstep` | 60 random programs with these instructions (`tools/peiss/gen.py`, `isa3=True`), RTL against the reference model at every clock |
 
-The reference model (`tools/peiss`) has the six instruction groups; its generator adds them only when asked, so the programs of the older lockstep tests are the same as before, seed by seed. Planted bugs: `test/controls.sh`, entries `isa3_*`.
+The reference model (`tools/peiss`) has the six instruction groups; its generator adds them only when asked, so the programs of the other lockstep tests do not change, seed by seed. Planted bugs: `test/controls.sh`, entries `isa3_*`.
 
 ## Firmware that uses them (2026-11-18) [measured, RTL, Icarus 11]
 
@@ -64,7 +66,7 @@ evidence stay as they were.
 
 | Firmware | Instruction | Change | Result | Original |
 |---|---|---|---|---|
-| `usb_ls_h.pe` ([usb_ls.md](usb_ls.md#h-bit-boundaries-firmwareusb_ls_hpe-int6)) | `wrp.h`, `woe.h` | bit times 16, 17, 17 ticks, the second and third write of every three bits one clock late: boundaries on clocks 0, 33, 67, 100 | `test_usb_tx_h`, 5 packets: edges within 6.7 ns of the grid, consecutive 13.3 ns, paired 13.3 ns: inside the low-speed host limits TDDJ1 25 ns and TDDJ2 14 ns (USB 2.0 Table 7-10) | 26.7 ns everywhere: outside both host limits |
+| `usb_ls_h.pe` ([usb_ls.md](usb_ls.md#h-bit-boundaries-firmwareusb_ls_hpe)) | `wrp.h`, `woe.h` | bit times 16, 17, 17 ticks, the second and third write of every three bits one clock late: boundaries on clocks 0, 33, 67, 100 | `test_usb_tx_h`, 5 packets: edges within 6.7 ns of the grid, consecutive 13.3 ns, paired 13.3 ns: inside the low-speed host limits TDDJ1 25 ns and TDDJ2 14 ns (USB 2.0 Table 7-10) | 26.7 ns everywhere: outside both host limits |
 | `i2c_target_gen_m.pe` ([i2c.md](i2c.md)) | `waitm.ne` | while SCL is high the hart sleeps on SCL and SDA and reads SCL with `shin` when one changes, instead of polling the two in a 10-clock loop | `test_i2c_target_sr_hold`, Fm+ LOW and HIGH 500 ns with stretching, tSU;STA swept over one loop (260 to 450 ns): a repeated START is seen at every set-up down to a hold of 80 ns (wrong at 60); every target test of `test_i2c` passes with it | down to 120 ns (wrong at 100, at tSU;STA 320 ns) |
 
 Both holds are far inside UM10204 Table 11 (tHD;STA at least 260 ns in Fast-mode Plus); what
@@ -77,4 +79,4 @@ from outside a limit to inside it.
 - `.h` moves a write by one clock, not by less: the grid is 20 ns.
 - `twait.t` toggles; it does not set a level. The firmware sets the starting level once.
 - The event flags do not cross between the two cores (the peer FIFOs do).
-- `twait.t` and the event flags of `waite` are not used by a protocol firmware yet; `.h` and `waitm` are (below), the I2S and S/PDIF rates went to the tick generator instead (docs/tickgen.md).
+- `twait.t` and the event flags of `waite` are not used by a protocol firmware yet; `.h` and `waitm` are (above). The I2S and S/PDIF rates use the tick generator instead (docs/tickgen.md).

@@ -5,7 +5,7 @@ PID and CRC; the firmware does the line coding. 106 of 512 words, one hart
 (`harts=1`), so the receiver never decodes the chip's own packet.
 
 `firmware/usb_ls_h.pe` is the same with its transmitter edges on the 20 ns grid of the
-int6 `.h` pin writes (section ".h bit boundaries" under TX timing).
+`.h` pin writes (section ".h bit boundaries" under TX timing).
 
 A second firmware, `firmware/usb_dev.pe`, is a low-speed device that checks and makes
 the CRCs and answers within the bus turnaround by itself; see "Device firmware" below.
@@ -70,10 +70,12 @@ Measured (`test_usb_tx`, edges in ps from the pins):
 
 This meets the function (upstream port) limits, +-95 / +-150 ns. It does not meet the
 host (downstream port) limits of +-25 ns next / +-14 ns paired: 26.7 ns is the 40 ns
-tick quantization of a 666.7 ns bit. That needs a 20 ns step, which the ISA of int6 has:
+tick quantization of a 666.7 ns bit. That needs a 20 ns step, which the ISA has:
 the `.h` pin writes land one clock later (docs/isa3.md), used by `usb_ls_h.pe` below.
 
-### `.h` bit boundaries (`firmware/usb_ls_h.pe`, int6)
+<a id="h-bit-boundaries-firmwareusb_ls_hpe-int6"></a>
+
+### `.h` bit boundaries (`firmware/usb_ls_h.pe`)
 
 `usb_ls_h.pe` is `usb_ls.pe` with another `wbit` and the release at the end of a packet;
 the receiver is the same. 118 of 512 words. The bit times repeat 16, 17, 17 ticks and the
@@ -97,7 +99,7 @@ paired (USB 2.0 7.1.13.1.1: J-to-K to the next J-to-K) [measured, RTL, Icarus 11
 All five packets decode with both, and the rate (+-1.5 %), TLEOPT and the one-bit J are
 checked for both. `usb_ls_h.pe` meets the host limits of Table 7-10 for the transmitter's
 edges; the other host duties (keep-alive, SOF, a low-speed host's port) are not in either
-firmware. The whole module with this test: TESTS=7 PASS=7 FAIL=0 (2026-11-18, RTL of int6 `8574ae4`,
+firmware. The whole module with this test: TESTS=7 PASS=7 FAIL=0 (2026-11-18, RTL `8574ae4`,
 Icarus Verilog 11.0, cocotb 2.0.1). The first run of the test found a fault in the firmware, not the test: the two
 17-tick `tset` values were one tick long (18-tick periods, a J of 720 ns after the EOP);
 `petime` cannot see it because a long period is never late.

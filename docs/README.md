@@ -22,7 +22,7 @@ What the chip is, what is claimed and where to begin.
 | [brief.md](brief.md) | The protocols the brief names, one by one |
 | [protocols.md](protocols.md) | Protocols, one row each |
 | [info.md](info.md) | The Tiny Tapeout datasheet page |
-| [demo/README.md](demo/README.md) | A page to open in a browser: you hide two numbers, and the chip, translated from its Verilog, finds them |
+| [demo/README.md](demo/README.md) | Two pages to open in a browser, with the chip translated from its Verilog. In one you hide two numbers and the chip finds them; in the other you change its program and see what the other side makes of it |
 
 ## Design
 
@@ -32,6 +32,7 @@ How the chip works, block by block.
 |---|---|
 | [architecture.md](architecture.md) | Architecture |
 | [pblock.md](pblock.md) | Shift unit (SU) |
+| [files.md](files.md) | The files of `src` and `tools`, one line each, in English |
 | [capture.md](capture.md) | Capture (on-chip logic analyzer) |
 | [dly.md](dly.md) | Delay lines of P0 to P3 |
 | [mbist.md](mbist.md) | SRAM self test (MBIST) |
@@ -53,7 +54,7 @@ How each claim is checked, on which RTL, and what the checks miss.
 | [revisions.md](revisions.md) | Revisions: which RTL a result belongs to |
 | [evidence_grades.md](evidence_grades.md) | Evidence grade of each test module |
 | [test_gaps.md](test_gaps.md) | Gaps found in the tests |
-| [spare_bit_audit.md](spare_bit_audit.md) | Audit of the spare register bits taken by 4b (EDGE bit 4, SPMH bit 6, SPVH bits 6 and 5): every write in the firmware and the tests (Korean) |
+| [spare_bit_audit.md](spare_bit_audit.md) | Audit of the spare register bits taken by 4b (EDGE bit 4, SPMH bit 6, SPVH bits 6 and 5): every write in the firmware and the tests |
 | [mutation.md](mutation.md) | Mutation testing |
 | [iss.md](iss.md) | Reference model and differential test |
 | [petime.md](petime.md) | Static deadline check |

@@ -1,0 +1,592 @@
+; usb_power_delivery 심은 오류 대조군: 보내는 메시지의 CRC-32 를 보수 처리하지 않음
+; Changed original line 418: "ldi r0, 0xFF" -> "ldi r0, 0x00" (CRC complement mask); USB PD 5.6.2 sends the CRC-32 complemented, the sink now sends it uncomplemented so its GoodCRC and Request fail the CRC check.
+; USB Power Delivery sink: CC 선의 BMC 를 hart 1 이 5b 심볼로 풀고, hart 0 이 4b5b·CRC-32·GoodCRC·Request 를 처리하는 펌웨어
+; USB PD r3.3 sink on the CC line at logic level (docs/usbpd.md).
+; Physical layer (chapter 5): BMC at 297.6 kbit/s (unit interval 84 ticks), 64-bit
+; preamble, SOP (Sync-1 x3, Sync-2), 4b5b symbols, CRC-32 complemented and sent LSB first,
+; EOP, trailing edge, then hold low and release. Protocol layer (6.2, 7.31, 7.32): GoodCRC
+; with the received MessageID within tTransmit, no earlier than tInterFrameGap; duplicate
+; MessageIDs are acknowledged and dropped; the sink's own Request is retried up to
+; nRetryCount times when no GoodCRC comes within tReceive.
+; Hart 1 decodes the line into raw 5-bit symbols in the frame buffer; hart 0 follows the
+; symbols as they arrive (4b5b decode, CRC-32 on every nibble), so a long
+; Source_Capabilities is checked at its EOP and the GoodCRC goes out in time.
+; Settings: 0x00 POS object position to request (1 to 7, 0 or more than the source
+;   offers: 1).
+; Host FIFO events (dropped when the FIFO is full): every new message as NDO << 4 | Message
+;   Type (21h Source_Capabilities with 2 PDOs, 03h Accept, 06h PS_RDY); 01h the GoodCRC of
+;   our Request; 00h our Request got no GoodCRC after the retries.
+; Results: 0x10 good messages, 0x11 dropped (CRC, symbol, length, broken), 0x12 duplicates,
+;   0x13 retries of the Request; 0xA0.. the last message (header, data objects, CRC);
+;   0xC8.. the last message sent.
+.equ CC, 0
+.equ HALF, 42           ; half a unit interval: 1.68 us, 297.6 kbit/s
+.equ Q3, 63             ; receiver: 3/4 of the nominal unit interval
+.equ IFGT, 1000         ; 40 us from the received EOP to the GoodCRC
+.equ TRH, 0x61          ; tReceive: 25000 ticks, 1.0 ms
+.equ TRL, 0xA8
+.equ NRETRY, 2
+.equ SYNC1, 0x18
+.equ SYNC2, 0x11
+.equ EOPK, 0x0D
+.equ S_POS, 0x00
+.equ RXSEQ, 0x01        ; hart 1: frames started
+.equ RXW, 0x02          ; hart 1: write pointer into RXB
+.equ RXE, 0x03          ; hart 1: 0 receiving, 1 EOP, 2 broken
+.equ SEEN, 0x04
+.equ MIDRX, 0x05        ; stored MessageID of the partner (0xFF: none)
+.equ MIDTX, 0x06        ; MessageIDCounter
+.equ STATE, 0x07        ; 0 idle, 1 Request sent and CRCReceiveTimer running, 2 acknowledged
+.equ RETRY, 0x08
+.equ RDP, 0x09
+.equ NB, 0x0A           ; nibbles received
+.equ TXK, 0x0B          ; what follows txprep: 0 GoodCRC, 1 Request
+.equ TXP, 0x0C
+.equ TXC, 0x0D
+.equ TXN, 0x0E          ; bytes of the message to send
+.equ TXNS, 0x0F         ; symbols to send
+.equ C_GOOD, 0x10
+.equ C_BAD, 0x11
+.equ C_DUP, 0x12
+.equ C_RTRY, 0x13
+.equ MTYPE, 0x14        ; header low byte of the message being answered
+.equ MNDO, 0x15         ; its number of data objects
+.equ MDUP, 0x16         ; 1: a duplicate
+.equ ENC, 0x20          ; 4b5b table, 16 bytes (frame buffer)
+.equ TXS, 0x30          ; symbols to send, 32
+.equ RXB, 0x50          ; raw received symbols, 80
+.equ RXM, 0xA0          ; received message bytes
+.equ TXM, 0xC8          ; message to send
+.equ RXM1, 0x9F         ; RXM - 1
+.equ RXM2, 0x9E         ; RXM - 2
+
+; ---------------- hart 0: protocol, 4b5b, CRC-32, transmitter ----------------
+        rel CC
+        ldi r0, 0x1E            ; Table 5.2, 4b data to 5b symbol: even entries; the odd
+        st r0, ENC+0            ; ones are the even ones + 1, except 1 (09h)
+        ldi r0, 0x14
+        st r0, ENC+2
+        ldi r0, 0x0A
+        st r0, ENC+4
+        ldi r0, 0x0E
+        st r0, ENC+6
+        ldi r0, 0x12
+        st r0, ENC+8
+        ldi r0, 0x16
+        st r0, ENC+10
+        ldi r0, 0x1A
+        st r0, ENC+12
+        ldi r0, 0x1C
+        st r0, ENC+14
+        ldi r1, ENC
+        ldi r2, 8
+itab:   ld r0, [r1]
+        addi r0, 1
+        addi r1, 1
+        st r0, [r1]
+        addi r1, 1
+        djnz r2, itab
+        ldi r0, 0x09
+        st r0, ENC+1
+        ldi r0, 0
+        st r0, STATE
+        st r0, MIDTX
+        ldi r0, 0xFF
+        st r0, MIDRX
+        ld r0, RXSEQ
+        st r0, SEEN
+
+; Wait for a frame; while a Request waits for its GoodCRC, watch the CRCReceiveTimer.
+main:   ld r0, RXSEQ
+        ld r1, SEEN
+        cmp r0, r1
+        jnz newf
+        ld r0, STATE
+        cmpi r0, 1
+        jnz main
+        tgeth r0
+        cmpi r0, 0
+        jnz main
+        tgetl r0
+        cmpi r0, 2
+        jnc main
+        ld r0, RETRY            ; tReceive passed without a GoodCRC
+        cmpi r0, NRETRY
+        jnc rfail
+        addi r0, 1
+        st r0, RETRY
+        ld r0, C_RTRY
+        addi r0, 1
+        st r0, C_RTRY
+        jmp rsend               ; the same Packet, the same MessageID
+rfail:  ldi r0, 0
+        txb.nb r0
+        ldi r0, 0
+        st r0, STATE
+        jmp midinc
+
+; A frame started: SOP, then nibbles with the CRC-32 as they come, until the EOP.
+newf:   st r0, SEEN
+        ldi r0, RXB
+        st r0, RDP
+        ldi r2, 3
+sop:    call gsym
+        cmpi r0, SYNC1
+        jnz main                ; not SOP (SOP', SOP'', resets): ignored
+        djnz r2, sop
+        call gsym
+        cmpi r0, SYNC2
+        jnz main
+        ldi r4, 0xFF            ; CRC-32 starts at FFFFFFFFh
+        mov r5, r4
+        mov r6, r4
+        mov r7, r4
+        ldi r0, 0
+        st r0, NB
+nib:    call gsym
+        cmpi r0, EOPK
+        jz  eof
+        ldi r1, ENC+15          ; 5b to 4b: search the table
+        ldi r2, 16
+dsr:    ld r3, [r1]
+        cmp r3, r0
+        jz  dfd
+        addi r1, -1
+        djnz r2, dsr
+        jmp drop                ; not a data symbol, or the frame broke off
+dfd:    addi r2, -1
+        mov r0, r2
+        ld r1, NB
+        cmpi r1, 76
+        jnc drop                ; longer than the buffer
+        addi r1, 1
+        st r1, NB
+        shr r1                  ; C: this is a low nibble
+        jc  dlo
+        addi r1, RXM1
+        ld r3, [r1]
+        mov r2, r0
+        shl r2
+        shl r2
+        shl r2
+        shl r2
+        or r3, r2
+        st r3, [r1]
+        jmp dcrc
+dlo:    addi r1, RXM
+        st r0, [r1]
+dcrc:   ldi r2, 4
+        call crcn
+        jmp nib
+
+drop:   ld r0, C_BAD
+        addi r0, 1
+        st r0, C_BAD
+        jmp main
+
+; EOP: the CRC residual of a good frame is C704DD7Bh, DEBB20E3h in this LSB-first register.
+eof:    cmpi r4, 0xE3
+        jnz drop
+        cmpi r5, 0x20
+        jnz drop
+        cmpi r6, 0xBB
+        jnz drop
+        cmpi r7, 0xDE
+        jnz drop
+        ldi r1, RXM+1
+        ld r1, [r1]             ; header bits 15..8: Extended, NDO, MessageID, power role
+        ldi r0, RXM
+        ld r0, [r0]             ; header bits 7..0: revision, data role, type
+        mov r2, r1
+        ldi r3, 0x70
+        and r2, r3
+        st r2, MNDO             ; NDO << 4
+        shr r2                  ; 8 x NDO
+        addi r2, 12             ; nibbles: header, objects, CRC
+        ld r3, NB
+        cmp r2, r3
+        jnz drop
+        ld r2, C_GOOD
+        addi r2, 1
+        st r2, C_GOOD
+        st r0, MTYPE
+        ldi r3, 0x0E
+        and r1, r3              ; MessageID << 1
+        ldi r3, 0x1F
+        and r0, r3
+        ld r3, MNDO
+        cmpi r3, 0
+        jnz notgc
+        cmpi r0, 1              ; GoodCRC: never answered
+        jnz notgc
+        ld r2, STATE
+        cmpi r2, 1
+        jnz main
+        ld r2, MIDTX
+        shl r2
+        cmp r1, r2
+        jnz main                ; not the MessageID of the pending Request
+        ldi r2, 2
+        st r2, STATE
+        ldi r2, 0x01
+        txb.nb r2
+midinc: ld r2, MIDTX
+        addi r2, 1
+        ldi r3, 7
+        and r2, r3
+        st r2, MIDTX
+        jmp main
+notgc:  tset IFGT               ; tInterFrameGap from the EOP
+        ldi r2, 0
+        ld r3, MIDRX
+        cmp r3, r1
+        jnz ndup
+        ldi r2, 1               ; the same MessageID: a retry, acknowledge and drop
+        ld r3, C_DUP
+        addi r3, 1
+        st r3, C_DUP
+ndup:   st r2, MDUP
+        st r1, MIDRX
+        ldi r2, TXM             ; GoodCRC: revision 3.x, UFP, sink, MessageID
+        ldi r3, 0x81
+        st r3, [r2]
+        addi r2, 1
+        st r1, [r2]
+        ldi r0, 2
+        st r0, TXN
+        ldi r0, 0
+        st r0, TXK
+        jmp txprep
+k_gc:   twait
+        call txsend
+        ld r0, RXSEQ            ; our own frame was decoded too
+        st r0, SEEN
+        ld r0, MDUP
+        cmpi r0, 0
+        jnz main
+        ld r0, MTYPE
+        ldi r1, 0x1F
+        and r0, r1
+        ld r2, MNDO
+        mov r1, r2
+        or r1, r0
+        txb.nb r1               ; NDO << 4 | Message Type
+        cmpi r2, 0
+        jz  main
+        cmpi r0, 1
+        jnz main
+
+; Source_Capabilities: request object POS at its maximum current.
+caps:   mov r1, r2              ; n << 4
+        ld r0, S_POS
+        cmpi r0, 0
+        jz  pos1
+        mov r2, r0
+        shl r2
+        shl r2
+        shl r2
+        shl r2
+        cmp r1, r2
+        jnc posok               ; POS <= n
+pos1:   ldi r0, 1
+posok:  mov r1, r0
+        shl r1
+        shl r1
+        addi r1, RXM2           ; PDO POS: bits 9..0 maximum current
+        ld r2, [r1]
+        addi r1, 1
+        ld r3, [r1]
+        ldi r4, 3
+        and r3, r4
+        ldi r5, TXM             ; Request: data, 1 object, revision 3.x, UFP, sink
+        ldi r4, 0x82
+        st r4, [r5]
+        addi r5, 1
+        ld r4, MIDTX
+        shl r4
+        ldi r6, 0x10
+        or r4, r6
+        st r4, [r5]
+        addi r5, 1
+        st r2, [r5]             ; RDO 7..0: maximum operating current 7..0
+        addi r5, 1
+        mov r4, r2
+        shl r4
+        shl r4
+        or r4, r3
+        st r4, [r5]             ; 15..8: operating current 5..0, maximum 9..8
+        addi r5, 1
+        mov r4, r2
+        shr r4
+        shr r4
+        shr r4
+        shr r4
+        shr r4
+        shr r4
+        shl r3
+        shl r3
+        or r4, r3
+        st r4, [r5]             ; 23..16: operating current 9..6
+        addi r5, 1
+        shl r0
+        shl r0
+        shl r0
+        shl r0
+        st r0, [r5]             ; 31..24: object position
+        ldi r0, 6
+        st r0, TXN
+        ldi r0, 1
+        st r0, TXK
+        jmp txprep
+k_rq:   tset IFGT               ; tInterFrameGap after our GoodCRC
+        twait
+        ldi r0, 0
+        st r0, RETRY
+rsend:  call txsend
+        ld r0, RXSEQ
+        st r0, SEEN
+        ldi r0, 1
+        st r0, STATE
+        ldi r0, TRH             ; CRCReceiveTimer
+        ldi r1, TRL
+        tsetr r0, r1
+        jmp main
+
+; Next raw symbol of the frame into r0; 0xFF when the frame ended without one.
+gsym:   ld r1, RDP
+gs1:    ld r0, RXW
+        cmp r0, r1
+        jnz gs2
+        ld r0, RXE
+        cmpi r0, 0
+        jz  gs1
+        ldi r0, 0xFF
+        ret
+gs2:    ld r0, [r1]
+        addi r1, 1
+        st r1, RDP
+        ret
+
+; CRC-32 (04C11DB7h, reflected EDB88320h) of the low r2 bits of r0, LSB first, into
+; r4..r7 (r4 lowest). Uses r0..r3.
+crcn:   ldi r3, 0x80
+cn1:    mov r1, r4
+        xor r1, r0
+        shr r0
+        shr r4
+        shr r5
+        jnc cn2
+        or r4, r3
+cn2:    shr r6
+        jnc cn3
+        or r5, r3
+cn3:    shr r7
+        jnc cn4
+        or r6, r3
+cn4:    shr r1
+        jnc cn5
+        ldi r1, 0x20
+        xor r4, r1
+        ldi r1, 0x83
+        xor r5, r1
+        ldi r1, 0xB8
+        xor r6, r1
+        ldi r1, 0xED
+        xor r7, r1
+cn5:    djnz r2, cn1
+        ret
+
+; TXN bytes at TXM: append the complemented CRC-32 least significant byte first, build the
+; symbols (SOP, low nibble then high nibble of each byte, EOP), go on at TXK.
+txprep: ldi r4, 0xFF
+        mov r5, r4
+        mov r6, r4
+        mov r7, r4
+        ldi r0, TXM
+        st r0, TXP
+        ld r0, TXN
+        st r0, TXC
+tpb:    ld r1, TXP
+        ld r0, [r1]
+        addi r1, 1
+        st r1, TXP
+        ldi r2, 8
+        call crcn
+        ld r1, TXC
+        addi r1, -1
+        st r1, TXC
+        jnz tpb
+        ld r1, TXP
+        ldi r0, 0x00
+        ldi r2, 4
+tpc:    xor r4, r0              ; complemented, least significant byte first
+        st r4, [r1]
+        addi r1, 1
+        mov r4, r5
+        mov r5, r6
+        mov r6, r7
+        djnz r2, tpc
+        ldi r0, SYNC1
+        st r0, TXS
+        st r0, TXS+1
+        st r0, TXS+2
+        ldi r0, SYNC2
+        st r0, TXS+3
+        ldi r3, TXS+4
+        ldi r2, TXM
+        ld r4, TXN
+        addi r4, 4
+        ldi r5, 0x0F
+tps:    ld r0, [r2]
+        addi r2, 1
+        mov r1, r0
+        and r1, r5
+        addi r1, ENC
+        ld r1, [r1]
+        st r1, [r3]
+        addi r3, 1
+        shr r0
+        shr r0
+        shr r0
+        shr r0
+        addi r0, ENC
+        ld r0, [r0]
+        st r0, [r3]
+        addi r3, 1
+        djnz r4, tps
+        ldi r0, EOPK
+        st r0, [r3]
+        addi r3, -47            ; 1 - TXS: symbols from TXS
+        st r3, TXNS
+        ld r0, TXK
+        cmpi r0, 0
+        jz  k_gc
+        jmp k_rq
+
+; BMC: a transition at every bit boundary, another in the middle of a 1 (5.3.3). Every
+; edge comes one tick after a twait of the HALF grid. The preamble starts low (5.3.4 rule
+; 2); after the last bit a trailing edge (rule 4), then low for one unit interval and
+; release (rules 5, 6). Uses r0..r6.
+txsend: ldi r1, 0xFF
+        ldi r0, 0
+        ldi r4, TXS
+        ld r5, TXNS
+        addi r5, 8
+        ldi r6, 9
+        tset HALF
+tsy:    ldi r2, 0xAA            ; preamble: 8 chunks of 0, 1, 0, 1, 0, 1, 0, 1
+        ldi r3, 8
+        djnz r6, tbt
+        ldi r6, 1               ; then the symbols, 5 bits each
+        ld r2, [r4]
+        addi r4, 1
+        ldi r3, 5
+tbt:    twait
+        shout r0, CC            ; boundary
+        shr r2                  ; b0 first
+        jnc tb0
+        xor r0, r1
+tb0:    twait
+        shout r0, CC            ; middle: a change for 1
+        xor r0, r1
+        djnz r3, tbt
+        djnz r5, tsy
+        twait
+        shout r0, CC            ; trailing edge
+        cmpi r0, 0
+        jz  tlo
+        ldi r0, 0
+        twait
+        twait
+        shout r0, CC            ; high for one unit interval, then low
+tlo:    twait
+        twait
+        rel CC                  ; low for one unit interval (tHoldLowBMC), then release
+        ret
+
+; ---------------- hart 1: BMC receiver ----------------
+; From a boundary edge: an edge within 3/4 of a unit interval is the middle of a 1, then
+; the next boundary must follow within another 3/4; no edge by then is a 0, and its next
+; boundary must come within 3/4 more. The bit is stored at the next boundary (bit). The
+; preamble's last bits 1, 0, 1 and Sync-1's first two 0s align the symbols.
+; r2 symbol bits (newest at bit 4), r3 bits left, r4 write pointer, r5 last bit (0x10 or 0),
+; r6 0 in a frame, 1 hunting, 2 EOP, 3 buffer full
+hart1:
+r1h:    ldi r6, 1
+        ldi r2, 0
+        ldi r5, 0
+        shin r7, CC
+        jz  r1l
+        waitp CC, 0
+        jmp bL
+r1l:    waitp CC, 1
+        jmp bH
+bL:     tset Q3                 ; a boundary, the line is low
+        call bit
+        cmpi r6, 2
+        jnc r1x
+        waitp.to CC, 1
+        jz  bLz
+        tset Q3
+        ldi r5, 0x10
+        waitp.to CC, 0
+        jz  r1b
+        jmp bL
+bLz:    ldi r5, 0
+        tset Q3
+        waitp.to CC, 1
+        jz  r1b
+bH:     tset Q3                 ; a boundary, the line is high
+        call bit
+        cmpi r6, 2
+        jnc r1x
+        waitp.to CC, 0
+        jz  bHz
+        tset Q3
+        ldi r5, 0x10
+        waitp.to CC, 1
+        jz  r1b
+        jmp bH
+bHz:    ldi r5, 0
+        tset Q3
+        waitp.to CC, 0
+        jz  r1b
+        jmp bL
+r1b:    cmpi r6, 1              ; no edge in time: hunting goes on, a frame is broken
+        jz  r1h
+        ldi r6, 3
+r1x:    ldi r0, 1
+        cmpi r6, 2
+        jz  r1y
+        ldi r0, 2
+r1y:    st r0, RXE
+        jmp r1h
+bit:    shr r2
+        or r2, r5
+        cmpi r6, 0
+        jz  bfr
+        cmpi r2, 0x05           ; 1, 0, 1 then 0, 0 (newest at bit 4)
+        jnz bret
+        ldi r6, 0
+        ldi r3, 3
+        ldi r4, RXB
+        st r4, RXW
+        ldi r0, 0
+        st r0, RXE
+        ld r0, RXSEQ
+        addi r0, 1
+        st r0, RXSEQ
+bret:   ret
+bfr:    djnz r3, bret
+        st r2, [r4]
+        addi r4, 1
+        st r4, RXW
+        ldi r3, 5
+        cmpi r2, EOPK
+        jz  beop
+        cmpi r4, RXB+80
+        jnz bret
+        ldi r6, 3
+        ret
+beop:   ldi r6, 2
+        ret

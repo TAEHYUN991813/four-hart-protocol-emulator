@@ -1,21 +1,66 @@
-# Flexibility: frozen RTL and sealed held-out protocols
+# Flexibility: new protocols on a circuit that was already fixed
 
-The brief asks for a chip that supports "new protocols after fabrication". This page says what the repository already shows about that, and sets out a procedure that shows it in a way a reader can check: freeze the RTL with a tag, draw protocols that the author cannot choose, implement them in firmware only, and record the time taken and every failure.
+The brief asks for a chip that supports "new protocols after fabrication". We asked that question in a way a reader can check: freeze the circuit first, let a public lottery choose the protocols, write them in firmware only, and record the time taken and every failure.
 
 | How the question was asked | Who chose the protocols | What came out |
 |---|---|---|
-| Firmware added while the circuit stayed the same | the author | 110 firmware files with no change to `src/*.v` ([history](#what-the-history-shows-so-far)) |
-| Two draws by lot after a freeze: the third and the fourth blind round | a public random value, from the author's list of 28 | 14 drawn, all 14 run with firmware alone; 7 of them failed at first ([third](#results-of-the-third-blind-round), [fourth](#results-of-the-fourth-blind-round)) |
+| Programs added while the circuit stayed the same | the author | 110 programs, and no change to the circuit ([history](#what-the-history-shows-so-far)) |
+| Two draws by lot, each made after the circuit was fixed | a public random value, from the author's list of 28 | 14 drawn. All 14 run with firmware alone; 7 of them failed at first ([first draw](#results-of-the-third-blind-round), [second draw](#results-of-the-fourth-blind-round)) |
 | A list that is not ours, taken whole | the authors of sigrok: its 60 decoders that read wires directly | 48 read what the chip sends ([all 60](../heldout/sigrok_list/README.md)) |
 | Twelve protocols that did not exist when the circuit was frozen: the fifth round | a public random value puts their features together, and an author who has not seen the chip writes them down | registered, no result yet ([rules](../heldout/invented/README.md)) |
 
-**A list that the author did not write.** The draws used our own list. sigrok, an open program for logic analyzers, gives another one: it has 60 decoders that read wires directly. All 60 were taken, so nothing was chosen. With firmware alone the chip sends signals that 48 of them read as the test expects. For 20 of these the firmware was written for this check, after the circuit was frozen. Six run slower than the protocol does and one with its time shortened; the table says which. The others need more than eight pins, are measuring tools, or did not work, each with its reason: [heldout/sigrok_list](../heldout/sigrok_list/README.md).
+## The 14 protocols that a lottery chose
+
+All 14 run with firmware alone, and their tests pass on the submitted RTL. Seven failed at first.
+
+| Draw | Protocol | The chip is | Program, 16-bit words | Time taken | What failed at first |
+|---|---|---|---:|---|---|
+| first | POCSAG paging | encoder and decoder | 695 | 2 h 13 min | error in the firmware |
+| first | TCP echo over Ethernet | server | 507 | 1 h 14 min | error in our test model |
+| first | SeaTalk 1, for boats | talker and listener | 137 | 2 h 31 min | error in the firmware |
+| first | PlayStation controller | controller and console | 198 | 18 min | nothing |
+| first | Spy-Bi-Wire, to debug an MSP430 | debug host | 169 | 12 min | nothing |
+| first | TM1638 LED and key driver | host | 122 | about 20 min | nothing |
+| first | HX711 load-cell converter | host | 81 | 39 min | error in our test model |
+| first | RC-MM infrared | sender and receiver | 172 | 1 h 23 min | error in our test model |
+| second | HDQ battery gauge | host and device | 106 | 1 h 48 min | nothing |
+| second | Commodore serial bus (IEC) | talker and listener | 205 | 3 h 22 min | error in the firmware |
+| second | X10 home control, through a TW523 | transmitter and receiver | 155 | 2 h 28 min | nothing |
+| second | M-Bus, for meters | slave | 138 | 7 h 55 min | nothing |
+| second | Amiga keyboard | keyboard and computer | 98 | 3 h 05 min | error in the firmware |
+| second | DS1302 clock chip | the device | 324 | 2 h 25 min | nothing |
+
+The time is that of AI agent sessions, from the start of a protocol to its written result, not of a person. The records of the repository call the first draw the third blind round and the second one the fourth: two rounds with tasks that a person chose came before them and are not counted.
+
+How a round goes:
+
+1. The list of candidates, the number to draw and one future value of a public random source are fixed, and their hash gets a time stamp from an outside service.
+2. The circuit is frozen, and its hash gets a time stamp too.
+3. When the value appears, it picks the protocols. Nobody could know it before.
+4. One AI session writes the tests of a protocol from its public source, another one writes the firmware, a third one reviews. In the second draw the tests were frozen before the firmware session started.
+5. Every failure is written down. The first count by those tests is the one that is reported first; a later correction stands next to it.
+
+## A list that the author did not write
+
+The draws used our own list. sigrok, an open program for logic analyzers, gives another one: it has 60 decoders that read wires directly. All 60 were taken, so nothing was chosen. With firmware alone the chip sends signals that 48 of them read as the test expects. For 20 of these the firmware was written for this check, after the circuit was frozen. For 45 of the 48 the check also saw the errors put into the firmware and into the recorded signal; for the other three (`ir_nec`, `ir_rc5`, `sdcard_sd`) the decoder does not notice one flipped bit ([controls](../heldout/sigrok_list/CONTROLS18_RESULT.md)). Six run slower than the protocol does and one with its time shortened; the table says which. The others need more than eight pins, are measuring tools, or did not work, each with its reason: [heldout/sigrok_list](../heldout/sigrok_list/README.md).
+
+## Twelve protocols that did not exist
 
 **A fifth round is registered, and it has no result yet.** The rounds before it used protocols that exist: six tasks that a person chose, then two draws from a list that the author wrote. This one uses twelve that did not exist when the circuit was frozen. A public random value of 2026-12-25 22:00 UTC puts their features together, an author who has not seen the chip writes each of them down, and others write the tests and then the firmware. All of them are AI agents, each in a session of its own. The rules, the lottery and the instructions of each author were fixed before that value existed: [heldout/invented](../heldout/invented/README.md).
 
-**Status: the third and the fourth blind rounds are drawn and done** (results of the fourth in the next section but one). The first two, on 2026-11-30, tried the method on six tasks that a person had chosen; they are not counted, and their records are not in this repository. The RTL was frozen under the tag `rtl-freeze-v1` (`heldout/freeze_record_v1.json`). `heldout/commitment_v4.json` (SHA-256 `8141a502e53686317e45ffad90332f9012df31d077c86774bdd34e9584dc27ef`, with an OpenTimestamps proof in `heldout/commitment_v4.json.ots`, submitted to four calendars on 2026-12-10T04:22Z) fixes k = 8 of the 28 candidates of `heldout/candidates.tsv`, drawn from drand (default chain) round 6723326, published at 2026-12-13T03:00Z; it was made before any value of that round existed, so it let no one choose the outcome. The draw picked `pocsag tcp_echo seatalk1 psx_pad sbw tm1638 hx711 rcmm` (`heldout/record.json`). All eight were written in firmware only: from the tag to the last commit of the round (2026-12-14) `src/`, `macro/` and `info.yaml` did not change, and `tools/heldout.py verify heldout/record.json` passes (that file is the draw as it was stamped on its day, so its result entries say `not started`; the results are below). The round was made on that frozen RTL, v1. The RTL in `src/` is now v4: v2 (2026-12-20) added `pelsel.oe` and the pin contention flags, v3 and v4 host reads with a dummy byte and `pelper` ([revisions.md](revisions.md#the-steps)), so `tools/freeze_check.py check --tag rtl-freeze-v1` fails on this tree. The 15 test modules of the picks were run again on v2, with the same results as on v1 (logs outside the repository), and all 15 pass on v4 ([evidence](../evidence/regression_r3_8c316b21_20261224/summary.tsv)). By the tests as committed before the round, 5 of 8 were pass and 3 partial; after three test model corrections, each from the cited source or the test's own contract and each committed without firmware changes, 8 of 8 are pass ([results](#results-of-the-third-blind-round)). The commitments it replaced stay in the repository, unchanged, and are listed with their rounds and proofs in [heldout/README.md](../heldout/README.md#commitments).
-
 ## Results of the third blind round
+
+Drawn on 2026-12-13, 8 of 28 candidates, on the v1 RTL. By the tests as first committed, after the draw and before the firmware of each protocol was started, 5 of the 8 passed and 3 passed in part. All three had an error in the test model. After the corrections, each from the cited source and without a change of the firmware, all 8 pass.
+
+<details>
+<summary>How it was drawn, and on which RTL</summary>
+
+**Status: the third and the fourth blind rounds are drawn and done** (the results of the fourth are in the next section). The first two, on 2026-11-30, tried the method on six tasks that a person had chosen; they are not counted, and their records are not in this repository. The RTL was frozen under the tag `rtl-freeze-v1` (`heldout/freeze_record_v1.json`). `heldout/commitment_v4.json` (SHA-256 `8141a502e53686317e45ffad90332f9012df31d077c86774bdd34e9584dc27ef`, with an OpenTimestamps proof in `heldout/commitment_v4.json.ots`, submitted to four calendars on 2026-12-10T04:22Z) fixes k = 8 of the 28 candidates of `heldout/candidates.tsv`, drawn from drand (default chain) round 6723326, published at 2026-12-13T03:00Z; it was made before any value of that round existed, so it let no one choose the outcome. The draw picked `pocsag tcp_echo seatalk1 psx_pad sbw tm1638 hx711 rcmm` (`heldout/record.json`). All eight were written in firmware only: from the tag to the last commit of the round (2026-12-14) `src/`, `macro/` and `info.yaml` did not change, and `tools/heldout.py verify heldout/record.json` passes (that file is the draw as it was stamped on its day, so its result entries say `not started`; the results are below). The round was made on that frozen RTL, v1. The RTL in `src/` is now v4: v2 (2026-12-20) added `pelsel.oe` and the pin contention flags, v3 and v4 host reads with a dummy byte and `pelper` ([revisions.md](revisions.md#the-steps)), so `tools/freeze_check.py check --tag rtl-freeze-v1` fails on this tree. The 15 test modules of the picks were run again on v2, with the same results as on v1 (logs outside the repository), and all 15 pass on v4 ([evidence](../evidence/regression_r3_8c316b21_20261224/summary.tsv)). By the tests as first committed (15:18 to 16:19 UTC of 2026-12-13, after the draw at 03:00 and each before its firmware was started), 5 of 8 were pass and 3 partial; after three test model corrections, each from the cited source or the test's own contract and each committed without firmware changes, 8 of 8 are pass ([results](#results-of-the-third-blind-round)). The commitments it replaced stay in the repository, unchanged, and are listed with their rounds and proofs in [heldout/README.md](../heldout/README.md#commitments).
+
+</details>
+
+<details>
+<summary>The full table, the corrections, the predictions and the outside judges</summary>
 
 Each pick had a test model written from its cited source by one session and its firmware written by another; a third session reran every pick (cross review). The records are in `heldout/`: `prereg_<id>.md` (committed before the first simulation), `result_<id>.md`, `failures_<id>.md`, and the cross reviews in `review_blind3/`. Times are UTC of 2026-12-13, all inside the 8-hour box; they are the times of AI agent sessions, not of a person.
 
@@ -43,7 +88,14 @@ Each pick had a test model written from its cited source by one session and its 
 - The cross review of seatalk1 found the test's idle wait one bit stricter than the source (the other device's 9.5-bit gap counted after its stop bit). The test was corrected after the round in its own commit; with the same firmware the modules pass again (tx 4/4, rx 3/3). The control `idle10`, which waits the 10 bits the source allows, no longer fails and is not a control any more; `idle9`, added after the round, fails. The table keeps the round's tests (`result_seatalk1.md`).
 - Two firmware sessions, pocsag and seatalk1, found without reading `src/` that a `waitp.to` that gives up does not reload the timer. The `waitp` row of [docs/architecture.md](architecture.md) now says so; the RTL behind it is `src/pe_core.v` lines 406, 440, 443 and 608 to 610.
 
+</details>
+
 ## Results of the fourth blind round
+
+Drawn on 2026-12-23, 6 of the 20 candidates that were left, on the v2 RTL. All 6 pass all 73 tests that were frozen before the firmware was written. Of 46 copies of the firmware with a planted error, the frozen test named for them caught 30; the other 16 were caught only by further tests that the sessions wrote themselves. On the FPGA 21 of the 73 tests were replayed, twice each, and no sample differed from the simulation.
+
+<details>
+<summary>The full table, what happened during the round, the predictions</summary>
 
 **Status: all six picks pass by their final runs (73 of 73 frozen tests, run on the v2 RTL). Of the 46 planted-bug copies (44 different changes: two mbus copies are byte for byte the same as two others), 30 were caught by the frozen test named for them and 16 copies (14 different changes) only by the sessions' own boundary tests ([heldout/planted_bugs_r4.md](../heldout/planted_bugs_r4.md)); the external judges of ds1302 and cbm_iec are in [heldout/external_judges_r4.md](../heldout/external_judges_r4.md). The board replay of rule 5 ran on 2026-12-24 on the ZCU104 (FPGA emulation, not the chip): 21 of the 73 frozen tests, two runs each, no captured sample different from the RTL simulation; ds1302 and cbm_iec PASS by their decoders, the other four have no decoder in the registration and carry NOJUDGE, which is not a pass. The other 52 frozen tests were not run on the board.** The rules are `heldout/judge_rules_blind4.md` (the third round's rules with its changes) and `heldout/final_run_rule_r4.md`, both fixed before any firmware session reported. The chip is the v2 RTL (`src` tree `a3aca5e2`, `heldout/freeze_record_r4.json`). `heldout/commitment_r4.json` fixes k = 6 of the 20 candidates of `heldout/candidates_r4.tsv`; `heldout/record_r4.json` is the draw: drand round 6751766 at 2026-12-23T00:00:00Z, picks in order hdq, cbm_iec, x10_tw523, mbus, amiga_kbd, ds1302.
 
@@ -81,20 +133,34 @@ What happened during the round, published as it was recorded before any result (
 - Firmware size against the session's own forecast: hdq 106 words (forecast under 150), ds1302 324 (250 to 330) and the amiga_kbd computer 18 (about 20) inside; x10_tw523 155 (90 to 130), cbm_iec 205 (about 150 to 200), mbus 138 (about 120) and the amiga_kbd keyboard 80 (about 65) outside. Four picks missed their forecast.
 - Expected causes if a pick did not pass (an error left in a test model, program memory, speed in a device role): no pick failed, so none of them was tested by a failure.
 
+</details>
+
 ## What the history shows so far
+
+Before the draws we added 110 programs and changed no Verilog file. The hash of the Verilog files is the same before and after, and anyone can check it. We chose these protocols ourselves, so this shows less than the draws: a reader cannot see whether the circuit suited them already.
+
+<details>
+<summary>The four spans of the history, with their commits</summary>
 
 | Span | Firmware files | `src/*.v` | Limit |
 |---|---|---|---|
 | `a2aad45` to `e9ca488` | 13 to 31 (WS2812B, 1-Wire, the I2C-to-UART bridge, the generated NEC and DALI transmitters among them) | the `src/*.v` diff of `a2aad45` and `e9ca488` is empty (`src_v_sha256` `6ccf886b` for both) | chosen by the author |
 | `f08b33c` (the 512-word RTL, 2026-11-10) to `f34eee1` | 31 to 141: 110 added, 8 changed | the `src/*.v` diff of `f08b33c` and `f34eee1` is empty (`src_v_sha256` `9cff5bae` for both); only the flow setup (`src/config.json`, `src/pdn_cfg.tcl`) changed, in `ff5c909` and `7c40aac` | chosen by the author, after the RTL, with no seal |
-| `f34eee1` to the one-core RTL of `int3` (`422ec10`, merged in `0ba7952`) | 141 to 143: `usb_fs.pe` and `glitch.pe` added, `eeprom93.pe` changed to `waitp2` | the RTL changed (per-hart pin registers, extended instructions, deep capture, USB line unit, pad rule, `waitp2`); the 141 earlier files assemble to the same words with its assembler | not evidence of flexibility: the RTL was changed for these features |
+| `f34eee1` to the one-core RTL (`422ec10`, merged in `0ba7952`) | 141 to 143: `usb_fs.pe` and `glitch.pe` added, `eeprom93.pe` changed to `waitp2` | the RTL changed (per-hart pin registers, extended instructions, deep capture, USB line unit, pad rule, `waitp2`); the 141 earlier files assemble to the same words with its assembler | not evidence of flexibility: the RTL was changed for these features |
 | the one-core RTL to the RTL in `src/` | 143 to 145: `spw.pe` and `dly_train.pe` added | the RTL changed again (RMII and SpaceWire line units, SRAM data memory, 1024-word programs, the second core, reset synchronizer, delay lines); every earlier file still assembles to the same words (`test/check_asm_compat.py`) | not evidence of flexibility, for the same reason |
 
-Anyone can check the two diffs. What they cannot check is that the author did not pick protocols the RTL already suited. The procedure below removes that choice.
+</details>
+
+The procedure below removes that choice.
 
 ## 1. Freezing the RTL
 
-**Which commit.** The submitted RTL after its full set of checks: GDS and precheck, gate-level tests and the gate-level equivalence proof, and the board self test once with the submitted bit (bring-up and the SRAM self test). The author dropped the 8-hour run from these conditions on 2026-11-23, after that run had failed once (below), and decided not to repeat it. The reasons, from the records: the failed round was bring-up, whose spi check reads 32 capture entries and missed the CS rise when the host was late; that check alone, run 50,000 times on the board, failed 4 times with the 32-entry capture and 0 times with the 512-entry deep capture (`cd0aef6`), so the fault is in the check, not shown to be the chip's ([evidence](../evidence/board_selftest_soak_0eeefc8d_20261123)); and the same day the bit `0eeefc8d` of `333edc3a` ran targeted board runs, each judged by a real device or by a prediction time-stamped before it (USB, CAN, SWD, 10BASE-T transmit; the launcher sweep G6; the chip's own offset search K3 and K3b; four harts at once K2). The submitted RTL is v4, the `src/` tree `8c316b21` (STATUS revision `0x10`), unchanged since commit `9cae4381` of 2026-12-22. It has all of them: the official flow passes on it with GDS, precheck and the gate-level test (run 51475500121, [evidence](../evidence/official_ci_v4_51475500121)); its final netlist is proved sequentially equivalent to it ([evidence](../evidence/gl_equiv_4ea9936d_20261223)); its FPGA emulation (bit `27f8cb46`) passed the bring-up and the SRAM self test, three rounds in one registered run on 2026-12-25 ([evidence](../evidence/board_selftest_v4_27f8cb46_20261225)). The FPGA emulation of the v1 RTL (bit `45bdd3f5`) passed the SRAM self test 3 of 3 as registered, and its registered 8-hour soak failed after 31 minutes on one SWD read of an STM32F446 ([evidence](../evidence/board_soak_45bdd3f5_20261208)). The step before it, `333edc3a` (int8_su, STATUS revision `0x07`: the `int6` RTL with its fixes, the area reduction and the shift unit), has of the checks above GDS and precheck (the official flow, run 44564070634), the gate-level test and the gate-level equivalence proof; its bit `0eeefc8d` passed the board self test once (bring-up 15 PASS, 0 FAIL, 1 SKIP; the SRAM self test 10 of 10), and its 8-hour run failed in one bring-up round of 10,240: the spi check's 32-entry capture missed the CS rise while the host was late, a fault of the check fixed in `cd0aef6`, so no passing 8-hour run exists for this RTL; it is no longer a condition ([evidence](../evidence/board_selftest_soak_0eeefc8d_20261123)); its bits also ran SPI (among them 24 hours as SPI master, with 12 of 1,589,702 MISO transfers wrong, each the G474's reply shifted by whole bits (1 to 8), as from a slave without NSS that counted extra SCK edges; in a 30-minute rerun an extra SCK edge between transfers, on the line the chip releases, shifted one transfer by one bit on a slave without NSS and was ignored by a slave with NSS ([analysis](../evidence/board_spi24h_analysis_0eeefc8d_20261123)); that this was the cause of the 24-hour errors is not confirmed), USB, CAN, SWD and 10BASE-T transmit against real devices. Earlier candidates, kept here for the record with their frozen-file digests (below): the `src/` tree of the one-core RTL `422ec10` (git tree `6613939b`, the third integration `int3`, [revisions](verification.md#revisions)), digest `736d02cb73aed1f5466e885422f8013e9a57587cf4117916bab86a099f8aa5da`, and before it the tree of `7c40aac` (git tree `96deec95`, digest `b4867a88255cf488bfb1a3ba55befc4656bb55bd26c0320516412a275f6ccd5a`). Neither is a candidate now.
+Everything under `src/` and `macro/` is frozen, and so are the keys of `info.yaml` that choose what is built. Firmware, tests, tools and documents may change. The submitted RTL is v4, the `src/` tree `8c316b21`, unchanged since commit `9cae4381` of 2026-12-22.
+
+<details>
+<summary>Which commit and why, how it is tagged, the check and its controls</summary>
+
+**Which commit.** The submitted RTL after its full set of checks: GDS and precheck, gate-level tests and the gate-level equivalence proof, and the board self test once with the submitted bit (bring-up and the SRAM self test). The author dropped the 8-hour run from these conditions on 2026-11-23, after that run had failed once (below), and decided not to repeat it. The reasons, from the records: the failed round was bring-up, whose spi check reads 32 capture entries and missed the CS rise when the host was late; that check alone, run 50,000 times on the board, failed 4 times with the 32-entry capture and 0 times with the 512-entry deep capture (`cd0aef6`), so the fault is in the check, not shown to be the chip's ([evidence](../evidence/board_selftest_soak_0eeefc8d_20261123)); and the same day the bit `0eeefc8d` of `333edc3a` ran targeted board runs, each judged by a real device or by a prediction time-stamped before it (USB, CAN, SWD, 10BASE-T transmit; the launcher sweep G6; the chip's own offset search K3 and K3b; four harts at once K2). The submitted RTL is v4, the `src/` tree `8c316b21` (STATUS revision `0x10`), unchanged since commit `9cae4381` of 2026-12-22. It has all of them: the official flow passes on it with GDS, precheck and the gate-level test (run 51475500121, [evidence](../evidence/official_ci_v4_51475500121)); its final netlist is proved sequentially equivalent to it ([evidence](../evidence/gl_equiv_4ea9936d_20261223)); its FPGA emulation (bit `27f8cb46`) passed the bring-up and the SRAM self test, three rounds in one registered run on 2026-12-25 ([evidence](../evidence/board_selftest_v4_27f8cb46_20261225)). The FPGA emulation of the v1 RTL (bit `45bdd3f5`) passed the SRAM self test 3 of 3 as registered, and its registered 8-hour soak failed after 31 minutes on one SWD read of an STM32F446 ([evidence](../evidence/board_soak_45bdd3f5_20261208)). The step before it, `333edc3a` (STATUS revision `0x07`: the two-core RTL with its fixes, the area reduction and the shift unit), has of the checks above GDS and precheck (the official flow, run 44564070634), the gate-level test and the gate-level equivalence proof; its bit `0eeefc8d` passed the board self test once (bring-up 15 PASS, 0 FAIL, 1 SKIP; the SRAM self test 10 of 10), and its 8-hour run failed in one bring-up round of 10,240: the spi check's 32-entry capture missed the CS rise while the host was late, a fault of the check fixed in `cd0aef6`, so no passing 8-hour run exists for this RTL; it is no longer a condition ([evidence](../evidence/board_selftest_soak_0eeefc8d_20261123)); its bits also ran SPI (among them 24 hours as SPI master, with 12 of 1,589,702 MISO transfers wrong, each the G474's reply shifted by whole bits (1 to 8), as from a slave without NSS that counted extra SCK edges; in a 30-minute rerun an extra SCK edge between transfers, on the line the chip releases, shifted one transfer by one bit on a slave without NSS and was ignored by a slave with NSS ([analysis](../evidence/board_spi24h_analysis_0eeefc8d_20261123)); that this was the cause of the 24-hour errors is not confirmed), USB, CAN, SWD and 10BASE-T transmit against real devices. Earlier candidates, kept here for the record with their frozen-file digests (below): the `src/` tree of the one-core RTL `422ec10` (git tree `6613939b`, the third one-core integration, [revisions](verification.md#revisions)), digest `736d02cb73aed1f5466e885422f8013e9a57587cf4117916bab86a099f8aa5da`, and before it the tree of `7c40aac` (git tree `96deec95`, digest `b4867a88255cf488bfb1a3ba55befc4656bb55bd26c0320516412a275f6ccd5a`). Neither is a candidate now.
 
 **What is frozen.** Every file under `src/` (RTL and flow setup) and `macro/`, and the keys of `info.yaml` that choose what is built: `tiles`, `top_module`, `clock_hz`, `source_files`. Firmware, tests, tools and documents may change after the freeze.
 
@@ -137,9 +203,14 @@ The job is not in `.github/workflows/`; on this tree it would fail, because the 
 
 **Controls of the check** (2026-11-12, in a scratch clone with a test tag; the real repository has no tag): the tagged commit and a commit that changes only `README.md` pass; a comment line added to `src/pe_fifo.v`, `clock_hz` changed and a file added to `source_files` each fail; a changed `description` in `info.yaml` passes. The script's digest at `7c40aac` equals the shell command's.
 
+</details>
+
 ## 2. The candidate list and the commitment
 
-[`heldout/candidates.tsv`](../heldout/candidates.tsv) lists 28 candidates: the two firmware candidates the author's protocol survey left open (M-Bus, SPI PSRAM in QPI mode) and 26 protocols outside that survey. At the commit that adds it, its SHA-256 is `2ea0b1de277a5dfd260176f18f5bea8b600fbd507a6c28051919b9cfa5e2d782`. None of the 28 has a firmware, a test or a protocol page here (searched by name in `firmware/`, `docs/`, `test/` and `tools/` before the list was written).
+[`heldout/candidates.tsv`](../heldout/candidates.tsv) lists 28 candidates: the two firmware candidates the author's protocol survey left open (M-Bus, SPI PSRAM in QPI mode) and 26 protocols outside that survey. At the commit that adds it, its SHA-256 is `2ea0b1de277a5dfd260176f18f5bea8b600fbd507a6c28051919b9cfa5e2d782`. None of the 28 had a firmware, a test or a protocol page here then (searched by name in `firmware/`, `docs/`, `test/` and `tools/` before the list was written).
+
+<details>
+<summary>What was let in, what was left out, and how the list was fixed</summary>
 
 **Inclusion.** A candidate needs new behaviour at the pins: framing, line coding, a timing rule, arbitration or a turnaround that no firmware here has. It must have a public source (a data sheet, an application note, an RFC or a free specification) from which a test model can be written independently of the firmware; rows that rely on secondary descriptions say so.
 
@@ -170,7 +241,14 @@ git add heldout/commitment_v4.json && git commit && git push      # public, befo
 
 `k` = 8, set by the author. The commitment's SHA-256 goes into the freeze tag message. Git dates are set by whoever commits, so the time anchor is the push to the public repository (its time is visible on GitHub), and optionally a public timestamp of the hash (for example OpenTimestamps).
 
+</details>
+
 ## 3. The draw
+
+The random source is drand, a public network that publishes a new value every 30 seconds. `tools/heldout.py` turns the value into the picks, and anyone can check the draw again without a network: `python3 tools/heldout.py verify heldout/record.json`.
+
+<details>
+<summary>The rule, the commands, the check of the signature, the controls</summary>
 
 **Beacon.** drand, the public randomness of the League of Entropy: a new value each round, unknown before its round is published. Round r is published at genesis + (r - 1) x period, so the commitment's draw time fixes the round (`tools/heldout.py round`). The chain hash, genesis time and period are copied from `https://api.drand.sh/<chain hash>/info` when the commitment is made. The commitment uses the 30-second default chain (`8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce`, genesis 1595431050, scheme pedersen-bls-chained), read from `https://api.drand.sh/info` on 2026-11-18; in v4 the draw is round 6723326 at 2026-12-13T03:00:00Z, at least 24 hours after the freeze tag, which must therefore be pushed by 2026-12-12T03:00Z (12:00 KST; `tools/heldout.py verify` checks only that the tag comes before the round, so the 24 hours are kept by hand). The SHA-256 of the commitment is timestamped with OpenTimestamps (`heldout/commitment_v4.json.ots`; `ots verify <file>.ots`), so its existence before the freeze can be checked without this repository's history. A round is read from
 
@@ -204,7 +282,14 @@ Controls of the verifier (2026-11-12, scratch clone, made-up chain values, not d
 
 **Alternative: a person chooses.** The author, or better a person outside the team, picks `k` ids from the committed list after the freeze and publishes them at once (or publishes `tools/heldout.py seal --salt <s> <ids>` first and reveals the ids and salt later). The record then has `"method": "chosen"`, `"chooser"`, `"chosen_utc"` and, if sealed, `"salt"` and `"sealed_sha256"`; the verifier checks the picks against the list, `k`, the seal and the freeze time. This is weaker than the beacon: the chooser knows the design and can pick what suits it.
 
+</details>
+
 ## 4. Implementing the picks with firmware only
+
+Only firmware, tests, tools and documents change. A pick is never dropped or swapped: one that cannot be done is recorded as a failure with its cause. Each gets tests written from its source, and copies with planted errors that these tests must notice.
+
+<details>
+<summary>All the rules of a pick</summary>
 
 - Only firmware, tests, tools and documents change; the CI freeze check stays green.
 - Each pick gets a test model written from its cited source, at least two planted-bug controls that must fail, clock-exact checks of its timed outputs (`test/edge_log.v`), and a protocol page like the others.
@@ -225,7 +310,12 @@ The record, `heldout/record.json`, holds the draw and is kept byte for byte, bec
 |---|---|---|---|---|
 | (every failed attempt, not only the last) | | | | |
 
+</details>
+
 ## 5. Order of events
+
+<details>
+<summary>The plan as it was written before the third round</summary>
 
 1. Finish the RTL and its checks. The decision is made: the submitted RTL is the last of the planned RTL steps (section 1).
 2. Commit the commitment (`commitment_v4.json` in `heldout/`, written by `tools/heldout.py commit`; done 2026-12-10) and push it publicly.
@@ -237,14 +327,22 @@ The record, `heldout/record.json`, holds the draw and is kept byte for byte, bec
 
 The competition deadline is 2027-01-18; steps 4 to 7 need several days of work, so the freeze has to come well before it: the committed round is published 2026-12-13T03:00Z, so the freeze tag is pushed by 2026-12-12 12:00 KST.
 
+</details>
+
 ## 6. What this does not show
 
-- The list is the author's. A draw from it is no harder than the list; the inclusion and exclusion rules are written above so a reader can judge what was left out.
+- The list of the draws is the author's. A draw from it is no harder than the list; the rules for what was let in and left out are written above, so a reader can judge it.
+- The RTL changed after the list was written, and before it was frozen. None of the changes was made for a protocol of the list, but the history cannot show that (section 2). Two later steps answer a part of this: the sigrok list, taken whole, and the fifth round, whose protocols did not exist.
 - Git times prove nothing alone; the public push and any public timestamp are the anchors.
 - The firmware was written with AI assistance like the rest of the repository (`docs/ai-use.md`); the times are those of the AI sessions.
 - Running the picks on the FPGA boards is optional and is reported per pick.
 
 ## Rehearsal (2026-11-20)
+
+Before the draw, the procedure was tried once on two protocols that are not in the list: the Sensirion SHT1x sensor and the ZACwire output of a temperature sensor. It took 35 and 39 minutes. It is a rehearsal and not evidence of flexibility: the protocols were chosen, not drawn.
+
+<details>
+<summary>The protocols, the time boxes, every failed attempt, and where it got stuck</summary>
 
 Before the draw, the procedure of section 4 was run once on two protocols that are not in the candidate list, to see how long a pick takes, where it gets stuck and which tools are missing. \
 It is a rehearsal and not evidence of flexibility: the protocols were chosen, not drawn, and there is no freeze tag. \
@@ -293,7 +391,14 @@ The boxes overlapped: ZACwire was written while the SHT1x simulations ran.
 - Two modules started from `test/` at once share `sim_build` and `results.xml`; the private run directory of the protocol pages avoids it.
 - The controls had no shared runner: `test/controls_gaps.sh` is tied to `docs/test_gaps.md`, so a scratch script made the firmware copies, and its first count of failures was wrong (`grep -c ... || echo 0` printed two numbers).
 
+</details>
+
 ### To fix before the draw
+
+The rehearsal showed eight points to correct, and all were corrected before the first draw.
+
+<details>
+<summary>The eight points</summary>
 
 1. A source step at the start of each box: download every source of the pick, record URL, version, date and SHA-256 in the record before any code. Done (2026-11-20): `tools/sources.py add`, one line per file in `docs/sources.tsv`, hashes and metadata only (section 4).
 2. `tools/petime.py`: carry the range of a register pair into `tsetr`, so that a measured period checked against a lower bound is decided. Done (2026-11-21): the period of a `tsetr` is the range its two registers allow ([petime.md](petime.md#the-period-of-tsetr-as-a-range-2026-11-21)); `zacwire.pe` and `i2s.pe` go from `UNDECIDED` to `PASS`, no verdict goes the other way over the 152 firmware files, and `test_petime_edges` has a program for it that the old tool fails.
@@ -303,3 +408,5 @@ The boxes overlapped: ZACwire was written while the SHT1x simulations ran.
 6. Section 4: any change of a test model after a failing run is listed with the line of the source it follows, before the run is repeated. Done (2026-11-21): the bullet on changes of a test model; the two such changes of the rehearsal are the rows of 05:18 and 05:31 above.
 7. Done (2026-11-20): the author set the time box of section 4 to 8 working hours per pick; 6 hours was ample for these two small protocols, which says nothing about the hard rows of the list.
 8. Plan the simulation time: allow a model to shorten long device times (as the SHT1x measurement here) if a separate test covers the firmware's real time-out. Done (2026-11-21): the bullet on simulation time, 2,400 s of wall time per module, the shard budget; the two rehearsal modules took 299 s and 727 s.
+
+</details>

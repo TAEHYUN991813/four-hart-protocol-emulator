@@ -29,7 +29,7 @@ other hart one clock later ("visible to a load of either hart in the next tick")
 pins and `ui[7:3]` pass two synchronizer flip-flops, so an instruction at edge k sees the
 level the pin had between edges k - 3 and k - 2.
 
-Since branch `int5` the program memory has 1024 words in two segments of 512: the model's
+The program memory has 1024 words in two segments of 512: the model's
 PC and return address have 10 bits, the next word and the near branches, `djnz` and
 `jtab` stay in the segment of the PC (`isa._seg`), and the rows `ljmp`, `lcall`, `ldx` and
 `stx` (opcode 0xF) are in the decode table. The model holds the whole 1 KB of the core's
@@ -39,7 +39,7 @@ into pages 2 and 3 follows the frame buffer rule. The generator (`gen.py`) puts 
 segment and uses `ldx`/`stx` on random bytes; the test bench fills the rest of the SRAM
 first, as it has no reset.
 
-Since branch `int5` (part A) the chip has two cores. `peiss.Chip` steps two `Machine`s (one per
+The chip has two cores. `peiss.Chip` steps two `Machine`s (one per
 core, each with its program, shared SRAM and host FIFOs) on the same edges and adds what
 they share: the pads (the wired AND of four harts, one set of pad registers), the general
 outputs and the launcher reference (a write of core 0 wins in the same clock), the
@@ -52,7 +52,7 @@ them in one clock; both programs share the pin roles), the host feeding and read
 cores' FIFOs over SPI, and every edge compares all four harts, both register files, the
 pads, the shared registers, the six FIFO counts, the synchronizers and the bus.
 
-Since branch `int5` part D1 the model has the eight delay line registers of [dly.md](dly.md)
+The model has the eight delay line registers of [dly.md](dly.md)
 (`Machine.dly`, one set for both cores in `Chip`) and the rows `dlyw`, `dlyr` and
 `dlyr.cal`: a write lands at the end of its edge, a read of the same edge sees the old
 byte, core 0's write of a register wins over core 1's in the same clock, a soft reset
@@ -66,7 +66,7 @@ one register in the same clock with the default seeds. The row `pelper` (v4) rea
 `Machine.pel_per`: the model has no launcher, so `test_iss_chip` sets it from the RTL's
 estimate before every edge, and compares the read and its timing, not the estimate.
 
-Since branch `int5` the data memory and the frame buffer are one SRAM per core
+The data memory and the frame buffer are one SRAM per core
 (`src/pe_shm.v`): a load reads it at the edge that ends its cycle and its byte reaches the
 register at the next edge, in the other hart's cycle. The model keeps that byte in
 `Machine.late` for one edge and writes it after the other hart's instruction, so the
@@ -75,7 +75,7 @@ register file matches the RTL at every edge; the loading hart cannot see the dif
 the SRAM, so it has no steals: the differential test checks that the RTL's sticky steal
 flag stayed 0 in every seed.
 
-Since branch `int6` each hart has the fractional tick generator of [tickgen.md](tickgen.md):
+Each hart has the fractional tick generator of [tickgen.md](tickgen.md):
 `Machine.tg` holds one `tickgen_model.TickGen` per hart (the clock-exact model the generator's own
 tests compare with the RTL), stepped at every edge with `run` = the hart's run bit and not halted,
 and with the write or take of the hart's instruction of that edge; the rows are `tfn`, `tfk`,
@@ -129,7 +129,7 @@ returns a stall cause, and must not change state when it stalls.
 | `twait` | wait until the timer is 1 or less, then reload the period; 0 means late (sticky flag) | doc "Timing", derived below |
 | `tgeth`, `tgetl rd` | high / low byte of the count, before this tick's decrement | doc; `autobaud.pe` (0xFFFF - count = ticks) |
 | `waitp[.to][.frz] pin,lvl` | stall until the pin is lvl; `.to`: give up with Z=1 when the timer is 1 or less, Z=0 on a match; `.frz`: freeze the timer on the match | doc; Z=0 on a match: `autobaud.pe` "waitp.to RX, 0 / jz idle2" |
-| `waitp2[.to][.frz] pa,la,pb,lb` | stall until pin pa is la or pin pb is lb; C = 1 when pb is lb as it ends, C = 0 when only pa is, or on a timeout; `.to` and `.frz` as `waitp` (branch `int3`, [revisions](verification.md#revisions)) | doc (`docs/architecture.md`) |
+| `waitp2[.to][.frz] pa,la,pb,lb` | stall until pin pa is la or pin pb is lb; C = 1 when pb is lb as it ends, C = 0 when only pa is, or on a timeout; `.to` and `.frz` as `waitp` ([revisions](verification.md#revisions)) | doc (`docs/architecture.md`) |
 | `rxb[.nb] rd`, `txb[.nb] rs` | move a byte, Z=0; FIFO empty / full: stall, or with `.nb` Z=1 | doc; Z=0 for the blocking form: choice 4 |
 | `ld`, `st` | the address map of the doc (data memory, frame buffer); a frame buffer store is dropped while the capture or the Ethernet blocks own it | doc "Load/store address space" |
 | `crc[.lsb] rd,n`, `crcset`, `crcpoly`, `crcgh`, `crcgl` | n bits of rd MSB or LSB first through the 16-bit register | doc "CRC" |
@@ -220,7 +220,7 @@ with the inputs the RTL saw before it. Compared at every edge:
   general outputs, the launcher reference, both FIFO counts, both synchronizer outputs and
   the pin bus of `tb.v`
 - the data memory and the frame buffer, words 0 to 63 and 256 to 319 of the shared SRAM
-  model (`u_shm.u_sram.u_sram.i_SRAM_1P_behavioral_bm_bist.memory`, branch `int5`; before,
+  model (`u_shm.u_sram.u_sram.i_SRAM_1P_behavioral_bm_bist.memory`; in earlier revisions,
   `u_data.flat` and `u_capture.u_mem.flat`): the stored byte after every store of the
   model, all 256 bytes after a store only the RTL made, and all at the end of the seed,
   with the steal flag (`steal_s`) 0
@@ -353,7 +353,7 @@ FAIL; all do (`python3 iss_mutants.py --seeds 0-79 --jobs 1`, 1 min 42 s in all)
 | `dm_map_a0` | byte 0xA0 goes to the frame buffer instead of data byte 32 | FAIL | seed 37, edge 581: hart 1 r0 after `ld r0,[r1]` |
 | `model_sub_carry` | the model's `sub` sets C when a > b (RTL unchanged) | FAIL | seed 5, edge 509: hart 1 C |
 
-On `adv` the list has six more controls for the new hardware (`pin_high_wins`, `pin_shared_oe`, `adc_no_cin`, `par_7bit`, `jtab_no_plus1`, `tpre_ignored`), and `shout_od` follows the per-hart register names; the adv results are in "The adv extensions in the model" below.
+With the extended instructions the list has six more controls for the new hardware (`pin_high_wins`, `pin_shared_oe`, `adc_no_cin`, `par_7bit`, `jtab_no_plus1`, `tpre_ignored`), and `shout_od` follows the per-hart register names; their results are in "The extended instructions in the model" below.
 
 `dm_map_a0` first escaped: 80 seeds passed. Coverage then only had a bin per address
 region, and no `ld`/`st` touched the edge byte 0xA0. The region edges became coverage
@@ -376,19 +376,21 @@ silent the RTL does what the model's choices above say. Differences in the text:
 | `docs/architecture.md` | flags of `ldi`, `mov`, the logic instructions, `test`, `djnz`; `rel` and the output bit; registers and pins after soft reset; when the timer counts | the RTL behaves as choices 1 to 8 above | document gaps |
 | `src/pe_hostif.v` comments, lines 144 and 152 | data memory "address in prog_addr[4:0]", frame write address "reuses prog_addr[4:0]" | `project.v` uses `prog_addr[6:0]` (128-byte data memory, decoded on `prog_addr[7:0]`) and `prog_addr[5:0]` (64 frame words) | stale comments from the 32-byte data memory and 64-byte frame buffer; behaviour right |
 
-No RTL bug candidate came up, so there is no reproduction program to report. On `adv` the
+No RTL bug candidate came up, so there is no reproduction program to report. With the extended instructions the
 document gaps are filled in `docs/architecture.md` ("Flags and state", and the `waitp.to` and
 `tset` rows) and the two `pe_hostif.v` comments name `prog_addr[7:0]`/`[6:0]` and `[5:0]`.
 
-## The adv extensions in the model
+<a id="the-adv-extensions-in-the-model"></a>
 
-The `adv` branch added per-hart pin registers (the pins are the wired AND of both harts),
+## The extended instructions in the model
+
+The extended instruction set added per-hart pin registers (the pins are the wired AND of both harts),
 a timer prescaler per hart (`tpre`), `adc`, `sbc`, `cpc`, `rlc`, `rrc`, `par` and the table
 jump `jtab` (`docs/architecture.md`, Extended instructions). In the model:
 
 | Change | Model |
 |---|---|
-| Pin registers per hart | `Hart.out`, `Hart.oe`; `low`, `high`, `rel`, `shout`, `wrp`, `woe` write the running hart's own pair; `Machine.pin_out` and `pin_oe` are pad registers that follow the wired AND of the two (high only when some hart drives high and none low), with the two staged moves of the pad timing rule (`docs/dual_role.md`, branch `int3`): release -> high sets the output bit one clock before the enable, high -> release clears the enable one clock before the output bit |
+| Pin registers per hart | `Hart.out`, `Hart.oe`; `low`, `high`, `rel`, `shout`, `wrp`, `woe` write the running hart's own pair; `Machine.pin_out` and `pin_oe` are pad registers that follow the wired AND of the two (high only when some hart drives high and none low), with the two staged moves of the pad timing rule (`docs/dual_role.md`): release -> high sets the output bit one clock before the enable, high -> release clears the enable one clock before the output bit |
 | `tpre n` | `Hart.psc` = n, `Hart.pre` = 0. The count drops only when `pre` is at the last tick of the unit (`Hart.ptick`), and `twait`/`waitp.to` end only there; `pre` counts in every tick the hart runs and restarts at `tset`, `tsetr`, `tpre` |
 | `adc`, `sbc`, `cpc` | C in; C out is the carry, or the borrow for `sbc`/`cpc`; Z from the 8-bit result; `cpc` writes nothing |
 | `rlc`, `rrc` | rotate through C |
@@ -405,14 +407,14 @@ instruction that reads it, the first and a later `jtab` entry, `tpre` with every
 prescaled, and the nine pairs (release, low, high) of the writing hart's drive of a pin
 against the other hart's drive of the same pin: 260 goal bins in all.
 
-Results on the adv RTL with the generator as committed (from `test/`, same commands as above):
+Results on the RTL with these instructions, with the generator as committed (from `test/`, same commands as above):
 
 | Run | Seeds | Coverage | Program clocks compared | Time |
 |---|---|---|---|---|
 | from seed 0 with `ISS_COV_GOAL=1` | 0 to 477 | 260/260, reached at seed 477 | 878,375 | 8 min 31 s |
 | fixed range | 5,000 to 5,499 | 260/260, reached after 290 seeds | 848,036 | 8 min 37 s |
 
-On the integrated RTL (branch `int1`: the adv RTL with the deep capture; RTL, model and
+On the integrated RTL (that RTL with the deep capture; RTL, model and
 generator of commit `6df5330`, unchanged in `9ff59e6`), the same commands, each on its own
 simulator beside other jobs:
 
@@ -423,17 +425,17 @@ simulator beside other jobs:
 | fixed range | 1,500 to 1,999 | 259/260, all but `rxb_both_adjacent` | 744,431 | 8 min 3 s |
 
 1,478 seeds and 2.4 million clocks without a mismatch; the three runs together hit all 260
-bins, `rxb_both_adjacent` once. The first run equals the adv run clock for clock. The
+bins, `rxb_both_adjacent` once. The first run equals the run above clock for clock. The
 module's default run (seeds 0 to 49 and both firmware tests) passes, and the controls below
 are detected again, each at the same seed and edge.
 
-On branch `int2` (the `int1` RTL with the USB full-speed line unit, which no generated
+On the next RTL (the integrated one with the USB full-speed line unit, which no generated
 program selects; RTL of commit `08ed440`, model and generator unchanged) the run from seed 0
 with `ISS_COV_GOAL=1` again reaches 260/260 at seed 477 with the same 878,375 clocks and no
 mismatch (4 min 53 s of simulation, 2026-11-11), the default run passes (50 seeds, 79,730
-clocks, 247/260), and the 13 controls are detected at the same seeds and edges as on `int1`.
+clocks, 247/260), and the 13 controls are detected at the same seeds and edges as on the integrated RTL.
 
-On branch `int3` the model has two more changes, both in the RTL too:
+The model then got two more changes, both in the RTL too:
 
 | Change | Model |
 |---|---|
@@ -442,10 +444,10 @@ On branch `int3` the model has two more changes, both in the RTL too:
 
 The generator adds a `waitp2` block: without `.to` one of the two pins is a toggling test pin, so the wait always ends; with `.to` after a period of at most 40 ticks; `.frz` a quarter of the time with a timer read after it; a `jc` or `jnc` on the result. Coverage adds the four `waitp2` rows, its stall cause, its flag results with `.to` (Z0C0, Z0C1, Z1C0), a wake by the first pin, the second and both in one tick, by either pin after waiting, the timeout after waiting, and `.frz` on a match: 275 goal bins. `python3 -m peiss.gen --check 1000`: all programs halt, 746 clocks on average, 14,356 at most, 2.9 s; the model alone hits 273/275 (all but the two host bins the test bench makes).
 
-Results on the int3 RTL (2026-11-12): from seed 0 with `ISS_COV_GOAL=1`, 275/275 at seed 247, 358,172 clocks, no mismatch (2 min 12 s); fixed range seeds 1,000 to 1,499: 275/275, 817,014 clocks, no mismatch (4 min 56 s); the module's default run passes (3 tests). Two more controls, each detected: `pad_up_both` (release -> high changes both pad bits at one edge; seed 1, edge 623: `pin_oe` model 0x0, RTL 0x10) and `waitp2_c_first` (C names the first pin; seed 3, edge 728: hart 0 C model 0, RTL 1). On F5t-d66 (`834e279`) `waitp2_c_first` no longer applied (the instruction additions made the line `if (ins[5] && !ins[3])`; `iss_mutants.py` stops on a change that does not match once); rewritten on 2026-11-18 and detected again (seed 6, edge 494: hart 0 C model 1, RTL 0), and the same on the area-reduced RTL (`2ad37f2`). All 15 controls of `test/iss_mutants.py` (14 RTL changes and the wrong model) are detected with seeds 0 to 79 (124 s with one job); the seeds and edges of the first mismatch moved from the table below because the generator's random stream changed with the new block (for example `pin_high_wins` at seed 2, edge 568).
+Results with these two changes (2026-11-12): from seed 0 with `ISS_COV_GOAL=1`, 275/275 at seed 247, 358,172 clocks, no mismatch (2 min 12 s); fixed range seeds 1,000 to 1,499: 275/275, 817,014 clocks, no mismatch (4 min 56 s); the module's default run passes (3 tests). Two more controls, each detected: `pad_up_both` (release -> high changes both pad bits at one edge; seed 1, edge 623: `pin_oe` model 0x0, RTL 0x10) and `waitp2_c_first` (C names the first pin; seed 3, edge 728: hart 0 C model 0, RTL 1). On F5t-d66 (`834e279`) `waitp2_c_first` no longer applied (the instruction additions made the line `if (ins[5] && !ins[3])`; `iss_mutants.py` stops on a change that does not match once); rewritten on 2026-11-18 and detected again (seed 6, edge 494: hart 0 C model 1, RTL 0), and the same on the area-reduced RTL (`2ad37f2`). All 15 controls of `test/iss_mutants.py` (14 RTL changes and the wrong model) are detected with seeds 0 to 79 (124 s with one job); the seeds and edges of the first mismatch moved from the table below because the generator's random stream changed with the new block (for example `pin_high_wins` at seed 2, edge 568).
 
 No mismatch, and `test_iss_firmware_uart` and `test_iss_firmware_crc` pass in lockstep. Earlier
-versions of the adv generator ran 5,880 more seeds without a mismatch (seeds 0 to 3,999, 0 to
+versions of that generator ran 5,880 more seeds without a mismatch (seeds 0 to 3,999, 0 to
 879, 1,000 to 1,499 and 2,000 to 2,499, 9.1 million clocks): they reached 259/260, all but
 `rxb_both_adjacent`, the weak bin of the section above. Two changes closed it and a rare flag
 corner: half of the polling loops now wait one timer period first and then only take bytes, so
@@ -454,7 +456,7 @@ before `adc`, `sbc` and `cpc` and picks the pairs where the carry in decides a z
 (`cpc` with Z=1 and C=1 needs 0 - 0xFF - 1). `python3 -m peiss.gen --check 1000` now gives 959
 clocks on average and 49,605 at most (a prescaled pause before a polling loop), 4.8 s.
 
-Controls on the adv RTL (`python3 iss_mutants.py --seeds 0-79 --jobs 1`); the six for the adv
+Controls on the RTL with the extended instructions (`python3 iss_mutants.py --seeds 0-79 --jobs 1`); the six for the extended
 hardware are `pin_high_wins` to `tpre_ignored`:
 
 | Control | Change | Result | First mismatch |

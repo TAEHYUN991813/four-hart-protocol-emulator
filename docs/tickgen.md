@@ -1,13 +1,8 @@
-# Fractional tick generator (R7) and `twait.f`
+<a id="fractional-tick-generator-r7-and-twaitf"></a>
 
-An FPGA's clock manager (MMCM) makes a clock of any frequency with a fractional divider. This
-chip has one 50 MHz clock and no PLL, so the same job is done with a clock enable: each hart
-gets `src/pe_tickgen.v`, a generator of ticks at fclk / (N + k/M), and an instruction
-`twait.f` that waits for the next tick. A firmware can then send and sample at any baud rate
-or audio rate with a mean error of zero, where the hart timer (`tset`/`twait`) can only use
-whole 40 ns ticks. Branch `int6u` developed and verified the generator and the instruction
-model on their own; branch `int6_tick` connects them to `pe_core.v` of int5f `f5f5660`, one
-generator per hart (see [Integration](#integration-int6)).
+# Fractional tick generator and `twait.f`
+
+Each hart has a generator of ticks at fclk / (N + k/M), `src/pe_tickgen.v`, and an instruction `twait.f` that waits for the next tick. A firmware uses it to send and sample at any baud or audio rate with a mean error of zero. The hart timer (`tset`/`twait`) can only use whole 40 ns ticks. The chip has one 50 MHz clock and no PLL, so the generator is a clock enable.
 
 Numbers are labelled **[measured]** (a run of the tests or tools named next to them), **[calculated]**
 (arithmetic on measured or specified values) or **[estimate]**.
@@ -37,11 +32,11 @@ growth: it accumulates only as that ppm times the elapsed time.
 
 ### Circuit
 
-The same as the shift unit's unit timer (`src/pe_pblock.v` on branch `su`): a down counter with a
+The same as the unit timer of the Protocol Block (`src/pe_pblock.v`): a down counter with a
 `last` flag, and the carry as a one-clock extension at the end of a period (`xc`), so no
 adder follows the compare. At the end of a period the accumulator becomes acc + k or
-acc + k - M (carry) and `xc` takes the carry for the next period. Unlike the SU the generator
-keeps no M - k register (the first version did: 86 flip-flops, 9,053 um^2; this one 72 and
+acc + k - M (carry) and `xc` takes the carry for the next period. Unlike that timer the generator
+keeps no M - k register (a version with one took 86 flip-flops and 9,053 um^2; this one 72 and
 7,734 um^2, see [Area](#area-and-timing)).
 
 ## Interface
@@ -66,7 +61,7 @@ keeps no M - k register (the first version did: 86 flip-flops, 9,053 um^2; this 
 | `twait.f` | `0xF0E8` | wait until a tick is pending, use it | kept (like `twait`) | 1, or until the tick |
 | `twait.f.nb` | `0xF0E9` | use a pending tick if there is one, never wait | Z = 1: none was pending | 1 |
 
-`ra` sits in bits 10:8 and `rb` in bits 2:0, where int5's `ldx`/`stx` keep `rd` and `ra`, so
+`ra` sits in bits 10:8 and `rb` in bits 2:0, where `ldx`/`stx` keep `rd` and `ra`, so
 `pe_core` already forms `{r[ins[10:8]], r[ins[2:0]]}` for opcode 0xF. The other words of the
 group (`1111 0xxx 1110 1xxx` but 0xF0E8 and 0xF0E9) are reserved and do nothing.
 
@@ -102,8 +97,8 @@ A hart acts only at its own clock edge, every second clock, and `ready` is a reg
 `twait.f` ends 1 or 2 clocks after the tick's edge. The pin edges a firmware makes after
 `twait.f` therefore lie within 2 clocks peak to peak of the ideal line (+-1 clock around its
 centre), and consecutive edges are N - 1 to N + 2 clocks apart, always even [measured,
-`test_rates`]. The mean stays exact. The R2 proposal's `.h` pin writes (one clock later, in
-the other hart's slot) could take the remaining clock: with the tick's phase within the hart's
+`test_rates`]. The mean stays exact. The `.h` pin writes (one clock later, in
+the other hart's slot, [isa3.md](isa3.md)) could take the remaining clock: with the tick's phase within the hart's
 tick known, a firmware would choose the `.h` form to put each edge on the 20 ns grid
 [not built].
 
@@ -161,45 +156,33 @@ sketch at 921,600 bit/s. The same loop with
 
 ## 0xF allocation
 
-Opcode 0xF as int5 and int6 built it and as the proposals use it (`tools/tickgen_model.py`,
+Opcode 0xF as built (`tools/tickgen_model.py`,
 `ALLOC_0XF`; `python3 tools/tickgen_model.py alloc` checks all 4,096 words: **no word is
 claimed twice** [measured]):
 
 | Instruction | Bits 15..0 | Words | Source |
 |---|---|---|---|
-| `ljmp t` | `1111 10tt tttt tttt` | 1,024 | int5 C (built) |
-| `lcall t` | `1111 11tt tttt tttt` | 1,024 | int5 C (built) |
-| `ldx rd,p:[ra]` | `1111 0ddd 0pp0 0rrr` | 256 | int5 C (built) |
-| `stx rs,p:[ra]` | `1111 0sss 1pp0 0rrr` | 256 | int5 C (built) |
-| `dlyr rd,sel`, `dlyr.cal rd` | `1111 0ddd 0q00 1ccc` | 128 | int5 D (built); q = 1 with ccc = 1 to 3 is `pelper` (v4) |
-| `dlyw sel,rs` | `1111 0sss 1000 1ccc` | 64 | int5 D (built) |
-| `pbread[.nb] rd,sel` | `1111 0ddd 0nS1 cccc` | 512 | SU (proposal, `docs/pblock.md` on branch `su`) |
-| `pbwrite[.nb] sel,rs` | `1111 0sss 1nS1 cccc` | 512 | SU (proposal) |
-| `tfn ra,rb` | `1111 0aaa 0010 1bbb` | 64 | R7 (int6, built) |
-| `tfk ra,rb` | `1111 0aaa 0110 1bbb` | 64 | R7 (int6, built) |
-| `tfm ra,rb` | `1111 0aaa 1010 1bbb` | 64 | R7 (int6, built) |
-| `twait.f`, `twait.f.nb` | `1111 0000 1110 100n` | 2 | R7 (int6, built) |
-| reserved (R7 group) | `1111 0xxx 1110 1xxx`, other 62 | 62 | R7, no-op |
+| `ljmp t` | `1111 10tt tttt tttt` | 1,024 | built |
+| `lcall t` | `1111 11tt tttt tttt` | 1,024 | built |
+| `ldx rd,p:[ra]` | `1111 0ddd 0pp0 0rrr` | 256 | built |
+| `stx rs,p:[ra]` | `1111 0sss 1pp0 0rrr` | 256 | built |
+| `dlyr rd,sel`, `dlyr.cal rd` | `1111 0ddd 0q00 1ccc` | 128 | built; q = 1 with ccc = 1 to 3 is `pelper` |
+| `dlyw sel,rs` | `1111 0sss 1000 1ccc` | 64 | built |
+| `pbread[.nb] rd,sel` | `1111 0ddd 0nS1 cccc` | 512 | Protocol Block, built ([pblock.md](pblock.md)) |
+| `pbwrite[.nb] sel,rs` | `1111 0sss 1nS1 cccc` | 512 | Protocol Block, built |
+| `tfn ra,rb` | `1111 0aaa 0010 1bbb` | 64 | tick generator, built |
+| `tfk ra,rb` | `1111 0aaa 0110 1bbb` | 64 | tick generator, built |
+| `tfm ra,rb` | `1111 0aaa 1010 1bbb` | 64 | tick generator, built |
+| `twait.f`, `twait.f.nb` | `1111 0000 1110 100n` | 2 | tick generator, built |
+| reserved (tick group) | `1111 0xxx 1110 1xxx`, other 62 | 62 | no-op |
 | **free** | `1111 0xxx 1100 1xxx` | 64 | |
 
 By field: `ins[11]` = 1 jumps; with `ins[11]` = 0, `ins[4:3]` = 00 is `ldx`/`stx`, `ins[4]` =
-1 the SU, and `ins[4:3]` = 01 is shared by the delay line (`ins[5]` = 0, `dlyw` only with
+1 the Protocol Block, and `ins[4:3]` = 01 is shared by the delay line (`ins[5]` = 0, `dlyw` only with
 `ins[7:5]` = 100) and the tick generator (`ins[5]` = 1). The free 64 words are `ins[7:5]` = 110
 with `ins[4:3]` = 01.
 
-The decoder of int5f `f5f5660` took the whole `ins[4:3]` = 01 group for the delay line and
-chose by `ins[7]` alone: there `tfn` and `tfk` were `dlyr` (into `ra`), and `tfm`, `twait.f`,
-`twait.f.nb`, the reserved and the free words were `dlyw`. int6 narrows the delay line decode to its
-own rows (`dlyw` only with `ins[7:5]` = 100, `dlyr` with `ins[7]` = 0 and `ins[5]` = 0), so the
-free words now do nothing. `tools/tickgen_model.py` has both decoders (`int5_decode`,
-`int6_expect`); `test_alloc_0xf` checks them against the table, and
-`test_tickgen_chip.test_tick_decode_all` runs all 2,048 words with `ins[11]` = 0 on the chip RTL,
-reads the operation from the decoder's control signals, and finds it equal to the table for
-every word [measured: 1,150 no-ops, 256 `ldx`, 256 `stx`, 128 `dlyr`, 64 `dlyw`, 64 each of
-`tfn`, `tfk`, `tfm`, one each of `twait.f`, `twait.f.nb`]. No firmware used the R7 words
-(`test/check_asm_compat.py --rev f5f5660`, below). An older proposal in `RTL_NEXT.md` 2.4 put the
-SU configuration at `1111 0sss 0001 cccc` / `1111 0ddd 1001 cccc`; the SU proposal replaced it
-with the rows above (`docs/pblock.md` on the unmerged branch `su`).
+The delay line decode covers only its own rows (`dlyw` only with `ins[7:5]` = 100, `dlyr` with `ins[7]` = 0 and `ins[5]` = 0), so the free words do nothing. `tools/tickgen_model.py` has the decoder before the tick generator and the one with it (`int5_decode`, `int6_expect`); `test_alloc_0xf` checks them against the table, and `test_tickgen_chip.test_tick_decode_all` runs all 2,048 words with `ins[11]` = 0 on the chip RTL, reads the operation from the decoder's control signals, and finds it equal to the table for every word [measured: 1,150 no-ops, 256 `ldx`, 256 `stx`, 128 `dlyr`, 64 `dlyw`, 64 each of `tfn`, `tfk`, `tfm`, one each of `twait.f`, `twait.f.nb`]. No firmware used the tick generator words before they were built (`test/check_asm_compat.py --rev f5f5660`, below).
 
 ## Verification
 
@@ -218,9 +201,9 @@ the encode/decode/execute functions of the instructions.
 | `test_lockstep_model` | 30,000 clocks of random writes, takes, `run` and `clear`: `tick`, `ready`, `late` = `TickGen` in every clock | PASS |
 | `test_run_restart_stop` | `run` = 0 for 37 clocks moves the later ticks by exactly 37; a new N restarts the phase; N = 0: no tick, ready | PASS |
 | `test_late_keeps_grid` | a hart away for 23 clocks: `late` set, the ticks stay on the grid, the later ends are on the grid again; N = 1 with a hart: `late` | PASS |
-| `test_alloc_0xf` | allocation check; the int5f decoder took the R7 and the free words for `dlyr`/`dlyw`, int6's leaves the free words alone; encode/decode/execute | PASS |
+| `test_alloc_0xf` | allocation check; the decoder without the generator took the tick and free words for `dlyr`/`dlyw`, this one leaves the free words alone; encode/decode/execute | PASS |
 
-7 of 7, 78 s on branch `int6u`; 7 of 7, 83 s on branch `int6_tick` [measured].
+7 of 7, 78 s for the generator alone; 7 of 7, 83 s with it in the core [measured].
 
 ### Measured periods (`test_rates`)
 
@@ -256,8 +239,8 @@ periods each) [measured]:
 With the fraction the error is 0 ppm and the deviation stays inside one clock (table above).
 
 RTL controls (`test/controls_tickgen.sh`): copies of `src/pe_tickgen.v` with one rule broken;
-the named test must fail. 9 of 9 caught [measured, 8 s with three at a time; again 9 of 9 on
-branch `int6_tick`]:
+the named test must fail. 9 of 9 caught [measured, 8 s with three at a time; again 9 of 9 with
+the generator in the core]:
 
 | Control | Change | Test |
 |---|---|---|
@@ -314,7 +297,7 @@ Planted bugs, each a trace from reset:
 | 10 | the carry never extends a period | 5 | claim 5 |
 | 11 | the accumulator starts at 0 | 5 | claim 5 |
 
-11 of 11 caught. On branch `int6_tick` the same script passes again (`TG_ALL PASS`, k-induction
+11 of 11 caught. With the generator in the core the same script passes again (`TG_ALL PASS`, k-induction
 inductive at step 3, BMC 24 and 30, 11 of 11 caught; `formal/logs/tickgen_20261114_144659/`)
 [measured]. The first run of the script showed two gaps that are fixed above: bug 7
 survived the first form of claim 3 (it only covered a tick without a take), and two bugs whose
@@ -325,9 +308,9 @@ now sums N per tick. Not covered by the proof: the closed form for all N, k, M (
 
 ## Area and timing
 
-Same methods as the SU proposal of the unmerged branch `su` (Yosys 0.9 with the `area.sh` recipe on the module alone; flat
+Methods: Yosys 0.9 with the `area.sh` recipe on the module alone; flat
 synthesis and OpenSTA in the LibreLane container, slow corner 1.08 V 125 C, no wiring, 20 ns,
-4 ns input and output delay):
+4 ns input and output delay:
 
 | | `pe_tickgen` | Integer-only copy (fraction off) |
 |---|---|---|
@@ -341,15 +324,17 @@ The fraction (k, M, the accumulator, its adder and subtractor, the carry clock) 
 per hart [calculated from the two measurements]. Four harts: 30,936 um^2 [calculated]. The first
 version with an M - k register measured 9,053 um^2 and 86 flip-flops (3.57 ns).
 
-### In the chip (branch `int6_tick`)
+<a id="in-the-chip-branch-int6_tick"></a>
+
+### In the chip
 
 The whole chip, Yosys 0.9 with the IHP typical library, hierarchy kept (`synth`, `dfflibmap`,
 `abc -liberty`, `stat -liberty`; the SRAM macros are black boxes and not counted) [measured]:
 
 | Design | Cell area | Difference to `f5f5660` |
 |---|---|---|
-| int5f `f5f5660` | 346,174 um^2 | |
-| `int6_tick`, one generator per hart (four) | **377,449 um^2** | **+31,276 um^2 (+9.0 %)** |
+| without generators, `f5f5660` | 346,174 um^2 | |
+| one generator per hart (four) | **377,449 um^2** | **+31,276 um^2 (+9.0 %)** |
 | the same with the generator of hart 1 of each core removed (two) | 361,558 um^2 | +15,384 um^2 (+4.4 %) |
 
 Each `pe_tickgen` is 7,848 um^2 with 72 flip-flops in the chip; `pe_core`'s own logic is
@@ -359,34 +344,9 @@ area (1,208,173 um^2, `docs/capture.md`) before the buffers the flow adds [calcu
 final layout, with the generators and the Protocol Blocks, has an instance utilization of 80.6 %
 ([evidence](../evidence/physical_rc1_02469ed2_20261209)) [measured].
 
-### Sharing with the SU's fractional divider
+<a id="integration-int6"></a>
 
-The SU (branch `su`) has the same unit timer with its own k and M. Measured on `pe_pblock.v` of that
-branch with the same methods: 44,450 um^2 flat; with its fraction tied off 40,764 um^2, so its
-fraction datapath (accumulator, M - k, carry) is **3,686 um^2 and 27 flip-flops** [measured].
-Options:
-
-| Option | Saving [calculated / estimate] | Cost |
-|---|---|---|
-| The SU takes its unit tick from its owner hart's generator (a `restart` input to `pe_tickgen` from the SU's frame start, and the SU's `utick` = the generator's `tick`) | the SU's fraction 3,686 um^2 plus its `DIVK`/`DIVM`/`DIVH` registers (24 flip-flops, about 1,200 um^2) [estimate]: about 4,900 um^2 per SU, 9,800 with one SU per core | the owner hart cannot use `twait.f` for something else while the SU runs; SU register map changes (`DIVK`..`DIVH` move to `tfk`/`tfm`) |
-| One generator per core instead of per hart, owned by one hart as the SU is | 15,892 um^2 (two of four) [measured, chip synthesis above] | only one hart per core has `twait.f` |
-| The fraction off (integer N only) | 4,246 um^2 per generator [calculated] | loses the zero mean error, the point of R7: rejected |
-| Keep both | 0 | |
-
-Decision for `int6_tick`: one generator per hart, as built. The SU option saves nothing until the
-SU is integrated (the SU is not on this branch). One generator per core would save 15,892 um^2
-but take `twait.f` from harts 1 and 3, which the chip test uses (hart 3 makes the I2S BCLK while
-hart 0 sends UART) and which a firmware needs when a transmitter and a receiver run on the two
-harts of one core. Integer-only generators break the zero mean error. If the layout with the
-generators does not close, the per-core variant is the measured fallback (synthesized above
-with `u_tg1` replaced by a stub that is always ready). When the SU is integrated, its unit timer should
-be fed by its owner's generator (the definition and the circuit are already the same; the SU's
-`test_fraction` checks that definition on the SU side).
-
-## Integration (int6)
-
-Branch `int6_tick` on int5f `f5f5660`. `src/project.v`, `src/pe_hostif.v` and `RTL_REV` are
-unchanged.
+## In the core and the tools
 
 | Item | Built |
 |---|---|
@@ -442,12 +402,12 @@ span M N + k clocks to within one clock, so the mean rate is exact. Integration 
   four of them new (a generator that counts while its hart is halted and a write without `exec`:
   traces of 43 clocks from reset; a soft reset that does not clear the generators: the induction
   step; a pending tick after reset: BMC at clock 3).
-- The same two proofs on the branch int6 RTL with its fixes (RTL revision 0x05, branch
-  `int6_rtl2`, the debug unit and the SRAM self test in the chip): `ISO_ALL PASS` [measured,
+- The same two proofs on a later RTL (RTL revision 0x05, with the debug unit and the SRAM
+  self test): `ISO_ALL PASS` [measured,
   `formal/logs/iso_20261114_230257/`] and `POR_ALL PASS` [measured,
   `formal/logs/por_20261114_230257/`]. The TICK claim now also lets a generator move in the
   second clock of a debug step (`step2` of `pe_dbg`), which the earlier claim did not know.
-  The two runs above are of branch `int6_tick` (`formal/logs/README.md`).
+  The two runs above are of the RTL without them (`formal/logs/README.md`).
 
 ## Protocol firmware on the generator (2026-11-18) [measured, RTL, Icarus 11]
 
@@ -457,8 +417,8 @@ and the waits replaced, so the original and its evidence stay as they were:
 
 | Firmware | What runs on the generator | Result | Before (whole ticks) |
 |---|---|---|---|
-| `firmware/spdif_frac.pe` ([spdif.md](spdif.md#exact-rates-with-the-tick-generator-firmwarespdif_fracpe-int6)) | cell of hart 0 (N + k/M of 128 fs), byte of hart 1 (16 fs) | 32, 44.1 and 48 kHz decode (412, 260, 284 frames, block starts, parity, channel status at 32 kHz), fit of every edge 32,000.000 / 44,100.000 / 48,000.000 Hz (0.00, -0.01, -0.00 ppm), edges within 2 clocks peak to peak, late flags clear | 32,552.1 Hz (+1.73 %) at the default cell; 44.1 and 48 kHz not reachable (a 4-tick cell made hart 1 late) |
-| `firmware/i2s_frac.pe` ([i2s.md](i2s.md#exact-rates-with-the-tick-generator-firmwarei2s_fracpe-int6)) | SCK half period of the transmitter (4 SLOT fs) | 48, 44.1 and 32 kHz with 32 SCK per frame: 159 words right each, UM11732 Table 3 at every edge, fit of the WS falls -0.54, -0.37, -0.15 ppm over 80 frames, SCK edges within 2 clocks peak to peak | nearest HALF: 48,828.1 (+1.73 %), 43,402.8 (-1.58 %), 32,552.1 Hz (+1.73 %) |
+| `firmware/spdif_frac.pe` ([spdif.md](spdif.md#exact-rates-with-the-tick-generator-firmwarespdif_fracpe)) | cell of hart 0 (N + k/M of 128 fs), byte of hart 1 (16 fs) | 32, 44.1 and 48 kHz decode (412, 260, 284 frames, block starts, parity, channel status at 32 kHz), fit of every edge 32,000.000 / 44,100.000 / 48,000.000 Hz (0.00, -0.01, -0.00 ppm), edges within 2 clocks peak to peak, late flags clear | 32,552.1 Hz (+1.73 %) at the default cell; 44.1 and 48 kHz not reachable (a 4-tick cell made hart 1 late) |
+| `firmware/i2s_frac.pe` ([i2s.md](i2s.md#exact-rates-with-the-tick-generator-firmwarei2s_fracpe)) | SCK half period of the transmitter (4 SLOT fs) | 48, 44.1 and 32 kHz with 32 SCK per frame: 159 words right each, UM11732 Table 3 at every edge, fit of the WS falls -0.54, -0.37, -0.15 ppm over 80 frames, SCK edges within 2 clocks peak to peak | nearest HALF: 48,828.1 (+1.73 %), 43,402.8 (-1.58 %), 32,552.1 Hz (+1.73 %) |
 
 The edges of both lie within 2 clocks peak to peak of the ideal line, the precision this page
 gives for any pin write after `twait.f`. The `.h` writes of docs/isa3.md could take that to one
@@ -466,12 +426,43 @@ clock; neither firmware does it.
 
 ## Limits
 
-- The chip numbers are from RTL simulation and the formal proofs; no gate-level simulation or
-  layout includes the generators yet.
+- The chip test numbers are from RTL simulation and the formal proofs, not from a gate-level
+  run. The final layout includes the generators ([In the chip](#in-the-chip)).
 - The hart sees a tick 1 or 2 clocks late (the register and the barrel slot): edges are +-1 clock
   around the ideal line, not on it. The generator's own `tick` is on the 20 ns grid with
   deviation in (-1, 0].
 - N is at most 65,535 clocks (763 Hz); slower rates count several ticks in a loop.
-- `ready` is a new input to the PC hold of `pe_core` (`twait.f`); no timing analysis of the core
-  with the generators was run (the standalone figures are in [Area and timing](#area-and-timing)).
+- `ready` is an input to the PC hold of `pe_core` (`twait.f`). The timing figures in
+  [Area and timing](#area-and-timing) are for the generator alone.
 - Rates whose fraction needs M > 4,095 get the best fraction below that, with a constant ppm error.
+
+## How it got here
+
+The steps are in [revisions.md](revisions.md).
+
+- The generator and the instruction model were built and checked on their own, then connected to `pe_core.v` of `f5f5660`. That step left `src/project.v`, `src/pe_hostif.v` and `RTL_REV` unchanged.
+- The decoder of `f5f5660` took the whole `ins[4:3]` = 01 group for the delay line and chose by `ins[7]` alone: there `tfn` and `tfk` were `dlyr` (into `ra`), and `tfm`, `twait.f`, `twait.f.nb`, the reserved and the free words were `dlyw`.
+- An older proposal in `RTL_NEXT.md` 2.4 put the Protocol Block configuration at `1111 0sss 0001 cccc` / `1111 0ddd 1001 cccc`; the `pbread`/`pbwrite` rows above replaced it.
+
+<a id="sharing-with-the-sus-fractional-divider"></a>
+
+### Sharing a divider with the Protocol Block
+
+This study was made before the Protocol Block (then called SU) was in the chip. The block has the same unit timer with its own k and M. Measured on `pe_pblock.v` of that time with the same methods: 44,450 um^2 flat; with its fraction tied off 40,764 um^2, so its
+fraction datapath (accumulator, M - k, carry) is **3,686 um^2 and 27 flip-flops** [measured].
+Options:
+
+| Option | Saving [calculated / estimate] | Cost |
+|---|---|---|
+| The SU takes its unit tick from its owner hart's generator (a `restart` input to `pe_tickgen` from the SU's frame start, and the SU's `utick` = the generator's `tick`) | the SU's fraction 3,686 um^2 plus its `DIVK`/`DIVM`/`DIVH` registers (24 flip-flops, about 1,200 um^2) [estimate]: about 4,900 um^2 per SU, 9,800 with one SU per core | the owner hart cannot use `twait.f` for something else while the SU runs; SU register map changes (`DIVK`..`DIVH` move to `tfk`/`tfm`) |
+| One generator per core instead of per hart, owned by one hart as the SU is | 15,892 um^2 (two of four) [measured, chip synthesis above] | only one hart per core has `twait.f` |
+| The fraction off (integer N only) | 4,246 um^2 per generator [calculated] | loses the zero mean error, the point of R7: rejected |
+| Keep both | 0 | |
+
+Decision: one generator per hart, as built. The Protocol Block keeps its own divider. One generator per core would save 15,892 um^2
+but take `twait.f` from harts 1 and 3, which the chip test uses (hart 3 makes the I2S BCLK while
+hart 0 sends UART) and which a firmware needs when a transmitter and a receiver run on the two
+harts of one core. Integer-only generators break the zero mean error. If the layout with the
+generators does not close, the per-core variant is the measured fallback (synthesized above
+with `u_tg1` replaced by a stub that is always ready). The definition and the circuit of the two are the same; the SU's
+`test_fraction` checks that definition on the SU side.

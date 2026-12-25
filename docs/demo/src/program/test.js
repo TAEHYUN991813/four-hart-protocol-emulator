@@ -1,0 +1,66 @@
+// 프로그램 시연의 시험: 어셈블러가 tools/peasm.py 와 같은지, 예제와 바꿔 볼 것이 모두 말한 결과를 내는지
+"use strict";
+// node docs/demo/src/program/test.js      takes the scripts out of docs/demo/program.html (needs python3 for the first part, about 10 s)
+const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process");
+const ROOT = path.join(__dirname, "..", "..", "..", "..");
+const page = fs.readFileSync(path.join(ROOT, "docs/demo/program.html"), "utf8");
+const part = [...page.matchAll(/<script>\n([\s\S]*?)<\/script>/g)].map(m => m[1]);
+const { makeChip, assemble, makeBench, DEVICES, PROGRAMS } = new Function(part.slice(0, 4).join("\n") + ";return { makeChip, assemble, makeBench, DEVICES, PROGRAMS };")();
+let bad = 0;
+const check = (name, ok, got) => { bad += !ok; console.log(ok ? "ok   " : "WRONG", name, got); };
+
+// 1. the assembler: every .pe file of the repository, against tools/peasm.py
+const files = execFileSync("git", ["-C", ROOT, "ls-files", "*.pe"], { encoding: "utf8" }).trim().split("\n");
+const ref = JSON.parse(execFileSync("python3", ["-c", `
+import json, sys
+sys.path.insert(0, "tools")
+from peasm import assemble
+out = []
+for f in json.load(sys.stdin):
+    try: out.append(assemble(open(f, encoding="utf8").read())[0])
+    except Exception: out.append(None)
+print(json.dumps(out))`], { cwd: ROOT, input: JSON.stringify(files), encoding: "utf8", maxBuffer: 1 << 28 }));
+const mine = files.map(f => { try { return assemble(fs.readFileSync(path.join(ROOT, f), "utf8")).words; } catch (e) { return null; } });
+const same = files.filter((f, i) => JSON.stringify(mine[i]) === JSON.stringify(ref[i])).length;
+check("assembler", same === files.length, `${same} of ${files.length} files like tools/peasm.py`);
+
+// 2. the examples and the three changes of each
+const run = g => { let r; do r = g.next(); while (!r.done); return r.value; };
+const b = makeBench(makeChip());
+const COLORS = [[255, 0, 0], [255, 96, 0], [255, 220, 0], [0, 200, 0], [0, 160, 200], [0, 60, 255], [120, 0, 255], [255, 0, 120]];
+const SEND = { uart: [..."Hello"].map(c => c.charCodeAt(0)), leds: [24, ...COLORS.flatMap(([r, g, b]) => [g, r, b])], i2c: [0x90, 1, 0, 0x91, 2], spi: [4, 0x9F, 0, 0, 0], wave: [] };
+function go(p, text, set) {
+  const a = assemble(text);
+  run(b.load(a.words, a.labels.hart1));
+  const d = b.device = p.device ? DEVICES[p.device](b, { ...p.set, ...set }) : null;
+  b.send = SEND[p.id].slice();
+  const c0 = b.clocks;
+  let quiet = c0, n = b.trace.length;
+  while (b.clocks - c0 < p.limit && (b.send.length || b.clocks - quiet < p.quiet)) { run(b.serve()); if (b.trace.length !== n) { n = b.trace.length; quiet = b.clocks; } }
+  run(b.status());
+  const got = b.got.map(v => v.toString(16).padStart(2, "0")).join(" "), late = b.late.map(Number).join("");
+  if (p.id === "uart") return `${d.text} / ${String.fromCharCode(...b.got)} / ${d.wrong} / ${late}`;
+  if (p.id === "leds") return `${d.colors.filter((c, i) => c && "" + c === "" + COLORS[i]).length} right, ${d.colors.filter(c => c).length} read / ${got} / ${d.odd} / ${late}`;
+  if (p.id === "wave") return [0, 1].map(k => { const t = b.trace.filter((e, i, T) => i && (e[1] ^ T[i - 1][1]) >> k & 1).slice(1).map(e => e[0]); return t[9] - t[8]; }).join(" ") + " / " + late;
+  return got + (p.late ? " / " + late : "");
+}
+const WANT = {
+  uart: ["Hello / HELLO / 0 / 00", "\u25a1\u25a1 /  / 2 / 00", "\u25a1\u25a166\u25a1 / \xa1\xa166\xa1 / 0 / 00", "\u25a1\u25a1\u25a1\u25a1 /  / 4 / 00"],
+  leds: ["8 right, 8 read / 18 / 0 / 00", "2 right, 8 read / 18 / 0 / 00", "0 right, 0 read / 18 / 480 / 00", "0 right, 0 read / 18 / 200 / 10"],
+  i2c: ["a0 a0 17 80", "a0 a0 17 80", "a0 a0 17 ff", "a0 a0 17 80"],
+  spi: ["ff ef 40 18 / 00", "ff ff ff ff / 00", "ff ef 40 18 / 10", "ff ff ff ff / 00"],
+  wave: ["1000 400 / 00", "1000 1600 / 00", "1000 400 / 00", "1000 560 / 01"],
+};
+for (const p of PROGRAMS) {
+  if (p.same) check(p.name, JSON.stringify(assemble(p.text).words) === JSON.stringify(assemble(fs.readFileSync(path.join(ROOT, p.same), "utf8")).words), "same words as " + p.same);
+  [["as it is", []], ...p.tries].forEach(([name, edits], i) => {
+    let t = p.text, once = true;
+    for (const [x, y] of edits) { once = once && t.split(x).length === 2; t = t.replace(x, () => y); }
+    const r = go(p, t, {});
+    check(`${p.name}, ${name}`, once && r === WANT[p.id][i], r);
+  });
+}
+const u = PROGRAMS[0], fast = u.tries[0][1].reduce((t, [x, y]) => t.replace(x, () => y), u.text), r = go(u, fast, { bit: 1000 });
+check("UART, twice as fast on both sides", r === WANT.uart[0], r);
+console.log(bad ? "FAIL" : "PASS");
+process.exit(bad ? 1 : 0);

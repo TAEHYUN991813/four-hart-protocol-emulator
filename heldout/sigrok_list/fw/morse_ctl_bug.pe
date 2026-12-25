@@ -1,0 +1,316 @@
+; morse 심은 오류 대조군: 긴 신호(dash)를 3 단위 대신 2 단위로 보냄
+; Changed original line 186: "ldi r5, 3" -> "ldi r5, 2" (dash length); ITU-R M.1677-1 2.1 says a dash is three dots, the sender now keys 2-unit dashes.
+; 국제 Morse 부호 송신과 수신: hart 0 은 호스트 글자를 dot 단위 시간 격자에서 key 선으로 보내고, hart 1 은 key 선의 mark/space 길이를 재어 글자로 풀어 호스트에 보내는 펌웨어
+; Source: Recommendation ITU-R M.1677-1 (10/2009), International Morse code: 1.1.1 letters
+; and 1.1.2 figures; 2.1 a dash is equal to three dots; 2.2 the space between the signals
+; of one letter is one dot; 2.3 between two letters three dots; 2.4 between two words seven
+; dots.
+; Pins: P0 = KEY out (high = key down), RXP = key in (default P1; assemble with RXP = 0 for
+; a loopback on one chip: hart 1 then reads hart 0's own KEY pin).
+; Unit (one dot) = UNIT x K ticks: data memory 0x00-0x01 UNIT (high byte first, a multiple
+; of 8, at least 96; 0 = 25000, 1 ms) and 0x02 K (1 to 63; 0 = 60): the default unit is
+; 60 ms, 20 words per minute by the PARIS convention. DATA_W before the run.
+; Hart 0 (send): host bytes A-Z, a-z, 0-9 and space (other bytes are ignored). Each key
+; edge is at the same place after a twait of a UNIT grid, so every mark and space is an
+; exact number of units: dot 1, dash 3, inside a letter 1, after a letter 3, a space
+; character adds 4 (7 between words). When no byte is waiting at the end of a gap the
+; transmission pauses and the grid starts again with the next byte. The host paces itself
+; on the 4-byte input FIFO; the output FIFO belongs to hart 1.
+; Hart 1 (receive): samples the key in on a grid of UNIT / 8 ticks and counts the runs in
+; eighths of a unit (K samples each). A mark shorter than 2 units is a dot, else a dash (the middle between 1 and 3);
+; a space of 2 units ends the letter (the middle between 1 and 3) and of 5 units the word
+; (between 3 and 7): the letter goes to the host as soon as the space reaches 2 units, a
+; space character when it reaches 5. A sequence that is not in the table gives '?'; more
+; than 6 signals in a letter give '?' too. Received bytes go to the host with txb.nb.
+; Table: data memory 0xA0-0xC3, one byte per letter A-Z then figure 0-9: a 1, then the
+; signals, dash = 1, dot = 0, right-aligned (A = .- = 101b). Hart 0 writes it at start.
+.equ KEY, 0
+.equ RXP, 1
+.equ S_UH, 0x00
+.equ S_UL, 0x01
+.equ S_K, 0x02
+.equ TBL, 0xA0
+.equ NTBL, 36
+
+; ---- hart 0: send. r0 code, r1 signals left, r2 K, r5 r6 wait counters.
+        low KEY
+        ldi r1, TBL
+        ldi r0, 0x05            ; A .-
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x18            ; B -...
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x1A            ; C -.-.
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x0C            ; D -..
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x02            ; E .
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x12            ; F ..-.
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x0E            ; G --.
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x10            ; H ....
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x04            ; I ..
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x17            ; J .---
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x0D            ; K -.-
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x14            ; L .-..
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x07            ; M --
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x06            ; N -.
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x0F            ; O ---
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x16            ; P .--.
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x1D            ; Q --.-
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x0A            ; R .-.
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x08            ; S ...
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x03            ; T -
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x09            ; U ..-
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x11            ; V ...-
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x0B            ; W .--
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x19            ; X -..-
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x1B            ; Y -.--
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x1C            ; Z --..
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x3F            ; 0 -----
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x2F            ; 1 .----
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x27            ; 2 ..---
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x23            ; 3 ...--
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x21            ; 4 ....-
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x20            ; 5 .....
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x30            ; 6 -....
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x38            ; 7 --...
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x3C            ; 8 ---..
+        st r0, [r1]
+        addi r1, 1
+        ldi r0, 0x3E            ; 9 ----.
+        st r0, [r1]
+        addi r1, 1
+        ld r3, S_UH             ; r3:r4 UNIT
+        ld r4, S_UL
+        mov r0, r3
+        or r0, r4
+        jnz u1
+        ldi r3, 0x61            ; 25000
+        ldi r4, 0xA8
+u1:     ld r2, S_K
+        test r2, r2
+        jnz u2
+        ldi r2, 60
+u2:     tsetr r3, r4
+; Each key edge is the 4th instruction after a twait: high KEY after twait and three
+; nops, low KEY after the twait that ends wu (djnz, djnz, ret). A space of n units is
+; n K - 1 twaits, then the next mark's own twait.
+cmd:    rxb.nb r0               ; Z = no byte: the transmission pauses
+        jnz have
+        rxb r0
+        tsetr r3, r4            ; a new start: the grid begins here
+have:   cmpi r0, 0x20
+        jz space
+        cmpi r0, 0x61           ; a-z as A-Z
+        jc c1
+        addi r0, -32
+c1:     mov r1, r0
+        addi r1, -0x41
+        cmpi r1, 26
+        jc c2
+        mov r1, r0
+        addi r1, -0x30
+        cmpi r1, 10
+        jnc cmd                 ; not a letter or figure: ignored
+        addi r1, 26
+c2:     addi r1, TBL
+        ld r0, [r1]
+        ldi r1, 8               ; drop the leading 1: r1 = number of signals
+nrm:    addi r1, -1
+        shl r0
+        jnc nrm
+sig:    shl r0                  ; C = dash
+        ldi r5, 1
+        jnc s1
+        ldi r5, 2
+s1:     twait                   ; the last twait of the space before
+        nop
+        nop
+        nop
+        high KEY
+        call wu                 ; 1 or 3 units
+        low KEY
+        djnz r1, s2
+        mov r5, r2              ; after the letter: 3 units
+        add r5, r2
+        add r5, r2
+        addi r5, -1
+        call wt
+        jmp cmd
+s2:     mov r5, r2              ; inside the letter: 1 unit
+        addi r5, -1
+        call wt
+        jmp sig
+space:  mov r5, r2              ; 4 more units: 7 between words
+        add r5, r2
+        add r5, r5
+        call wt
+        jmp cmd
+
+; Wait r5 units: r5 x K twaits.
+wu:     mov r6, r2
+wu1:    twait
+        djnz r6, wu1
+        djnz r5, wu
+        ret
+; Wait r5 twaits (r5 may be 0).
+wt:     test r5, r5
+        jz wt2
+wt1:    twait
+        djnz r5, wt1
+wt2:    ret
+
+; ---- hart 1: receive. r3 run length in eighths of a unit, r6 samples left in the
+; current eighth (K per eighth), r7 K, r4 the letter's signals with a leading 1 (1 =
+; nothing yet), r5 1 when a letter was sent since the last space, r0 r1 scratch.
+hart1:  ld r0, S_UH
+        ld r1, S_UL
+        mov r6, r0
+        or r6, r1
+        jnz v1
+        ldi r0, 0x61
+        ldi r1, 0xA8
+v1:     ldi r6, 3               ; sample every UNIT / 8 ticks
+v2:     shr r1
+        shr r0
+        jnc v3
+        ldi r7, 0x80
+        or r1, r7
+v3:     djnz r6, v2
+        tsetr r0, r1
+        ld r7, S_K
+        test r7, r7
+        jnz v4
+        ldi r7, 60
+v4:     ldi r4, 1
+        ldi r5, 0
+        twait
+lo0:    ldi r3, 0               ; space: count until the key goes down
+        mov r6, r7
+lo:     twait
+        shin r0, RXP
+        jnz hi0
+        djnz r6, lo
+        mov r6, r7
+        addi r3, 1
+        cmpi r3, 16             ; 2 units: end of the letter
+        jz endl
+        cmpi r3, 40             ; 5 units: end of the word
+        jz endw
+        jmp lo
+endl:   cmpi r4, 1
+        jz lo
+        call dec
+        mov r6, r7              ; dec used r6
+        ldi r4, 1
+        ldi r5, 1
+        jmp lo
+endw:   test r5, r5
+        jz lo
+        ldi r0, 0x20
+        txb.nb r0
+        ldi r5, 0
+        jmp lo
+hi0:    ldi r3, 0               ; mark: count until the key goes up
+        mov r6, r7
+hi:     twait
+        shin r0, RXP
+        jz mend
+        djnz r6, hi
+        mov r6, r7
+        cmpi r3, 255            ; a long mark stays a dash
+        jz hi
+        addi r3, 1
+        jmp hi
+mend:   shl r4
+        cmpi r3, 16             ; dash if at least 2 units
+        jc m0
+        addi r4, 1
+m0:     cmpi r4, 0x80           ; more than 6 signals: nothing can match
+        jc lo0
+        ldi r4, 0xFF
+        jmp lo0
+
+; The letter r4 to the host: its place in the table, or '?'.
+dec:    ldi r1, TBL
+        ldi r6, NTBL
+d1:     ld r0, [r1]
+        cmp r0, r4
+        jz d2
+        addi r1, 1
+        djnz r6, d1
+        ldi r0, 0x3F            ; '?'
+        txb.nb r0
+        ret
+d2:     addi r1, 0x60           ; minus TBL
+        cmpi r1, 26
+        jnc d3
+        addi r1, 0x41
+        txb.nb r1
+        ret
+d3:     addi r1, 0x16           ; 26 + 0x16 = '0'
+        txb.nb r1
+        ret

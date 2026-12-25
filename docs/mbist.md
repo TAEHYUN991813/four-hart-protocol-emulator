@@ -3,10 +3,7 @@
 `src/pe_mbist.v` lets the chip test its own SRAM macros: it runs March C- or March SS on one
 macro through the macro's BIST port and keeps the first failing address, the failing bits,
 the March element and operation, the failure count and the number of clocks the run took,
-for the host to read. It answers the judging question "what if the SRAM does not work in
-silicon?" with a measurement made by the chip itself, macro by macro. Branch `int6u` developed
-and verified it on its own; branch `int6_mbist` connects it to the five macros of `project.v`
-and to the host SPI link (see [In the chip](#in-the-chip-int6)).
+for the host to read. A host runs it to learn whether a macro works in silicon, macro by macro. It reaches the five macros of `project.v` through the host SPI link ([In the chip](#in-the-chip)).
 
 Numbers below are labelled **[measured]** (a run of the tests or tools named next to them),
 **[calculated]** (arithmetic on measured or specified values) or **[estimate]**.
@@ -24,8 +21,8 @@ The decision was made after reading the three PDK views of the macros
 
 Decision: **the BIST port**. The multiplexer that a functional-port design would put in front
 of every macro already sits inside the macro, so nothing is added to the functional paths
-(int5's program SRAM address arrives at 9.79 ns in the slow corner, its output reaches `ins`
-at 7.99 ns [measured on int5, evidence/docs_record_20261211/int5.md]); the cost is one AND gate on each macro's
+(the program SRAM address arrives at 9.79 ns in the slow corner, its output reaches `ins`
+at 7.99 ns [measured without the self test, evidence/docs_record_20261211/int5.md]); the cost is one AND gate on each macro's
 functional `A_MEN` (`func_hold`, for the datasheet rule) and wiring. Consequences:
 
 - `A_BIST_CLK` must be the same clock net as `A_CLK`, so that the liberty's `A_DOUT` arcs (from
@@ -54,7 +51,7 @@ functional `A_MEN` (`func_hold`, for the datasheet rule) and wiring. Consequence
 | `dout` | 80 | `A_DOUT` of macro i at `[16 i +: 16]` |
 
 Parameters `NMAC` (5) and `BIG` (which macros have 1024 words, `5'b01001`). Macro numbers,
-in the order of int5's placement:
+in the order of their placement:
 
 | `mac` | Macro (instance in `src/project.v`) | Words |
 |---|---|---|
@@ -115,13 +112,13 @@ measured runs]. A read issued in clock c is compared in clock c + 1 against the 
 through one 5:1 multiplexer and an XOR.
 
 The test destroys the contents of the macro. A run must start with every hart stopped, and the
-host loads the programs and data again afterwards ([In the chip](#in-the-chip-int6)).
+host loads the programs and data again afterwards ([In the chip](#in-the-chip)).
 
 ## Verification
 
 ### Tests (`test/test_mbist.py`, wrapper `test/tb_mbist.v`, `make -f Makefile.mbist`)
 
-The wrapper holds `pe_mbist` and five macros in int5's order. With `MODEL=pdk` they are the
+The wrapper holds `pe_mbist` and five macros in the chip's order. With `MODEL=pdk` they are the
 PDK models (`-DFUNCTIONAL`); with `MODEL=fault` they are `test/sram_fault_bm_bist.v`, a copy
 of the PDK behavioural core (same BIST multiplexer and timing) whose accesses go through a
 fault chosen at run time. The functional port of every macro is driven by the test, gated by
@@ -233,12 +230,7 @@ time) [measured, 2026-11-24]; the first measurement, also 9 of 9, was on the RTL
 (2026-11-18), before the area reduction of `53e8a78` changed `src/pe_mbist.v`, with the same
 reasons and counts as on the controller with the shared bus.
 
-The control list was not re-run after that change until 2026-11-24, and the check meant to catch
-a stale list, `tools/ctl_apply.sh`, read this list with the wrong field order since `bef8af2`
-(2026-11-18) added the file column: it took the file letter for the sed script, so it reported
-four controls as not applied and passed the other five without applying them. The controls
-themselves applied to both files throughout; `tools/ctl_apply.sh` now reads the file column
-(and reports a sed that fails, `SED_ERROR`, instead of counting it as a change):
+(The list is applied with `tools/ctl_apply.sh`; see [How it got here](#how-it-got-here).)
 
 | Control | In | Change | Test | Why it fails |
 |---|---|---|---|---|
@@ -267,7 +259,7 @@ its collar drives them:
    its starting rank (a bound; the exact count, 4 + operations, is measured in simulation).
 2. Datasheet rule: when `A_BIST_EN` of a macro changes between two clocks, neither clock has a
    BIST access and the macro's functional port is held in both.
-3. Idle: no `A_BIST_EN`, no hold, no access (the power-on claim for int6); at most one
+3. Idle: no `A_BIST_EN`, no hold, no access (the power-on claim on the chip); at most one
    `A_BIST_EN`; `A_BIST_EN` only where the functional port is held.
 4. A BIST access only in the run state, with that macro's `A_BIST_EN`, a read or a write.
 5. No address above 511 on a 512-word macro.
@@ -287,7 +279,7 @@ compare stage of the read before, every other collar holds 0. The collars' inter
 reached by `connect` after flatten (the `mprobe` lines of the property file); the RTL has no
 port for it.
 
-Results [measured, `formal/logs_other_trees/mbist_20261118_041108/`, RTL of `267cfb4`; again on F5t-d66 (`src/` `3bd13cb7`) in `formal/logs/mbist_20261118_183826/` with the same verdicts; the whole script,
+Results [measured, `formal/logs_other_trees/mbist_20261118_041108/`, RTL of `267cfb4`; again on `src/` `3bd13cb7` in `formal/logs/mbist_20261118_183826/` with the same verdicts; the whole script,
 18 planted bugs included, took 1.5 minutes]:
 
 | Check | Result |
@@ -338,13 +330,11 @@ the chip tests run the real one).
 
 Where the flip-flops go [calculated from the RTL, 130 in all]: state, configuration and `done`
 10, sequencer 19, compare stage 21, first failure 35 (address 10, syndrome 16, element, op,
-background) and `fail` 1, failure count 16, clocks 18, `bist_en` and `func_hold` 10. The prototype estimate
-of `RTL_NEXT.md` (6,091 um^2, 65 flip-flops) had March C- only, one background and no clock
-count or failure syndrome. A smaller variant [estimate]: without the clock counter (it is
+background) and `fail` 1, failure count 16, clocks 18, `bist_en` and `func_hold` 10. A smaller variant [estimate]: without the clock counter (it is
 4 + operations, known in advance) and with an 8-bit failure count, about 26 flip-flops and
 1,300 um^2 less.
 
-The macros are spread along the die (int5's `config.json` places them up to x = 1,361 um), so the BIST bus
+The macros are spread along the die (`config.json` places them up to x = 1,361 um), so the BIST bus
 and the five `A_DOUT` buses are long. At 20 ns there is room: 6.61 ns from `A_DOUT` with the
 4 ns budget for the macro's clock-to-output and the wire. If routing shows otherwise, one
 register stage on the `A_DOUT` side (16 flip-flops) moves the compare one clock later without
@@ -352,13 +342,13 @@ changing the result bytes.
 
 ## Emergency path when an SRAM fails
 
-What still works when a macro fails [calculated from the int5 structure]:
+What still works when a macro fails [calculated from the chip's structure]:
 
 | Failed macro | Effect | Fallback |
 |---|---|---|
-| core 0 program (0) | harts 0 and 1 cannot run | run the firmware on core 1 (harts 2, 3); int5 ran 21 of 22 firmware modules on core 1 with `PE_CORE=1` (evidence/docs_record_20261211/int5.md); the pads of all four harts stay usable |
-| core 0 shared SRAM (1) | `ld`/`st`, the frame buffer and the line units of core 0 fail | firmware without `ld`/`st` still runs on core 0 (16 of the 130 files in `firmware/` [measured, assembled]); the others move to core 1 |
-| capture SRAM (2) | the capture fails | none needed: the harts, FIFOs and line units do not use it |
+| core 0 program (0) | harts 0 and 1 cannot run | run the firmware on core 1 (harts 2, 3); 21 of 22 firmware modules ran on core 1 with `PE_CORE=1` (evidence/docs_record_20261211/int5.md); the pads of all four harts stay usable |
+| core 0 shared SRAM (1) | `ld`/`st`, the frame buffer and line mode of core 0 fail | firmware without `ld`/`st` still runs on core 0 (16 of the 130 files in `firmware/` [measured, assembled]); the others move to core 1 |
+| capture SRAM (2) | the capture fails | none needed: the harts and FIFOs do not use it |
 | core 1 program or shared SRAM (3, 4) | core 1 as above | core 0 |
 | both program macros | no hart runs | the ROM below |
 
@@ -377,14 +367,16 @@ host FIFOs are flip-flops. Area [measured, Yosys 0.9 typ, contents assembled wit
 | Writable 32 x 16 flip-flop program memory, for comparison | 42,156 um^2 (528 flip-flops) |
 | The 2:1 multiplexer on `ins` and the select bit | about 200 um^2 [estimate] |
 
-The ROM costs about 2,000 um^2 and adds one multiplexer to the `ins` path (7.99 ns slow corner
-in int5); the writable alternative is 20 times larger. The UART bridge in ROM runs at its
+The ROM costs about 2,000 um^2 and adds one multiplexer to the `ins` path (7.99 ns slow corner,
+without the self test); the writable alternative is 20 times larger. The UART bridge in ROM runs at its
 assembled 500 kbaud.
 
-## In the chip (int6)
+<a id="in-the-chip-int6"></a>
 
-Branch `int6_mbist` (on `int5f` commit 64af4d5) puts one `pe_mbist` (`u_mbist`) in
-`src/project.v`. Everything in this section is **[measured]** on that branch unless marked.
+## In the chip
+
+One `pe_mbist` (`u_mbist`) is in `src/project.v`. Everything in this section is **[measured]**
+on the RTL that first connected it (on commit `64af4d5`) unless marked.
 
 ### Wiring
 
@@ -397,19 +389,15 @@ Branch `int6_mbist` (on `int5f` commit 64af4d5) puts one `pe_mbist` (`u_mbist`) 
 | Macro 3 | `u_prog1.u_sram` (core 1 program, 1024), wrapper `pe_progmem1k` |
 | Macro 4 | `u_shm1.u_sram.u_sram` (core 1 shared SRAM, 512), wrappers `pe_shm`, `pe_sram512bm` |
 | BIST pins | each wrapper got the ports `bist_en`, `bist_hold`, `bist_men`, `bist_wen`, `bist_ren`, `bist_addr`, `bist_din`: `A_BIST_EN` = `mb_en[i]`, `A_BIST_MEN/WEN/REN/ADDR/DIN` = the shared bus (`mb_addr[8:0]` for 512 words), `A_BIST_BM` = 16'hFFFF, `A_BIST_CLK` = `clk` (the net of `A_CLK`) |
-| Functional hold | `A_MEN` = `!bist_hold` on the program and capture macros (it was 1), `s_men && !bist_hold` on the shared SRAMs |
+| Functional hold | `A_MEN` = `!bist_hold` on the program and capture macros, `s_men && !bist_hold` on the shared SRAMs |
 | Read data | `dout` = `{u_shm1 A_DOUT, prog_rdata1, capmem_rdata, u_shm A_DOUT, prog_rdata}`; `pe_shm` has the new output `bist_dout` for its macro's `A_DOUT` |
 | Shared SRAM | `pe_shm` drops its host read-ahead word while `bist_hold` is set, so a `DATA_R` after a test reads the macro and not a word from before the test |
 
-With `mb_en` = `mb_hold` = 0 the macros see the pins they saw before (`A_MEN` 1 or `s_men`,
+With `mb_en` = `mb_hold` = 0 the macros see only their functional pins (`A_MEN` 1 or `s_men`,
 `A_BIST_EN` 0), which is proved for every clock before the host's first MBIST command
 ([Formal on the chip](#formal-on-the-chip)).
 
 ### Host commands
-
-The codes proposed in the plan, `0x48` and `0x49`, were free in `src/pe_hostif.v` (used
-there: `0x01` to `0x05`, `0x10` to `0x17`, `0x20` to `0x23`, `0x30` to `0x34`, `0x40` to
-`0x45`) and were taken. `RTL_REV` is still `0x03`; the merge of int6 raises it.
 
 | Code | Command |
 |---|---|
@@ -430,7 +418,7 @@ Rules:
   it leaves 0x00FF, so a run with the solid background last, or a chip reset, restores the
   zeros of the data memory and the frame buffer. The capture's record of which words hold
   entries is not changed by a test: arm the capture again before reading it.
-- `pe_hostif` `state` is 6 bits now (two more states, `S_MBIST` 32 and `S_MBIST_R` 33).
+- `pe_hostif` `state` is 6 bits (the unit's states are `S_MBIST` and `S_MBIST_R`).
 
 ### Chip tests (`test/test_mbist_chip.py`)
 
@@ -448,7 +436,7 @@ Rules:
 
 The two RTL-only tests read the hierarchy and are skipped at gate level.
 
-Controls (`test/controls.sh`, names `mb_`): 20 of 20 caught (three at a time; the last run two at a time) on the RTL of 2026-11-14, before the collars. On F5t-d66 (`834e279`) three of them no longer applied: the collars took the BIST clock (`sram_clk`) and each macro's read data (`.dout` of `u_mbc0` to `u_mbc4`), and the `pe_mbist` port list was realigned; `controls.sh` reports such a sed as NOT_APPLIED, never as caught. Rewritten for that RTL on 2026-11-18 and run again: 3 of 3 caught (`mb_dout_swapped`, `mb_bist_clk_off`, `mb_soft_reset_stops`). On the area-reduced RTL (`2ad37f2`, from `a4861cf` on) the wrappers drive `A_MEN` from a buffer of `men = !bist_hold`, so `mb_prog_not_held` and `mb_capmem_not_held` now set `men` to 1 (`1a8059d`); with the three above, 5 of 5 caught on that RTL (2026-11-18).
+Controls (`test/controls.sh`, names `mb_`): 20 of 20 caught (three at a time; the last run two at a time) on the RTL of 2026-11-14, before the collars. On the RTL with the collars (`834e279`) three of them no longer applied: the collars took the BIST clock (`sram_clk`) and each macro's read data (`.dout` of `u_mbc0` to `u_mbc4`), and the `pe_mbist` port list was realigned; `controls.sh` reports such a sed as NOT_APPLIED, never as caught. Rewritten for that RTL on 2026-11-18 and run again: 3 of 3 caught (`mb_dout_swapped`, `mb_bist_clk_off`, `mb_soft_reset_stops`). On the area-reduced RTL (`2ad37f2`, from `a4861cf` on) the wrappers drive `A_MEN` from a buffer of `men = !bist_hold`, so `mb_prog_not_held` and `mb_capmem_not_held` now set `men` to 1 (`1a8059d`); with the three above, 5 of 5 caught on that RTL (2026-11-18).
 
 | Control | Change | Test that fails |
 |---|---|---|
@@ -471,14 +459,10 @@ In the first run three controls survived (`mb_en_missing_prog1`, `mb_en_missing_
 comparison is then X and no failing read is counted. The check of the contents after each
 run was added for that and catches all three.
 
-Modules of the base tree run again on this branch (RTL, `NODUMP=1`), all pass: `test` 19,
+Modules that existed without the unit, run again with it (RTL, `NODUMP=1`), all pass: `test` 19,
 `test_shm` 3, `test_capture_deep` 11, `test_core1` 5, `test_isa2` 12, `test_reset_state` 6,
 `test_status_ext` 2, `test_reset_release` 4, `test_iss_chip` 1, `test_dly` 9, `test_usb_fs` 12
-(84 tests). `test_reset_release` counts the register bits of the RTL: its number went from
-2,883 to 3,025 (11 bits of the fine USB edges that commit fd6911b had not entered, so the
-module failed on the base commit with 2,894; 130 of `u_mbist`; 1 of the host state). The
-standalone tests, controls and proof of the sections above were run again on this tree with
-the same results (3 and 7 tests, 9 of 9 controls, 10 of 10 planted bugs).
+(84 tests). The standalone tests, controls and proof of the sections above were run again with the unit in the chip, with the same results (3 and 7 tests, 9 of 9 controls, 10 of 10 planted bugs).
 
 ### Formal on the chip
 
@@ -486,7 +470,7 @@ the same results (3 and 7 tests, 9 of 9 controls, 10 of 10 planted bugs).
 `formal/logs/por_20261114_150601`:
 
 - Claim: from the chip reset until the configuration byte of an MBIST command arrives
-  (`byte_valid` in host state 32), at the pins of all five macros `A_BIST_EN` = 0 and
+  (`byte_valid` in the MBIST host state), at the pins of all five macros `A_BIST_EN` = 0 and
   `A_BIST_MEN` = 0, `A_MEN` is 1 on the program and capture macros and equals the arbiter's
   request `s_men` on the shared SRAMs, and `mb_en` = `mb_hold` = 0 with the controller idle.
   Every chip input is free, as for the other claims of that script.
@@ -495,22 +479,22 @@ the same results (3 and 7 tests, 9 of 9 controls, 10 of 10 planted bugs).
 - Result: k-induction depth 2 PASS, PDR PASS, BMC 14 clocks PASS.
 - Reachability (`REACH_MBIST`): the host's MBIST raises `A_BIST_EN` 38 clocks after reset,
   so the claim is about pins that can change.
-- Planted bugs: 28 of 28 caught (the 23 of the base tree and five new ones: `func_hold`
+- Planted bugs: 28 of 28 caught (the 23 without the unit and five new ones: `func_hold`
   reset to all ones, `A_BIST_EN` of the capture macro tied high, MBIST started by any host
   byte, `A_MEN` of a shared SRAM stuck at 1, CTRL starting harts during a test).
 
 Other proofs touched by the new wrapper ports:
 
-- `formal/run_formal_mbist.sh` on this tree: k-induction and BMC 20 PASS, 10 of 10 planted
+- `formal/run_formal_mbist.sh` with the unit in the chip: k-induction and BMC 20 PASS, 10 of 10 planted
   bugs (`formal/logs/mbist_20261114_140241`).
 - `formal/run_formal_shm.sh` (the BIST ports of `pe_shm` tied off in `pe_shm_props.sv`):
-  bounded, as on the base tree. BMC
+  bounded, as without the unit. BMC
   134 clocks with the real zero fill, 12 and 17 clocks (half an hour) with the short fill,
   claims and invariants 16 clocks: PASS. The induction and PDR gave no answer in their
-  time (UNDECIDED, as before). Planted bugs: 9 of 10 caught; number 4 (the queue's age
+  time (UNDECIDED, as without the unit). Planted bugs: 9 of 10 caught; number 4 (the queue's age
   limit) gave no trace within the bounds and PDR no answer in 30 minutes
   (`formal/logs/shm_20261114_142758`).
-- `formal/run_formal_coreiso.sh`: bounded, as on the base tree. ABC `bmc3` passes 43
+- `formal/run_formal_coreiso.sh`: bounded, as without the unit. ABC `bmc3` passes 43
   clocks from reset in an hour, the reachability control finds core 1 differing between the
   copies at clock 38, 5 of 5 planted bugs caught with traces of 38 to 40 clocks
   (`formal/logs/coreiso_20261114_155446`). The script and its properties are unchanged.
@@ -518,10 +502,10 @@ Other proofs touched by the new wrapper ports:
 ### Area
 
 Yosys 0.9, IHP typ liberty, hierarchy kept (`read_verilog`, `synth`, `dfflibmap`, `abc`,
-`stat`; the macros are black boxes and not counted), the base commit 64af4d5 and this branch
-with the same script:
+`stat`; the macros are black boxes and not counted), commit 64af4d5 without and with the unit,
+the same script:
 
-| | Base 64af4d5 | `int6_mbist` | Change |
+| | Without, 64af4d5 | With `u_mbist` | Change |
 |---|---|---|---|
 | Cell area | 345,481 um^2 | 360,466 um^2 | +14,984 um^2 (+4.3 %) |
 | Flip-flops | 2,893 | 3,024 | +131 (130 `u_mbist`, 1 host state bit) |
@@ -532,20 +516,15 @@ with the same script:
 `iverilog -Wall` gives one new line, "timescale for pe_mbist inherited from another file",
 the note every other source file already has.
 
-### Not done
+### Not covered by these measurements
 
-Hardening, the timing of the BIST bus and the `A_DOUT` buses after placement (the estimate
-of [Area and timing](#area-and-timing) stands), gate-level simulation, the host library
-(`host/pehost`), the FPGA build, the `RTL_REV` change. `A_BIST_EN` has no timing arc, so STA
-does not check it: the rule is kept by the controller (one quiet clock on each side, proved)
-and checked at the macro pins in simulation.
+The measurements of this section do not include hardening, the timing of the BIST bus and the `A_DOUT` buses after placement (the estimate of [Area and timing](#area-and-timing)), gate-level simulation, the host library (`host/pehost`) or an FPGA build. Later layouts and FPGA builds contain the self test ([revisions.md](revisions.md#hardening-runs)). `A_BIST_EN` has no timing arc, so STA does not check it: the rule is kept by the controller (one quiet clock on each side, proved) and checked at the macro pins in simulation.
 
 ## Limits
 
 - The sections up to [Emergency path](#emergency-path-when-an-sram-fails) are from the
-  standalone wrapper; the chip results are in [In the chip](#in-the-chip-int6). Not done for
-  the chip: hardening, timing of the BIST bus after placement, gate-level simulation, the
-  host library (`host/pehost`), the FPGA build. The ISS does not model host commands.
+  standalone wrapper; the chip results are in [In the chip](#in-the-chip), with what they
+  [do not cover](#not-covered-by-these-measurements). The ISS does not model host commands.
 - In RTL simulation a read that returns X is not counted as a failing read (`bad` is X and
   the `if` does not take it). A macro whose output was never driven would so report "pass";
   silicon has no X. The chip test therefore also reads the macro's contents after a run.
@@ -554,3 +533,12 @@ and checked at the macro pins in simulation.
   strongest of the two for static faults; neither targets dynamic faults (two operations).
 - The BIST write mask is always all ones: the bit-mask logic (`A_BM`) is not tested.
 - The test runs at the core clock (50 MHz); it says nothing about margin at other speeds.
+
+## How it got here
+
+The steps are in [revisions.md](revisions.md).
+
+- The unit was developed and verified on its own, then connected to the chip on `64af4d5`. The command codes `0x48` and `0x49` were free and `RTL_REV` stayed `0x03` at that step.
+- When it was connected, the register bit count of `test_reset_release` went from 2,883 to 3,025 (11 bits of the fine USB edges that commit fd6911b had not entered, so the module failed on the commit before with 2,894; 130 of `u_mbist`; 1 of the host state).
+- The first estimate, in `RTL_NEXT.md` (6,091 um^2, 65 flip-flops), had March C- only, one background and no clock count or failure syndrome.
+- The control list was not re-run after that change until 2026-11-24, and the check meant to catch a stale list, `tools/ctl_apply.sh`, read this list with the wrong field order since `bef8af2` (2026-11-18) added the file column: it took the file letter for the sed script, so it reported four controls as not applied and passed the other five without applying them. The controls themselves applied to both files throughout; `tools/ctl_apply.sh` now reads the file column (and reports a sed that fails, `SED_ERROR`, instead of counting it as a change).

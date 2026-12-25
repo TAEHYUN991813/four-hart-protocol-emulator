@@ -3,7 +3,7 @@
 | File | Role | Words |
 |---|---|---|
 | `firmware/spdif.pe` | S/PDIF (IEC 60958 consumer, AES3 frame) transmitter on P0 with whole-tick cells: hart 1 encodes four slots at a time into biphase-mark cells (preambles, 16-bit samples from a loop in the frame buffer, V, channel status from the data memory, parity) and hart 0 sends one cell every CELL ticks. Both harts are needed. | 213 of 512 (hart 1 starts at word 40) |
-| `firmware/spdif_frac.pe` | `spdif.pe` with both harts on the fractional tick generators of int6: exact 32, 44.1 and 48 kHz, see Exact rates with the tick generator. | 216 of 512 (hart 1 starts at word 50) |
+| `firmware/spdif_frac.pe` | `spdif.pe` with both harts on the fractional tick generators: exact 32, 44.1 and 48 kHz, see Exact rates with the tick generator. | 216 of 512 (hart 1 starts at word 50) |
 
 Word counts are from `tools/peasm.py`. This firmware uses only existing instructions (`tsetr`/`twait` timing, `shout`, `ld`/`st` with the register address form, the data memory as a ring between the harts); the RTL is unchanged. `spdif.pe` was checked in simulation only, not on a board; `spdif_frac.pe` also ran on the ZCU104 FPGA build of the chip and was decoded there by sigrok (Exact rates with the tick generator).
 
@@ -125,7 +125,9 @@ The first run of `m4` failed on a `StopIteration` in the test's sample check ins
 - Both harts are used; nothing else can run beside it.
 - `spdif.pe`: simulation only. `spdif_frac.pe`: also the FPGA build, decoded by sigrok from a 327 us ILA capture per rate; no S/PDIF receiver was attached to either.
 
-## Exact rates with the tick generator (`firmware/spdif_frac.pe`, int6)
+<a id="exact-rates-with-the-tick-generator-firmwarespdif_fracpe-int6"></a>
+
+## Exact rates with the tick generator (`firmware/spdif_frac.pe`)
 
 `spdif_frac.pe` is `spdif.pe` with the hart timer replaced by the fractional tick generators
 (docs/tickgen.md). The host writes the cell (hart 0) and the byte of 8 cells (hart 1) as
@@ -142,7 +144,7 @@ interval between edges must be 1, 2 or 3 cells within 2 clocks [measured, RTL, I
 | 44.1 kHz | 8 + 1513/1764 = 8.858 | 6 ms | 260 frames, 1 block start, samples, parity, V, U | 44,100.000 Hz (-0.01 ppm) | 2 clocks (0.226 UI) | clear |
 | 48 kHz | 8 + 53/384 = 8.138 | 6 ms | 284 frames, 1 block start, samples, parity, V, U | 48,000.000 Hz (-0.00 ppm) | 2 clocks (0.245 UI) | clear |
 
-The whole module with this test: TESTS=4 PASS=4 FAIL=0, 895 s (2026-11-18, RTL of int6 `8574ae4`,
+The whole module with this test: TESTS=4 PASS=4 FAIL=0, 895 s (2026-11-18, RTL `8574ae4`,
 Icarus Verilog 11.0, cocotb 2.0.1; the test then judged only 32 kHz, the run after it judges
 all three: 1 of 1, 277 s). The edges lie within 2 clocks peak to peak of the ideal line, as docs/tickgen.md gives for
 any firmware that writes a pin after `twait.f`. 48 kHz keeps up although `spdif.pe` with a

@@ -1,29 +1,36 @@
-# Protocol Block (shift unit, SU)
+# Protocol Block
 
 ![The hart that owns the block hands words to a send FIFO. The bits are shifted out on one to four lanes, pass the line rules (stuffing, a waveform table) and reach the pins. On the way back the pins pass the line rules (NRZI, unstuffing), are sampled and shifted in, and words go through a receive FIFO to the hart. One bit timing, in whole or half clocks plus a fraction, serves both rows.](fig/chip4_pblock.png)
 
 *Inside the Protocol Block. The hart hands over and takes back whole words; the block puts each bit on the pins and reads it at the right clock, by the line rules that the program chose. Nothing in it knows a particular protocol.*
 
-`src/pe_pblock.v` is a general shift unit: the firmware describes how a bit looks on the pins
-(clock phase, lanes, bit order, a waveform table, a stuffing rule, a sample point) and hands
-it words; the unit moves the bits at clock resolution (20 ns) instead of one bit per
-instruction (40 ns tick, three to seven instructions per bit without it). It is not a
-protocol block: nothing in it knows SPI, CAN or WS2812. Since branch `int7` the chip has one, and `333edc3a`
-(int8_su, the shift unit on `c74b3267`) has it too,
-in core 0 (`u_pblock` in `src/project.v`), used by the hart that the host names with `SU_OWN`;
-core 1 has a second one, `u_pblock1`, built with `ADV = 0` (the G4 functions, see
-[Second Protocol Block](#second-protocol-block-core-1-adv-0));
-[In the chip](#in-the-chip-int7) describes the integration and its verification, the other
-sections the unit itself. The unit in the chip is the smaller variant of
-[Area and timing](#area-and-timing): two entries per FIFO and sample delays of 0 to 3 units.
+Every serial protocol moves bits in step with a clock, and most add rules of their own: a waveform for each bit, an extra bit after a long run of equal ones, a check value at the end. A program that does all of this bit by bit needs three to seven instructions of 40 ns for each bit, so it ends near 3 MHz. The Protocol Block takes over the bits. The program writes the rules of its protocol into registers and then hands over whole words. The block puts each bit on the pins, and reads each bit, at the right clock of 20 ns.
 
-Why: 113 of the 123 golden firmware files of 2026-11-14 (129 of the 152 now) use `shout`/`shin`, one bit per instruction, and
-that is what stops SPI master at 3.125 MHz ([spi.md](spi.md)), the quad SPI device at
-1.25 MHz ([w25q_quad.md](w25q_quad.md)), I3C at 500 kHz and the integer-tick rates of I2S,
-S/PDIF and XY2-100 (`RTL_NEXT.md` 1.1, kept outside the repository).
+No protocol is built into it. SPI, USB, Ethernet and an LED strip differ only in what the program writes into the registers.
 
-Numbers below are labelled **[measured]** (a run of the tests or tools named next to them)
-or **[calculated]** (arithmetic on measured or specified values).
+| What a program chooses | The choices |
+|---|---|
+| How long a bit is | 1 to 256 clocks, or half clocks, plus a fraction with 12-bit numbers, so that a rate such as 44.1 kHz audio is exact on average |
+| Lines | one, two or four data lines; the block sends a clock, follows the clock of the other side, or works without one |
+| The shape of a bit | a plain level, or two parts, each with a level and a length: Manchester, NRZI, WS2812 |
+| Extra bits | the stuffing rules of CAN, USB and HDLC; put in on the way out, taken out on the way in |
+| When a bit is read | a clock inside the bit, or a time counted from the last edge, to follow a sender that has no clock line |
+| Whole frames | the block fetches a frame from the frame buffer and adds the start pattern and the CRC, or stores a received one; rules that compare bytes decide which frames count |
+| Symbols | the stream is cut into symbols of a few bits with a parity bit, and a fill symbol goes out when there is nothing to send (SpaceWire) |
+
+In simulation, SPI at 25 MHz, USB at 12 Mbit/s, 10BASE-T, RMII at 100 Mbit/s and SpaceWire run on it ([every protocol, with its speed](#protocols-and-speeds)).
+
+Each core has one block, and one program of that core owns it; the host names the owner (`SU_OWN`). The block of core 1 is the smaller one: it has the first four rows of the table and reads at a chosen clock, but it does not follow edges and has no frames and no symbols ([details](#second-protocol-block-core-1-adv-0)). In the source the block is called the shift unit, SU: `src/pe_pblock.v`, `u_pblock` in core 0 and `u_pblock1` in core 1.
+
+| To learn | Read |
+|---|---|
+| what each register does | [Interface](#interface), [Operation](#operation) |
+| how it differs from the PIO of an RP2040 | [Compared with the RP2040 PIO](#compared-with-the-rp2040-pio) |
+| how a program uses it | [`firmware/eth_pb.pe`](../firmware/eth_pb.pe) (10BASE-T), [`firmware/usb_fs_pb.pe`](../firmware/usb_fs_pb.pe) (USB) |
+| what it cannot do | [Limits](#limits) |
+| how it was tested, and what is proved | [Verification](#verification), [Formal results](#formal-results) |
+
+Numbers below are labelled **[measured]** (a run of the tests or tools named next to them) or **[calculated]** (arithmetic on measured or specified values).
 
 ## Interface
 
@@ -48,7 +55,7 @@ repeats the access in the next tick, the `.nb` form gives up with Z = 1.
 
 | Port | Width | Meaning |
 |---|---|---|
-| `pins_in` | 8 | P0 to P7 after the two flip-flop synchronizer (`pins_s` in `project.v`) and one more rising-edge flip-flop (`su_pin_s`, retiming, 2026-11-26): data lanes in. Pin to the unit's decision: 2 synchronizer clocks + 1 retiming clock = 3 clocks. Turn-on boundary: a pin change is counted when it reaches the unit, 3 clocks later, at or after the clock E that turns the unit on, so changes from about E - 3 count (E - 2 before the retiming; sim `40_BOARD_EVIDENCE_20261119/g5s_sim_smoke_20261127`, 535cab7e against d03e8749, post-hoc judge, `posthoc_note.txt`) |
+| `pins_in` | 8 | P0 to P7 after the two flip-flop synchronizer (`pins_s` in `project.v`) and one more rising-edge flip-flop (`su_pin_s`, retiming): data lanes in. Pin to the unit's decision: 2 synchronizer clocks + 1 retiming clock = 3 clocks. Turn-on boundary: a pin change is counted when it reaches the unit, 3 clocks later, at or after the clock E that turns the unit on, so changes from about E - 3 count (sim `40_BOARD_EVIDENCE_20261119/g5s_sim_smoke_20261127`, 535cab7e against d03e8749, post-hoc judge, `posthoc_note.txt`) |
 | `pins_pre` | 8 | P0 to P7 after the first synchronizer flip-flop (`pins_m`) and the retiming flip-flop (`su_pin_m`): the clock pin and the select pin take their second stage inside the SU, after the pin mux, so they have the timing of `pins_in` with the 8-way mux in front of a flip-flop |
 | `pin_out`, `pin_oe` | 8 + 8 | flip-flops; the SU's own drive of P0 to P7 |
 
@@ -61,58 +68,64 @@ release the enable first).
 
 ### Register map
 
+The labels G1 to G12 name groups of functions: G1 to G3 line mode, G4 the basic shift unit, G5 edge
+timing, G6 start pattern and quiet watch, G7 raw entries, G8 the pulse sub-module, G10 frame rules,
+G12 the lane pair and symbol link.
+
+
+
 | `sel` | Name | Access | Fields (bit 7 first) | Reset |
 |---|---|---|---|---|
 | 0 | `CTRL` | rw | `en`, `mode[1:0]` (0 clocked, 1 table, 2 external clock, 3 off), `lanes[1:0]` (0 one, 1 two, 2 four; table mode: 1 = differential pair), `lsb` (LSB first), `od` (data lanes open drain), `frame` (running out of words is an underrun). A write that switches the mode between clocked, table and external clock while a word is loaded (not in the clock that word ends) or in a clock a bit starts is not taken, no bit of it, and sets `FLAG.late` (see "Other settings written while a frame is active"); so is a write into table mode while `SLNK.pair_tx` and `CLKC.rbstop` are set, and, inside a frame, a write into table mode while `SLNK.pair_tx` is set and transmit stuffing is active (`STUF.tx`, `rule` not off, `n` not 0) | 0 |
-| 1 | `PINS` | rw | `rel_idle` (between frames the data lanes are released with their output at the idle level), `txp[2:0]` (first data lane out), `lead1` (with `rel_idle`: the lanes are enabled at the idle level one clock before the first bit), `rxp[2:0]` (first data lane in). To receive only, or to send and receive on one pin (`txp` = `rxp`), set `rel_idle`: otherwise the unit drives the `txp` lane at the idle level between frames Bits 7 and 3 had no function before 2026-11-24 | 0 |
+| 1 | `PINS` | rw | `rel_idle` (between frames the data lanes are released with their output at the idle level), `txp[2:0]` (first data lane out), `lead1` (with `rel_idle`: the lanes are enabled at the idle level one clock before the first bit), `rxp[2:0]` (first data lane in). To receive only, or to send and receive on one pin (`txp` = `rxp`), set `rel_idle`: otherwise the unit drives the `txp` lane at the idle level between frames | 0 |
 | 2 | `PIN2` | rw | `sel_en`, `selp[2:0]` (select pin, active low, external mode), `ckoe` (drive the clock pin, master modes), `ckp[2:0]` | 0 |
 | 3 | `CLKC` | rw | `cpol`, `cpha`, `early` (external mode: show the next bit at the sample edge), `didle` (data idle level), `rb` (read-back compare), `rbstop` (after a lost compare lane 0 stays recessive; not with `SLNK.pair_tx` in table mode: a write that would turn it on while pair_tx is on is not taken, no bit of it, and sets `FLAG.late`), `hm` (DIVI, k, M count half clocks: a bit boundary can fall on a falling edge, see Half-clock units), `fine` (the delay lines of the pins in sel 30 [7:4] take the fine tap of each transition) | 0 |
 | 4 | `DIVI` | rw | N: clocks per unit, 1 to 255, 0 = 256 (with `CLKC` bit 1 half clocks per unit, 1 counts as 2) | 0 |
 | 5 | `DIVK` | rw | k[7:0] | 0 |
 | 6 | `DIVM` | rw | M[7:0] | 0 |
 | 7 | `DIVH` | rw | `M[11:8]`, `k[11:8]`: a unit is N + k/M clocks; the fraction is on when 0 < k < M | 0 |
-| 8 to 11 | `W00`, `W01`, `W10`, `W11` | rw | table mode: length of segment s of a bit b (`Wbs`) in units, 0 = 256. Exception (since 2026-11-24): `W01` or `W11` = 0 makes that bit one segment long (no segment 1, no sample), but only when a unit is at least two clocks (`DIVI` 0 or at least 2; with `CLKC` bit 1 half-clock units, `DIVI` 0 or at least 4). With a shorter unit 0 still means 256. The choice is made when the bit starts and held for that bit. | 0 |
+| 8 to 11 | `W00`, `W01`, `W10`, `W11` | rw | table mode: length of segment s of a bit b (`Wbs`) in units, 0 = 256. Exception: `W01` or `W11` = 0 makes that bit one segment long (no segment 1, no sample), but only when a unit is at least two clocks (`DIVI` 0 or at least 2; with `CLKC` bit 1 half-clock units, `DIVI` 0 or at least 4). With a shorter unit 0 still means 256. The choice is made when the bit starts and held for that bit. | 0 |
 | 12 | `LVL` | rw | table mode: code of each segment, two bits each: `[1:0]` bit 0 segment 0, `[3:2]` bit 0 segment 1, `[5:4]` bit 1 segment 0, `[7:6]` bit 1 segment 1. Codes: 0 low, 1 high, 2 toggle, 3 keep | 0 |
-| 13 | `LEN` | rw | `page` bit 0 (bit 7) and, at bit 3, `page` bit 1 (since G5, 2026-11-25): page 0 = sel 24..28 are the immediate table and `LCFG`, 1 = the edge settings below, 2 = the shared sub-module window (XIDX, XDAT), 3 = the start pattern and quiet watch (since G6, 2026-11-26); reset 0, and both bits back to 0 when `SU_OWN` changes, `rxlen[2:0]` (bits per RX word), `0`, `wlen[2:0]` (bits per TX entry and per receive-only word); 0 = 8 | 0 |
+| 13 | `LEN` | rw | `page` bit 0 (bit 7) and, at bit 3, `page` bit 1 (G5): page 0 = sel 24..28 are the immediate table and `LCFG`, 1 = the edge settings below, 2 = the shared sub-module window (XIDX, XDAT), 3 = the start pattern and quiet watch (G6); reset 0, and both bits back to 0 when `SU_OWN` changes, `rxlen[2:0]` (bits per RX word), `0`, `wlen[2:0]` (bits per TX entry and per receive-only word); 0 = 8 | 0 |
 | 14 | `STUF` | rw | `tx` (stuff on send), `rx` (destuff on receive), `rule[1:0]` (0 after n equal bits insert the complement, 1 after n ones insert 0, 2 after n zeros insert 1, 3 off), `n[3:0]` (1 to 15, 0 off; rule 0 with n 1 is not supported, see "Stuffing, NRZI, read-back"); one lane only. Set between frames: inside a frame that is not on the direct path (see "Other settings written while a frame is active") some writes are not taken and set `FLAG.late` | 0 |
-| 15 | `SMP` | rw | `nrzi` (RX: no transition = 1; since 4d+ also in EDGE emode 2: the emode 2 bits then go through the RX bit path, so NRZI applies to the data bits, and destuffing, the start pattern, `rxlen` words and LMOD `rtail` apply too; the hunting (sync) is on the line level before NRZI, as in emode 3; see "emode 2 through the RX bit path"), `pz` (table mode, differential pair: both lanes 0 between frames instead of the complement, since 2026-11-26 IDLE-LVL), `rpt` (RX FIFO repeat compression: a word equal to the last unread one adds a repeat to that entry, up to 15, instead of taking a new entry; a read of `RXD` takes a repeat first; the words read and their order are as with `rpt` 0; `test_rx_repeat_compression`), `0 x3`, `smp[1:0]`: sample point, units after the start of segment 1 (bit 2 is kept and read back, not used) | 0 |
+| 15 | `SMP` | rw | `nrzi` (RX: no transition = 1; also in EDGE emode 2: the emode 2 bits then go through the RX bit path, so NRZI applies to the data bits, and destuffing, the start pattern, `rxlen` words and LMOD `rtail` apply too; the hunting (sync) is on the line level before NRZI, as in emode 3; see "emode 2 through the RX bit path"), `pz` (table mode, differential pair: both lanes 0 between frames instead of the complement), `rpt` (RX FIFO repeat compression: a word equal to the last unread one adds a repeat to that entry, up to 15, instead of taking a new entry; a read of `RXD` takes a repeat first; the words read and their order are as with `rpt` 0; `test_rx_repeat_compression`), `0 x3`, `smp[1:0]`: sample point, units after the start of segment 1 (bit 2 is kept and read back, not used) | 0 |
 | 16 | `TXD` | w | push `wdata` as a full-duplex entry: driven and received; stalls while full | |
 | 17 | `TXO` | w | push a transmit-only entry: driven, its samples are not received | |
-| 18 | `RXW` | w | push a receive-only entry: `wdata + 1` words of `wlen` bits with the data lanes released; in table mode every bit of these words has the segments of a bit 1 (`W10`, `W11`), whatever `wdata` (since 4d+; before, the bits after the first took the timing of the bits of `wdata`; `test_su_tbl_rxw`) | |
+| 18 | `RXW` | w | push a receive-only entry: `wdata + 1` words of `wlen` bits with the data lanes released; in table mode every bit of these words has the segments of a bit 1 (`W10`, `W11`), whatever `wdata` (`test_su_tbl_rxw`) | |
 | 19 | `RXD` | r | pop a received word (right aligned); stalls while empty | |
-| 20 | `STAT` | r | `busy` (a word is loaded), `idle` (what `SYNC` waits for), `tx full`, `tx empty`, `rx full`, `rx empty`, `selected` (device mode), `frame` (since G5: EDGE emode 2 is past the sync and the frame has not ended) | |
-| 21 | `FLAG` | r, w1c | `quiet` (since G6: lane rxp kept its level for `QIET` clocks), `flev` (since G10: a frame-rule lane event), `fend` (since G5: an EDGE emode 2 or 3 frame ended), `late` (cfg_late: a line setting, `ITAB` or `TAIL2` written while a frame is fed, a refused `CTRL` mode switch, or a refused write that would complete `CLKC.rbstop` with `SLNK.pair_tx`, or a refused `STUF` write inside a frame, or a refused write that would turn pair_tx on inside a frame with transmit stuffing active, or a frame that holds pair_tx with transmit stuffing it did not hold at its first bit (its stuff bits are not sent), or a setting that ADV 0 refuses (see [Second Protocol Block](#second-protocol-block-core-1-adv-0)); the bit does not tell which of the seven; cleared by a write of line setting 15 or by clear), `under`, `over` (an RX word was dropped), `lost` (read-back saw 0 for a sent 1), `serr` (wrong stuff bit); write 1 to clear | 0 |
+| 20 | `STAT` | r | `busy` (a word is loaded), `idle` (what `SYNC` waits for), `tx full`, `tx empty`, `rx full`, `rx empty`, `selected` (device mode), `frame` (G5: EDGE emode 2 is past the sync and the frame has not ended) | |
+| 21 | `FLAG` | r, w1c | `quiet` (G6: lane rxp kept its level for `QIET` clocks), `flev` (G10: a frame-rule lane event), `fend` (G5: an EDGE emode 2 or 3 frame ended), `late` (cfg_late: a line setting, `ITAB` or `TAIL2` written while a frame is fed, a refused `CTRL` mode switch, or a refused write that would complete `CLKC.rbstop` with `SLNK.pair_tx`, or a refused `STUF` write inside a frame, or a refused write that would turn pair_tx on inside a frame with transmit stuffing active, or a frame that holds pair_tx with transmit stuffing it did not hold at its first bit (its stuff bits are not sent), or a setting that ADV 0 refuses (see [Second Protocol Block](#second-protocol-block-core-1-adv-0)); the bit does not tell which of the seven; cleared by a write of line setting 15 or by clear), `under`, `over` (an RX word was dropped), `lost` (read-back saw 0 for a sent 1), `serr` (wrong stuff bit); write 1 to clear | 0 |
 | 22 | `SYNC` | r | as `STAT`, but stalls until the TX FIFO is empty, no word is loaded and every sample is in the RX FIFO | |
 | 23 | `CMD` | w | bit 0 flush the TX FIFO and stop (one clock after the write; the bit precomputed for the next start goes with the flushed entries, so no bit of a flushed entry goes out, `test_su_flush`), bit 1 flush the RX FIFO | |
 | 24 to 27 | `ITAB0` to `ITAB3` | rw | immediate-byte table of line mode (a frame of length 0x81 to 0xFF sends byte `len[1:0]`); written only between frames, else `FLAG.cfg_late` | 0 |
 | 28 | `LCFG` | rw | the line settings byte (as host setting 0) | 0 |
 | 29 | `FINIT` | rw | `finit[7:0]`: the fraction accumulator at the start of a frame and at a raw entry with bit 7 (below M); unit u lasts N + floor((f + u k)/M) - floor((f + (u-1) k)/M) | 0 |
 | 30 | `FINIT_H` | rw | `fine_pins[3:0]` (P0..P3 that take the fine taps when `CLKC.fine`), `finit[11:8]` | 0 |
-| 31 | `RAW` | w | push a raw entry: 1 + `wdata[6:2]` units (1 to 32; G7, since 2026-11-26: a set lane state with a hold length, for example an end-of-frame state) with lane 0 = `wdata[0]`, lane 1 = `wdata[1]` as they are (no table code, no differential, no stuffing); `wdata[7]` restarts the fraction at its boundary (the first unit only: the held units follow the running fraction) (the raw unit keeps the running fraction's length; the unit after it is unit 1 of a frame, as at a frame start) and keeps the fine tap of that edge to the end of the frame. After a raw entry the table code goes on from the lane 0 value it put on the pin (a toggle after it changes lane 0's raw value), and the stuffing run starts again from 0 (the raw unit is not counted). Exception (as for `W01` or `W11` = 0): with a unit shorter than two clocks (`DIVI` 1; with `CLKC` bit 1 half-clock units, `DIVI` 1 to 3) a raw unit is two segments of one unit each (at `DIVI` 1: 2 clocks); a one-clock bit is only a data bit of a `seg1` direct frame (`test_su_fast_raw_unit_meas`) | |
-| 24 (page 1) | `EDGE` | rw | `emode[1:0]` (0 off, 1 edge interval sum, 2 interval classification receive, 3 edge-resynchronized sampling, below), `inv` (the watched lane is read inverted), `eend` (since 4b: the frame rules' lane event with `report` ends the frame in its own clock, and in line mode the receive is done and releases the buffer in that clock; since that clock can be the one after the last byte, while the CRC absorber still holds its second nibble, `crc ok` then counts that nibble (combinationally; measured 1 or 2 clocks from the last byte to done at LRUN 2, `test_usb_pb_rx_crc_eend`); without it a lane-rule `rearm` ends the frame one clock later and done follows one clock after that; 0 after reset, the behaviour before 4b), `glitch[3:0]` (emode 2: an edge sooner than this many half clocks after a middle edge is noise). While `emode` is not 0 and the unit is on, the RX FIFO takes the words of this function instead of the bit path's. A write that leaves emode 0 or 1 (or the unit off) resets the emode 2 and 3 receiver state in that clock (src/pe_pblock.v: the `c_*` state and the word in progress, `rx_h`/`rx_f`), so a frame being received is dropped; a line-mode receive that is armed stays armed and hunts again once emode 2 or 3 is back (4f commit 6) | 0 |
+| 31 | `RAW` | w | push a raw entry: 1 + `wdata[6:2]` units (1 to 32; G7: a set lane state with a hold length, for example an end-of-frame state) with lane 0 = `wdata[0]`, lane 1 = `wdata[1]` as they are (no table code, no differential, no stuffing); `wdata[7]` restarts the fraction at its boundary (the first unit only: the held units follow the running fraction) (the raw unit keeps the running fraction's length; the unit after it is unit 1 of a frame, as at a frame start) and keeps the fine tap of that edge to the end of the frame. After a raw entry the table code goes on from the lane 0 value it put on the pin (a toggle after it changes lane 0's raw value), and the stuffing run starts again from 0 (the raw unit is not counted). Exception (as for `W01` or `W11` = 0): with a unit shorter than two clocks (`DIVI` 1; with `CLKC` bit 1 half-clock units, `DIVI` 1 to 3) a raw unit is two segments of one unit each (at `DIVI` 1: 2 clocks); a one-clock bit is only a data bit of a `seg1` direct frame (`test_su_fast_raw_unit_meas`) | |
+| 24 (page 1) | `EDGE` | rw | `emode[1:0]` (0 off, 1 edge interval sum, 2 interval classification receive, 3 edge-resynchronized sampling, below), `inv` (the watched lane is read inverted), `eend` (the frame rules' lane event with `report` ends the frame in its own clock, and in line mode the receive is done and releases the buffer in that clock; since that clock can be the one after the last byte, while the CRC absorber still holds its second nibble, `crc ok` then counts that nibble (combinationally; measured 1 or 2 clocks from the last byte to done at LRUN 2, `test_usb_pb_rx_crc_eend`); without it a lane-rule `rearm` ends the frame one clock later and done follows one clock after that; 0 after reset), `glitch[3:0]` (emode 2: an edge sooner than this many half clocks after a middle edge is noise). While `emode` is not 0 and the unit is on, the RX FIFO takes the words of this function instead of the bit path's. A write that leaves emode 0 or 1 (or the unit off) resets the emode 2 and 3 receiver state in that clock (src/pe_pblock.v: the `c_*` state and the word in progress, `rx_h`/`rx_f`), so a frame being received is dropped; a line-mode receive that is armed stays armed and hunts again once emode 2 or 3 is back | 0 |
 | 25 (page 1) | `ECNT` | rw | `scale[2:0]`, `n[4:0]` (emode 1: the sum of the intervals from the first edge to the n-th edge after it, 0 = 32, in half clocks shifted right by `scale`, saturated at 0xFFFF, two RX words low byte first; the next sum starts at the first edge after that clock. emode 2: alternating bits before the sync ends) | 0 |
 | 26 (page 1) | `MIDMIN` | rw | emode 2: the least half clocks from one middle edge to the next | 0 |
 | 27 (page 1) | `MIDWIN` | rw | emode 2: the most half clocks from one middle edge to the next; a later edge ends the frame | 0 |
 | 28 (page 1) | `ENDGAP` | rw | emode 2: half clocks without an edge that end the frame | 0 |
 | 24 (page 2) | `XIDX` | rw | window address: `[7:6]` the shared sub-module (0 pulse `pe_pulse`, 1 frame rules `pe_frule`, 2 symbol layer `pe_sym`, 3 none), `[5:0]` its register (their tables at the end of this file) | 0 |
-| 25 (page 2) | `XDAT` | rw | the register XIDX points at; a read or a write steps XIDX by 1. The sub-modules are one set shared by the Protocol Blocks (user decision 2026-11-25): one Protocol Block uses them at a time | |
-| 26 (page 2) | `LMOD` (write) | w | (4d, core 0 only) a write takes `wdata[7:4]`: `llan` (bit 7: the line-mode feeder's prefix, buffer and CRC entries and the EDGE emode 3 samples take `CTRL.lanes`; with two lanes the CRC width + 1 must be even), `ckfr` (bit 6: the clock pin of `PIN2` shows frame enable instead of a clock: CPOL xor 'a driving word is loaded', changing at the edges of the data lanes; needs `ckoe`), `e3u2` (bit 5: in EDGE emode 3 a bit is two units, 2 x `DIVI` half clocks, sampled at `DIVI` half clocks, its middle: the clocked-mode bit with `CLKC` bit 1), `vln` (bit 4: in EDGE emode 3 lane rxp + 2, sampled with each bit, is the frame-valid lane: a bit is data while it is 1 at that bit or at the bit before, two bits in a row at 0 end the frame and `ENDGAP` is not used, the sync ends only at a bit with it at 1, and after a frame that ended otherwise, a rule's rearm, not before two bits at 0). `wdata[3]` is `rtail` (4d+: an EDGE emode 3 frame end pushes the unfinished RX word as a tail word with its bit count in `RXN` bits 6..4, see "Edge-resynchronized sampling"); `wdata[2:0]` is `k` (4d+): the EDGE times of emode 2 and 3 (`c_since`, so `MIDMIN`, `MIDWIN`, `ENDGAP` and glitch, and the emode 3 bit of `DIVI` units) count units of 2^k half clocks instead of half clocks, see "EDGE time prescale" below. **Bits 3..0 are write only**: a read of sel 26 gives `fr_hit` there (`test_su_lmod_rw`). 0 = the behaviour before 4d | 0 |
-| 26 (page 2) | `LMOD` / `fr_hit` (read) | r | `{LMOD[7:4], fr_hit[3:0]}`: the four LMOD bits 7..4 read back in bits 7..4; bits 3..0 are the frame rules' hits as before 4d (a write cannot change them, and LMOD bits 3..0 cannot be read back) | 0 |
-| 27 (page 2) | `SLNK` | rw | lane pair and symbol link (G12, core 0 only): `[7]` cviol (4d+: read: sticky, a receive code violation inside an EDGE frame: in emode 2 a late middle edge (past `MIDWIN`, it also ends the frame) or a glitch edge (EDGE bits 3..0), in emode 3 an edge less than glitch units after the edge before; write 1 clears; also cleared by clear; `test_su_edge_viol`, `test_su_rx_viol`), `[6]` dmis (since 4f, read: sticky, a direct-shift frame ended before an RXW entry; write 1 clears; 0 while `[5]` is 0), `[5]` seg1 (since 4f: direct shift mode, one clock a bit, see "Direct shift" below; 0 = the behaviour before 4f; SLNK holds bits 0 to 3 as well, so every SLNK write must keep bit 5 as wanted: a write of 0x0F, as `spw_pb.pe` does below 50 Mbit/s, turns direct shifting off (at 50 Mbit/s it writes 0x2F); bits 4, 6 and 7 are flags that a 1 clears), `[4]` pdbl (read: sticky, both lanes of the pair changed in one sample clock; write 1 clears; also cleared by clear; not the same bit as `SPMH` bit 4 `qpair` of page 3), `[3]` pair_rx, `[2]` pair_tx (table mode; not with `CLKC.rbstop`: a write that would turn it on in table mode while rbstop is on is not taken, no bit of it and no write-1-clear of bits 4, 6, 7, and sets `FLAG.late`; the same inside a frame for a write that would turn it on in table mode while transmit stuffing is active), `[1]` sym_rx, `[0]` sym_tx; see "Lane pair and symbol link" below | 0 |
+| 25 (page 2) | `XDAT` | rw | the register XIDX points at; a read or a write steps XIDX by 1. The sub-modules are one set shared by the Protocol Blocks: one Protocol Block uses them at a time | |
+| 26 (page 2) | `LMOD` (write) | w | (core 0 only) a write takes `wdata[7:4]`: `llan` (bit 7: the line-mode feeder's prefix, buffer and CRC entries and the EDGE emode 3 samples take `CTRL.lanes`; with two lanes the CRC width + 1 must be even), `ckfr` (bit 6: the clock pin of `PIN2` shows frame enable instead of a clock: CPOL xor 'a driving word is loaded', changing at the edges of the data lanes; needs `ckoe`), `e3u2` (bit 5: in EDGE emode 3 a bit is two units, 2 x `DIVI` half clocks, sampled at `DIVI` half clocks, its middle: the clocked-mode bit with `CLKC` bit 1), `vln` (bit 4: in EDGE emode 3 lane rxp + 2, sampled with each bit, is the frame-valid lane: a bit is data while it is 1 at that bit or at the bit before, two bits in a row at 0 end the frame and `ENDGAP` is not used, the sync ends only at a bit with it at 1, and after a frame that ended otherwise, a rule's rearm, not before two bits at 0). `wdata[3]` is `rtail` (an EDGE emode 3 frame end pushes the unfinished RX word as a tail word with its bit count in `RXN` bits 6..4, see "Edge-resynchronized sampling"); `wdata[2:0]` is `k`: the EDGE times of emode 2 and 3 (`c_since`, so `MIDMIN`, `MIDWIN`, `ENDGAP` and glitch, and the emode 3 bit of `DIVI` units) count units of 2^k half clocks instead of half clocks, see "EDGE time prescale" below. **Bits 3..0 are write only**: a read of sel 26 gives `fr_hit` there (`test_su_lmod_rw`). All 0 = these settings are off | 0 |
+| 26 (page 2) | `LMOD` / `fr_hit` (read) | r | `{LMOD[7:4], fr_hit[3:0]}`: the four LMOD bits 7..4 read back in bits 7..4; bits 3..0 are the frame rules' hits (a write cannot change them, and LMOD bits 3..0 cannot be read back) | 0 |
+| 27 (page 2) | `SLNK` | rw | lane pair and symbol link (G12, core 0 only): `[7]` cviol (read: sticky, a receive code violation inside an EDGE frame: in emode 2 a late middle edge (past `MIDWIN`, it also ends the frame) or a glitch edge (EDGE bits 3..0), in emode 3 an edge less than glitch units after the edge before; write 1 clears; also cleared by clear; `test_su_edge_viol`, `test_su_rx_viol`), `[6]` dmis (read: sticky, a direct-shift frame ended before an RXW entry; write 1 clears; 0 while `[5]` is 0), `[5]` seg1 (direct shift mode, one clock a bit, see "Direct shift" below; 0 = off; SLNK holds bits 0 to 3 as well, so every SLNK write must keep bit 5 as wanted: a write of 0x0F, as `spw_pb.pe` does below 50 Mbit/s, turns direct shifting off (at 50 Mbit/s it writes 0x2F); bits 4, 6 and 7 are flags that a 1 clears), `[4]` pdbl (read: sticky, both lanes of the pair changed in one sample clock; write 1 clears; also cleared by clear; not the same bit as `SPMH` bit 4 `qpair` of page 3), `[3]` pair_rx, `[2]` pair_tx (table mode; not with `CLKC.rbstop`: a write that would turn it on in table mode while rbstop is on is not taken, no bit of it and no write-1-clear of bits 4, 6, 7, and sets `FLAG.late`; the same inside a frame for a write that would turn it on in table mode while transmit stuffing is active), `[1]` sym_rx, `[0]` sym_tx; see "Lane pair and symbol link" below | 0 |
 | 24 (page 3) | `SPVL` | rw | start pattern value bits 7..0 (G6, see "Start pattern and quiet watch") | 0 |
-| 25 (page 3) | `SPVH` | rw | `sp_on`, `se_on` (since 4b: in EDGE emode 2 and 3 the sync ends only on a repeated bit equal to `se_val`; a repeat of the other value restarts the hunt; 0 = any repeated bit, the behaviour before 4b), `se_val`, `sbad` (since 4b row 16: a frame in which the stuffing rule saw a wrong bit, the condition of FLAG `serr`, from the receive start on, gives `crc ok` 0 whatever its CRC, as a dedicated unit that drops such a frame; 0 = the CRC alone, the behaviour before 4b), value bits 11..8 | 0 |
+| 25 (page 3) | `SPVH` | rw | `sp_on`, `se_on` (in EDGE emode 2 and 3 the sync ends only on a repeated bit equal to `se_val`; a repeat of the other value restarts the hunt; 0 = any repeated bit), `se_val`, `sbad` (a frame in which the stuffing rule saw a wrong bit, the condition of FLAG `serr`, from the receive start on, gives `crc ok` 0 whatever its CRC, as a dedicated unit that drops such a frame; 0 = the CRC alone), value bits 11..8 | 0 |
 | 26 (page 3) | `SPML` | rw | start pattern mask bits 7..0 (1 = the bit is compared) | 0 |
-| 27 (page 3) | `SPMH` | rw | `rbw` (since 4b R-B: the receive writer of line mode writes every byte in its clock, a byte at an even position as {byte, 0}, so an odd last byte needs no write after the frame end and is in the buffer when done rises; 0 = the odd last byte is written at the frame end, the behaviour before 4b), `qevt` (since 4b: in the clock the quiet count reaches `QIET` with the watched source at 0 and no EDGE frame in data, the unit gives a one-clock event, and in the chip an armed line-mode receive ends on it with length 0, for example a USB bus reset; 0 = no event, the behaviour before 4b), `qarm1` (the quiet watch counts only from the first change after `QIET` became non-zero), `qpair` (the quiet watch looks at lane rxp XOR lane rxp + 1, a pair whose lanes may change alternately; not the same bit as `SLNK` bit 4 `pdbl` of page 2), mask bits 11..8 | 0 |
+| 27 (page 3) | `SPMH` | rw | `rbw` (the receive writer of line mode writes every byte in its clock, a byte at an even position as {byte, 0}, so an odd last byte needs no write after the frame end and is in the buffer when done rises; 0 = the odd last byte is written at the frame end), `qevt` (in the clock the quiet count reaches `QIET` with the watched source at 0 and no EDGE frame in data, the unit gives a one-clock event, and in the chip an armed line-mode receive ends on it with length 0, for example a USB bus reset; 0 = no event), `qarm1` (the quiet watch counts only from the first change after `QIET` became non-zero), `qpair` (the quiet watch looks at lane rxp XOR lane rxp + 1, a pair whose lanes may change alternately; not the same bit as `SLNK` bit 4 `pdbl` of page 2), mask bits 11..8 | 0 |
 | 28 (page 3) | `QIET` | rw | quiet watch: clocks without a change of lane rxp that set FLAG `quiet`; 0 = off | 0 |
 | 28 (page 2) | `RXH` | r | bits 9..8 of the RX FIFO head (a symbol word with sym_rx; else bit 8 = 1 marks a tail word of LMOD `rtail`, and bit 9 is 0); read it before `RXD` pops that word | 0 |
-| 28 (page 2) | `TAIL2` | w only | (4b R-C, core 0 only) {on, raw entry bits 6..0: units - 1 [6:2], lane 1, lane 0}: after the `TAIL` entry of a line-mode frame the feeder pushes this second raw entry (nothing without `TAIL`); a write while a frame is fed is not taken and sets `cfg_late`, like the line settings. **Write only: a read of sel 28 on page 2 gives `RXH`, so the firmware cannot read `TAIL2` back.** 0 = no second entry, the behaviour before 4b | 0 |
-| 29 (page 2) | `RXN` | r, takes | {empty, tail bits[2:0], repeats[3:0]} of the RX FIFO head (tail bits: with LMOD `rtail` and a tail word at the head, a bit count 1 to 7, else 0; 4d+; the count is one register of the unit, `r_tln`, not one per FIFO entry: it is the count of the most recently pushed tail word, so a tail word still in the FIFO when the next one is pushed reads the newer count, `test_su_rxn_tail_reg`), and in the same clock the whole head entry leaves (1 + repeats words: a value repeated by `rpt` read at once) and its value goes into `SNAP`. Empty: bit 7 = 1, nothing taken, `snap_v` 0. Every read takes: a debug or monitor read of `RXN` consumes words like a firmware read. The merge rule of `rpt` does not add a repeat to the entry an `RXN` takes in that clock (a word equal to it takes a new entry), and an RX flush or `clear` empties `SNAP`. (On pages 0, 1 and 3 sel 29 reads `FINIT` as before.) | |
+| 28 (page 2) | `TAIL2` | w only | (core 0 only) {on, raw entry bits 6..0: units - 1 [6:2], lane 1, lane 0}: after the `TAIL` entry of a line-mode frame the feeder pushes this second raw entry (nothing without `TAIL`); a write while a frame is fed is not taken and sets `cfg_late`, like the line settings. **Write only: a read of sel 28 on page 2 gives `RXH`, so the firmware cannot read `TAIL2` back.** 0 = no second entry | 0 |
+| 29 (page 2) | `RXN` | r, takes | {empty, tail bits[2:0], repeats[3:0]} of the RX FIFO head (tail bits: with LMOD `rtail` and a tail word at the head, a bit count 1 to 7, else 0; the count is one register of the unit, `r_tln`, not one per FIFO entry: it is the count of the most recently pushed tail word, so a tail word still in the FIFO when the next one is pushed reads the newer count, `test_su_rxn_tail_reg`), and in the same clock the whole head entry leaves (1 + repeats words: a value repeated by `rpt` read at once) and its value goes into `SNAP`. Empty: bit 7 = 1, nothing taken, `snap_v` 0. Every read takes: a debug or monitor read of `RXN` consumes words like a firmware read. The merge rule of `rpt` does not add a repeat to the entry an `RXN` takes in that clock (a word equal to it takes a new entry), and an RX flush or `clear` empties `SNAP`. (On pages 0, 1 and 3 sel 29 reads `FINIT`.) | |
 | 30 (page 2) | `SNL` | r | bits 7..0 of `SNAP`, the value the last `RXN` took (no side effect) | 0 |
 | 31 (page 2) | `SNH` | r | {snap_v, 0 x5, `SNAP` bits 9..8}; snap_v is 1 after an `RXN` that took an entry and 0 after reset, `clear`, an RX flush and an `RXN` of an empty FIFO | 0 |
 
-Reading 16 to 18 or 23 (and 31 outside page 2) gives `{0, rx count[4], tx count[1:0], rx count[3:0]}` (B6b: the RX count is 0 to 16, its bit 4 in bit 6, a bit that read 0 before; the TX count stays in bits 5..4 and the low four RX bits in 3..0, so a reader of the old layout is unchanged up to 15; before B6, `{0, tx count[2:0], 0, rx count[2:0]}` with counts up to 2). The RXN read (page 2 sel 29) returns the head entry's repeats, not the number of entries. Readers of this byte (B6b, all of them listed by a scan of every `pbread` with sel 16 to 18, 23 or 31 in the `.pe` files and the test programs, checked against the `STAT` reads the same scan finds): no firmware (`.pe`) reads it, one test program does (`test_su_chip`, `pbread TXD`), the instruction-set model takes it from `tools/su_model.py`, and no ILA or host decoder decodes it.
+Reading 16 to 18 or 23 (and 31 outside page 2) gives `{0, rx count[4], tx count[1:0], rx count[3:0]}` (the RX count is 0 to 16, its bit 4 in bit 6; the TX count is in bits 5..4 and the low four RX bits in 3..0, so a reader of the older layout without bit 6 is unchanged up to 15). The RXN read (page 2 sel 29) returns the head entry's repeats, not the number of entries. Readers of this byte (all of them listed by a scan of every `pbread` with sel 16 to 18, 23 or 31 in the `.pe` files and the test programs, checked against the `STAT` reads the same scan finds): no firmware (`.pe`) reads it, one test program does (`test_su_chip`, `pbread TXD`), the instruction-set model takes it from `tools/su_model.py`, and no ILA or host decoder decodes it.
 
-Raw entries and the TX FIFO (firmware constraint until line mode appends them, G6/G7): a raw
+Raw entries and the TX FIFO (a constraint on firmware that pushes them itself; line mode can append them, see `TAIL`): a raw
 entry is one unit (USB full speed: 25/3 half clocks, about 4.2 clocks) and must be in the
 two-entry TX FIFO one clock before its boundary (the next bit is precomputed into a
 register). A USB EOP is three raw entries (0x80, 0x00, 0x01) pushed right after the last
@@ -121,8 +134,7 @@ data byte, back to back: in test_su_usb_ref the slack left was 63 to 68 clocks f
 
 ### Half-clock units
 
-(Moved from the draft `drafts/pblock_g4.md` of branch docs_g4, 8094c007, with the names of
-this document.) A unit is N + k/M clocks (`DIVI`, `DIVK`, `DIVM`, `DIVH`). With `CLKC` bit 1
+A unit is N + k/M clocks (`DIVI`, `DIVK`, `DIVM`, `DIVH`). With `CLKC` bit 1
 (`hm`) the same numbers count half clocks: N + k/M half clocks, so a boundary can fall on a
 falling clock edge. `DIVI` 0 counts as 256 and `DIVI` 1 as 2. A one-segment bit (`W01`/`W11`
 = 0) needs a unit of at least 4 half clocks (`DIVI` 0 or at least 4).
@@ -145,7 +157,7 @@ falling clock edge. `DIVI` 0 counts as 256 and `DIVI` 1 as 2. A one-segment bit 
   a clock off the rising edges (24 of 50); without `hm` every 10 half clocks, all on rising
   edges; no pad rule violation and no zero-width pulse.
 
-Settings during a frame (since 2026-11-24, checked by `test_su_pinchk`): a `DIVI` write
+Settings during a frame (checked by `test_su_pinchk`): a `DIVI` write
 registered at rising edge t applies to the units that start at t + 1 clock or later; a unit
 that starts earlier keeps the old length. The one-segment choice of `W01`/`W11` = 0 is made
 when a bit starts, with the `DIVI` and `CTRL` in force for its first unit, and held for that
@@ -153,16 +165,16 @@ bit (`W01`/`W11` themselves are written between frames only). In `test_su_pinchk
 clocks, half-clock units of 5 half clocks); of the rules 'from t + n half clocks' only n = 2
 fits all frames (n = 1 fails three, n = 3 nine).
 
-Other settings written while a frame is active (G4 follow-up, 2026-11-25; the code paths
+Other settings written while a frame is active (the code paths
 checked in `pe_pblock.v`, only `CLKC` bit 1 selects the unit timer):
 
 | Setting | Takes effect | Why, and what checks it |
 |---|---|---|
 | `DIVI` | the next unit that starts one clock after the write | the unit timer loads N at each unit boundary; `test_su_pinchk` (midchange, write phase sweep) |
-| `CLKC` bit 1 (half-clock units) | **the next frame**: a write registered before the rising edge a frame starts at applies to that frame, one at that edge or later to the next one | bit 1 selects the timer itself (`ucnt` or `hrem`), so switching inside a unit would end it by the other timer's state (defect 5); `hm_f` holds it per frame. `test_su_chip_half_clock_write_in_frame` (pads, write before, at and after the start edge), `test_half_clock_toggle_in_frame` |
-| `DIVK`, `DIVM`, `DIVH`, `FINIT`, `FINIT_H` (fraction and its start) | **write between frames only** (user decision 2026-11-25): a write inside a frame is outside the specification and not tested | the fraction accumulator runs across the frame from `finit`; there is no rule for changing k, M or finit inside it |
-| `W00`, `W01`, `W10`, `W11`, `LVL` (bit segment lengths and line level codes) | **write between frames only** (director decision 2026-11-25, the same rule as the fraction settings above): a write inside a frame is outside the specification and not tested | the same kind of setting as the fraction (bit length and line level); one rule for the firmware |
-| raw entries (sel 31) in external clock mode (device) | **not specified** | not tested in that mode. Raw entries in clocked mode are in the specification (user decision 2026-12-01): between two bytes a raw entry of 1 or 3 units holds the lanes as pushed for one unit per raw unit (`DIVI` 3: 3 clocks) and, by the `RAW` row definition, two clocks per raw unit at `DIVI` 1 (with `seg1` 0 and 1), with no idle clock around it, and the next byte's bits follow at their length (two units, one clock in a direct frame), with one and two lanes, LSB first (`test_su_fast_clk_raw`; also `test_su_fast_rate_raw`, `test_su_fast_raw_mid`, `test_su_fast_raw_first`); table mode: `test_su_usb_ref` |
+| `CLKC` bit 1 (half-clock units) | **the next frame**: a write registered before the rising edge a frame starts at applies to that frame, one at that edge or later to the next one | bit 1 selects the timer itself (`ucnt` or `hrem`), so switching inside a unit would end it by the other timer's state (an earlier defect); `hm_f` holds it per frame. `test_su_chip_half_clock_write_in_frame` (pads, write before, at and after the start edge), `test_half_clock_toggle_in_frame` |
+| `DIVK`, `DIVM`, `DIVH`, `FINIT`, `FINIT_H` (fraction and its start) | **write between frames only**: a write inside a frame is outside the specification and not tested | the fraction accumulator runs across the frame from `finit`; there is no rule for changing k, M or finit inside it |
+| `W00`, `W01`, `W10`, `W11`, `LVL` (bit segment lengths and line level codes) | **write between frames only** (the same rule as the fraction settings above): a write inside a frame is outside the specification and not tested | the same kind of setting as the fraction (bit length and line level); one rule for the firmware |
+| raw entries (sel 31) in external clock mode (device) | **not specified** | not tested in that mode. Raw entries in clocked mode are in the specification: between two bytes a raw entry of 1 or 3 units holds the lanes as pushed for one unit per raw unit (`DIVI` 3: 3 clocks) and, by the `RAW` row definition, two clocks per raw unit at `DIVI` 1 (with `seg1` 0 and 1), with no idle clock around it, and the next byte's bits follow at their length (two units, one clock in a direct frame), with one and two lanes, LSB first (`test_su_fast_clk_raw`; also `test_su_fast_rate_raw`, `test_su_fast_raw_mid`, `test_su_fast_raw_first`); table mode: `test_su_usb_ref` |
 | `CLKC` bit 0 (fine taps) | at once (`fine_pins`) | does not touch the timer; a change while a delayed transition is in a delay line is **not tested**: write it between frames (a recommendation; the unit does not refuse it) |
 | `CLKC` bits 7, 6, 5 (`cpol`, `cpha`, `early`) | at once | clock pin level (`cclv`) and the device-mode edge choice; no timer state. In device mode a write that changes them while a device frame is active (`dsel`; without a select pin, while the external clock mode is on) is not supported: the SPI mode is fixed during a transfer, so write them between frames (a recommendation; the unit does not refuse it) |
 | `CLKC` bit 4 (`didle`) | between frames only in effect | used only while no word is loaded (and as the start level); inside a frame the level is `dlevel` |
@@ -170,13 +182,13 @@ checked in `pe_pblock.v`, only `CLKC` bit 1 selects the unit timer):
 | `SLNK.pair_tx`, `CTRL` mode with transmit stuffing active | inside a frame (as the `CTRL` mode switch: a word loaded, not in the clock it ends, or a bit starts), a write that turns pair_tx on (`SLNK` with pair_tx in table mode, `CTRL` into table mode with `SLNK.pair_tx`) while `STUF.tx` is on with `rule` not off and `n` not 0 is **not taken**, no bit of it, and sets `FLAG.late`; a write that keeps pair_tx as it is or turns it off is taken, and every write between frames | a stuff bit right after pair_tx turns on would change both lanes of the pair; `test_su_fast_stuf_pair_refuse`, `test_su_fast_slnk_cex_replay` |
 | `STUF` | inside a frame that is not on the direct path (`dir_f`; in the clock a frame's first bit starts: the first bit not direct), a write is **not taken**, no bit of it, and sets `FLAG.late` when it (a) turns an enable on (`tx` or `rx` 0 -> 1), or (b) changes `rule` or `n` while `tx` or `rx` is on after it (the two share `rule` and `n`). Taken: (c) a write after which `tx` and `rx` are both off (`rule` and `n` are then unused, so stuffing can be turned off at any time), (d) the same value, any write inside a direct frame (it acts at the next frame, or from the clock `seg1` is cleared), the clock a frame's last word ends, and every write between frames | stuffing decisions are made at every bit start from the setting in force, so a change inside a frame would change the rule of the bits already on the line; `test_su_fast_stuf_refuse`, `test_su_fast_stuf_cex_replay`, `test_su_fast_stuf_in_frame`, `test_su_fast_rate_stuf_off` |
 | `CTRL` switch from device to a master mode inside a word | the unit timer is loaded at the switch (`t_ini`); a switch to a clocked master mode with no external launch edge in that clock ends the device frame (the device select drops, `d_off`) and enables the clock pin at its idle level one clock later; a switch to table mode, a switch in the clock of an external launch edge, and whether the rest of the word and its FIFO entry are sent or dropped are not tested | property 4h, planted bug "t_ini dropped"; `test_device_to_master_in_word` |
-| `CTRL` mode switch between clocked, table and external clock (en 1, mode not 3), other than device -> master | **not taken** when the unit is on and a word is loaded that does not end in this clock, or a bit starts in this clock (`on && ((act && !t_end) \|\| t_bit)`): no `CTRL` bit changes and `FLAG.late` is set. Taken: the same mode with other bits, mode 3 or en 0 (the stop path), and a write in the clock a frame's last word ends (it applies from the next clock, when no word is loaded: the next frame is all in the new mode). A soft reset in the same clock wins (CTRL 0, `late` 0); a line setting 15 write (host port) in the same clock does not clear the `late` this sets | the kind labels of the engine are not defined across such a switch (4f F5 narrowing); `test_su_fast_ctrl_mode_refuse`, `test_su_fast_ctrl_mode_boundary`, `test_su_fast_ctrl_mode_same_clock`, `test_su_fast_pair_enable` |
+| `CTRL` mode switch between clocked, table and external clock (en 1, mode not 3), other than device -> master | **not taken** when the unit is on and a word is loaded that does not end in this clock, or a bit starts in this clock (`on && ((act && !t_end) \|\| t_bit)`): no `CTRL` bit changes and `FLAG.late` is set. Taken: the same mode with other bits, mode 3 or en 0 (the stop path), and a write in the clock a frame's last word ends (it applies from the next clock, when no word is loaded: the next frame is all in the new mode). A soft reset in the same clock wins (CTRL 0, `late` 0); a line setting 15 write (host port) in the same clock does not clear the `late` this sets | the kind labels of the engine are not defined across such a switch; `test_su_fast_ctrl_mode_refuse`, `test_su_fast_ctrl_mode_boundary`, `test_su_fast_ctrl_mode_same_clock`, `test_su_fast_pair_enable` |
 
 Each TX FIFO entry (two, 15 bits) keeps the kind, `CTRL.lanes`, `LEN.wlen` and `CTRL.lsb`
 of the moment it was pushed (the data is stored in send order). A lane change, a turnaround
 from driving to receiving or a change of word length therefore lands exactly between two
 words, also in device mode where the other side's clock does not wait. The RX FIFO holds
-sixteen entries (B6b, 2026-11-30; eight in B6, two before: `` `define PE_SU_RXD `` in `src/pe_pblock.v`, the
+sixteen entries (`` `define PE_SU_RXD `` in `src/pe_pblock.v`, the
 one place the depth is set), each a word with up to 15 repeats; the TX FIFO holds two.
 
 ### Instructions
@@ -185,7 +197,7 @@ The SU needs a blocking push and pop, so `ld`/`st` alone do not fit: they never 
 every address of the load/store space is taken (data memory, frame buffer; SpaceWire already
 overlays frame bytes). Polling a status byte before each push costs three ticks per byte,
 which is the bottleneck the SU removes. Two instruction forms are enough, both in the
-opcode `0xF` space that int6 leaves free with `ins[4] = 1` (built in int7, `src/pe_core.v`;
+opcode `0xF` space, with `ins[4] = 1` (`src/pe_core.v`;
 `tools/peasm.py` takes `sel` as a number, a `.equ` name or a register name of the table
 above, in any case):
 
@@ -194,15 +206,15 @@ above, in any case):
 | `pbread[.nb] rd,sel` | `1111 0ddd 0nS1 cccc` | rd = SU register `{S, cccc}`; a read of `RXD` pops, of `SYNC` waits |
 | `pbwrite[.nb] sel,rs` | `1111 0sss 1nS1 cccc` | SU register `{S, cccc}` = rs; `TXD`, `TXO`, `RXW` push |
 
-- `ins[7]` = write, as `stx` and `dlyw` in int5; `ins[6]` (`n`) = `.nb`; `ins[5]` (`S`) is bit 4
-  of `sel`; `ins[4]` = 1 separates the SU from int5's `ldx`/`stx` (`ins[4:3]` = 00) and
+- `ins[7]` = write, as in `stx` and `dlyw`; `ins[6]` (`n`) = `.nb`; `ins[5]` (`S`) is bit 4
+  of `sel`; `ins[4]` = 1 separates the SU from `ldx`/`stx` (`ins[4:3]` = 00) and
   `dlyr`/`dlyw` (`ins[4:3]` = 01); `ljmp`/`lcall` use `ins[11]` = 1.
 - Flags: Z = 0 when the access completes (also the blocking form, like `txb`/`rxb`); the
   `.nb` form sets Z = 1 and does nothing when it would stall. C is kept. One tick when it
   does not stall.
 - Only the owner hart reaches the SU. For the other hart both forms do nothing: `pbread`
   writes 0, the `.nb` form sets Z = 1, and neither stalls.
-- No existing word changes meaning: these words were no-ops in int6 (the 0xF allocation of
+- No existing word changes meaning: these words were no-ops before the unit was added (the 0xF allocation of
   [tickgen.md](tickgen.md#0xf-allocation)), and `test/check_asm_compat.py --rev 0346f7f`
   assembles every firmware file to the same words [measured: 145 files, 32,857 words].
 
@@ -322,17 +334,16 @@ last word: driven at `didle` after a driven word (and after reset), released aft
 receive-only word, so a device still driving after a read burst is not driven against.
 
 Receive budget (every firmware that pops the RX FIFO with `RXD` or `RXN`): the RX FIFO holds
-sixteen entries (two before B6), and only a word equal to the last one is merged into it
+sixteen entries, and only a word equal to the last one is merged into it
 (`rpt`); different symbols are not compressed. So at the shortest spacing at which different
 symbols can arrive without compression, the firmware must actually take an entry before the
 FIFO is full, that is before the 17th push after an empty FIFO (the third with two entries):
 the longest path from one pop to the next must be shorter than sixteen of the shortest
-symbols (two before B6), and an average pop rate is not enough. Count it per path, one
+symbols, and an average pop rate is not enough. Count it per path, one
 instruction a tick, including what is done after the pop for that entry (its repeats, the
 transmit side, the checks, waits on shared resources). Example, SpaceWire at 10 Mbit/s: a
 control character is 4 bits, 10 ticks, two are 20, so every path from one `RXN` to the next
-must be at most 19 ticks (`firmware/spw_pb.pe` before the step split of 2026-11-30 had 30
-and lost the link at some phases: [spacewire.md](spacewire.md), Limits). A push in the clock
+must be at most 19 ticks (an earlier `firmware/spw_pb.pe` had 30 and lost the link at some phases: [spacewire.md](spacewire.md), Limits). A push in the clock
 in which a pop frees the head is taken (`rspace = !rfull || rpop_e`); a run that passes only
 at that boundary passes with no margin. The budget bounds the gap; a sustained stream is a
 rate limit as well: the work per entry must be below the line time per symbol on average.
@@ -424,11 +435,11 @@ fills `DEPTH` entries. Every measured value of the table is the same as with the
 | `test_device_spi` | SPI master with SCK not locked to the chip clock, 2 ns setup | modes 0 to 3: up to 7.14 MHz with standard launch, 14.29 MHz (CPHA 0) and 16.67 MHz (CPHA 1) with `early`; edge to MISO 48 to 58 ns |
 | `test_device_qspi` | quad SPI host reading 6Bh | the unit answers with data the hart picks after the address: 6.25 MHz standard, 16.67 MHz (8.33 MB/s) with `early`, the hart's reaction modelled as four ticks |
 | `test_onewire` | DS18B20 slot timing | CCh, BEh received by the slave, 50h 05h read back; low widths 60 us, 6 us, 30 us exactly |
-| `test_fifo_flags` | the register map | stall into a full FIFO, `.nb` refused, `over` keeps the first sixteen words (of 18; the RX depth of `src/pe_pblock.v`, two of four before B6), `under` only with `frame`, w1c, `SYNC` after the last word (68 clocks for 64 of line time), one `RXW` push = 20 words, flushes |
-| `test_rx_depth_boundaries` | the RX FIFO depth (B6) | checked clock by clock against a shadow of the FIFO's own events: a push into the full FIFO in the clock of a pop (forced: words every 21 clocks, reads every 22 once full), both pointers wrap, the words read are the words taken; RX depth + 1 different words with no read keep the depth and set `over`, cleared by FLAG; CMD flush and the soft reset empty a FIFO with words left |
-| `test_rx_count_read` | the count read (B6b) | RX count 15, 16, 15 with the TX count 0, 1 and 2, at sel 23 and 16 to 18: read back exactly, 16 neither cut to 0 nor in the TX field |
-| `test_rx_count_full_pushpop` | the count read at a full FIFO (B6b) | with sixteen entries and the TX count held at 2, 1 and 0 (an `RXW` entry with TXD words behind it), a push into the full FIFO in the clock of an RXD pop (4 per TX count) with a count read in the slot before and after: every read equals the layout above for the RTL's counts of that clock, 16 read as 16 (0x60, 0x50, 0x40); with `rpt`, `RXN` gives repeats 5 while the count is 3 (2 after it); the old 4-bit read and an `RXN` that returns the occupancy both fail |
-| `test_iss_su_count_read` (`test_iss_diff`) | the count read on the chip, in lockstep with the model (B6b) | a hart program makes RX counts 0, 1, 15, 16 with TX counts 0, 1, 2, reads every count sel with `pbread` and stores to data memory; registers and the unit's flip-flops equal to the model every clock, the bytes the host reads back equal the model's and the layout above; the old 4-bit read in the RTL fails at the first read with 16 entries (model 0x40, RTL 0) |
+| `test_fifo_flags` | the register map | stall into a full FIFO, `.nb` refused, `over` keeps the first sixteen words (of 18; the RX depth of `src/pe_pblock.v`), `under` only with `frame`, w1c, `SYNC` after the last word (68 clocks for 64 of line time), one `RXW` push = 20 words, flushes |
+| `test_rx_depth_boundaries` | the RX FIFO depth | checked clock by clock against a shadow of the FIFO's own events: a push into the full FIFO in the clock of a pop (forced: words every 21 clocks, reads every 22 once full), both pointers wrap, the words read are the words taken; RX depth + 1 different words with no read keep the depth and set `over`, cleared by FLAG; CMD flush and the soft reset empty a FIFO with words left |
+| `test_rx_count_read` | the count read | RX count 15, 16, 15 with the TX count 0, 1 and 2, at sel 23 and 16 to 18: read back exactly, 16 neither cut to 0 nor in the TX field |
+| `test_rx_count_full_pushpop` | the count read at a full FIFO | with sixteen entries and the TX count held at 2, 1 and 0 (an `RXW` entry with TXD words behind it), a push into the full FIFO in the clock of an RXD pop (4 per TX count) with a count read in the slot before and after: every read equals the layout above for the RTL's counts of that clock, 16 read as 16 (0x60, 0x50, 0x40); with `rpt`, `RXN` gives repeats 5 while the count is 3 (2 after it); the old 4-bit read and an `RXN` that returns the occupancy both fail |
+| `test_iss_su_count_read` (`test_iss_diff`) | the count read on the chip, in lockstep with the model | a hart program makes RX counts 0, 1, 15, 16 with TX counts 0, 1, 2, reads every count sel with `pbread` and stores to data memory; registers and the unit's flip-flops equal to the model every clock, the bytes the host reads back equal the model's and the layout above; the old 4-bit read in the RTL fails at the first read with 16 entries (model 0x40, RTL 0) |
 | `test_rx_depth_compare` | two builds differing only in the RX depth (run with `COMPILE_ARGS=-DPE_SU_RXD=2` too) | twenty words each read at once: the same twenty on the default depth and on 2; twenty in one `RXW` burst: the first sixteen (depth 16) or two (depth 2), `over` set on both: the difference is the capacity only |
 | `test_pad_rule` | the pad rule | 204 one-bit moves (25 staged ups, 18 staged downs), no violation, through enables, open drain, turnarounds, deselects, disable and clear mid-word |
 | `test_reset_and_clear` | | nothing driven after reset and 60 random writes with `en` = 0 or mode 3; a clear mid-transfer releases every pin in one clock (output bit one later) and zeroes the registers |
@@ -497,12 +508,10 @@ Every `assert` of the Protocol Block harnesses was turned into a `cover` of its 
 (`$JS/FORMAL_AUDIT_20261126/`, outside the repository: `to_cover.py`, `run_cover.sh`, the cover
 logs): all 129 conditions of `pe_su_props.sv` (five configurations), `pe_su_line_props.sv`,
 `pe_su_pin_props.sv`, `pe_sym_props.sv`, `pe_frule_props.sv` (two) and `pe_pulse_props.sv` are
-reached in a configuration that compiles them [measured]. The two `pdbl` properties first added
-to `pe_su_props.sv` were not (no `SLNK` write there) and moved to `formal/pe_su_pdbl_props.sv`
-(535cab7e), which reaches the flag by a cover.
+reached in a configuration that compiles them [measured]. The two `pdbl` properties are in `formal/pe_su_pdbl_props.sv`
+(535cab7e), which reaches the flag by a cover (`pe_su_props.sv` has no `SLNK` write).
 
-Correction: commit 8101a224 (G12) said that `SU_ALL` includes the cases with `SLNK` on. It does
-not (sel 24 and up are not written there); `pe_su_line_props.sv` and `pe_su_pin_props.sv` let the
+`SU_ALL` does not include the cases with `SLNK` on (sel 24 and up are not written there); `pe_su_line_props.sv` and `pe_su_pin_props.sv` let the
 hart write every sel, but no property of theirs is about `SLNK`.
 
 What no harness asserts, and what covers it instead:
@@ -511,16 +520,16 @@ What no harness asserts, and what covers it instead:
 |---|---|---|---|
 | G5 edge timing (`EDGE`, page 1) | su_line, su_pins | none (they assert line mode L3 to L6 and glitch-free pins with it on) | `test_su_edge`, `test_su_rxs`, `test_su_usb_rx`, `test_su_linemode` |
 | G12 lane pair receive and symbol link (`SLNK`, page 2) | su_line, su_pins (symbol inputs held at 0) | none, except `pdbl` (`pe_su_pdbl_props.sv`) | `test_su_pair`, `test_su_sym`, `test_su_g6`, `test_su_line`, board bundle 3b |
-| 4f direct shift (`SLNK` bit 5 `seg1`): bits one clock, no gap, stuff and kind rules, pad rule, data after a raw entry one clock again | su_fast (`seg1` reachable; su and su_hm assert `seg1` 0) | `pe_su_fast_props.sv` F1, F1c (QUIET_SETTINGS), F2, F3 (no write assumption), F6 (TRACK: a followed entry's bits in order after exactly the bits ahead of it, the FIFO order of su with `seg1` 1); BMC depth 16 (F6: 24), no k-induction yet | `test_su_fast` |
-| 4f `dmis` (`SLNK` bit 6) | su_fast | none (formal none) | `test_su_fast_kind_miss` |
-| 4f raw `TAIL`, `TAIL2` in a direct line-mode frame (2 clocks a unit, no gap) | none (the su_fast harness holds the line-mode inputs at 0) | none (formal none) | `test_su_fast_tail` |
-| 4f one-bit entries at one a clock (`sym_tx`, a full FIFO popped in the clock takes the bit) | su_fast (`sl_v` free) | F1 only for a gap with two entries waiting (no value check) | `test_su_fast_sym1` |
-| 4f clock pin in direct mode (no edge) and LMOD `ckfr` as TX_EN | none | none (formal none) | `test_su_lmod_tx100` (with 4f commit 3) |
-| 4f `seg1` written inside a frame (cleared: the rest at two clocks a bit; set: from the next frame) and with `STUF` | none (QUIET_SETTINGS forbids writes inside a frame) | none (formal none) | `test_su_fast_seg1_off_in_frame`, `test_su_fast_seg1_off_with_stuf`, `test_su_fast_seg1_on_in_frame` |
-| QUIET-PAIR and the start pattern (`SPMH`, `QIET`, page 3) | su_line, su_pins | none | `test_su_g6`, `test_su_rxs`, `test_su_linemode` |
-| RX-GATE (`rx_on`) | su_rxgate (`rx_on` free) | `pe_su_rxgate_props.sv`: with `rx_on` = 0 a line-mode byte does not move the RX length; cover reaches a line-mode byte with `rx_on` = 0 | `test_su_usb_rx`, `test_su_linemode` |
+| direct shift (`SLNK` bit 5 `seg1`): bits one clock, no gap, stuff and kind rules, pad rule, data after a raw entry one clock again | su_fast (`seg1` reachable; su and su_hm assert `seg1` 0) | `pe_su_fast_props.sv` F1, F1c (QUIET_SETTINGS), F2, F3 (no write assumption), F6 (TRACK: a followed entry's bits in order after exactly the bits ahead of it, the FIFO order of su with `seg1` 1); BMC depth 16 (F6: 24), no k-induction yet | `test_su_fast` |
+| `dmis` (`SLNK` bit 6) | su_fast | none (formal none) | `test_su_fast_kind_miss` |
+| raw `TAIL`, `TAIL2` in a direct line-mode frame (2 clocks a unit, no gap) | none (the su_fast harness holds the line-mode inputs at 0) | none (formal none) | `test_su_fast_tail` |
+| one-bit entries at one a clock (`sym_tx`, a full FIFO popped in the clock takes the bit) | su_fast (`sl_v` free) | F1 only for a gap with two entries waiting (no value check) | `test_su_fast_sym1` |
+| clock pin in direct mode (no edge) and LMOD `ckfr` as TX_EN | none | none (formal none) | `test_su_lmod_tx100` |
+| `seg1` written inside a frame (cleared: the rest at two clocks a bit; set: from the next frame) and with `STUF` | none (QUIET_SETTINGS forbids writes inside a frame) | none (formal none) | `test_su_fast_seg1_off_in_frame`, `test_su_fast_seg1_off_with_stuf`, `test_su_fast_seg1_on_in_frame` |
+| quiet watch on a lane pair and the start pattern (`SPMH`, `QIET`, page 3) | su_line, su_pins | none | `test_su_g6`, `test_su_rxs`, `test_su_linemode` |
+| receive gate (`rx_on`) | su_rxgate (`rx_on` free) | `pe_su_rxgate_props.sv`: with `rx_on` = 0 a line-mode byte does not move the RX length; cover reaches a line-mode byte with `rx_on` = 0 | `test_su_usb_rx`, `test_su_linemode` |
 | Frame-rule drop into the RX FIFO (`fr_drop`) | su_rxgate (`fr_drop` free) | `pe_su_rxgate_props.sv`: with `fr_drop` no word is pushed, the RX length holds and `rqc` does not grow; cover reaches a push attempt with `fr_drop` (`pe_frule` alone: `pe_frule_props.sv`) | `test_su_edge`, `test_su_usb_rx` |
-| RXN batch read (page 2 sel 29 to 31, 4a) | su_rxn (every hart input and page free) | `pe_su_rxn_props.sv`: a shadow count of the accepted words (push, merge, RXD 1, RXN 1 + repeats, flush, clear) equals the copies held, RXN returns the head's repeats, SNAP holds the head it took; covers reach an RXN with a merge and one of 15 repeats. The random generators write sel 0 to 15 only, so RXN is covered by these properties and the directed tests, not by the random lockstep | `test_rxn_batch_pop`, `test_rxn_while_receiving` (reference queue) |
+| RXN batch read (page 2 sel 29 to 31) | su_rxn (every hart input and page free) | `pe_su_rxn_props.sv`: a shadow count of the accepted words (push, merge, RXD 1, RXN 1 + repeats, flush, clear) equals the copies held, RXN returns the head's repeats, SNAP holds the head it took; covers reach an RXN with a merge and one of 15 repeats. The random generators write sel 0 to 15 only, so RXN is covered by these properties and the directed tests, not by the random lockstep | `test_rxn_batch_pop`, `test_rxn_while_receiving` (reference queue) |
 
 The symbol layer `pe_sym` and the frame rules `pe_frule` alone are covered by their own harnesses
 (15 and 12 properties).
@@ -529,7 +538,7 @@ The symbol layer `pe_sym` and the frame rules `pe_frule` alone are covered by th
 
 The standalone unit, hierarchical synthesis with the system Yosys 0.9 and the IHP typical
 liberty (`synth`, `dfflibmap`, `abc -liberty`, `stat -liberty`, top `pe_pblock`; the script
-`syn_hier.sh` of the int6 MBIST work with the top changed) [measured]:
+`syn_hier.sh` of the MBIST work with the top changed) [measured]:
 
 | Variant | Cell area | Flip-flops | Change | Measured protocol rate it loses |
 |---|---|---|---|---|
@@ -540,7 +549,7 @@ liberty (`synth`, `dfflibmap`, `abc -liberty`, `stat -liberty`, top `pe_pblock`;
 | three strobe stages (`smp` 0 to 3) | 42,401 um^2 | 413 | -4.0 % | none (1-Wire read slots at 9 us instead of 13 us, AN126's point) |
 | **two entries per FIFO and three strobe stages (adopted)** | **38,306 um^2** | **361** | **-13.3 %** | none: the 15 standalone tests give the same measured values |
 
-The original measured 44,358 um^2 in the standalone branch with the same RTL; the 0.4 % to the
+The original measured 44,358 um^2 in an earlier run with the same RTL; the 0.4 % to the
 44,182 here is the run, not the RTL. The 8-bit fraction and the table-free variants are
 estimates built only for the area (their registers made constants, `src/` never had them);
 they were not adopted because they lose measured rates of [Protocols and speeds](#protocols-and-speeds).
@@ -548,11 +557,10 @@ Without the two FIFO entries a four-lane read at 12.5 MHz still runs without a p
 four-instruction loop (the hart takes a byte every 8 clocks, the rate the line brings them),
 and device mode keeps its rates with the hart pushing while the master clocks.
 
-In the chip, hierarchical synthesis of the whole design with the same script for int6
-`0346f7f` and int7_su (system Yosys 0.9, IHP typ, hierarchy kept, the five SRAM macros as
+In the chip, hierarchical synthesis of the whole design with the same script for the chip without the unit (`0346f7f`) and with it (system Yosys 0.9, IHP typ, hierarchy kept, the five SRAM macros as
 black boxes) [measured]:
 
-| | int6 `0346f7f` | int7_su | Change |
+| | Without the unit (`0346f7f`) | With the unit | Change |
 |---|---|---|---|
 | Cell area | 408,816.6 um^2 | 449,042.6 um^2 | +40,226.0 um^2 (+9.84 %) |
 | Flip-flops | 3,470 | 3,832 | +362 |
@@ -562,15 +570,15 @@ By module: `pe_pblock` 38,361.1 um^2 with 361 flip-flops (the unused `cst` goes)
 um^2 per instance (the decode; core 1 has it too, with its unit ports tied off), `pe_hostif`
 +130.7 um^2 (`SU_OWN`, one flip-flop), the top level +324.8 um^2; modules that did not change
 move by up to 491.5 um^2 between the two runs (ABC). Flat synthesis in the LibreLane container
-(the `sta_flat.sh` script of the int5 D1 work, `PE_DLY_CELLS` not set, the same for both):
-358,176.9 to 396,940.2 um^2 (+38,763.3). On the brief's ratio of the original unit (44,358
+(the `sta_flat.sh` script of the delay line work, `PE_DLY_CELLS` not set, the same for both):
+358,176.9 to 396,940.2 um^2 (+38,763.3). On the ratio of the original unit (44,358
 um^2 for about 3.7 percentage points of utilization) the increase is about 3.4 points
 [calculated; no hardening run].
 
 Slow corner (1.08 V, 125 C), no wiring, OpenSTA on that flat netlist (20 ns clock, 0.25 ns
 uncertainty, 4 ns input and output delay) [measured]:
 
-| Path | int6 `0346f7f` | int7_su |
+| Path | Without the unit (`0346f7f`) | With the unit |
 |---|---|---|
 | Worst rising-edge register to register: core 1's slot flip-flop to its CRC register (not through the unit) | 11.541 ns, slack 8.015 ns | 11.771 ns, slack 7.786 ns |
 | Worst path through a net of the unit (`u_pblock.act` to the pin flip-flop `su_oe[7]`, inside the unit) | | 4.641 ns, slack 14.912 ns |
@@ -584,15 +592,15 @@ in its own flat run.
 
 ## Frame rules (sub-unit `pe_frule`, G10)
 
-`src/pe_frule.v` judges received frames by settings only (PE_SU_ABSORB_PLAN 28.3): four rule
+`src/pe_frule.v` judges received frames by settings only: four rule
 lines that compare the bytes at a position with set values, and one lane rule that waits for a
-lane pattern held for n samples. It replaces the fixed checks of the old receivers (a
+lane pattern held for n samples. It does the work of the fixed checks of a dedicated receiver (a
 destination of six bytes equal to the own address or all ones; dropping a frame whose first
 byte has one value; a line state held long enough) with one form that has no frame format in
 it. It sits in page 2 of the indirect window (`XIDX[7:6]` = 1) and serves the Protocol Block of
-core 0 (`u_frule` in `src/project.v`). This section was written on the unit alone.
+core 0 (`u_frule` in `src/project.v`).
 
-Ports: the common ones of 28.1 (`clk`, `rst_n`, `clear`, `x_we`, `x_addr[5:0]`, `x_wd`,
+Ports: the common sub-module ones (`clk`, `rst_n`, `clear`, `x_we`, `x_addr[5:0]`, `x_wd`,
 `x_rd` combinational) and `rb_v`, `rb_d[7:0]`, `rb_idx[10:0]` (a received byte, its
 position), `rf_start`, `rf_end` (one clock each), `ln_v`, `ln[1:0]` (a lane sample) in;
 `f_drop`, `f_hit[3:0]`, `f_rearm`, `f_ln_ev` out.
@@ -621,8 +629,7 @@ at different positions (the same value at two places). The comparison is done on
 (an 8:1 choice of two bits), instead of an 8:1 choice of a 16-bit value and mask per line.
 `clear` writes 0 only to the enables (`len`, `LRUN`): every rule is then off, as after reset,
 and the other bytes, which no rule reads while it is off, need no clear gate. Positions are
-6 bits (the frame buffer stores 64 bytes); the 3-bit `len` field allows 7 (the plan asks 1 to
-6, 7 costs nothing). The action bits sit at the same places in `CFGr` and `LPAT` ([6:4]).
+6 bits (the frame buffer stores 64 bytes); the 3-bit `len` field allows 7 (1 to 6 are needed, 7 costs nothing). The action bits sit at the same places in `CFGr` and `LPAT` ([6:4]).
 
 ### Behaviour
 
@@ -636,8 +643,8 @@ and the other bytes, which no rule reads while it is off, need no clear gate. Po
   `f_hit[r]` at `rf_end`. `f_hit` holds until the next `rf_end` (and `clear`).
 - In the chip (pe_pblock, emode 2) a rearm ends the frame one clock after `f_rearm` (a flip-flop,
   `fr_rq`): `rf_end` is the unit's frame end and the rules give `f_rearm` in their `rf_end` clock,
-  so a same-clock use was a combinational loop (`2050ed26` to `8101a224`, found by the board
-  build; `tools/loop_check.py` now checks the top for loops without hardening).
+  so a same-clock use would be a combinational loop (`tools/loop_check.py` checks the top for
+  loops without hardening).
 - A first-n-bytes filter (own value or all ones, else drop and hunt for the next frame) is one
   line: `len` n, `ones`, `neg`, `drop`, `rearm`. Dropping frames that start with a value
   without a report is `len` 1, `rearm` (and `drop`, to keep the buffer).
@@ -652,7 +659,7 @@ and the other bytes, which no rule reads while it is off, need no clear gate. Po
 - Settings are meant to be written between frames; a write during a frame takes effect at
   once.
 
-For `pe_pblock` (connection, sub3): `f_drop` is meant to gate the buffer write of the byte in the
+For `pe_pblock` (connection): `f_drop` is meant to gate the buffer write of the byte in the
 same clock (it is a register except for the `rf_end` clock part); `f_rearm` and `f_drop` are
 valid in the `rf_end` clock, so the end decision can be taken there; `f_hit` is a register,
 valid from the clock after `rf_end`.
@@ -673,7 +680,7 @@ valid from the clock after `rf_end`.
 
 ## Limits
 
-- The RX FIFO has sixteen entries (two before B6) and merges only equal words: a firmware that
+- The RX FIFO has sixteen entries and merges only equal words: a firmware that
   pops it must take an entry within the time of sixteen of the shortest different symbols after
   the last pop, on every path, and keep its average work per entry below the symbol time for a
   sustained stream; a deeper FIFO only delays the first overflow of a stream it cannot keep up
@@ -682,8 +689,7 @@ valid from the clock after `rf_end`.
   FIFO for its bytes.
 - The RXN tail bit count (LMOD `rtail`) is one register, not one per RX FIFO entry: a tail word
   read after the next frame's tail word was pushed shows the newer count. The firmware reads each
-  tail word before the next frame ends (`test_su_rxn_tail_reg`). Until r5 this document described
-  the count as the head entry's own.
+  tail word before the next frame ends (`test_su_rxn_tail_reg`).
 - One full unit, in core 0, which its two harts share through the host's choice of owner;
   harts 2 and 3 have the smaller copy of core 1 (next item).
 - The second Protocol Block, in core 1 (`u_pblock1`), is built with
@@ -695,7 +701,7 @@ valid from the clock after `rf_end`.
 - The pins toggle at up to 25 MHz (SCK at N = 1). Whether the Tiny Tapeout mux and pads pass
   that is not checked.
 - No clock recovery in the master modes: they do not resynchronise on the bus's edges. On the
-  receive side, edge-resynchronized sampling (EDGE emode 3, below) exists since G5-b; without it a
+  receive side, edge-resynchronized sampling (EDGE emode 3, below) exists (G5-b); without it a
   receiver of an asynchronous stream (CAN from other nodes, USB, UART at high rates) works
   only in read-back of its own frame or from a frame start that the hart catches (the UART
   receive of `test_su_chip_uart`: the hart waits for the start bit, then pushes one `RXW`).
@@ -720,7 +726,7 @@ valid from the clock after `rf_end`.
 - CAN FD's fixed stuff bits in the CRC field and the stuff count are not supported; its
   CRC-17/21 needs a wider CRC than the hart's 16 bits (`RTL_NEXT.md` 2.9).
 - Configuration changes other than `CTRL.lanes`/`LEN` between pushes take effect at once,
-  also on queued words. A change of `SU_OWN` hands the new owner whatever the unit holds, except the page: in the clock the owner changes, `LEN` bit 7 goes back to 0 (since G5, 2026-11-25), so the new owner's sel 24..28 reach page 0 until it sets the page itself.
+  also on queued words. A change of `SU_OWN` hands the new owner whatever the unit holds, except the page: in the clock the owner changes, `LEN` bit 7 goes back to 0 (G5), so the new owner's sel 24..28 reach page 0 until it sets the page itself.
 - Two FIFO entries: a firmware loop that cannot take a received byte every byte time of the
   line loses words on receive-only bursts (`over`); the four-instruction loop keeps up at
   four lanes and 12.5 MHz, a longer loop needs a slower SCK. Sample delays beyond 3 units
@@ -744,12 +750,13 @@ valid from the clock after `rf_end`.
   ([evidence](../evidence/board_su_spi_device_0eeefc8d_20261122)). Table mode, stuffing and the other protocols of this page ran
   in simulation only.
 
-## In the chip (int7)
+<a id="in-the-chip-int7"></a>
 
-The integration plan of the standalone branch, as built on int6 `0346f7f` (branch `int7_su`),
-with one unit for the chip instead of one per core (area, see below):
+## In the chip
 
-| Item | In int7 |
+How the units are wired into the chip, and what verifies that:
+
+| Item | In the chip |
 |---|---|
 | Place | two units: `u_pblock` in `src/project.v`, belonging to core 0 (ADV 1), and `u_pblock1`, belonging to core 1 (ADV 0, [Second Protocol Block](#second-protocol-block-core-1-adv-0)) |
 | Owner | host command `0x46 SU_OWN`: bit 0 = the owner of core 0's unit (0 hart 0, after reset; 1 hart 1), bit 1 = the owner of core 1's unit (0 hart 2, after reset; 1 hart 3); the other bits are ignored. Taken at once; a unit keeps what it holds, so the host sets the bit while that core is stopped. A soft reset keeps it. No hart can change it |
@@ -773,8 +780,7 @@ FPGA board 9 MHz with `early` right 260 of 260 times ([evidence](../evidence/boa
 Firmware on the harts reaches the unit with `pbread`/`pbwrite` only; the other side of each protocol
 is a model already in `test/` (`SpiSlave`, `QspiFlash` of `test_su.py`, `Ws2812Line` of
 `test_ws2812.py`, the UART line model of `test_uart.py`). Every test also watches the pads at
-every edge for the pad rule and for zero-width pulses. 7 tests, 7 pass [measured, int7_su
-RTL, 119 s]:
+every edge for the pad rule and for zero-width pulses. 7 tests, 7 pass [measured, the first RTL with the unit, 119 s]:
 
 | Test | What | Result [measured] |
 |---|---|---|
@@ -788,9 +794,8 @@ RTL, 119 s]:
 
 The bench's bus expression (`test/tb.v`) has a static hazard when a pad drops its enable with
 output 1 while the bench drives the same line high: the line shows two edges at one time
-although it is high before and after. The int6 RTL shows it with harts alone (harts drive P0,
-P2, P3 high, the bench P2, a soft reset: one such pulse on P2 per reset, on int6 `0346f7f`
-and on int7_su alike). `test_su_chip` counts these as bench hazards, not failures (14 in the
+although it is high before and after. The RTL before the unit shows it with harts alone (harts drive P0,
+P2, P3 high, the bench P2, a soft reset: one such pulse on P2 per reset, on `0346f7f` and with the unit alike). `test_su_chip` counts these as bench hazards, not failures (14 in the
 SPI test, at the soft resets between runs with CPOL 1), and fails on any other pulse.
 
 ### Reference model and lockstep
@@ -813,13 +818,12 @@ SU coverage goals hit (415 stalled `pbread`, 214 stalled `pbwrite`, 6 refused `p
 `pbwrite.nb`, 277 `pbread` and 439 `pbwrite` on the hart that does not own the unit);
 `test_iss_chip_random_su` 15 seeds, 90,276 clocks, four harts and the unit equal in every
 clock. Further seeds in a separate run with `ISS_SU_SEEDS`: 40 to 139 (127,064 clocks, owner
-hart 0 in 49, hart 1 in 51) and, on two cores, 15 to 44 (120,903 clocks), all equal (before 0684405d; after it seed 58 read `ITAB0` (sel 24) as the model's old default until 2b00b8c6, 2026-11-26: since then seeds 0 to 199 of both tests equal [measured]). The lockstep tests without the unit (`test_iss_random`, `test_iss_random_tick`, the
+hart 0 in 49, hart 1 in 51) and, on two cores, 15 to 44 (120,903 clocks), all equal (since `2b00b8c6` seeds 0 to 199 of both tests are equal [measured]). The lockstep tests without the unit (`test_iss_random`, `test_iss_random_tick`, the
 firmware runs, the two-core runs) pass with it in the model and off.
 
 Not covered by the random lockstep (2026-11-26): both generators (`tools/peiss/gen.py` and
 `test/test_su_model.py`) write sel 0 to 15 and `CTRL` only, never sel 16 to 31, so page 1
-(`EDGE`, G5 edge timing), page 2 (`SLNK`: G12 lane pair and symbol link, `pdbl`), page 3
-(`SPMH`, `QIET`: QUIET-PAIR), `ITAB`, `LCFG`, `FINIT`, `FSEL` and `RAW` stay at reset there.
+(`EDGE`, G5 edge timing), page 2 (`SLNK`: G12 lane pair and symbol link, `pdbl`), page 3 (`SPMH`, `QIET`: the quiet watch), `ITAB`, `LCFG`, `FINIT`, `FSEL` and `RAW` stay at reset there.
 The model does not compute them and raises `NotModeled` on such an access (2b00b8c6). Those
 functions are checked by the unit and chip tests and by formal only (for `pdbl`:
 `formal/pe_su_pdbl_props.sv`, with a cover that reaches the flag).
@@ -850,7 +854,7 @@ caught [measured]:
 ### Formal in the chip
 
 Tools as in [formal/README.md](../formal/README.md#tools) (YoWASP Yosys 0.55, Z3, ABC of
-`/usr/bin/yosys-abc`), on the int7_su RTL [measured]:
+`/usr/bin/yosys-abc`), on the first RTL with the unit [measured]:
 
 | Script | What changed for the unit | Result |
 |---|---|---|
@@ -859,16 +863,10 @@ Tools as in [formal/README.md](../formal/README.md#tools) (YoWASP Yosys 0.55, Z3
 | `run_formal_coreiso.sh` | core 0's unit (pins, both FIFOs, configuration, engine, flags, owner) claimed equal in both copies whatever core 1 runs; 1 more planted bug: the unit takes core 1's `rd` as its data | `logs/coreiso_20261114_225553` (12,140 s): BMC from reset 42 clocks with no counterexample (3,658 s), reachability control (core 1 differs at clock 38, 909 s), planted bugs 1 to 5 caught by traces of 38 to 40 clocks; the unit's bug (6) reached frame 40 in the script's 1,800 s limit with no trace, so the script said CORE_ISO_ALL FAIL; run alone with a 7,200 s limit it was caught by a trace of 40 clocks in 1,698 s (`m6_T7200.bmc3.log`), and the script's limit per planted bug is now 3,600 s. Bounded, no unbounded proof |
 | `run_equiv_fsm.sh` | `pe_hostif` has one state more (`S_SU_OWN`); `pe_pblock` has no state register that Yosys' `fsm` pass extracts, so it is not in the list | PASS for `pe_hostif` (57 outputs, 299 bits) (and `pe_eth_tx`, `pe_usb_fs`, `pe_spw` while they were in the RTL) |
 | `run_formal_su.sh` | the unit alone, as in [Formal results](#formal-results); property 1 on the pin value pin_out ^ pin_x, property 2 (pad rule) while hm is off in this and the two clocks before, property 4 with finit's first-unit carry | SU_ALL PASS (`logs/su_20261125_073823`, clean copy of ba4a7119): k-induction depth 4, BMC 20 with and without the stuffing assumptions, 13 of 13 planted bugs |
-| `run_formal_su_hm.sh` (G4 follow-up, 2026-11-25) | the unit alone with half-clock units (CLKC bit 1), finit (sel 29, 30) and W = 0 allowed (HM_PROPS), the stuffing property and property 4h: while hm is on, consecutive unit boundaries are N + carry half clocks apart (DIVI 0 = 256, 1 = 2, carry from finit), settings rebuilt from the hart's writes, CTRL and the unit settings written between frames for 4h; in this run's one-clock model the pad rule (property 2) is checked only while hm is off in this and the two clocks before, the rest is run_formal_su_pins.sh P8 | SUH_ALL PASS (`logs/su_hm_20261125_073823`, clean copy of ba4a7119): stuffing BMC depth 24, 4h BMC depth 14 (step 15 not finished in 3 h at load 30), 4 of 4 planted bugs (half-clock one-segment threshold 4 -> 2, hm_f bypassed, carry dropped, t_ini dropped) caught at steps 9 to 13. **Bounded:** no proof reaches the depth of 7 USB full-speed bits (about 45 clocks); mid-frame setting changes are covered by `test_su_pinchk` (midchange, write phase sweep), not by 4h; raw entries (sel 31) are not in this run |
+| `run_formal_su_hm.sh` | the unit alone with half-clock units (CLKC bit 1), finit (sel 29, 30) and W = 0 allowed (HM_PROPS), the stuffing property and property 4h: while hm is on, consecutive unit boundaries are N + carry half clocks apart (DIVI 0 = 256, 1 = 2, carry from finit), settings rebuilt from the hart's writes, CTRL and the unit settings written between frames for 4h; in this run's one-clock model the pad rule (property 2) is checked only while hm is off in this and the two clocks before, the rest is run_formal_su_pins.sh P8 | SUH_ALL PASS (`logs/su_hm_20261125_073823`, clean copy of ba4a7119): stuffing BMC depth 24, 4h BMC depth 14 (step 15 not finished in 3 h at load 30), 4 of 4 planted bugs (half-clock one-segment threshold 4 -> 2, hm_f bypassed, carry dropped, t_ini dropped) caught at steps 9 to 13. **Bounded:** no proof reaches the depth of 7 USB full-speed bits (about 45 clocks); mid-frame setting changes are covered by `test_su_pinchk` (midchange, write phase sweep), not by 4h; raw entries (sel 31) are not in this run |
 
-Planted bug 17 of `run_formal_por.sh` (core 1's harts run by core 0's start bits `go[1:0]`) was "not
-applied" on the int6 base `0346f7f` too: the MBIST merge had changed core 1's `.run` to
-`go[3:2] & ~{2{mb_busy}}` and the script's pattern was not updated. The pattern now matches
-that line, and the bug is caught (`bmc3`, 37 clocks).
-
-The first ISO run (default limit 3,600 s) was stopped by hand when its BMC reached step 10
-after 19 minutes, for fear of the limit; the rerun with 14,400 s needed 31 minutes for the
-whole BMC. The int6_tick run of the same script took 34 minutes in all.
+Planted bug 17 of `run_formal_por.sh` (core 1's harts run by core 0's start bits `go[1:0]`) is
+caught (`bmc3`, 37 clocks).
 
 ## Second Protocol Block (core 1, ADV 0)
 
@@ -934,10 +932,10 @@ Verification [measured, 2026-12-01]:
 ## Protocols and speeds
 
 Rows of the protocol survey (`PROTOCOL_SURVEY_20261111.md`: "RTL needed" and "firmware
-boundary") and of `RTL_NEXT.md` 1.1, with what the SU gives. Today's values are those of the
-repository documents named in `RTL_NEXT.md`.
+boundary") and of `RTL_NEXT.md` 1.1, with what the SU gives. The values without the SU are those of the repository documents named
+in `RTL_NEXT.md`.
 
-| Protocol | Survey | Today | With the SU | Basis |
+| Protocol | Survey | Without the SU | With the SU | Basis |
 |---|---|---|---|---|
 | SPI master | firmware | 3.125 MHz | 25 MHz (N = 1), 12.5 MHz (N = 2), any N + k/M; in the chip 25 and 12.5 MHz, no pause between bytes | [measured] `test_spi_modes`, chip `test_su_chip_spi_master` |
 | Quad SPI host | - | none | SCK 12.5 MHz x 4 lanes, 6.25 MB/s with a four-tick loop, also in the chip | [measured] `test_qspi_flash`, chip `test_su_chip_qspi_flash` |
@@ -964,11 +962,10 @@ repository documents named in `RTL_NEXT.md`.
 
 ## Formal results
 
-Run on the RTL of this branch (`src/` `cd2dce25` of int8_su, `pe_pblock.v` md5 `5a7fcaac`, the adopted
-variant), log `formal/logs/su_20261120_011713/`, tools as in
+Run on `src/` `cd2dce25`, `pe_pblock.v` md5 `5a7fcaac` (the adopted variant; an earlier revision
+of the unit than the one in `src/`), log `formal/logs/su_20261120_011713/`, tools as in
 [formal/README.md](../formal/README.md#tools) (YoWASP Yosys 0.55 and its smtbmc, Z3),
-`formal/run_formal_su.sh`, 14 min 36 s on a shared machine, 2026-11-20 [measured]; the int7 run
-of 2026-11-14 on the same `pe_pblock.v` (log in the int7 tree) gave the same results:
+`formal/run_formal_su.sh`, 14 min 36 s on a shared machine, 2026-11-20 [measured]; a run of 2026-11-14 on the same `pe_pblock.v` gave the same results:
 
 | Step | Result | Time |
 |---|---|---|
@@ -977,12 +974,12 @@ of 2026-11-14 on the same `pe_pblock.v` (log in the int7 tree) gave the same res
 | BMC from reset, depth 20, properties 1 to 5 (stuffing, with its assumptions) | PASS | 8 min 4 s |
 | planted bugs 1 to 9 (table below; bug 4 is now "the TX read pointer does not step") | 9 of 9 caught: bug 9 by BMC from reset, bugs 1 to 8 by the induction step only (no trace from reset searched in this run; a later search from reset found a trace for all 8, [formal/README.md](../formal/README.md#planted-bugs-with-a-trace-from-reset)) | 23 s |
 
-The original (`5baad777`) passed the same script in this tree before the change (log kept in
-the int7 work folder, 39 min 20 s; 2026-11-12 in the standalone branch: 36 min 28 s).
+The original (`5baad777`) passed the same script before the change (39 min 20 s; an earlier run on 2026-11-12: 36 min 28 s).
 
 
-The run of 2026-11-12 on the original RTL `5baad777` (props `b07cf6f4`) in the standalone
-branch, with the separate BMC runs below:
+
+
+The run of 2026-11-12 on the original RTL `5baad777` (props `b07cf6f4`), with the separate BMC runs below:
 
 | Step | Result | Time |
 |---|---|---|
@@ -1013,12 +1010,12 @@ The proof does not cover: the exact Bresenham sequence of carries (checked by si
 
 ## Pulse sub-module (`src/pe_pulse.v`, G8)
 
-A periodic pulse between frames and a minimum gap after a frame (PE_SU_ABSORB_PLAN 28.2).
+A periodic pulse between frames and a minimum gap after a frame.
 The module is standalone here; pe_pblock connects it through the page 2 window (XIDX[7:6] = 0,
-XIDX[5:0] = `x_addr`, 28.1). Every number is a register; all are 0 after reset and after
+XIDX[5:0] = `x_addr`). Every number is a register; all are 0 after reset and after
 clear (soft reset), and 0 means off. No time value is built into the RTL.
 
-Changing the period (director decision 2026-11-25, `test_pe_pulse.test_shorter_period_order`):
+Changing the period (`test_pe_pulse.test_shorter_period_order`):
 the timer counts from reset, clear or a selected restart whether or not a period is set, and a
 pulse is due when the count reaches P - 1. Firmware that changes P writes CTL with RS_WR = 1
 first (that write itself does not restart: it uses the old CTL) and then PER: each PER write
@@ -1051,8 +1048,7 @@ With RS_WR off, a period shorter than the count so far gives its first pulse onl
   running (`p_hold` low), no `tx_act`, `idle_ok` high, no `tx_end` in that clock. So the first
   pulse clock is P clocks after a clock with count 0, pulses repeat every P clocks, and
   every W + 1 clocks when P <= W (two pulses never touch). After reset the timer counts
-  even while off, so P written later gives the first pulse P clocks after reset (the old
-  transmitter's 800,000th clock with P = 800,000). The compare is an equality: a P written
+  even while off, so P written later gives the first pulse P clocks after reset. The compare is an equality: a P written
   below the running count waits for the 20-bit wrap; RS_WR avoids that.
 - Pulse: `p_drv` is high for W clocks with `p_val` = VAL. `p_drv` is 0 in every clock with
   `tx_act`, and a frame that starts during a pulse ends it (`p_hold` falls one clock later).
@@ -1064,7 +1060,11 @@ With RS_WR off, a period shorter than the count so far gives its first pulse onl
 - Units: P counts clocks, not half clocks: 20 bits of clocks reach 20.97 ms at 50 MHz,
   which holds a 16 ms +- 8 ms period; half clocks would need 21 bits.
 
-### Connection in pe_pblock (sub3)
+<a id="connection-in-pe_pblock-sub3"></a>
+
+### Connection in pe_pblock
+
+
 
 Between frames (after `t_end`, not `act`) pe_pblock drives the lanes with `p_val` instead of
 `pv_end` while `p_drv` is high (the pad rule stays in pe_pblock), and holds a frame start
@@ -1097,8 +1097,8 @@ timing is accepted as T clocks later (300 ns in 16 ms for the old setting).
 
 ## Line mode in the chip (G1 to G3, host `LINE_W`)
 
-Since 2026-11-26 the line mode of the Protocol Block of
-core 0 is reached through the host, on the frame buffer and commands of the old line units:
+In line mode core 0's Protocol Block sends and receives frames from the frame buffer. The host
+sets it up and uses these commands:
 
 - `LINE_W` (0x47): a setting address (0 to 15), then bytes with auto increment into the line
   settings (`cfg_sel` 0 `LCFG` {fb_tx, fb_rx, crc_tx, crc_rx, crc_i1, crc_xo, pre_on, len0_off},
@@ -1106,9 +1106,9 @@ core 0 is reached through the host, on the frame buffer and commands of the old 
   `cfg_late`; the table of the register ports above). A write while a frame is fed is dropped
   and sets `cfg_late`.
 - Transmit: while `fb_tx` is on, `FRAME_TX` (and a hart's `txframe`) starts a frame of the unit from
-  buffer word `TXBASE`, and the old line units do not start; `FRAME_W` fills the buffer as before.
+  buffer word `TXBASE`; `FRAME_W` fills the buffer.
   The unit's pins, timing and line code are its own registers (the owner hart sets them).
-- Fast start (`TXBASE` bit 7, 4b R-A; bits 5..0 stay the buffer word): with the prefix on
+- Fast start (`TXBASE` bit 7; bits 5..0 stay the buffer word): with the prefix on
   (`pre_on`), the first prefix entry goes into the TX FIFO in the clock of the start itself and
   the next-bit precompute takes it in that clock, when nothing else is in the way (the FIFO
   empty, no word loaded or precomputed, no symbol-layer bit, no hart push in that clock;
@@ -1119,36 +1119,32 @@ core 0 is reached through the host, on the frame buffer and commands of the old 
   the rule of every start) the enable waits for the normal way, so a start can still be later by
   up to the old amount. The frame itself is the same bit for bit (`test_su_linemode_fast`: no
   prefix, `pre_n` 0, 1 and 3, without a tail, with `TAIL` and with `TAIL` + `TAIL2`, two frames
-  back to back from the firmware; the rows of every frame equal those with the bit off). 0 = the
-  start of before 4b. The pad register of the core (one clock) is not changed; a 10BASE-T reply
+  back to back from the firmware; the rows of every frame equal those with the bit off). 0 = the normal start. The pad register of the core (one clock) is not changed; a 10BASE-T reply
   with a preamble prefix gets the same 2 or 3 clocks (40 to 60 ns) shorter.
-- Receive: while `fb_rx` is on, `RX_ARM` (and `rxarm`) arms the unit instead of the old
-  receivers; the received words go to the buffer from word 0, and the frame ends at the unit's
-  receive frame end, so receive in line mode uses `EDGE` emode 2 or 3. Since 4f commit 5 the chip
-  takes the arm only then (`rx_eok`: EDGE emode 2 or 3 with the unit on); an arm with emode 0
+- Receive: while `fb_rx` is on, `RX_ARM` (and `rxarm`) arms the unit; the received words go to the buffer from word 0, and the frame ends at the unit's
+  receive frame end, so receive in line mode uses `EDGE` emode 2 or 3. The chip takes the arm only then (`rx_eok`: EDGE emode 2 or 3 with the unit on); an arm with emode 0
   (whose frame end is the transmit end) or 1 (no frame end) is not taken. The unit of core 1
-  (`ADV = 0`, no EDGE register) never takes an arm; there was no receive end on it before either
+  (`ADV = 0`, no EDGE register) never takes an arm
   (`test_su_linemode_rx_arm_needs_edge`, `test_su_adv0`).
-- An arm request (`RX_ARM` 1 or `rxarm`) means the frame before has been read (4f commit 6). Taken,
-  it clears done, crc ok and len and starts a new receive, also over one in progress (a restart,
-  as before). Not taken (transmit busy, capture armed, line mode without emode 2 or 3) while no
+- An arm request (`RX_ARM` 1 or `rxarm`) means the frame before has been read. Taken,
+  it clears done, crc ok and len and starts a new receive, also over one in progress (a restart).
+  Not taken (transmit busy, capture armed, line mode without emode 2 or 3) while no
   receive is in progress, it still clears done, crc ok and len and arms nothing: `RX_STATUS` reads
-  receiving 0, done 0, len 0 and `rxwait` returns at once with Z = 1 (before, done of the frame
-  before stayed and `rxwait` read it as a new frame). Not taken while a receive is in progress (only
+  receiving 0, done 0, len 0 and `rxwait` returns at once with Z = 1. Not taken while a receive is in progress (only
   the line-mode case can do that: a transmit or a capture cannot start while a receiver owns the
   buffer, src/project.v `line_go` and the capture arm), it changes nothing: the receive goes on.
   A hart that does not own the unit makes no request; an `rxarm` that waits for a transmit makes
   its request when it goes on. `test_rx_arm_void` (line mode, 10BASE-T and RMII on the Protocol
   Block).
 - crc ok reads 0 while done is 0. len is not tied to done: while armed it shows the length so far
-  (`rx_len`, also `rxbytes`), as before; with neither a receive nor a done it reads 0. `RX_STATUS`
+  (`rx_len`, also `rxbytes`); with neither a receive nor a done it reads 0. `RX_STATUS`
   reports `{receiving, done, crc ok, 0, 0, len[10:8]}, len[7:0]` of the unit; the bytes are read
-  with `CAP_R` as before.
+  with `CAP_R`.
 - The receive store ends where the transmit area begins: buffer words 0 to `TXBASE` - 1, the whole
   buffer (64 words, 128 bytes) with `TXBASE` 0; a frame longer than that keeps counting `rx_len`
   and its CRC. An odd last byte is written at the frame end with a 0 low byte
-  (`test_su_linemode_rx_store`; RX-STORE128 and RX-FLUSH of the 11-26 re-map, the old limit was 64 bytes).
-  With `SPMH` bit 7 (`rbw`, 4b R-B) every byte is written in its clock instead (a byte at an even
+  (`test_su_linemode_rx_store`).
+  With `SPMH` bit 7 (`rbw`) every byte is written in its clock instead (a byte at an even
   position as {byte, 0}, then the word again with its second byte), so with `EDGE` bit 4 (`eend`)
   a read right after `rxwait` sees the last byte of an odd-length frame (`test_usb_pb_rx_flush`).
   The writes come twice as often, so a write port held busy (`fb_wbusy`) for longer than one
@@ -1156,18 +1152,17 @@ core 0 is reached through the host, on the frame buffer and commands of the old 
 - Line setting 14 `TAIL` {on, raw entry bits 6..0}: after the frame's last entry (the last CRC
   entry, the last buffer byte without CRC, or the immediate byte) the feeder pushes one raw entry
   (lane values held for 1 to 32 units, as `RAW`), so a frame can end on a set line state
-  (`test_su_linemode_tail`; LM-TAIL of the 11-26 re-map, the 10BASE-T TP_IDL and a USB EOP).
-  Correction (4b, 2026-11-30): for USB the tail gives only the SE0 of the EOP. A USB EOP is SE0 for two bits and then J driven for one bit (the old unit drives J 80 ns, then releases); one raw entry cannot hold both, and after the tail the lanes are released, so the J comes from the pull-up, not from the chip. The tail entry also has no bit for restarting the fraction (SE0 of 160 or 170 ns, against the old unit's 170 ns). Since 4b R-C the hart's `TAIL2` (page 2 sel 28, write only) adds a second raw entry after the tail: `TAIL` 0x84 (SE0, 2 units) and `TAIL2` 0x81 (J, 1 unit) give the whole EOP, J driven for one bit and then released (`test_su_linemode_tail2`; PB firmware measured 2026-11-30: SE0 166.2 to 166.9 ns, driven J 83 to 94 ns, every packet through the host receiver of `test_usb_fs` without the pull-up diagnostic). Neither entry restarts the fraction; with the fine edges the SE0 stays within TFEOPT 160 to 175 ns. For the 10BASE-T TP_IDL of 4c (docs/net.md: a positive start of 300 ns, then idle) one entry is enough: with units of a Manchester half bit (5 half clocks, 50 ns) 300 ns is 6 units, inside the 1 to 32 units of one raw entry (50 ns to 1.6 us), so `TAIL` alone holds it and the lanes then go to the idle level (`pz` drives both 0, or they are released); `TAIL2` would only be needed for a second driven level of 1 to 32 units before the release.
+  (`test_su_linemode_tail`; the 10BASE-T TP_IDL and a USB EOP).
+  For USB the tail gives only the SE0 of the EOP. A USB EOP is SE0 for two bits and then J driven for one bit; one raw entry cannot hold both, and after the tail the lanes are released, so the J comes from the pull-up, not from the chip. The tail entry also has no bit for restarting the fraction (SE0 of 160 or 170 ns, against the 170 ns of the removed USB line unit). The hart's `TAIL2` (page 2 sel 28, write only) adds a second raw entry after the tail: `TAIL` 0x84 (SE0, 2 units) and `TAIL2` 0x81 (J, 1 unit) give the whole EOP, J driven for one bit and then released (`test_su_linemode_tail2`; PB firmware measured 2026-11-30: SE0 166.2 to 166.9 ns, driven J 83 to 94 ns, every packet through the host receiver of `test_usb_fs` without the pull-up diagnostic). Neither entry restarts the fraction; with the fine edges the SE0 stays within TFEOPT 160 to 175 ns. For the 10BASE-T TP_IDL (docs/net.md: a positive start of 300 ns, then idle) one entry is enough: with units of a Manchester half bit (5 half clocks, 50 ns) 300 ns is 6 units, inside the 1 to 32 units of one raw entry (50 ns to 1.6 us), so `TAIL` alone holds it and the lanes then go to the idle level (`pz` drives both 0, or they are released); `TAIL2` would only be needed for a second driven level of 1 to 32 units before the release.
 - A received word waits while the buffer's write port is busy (`fb_wbusy`, the shared memory's
   write queue full); the next word replaces a word still waiting, so the queue must take a word
-  within one word time. The shared memory's four-word queue with urgent priority does (pe_shm.v
-  header: one word every 8 clocks at the fastest line rate), as for the old line units. The
+  within one word time. The shared memory's four-word queue with urgent priority does (pe_shm.v header: one word every 8 clocks at the fastest line rate). The
   su_line proof checks every word that reaches the port against the receive area (L4, L4b).
 - The CRC takes a byte in two clocks, four bits a clock in line order (the first four in the clock
   that takes the byte), twice the fastest line rate in sight (two lanes at one bit a clock, a byte
   every 4 clocks), so the feeder and the receive keep every byte in the CRC
   (`test_line_rx_crc_byte_every_4_clocks`: four lanes at one-clock units, a byte every 4 clocks;
-  31.5 B2, before 2026-11-26 the absorber took 5 clocks a byte and missed bytes at that rate).
+  a byte takes the absorber two clocks).
 - A receive end can come in the clock after the last byte, while its second nibble is still in the
   absorber (cac 1); `crc ok` always counts that nibble (combinationally, `crc_fin`; with the
   absorber free `crc_fin` is the CRC itself, so nothing else changes). Measured against zlib's
@@ -1180,26 +1175,20 @@ core 0 is reached through the host, on the frame buffer and commands of the old 
   emode 2 ended by a late middle edge in 44 of 98 at a half bit of 10 ns, beyond the pin rate of
   Limits, so a diagnosis only (`test_su_linemode_rx_crc_e2_end_fast`; at a half bit of 20 ns in
   none of 42, `_rx_crc_e2_end`). The su_line formal cover `CRACE_COVER` reaches such an end in
-  emode 2 with the documented settings. Before 4f commit 4 `crc ok` counted the nibble only with
-  `eend` (4b) and read 0 there for a good frame (docs/revisions.md). The fix covers one nibble
-  (cac 0 or 1, the absorber of two clocks a byte since 2026-11-26).
+  emode 2 with the documented settings. This covers one
+  nibble (cac 0 or 1, the absorber of two clocks a byte).
 - Done holds the frame: the unit stores received bytes, counts `rx_len` and runs the CRC only
   while the receive is armed (input `rx_on`, in the chip `su_rxarm`), so a later frame on the line
-  changes neither the buffer nor `RX_STATUS` until the next `RX_ARM`, arm or cancel (`test_su_linemode_rx_done_holds`;
-  RX-GATE of the 11-26 re-map, fixed after the line mode was pushed).
-- `RX_ARM` clears the status, as for the old receivers (the ABI of `RX_STATUS`, 4c R-3): a write to
+  changes neither the buffer nor `RX_STATUS` until the next `RX_ARM`, arm or cancel (`test_su_linemode_rx_done_holds`).
+- `RX_ARM` clears the status (the ABI of `RX_STATUS`): a write to
   `RX_ARM`, arm (1) or cancel (0), clears done, crc ok and len, and crc ok has a meaning only while
   done is set. In the chip a cancel clears `su_rxdone` as well as `su_rxarm`, crc ok reads the unit's
   compare (`crc_fin == cres`, the absorber's last nibble counted as above) only while `su_rxdone` is set, and len reads `rx_len` only while the receive is
   armed or done (an arm restarts `rx_len` itself); no setting bit changes this
-  (`test_su_linemode_rx_status_clear`; before RTL revision `0x0B` a cancel kept done and len, and crc ok
-  read 1 whenever the compare held, also before a frame).
-- An armed receive does not lock the buffer by default; line setting 10 `TXBASE` bit 6 `rx_lock`
-  (4c M2) makes it lock it. With `rx_lock` 1, while `su_rxarm` is set, `FRAME_W` and a hart's frame
-  buffer store (`st`/`stx` to the frame buffer) are dropped, as for the old 10BASE-T and RMII
-  receivers; once the frame ends (done) or the receive is cancelled, writes are taken again. With
-  `rx_lock` 0 (after reset) these writes land while the receive is armed, as for the old USB receiver
-  and as before 4c M. `FRAME_TX`, `txframe` and a capture arm are dropped while armed in both cases
+  (`test_su_linemode_rx_status_clear`).
+- An armed receive does not lock the buffer by default; line setting 10 `TXBASE` bit 6 `rx_lock` makes it lock it. With `rx_lock` 1, while `su_rxarm` is set, `FRAME_W` and a hart's frame
+  buffer store (`st`/`stx` to the frame buffer) are dropped; once the frame ends (done) or the receive is cancelled, writes are taken again. With
+  `rx_lock` 0 (after reset) these writes land while the receive is armed. `FRAME_TX`, `txframe` and a capture arm are dropped while armed in both cases
   (`rx_own`). In the chip `fb_ok` (`src/project.v`) is `cap_fb_ok && !brx_own && !(su_rxarm &&
   su_rxlock)`, `su_rxlock` being the unit's output `rx_lock` = `TXBASE` bit 6 (ADV 1 only)
   (`test_su_linemode_rx_buffer_interlocks`, `test_su_linemode_fw_buffer_ownership` with `rx_lock` 1;
@@ -1211,7 +1200,7 @@ core 0 is reached through the host, on the frame buffer and commands of the old 
   slots 0 to 5, `neg`, `drop` and `rearm` (and `ones` to also take an all-ones address)
   (`test_su_linemode_rx_filter`).
 - One unit per command: `FRAME_TX` and `RX_ARM` reach the Protocol Block through `fb_tx` and
-  `fb_rx` and no other unit (SpaceWire, the one dedicated unit left, takes neither); with them off
+  `fb_rx` and no other unit; with them off
   the command starts and arms nothing and no pin moves (`test_su_linemode_one_unit`,
   `test_su_linemode_gates_all`).
 - The switch waits for the line: while the Protocol Block sends or a receive is armed (its own, or
@@ -1237,7 +1226,7 @@ core 0 is reached through the host, on the frame buffer and commands of the old 
 - Quiet watch (`QIET` n, 1 to 255): FLAG `quiet` (bit 7, write 1 to clear) is set when lane rxp
   has kept its level for n clocks in a row, inside or outside a frame (a link that went silent).
   With the input synchronizer and the retiming flip-flop the flag rises n + 4 clocks after the
-  line's last change (`test_su_g6`: n = 40, 44 clocks; n + 3 = 43 before the retiming, 21645a1d). The count runs from the last change or from the time
+  line's last change (`test_su_g6`: n = 40, 44 clocks). The count runs from the last change or from the time
   `QIET` was written non-zero (it is held at 0 while `QIET` is 0), whichever is later: writing
   n on a line that is already quiet sets the flag n clocks later, and lowering `QIET` below the
   running count sets it in the next clock. While the line stays quiet the condition holds, so a
@@ -1262,7 +1251,7 @@ level (`inv` applies).
 What the restart buys is tolerance of a clock difference (a rate offset between the sender and
 the chip): every edge puts the sampling back in the middle of the bit. It is not a jitter
 filter: the edge that restarts the bit is trusted as it is, so a displaced edge moves the
-samples of the bits after it. In the board-trial prediction of sub2 on 17af48b9
+samples of the bits after it. In the board-trial prediction on 17af48b9
 (MORNING_RETEST_20261126/G5B_BOARD_TRIAL_DRAFT.md, section 10; restart on against restart off):
 a sender 1 % fast was received 15 of 15 with the restart and 0 of 15 without, but with every
 edge moved by up to +-27.8 ns the restart received 0 and no restart 5 (one edge in four moved:
@@ -1276,7 +1265,7 @@ edge moved by up to +-27.8 ns the restart received 0 and no restart 5 (one edge 
   advance the NRZI reference and the stuffing run, so a run that starts in the sync counts) and
   words of `rxlen` bits in the `CTRL` bit order. An unfinished word at the frame end is dropped,
   and a bit sampled in the clock of the frame end is not data (it neither completes the last word
-  nor starts the next frame's first one). With LMOD `rtail` (write bit 3, 4d+) the unfinished word
+  nor starts the next frame's first one). With LMOD `rtail` (write bit 3) the unfinished word
   is pushed instead, as a tail word: right aligned in the `CTRL` bit order, marked by `RXH` bit 0
   (`SNH` bit 0 after an `RXN`), its bit count (1 to 7) in `RXN` bits 6..4. A bit that reaches
   the word in the clock of the frame end is in it. The tail word also holds the idle-level bits
@@ -1286,7 +1275,7 @@ edge moved by up to +-27.8 ns the restart received 0 and no restart 5 (one edge 
   frame's tail word is pushed reads that newer count in `RXN`; the firmware reads a tail word
   before the next frame's tail is pushed (`test_su_rxn_tail_reg`: two stacked tail words of 3 and 5
   bits read 5 and 5, read frame by frame 3 and 5). Not in line mode (`fb_rx`) or with `sym_rx`. Test: `test_su_rx_tail` (rxlen 8, 8 to
-  15 data bits, LSB and MSB first; rtail 0 drops the tail as before).
+  15 data bits, LSB and MSB first; rtail 0 drops the tail).
 - In emode 3 with `ECNT` n = 0 the sync ends at the first repeated bit, and a quiet line is a
   run of repeated bits: without `se_on` (with `se_val` the level opposite to the idle level) or
   LMOD `vln`, every bit of an idle line starts and ends an empty frame (FLAG `fend`, `fr_start`,
@@ -1299,7 +1288,7 @@ edge moved by up to +-27.8 ns the restart received 0 and no restart 5 (one edge 
   comes inside the frame.
 - A two-lane line state (for example both lanes low) is not a bit: the frame rules' lane rule
   with `rearm` ends the frame on it.
-- Example, USB full speed at 50 MHz (test `test_su_usb_rx`, against the old receiver on the same
+- Example, USB full speed at 50 MHz (test `test_su_usb_rx`, against the receiver of the removed USB line unit on the same
   waveform): `DIVI` 8, `DIVK` 1, `DIVM` 3, `finit` 0, `ECNT` 5, `ENDGAP` 100, `SMP` 0x80, `STUF`
   0x56, lane rule `LPAT` 0x23 (both lanes low, rearm), `LRUN` 3.
 - What is shown, and only that: `test_su_usb_rx` is one setting on one lane with fixed seeds;
@@ -1350,11 +1339,14 @@ Four settings for line frames of more than one lane with a separate frame signal
     `net.pe` is 14.5 to 34.6 us in `test_su_lmod_net`, above the 9.6 us interframe gap of IEEE
     802.3 [unverified].
 
-### emode 2 through the RX bit path (`SMP` nrzi, 4d+)
+<a id="emode-2-through-the-rx-bit-path-smp-nrzi-4d"></a>
+
+### emode 2 through the RX bit path (`SMP` nrzi)
+
 
 In EDGE emode 2 the unit takes one bit at each middle edge: the level after it. Without `SMP`
 nrzi these bits are packed into words by the EDGE block itself (no NRZI, destuffing or start
-pattern; the behaviour before 4d+). With `SMP` nrzi they go through the RX bit path as the
+pattern). With `SMP` nrzi they go through the RX bit path as the
 emode 3 bits do:
 
 - Hunting is unchanged and is on the levels (before NRZI): `ECNT` n alternating levels and a
@@ -1380,7 +1372,7 @@ With `k` = 0 the EDGE times are in half clocks (10 ns at 50 MHz), and an 8-bit f
   saturates at 255. `MIDMIN`, `MIDWIN`, `ENDGAP` and glitch (EDGE bits 3..0) are compared with it,
   so all are in units. The count restarts at the edge's own sample, so the times are exact
   multiples of 2^k half clocks from that edge.
-- emode 3: a bit is `DIVI` units (with the `DIVK`/`DIVM` fraction carry and `e3u2` as before),
+- emode 3: a bit is `DIVI` units (with the `DIVK`/`DIVM` fraction carry and `e3u2`),
   sampled `DIVI` / 2 units after its start. The bit is DIVI x 2^k half clocks: at most 256 x 128 =
   32768 half clocks (327.68 us).
 - emode 1 (the sum) and the transmit timer are not changed.
@@ -1404,7 +1396,10 @@ With `k` = 0 the EDGE times are in half clocks (10 ns at 50 MHz), and an 8-bit f
 - Test: `test_su_rxs_prescale` (pe_pblock alone: sample times 2^k times those of k = 0, k = 1 to 7,
   the edge seen by an a and by a b sample).
 
-### Receive with settings: what is covered (4d+)
+<a id="receive-with-settings-what-is-covered-4d"></a>
+
+### Receive with settings: what is covered
+
 
 What the receive settings do, and what is left to the firmware, as measured (pe_pblock alone, the
 tests named; the rates are those run, at 50 MHz; "firmware" is the work a hart does on the
@@ -1493,7 +1488,10 @@ symbol layer (the end condition of G12: the pair is a lane function); symbols ou
 layer and the pair bit for bit as the generic model of `test_pe_sym.py` (settings g1, not
 SpaceWire); the model's bit stream driven on the pair at 73 ns a bit back as the model's symbols.
 
-## Direct shift (4f, `SLNK` bit 5 `seg1`)
+<a id="direct-shift-4f-slnk-bit-5-seg1"></a>
+
+## Direct shift (`SLNK` bit 5 `seg1`)
+
 
 With `seg1` set, `DIVI` 1, no half-clock units (`CLKC` bit 1 0), no fraction (`DIVK` 0 or not
 below `DIVM`), no TX stuffing, a master mode, and one segment a bit (clocked mode, or table mode
@@ -1506,7 +1504,7 @@ has entries the bits leave without an idle clock, also between entries and for o
 frame start: setting `seg1` inside a frame acts at the next frame; clearing it ends direct
 shifting at once and the frame goes on at two clocks a bit.
 
-Rate change without a line break (4f 31.5a). Two times are kept apart. When `seg1` is allowed:
+Rate change without a line break. Two times are kept apart. When `seg1` is allowed:
 from the start of the next frame (a write inside a frame waits for it, flip-flop `sf`: the frame
 started with `seg1`). When the rate changes inside a frame that started with `seg1`: a bit-time
 setting write (`DIVI`, and likewise half-clock units or the fraction) that makes the direct
@@ -1526,13 +1524,13 @@ Evidence, judged by an independent DS decoder on the lines only (`test/test_su_f
 every clock of a bit including the clock a bit starts: the bits after the start are one unbroken
 piece of the source, widths 5 then 1), `test_su_fast_rate_down_up` (1, 5, 1 again: widths 5, 1,
 5, 1), `test_su_fast_rate_raw` (clocked mode with a raw entry), and the controls
-`rate_frame_start_only` (the rule before 31.5a: 257-clock bits after the write),
+`rate_frame_start_only` (an earlier rule: 257-clock bits after the write),
 `rate_edge_same_clock` (the switch through `dir_f` only, one clock late: a bit starting in the
 write clock gets the old meaning of W = 0, 256 units), `rate_no_sf`, `rate_stuf_ignored`.
 `firmware/spw_pb.pe` uses it for SpaceWire at 50 Mbit/s (RUNL 1): `seg1` from the start, the
 link starts at 10 Mbit/s and Run writes `DIVI` 1 (`test_spw_pb_tx_line50`, `test_spw_pb_link`). Clearing takes effect at once on
 purpose: then nothing of direct shifting remains while `seg1` is 0, which is what lets the
-equivalence with the unit before 4f be proved by induction. On the line such a frame changes its
+equivalence with the unit without direct shift be proved by induction. On the line such a frame changes its
 rate in the middle and is a broken frame; there is no flag for it (`test_su_fast_seg1_off_in_frame`:
 16 bytes, 19 lane pairs at one clock, the rest at two, none lost, doubled or delayed). A raw entry
 (the line-mode `TAIL` and `TAIL2`, or one the hart pushes) stays in the frame: it starts in the
@@ -1545,18 +1543,20 @@ a stuff bit that started under the `STUF` setting before the switch goes out who
 each bit start from the setting in force, `STUF` row), and the direct bits after it have no stuffing
 (property F2 (b), `formal/pe_su_fast_props.sv`). With `seg1` the EDGE emode 3 receiver, like `pair_rx`,
 does not hold a transmit start and its word is not restarted by one: at `DIVI` 1 it takes a sample
-in every clock, so otherwise no frame could start while it hunts (4f commit 3; `firmware/rmii_pb.pe`
+in every clock, so otherwise no frame could start while it hunts (`firmware/rmii_pb.pe`
 at 100 Mbit/s, `test_su_lmod_tx100`, `_rx100`, `_net100`). A frame that reaches an RXW entry ends before it and sets `SLNK` bit 6 (`dmis`); the
 entry then goes out as the next frame, as without `seg1`. In direct mode there is no segment 1, so there is no clock pin edge and no
-sample strobe of the engine (receiving at one clock a bit is not part of this mode: it is EDGE emode 3 with the 4d lane settings). With `seg1` 0 the
-unit is the one before 4f (yosys equiv of pe_pblock with `seg1` held at 0 against 8df522d4, ADV 0 and 1). Evidence: `test/test_su_fast.py` (two
+sample strobe of the engine (receiving at one clock a bit is not part of this mode: it is EDGE emode 3 with the lane settings above). With `seg1` 0 the unit equals the unit without direct shift (yosys equiv of pe_pblock with `seg1` held at 0 against 8df522d4, ADV 0 and 1). Evidence: `test/test_su_fast.py` (two
 lanes, 24 bytes as one unbroken run of 96 one-clock bit pairs; 400 one-bit symbol entries one a
 clock; `seg1` 0 keeps two clocks a bit; an RXW entry and `dmis`; a line-mode frame with `TAIL`
 and `TAIL2`: no `dmis`, no idle clock before the tail, 2 clocks a tail unit; `seg1` cleared
 inside a frame) and its controls in
 `test/controls_su.sh` (`fast_*`).
 
-## Symbol layer `pe_sym` (G12, PE_SU_ABSORB_PLAN 28.4; linked to core 0 by `SLNK`)
+<a id="symbol-layer-pe_sym-g12-pe_su_absorb_plan-284-linked-to-core-0-by-slnk"></a>
+
+## Symbol layer `pe_sym` (G12, linked to core 0 by `SLNK`)
+
 
 `src/pe_sym.v` sits after the bit engine: on receive it cuts the bit stream into symbols,
 checks a parity bit and drops chosen symbols; on transmit it turns queued symbols, or a fill
@@ -1577,7 +1577,7 @@ The header of `src/pe_sym.v` has the exact rules; in short:
   the receiver until `s_sync`.
 - Transmit: show-ahead (`st_bit_v`, `st_bit`; `st_req` takes the bit), no gap between frames;
   a fill unit (FA, or FA FB) is never split by a queued symbol; queue of two entries.
-- Units and classes (TXPRI v2, 4a): the line takes units of one or two symbols, and a
+- Units and classes: the line takes units of one or two symbols, and a
   two-symbol unit is never split (its second symbol is the next load). At a unit boundary the
   next unit comes from the class of the best rank (`CLS`) with a ready unit: class H (one unit
   of one or two symbols, ready only when both are written), class M (one unit of one symbol),
@@ -1633,7 +1633,30 @@ with all classes empty, U4 H, M and the queue equal to shadows of the taken writ
 `clear`, U7 with H and M empty a boundary loads the queue); k-induction PASS, BMC 24 PASS,
 3 covers reached, 10 planted bugs caught.
 
-Area (`tools/area/area1.sh`, IHP typical, before TXPRI v2): 20,877 um^2, 183 flip-flops (TXPRI v2
-adds 59 net, 242: H 23, M 11, the due second symbol 12, `TUL` 8, `CLS` 6, less `fph` 1) (settings 95, queue
+Area (`tools/area/area1.sh`, IHP typical, before the class units): 20,877 um^2, 183 flip-flops (the class units add 59 net, 242: H 23, M 11, the due second symbol 12, `TUL` 8, `CLS` 6, less `fph` 1) (settings 95, queue
 and line 41, receive 30, outputs 13, sticky 4). For comparison the E5 model 11,712 um^2
-(133 FF, no queue, no pair drop, fixed marker) and the old `pe_spw` 17,474 um^2.
+(133 FF, no queue, no pair drop, fixed marker) and the removed SpaceWire line unit `pe_spw` 17,474 um^2.
+
+## How it got here
+
+The steps of the RTL are listed in [revisions.md](revisions.md). What concerns this unit:
+
+- The unit was built alone first (`5baad777`, verified from 2026-11-12) and then added to the chip
+  on `0346f7f`, on the development branch `int7_su`. The RTL before that already had the tick
+  generator (branch `int6_tick`); its `run_formal_iso.sh` run took 34 minutes in all.
+- The RX FIFO had two entries at first, then eight, now sixteen; with two, the count byte was
+  `{0, tx count[2:0], 0, rx count[2:0]}`.
+- Older behaviour that is gone: `PINS` bits 7 and 3 had no function before 2026-11-24. In table mode
+  an `RXW` word timed the bits after the first from `wdata`. An arm that was not taken left the old
+  done, so `rxwait` read it as a new frame. The line-mode receive limit was 64 bytes. The CRC took 5
+  clocks a byte and missed bytes at one byte every 4 clocks. `crc ok` counted the last nibble only
+  with `eend`. Before STATUS revision `0x0B` a cancel kept done and len, and crc ok read 1 whenever
+  the compare held. The quiet flag rose one clock earlier before the retiming of `21645a1d`.
+- The frame rules' rearm closed a combinational loop from `2050ed26` to `8101a224`; the board build
+  found it. The message of commit `8101a224` says that `SU_ALL` includes the `SLNK` cases; it does
+  not.
+- An earlier version of this page described the RXN tail bit count as the head entry's own.
+- Formal run notes: planted bug 17 of `run_formal_por.sh` was "not applied" for a while because a
+  change of core 1's `.run` expression had left its pattern behind. The first ISO run (limit
+  3,600 s) was stopped by hand at BMC step 10 after 19 minutes; the rerun with 14,400 s needed 31
+  minutes for the whole BMC.

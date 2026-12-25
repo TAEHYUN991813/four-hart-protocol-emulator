@@ -1,30 +1,32 @@
-<!-- sigrok 행 tdm_audio: 칩이 TDM 오디오 송신기(PCM3168A 의 24 비트 I2S 모드 TDM 형식)인 행의 출처·판정·한계 -->
-# tdm_audio (묶음 D, 48 번)
+<!-- sigrok row tdm_audio: source, judgement and limits of the row where the chip is a TDM audio transmitter (the TDM format of the 24-bit I2S mode of PCM3168A) -->
+# tdm_audio (batch D, number 48)
 
-- 칩의 역할: TDM 직렬 오디오 송신기(코덱 DAC 입력 쪽으로 데이터를 내는 컨트롤러). hart 0 이 BCK, 프레임 동기(LRCK), DIN 을 냅니다. P0 BCK(쉼 low), P1 LRCK, P2 DIN.
-- 펌웨어: `fw/tdm_audio.pe`, 41 단어(peasm). 심은 오류: `fw/tdm_audio_bug.pe`(데이터 바이트를 LSB 먼저, 41 단어).
-- 시험: `heldout/sigrok_list/test/test_tdm_audio.py`. 2 프레임 x 8 슬롯 x 32 BCK, 슬롯마다 24 비트 낱말(0x000000, 0xFFFFFF, 0x800001 등 섞음). 데이터는 시작 전에 호스트가 data memory 0xA0..0xCF 에 씁니다.
+- Role of the chip: TDM serial audio transmitter (a controller that sends data to the codec DAC input side). Hart 0 drives BCK, the frame sync (LRCK) and DIN. P0 BCK (rest low), P1 LRCK, P2 DIN.
+- Firmware: `fw/tdm_audio.pe`, 41 words (peasm). Planted bug: `fw/tdm_audio_bug.pe` (data bytes LSB first, 41 words).
+- Test: `heldout/sigrok_list/test/test_tdm_audio.py`. 2 frames x 8 slots x 32 BCK, a 24-bit word per slot (a mix of 0x000000, 0xFFFFFF, 0x800001 and so on). The host writes the data into data memory 0xA0..0xCF before the start.
 
-## 출처
-- TI PCM3168A 데이터시트 SBAS452A(ti.com 웹 문서를 읽음). Figure 52 "24-Bit TDM Format": 프레임 1/fS = 256 BCK(single rate), 슬롯 8 개 x 32 BCK, 슬롯 앞쪽 24 비트에 MSB 먼저, I2S 모드는 LRCK 상승 뒤 한 BCK 늦게 Ch 1 의 MSB. 8.10 표(slave mode): BCKDA 주기 40 ns 이상, high/low 15 ns 이상, LRCK high 폭은 TDM 에서 tBCY 이상 1/fS - tBCY 이하, LRCK·DIN 의 rising BCK 에 대한 set-up/hold 각 10 ns.
-- 시험 모델은 이 그림과 표로 썼습니다(rising BCK 에서 표본, LRCK 가 처음 high 로 보인 BCK 다음 BCK 가 Ch 1 의 MSB, 32 BCK 슬롯의 위 24 비트). 슬롯 뒤 8 비트는 코덱이 보지 않지만 이 송신기는 0 을 내고 시험이 그것을 요구합니다. BCK 주기가 일정한지는 시험이 스스로 더한 확인입니다.
+## Source
+- TI PCM3168A data sheet SBAS452A (the web document on ti.com was read). Figure 52 "24-Bit TDM Format": frame 1/fS = 256 BCK (single rate), 8 slots x 32 BCK, MSB first in the first 24 bits of a slot, in I2S mode the MSB of Ch 1 is one BCK after the LRCK rise. Table 8.10 (slave mode): BCKDA period 40 ns or more, high/low 15 ns or more, LRCK high width in TDM tBCY or more and 1/fS - tBCY or less, set-up/hold of LRCK·DIN to the rising BCK 10 ns each.
+- The test model was written from this figure and table (sample on the rising BCK, the BCK after the BCK where LRCK is first seen high is the MSB of Ch 1, the upper 24 bits of a 32 BCK slot). The codec does not look at the last 8 bits of a slot, but this transmitter sends 0 and the test requires it. Whether the BCK period is constant is a check that the test added itself.
 
-## 판정
-| 확인 | 결과 |
+## Judgement
+| Check | Result |
 |---|---|
-| `run_row.sh tdm_audio` | PASS (46 s, 모의 1.0 ms) |
-| `judge_row.py tdm_audio` | AGREES (decoded 16 of 16, 뒤집은 기록은 다름) |
-| `FW=tdm_audio_bug.pe run_row.sh tdm_audio` | FAIL (모델이 읽은 첫 낱말 0x482c6a, 기대 0x123456) |
+| `run_row.sh tdm_audio` | PASS (46 s, 1.0 ms simulated) |
+| `judge_row.py tdm_audio` | AGREES (decoded 16 of 16, the flipped record differs) |
+| `FW=tdm_audio_bug.pe run_row.sh tdm_audio` | FAIL (first word read by the model 0x482c6a, expected 0x123456) |
 | late flag | 0 |
 
-- expect: 디코더 옵션 `bps=32`, `edge=rising`. 디코더 글자 꼴 `Channel n: %08x` 로 낱말 << 8 (슬롯 32 비트 전부). 디코더의 `channels` 옵션은 `start()` 에서 읽히지 않아 늘 8 이고, 8 번째 슬롯은 주석 줄 0 에 놓이지만 글자는 "Channel 8" 입니다(판정은 글자만 봄).
-- 뒤집기: 1 프레임 슬롯 1 의 MSB 가 표본되는 rising BCK 앞뒤 100 ns 의 DIN.
-- 속도: 느리게. BCK 1.5625 MHz(반주기 8 tick = 320 ns), 프레임 6.1 kHz. 규격 예는 48 kHz x 256 = 12.288 MHz 입니다. 한 비트 안의 명령 수(슬롯 끝에서 5 개)로 보아 반주기 6 tick(약 2.1 MHz)까지는 줄일 수 있으나 12.288 MHz 는 hart 한 비트 = 최소 2 tick(80 ns) 이라 안 됩니다(Protocol Block 의 I2S 펌웨어처럼 하면 더 빠를 수 있으나 해 보지 않음).
+- expect: decoder options `bps=32`, `edge=rising`. In the decoder's text form `Channel n: %08x`, word << 8 (all 32 bits of the slot). The decoder's `channels` option is not read in `start()`, so it is always 8, and the 8th slot is placed on annotation row 0 but its text is "Channel 8" (the judgement looks only at the text).
+- Flip: DIN 100 ns before and after the rising BCK that samples the MSB of frame 1 slot 1.
+- Speed: slower. BCK 1.5625 MHz (half period 8 ticks = 320 ns), frame 6.1 kHz. The specification example is 48 kHz x 256 = 12.288 MHz. From the number of instructions inside one bit (5 at the end of a slot), it could be reduced to a half period of 6 ticks (about 2.1 MHz), but 12.288 MHz is not possible because one bit of a hart is at least 2 ticks (80 ns) (it may be faster if done like the I2S firmware of the Protocol Block, but this was not tried).
 
-## 디코더가 보지 않는 것
-- 시간 조건 전부(set-up/hold, BCK 폭, LRCK 폭), 슬롯 수(늘 8 로 셈), 슬롯 뒤 패딩 비트의 값. LRCK 상승을 표본 edge 에서만 보므로 LRCK 폭이 한 BCK 보다 짧아도 모릅니다. 시험은 LRCK high 640 ns(한 BCK) 이상을 확인합니다.
+## What the decoder does not look at
+- All timing conditions (set-up/hold, BCK width, LRCK width), the number of slots (always counted as 8), the values of the padding bits at the end of a slot. It looks at the LRCK rise only on the sampling edge, so it does not notice an LRCK width shorter than one BCK. The test checks that LRCK high is 640 ns (one BCK) or more.
 
-## 처음 실패와 까닭
-1. 첫 판(4 슬롯 x 16 비트, 데이터시트 없이 디코더 꼴로 만든 것)이 late flag 1 로 실패: 첫 슬롯 앞에 `ldi` 두 개가 더 들어가 twait 사이 명령이 8 개가 되었습니다(`tools/petime.py` 가 line 29 를 LATE 로 지목). `ldi` 를 `tset` 앞으로 옮겨 고쳤습니다.
-2. 데이터시트(PCM3168A)를 읽은 뒤 그 TDM 형식(8 x 32 BCK, 24 비트)으로 바꾸었습니다. 이때 LRCK 를 프레임 사이에서 15 tick 만 high 로 두어 tLRW >= tBCY 를 어겼으므로 LRCK 상승을 twait 뒤 세 번째 명령으로 맞추어 640 ns 로 고쳤습니다(시험이 잡도록 확인을 넣은 뒤).
-3. 48 바이트를 data memory 0x00..0x2F 에 두었다가 두 번째 프레임 뒤쪽이 0 으로 나왔습니다: load/store 의 data memory 는 0x00..0x1F 와 0xA0..0xFF 뿐이고(docs/architecture.md, Load/store address space), 0x20..0x9F 의 DATA_W 는 버려집니다. 0xA0 부터로 옮겼습니다.
+## First failures and why
+1. The first version (4 slots x 16 bits, made in the decoder's form without a data sheet) failed with late flag 1: two more `ldi` went in before the first slot, making 8 instructions between twait (`tools/petime.py` pointed at line 29 as LATE). Fixed by moving the `ldi` before `tset`.
+2. After reading the data sheet (PCM3168A), it was changed to that TDM format (8 x 32 BCK, 24 bits). At that time LRCK was kept high for only 15 ticks between frames, which broke tLRW >= tBCY, so the LRCK rise was aligned to the third instruction after twait and fixed to 640 ns (after a check was put into the test to catch it).
+3. The 48 bytes were put in data memory 0x00..0x2F and the later part of the second frame came out as 0: the data memory of load/store is only 0x00..0x1F and 0xA0..0xFF (docs/architecture.md, Load/store address space), and DATA_W to 0x20..0x9F is dropped. Moved to start at 0xA0.
+
+*Translated from Korean on 2026-12-26; the first version is in the history of this file.*

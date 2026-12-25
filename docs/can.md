@@ -19,7 +19,7 @@ identifiers, data and remote frames, automatic retransmission, error detection w
 error flags, fault confinement (transmit and receive error counts, error passive, bus
 off; section "Fault confinement" below), bit timing and a receive filter from the data
 memory. It uses 520 words of program memory, with `ovc` in the second segment (words 512 and up),
-so it needs the 1024-word program memory of branch int5 or later, and runs on both harts
+so it needs the 1024-word program memory, and runs on both harts
 (CTRL = 3, START1 = label `hart1`):
 
 - Hart 1 is the bus engine. It receives every frame on the bus, its own frames too, and
@@ -300,9 +300,9 @@ transmitter's `rwt` of 8 has all 7 EOF bits). Without that bit the SOF after a r
 still came 2.645 bits after the EOF at 125 kbit/s with the `tsetr` alone (measured, below). The
 words of the `tsetr` and of that `addi` came from `ovc`, moved to segment 1
 (`.org 512`; `call ovc` assembles as an `lcall`, one word as before): 520 words, hart 1 at 45.
-The program memory has 1024 words since branch int5, and the host loaders write them all
+The program memory has 1024 words, and the host loaders write them all
 (`host/pehost/chip.py` `prog_write`, up to word 1023; `fpga/zcu104_demo/host/asm_demo.py` and
-`can_sp.py` take the image as assembled; an FPGA bit of a 512-word RTL, before branch int5b, cannot
+`can_sp.py` take the image as assembled; an FPGA bit of an earlier 512-word RTL cannot
 run it). `test_can_gen_sof_gap` on the fixed firmware (RTL, Icarus Verilog 13.0, cocotb 2.0.1,
 618 s for it and `test_can_gen_sof_third_bit`, both PASS; on the old firmware both FAIL):
 
@@ -756,7 +756,7 @@ Rerun of the whole module on commit `b4edcc2` (2026-11-11 21:55, Icarus Verilog 
 
 Rerun after fault confinement was added (commit `5bce2b8`, 2026-11-12, same tools, other simulations sharing the machine): `test_can_gen` TESTS=8 PASS=8 FAIL=0 SKIP=0, 915 s of simulation, 15 min 18 s for make. The test file changed only in the program size check (256 to 512 words). The measured limits are unchanged: 125 and 250 kbit/s TX and RX pass, 500 kbit/s RX only, 1 Mbit/s fails; 333.3 kbit/s passes, 357 kbit/s RX fails, 250 kbit/s with SJW 12 TX fails, 125 kbit/s SP 62.5 % SJW 12 RX fails.
 
-Rerun after the overrun count was added (2026-11-18, RTL of int6 `8574ae4`, Icarus Verilog 11.0, cocotb 2.0.1, other simulations sharing the machine): `test_can_gen` TESTS=9 PASS=9 FAIL=0 SKIP=0, 1,586 s; `test_can_fc` TESTS=3 PASS=3 FAIL=0, 431 s. The measured limits are unchanged (500 kbit/s TX late, 1 Mbit/s fails). Controls of `test_can_gen_overrun`, each a copy of the firmware: without the two `call ovc` the test fails with OVR 0, and counting every frame (no drop-buffer check) fails with OVR 5.
+Rerun after the overrun count was added (2026-11-18, RTL `8574ae4`, Icarus Verilog 11.0, cocotb 2.0.1, other simulations sharing the machine): `test_can_gen` TESTS=9 PASS=9 FAIL=0 SKIP=0, 1,586 s; `test_can_fc` TESTS=3 PASS=3 FAIL=0, 431 s. The measured limits are unchanged (500 kbit/s TX late, 1 Mbit/s fails). Controls of `test_can_gen_overrun`, each a copy of the firmware: without the two `call ovc` the test fails with OVR 0, and counting every frame (no drop-buffer check) fails with OVR 5.
 
 Rerun after the transmit readback moved to the sample point (2026-11-18, RTL of this tree,
 `can_gen.pe` of 510 words, Icarus Verilog 11.0, cocotb 2.0.1, other simulations sharing the
@@ -794,7 +794,7 @@ the chip's SOF in their calibration bounded, after the control `rx_idle_gap` had
 both PASS at RXD 0 ns (1,978 s), `test_b500_sof_race` PASS at 120 and 240 ns, and the two
 SOF controls caught (CONTROLS_ALL PASS, 2 of 2).
 
-Rerun after the intermission fix (2026-12-23, branch `fw/can-gen-ifs-20261223`, `can_gen.pe` of
+Rerun after the intermission fix (2026-12-23, `can_gen.pe` of
 520 words, `src/` unchanged, Icarus Verilog 13.0, cocotb 2.0.1, RTL, `make -B NODUMP=1`, one
 simulation at a time on a shared second PC): `test_can_gen` TESTS=11 PASS=11 FAIL=0, 210.4 ms
 simulated, 4,238 s (the two new tests 342 and 263 s; `test_can_gen_rates` passes 125 to 500 kbit/s

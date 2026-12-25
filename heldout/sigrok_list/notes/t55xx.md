@@ -1,27 +1,29 @@
-<!-- sigrok 목록 39 행 t55xx: T5577 리더 하향 링크 펌웨어의 출처·디코더가 보지 않는 것·결과 메모 (묶음 B, 2026-12-26) -->
-# t55xx (T5577 리더, 고정 비트 길이 하향 링크)
+<!-- sigrok list row 39 t55xx: notes on the source of the T5577 reader downlink firmware, what the decoder does not look at, and the result (batch B, 2026-12-26) -->
+# t55xx (T5577 reader, fixed-bit-length downlink)
 
-## 칩의 역할과 출처
-- 칩은 **리더**입니다. P0 은 코일 구동 핀으로, 필드가 켜진 동안 125 kHz 네모파(반주기 100 tick = 200 클록, 정확히 8 us 주기)를 내고 필드를 끈 동안(틈)에는 low 로 붙잡습니다.
-- 출처: Atmel ATA5577C 데이터시트 9187H-RFID-07/14(Microchip 사이트에서 받은 PDF 를 pdftotext 로 읽음). 5.12 절, Table 5-9(Sgap 8~50 Tc, Wgap 8~20 Tc), 5.12.3 절과 Table 5-10(틈 사이 필드 켜짐 d0 16~32 Tc 전형 24, d1 48~64 Tc 전형 56, 틈 없이 64 Tc 가 넘으면 하향 링크 끝), 5.12.1 절(필드를 켠 뒤 3 ms 이상 지나야 시작 틈을 받음), Figure 5-10(표준 쓰기 = 연산 부호 1p, 잠금 비트, 데이터 32, 주소 3; 보호 쓰기·RESET).
-- 펌웨어 `fw/t55xx.pe` 가 쓰는 값: 전원 켬 3.2 ms(400 주기), 시작 틈 30 Tc, 쓰기 틈 20 Tc, d0 24 Tc, d1 56 Tc, 비트마다 뒤에 쓰기 틈 하나, 마지막 틈 뒤에는 필드를 계속 켭니다.
-- 시험 `heldout/sigrok_list/test/test_t55xx.py` 의 모델은 위 데이터시트 표로만 썼습니다: 모든 edge 가 200 클록 격자 위인지, 틈 길이(빠진 반송파 주기 수)와 필드 켜짐 길이가 표의 범위 안인지, 비트를 풀어 보낸 명령과 같은지, 3 ms 전원 켬, 마지막 틈 뒤 64 Tc 넘게 필드가 켜져 있는지 봅니다.
+## Role of the chip and source
+- The chip is the **reader**. P0 is the coil drive pin: while the field is on it gives a 125 kHz square wave (half period 100 ticks = 200 clocks, a period of exactly 8 us), and while the field is off (gap) it is held low.
+- Source: Atmel ATA5577C data sheet 9187H-RFID-07/14 (the PDF downloaded from the Microchip site, read with pdftotext). Section 5.12, Table 5-9 (Sgap 8~50 Tc, Wgap 8~20 Tc), section 5.12.3 and Table 5-10 (field on between gaps d0 16~32 Tc typical 24, d1 48~64 Tc typical 56, more than 64 Tc without a gap ends the downlink), section 5.12.1 (the start gap is accepted only 3 ms or more after the field is turned on), Figure 5-10 (standard write = opcode 1p, lock bit, data 32, address 3; protected write and RESET).
+- Values used by the firmware `fw/t55xx.pe`: power-on 3.2 ms (400 periods), start gap 30 Tc, write gap 20 Tc, d0 24 Tc, d1 56 Tc, one write gap after each bit, and the field stays on after the last gap.
+- The model of the test `heldout/sigrok_list/test/test_t55xx.py` was written only from the data sheet tables above: it looks whether every edge is on the 200-clock grid, whether the gap lengths (number of missing carrier periods) and field-on lengths are inside the table ranges, takes out the bits and compares them with the command sent, the 3 ms power-on, and whether the field stays on for more than 64 Tc after the last gap.
 
-## 디코더와 데이터시트가 어긋나는 곳(심사관이 물을 자리)
-- sigrok t55xx 디코더의 기본값 `w_gap = 20`, `start_gap = 20` 은 틈의 **최솟값**(edge 간격 > 20 Tc)인데, 데이터시트의 쓰기 틈은 **최대 20 Tc**(전형 10 Tc)입니다. 둘을 함께 만족하는 쓰기 틈은 "반송파 20 주기를 빼고 그 앞 반주기 low 를 더한" 20.5 Tc edge 간격뿐이라 펌웨어는 데이터시트 최댓값 20 Tc 를 씁니다. 데이터시트 전형값 10 Tc 로 보내면 기본 옵션의 디코더는 틈을 보지 못합니다.
-- 디코더가 보지 않는 것: 반송파 주파수(edge 사이 시간만 봄), 3 ms 전원 켬, 틈의 상한(데이터시트 최대 20·50 Tc), 비트 길이의 경계(d0 의 32, d1 의 64 는 디코더에서 배타 31·63). 오류 처리: 범위 밖 길이는 비트 없이 넘어가고 비트 수가 38·70·2 가 아니면 아무것도 내지 않습니다.
-- 디코더는 반송파 자체(코일 신호)를 입력으로 받습니다. 틈은 edge 가 없는 구간입니다. 그래서 뒤집기 대조군은 비트 한 칸의 필드 켜짐 구간을 뒤집지 않고(반송파를 뒤집어도 edge 간격이 반주기 하나만 바뀜) **그 비트를 끝내는 쓰기 틈 안**에 10 Tc 길이의 필드를 넣습니다. 틈이 둘로 쪼개져 그 비트와 다음 비트가 합쳐집니다.
+## Where the decoder and the data sheet disagree (a point where a judge may ask)
+- The defaults `w_gap = 20` and `start_gap = 20` of the sigrok t55xx decoder are the **minimum** of a gap (edge spacing > 20 Tc), but the write gap of the data sheet is **at most 20 Tc** (typical 10 Tc). The only write gap that satisfies both is the edge spacing of 20.5 Tc, "20 carrier periods removed plus the half period of low before them", so the firmware uses the data sheet maximum of 20 Tc. If it is sent with the data sheet typical value of 10 Tc, the decoder with default options does not see the gap.
+- What the decoder does not look at: carrier frequency (it only looks at the time between edges), the 3 ms power-on, the upper limits of the gaps (data sheet maximum 20·50 Tc), the boundaries of the bit lengths (32 of d0 and 64 of d1 are exclusive 31·63 in the decoder). Error handling: a length outside the ranges passes without a bit, and if the number of bits is not 38·70·2 it outputs nothing.
+- The decoder takes the carrier itself (coil signal) as input. A gap is a stretch without edges. So the flip control does not flip the field-on stretch of one bit cell (flipping the carrier changes only one half period of the edge spacing) but puts a 10 Tc long field **inside the write gap that ends that bit**. The gap splits into two, and that bit and the next bit merge.
 
-## 심은 오류
-- `fw/t55xx_bug.pe`: 쓰기 틈을 22 Tc 로 늘림. 데이터시트 최대 20 Tc 를 넘으므로 시험이 첫 쓰기 틈에서 잡습니다. 디코더는 이 파형을 그대로 읽으므로(틈 > 20 Tc 면 됨) 시험이 디코더보다 엄격하다는 보기입니다.
+## Planted bug
+- `fw/t55xx_bug.pe`: lengthens the write gap to 22 Tc. This exceeds the data sheet maximum of 20 Tc, so the test catches it at the first write gap. The decoder reads this waveform as it is (a gap > 20 Tc is enough), so it is an example of the test being stricter than the decoder.
 
-## 크기·속도
-- 단어 수(peasm): 48 단어(`fw/t55xx_bug.pe` 도 48).
-- 속도: 규격(125 kHz 반송파를 tick 으로 정확히 셈, 데이터시트 Table 5-10 의 값).
-- 시뮬레이션이 느려(이 PC 에서 칩 시간 약 10~25 us/초, 다른 에이전트와 코어 2 개를 나눠 씀) 명령은 표준 쓰기 하나(페이지 0, 블록 1, 데이터 0x0A0B0C0D)만 보냅니다. 시험은 500 us 마다 지금까지의 edge 를 풀어 판정하므로 심은 오류는 일찍 멈춥니다.
+## Size and speed
+- Words (peasm): 48 words (`fw/t55xx_bug.pe` also 48).
+- Speed: spec (the 125 kHz carrier counted exactly in ticks, values of data sheet Table 5-10).
+- The simulation is slow (about 10~25 us of chip time per second on this PC, 2 cores shared with other agents), so only one command, a standard write (page 0, block 1, data 0x0A0B0C0D), is sent. The test takes out and judges the edges so far every 500 us, so a planted bug stops early.
 
-## 결과 (2026-12-26 01:38)
-- `run_row.sh t55xx`: PASS(`TESTS=1 PASS=1 FAIL=0`, 칩 시간 24.5 ms, 벽시계 3211 s). 모델이 푼 전원 켬 406 Tc(펌웨어 400 주기 + 적재 뒤 첫 명령까지 idle), 명령 38 비트.
+## Result (2026-12-26 01:38)
+- `run_row.sh t55xx`: PASS (`TESTS=1 PASS=1 FAIL=0`, chip time 24.5 ms, wall clock 3211 s). Power-on taken out by the model 406 Tc (400 periods of the firmware + idle from after loading to the first instruction), 38 command bits.
 - `judge_row.py t55xx`: `ROW_JUDGE t55xx AGREES (decoded 4 of 4 expected, match True, flipped record differs True, via vcd)`. expect = `Opcode: 10`, `Lock: 0`, `Data: A0B0C0D`, `Addr: 1`.
-- `FW=t55xx_bug.pe run_row.sh t55xx`: FAIL(`write gap 22 Tc outside 8..20 (Table 5-10)`, 첫 쓰기 틈에서 멈춤).
-- 처음 실패와 까닭: 첫 실행(명령 셋)은 칩 시간 약 60 ms 로 너무 길어 중단하고 명령 하나 + 실행 중 판정으로 바꿨습니다. 판정은 처음에 judge_row.py 의 timescale 버그로 표본율 없이 돌 뻔했으나 01:36 수정 뒤 바로 AGREES 였습니다.
+- `FW=t55xx_bug.pe run_row.sh t55xx`: FAIL (`write gap 22 Tc outside 8..20 (Table 5-10)`, stops at the first write gap).
+- First failure and why: the first run (three commands) was too long at about 60 ms of chip time, was interrupted, and was changed to one command + judging during the run. The judgement would at first have run without a sample rate because of the timescale bug of judge_row.py, but after the fix at 01:36 it was AGREES at once.
+
+*Translated from Korean on 2026-12-26; the first version is in the history of this file.*

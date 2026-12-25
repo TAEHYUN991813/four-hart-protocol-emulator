@@ -1,0 +1,61 @@
+{
+ "row": "i2s",
+ "ref": "ff431522",
+ "spec": {
+  "row": "i2s",
+  "module": "test_i2s",
+  "testcase": "test_i2s_tx_timing",
+  "fw": "i2s.pe",
+  "pd": "i2s:sck=p0:ws=p1:sd=p2",
+  "ann": "i2s=left:right",
+  "flip_ch": "p2",
+  "need": "3,4",
+  "earlier": "040_i2s"
+ },
+ "flip": {
+  "test": {
+   "tests": 1,
+   "passed": 1,
+   "pass": true,
+   "wall_s": 105
+  },
+  "decoded_n": 133,
+  "decoded_head": [
+   "Left channel: 00007fff",
+   "Right channel: 00008000",
+   "Left channel: 0000ffff",
+   "Right channel: 00000000",
+   "Left channel: 00000001",
+   "Right channel: 00005555",
+   "Left channel: 0000aaaa",
+   "Right channel: 00000100",
+   "Left channel: 0000c4cb",
+   "Right channel: 0000a04f"
+  ],
+  "same_as_earlier": true,
+  "earlier_n": 133,
+  "flip": {
+   "ch": "p2",
+   "from_ns": 4214720,
+   "to_ns": 4222720,
+   "annotation": "Left channel: 0000ffff"
+  },
+  "flip_differs": true,
+  "flip_first_diff": [
+   66,
+   "Left channel: 0000ffff",
+   "Left channel: 0000fc3f"
+  ],
+  "verdict3": "DETECTED"
+ },
+ "finished": "2026-12-26 05:26:30",
+ "bug": {
+  "test": {
+   "tests": 1,
+   "passed": 0,
+   "pass": false,
+   "wall_s": 103
+  },
+  "verdict4": "CAUGHT"
+ }
+}

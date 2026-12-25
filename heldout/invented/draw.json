@@ -1,0 +1,365 @@
+{
+ "commitment": {
+  "rule": "invented-v1",
+  "table": "heldout/invented/features.tsv",
+  "table_sha256": "33e24ac3b77ebfe7454c4af886cb8b43e7d77473a8230a5750de6b47276351f6",
+  "protocols": 12,
+  "tool": "heldout/invented/draw_features.py",
+  "tool_sha256": "61590bd9b80c1a2dae127a1f2b4770da6aec1db4c5f763d0c7b97855b711ba68",
+  "stream_tool": "tools/heldout.py",
+  "stream_tool_sha256": "3d233b7bf77311edbddc5590463411448ef1406924b85c4833752e9a8b552787",
+  "beacon": {
+   "name": "drand",
+   "chain_hash": "8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce",
+   "genesis_time": 1595431050,
+   "period": 30,
+   "url": "https://api.drand.sh/8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce/public/6760166"
+  },
+  "draw_utc": "2026-12-25T22:00:00Z",
+  "round": 6760166,
+  "round_utc": "2026-12-25T22:00:00Z"
+ },
+ "beacon_value": {
+  "round": 6760166,
+  "randomness": "0b6e086110abae1fa48c8953f51019985e4c58fd4a7d57fb09bbf3c1b184b812",
+  "signature": "a34787e6e49d6116870fa63e2e31a516cdb3702051bd1822aadd884a1e6b5f59f4307ff25c099f3489013b875647497f1836c14ad28903c6f74c3e7ab01c443d1dd2da7c4f0f4809d915981dd1b1bab9b61a71e21a3cd3b962c8f179d23d056c"
+ },
+ "protocols": [
+  {
+   "id": "inv_w1",
+   "shape": "W1",
+   "role": "init",
+   "rate": "b26u",
+   "code": "nrz",
+   "order": "mix",
+   "end": "mark",
+   "check": "pos",
+   "twists": [
+    "rle",
+    "arb"
+   ],
+   "stuff_after": 6,
+   "crc": {
+    "width": 16,
+    "poly": "0x360b",
+    "start": "ones",
+    "input": "most significant bit first"
+   },
+   "scrambler": {
+    "length": 15,
+    "taps": [
+     15,
+     8
+    ]
+   }
+  },
+  {
+   "id": "inv_w2",
+   "shape": "W2",
+   "role": "resp",
+   "rate": "b800",
+   "code": "manch",
+   "order": "lsb",
+   "end": "gap",
+   "check": "pos",
+   "twists": [
+    "time",
+    "fast"
+   ],
+   "stuff_after": 3,
+   "crc": {
+    "width": 12,
+    "poly": "0x4b",
+    "start": "zeros",
+    "input": "least significant bit first"
+   },
+   "scrambler": {
+    "length": 7,
+    "taps": [
+     7,
+     6
+    ]
+   }
+  },
+  {
+   "id": "inv_cd",
+   "shape": "CD",
+   "role": "init",
+   "rate": "c2u5",
+   "code": "fall",
+   "order": "lsb",
+   "end": "gap",
+   "check": "par",
+   "twists": [
+    "fault",
+    "scr"
+   ],
+   "stuff_after": 7,
+   "crc": {
+    "width": 8,
+    "poly": "0x95",
+    "start": "zeros",
+    "input": "least significant bit first"
+   },
+   "scrambler": {
+    "length": 7,
+    "taps": [
+     7,
+     4
+    ]
+   }
+  },
+  {
+   "id": "inv_od",
+   "shape": "OD",
+   "role": "resp",
+   "rate": "c2u5",
+   "code": "rise",
+   "order": "mix",
+   "end": "fix",
+   "check": "sum",
+   "twists": [
+    "fault",
+    "rle"
+   ],
+   "stuff_after": 7,
+   "crc": {
+    "width": 12,
+    "poly": "0xe89",
+    "start": "zeros",
+    "input": "most significant bit first"
+   },
+   "scrambler": {
+    "length": 11,
+    "taps": [
+     11,
+     2
+    ]
+   }
+  },
+  {
+   "id": "inv_fd",
+   "shape": "FD",
+   "role": "resp",
+   "rate": "c1u6",
+   "code": "fall",
+   "order": "lsb",
+   "end": "fix",
+   "check": "sum",
+   "twists": [
+    "win",
+    "addr"
+   ],
+   "stuff_after": 7,
+   "crc": {
+    "width": 12,
+    "poly": "0x389",
+    "start": "zeros",
+    "input": "most significant bit first"
+   },
+   "scrambler": {
+    "length": 7,
+    "taps": [
+     7,
+     5
+    ]
+   }
+  },
+  {
+   "id": "inv_dp",
+   "shape": "DP",
+   "role": "resp",
+   "rate": "b26u",
+   "code": "nrz",
+   "order": "mix",
+   "end": "len",
+   "check": "crc",
+   "twists": [
+    "urgent",
+    "learn"
+   ],
+   "stuff_after": 6,
+   "crc": {
+    "width": 12,
+    "poly": "0xe09",
+    "start": "zeros",
+    "input": "least significant bit first"
+   },
+   "scrambler": {
+    "length": 7,
+    "taps": [
+     7,
+     4
+    ]
+   }
+  },
+  {
+   "id": "inv_ds",
+   "shape": "DS",
+   "role": "init",
+   "rate": "b1u6",
+   "code": "ds",
+   "order": "mix",
+   "end": "fix",
+   "check": "sum",
+   "twists": [
+    "win",
+    "rle"
+   ],
+   "stuff_after": 7,
+   "crc": {
+    "width": 5,
+    "poly": "0x17",
+    "start": "ones",
+    "input": "least significant bit first"
+   },
+   "scrambler": {
+    "length": 9,
+    "taps": [
+     9,
+     5
+    ]
+   }
+  },
+  {
+   "id": "inv_n4",
+   "shape": "N4",
+   "role": "init",
+   "rate": "c10u",
+   "code": "fall",
+   "order": "lsb",
+   "end": "len",
+   "check": "two",
+   "twists": [
+    "perm",
+    "seq"
+   ],
+   "stuff_after": 7,
+   "crc": {
+    "width": 5,
+    "poly": "0x1d",
+    "start": "ones",
+    "input": "least significant bit first"
+   },
+   "scrambler": {
+    "length": 9,
+    "taps": [
+     9,
+     2
+    ]
+   }
+  },
+  {
+   "id": "inv_q1",
+   "shape": "Q1",
+   "role": "resp",
+   "rate": "h2u",
+   "code": "hs",
+   "order": "lsb",
+   "end": "gap",
+   "check": "par",
+   "twists": [
+    "seq",
+    "perm"
+   ],
+   "stuff_after": 7,
+   "crc": {
+    "width": 5,
+    "poly": "0x1b",
+    "start": "zeros",
+    "input": "most significant bit first"
+   },
+   "scrambler": {
+    "length": 7,
+    "taps": [
+     7,
+     5
+    ]
+   }
+  },
+  {
+   "id": "inv_ra",
+   "shape": "RA",
+   "role": "resp",
+   "rate": "h1u",
+   "code": "hs",
+   "order": "lsb",
+   "end": "gap",
+   "check": "two",
+   "twists": [
+    "seq",
+    "fault"
+   ],
+   "stuff_after": 7,
+   "crc": {
+    "width": 12,
+    "poly": "0x807",
+    "start": "ones",
+    "input": "least significant bit first"
+   },
+   "scrambler": {
+    "length": 9,
+    "taps": [
+     9,
+     1
+    ]
+   }
+  },
+  {
+   "id": "inv_t3",
+   "shape": "T3",
+   "role": "init",
+   "rate": "c1u6",
+   "code": "rise",
+   "order": "msb",
+   "end": "len",
+   "check": "crc",
+   "twists": [
+    "beat",
+    "seq"
+   ],
+   "stuff_after": 7,
+   "crc": {
+    "width": 12,
+    "poly": "0x86d",
+    "start": "ones",
+    "input": "least significant bit first"
+   },
+   "scrambler": {
+    "length": 9,
+    "taps": [
+     9,
+     6
+    ]
+   }
+  },
+  {
+   "id": "inv_cb",
+   "shape": "CB",
+   "role": "resp",
+   "rate": "k36",
+   "code": "plen",
+   "order": "msb",
+   "end": "mark",
+   "check": "pos",
+   "twists": [
+    "time",
+    "fault"
+   ],
+   "stuff_after": 5,
+   "crc": {
+    "width": 12,
+    "poly": "0x5b5",
+    "start": "zeros",
+    "input": "most significant bit first"
+   },
+   "scrambler": {
+    "length": 7,
+    "taps": [
+     7,
+     2
+    ]
+   }
+  }
+ ]
+}

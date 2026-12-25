@@ -40,7 +40,7 @@ Both pins go on the one PECI wire with a pull-down (on a real bus a level shifte
 
 ## Timing
 
-Originator: data memory `0x00` holds tBIT/4 in ticks (0 = 50: tBIT 8 us, 125 kbit/s). Before each message it keeps the wire low for 2 tBIT. A 0 is high for one period, a 1 for three, a bit is four; the firmware raises and lowers the wire on that grid, exact to the clock (high pulses of 100 and 300 clocks at the default before the pad rule). Since branch `int3` ([revisions](verification.md#revisions)) a push-pull `high` from release is enabled one clock after the instruction ([dual_role.md](dual_role.md#pad-timing)); the wire idles low, so it shows it: every high pulse is one clock shorter, 99 and 299 clocks (0.2475 and 0.7475 tBIT; Table 3-1: 0.2 to 0.4 and 0.6 to 0.8), and the bit period, rise to rise, stays 400 clocks. For client bits it is high for one period, lets go, and reads at the start of the third period. The longest code between two `twait` is the AW FCS step (22 ticks), so the quarter bit must be at least 24 ticks (tBIT 3.84 us, 260 kbit/s); the late flag shows when it is not.
+Originator: data memory `0x00` holds tBIT/4 in ticks (0 = 50: tBIT 8 us, 125 kbit/s). Before each message it keeps the wire low for 2 tBIT. A 0 is high for one period, a 1 for three, a bit is four; the firmware raises and lowers the wire on that grid, exact to the clock (high pulses of 100 and 300 clocks at the default before the pad rule). A push-pull `high` from release is enabled one clock after the instruction ([dual_role.md](dual_role.md#pad-timing), [revisions](verification.md#revisions)); the wire idles low, so it shows it: every high pulse is one clock shorter, 99 and 299 clocks (0.2475 and 0.7475 tBIT; Table 3-1: 0.2 to 0.4 and 0.6 to 0.8), and the bit period, rise to rise, stays 400 clocks. For client bits it is high for one period, lets go, and reads at the start of the third period. The longest code between two `twait` is the AW FCS step (22 ticks), so the quarter bit must be at least 24 ticks (tBIT 3.84 us, 260 kbit/s); the late flag shows when it is not.
 
 Client: tBIT is the time from the rising edge of the first negotiation bit to that of the second, read with `waitp.frz` and `tgeth`/`tgetl`. It reads each bit at tBIT/2 after the rising edge; for a 1 it drives the line 8 to 9 clocks after the edge (7 to 8 before the pad rule; the wire is already high from the originator's pulse then) and lets go at 5/8 tBIT after it (about 0.65 tBIT of high time with the latency). Between the last write bit and the Write FCS it has half a bit for its decision, which sets the shortest tBIT it follows: 3 us works, 2 us does not. A message ends when the wire has no rising edge for 2 tBIT; the next negotiation bit is taken after that.
 
@@ -120,7 +120,7 @@ Results (Icarus Verilog 11, cocotb 2.0.1, RTL of `b4edcc2`; wall times with two 
 | `test_peci_originator_rfcs` | hart 0 at quarter 24 ticks (tBIT 3.84 us): WrPkgConfig, then GetTemp from a model client with a wrong Read FCS | PASS | the write taken; status 4 with the data 80 FD; pulses 48 / 144 clocks; late flag 0 | 12 s |
 | `test_peci_loopback` | both harts on one wire: Ping, GetTemp, GetDIB, WrPkgConfig with AW FCS, RdPkgConfig of it, an unknown command | PASS | `0, 0 40 F5, 0 DIB, 0 40, 0 40 78 56 34 12, 2 0 0`; client counters 5 answered, 1 aborted; no pin driven low; late flags 0 | 35 s |
 
-On the RTL of branch `int3` (the pad rule of [dual_role.md](dual_role.md#pad-timing); run on branch `int3fix`, whose `src/` is that of `0a07d60`) all six tests pass: the originator's pulses are 99 and 299 clocks (0.2475 and 0.7475 tBIT), 47 and 143 at the quarter of 24 ticks, the bit period 400 clocks; the client drives its 1s 8 to 9 clocks after the edge and they are 0.647 to 0.650 tBIT on the wire. The two originator tests check every pulse against Table 3-1 and to the clock against the grid less the clock of the rule; until they did, they asked for the int2 values (100 and 300) and failed on int3.
+On the RTL with the pad rule of [dual_role.md](dual_role.md#pad-timing) (`src/` of `0a07d60`) all six tests pass: the originator's pulses are 99 and 299 clocks (0.2475 and 0.7475 tBIT), 47 and 143 at the quarter of 24 ticks, the bit period 400 clocks; the client drives its 1s 8 to 9 clocks after the edge and they are 0.647 to 0.650 tBIT on the wire. The two originator tests check every pulse against Table 3-1 and to the clock against the grid less the clock of the rule; until they did, they asked for the values without the rule (100 and 300) and failed with it.
 
 ## Controls
 
@@ -128,13 +128,13 @@ Each control is a copy of `peci.pe` with one planted change, run with `PECI_FW=<
 
 | Planted change | Test | First failure |
 |---|---|---|
-| The originator's 1 is high for half the bit | `test_peci_originator` | Table 3-1 window: chip pulse 200 clocks = 0.500 tBIT (int2 RTL); on int3 the pulse is 199 clocks, the model client reading at half the bit takes every 1 as a 0 and answers nothing (answers `1, 1, 0, 0, 1, ...`) |
+| The originator's 1 is high for half the bit | `test_peci_originator` | Table 3-1 window: chip pulse 200 clocks = 0.500 tBIT (RTL without the pad rule); with the rule the pulse is 199 clocks, the model client reading at half the bit takes every 1 as a 0 and answers nothing (answers `1, 1, 0, 0, 1, ...`) |
 | The originator's 0 rises one tick late (a `nop` before its `high`) | `test_peci_originator` | chip pulses `[97, 99, 299]` clocks: 97 = 0.2425 tBIT is inside Table 3-1, the clock check finds it |
 | The client leaves RL out of the Write FCS | `test_peci_client` | Ping Write FCS F9h, not E1h (E5 Figure 2-4) |
 | The originator does not invert the MSB of the AW FCS | `test_peci_originator` | the model client answers the WrPkgConfig with the Abort FCS (status 2) and the read back gives the old dword |
 | The client does not check the AW FCS | `test_peci_client` | the WrPkgConfig with a wrong AW FCS gets the right Write FCS 8Eh instead of the Abort FCS |
 
-The RTL without the first half of the pad rule (the change of `test/controls.sh` `w12_up_both`) fails `test_peci_originator` with chip pulses `[100, 300]` clocks, the int2 values: the clock check follows the rule.
+The RTL without the first half of the pad rule (the change of `test/controls.sh` `w12_up_both`) fails `test_peci_originator` with chip pulses `[100, 300]` clocks, the values without the rule: the clock check follows the rule.
 
 ## Limits
 

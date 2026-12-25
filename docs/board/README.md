@@ -1,13 +1,16 @@
-# Board setups and screens
+# Board runs, with figures
 
-Setups and Vivado ILA screens of the board runs of earlier RTL; the wiring of the board runs is in [wiring.md](wiring.md).
+Here the chip runs in an FPGA at its 50 MHz, joined to hardware that was not made for it. First come the runs of the submitted circuit in which the chip finds the timing of the device at the other end; the setups and screens of earlier versions follow.
 
-| [SWD](../overview.md#swd-the-chip-reads-an-stm32g474) | [USB](../overview.md#usb-a-pc-enumerates-the-chip) | [CAN](../overview.md#can-the-chip-and-the-kd240-at-500-kbits) | [10BASE-T](../overview.md#10base-t-a-pc-network-card-receives-the-chip) | [SPI, shift unit](../overview.md#spi-the-shift-unit-against-an-stm32g474-at-125-mhz) |
-|---|---|---|---|---|
-| <img src="setup_swd.png" width="200" alt="SWD setup: this chip, in an FPGA board (ZCU104), sends the clock from J55-5 to PA14 of an STM32 and shares the data wire between J55-7 and PA13, with a 1.5 kOhm pull-up."> | <img src="setup_usb.png" width="200" alt="USB setup: this chip, in an FPGA board (ZCU104), is a low-speed USB device. J55-5 (D+) and J55-7 (D-) each go through 220 ohm, with 220 pF to ground, to a PC behind a USB hub; D- has a 1.5 kOhm pull-up."> | <img src="setup_can.png" width="200" alt="CAN setup: this chip, in an FPGA board (ZCU104), sends TXD from J55-2 and receives RXD on J55-4 through a CAN transceiver, whose CANH and CANL go to a KD240 board, the other CAN node, at 500 kbit/s."> | <img src="setup_eth.png" width="200" alt="10BASE-T setup: this chip, in an FPGA board (ZCU104), sends TD+ from J55-1 and TD- from J55-3, each through 33 ohm and 0.1 uF in series, to pins 3 and 6 of an RJ45 plug and a PC network card."> | <img src="setup_su_spi.png" width="200" alt="SPI setup: this chip, in an FPGA board (ZCU104), is the SPI master at 12.5 MHz. Data out goes from J55-5 to PA7 of an STM32, data in comes from PA6 to J55-7, and the clock goes from J55-8 to PA5."> |
-| <img src="swd_host_ila.png" width="200" alt="Vivado ILA of an SWD read by the chip"> | <img src="usb_ila.png" width="200" alt="Vivado ILA of a USB transaction"> | <img src="can_ila.png" width="200" alt="Vivado ILA of a CAN frame sent by the chip"> | <img src="eth_ila.png" width="200" alt="Vivado ILA of a 10BASE-T frame"> | <img src="su_spi_ila.png" width="200" alt="Vivado ILA of an SPI transfer by the shift unit"> |
+| Run | The other side | What came out |
+|---|---|---|
+| [The host hides its timing, the chip finds it](#known-answer-the-host-hides-its-timing-the-chip-finds-it) | an STM32G474 microcontroller as SPI host; it draws its timing at random and seals it before each search | 10,000 sealed trials: every true seal fits the chip's answer, and every false one was noticed |
+| [The same search on I2C](#the-same-search-on-i2c) | the I2C controller of a Zynq, run by its maker's driver | 7,200 searches at 72 clock speeds; the early end was each time within one step (20 ns) of what the host found by itself |
+| [Another I2C host, over real wires](#another-i2c-host-over-real-wires) | the I2C controller of the STM32G474 | 2,880 searches: 2,863 within one step of the host's own sweep, the other 17 within two |
+| [CAN, where the other side needs no program](#on-can-the-other-side-needs-no-program) | the CAN controller of the Zynq, run by its maker's driver | 7,200 searches, each within 56 ns of the read moment set in the controller |
+| [Setups and screens of earlier versions](#setups-and-screens-of-earlier-versions) | a PC over USB, a KD240 board over CAN, a PC network card over 10BASE-T, an STM32 over SWD and SPI | pictures of the wiring, and of the signals as the FPGA saw them |
 
-The setups and screens above are of bit `cc9fbbae` (2026-11-19, the RTL without the shift unit) and, for the shift unit, of bit `f6e7c3de` (2026-11-20); bit `0eeefc8d` (`src/` `333edc3a`) ran USB, CAN, SWD and 10BASE-T transmit again on 2026-11-23, with its own ILA captures in [its evidence](../../evidence/board_retest_submitted_0eeefc8d_20261123). In these copies the Tcl console text and cable serial numbers are blurred.
+The other board runs are in [section 9 of verification.md](../verification.md#9-fpga-boards), and the wiring of the bench is in [wiring.md](wiring.md).
 
 ## Known answer: the host hides its timing, the chip finds it
 
@@ -91,3 +94,13 @@ On SPI and I2C a small program on the host sends back what it read. CAN has this
 
 Finding a CAN node's read point from outside is not new ([related work](../novelty.md#related-work)). Evidence: [`evidence/board_can_sp_27f8cb46_20261225`](../../evidence/board_can_sp_27f8cb46_20261225). Firmware, simulation and board program: [`fpga/zcu104_demo/can_auto`](../../fpga/zcu104_demo/can_auto/README.md).
 
+## Setups and screens of earlier versions
+
+These are setups and Vivado ILA screens of the board runs of earlier RTL.
+
+| [SWD](../overview.md#swd-the-chip-reads-an-stm32g474) | [USB](../overview.md#usb-a-pc-enumerates-the-chip) | [CAN](../overview.md#can-the-chip-and-the-kd240-at-500-kbits) | [10BASE-T](../overview.md#10base-t-a-pc-network-card-receives-the-chip) | [SPI, shift unit](../overview.md#spi-the-shift-unit-against-an-stm32g474-at-125-mhz) |
+|---|---|---|---|---|
+| <img src="setup_swd.png" width="200" alt="SWD setup: this chip, in an FPGA board (ZCU104), sends the clock from J55-5 to PA14 of an STM32 and shares the data wire between J55-7 and PA13, with a 1.5 kOhm pull-up."> | <img src="setup_usb.png" width="200" alt="USB setup: this chip, in an FPGA board (ZCU104), is a low-speed USB device. J55-5 (D+) and J55-7 (D-) each go through 220 ohm, with 220 pF to ground, to a PC behind a USB hub; D- has a 1.5 kOhm pull-up."> | <img src="setup_can.png" width="200" alt="CAN setup: this chip, in an FPGA board (ZCU104), sends TXD from J55-2 and receives RXD on J55-4 through a CAN transceiver, whose CANH and CANL go to a KD240 board, the other CAN node, at 500 kbit/s."> | <img src="setup_eth.png" width="200" alt="10BASE-T setup: this chip, in an FPGA board (ZCU104), sends TD+ from J55-1 and TD- from J55-3, each through 33 ohm and 0.1 uF in series, to pins 3 and 6 of an RJ45 plug and a PC network card."> | <img src="setup_su_spi.png" width="200" alt="SPI setup: this chip, in an FPGA board (ZCU104), is the SPI master at 12.5 MHz. Data out goes from J55-5 to PA7 of an STM32, data in comes from PA6 to J55-7, and the clock goes from J55-8 to PA5."> |
+| <img src="swd_host_ila.png" width="200" alt="Vivado ILA of an SWD read by the chip"> | <img src="usb_ila.png" width="200" alt="Vivado ILA of a USB transaction"> | <img src="can_ila.png" width="200" alt="Vivado ILA of a CAN frame sent by the chip"> | <img src="eth_ila.png" width="200" alt="Vivado ILA of a 10BASE-T frame"> | <img src="su_spi_ila.png" width="200" alt="Vivado ILA of an SPI transfer by the shift unit"> |
+
+The setups and screens above are of bit `cc9fbbae` (2026-11-19, the RTL without the shift unit) and, for the shift unit, of bit `f6e7c3de` (2026-11-20); bit `0eeefc8d` (`src/` `333edc3a`) ran USB, CAN, SWD and 10BASE-T transmit again on 2026-11-23, with its own ILA captures in [its evidence](../../evidence/board_retest_submitted_0eeefc8d_20261123). In these copies the Tcl console text and cable serial numbers are blurred.
