@@ -1,0 +1,151 @@
+{
+  "table": "i2c_fm",
+  "protocol": "i2c",
+  "title": "I2C Fast-mode (Fm, fSCL up to 400 kHz)",
+  "source": "NXP UM10204, I2C-bus specification and user manual, Rev. 7.0, 1 October 2021",
+  "source_note": "Times are the Fm column of Table 11 (Characteristics of the SDA and SCL bus lines for Standard, Fast, and Fast-mode Plus I2C-bus devices); the protocol rules are 3.1.3 (data validity), 3.1.4 (START and STOP conditions) and 3.1.5 (byte format). Rev. 6.0 numbered the same table Table 10.",
+  "pins": {
+    "scl": 0,
+    "sda": 1
+  },
+  "rules": [
+    {
+      "id": "tLOW",
+      "code": 1,
+      "kind": "min",
+      "ns": 1300,
+      "from": "SCL_FALL",
+      "to": "SCL_RISE",
+      "when": "busy",
+      "src": "Table 11, tLOW",
+      "text": "LOW period of the SCL clock: SCL fall to the next SCL rise, between START and STOP"
+    },
+    {
+      "id": "tHIGH",
+      "code": 2,
+      "kind": "min",
+      "ns": 600,
+      "from": "SCL_RISE",
+      "to": "SCL_FALL",
+      "when": "busy",
+      "unless": [
+        "START",
+        "SR"
+      ],
+      "src": "Table 11, tHIGH",
+      "text": "HIGH period of the SCL clock; the HIGH in which a START or repeated START is made is tHD;STA instead"
+    },
+    {
+      "id": "tSU;DAT",
+      "code": 3,
+      "kind": "min",
+      "ns": 100,
+      "from": "SDA_LOW",
+      "to": "SCL_RISE",
+      "when": "busy",
+      "after": [
+        "SCL_FALL"
+      ],
+      "src": "Table 11, tSU;DAT; 3.1.3",
+      "text": "data set-up time: the last SDA change in an SCL LOW to the SCL rise (0 when they change together)"
+    },
+    {
+      "id": "byte_break",
+      "code": 4,
+      "kind": "order",
+      "events": [
+        "SR",
+        "STOP"
+      ],
+      "forbid": "in_byte",
+      "src": "3.1.4, 3.1.5",
+      "text": "a repeated START or STOP after 1 to 8 clock pulses of a byte: every byte is 8 bits followed by the acknowledge bit"
+    },
+    {
+      "id": "sda_twice",
+      "code": 5,
+      "kind": "count",
+      "event": "SDA_HIGH",
+      "max": 1,
+      "reset": [
+        "SCL_RISE",
+        "STOP"
+      ],
+      "src": "3.1.3, 3.1.4",
+      "text": "a second SDA change in one SCL HIGH (counted from the rise or from a STOP): SDA is stable while SCL is HIGH except for one START or STOP"
+    },
+    {
+      "id": "tHD;STA",
+      "code": 6,
+      "kind": "min",
+      "ns": 600,
+      "from": [
+        "START",
+        "SR"
+      ],
+      "to": "SCL_FALL",
+      "after": [
+        "SCL_FALL"
+      ],
+      "src": "Table 11, tHD;STA",
+      "text": "hold time (repeated) START: SDA fall of the START to the first SCL fall after it"
+    },
+    {
+      "id": "tSU;STA",
+      "code": 7,
+      "kind": "min",
+      "ns": 600,
+      "from": "SCL_RISE",
+      "to": "SR",
+      "src": "Table 11, tSU;STA",
+      "text": "set-up time for a repeated START: SCL rise to the SDA fall"
+    },
+    {
+      "id": "tSU;STO",
+      "code": 8,
+      "kind": "min",
+      "ns": 600,
+      "from": "SCL_RISE",
+      "to": "STOP",
+      "when": "busy",
+      "src": "Table 11, tSU;STO",
+      "text": "set-up time for STOP: SCL rise to the SDA rise"
+    },
+    {
+      "id": "tBUF",
+      "code": 9,
+      "kind": "min",
+      "ns": 1300,
+      "from": "STOP",
+      "to": "START",
+      "src": "Table 11, tBUF",
+      "text": "bus free time between a STOP and the next START"
+    },
+    {
+      "id": "tVD;DAT",
+      "code": 10,
+      "kind": "max",
+      "ns": 900,
+      "from": "SCL_FALL",
+      "to": "SDA_LOW",
+      "when": "busy",
+      "src": "Table 11, tVD;DAT and tVD;ACK, note [3]",
+      "text": "data valid time: SCL fall to each SDA change in that LOW (the maximum holds when the LOW is not stretched)"
+    },
+    {
+      "id": "fSCL",
+      "code": 11,
+      "kind": "min",
+      "ns": 2500,
+      "from": "SCL_RISE",
+      "to": "SCL_RISE",
+      "when": "busy",
+      "after": [
+        "START",
+        "SR"
+      ],
+      "src": "Table 11, fSCL",
+      "text": "SCL clock period at most 400 kHz: SCL rise to the next SCL rise inside a transfer (from the first clock after a START)"
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+; TM1638 LED/키 구동 IC 를 STB/CLK/DIO 로 구동하는 MCU 쪽 펌웨어(블라인드 3 과제 6)
+;
+; The chip is the microcontroller of a TM1638 (Titan Micro data sheet V1.3).
+; Pins: P0 STB, P1 CLK, P2 DIO (the TM1638 output is open drain, the line has a pull-up).
+; Bit-banged with the hart timer: a half period of CLK is HALF ticks (15 x 40 ns = 600 ns,
+; CLK period 1.2 us, under Fmax 1 MHz of XII; each phase >= PWCLK 400 ns). DIO is written
+; one tick after each falling edge of CLK, LSB first (IV), and read one tick after each
+; rising edge. Every transfer starts with tset, so a wait for host bytes never makes a
+; twait late.
+;
+; Host FIFO requests (each answer first byte A0h done, E1h outside the data sheet, no transfer):
+;   57h addr n b0..b(n-1) -> A0h : 40h, then C0h|addr b0..b(n-1) in one STB period (X (1))
+;                                 E1h when n = 0 or addr + n > 16 (5.2)
+;   46h addr b            -> A0h : 44h, then C0h|addr b (X (2)); E1h when addr > 15
+;   44h c                 -> A0h : 80h|c (5.3); E1h when c > 0Fh
+;   4Bh                   -> A0h BYTE1..BYTE4 : 42h, Twait 2.4 us, four key bytes (X (3), IX)
+;   any other first byte  -> E1h
+
+        .equ STB, 0
+        .equ CLK, 1
+        .equ DIO, 2
+        .equ HALF, 15           ; ticks per half period of CLK (600 ns)
+        .equ BUF, 0xA0          ; data memory: write data and key bytes
+        .equ OK, 0xA0
+        .equ EARG, 0xE1
+
+        high STB
+        high CLK
+        rel DIO
+
+main:   rxb r0
+        cmpi r0, 0x57
+        jz c_wr
+        cmpi r0, 0x46
+        jz c_fix
+        cmpi r0, 0x44
+        jz c_ctl
+        cmpi r0, 0x4B
+        jz c_key
+        jmp bad
+
+; ---- 57h addr n data: auto increment write (X (1))
+c_wr:   rxb r4                  ; addr
+        rxb r5                  ; n
+        mov r3, r5
+        ldi r2, BUF
+        test r3, r3
+        jz wr_chk               ; n = 0: no data bytes follow
+wr_rx:  rxb r1                  ; take every data byte, keep the first 16
+        cmpi r2, BUF+16
+        jz wr_nx
+        st r1, [r2]
+        addi r2, 1
+wr_nx:  djnz r3, wr_rx
+wr_chk: test r5, r5
+        jz bad
+        mov r0, r4
+        add r0, r5
+        jc bad
+        cmpi r0, 17             ; C = 1 (borrow) when addr + n <= 16
+        jnc bad
+        ldi r1, 0x40            ; data command: write, auto increment
+        call tx_begin
+        call tx_end
+        ldi r1, 0xC0
+        or r1, r4               ; address command
+        call tx_begin
+        ldi r2, BUF
+        mov r3, r5
+wr_tx:  ld r1, [r2]
+        addi r2, 1
+        call send_byte
+        djnz r3, wr_tx
+        call tx_end
+        jmp ok
+
+; ---- 46h addr b: fixed address write (X (2))
+c_fix:  rxb r4                  ; addr
+        rxb r5                  ; b
+        cmpi r4, 16
+        jnc bad                 ; addr >= 10H
+        ldi r1, 0x44            ; data command: write, fixed address
+        call tx_begin
+        call tx_end
+        ldi r1, 0xC0
+        or r1, r4
+        call tx_begin
+        mov r1, r5
+        call send_byte
+        call tx_end
+        jmp ok
+
+; ---- 44h c: display control (5.3)
+c_ctl:  rxb r4
+        cmpi r4, 16
+        jnc bad                 ; c > 0Fh
+        ldi r1, 0x80
+        or r1, r4
+        call tx_begin
+        call tx_end
+        jmp ok
+
+; ---- 4Bh: read the key bytes (X (3), VIII)
+c_key:  ldi r1, 0x42            ; data command: read key data
+        call tx_begin
+        call rd_keys
+        call tx_end
+        ldi r0, OK
+        txb r0
+        ldi r2, BUF
+        ldi r3, 4
+k_tx:   ld r0, [r2]
+        addi r2, 1
+        txb r0
+        djnz r3, k_tx
+        jmp main
+
+ok:     ldi r0, OK
+        txb r0
+        jmp main
+bad:    ldi r0, EARG
+        txb r0
+        jmp main
+
+; ---- tx_begin: STB high >= 1.2 us, STB low, then the byte in r1 (falls into send_byte)
+tx_begin:
+        tset HALF
+        twait
+        twait
+        low STB
+; ---- send_byte: r1 LSB first; CLK low, DIO, CLK high; ends one tick after the 8th rise
+send_byte:
+        ldi r6, 8
+sb_lp:  twait
+        low CLK
+        shout.lsb r1, DIO
+        twait
+        high CLK
+        djnz r6, sb_lp
+        ret
+
+; ---- tx_end: DIO released a half period after the last rise, STB high 1.8 us after it
+tx_end: twait
+        rel DIO
+        twait
+        twait
+        high STB
+        ret
+
+; ---- rd_keys: DIO released, Twait 2.4 us from the 8th rise of 42h to the first fall,
+; then four key bytes into BUF..BUF+3, each bit read one tick after the rising edge
+rd_keys:
+        twait
+        rel DIO
+        twait
+        twait
+        ldi r2, BUF
+        ldi r3, 4
+rk_b:   ldi r6, 8
+rk_bit: twait
+        low CLK
+        shin.lsb r1, DIO
+        twait
+        high CLK
+        djnz r6, rk_bit
+        st r1, [r2]
+        addi r2, 1
+        djnz r3, rk_b
+        ret

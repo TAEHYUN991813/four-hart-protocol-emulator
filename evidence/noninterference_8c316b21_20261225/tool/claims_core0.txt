@@ -1,0 +1,39 @@
+# 코어 1 이 무엇을 하든 코어 0 이 같다는 주장의 목록 (core_iso.py 가 읽음)
+# Core 0, whatever core 1 runs. The claims of formal/pe_coreiso_props.sv, and a few more (marked +).
+other u_core1.u_hart0.pc                                                # not claimed: shown to differ
+channels p10_rdata p10_empty p01_full                                    # the two peer FIFOs, as core 0 sees them
+channels pel_busy                                                       # the launcher is waiting to fire
+event pel_fire=1,pel_fire_hart[1]=0 pel_fire_hart pel_fire_pin pel_fire_val pel_fire_oe   # a launch for core 0; launches for core 1 are core 1's, any in each copy (+)
+settle u_core.                                                          # what core 0 does with a launch takes a solver to see
+channels dly_rdata0                                                     # the delay register core 0 reads back
+lemma out_pop in_push                                                   # the host's pop and push of core 0's FIFOs: cut too, and claimed below
+same u_prog.u_sram.d u_shm.u_sram.u_sram.d u_capmem.u_sram.d            # core 0's program and shared SRAMs and the capture SRAM: the same word read in both copies
+free u_prog1.u_sram.d u_shm1.u_sram.u_sram.d                            # core 1's program and shared SRAMs: any word, in each copy by itself
+claim same out_pop in_push
+claim same u_core.slot u_core.ins u_core.u_rf.flat u_core.ldw_pend u_core.ldw_addr
+claim same u_core.u_hart0.pc u_core.u_hart0.lr u_core.u_hart0.tmr u_core.u_hart0.per u_core.u_hart0.crc u_core.u_hart0.poly u_core.u_hart0.frozen
+claim same u_core.u_hart0.z u_core.u_hart0.c u_core.u_hart0.halted u_core.u_hart0.late u_core.u_hart0.psc u_core.u_hart0.pre
+claim same u_core.u_hart1.pc u_core.u_hart1.lr u_core.u_hart1.tmr u_core.u_hart1.per u_core.u_hart1.crc u_core.u_hart1.poly u_core.u_hart1.frozen
+claim same u_core.u_hart1.z u_core.u_hart1.c u_core.u_hart1.halted u_core.u_hart1.late u_core.u_hart1.psc u_core.u_hart1.pre
+claim same u_core.out0_q u_core.oe0_q u_core.out1_q u_core.oe1_q        # what the harts of core 0 drive
+claim same u_prog.u_sram.A_ADDR u_prog.u_sram.A_MEN u_prog.u_sram.A_WEN u_prog.u_sram.A_DIN u_prog.u_sram.A_BM
+claim same u_shm.u_sram.u_sram.A_ADDR u_shm.u_sram.u_sram.A_MEN u_shm.u_sram.u_sram.A_WEN u_shm.u_sram.u_sram.A_DIN u_shm.u_sram.u_sram.A_BM
+claim same u_capmem.u_sram.A_ADDR u_capmem.u_sram.A_MEN u_capmem.u_sram.A_WEN u_capmem.u_sram.A_DIN u_capmem.u_sram.A_BM
+claim same u_prog.u_sram.A_BIST_EN u_prog.u_sram.A_BIST_MEN u_prog.u_sram.A_BIST_WEN u_prog.u_sram.A_BIST_REN u_prog.u_sram.A_BIST_ADDR u_prog.u_sram.A_BIST_DIN u_prog.u_sram.A_BIST_BM u_prog.u_sram.A_REN   # + the self test's port of the same memories
+claim same u_shm.u_sram.u_sram.A_BIST_EN u_shm.u_sram.u_sram.A_BIST_MEN u_shm.u_sram.u_sram.A_BIST_WEN u_shm.u_sram.u_sram.A_BIST_REN u_shm.u_sram.u_sram.A_BIST_ADDR u_shm.u_sram.u_sram.A_BIST_DIN u_shm.u_sram.u_sram.A_BIST_BM u_shm.u_sram.u_sram.A_REN
+claim same u_capmem.u_sram.A_BIST_EN u_capmem.u_sram.A_BIST_MEN u_capmem.u_sram.A_BIST_WEN u_capmem.u_sram.A_BIST_REN u_capmem.u_sram.A_BIST_ADDR u_capmem.u_sram.A_BIST_DIN u_capmem.u_sram.A_BIST_BM u_capmem.u_sram.A_REN
+claim same in_count out_count tx_busy rx_own cap_state cap_count dm_req dm_gnt
+claim regs u_core. u_pblock. u_pulse. u_frule. u_sym. u_shm. u_capture. u_in_fifo. u_out_fifo. u_mbc0. u_mbc1. u_mbc2.   # + every register of core 0 and of the blocks that serve it alone
+except u_core.gpo u_core.pel_ref_pin u_core.pel_ref_pol u_core.pel_ref_oe      # core 1 may write these: see below
+except u_core.u_pad.pin_out u_core.u_pad.pin_oe u_core.u_pad.pin_x_q u_core.u_pad.xpend   # the pads: each is the wired AND of all harts
+claim same u_core.gpo_we u_core.sel_we pel_arm0 dly_we0                 # what core 0 asks of the shared registers and the launcher
+claim same su_out su_oe su_owner u_pblock.ctrl u_pblock.pins u_pblock.pin2 u_pblock.tq0 u_pblock.tq1 u_pblock.tcnt u_pblock.rqv u_pblock.rqc
+claim same u_pblock.act u_pblock.cur u_pblock.ucnt u_pblock.under u_pblock.over u_pblock.lost u_pblock.serr
+claim after u_core.gpo_we u_core.gpo                                    # a write of core 0 lands: the clock after it, the register is the same in both copies
+claim after u_core.sel_we u_core.pel_ref_pin u_core.pel_ref_pol pel_ref_oe
+claim when pel_arm0 pel_arm pel_arm_hart pel_arm_pin pel_arm_val        # + the launcher sees core 0's arm, in the clock of the arm
+claim after pel_arm0,u_pel.arm_acc u_pel.fire_hart u_pel.fire_pin u_pel.fire_val u_pel.pend   # an arm of core 0 the launcher takes is core 0's.
+# Changed from the 44-clock check, which claims this for every arm of core 0. That is not so: the launcher takes an arm
+# only while it is locked to its reference, and core 1 may select another reference.
+claim when dly_we0 dly_sel0
+claim lands dly_we0 dly_sel0 8 u_dly.en_q u_dly.tap_q

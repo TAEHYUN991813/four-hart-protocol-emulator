@@ -1,0 +1,30 @@
+{
+ "run": "controls_e80d7aa8_20261225",
+ "claims": [
+  "C2"
+ ],
+ "proves": "Every entry of the control lists test/controls*.sh, run on the submitted RTL (src/ 8c316b21): one planted error per copy of the RTL, the firmware or a test setting, 477 of 477 rejected by the test named for them, and one intact case passes",
+ "date": "2026-12-24 18:04:21 to 2026-12-25 04:06:16 (start of the last control, KST)",
+ "commit": {
+  "id": "e80d7aa8",
+  "branch": "v4 integration",
+  "note": "src/ 8c316b21 and macro/ as submitted; later commits changed the control scripts only in how they report a run that reached its time limit"
+ },
+ "artifact": {
+  "kind": "RTL simulation of copies with one planted error each",
+  "simulator": "Icarus Verilog, cocotb 2.0.1",
+  "command": "bash test/controls.sh 1 <name>@ (one control at a time), and the same for each of the other scripts"
+ },
+ "result": {
+  "summary": "477 of 477 planted errors caught, 1 intact case passes; controls.sh 261, controls_can_fc.sh 9, controls_can_j7.sh 4, controls_can_tx.sh 6, controls_gaps.sh 76, controls_host.sh 11, controls_inject.sh 5, controls_inject_can.sh 5, controls_margin.sh 4, controls_mbist.sh 9, controls_spec.sh 4, controls_su.sh 57, controls_sym.sh 15, controls_symmetry.sh 3, controls_tickgen.sh 9",
+  "pass": 478,
+  "fail": 0
+ },
+ "reproduce": "for s in test/controls*.sh; do bash $s; done  (about 48 core hours on these PCs); tools/ctl_apply.sh prints nothing when every planted error still applies",
+ "notes": "Two controls reached the time limit of their script on a slow PC and were printed as caught although no check had failed; they were run again on a faster PC and only the second run counts (README.md). controls_beacon.sh, an offline check of a stored drand value, is not a simulation and is not in the table.",
+ "files": {
+  "controls_e80d7aa8_20261225/README.md": "dddf852965b73f1b97478e36bdd9be9512ab78697fa368117daf9c0b80ed1579",
+  "controls_e80d7aa8_20261225/controls.tsv": "4edcd885dc2dd2fdfd983b1fe4cbff8cb8f0f4143ac7921a39e1e1d3861c9123",
+  "controls_e80d7aa8_20261225/logs.tar.xz": "e1c2a5210c41fa40a82a7473ff5a97cdc1791f1e3c877b524b1ccddb4ac010af"
+ }
+}

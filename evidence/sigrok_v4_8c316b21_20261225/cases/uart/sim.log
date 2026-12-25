@@ -1,0 +1,40 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/trees/sigrok_v4_d/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -I/home/th/jane_sim/trees/sigrok_v4_d/test/../src -s edge_log -f sim_build/rtl/cmds.f  /home/th/jane_sim/trees/sigrok_v4_d/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/trees/sigrok_v4_d/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/trees/sigrok_v4_d/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/project.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_core.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_pad.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_tickgen.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_hart_regs.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_ffmem.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_rf.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_shm.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_progmem.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_progmem1k.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_fifo.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_capture.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_hostif.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_pel.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_dly.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_dbg.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_mbist.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_mbist_col.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_pblock.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_pulse.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_frule.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_sym.v /home/th/jane_sim/trees/sigrok_v4_d/test/tb.v /home/th/jane_sim/trees/sigrok_v4_d/test/edge_log.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_uart COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_uart_formats COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -none +edgelog=/home/th/jane_sim/sigrok_v4/work_d2/uart/edges.log 
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798151472
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_uart.test_uart_formats (1/1)
+                                                            Every data length, parity and stop setting, full duplex, with the bit time from
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/uart_gen.pe sha256=eaf3083e477d4373 words=213 defines=0
+   180.00ns WARNING  py.warnings                        /home/th/jane_sim/trees/sigrok_v4_d/test/test_uart.py:74: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(self.line)
+1233580.00ns INFO     cocotb.tb                          UART format 8N1 bit 50: tx True rx True {'bit': 50, 'tx': [68, 32, 130, 255], 'want_tx': [68, 32, 130, 255], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [0, 194, 255, 255], 'want_rx': [0, 194, 255, 255], 'late': (0, 0)}
+1375180.00ns INFO     cocotb.tb                          UART format 8E1 bit 20: tx True rx True {'bit': 20, 'tx': [230, 241, 194, 255], 'want_tx': [230, 241, 194, 255], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [0, 124, 255, 255], 'want_rx': [0, 124, 255, 255], 'late': (0, 0)}
+1554180.00ns INFO     cocotb.tb                          UART format 8O2 bit 37: tx True rx True {'bit': 37, 'tx': [14, 199, 221, 255], 'want_tx': [14, 199, 221, 255], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [0, 68, 255, 255], 'want_rx': [0, 68, 255, 255], 'late': (0, 0)}
+1693380.00ns INFO     cocotb.tb                          UART format 7E1 bit 20: tx True rx True {'bit': 20, 'tx': [117, 52, 34, 127], 'want_tx': [117, 52, 34, 127], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [127, 15, 11], 'want_rx': [127, 15, 11], 'late': (0, 0)}
+1850380.00ns INFO     cocotb.tb                          UART format 7O2 bit 29: tx True rx True {'bit': 29, 'tx': [13, 4, 67, 127], 'want_tx': [13, 4, 67, 127], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [127, 110, 88], 'want_rx': [127, 110, 88], 'late': (0, 0)}
+1989580.00ns INFO     cocotb.tb                          UART format 6N2 bit 20: tx True rx True {'bit': 20, 'tx': [14, 49, 32, 63], 'want_tx': [14, 49, 32, 63], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [63, 61, 55], 'want_rx': [63, 61, 55], 'late': (0, 0)}
+2146580.00ns INFO     cocotb.tb                          UART format 6E1 bit 45: tx True rx True {'bit': 45, 'tx': [48, 54, 48, 63], 'want_tx': [48, 54, 48, 63], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [63, 43, 20], 'want_rx': [63, 43, 20], 'late': (0, 0)}
+2285780.00ns INFO     cocotb.tb                          UART format 5O1 bit 20: tx True rx True {'bit': 20, 'tx': [11, 21, 19, 31], 'want_tx': [11, 21, 19, 31], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [31, 31, 23], 'want_rx': [31, 31, 23], 'late': (0, 0)}
+2757960.00ns INFO     cocotb.tb                          UART format 5N2 bit 300: tx True rx True {'bit': 300, 'tx': [29, 10, 24, 31], 'want_tx': [29, 10, 24, 31], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [31, 1, 27], 'want_rx': [31, 1, 27], 'late': (0, 0)}
+2782580.00ns INFO     cocotb.regression                  test_uart.test_uart_formats passed
+2782580.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                         ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         **************************************************************************************
+                                                         ** test_uart.test_uart_formats    PASS     2782580.00         142.64      19507.83  **
+                                                         **************************************************************************************
+                                                         ** TESTS=1 PASS=1 FAIL=0 SKIP=0            2782580.00         142.66      19505.57  **
+                                                         **************************************************************************************
+VCD info: dumping is suppressed.
+make[1]: Leaving directory '/home/th/jane_sim/trees/sigrok_v4_d/test'

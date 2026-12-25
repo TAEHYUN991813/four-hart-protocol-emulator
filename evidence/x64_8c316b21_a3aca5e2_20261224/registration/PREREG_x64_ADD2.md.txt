@@ -1,0 +1,21 @@
+<!-- x64 등록의 덧붙임 ADD2: 이름으로 고른 실행이 skip 을 무시하는 것과 count_1000 의 펌웨어 지정 누락 (sub2, 2026-12-24 04:30:42 KST; cbm debug 두 job 은 아직 시작 전, ADD2 의 실행 결과는 없음) -->
+# x64 ADD2
+
+## 알게 된 것 (결과를 본 뒤 적는 부분)
+- test_ds1302_edge_count_1000 의 두 job(@v2 fpga-work, @v4 linux-mini)이 FAIL 했습니다. 다시 돌려도 같은 자리(CE rise 12042.968 us)에서 같은 값입니다(rerun_ds1302_sub2/, 씨앗 둘, 트리 둘).
+- 원인 둘: (1) 이 시험에는 skip="DS1302_SCALED" not in os.environ 이 붙어 있는데(test/test_ds1302_edge.py:252), COCOTB_TESTCASE 로 고르면 cocotb 2.0 은 skip 표시를 무시하고 돌립니다(cocotb regression.py:339, 로그의 "running ... count_1000 (1/1)"). 빈 환경에서 모듈 전체를 돌리는 공식 실행이면 skip 입니다. (2) 시험은 firmware/ds1302_tick10us.pe 로 돌게 되어 있는데(설명 줄, DS1302_FW 로 고름) jobs.tsv 에 그 변수가 없어 기본 ds1302.pe 로 돌았습니다(FWLOAD name=firmware/ds1302.pe sha256=46ca9868f781b9c3).
+- 등록한 128 개의 판정은 처음 등록대로 채점하며 FAIL 로 남습니다. 첫 실패 둘은 지우지 않습니다.
+
+## 예측 (cbm debug 두 job, 결과 전)
+- test_cbm_iec_edge_debug(test/test_cbm_iec_edge.py:325, skip="CBM_IEC_CASE" not in os.environ)의 두 job(@v2, @v4)은 목록에서 빼지 않고 그대로 돌립니다. 이름으로 고르므로 skip 이 무시되고, 본문의 os.environ["CBM_IEC_CASE"] 에서 KeyError 로 FAIL 할 것으로 예측합니다(기대 skip 과 어긋남).
+- 그래서 등록한 128 의 FAIL 은 넷(count_1000 둘, debug 둘)으로 예상합니다. 그 밖의 124 는 처음 기대대로입니다.
+
+## 더 돌리는 것 (fpga-work, 각 한 번)
+1. count_1000@v2, @v4: DS1302_SCALED=1 DS1302_FW=../firmware/ds1302_tick10us.pe 를 주고 COCOTB_TESTCASE=test_ds1302_edge_count_1000. 기대 pass 1(그 시험 통과, rc 0). v4 는 로그의 FWLOAD 가 name=firmware/ds1302_tick10us.pe sha256=b43bb6e08a37b56d 여야 함. v2 트리에는 FWLOAD 줄이 없으므로 준 환경 변수를 기록(runs 의 note)에 남깁니다.
+2. 기본 조건의 skip 확인 @v2, @v4: 환경 변수 없이 COCOTB_TEST_FILTER 로 고름(count_1000 은 test_ds1302_edge 에서, debug 는 test_cbm_iec_edge 에서, 각각 한 실행). 기대는 그 시험 skip 1, FAIL 0.
+- ADD2 판정: 위 여섯 실행이 모두 기대대로면 PASS.
+
+## 결과 글의 순서와 한계
+- 등록한 128 의 판정(FAIL, 예상 4)과 이유(이름으로 고르면 skip 이 무시됨, 펌웨어 지정 누락)를 먼저, ADD2 의 결과를 그다음에 씁니다.
+- 한계: 과제 세션 out/ 의 명령 줄을 찾지 못해 jobs.tsv 와 견주지 못했습니다. 그 대신 일곱 모듈과 도우미가 읽는 환경 변수와 설명 줄을 읽었고, 특정 값을 요구하는 시험은 count_1000 하나였습니다.
+- 함정: COCOTB_TESTCASE 로 나눈 실행은 skip 표시를 무시합니다. 기대값을 모듈 실행에서 가져오면 어긋납니다.

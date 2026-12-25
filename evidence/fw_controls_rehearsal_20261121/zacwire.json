@@ -1,0 +1,13 @@
+{
+ "module": "test_zacwire",
+ "about": "planted bugs of docs/zacwire.md, Controls",
+ "controls": [
+  {"name": "sample_half_tstrobe", "file": "firmware/zacwire.pe",
+   "old": "        xor r7, r0              ; r6:r7 = 0xFFFF - count = ticks from the fall to the rise\n",
+   "new": "        xor r7, r0              ; r6:r7 = 0xFFFF - count = ticks from the fall to the rise\n        shr r6\n        rrc r7\n",
+   "tests": ["test_zacwire_timing_boundary"]},
+  {"name": "data_lsb_first", "file": "firmware/zacwire.pe",
+   "old": "\n        shin r0, ZAC\n", "new": "\n        shin.lsb r0, ZAC\n",
+   "tests": ["test_zacwire_read"]}
+ ]
+}

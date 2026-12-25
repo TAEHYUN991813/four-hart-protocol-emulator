@@ -1,0 +1,12 @@
+# control 1: tools/hard_gate.py check on a copy of run reh_rc1_Cp_A (02469ed2, LibreLane 3.1.0rc1) whose resolved.json has DESIGN_REPAIR_MAX_CAP_PCT 21 instead of 20 (a key src/config.json leaves out); exit 1
+[1] config    FAIL    65 keys and meta compared with 07_WT/pub_final/src/config.json (HEAD), 1 differ, 1 margin below flow default
+    FAIL DESIGN_REPAIR_MAX_CAP_PCT: run 21, flow default 20
+HARD_GATE FAIL (1 checks failed)
+
+# control 1, the unchanged run: exit 0
+[1] config    PASS    65 keys and meta compared with 07_WT/pub_final/src/config.json (HEAD), 0 differ, 1 margin below flow default
+HARD_GATE PASS
+
+# control 2: defaults_table.py with the same changed resolved.json; exit 1
+| `DESIGN_REPAIR_MAX_CAP_PCT` | `20` | `20` (package) | `21` | **no** |
+43 keys, 1 differ

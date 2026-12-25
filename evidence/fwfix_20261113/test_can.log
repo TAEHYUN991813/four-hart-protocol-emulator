@@ -1,0 +1,76 @@
+rm -f results.xml
+"make" -f /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/Makefile results.xml
+make[1]: 디렉터리 '/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_can' 들어감
+mkdir -p /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_can/build
+/usr/bin/iverilog -o /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_can/build/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src -f /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_can/build/cmds.f  /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/project.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_core.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_hart_regs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_ffmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_progmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_fifo.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_capture.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_host_spi.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_eth_tx.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_eth_rx.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_usb_fs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_pel.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_can COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_can/build/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1794500611
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_can.test_can_tx (1/5)
+                                                            Chip transmits; the model decodes with its own CRC and ACKs (or not).
+   180.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/test_can.py:179: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(self.dut.p0)
+523220.00ns INFO     cocotb.tb                          CAN firmware 131 words, 125 kbit/s
+1343120.00ns INFO     cocotb.tb                          CAN TX 0x123 DEADBEEF: model got id 0x123 dlc 4 deadbeef crc 0x4e6b ok=True stuffed 2, trailer 0x80
+2456160.00ns INFO     cocotb.tb                          CAN TX 0x000 8x00: model got id 0x000 dlc 8 0000000000000000 crc 0x145b ok=True stuffed 16, trailer 0x80
+3558640.00ns INFO     cocotb.tb                          CAN TX 0x7EF 8xFF: model got id 0x7ef dlc 8 ffffffffffffffff crc 0x38a0 ok=True stuffed 14, trailer 0x80
+4039680.00ns INFO     cocotb.tb                          CAN TX 0x555 DLC0: model got id 0x555 dlc 0  crc 0x674c ok=True stuffed 1, trailer 0x80
+5112400.00ns INFO     cocotb.tb                          CAN TX 0x0F0 0F..: model got id 0x0f0 dlc 8 0ff083e07c1f00ff crc 0x5b1b ok=True stuffed 11, trailer 0x80
+5824000.00ns INFO     cocotb.tb                          CAN TX 0x321 no ACK: model got id 0x321 dlc 3 010203 crc 0x657d ok=True stuffed 5, trailer 0x81
+5844000.00ns INFO     cocotb.regression                  test_can.test_can_tx passed
+5844000.00ns INFO     cocotb.regression                  running test_can.test_can_rx (2/5)
+                                                             Model transmits at -1, 0, +1 % bit rate; chip decodes, checks CRC and ACKs.
+6367220.00ns INFO     cocotb.tb                          CAN firmware 131 words, 125 kbit/s
+11419220.00ns INFO     cocotb.tb                          CAN RX rate +0 %: 6 frames OK
+16331853.66ns INFO     cocotb.tb                          CAN RX rate +1 %: 6 frames OK
+21332096.09ns INFO     cocotb.tb                          CAN RX rate -1 %: 6 frames OK
+21352096.09ns INFO     cocotb.tb                          CAN RX ACK on the bus, latest: starts 36.0 % of a bit after the slot start, ends +9.2 % of a bit vs the slot end
+21352096.09ns INFO     cocotb.regression                  test_can.test_can_rx passed
+21352096.09ns INFO     cocotb.regression                  running test_can.test_can_arbitration (3/5)
+                                                              Chip (0x125) and model (0x120) start together; the chip loses at ID2, stops,
+21875316.09ns INFO     cocotb.tb                          CAN firmware 131 words, 125 kbit/s
+22415096.09ns INFO     cocotb.tb                          CAN arbitration: model ACKed by chip True, chip record {'id': 288, 'dlc': 1, 'data': [165], 'crc': 19474, 'delim': 1, 'trailer': 65, 'sof': 0}
+23072896.09ns INFO     cocotb.regression                  test_can.test_can_arbitration passed
+23072896.09ns INFO     cocotb.regression                  running test_can.test_can_bit_error (4/5)
+                                                              RXD stuck recessive (no transceiver): the chip reads recessive while sending
+23596116.09ns INFO     cocotb.tb                          CAN firmware 131 words, 125 kbit/s
+24532116.09ns INFO     cocotb.tb                          CAN bit error: record {'id': 2047, 'dlc': 15, 'data': [255, 255, 255, 255, 255, 255, 255, 255], 'crc': 32767, 'delim': 1, 'trailer': 32, 'sof': 1}
+25252416.09ns INFO     cocotb.regression                  test_can.test_can_bit_error passed
+25252416.09ns INFO     cocotb.regression                  running test_can.test_can_rates (5/5)
+                                                              125, 250, 500 kbit/s: TX with ACK and RX at -1/+1 % per rate, two frames.
+25775636.09ns INFO     cocotb.tb                          CAN firmware 131 words, 125 kbit/s
+27864130.15ns INFO     cocotb.tb                          CAN 125 kbit/s RX +1 % id 0x0f0: ACK 33.2 % .. +6.5 %, trailer 0x01
+28919726.11ns INFO     cocotb.tb                          CAN 125 kbit/s RX -1 % id 0x0f0: ACK 24.2 % .. -4.0 %, trailer 0x01
+31087214.11ns INFO     cocotb.tb                          CAN 125 kbit/s RX +1 % id 0x000: ACK 33.2 % .. +6.4 %, trailer 0x01
+32183214.11ns INFO     cocotb.tb                          CAN 125 kbit/s RX -1 % id 0x000: ACK 24.6 % .. -3.6 %, trailer 0x01
+32299214.11ns INFO     cocotb.tb                          CAN 125 kbit/s: PASS, late flags 0x00
+32827636.09ns INFO     cocotb.tb                          CAN firmware 131 words, 250 kbit/s
+33874033.12ns INFO     cocotb.tb                          CAN 250 kbit/s RX +1 % id 0x0f0: ACK 49.4 % .. +8.0 %, trailer 0x01
+34401831.10ns INFO     cocotb.tb                          CAN 250 kbit/s RX -1 % id 0x0f0: ACK 40.1 % .. -2.5 %, trailer 0x01
+35493675.10ns INFO     cocotb.tb                          CAN 250 kbit/s RX +1 % id 0x000: ACK 49.3 % .. +7.9 %, trailer 0x01
+36041675.10ns INFO     cocotb.tb                          CAN 250 kbit/s RX -1 % id 0x000: ACK 40.0 % .. -2.6 %, trailer 0x01
+36109675.10ns INFO     cocotb.tb                          CAN 250 kbit/s: PASS, late flags 0x00
+36640756.09ns INFO     cocotb.tb                          CAN firmware 131 words, 500 kbit/s
+36701916.09ns INFO     cocotb.tb                          CAN 500 kbit/s: AssertionError stuff error at bit 13
+                                                          assert 0 != 0
+36701916.09ns INFO     cocotb.tb                          CAN 500 kbit/s: FAIL, late flags 0x80
+36701916.09ns INFO     cocotb.regression                  test_can.test_can_rates passed
+36701916.09ns INFO     cocotb.regression                  ***************************************************************************************
+                                                          ** TEST                           STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ***************************************************************************************
+                                                          ** test_can.test_can_tx            PASS     5844000.00          28.68     203787.94  **
+                                                          ** test_can.test_can_rx            PASS    15508096.09          74.22     208952.87  **
+                                                          ** test_can.test_can_arbitration   PASS     1720800.00           7.83     219855.38  **
+                                                          ** test_can.test_can_bit_error     PASS     2179520.00          10.19     213788.14  **
+                                                          ** test_can.test_can_rates         PASS    11449500.00          56.54     202486.81  **
+                                                          ***************************************************************************************
+                                                          ** TESTS=5 PASS=5 FAIL=0 SKIP=0            36701916.09         177.47     206810.08  **
+                                                          ***************************************************************************************
+make[1]: 디렉터리 '/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_can' 나감

@@ -130,13 +130,16 @@ fault:  ld r1, CML
         st r1, CML
         jmp idle
 
-; Read: the command's bytes, then the PEC, then FFh while the host ACKs.
+; Read: the command's bytes, then the PEC, then FFh while the host ACKs. A START or
+; STOP inside a byte sent (in a bit sent as 1; a bit sent as 0 holds SDA low) or in the
+; clock of the host ACK ends the read.
 read:   low SDA
         call rdat               ; RB, RB+1, r7 = length (while SCL is low)
         call wsh
         ldi r4, RB
         ldi r2, 0
-rd_b:   waitp SCL, 0
+rd_b:   waitp2 SDA, 1, SCL, 0   ; C = 1: SCL fell. SDA rose while SCL high: STOP
+        jnc idle
         cmp r2, r7
         jz  rd_p
         jnc rd_f
@@ -152,13 +155,21 @@ rd_s:   addi r2, 1
         ldi r1, 8
 rd_1:   shout.od r0, SDA
         call wsh
-        waitp SCL, 0
-        djnz r1, rd_1
+        shin r3, SDA            ; Z = SDA low: a 0 sent, or the host on its way to a STOP
+        jz  rd_lo
+        waitp2 SDA, 0, SCL, 0   ; C = 1: SCL fell
+        jnc start               ; SDA fell while SCL high: repeated START
+rd_nx:  djnz r1, rd_1
         rel SDA
         call wsh
         shin r3, SDA
         jz  rd_b
+        waitp2 SDA, 0, SCL, 0   ; NACK: a START can still come in this clock
+        jnc start
         jmp idle
+rd_lo:  waitp2 SDA, 1, SCL, 0
+        jc  rd_nx
+        jmp idle                ; SDA rose while SCL high: STOP
 
 ; STOP inside rxbyte: a write without PEC is complete when all its bytes came.
 pstop:  ld r1, M_CMD

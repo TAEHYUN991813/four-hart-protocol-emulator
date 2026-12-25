@@ -1,0 +1,106 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test/test/../src -f sim_build/rtl/cmds.f  /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test/test/../src/project.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test/test/../src/pe_core.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test/test/../src/pe_hart_regs.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test/test/../src/pe_ffmem.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test/test/../src/pe_progmem.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test/test/../src/pe_fifo.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test/test/../src/pe_capture.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test/test/../src/pe_host_spi.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test/test/../src/pe_eth_tx.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test/test/../src/pe_eth_rx.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test/test/../src/pe_usb_fs.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test/test/../src/pe_pel.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /home/th/.local/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1794496326
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/.local/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/dash/testing/plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+                                                        Please use the pytest.hookimpl(tryfirst=True) decorator instead
+                                                         to configure the hooks.
+                                                         See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+                                                          @pytest.mark.tryfirst
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test.test_program_readback (1/19)
+ 60780.00ns INFO     cocotb.regression                  test.test_program_readback passed
+ 60780.00ns INFO     cocotb.regression                  running test.test_alu_and_branches (2/19)
+278980.00ns INFO     cocotb.regression                  test.test_alu_and_branches passed
+278980.00ns INFO     cocotb.regression                  running test.test_soft_reset_ignores_stale_ins (3/19)
+                                                            CTRL with run and soft reset in one byte must not execute the stale instruction.
+381980.00ns INFO     cocotb.regression                  test.test_soft_reset_ignores_stale_ins passed
+381980.00ns INFO     cocotb.regression                  running test.test_hart_timing_is_independent (4/19)
+                                                            Hart 0 toggles with a 10 tick period while hart 1 stalls and runs freely.
+462280.00ns INFO     cocotb.regression                  test.test_hart_timing_is_independent passed
+462280.00ns INFO     cocotb.regression                  running test.test_uart_full_duplex (5/19)
+462480.00ns WARNING  py.warnings                        /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test/test/test.py:177: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(line)
+707160.00ns INFO     cocotb.regression                  test.test_uart_full_duplex passed
+707160.00ns INFO     cocotb.regression                  running test.test_spi_master (6/19)
+943960.01ns INFO     cocotb.regression                  test.test_spi_master passed
+943960.01ns INFO     cocotb.regression                  running test.test_i2c_master (7/19)
+944160.01ns WARNING  py.warnings                        /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test/test/test.py:400: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(b.line(1))
+1686560.01ns INFO     cocotb.regression                  test.test_i2c_master passed
+1686560.01ns INFO     cocotb.regression                  running test.test_jtag_idcode (8/19)
+1908140.01ns INFO     cocotb.regression                  test.test_jtag_idcode passed
+1908140.01ns INFO     cocotb.regression                  running test.test_autobaud_fast (9/19)
+2199500.01ns INFO     cocotb.regression                  test.test_autobaud_fast passed
+2199500.01ns INFO     cocotb.regression                  running test.test_autobaud_slow (10/19)
+2864860.01ns INFO     cocotb.regression                  test.test_autobaud_slow passed
+2864860.01ns INFO     cocotb.regression                  running test.test_event_capture (11/19)
+2942060.01ns INFO     cocotb.tb                          capture [(254, 0), (248, 20), (248, 255), (249, 44)]
+2961660.01ns INFO     cocotb.regression                  test.test_event_capture passed
+2961660.01ns INFO     cocotb.regression                  running test.test_capture_tick_grid_follows_arm (12/19)
+                                                             The prescaler restarts at arm, so the same pin pattern after arm gives the same
+3043940.01ns INFO     cocotb.tb                          dt per arm phase [10, 10, 10, 10]
+3043940.01ns INFO     cocotb.regression                  test.test_capture_tick_grid_follows_arm passed
+3043940.01ns INFO     cocotb.regression                  running test.test_program_memory_256_words (13/19)
+                                                             Code, branch targets, the call return address and the hart 1 start all sit
+4225940.01ns INFO     cocotb.regression                  test.test_program_memory_256_words passed
+4225940.01ns INFO     cocotb.regression                  running test.test_twait_late_flag (14/19)
+                                                             A loop of exactly P ticks keeps its period; one more tick makes every twait late.
+4337340.01ns INFO     cocotb.regression                  test.test_twait_late_flag passed
+4337340.01ns INFO     cocotb.regression                  running test.test_data_memory_ld_st (15/19)
+                                                             Absolute and register addresses, and the contents survive the soft reset that
+4513140.01ns INFO     cocotb.regression                  test.test_data_memory_ld_st passed
+4513140.01ns INFO     cocotb.regression                  running test.test_data_memory_shared_by_harts (16/19)
+                                                             Hart 1 fills eight bytes and raises a flag byte; hart 0 waits for the flag and
+4692740.01ns INFO     cocotb.regression                  test.test_data_memory_shared_by_harts passed
+4692740.01ns INFO     cocotb.regression                  running test.test_crc_standard_check_values (17/19)
+                                                             firmware/crc.pe against the catalogue check values (CRC of "123456789").
+5067940.02ns INFO     cocotb.tb                          CRC-16/CCITT-FALSE: register 0x29b1, CRC 0x29b1
+5442940.02ns INFO     cocotb.tb                          CRC-15/CAN: register 0x0b3c, CRC 0x59e
+5817940.02ns INFO     cocotb.tb                          CRC-8/SMBUS: register 0xf400, CRC 0xf4
+6192940.02ns INFO     cocotb.tb                          CRC-16/USB: register 0x4b37, CRC 0xb4c8
+6567940.02ns INFO     cocotb.tb                          CRC-16/MODBUS: register 0x4b37, CRC 0x4b37
+6942940.02ns INFO     cocotb.tb                          CRC-5/USB: register 0x0006, CRC 0x19
+6942940.02ns INFO     cocotb.regression                  test.test_crc_standard_check_values passed
+6942940.02ns INFO     cocotb.regression                  running test.test_crc_bit_counts (18/19)
+                                                             Random units of 1, 3, 5 and 8 bits in both directions match the bit model, and a
+11419140.02ns INFO     cocotb.regression                  test.test_crc_bit_counts passed
+11419140.02ns INFO     cocotb.regression                  running test.test_host_data_memory (19/19)
+                                                              DATA_W sets bytes the firmware reads (settings without a new assembly); DATA_R
+11545340.02ns INFO     cocotb.regression                  test.test_host_data_memory passed
+11545340.02ns INFO     cocotb.regression                  *************************************************************************************************
+                                                          ** TEST                                     STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          *************************************************************************************************
+                                                          ** test.test_program_readback                PASS       60780.00           0.21     284572.59  **
+                                                          ** test.test_alu_and_branches                PASS      218200.00           0.83     264428.28  **
+                                                          ** test.test_soft_reset_ignores_stale_ins    PASS      103000.00           0.35     292517.94  **
+                                                          ** test.test_hart_timing_is_independent      PASS       80300.00           0.29     278227.40  **
+                                                          ** test.test_uart_full_duplex                PASS      244880.00           0.99     248158.72  **
+                                                          ** test.test_spi_master                      PASS      236800.00           0.94     252289.09  **
+                                                          ** test.test_i2c_master                      PASS      742600.00           2.98     249112.36  **
+                                                          ** test.test_jtag_idcode                     PASS      221580.00           0.84     264977.58  **
+                                                          ** test.test_autobaud_fast                   PASS      291360.00           1.15     253506.24  **
+                                                          ** test.test_autobaud_slow                   PASS      665360.00           2.77     240161.78  **
+                                                          ** test.test_event_capture                   PASS       96800.00           0.34     286300.61  **
+                                                          ** test.test_capture_tick_grid_follows_arm   PASS       82280.00           0.29     285352.52  **
+                                                          ** test.test_program_memory_256_words        PASS     1182000.00           4.10     288311.99  **
+                                                          ** test.test_twait_late_flag                 PASS      111400.00           0.41     269230.79  **
+                                                          ** test.test_data_memory_ld_st               PASS      175800.00           0.68     258682.03  **
+                                                          ** test.test_data_memory_shared_by_harts     PASS      179600.00           0.68     264618.44  **
+                                                          ** test.test_crc_standard_check_values       PASS     2250200.00           9.87     227907.02  **
+                                                          ** test.test_crc_bit_counts                  PASS     4476200.00          20.63     216926.16  **
+                                                          ** test.test_host_data_memory                PASS      126200.00           0.50     254260.07  **
+                                                          *************************************************************************************************
+                                                          ** TESTS=19 PASS=19 FAIL=0 SKIP=0                    11545340.02          48.86     236289.92  **
+                                                          *************************************************************************************************
+make[1]: 디렉터리 '/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test/test' 나감

@@ -1,0 +1,392 @@
+; CAN 수신 노드가 반드시 보내는 ACK bit 의 시작과 끝을 옮겨 가며 상대 제어기가 버스를 읽는 순간(sample point)과 재동기 폭(SJW)을 스스로 찾는 펌웨어
+; A CAN receiver that finds by itself when the other node, the one that sends the frames, reads the bus.
+; P0 = TXD, P1 = RXD, dominant = 0. One hart (CTRL = 1).
+;
+; - The node. It receives every data frame (11 and 29 bit identifiers), checks the stuffing and the
+;   check sum and answers with the acknowledge bit that every CAN receiver has to send. It never sends
+;   anything else, no error flag either.
+; - The probe. In a probe the acknowledge bit starts S ticks after the start of its slot and ends E
+;   ticks after it (S = 0, E = T is the ordinary one; T = bit time, a tick is 40 ns). If the sending
+;   controller read it as it should, it goes on with the end of frame. If not, it sends an error flag,
+;   six dominant bits, and repeats the frame. So the controller itself says whether it read the bit; no
+;   program on its side takes part, and no frame is lost.
+; - The search, five parts of about eight probes each, always halving the range:
+;     LO   S = 0: the first end E that is read. The controller reads the slot just before it.
+;     HI   S = 0: the last end T + E that is read. A longer bit is still there when the controller reads
+;          the next bit, which has to be recessive.
+;     SL   E = T + T / 4: the last start S that is read.
+;     JW   S = SL - T / 8: the first end that is read when the bit starts that late, less LO. A
+;          controller that follows the late edge has moved its read point by its resynchronization
+;          jump width; one that does not follow it gives 0.
+;     TQ   E = LO + 2: the last start S that is read. A start in the second time quantum of the slot
+;          or later moves the read point by a whole quantum, past that end: so TQ is the length of
+;          the controller's time quantum, less the time it needs to see an edge.
+;   After an error flag eight ordinary acknowledges follow, so that the controller's error counter
+;   (+8 for an error, -1 for a good frame) comes back to where it was.
+; - The host of this chip gives the bit rate (T and its parts below) and nothing else. A byte from it
+;   starts a search. DONE counts the searches that are over; the results stand in the data memory.
+; - The bit time may have a fraction of a clock: the tick generator holds the grid of the bit starts.
+;
+; Limits: T from 72 to 250 ticks (347 to 100 kbit/s). The chip has to be the only receiver: another
+; one would acknowledge the frame in its place.
+.equ TXD, 0
+.equ RXD, 1
+; Settings (DATA_W before the run)
+.equ NH, 0                      ; bit time in clocks of 20 ns: N + K / M
+.equ NL, 1
+.equ KH, 2
+.equ KL, 3
+.equ MH, 4
+.equ ML, 5
+.equ T, 6                       ; bit time in ticks of 40 ns, rounded
+.equ BM, 7                      ; T - 3: middle of a bit to the next one
+.equ HF, 8                      ; T / 2 - 10: an edge to the middle of its bit
+.equ XB, 9                      ; T - 5: start of the CRC delimiter to an acknowledge with S = 0
+; Results
+.equ DONE, 0x10
+.equ LO, 0x11                   ; five parts, in the order of PH
+.equ HI, 0x12
+.equ SL, 0x13
+.equ JW, 0x14
+.equ TQ, 0x15
+.equ NERR, 0x16                 ; error flags after probes in this search
+.equ UNX, 0x17                  ; error flags after an ordinary acknowledge (expected: none)
+.equ BADF, 0x18                 ; frames with a wrong check sum or wrong stuffing (expected: none)
+.equ FRL, 0x1E                  ; frames whose acknowledge was read, 16 bits: as many as the other node sent
+.equ FRH, 0x1F
+; Work
+.equ PH, 0x19                   ; part of the search, 5: none
+.equ A, 0x1A                    ; the nearest value that was not read
+.equ B, 0x1B                    ; the nearest value that was read
+.equ CUR, 0x1C                  ; the value of the next probe
+.equ GOOD, 0x1D                 ; ordinary acknowledges still to send
+.equ XH, 0x0A                   ; waits of the next acknowledge: to its start, and its length
+.equ XL, 0x0B
+.equ LH, 0x0C
+.equ LL, 0x0D
+.equ S2, 0x0E                   ; the start of the last part
+.equ LP, 0x0F
+.equ LOG, 0xA0                  ; two bytes for each probe: value, part * 2 + (1 = read)
+
+; r0 field (0 to IDE, 1 to DLC, 2 to the last CRC bit, 3 after it), r1 bits left in it, r2 bus bits
+; (newest bit 7), r3 frame bits (newest bit 0), r4:r5 N, r6 scratch, r7 0
+        high TXD
+        ldi r7, 0
+        ld r5, KH
+        ld r6, KL
+        tfk r5, r6
+        ld r5, MH
+        ld r6, ML
+        tfm r5, r6
+        st r7, DONE
+        st r7, UNX
+        st r7, BADF
+        st r7, FRL
+        st r7, FRH
+        ldi r6, 5
+        st r6, PH
+        ldi r6, 8               ; as after an error: wait for an idle bus first
+        st r6, GOOD
+        jmp setn
+
+; ---- six recessive bits: no frame has more than five in a row
+idl:    ldi r1, 6
+id1:    ld r6, T
+        tsetr r7, r6
+        waitp.to RXD, 0
+        jnz id2
+        djnz r1, id1
+        jmp sof
+id2:    waitp RXD, 1
+        jmp idl
+
+; ---- start of frame
+sof:    ld r4, NH
+        ld r5, NL
+        waitp RXD, 0
+        nop                     ; as long as the jz after a waitp.to
+        tfn r4, r5              ; the grid: a tick at the start of every later bit
+        ld r6, HF
+        tsetr r7, r6
+        crcset r7, r7
+        ldi r2, 0xFF
+        ldi r1, 14              ; SOF, 11 identifier bits, RTR or SRR, IDE
+        ldi r0, 0
+        add r7, r7              ; C = 0: not a stuff bit
+        twait
+        jmp mid
+
+; ---- the middle of a bit; C = it is a stuff bit
+mid:    ld r6, BM
+        tsetr r7, r6
+        twait.f.nb              ; use up the tick of this bit's start
+        shin.lsb r2, RXD
+        shin r3, RXD            ; Z = dominant
+        jc stf
+        crc r3, 1
+        djnz r1, nxt
+        addi r0, 1
+        cmpi r0, 2
+        jz edl
+        jnc ecr
+        ldi r1, 5               ; IDE = 0: one more bit and the length
+        mov r6, r3
+        shr r6
+        jnc lev
+        ldi r1, 25              ; IDE = 1: 18 identifier bits, RTR, two bits and the length
+lev:    ldi r6, 0x80
+        test r2, r6             ; Z = dominant
+nxt:    jz dom
+        mov r6, r2
+        addi r6, 8
+        cmpi r6, 0x10           ; C = the last five bus bits are equal: a stuff bit follows
+        waitp.to RXD, 0
+        jz mid
+        tfn r4, r5              ; a recessive to dominant edge: this bit starts now
+        ld r6, HF
+        tsetr r7, r6
+        twait
+        jmp mid
+dom:    mov r6, r2
+        addi r6, 8
+        cmpi r6, 0x10
+        twait
+        jmp mid
+; the length: 8 bits a byte (at most 8 bytes, none in a remote frame) and 15 CRC bits
+edl:    ldi r1, 0x40
+        and r1, r3              ; RTR
+        ldi r1, 15
+        jnz lev
+        mov r6, r3
+        and r6, r1
+        cmpi r6, 9
+        jc ed1
+        ldi r6, 8
+ed1:    shl r6
+        shl r6
+        shl r6
+        add r1, r6
+        jmp lev
+; a stuff bit: not part of the frame
+stf:    shr r3
+        mov r6, r2
+        addi r6, 4
+        cmpi r6, 8
+        jc bad                  ; six equal bits
+        cmpi r0, 3
+        jnz lev
+        jmp ack                 ; it was the one after the last CRC bit
+bad:    tfn r7, r7              ; grid off
+        ld r6, BADF
+        addi r6, 1
+        st r6, BADF
+        jmp idl
+; the last CRC bit
+ecr:    crcgh r6
+        crcgl r1
+        or r6, r1
+        jnz bad                 ; wrong check sum: no acknowledge
+        mov r6, r2
+        addi r6, 8
+        cmpi r6, 0x10
+        jc lev                  ; a stuff bit comes first
+
+; ---- the acknowledge; the next tick of the grid is the start of the CRC delimiter
+ack:    ld r1, XH
+        ld r6, XL
+        ld r2, LH
+        ld r3, LL
+        twait.f
+        tfn r7, r7              ; grid off
+        tsetr r1, r6
+        twait
+        low TXD
+        tsetr r2, r3
+        twait
+        high TXD
+        ldi r1, 2               ; two bits later: end of frame, or an error flag?
+ak1:    ld r6, T
+        tsetr r7, r6
+        twait
+        djnz r1, ak1
+        ld r2, GOOD
+        shin r6, RXD
+        jz flg
+; it was read
+        ld r6, FRL
+        addi r6, 1
+        st r6, FRL
+        ld r6, FRH
+        adc r6, r7
+        st r6, FRH
+        test r2, r2
+        jz okp
+        addi r2, -1
+        st r2, GOOD
+        jnz sof                 ; more ordinary ones
+        ld r6, PH
+        cmpi r6, 5
+        jnz setp                ; the next probe
+        ldi r6, 1               ; no search under way: go on as an ordinary node
+        st r6, GOOD
+        rxb.nb r6
+        jz sof
+        ldi r6, 0xFF            ; a byte from the host: start a search
+        st r6, PH
+        ldi r6, LOG
+        st r6, LP
+        st r7, NERR
+        jmp fin
+okp:    ldi r3, 1
+        ld r6, CUR
+        st r6, B
+        jmp log
+; an error flag
+flg:    test r2, r2
+        jz flp
+        ld r6, UNX
+        addi r6, 1
+        st r6, UNX
+        ldi r6, 8
+        st r6, GOOD
+        jmp idl
+flp:    ldi r3, 0
+        ld r6, CUR
+        st r6, A
+        ldi r6, 8
+        st r6, GOOD
+        ld r6, NERR
+        addi r6, 1
+        st r6, NERR
+log:    ld r6, LP
+        ld r1, CUR
+        st r1, [r6]
+        addi r6, 1
+        ld r1, PH
+        shl r1
+        or r1, r3
+        st r1, [r6]
+        addi r6, 1
+        st r6, LP
+
+; ---- the next value: halfway between A and B; if there is none, B is the answer
+step:   ld r1, A
+        ld r2, B
+        mov r6, r1
+        add r6, r2
+        rrc r6
+        cmp r6, r1
+        jz fin
+        cmp r6, r2
+        jz fin
+        st r6, CUR
+        jmp setx
+fin:    ld r0, PH
+        addi r0, 1              ; the next part (from 0xFF: the first)
+        st r0, PH
+        jz p0
+        ldi r6, DONE
+        add r6, r0              ; LO, HI, SL for part 1, 2, 3
+        st r2, [r6]
+        cmpi r0, 3
+        jc p12
+        jz p3
+        cmpi r0, 5
+        jz p5
+        ld r6, S2               ; JW: start + length - LO
+        add r2, r6
+        ld r6, LO
+        sub r2, r6
+        st r2, JW
+        ld r6, S2               ; TQ: the start of the part before is not read, 0 is
+        st r6, A
+        st r7, B
+        jmp step
+p5:     ld r6, DONE             ; all five are done
+        addi r6, 1
+        st r6, DONE
+        ld r6, GOOD             ; 8 after an error flag, else 0
+        test r6, r6
+        jnz setn
+        ldi r6, 1
+        st r6, GOOD
+        jmp setn
+p0:     ldi r6, 3               ; LO: an end at 3 is not read, one at T is
+        st r6, A
+        ld r6, T
+        st r6, B
+        jmp step
+p12:    ld r6, T                ; HI, SL: T - 3 is not read, 0 is
+        addi r6, -3
+        st r6, A
+        st r7, B
+        jmp step
+p3:     ld r1, T                ; JW: the start stands, the length is looked for
+        shr r1
+        shr r1
+        ld r6, T
+        add r6, r1              ; T + T / 4
+        shr r1
+        sub r2, r1              ; SL - T / 8
+        st r2, S2
+        sub r6, r2              ; an end at T + T / 4 is read (the difference fits in 8 bits)
+        st r6, B
+        ldi r6, 2               ; a length of 2 is not
+        st r6, A
+        jmp step
+
+; ---- the waits of the next acknowledge
+setx:   ld r6, GOOD
+        test r6, r6
+        jz setp
+setn:   ldi r0, 0               ; ordinary: S = 0, E = T
+        ldi r1, 0
+        ld r2, T
+        jmp sx
+setp:   ldi r0, 0               ; S in r0, E in r1:r2
+        ldi r1, 0
+        ld r2, CUR
+        ld r6, PH
+        cmpi r6, 1
+        jc sx                   ; LO: S = 0, E = CUR
+        jnz sp2
+        ld r6, T                ; HI: S = 0, E = T + CUR
+        add r2, r6
+        rlc r1
+        jmp sx
+sp2:    cmpi r6, 2
+        jnz sp3
+        mov r0, r2              ; SL: S = CUR, E = T + T / 4
+        ld r2, T
+        shr r2
+        shr r2
+        ld r6, T
+        add r2, r6
+        rlc r1
+        jmp sx
+sp3:    cmpi r6, 3
+        jnz sp4
+        ld r0, S2               ; JW: S = S2, E = S2 + CUR
+        add r2, r0
+        rlc r1
+        jmp sx
+sp4:    mov r0, r2              ; TQ: S = CUR, E = LO + 2
+        ld r2, LO
+        addi r2, 2
+sx:     ld r3, XB
+        ldi r6, 0
+        add r3, r0
+        rlc r6
+        st r6, XH
+        st r3, XL
+        sub r2, r0
+        sbc r1, r7
+        addi r2, -2             ; the low level lasts two ticks longer than its timer
+        jc sx1
+        addi r1, -1
+sx1:    st r1, LH
+        st r2, LL
+        ld r6, GOOD
+        cmpi r6, 8
+        jz idl                  ; after an error flag or a search: wait until the bus is idle
+        jmp sof

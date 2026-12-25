@@ -1,0 +1,33 @@
+{
+ "run": "sim_spw_rx_depth_credit_20261130",
+ "claims": [],
+ "proves": "In simulation, a SpaceWire node that keeps the credit rules sending data, EOP, EEP again and again at 10 Mbit/s overflows the Protocol Block's RX FIFO with spw_pb.pe of B5 at depth 2, 4 and 8 (receive window 56); with the receive window 16 and depth 6 or 8 it does not, with a largest occupancy of 4 (margins 2 and 4 for this stimulus); the echo of 400 data characters takes 1505 us (window 56), 1550 us (16) and 1695 us (8).",
+ "date": "2026-11-30T13:00+09:00 to 2026-11-30T14:10+09:00",
+ "commit": {
+  "id": "10d3c3a9",
+  "branch": "sub3/spw_b",
+  "note": "a scratch copy of src/ with the RX depth as a parameter (mkp_depth_param.py), not committed; firmware spw_pb.pe of 10d3c3a9 with the FCT plan bound changed for the windows; predictions and the rule (margin of 2 or more) are in work_notes_20261130.md before each run."
+ },
+ "artifact": {
+  "kind": "simulation",
+  "file": "firmware/spw_pb.pe",
+  "md5": "",
+  "sha256": ""
+ },
+ "result": {
+  "summary": "window 16 with depth 6 or 8: no overflow, largest occupancy 4; window 56 with depth 2, 4, 8: overflow in rounds 4, 7, 15; window 56 depth 12: none but occupancy 12 (margin 0).",
+  "pass": 0,
+  "fail": 0
+ },
+ "reproduce": "apply mkp_depth_param.py to src/pe_su.v of 10d3c3a9 with a depth, append dbg_dcc_flow_test.py and dbg_data_rate_test.py to test/test_spw.py, run test_dbg_dcc_flow (DCC_ROUNDS=30 or 300) and test_dbg_data_rate with SPW_PB_FW set to the firmware with the window.",
+ "notes": "the margins are those of this stimulus only; the final B6 + B7 build is measured again as its own gate.",
+ "files": {
+  "sim_spw_rx_depth_credit_20261130/README.md": "6f8758f0afb7f999c07c2ed8475ee23280878f169c1c3d0402648cfb2ee0cacc",
+  "sim_spw_rx_depth_credit_20261130/dbg_data_rate_test.py": "da54faf31d264c849eb25ff6bfa546befc18a1c5704c077f80cfe57367325bfc",
+  "sim_spw_rx_depth_credit_20261130/dbg_dcc_flow_test.py": "10b96cbe81680fb31237a5a3dc45970c304e27ee525eea9a86e9bf7e95483930",
+  "sim_spw_rx_depth_credit_20261130/logs.tar.xz": "2d0f32c35ab92f78c50ca0c183a17a012aa09181667cea997e5d6c443cf09c86",
+  "sim_spw_rx_depth_credit_20261130/mkp_depth_param.py": "9c2073f345b930d1605d06205c924d8a9168f099f260bdd9ed8d3efb3a0142ae",
+  "sim_spw_rx_depth_credit_20261130/work_notes_20261130.md": "c3bfcb395de536c40ceaef4a654703ec50683e5e3be5b4d589d925f67b78f9c5"
+ },
+ "outside": []
+}

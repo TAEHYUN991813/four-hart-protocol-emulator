@@ -1,0 +1,17 @@
+## KD240: Pmod J2 pin 1 3 5 7 2 4 6 8 = chip P0 to P7
+set_property PACKAGE_PIN E9  [get_ports {pe_pin_io[0]}]
+set_property PACKAGE_PIN F13 [get_ports {pe_pin_io[1]}]
+set_property PACKAGE_PIN E12 [get_ports {pe_pin_io[2]}]
+set_property PACKAGE_PIN D10 [get_ports {pe_pin_io[3]}]
+set_property PACKAGE_PIN D9  [get_ports {pe_pin_io[4]}]
+set_property PACKAGE_PIN D13 [get_ports {pe_pin_io[5]}]
+set_property PACKAGE_PIN C13 [get_ports {pe_pin_io[6]}]
+set_property PACKAGE_PIN C10 [get_ports {pe_pin_io[7]}]
+set_property IOSTANDARD LVCMOS33 [get_ports {pe_pin_io[*]}]
+set_property DRIVE 8 [get_ports {pe_pin_io[*]}]
+set_property SLEW SLOW [get_ports {pe_pin_io[*]}]
+set_property PULLUP true [get_ports {pe_pin_io[*]}]
+
+set_false_path -from [get_ports {pe_pin_io[*]}]
+set_false_path -to [get_ports {pe_pin_io[*]}]
+set_property BITSTREAM.GENERAL.COMPRESS TRUE [current_design]

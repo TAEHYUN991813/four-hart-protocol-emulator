@@ -1,0 +1,45 @@
+rm -f results.xml
+"make" -f Makefile.mbist results.xml
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/one_background.fnfF/test' 들어감
+mkdir -p sim_build/mbist_fault
+/usr/bin/iverilog -o sim_build/mbist_fault/sim.vvp -s tb_mbist -g2012 -DNODUMP -f sim_build/mbist_fault/cmds.f  /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/one_background.fnfF/test/../src/pe_mbist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/one_background.fnfF/test/../src/pe_mbist_col.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/one_background.fnfF/test/tb_mbist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/one_background.fnfF/test/sram_fault_bm_bist.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_mbist COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_step_backgrounds COCOTB_TOPLEVEL=tb_mbist TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /home/th/.local/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/mbist_fault/sim.vvp   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1795443055
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/.local/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/dash/testing/plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+                                                        Please use the pytest.hookimpl(tryfirst=True) decorator instead
+                                                         to configure the hooks.
+                                                         See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+                                                          @pytest.mark.tryfirst
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_mbist.test_step_backgrounds (1/1)
+                                                            CFid between two bits of one word: found with five backgrounds, not with the solid one.
+512202.00ns INFO     cocotb.tb_mbist                    ROW backgrounds | macro 4 (512) | C- 5bg | pass | - | 25604 clocks | model FAIL | CFid(a=261,b=11,a2=261,b2=13,v=0)
+512202.00ns WARNING  ..ackgrounds.test_step_backgrounds backgrounds CFid(a=261,b=11,a2=261,b2=13,v=0): RTL differs from tools/march_model.py (RTL, model): {'fail': (False, True), 'count': (0, 4), 'el': (0, 3), 'addr': (0, 261), 'syn': (0, 8192), 'bit': (0, 13), 'bg': (0, 2)}
+                                                        assert not {'fail': (False, True), 'count': (0, 4), 'el': (0, 3), 'addr': (0, 261), ...}
+                                                        Traceback (most recent call last):
+                                                          File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/one_background.fnfF/test/test_mbist.py", line 276, in test_step_backgrounds
+                                                            got = await fault_case(dut, "backgrounds", 4, F(mm.CFID, 261, 11, 261, 13, v=0), 0, True)
+                                                          File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/one_background.fnfF/test/test_mbist.py", line 127, in fault_case
+                                                            compare(got, exp, f"{name} {f}")
+                                                          File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/one_background.fnfF/test/test_mbist.py", line 111, in compare
+                                                            assert not bad, f"{what}: RTL differs from tools/march_model.py (RTL, model): {bad}"
+                                                        AssertionError: backgrounds CFid(a=261,b=11,a2=261,b2=13,v=0): RTL differs from tools/march_model.py (RTL, model): {'fail': (False, True), 'count': (0, 4), 'el': (0, 3), 'addr': (0, 261), 'syn': (0, 8192), 'bit': (0, 13), 'bg': (0, 2)}
+                                                        assert not {'fail': (False, True), 'count': (0, 4), 'el': (0, 3), 'addr': (0, 261), ...}
+512202.00ns WARNING  cocotb.regression                  test_mbist.test_step_backgrounds failed
+512202.00ns INFO     cocotb.regression                  ******************************************************************************************
+                                                        ** TEST                              STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ******************************************************************************************
+                                                        ** test_mbist.test_step_backgrounds   FAIL      512202.00           1.89     271129.09  **
+                                                        ******************************************************************************************
+                                                        ** TESTS=1 PASS=0 FAIL=1 SKIP=0                 512202.00           1.90     269831.97  **
+                                                        ******************************************************************************************
+make[1]: *** [/home/th/.local/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: results.xml] 오류 1
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/one_background.fnfF/test' 나감
+make: *** [/home/th/.local/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] 오류 2

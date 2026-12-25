@@ -120,12 +120,16 @@ clr:    st r4, TECL             ; r4 = 0: counts 0, error active (also after bus
         st r4, RXEC
         st r4, STATE
 idle:   ldi r4, 1               ; bus idle: SOF of another node, or send
-ifs:    call rwt                ; r4 bits; the timer keeps the bit period after them
+ifs:    call rwt                ; r4 bits; rwt returns at the end of its last bit (count 0)
         jnz sof
-; idl: one bit per pass with RXD watched by waitp; between two waits only the request test
-; (4 instructions; the timer runs on, no tsetr), so a SOF is not taken more than about 4
-; ticks late. A request goes at the end of the bit after the test (txw), so the callers of
-; ifs count one bit less than the bus needs.
+        tsetr r5, r6            ; one more bit, r5:r6 = BIT from rwt: a .to timeout leaves
+                                ; the timer at its end (src/pe_core.v), so without this the
+                                ; waits of idl and txw below would end at once
+; idl: the first pass waits that bit, with RXD watched by waitp: the last intermission bit
+; (the callers of ifs count one bit less than the bus needs). From the second pass on the
+; count is at its end and each waitp.to looks at RXD once; between two looks only the
+; request test runs (4 instructions), so a SOF is not taken more than about 4 ticks late.
+; A request found in the first pass goes at the end of that bit (txw), a later one at once.
 idl:    ld r4, TXREQ
         test r4, r4
         jnz txw
@@ -270,9 +274,11 @@ tt4:    call rwt
         ldi r7, 1
         call fin
         call ovc
-        ldi r4, 2               ; intermission (the third bit in idl or txw)
+        ldi r4, 3               ; received frame: the last EOF bit (not checked, rwt of 7
+                                ; above) and 2 intermission bits; the third in idl or txw
         cmpi r7, 0x81
         jnz ifs                 ; received frame: the count changed at the ACK
+        addi r4, -1             ; own frame: its rwt of 8 had all 7 EOF bits, 2 intermission bits
         ld r5, TECL             ; own frame sent: transmit count - 1 unless 0 (rule 7)
         test r5, r5
         jz tt5
@@ -597,19 +603,6 @@ txw:    ld r7, TXBUF            ; bit 7 = SOF, then the identifier
         st r6, MODE
         jmp tbc                 ; SOF as sent, then the first identifier bit
 
-; ovc: count the frame's record in OVR if it went to the drop buffer (nrec chose it because
-; hart 0 still owned the record buffer at the frame start); OVR stops at 255. Called once per
-; frame, at its end (after fin) or after its error flags (ef7), not in the SOF path, whose
-; time to the first readback is short. Uses r6.
-ovc:    ld r6, RECB
-        cmpi r6, RECD
-        jnz ov1
-        ld r6, OVR
-        addi r6, 1
-        jz ov1
-        st r6, OVR
-ov1:    ret
-
 ; nrec: new frame state; the record buffer, or the drop buffer while hart 0 owns it
 nrec:   ldi r0, 8
         ldi r1, 14
@@ -642,3 +635,19 @@ fn2:    ld r5, PTR
         addi r6, 1
         st r7, [r6]             ; status last: hart 0 takes the record
         ret
+
+; ---- segment 1 (words 512 and up; call ovc is assembled as lcall, one word; ret returns
+; with all 10 bits of lr). ovc moved here for the word of the tsetr in ifs (2026-12-23).
+.org 512
+; ovc: count the frame's record in OVR if it went to the drop buffer (nrec chose it because
+; hart 0 still owned the record buffer at the frame start); OVR stops at 255. Called once per
+; frame, at its end (after fin) or after its error flags (ef7), not in the SOF path, whose
+; time to the first readback is short. Uses r6.
+ovc:    ld r6, RECB
+        cmpi r6, RECD
+        jnz ov1
+        ld r6, OVR
+        addi r6, 1
+        jz ov1
+        st r6, OVR
+ov1:    ret

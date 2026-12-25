@@ -1,0 +1,25 @@
+# 2026-12-25 00:55:37 첫 시험 소스를 같은 build.sh 로 다시 빌드한 bin sha256: 9b43dd389b2f145f36568b1bf0d32181af8e20fc1d590b236510bb5d4d5a3d03 (등록된 9b43dd38... 와 같음)
+# 이 시험 bin sha256: 6918bf584cbe9dbfca8d51c3bb19d87ac99f08f3018dcd6b968fd7b740fff3e9, 크기 4573 -> 4581 바이트
+Default_Handler          same instructions
+Reset_Handler            same instructions
+puts_                    same instructions
+putdec                   same instructions
+rnd                      same instructions
+transfer                 same instructions
+sha256_16.constprop.0    same instructions
+draw.constprop.0         DIFFERENT (56 -> 58 instructions)
+get3                     same instructions
+search                   same instructions
+chip_line                same instructions
+main                     DIFFERENT (836 -> 838 instructions)
+K.1                      same instructions
+h.0                      same instructions
+--- main
+@@ -302,2 +302,3 @@
+ b.n	<main>
++movs	r0, #1
+ bl	<draw.constprop.0>
+@@ -317,2 +318,3 @@
+ bcs.n	<main>
++movs	r0, #0
+ bl	<draw.constprop.0>

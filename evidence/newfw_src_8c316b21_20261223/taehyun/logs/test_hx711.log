@@ -1,0 +1,47 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test/../src/project.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test/../src/pe_core.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test/../src/pe_pad.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test/../src/pe_tickgen.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test/../src/pe_hart_regs.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test/../src/pe_ffmem.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test/../src/pe_rf.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test/../src/pe_shm.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test/../src/pe_progmem.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test/../src/pe_progmem1k.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test/../src/pe_fifo.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test/../src/pe_capture.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test/../src/pe_hostif.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test/../src/pe_pel.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test/../src/pe_dly.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test/../src/pe_dbg.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test/../src/pe_mbist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test/../src/pe_mbist_col.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test/../src/pe_pblock.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test/../src/pe_pulse.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test/../src/pe_frule.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test/../src/pe_sym.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_hx711 COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798032013
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_hx711.test_hx711_read (1/5)
+                                                            Four reads with 25 pulses return the codes of four successive conversions of input A,
+1656780.00ns INFO     cocotb.tb                          HX711 reads ['0x123456', '0xf54322', '0x7fffff', '0x800000'], PD_SCK high 440..440 ns, low >= 360 ns
+1681400.00ns INFO     cocotb.regression                  test_hx711.test_hx711_read passed
+1681400.00ns INFO     cocotb.regression                  running test_hx711.test_hx711_gain_select (2/5)
+                                                             Table 3: the pulse count of one read selects the input and gain of the next
+3639400.00ns INFO     cocotb.tb                          HX711 gain select: [('A', 128), ('B', 32), ('A', 64), ('A', 128)]
+3664020.00ns INFO     cocotb.regression                  test_hx711.test_hx711_gain_select passed
+3664020.00ns INFO     cocotb.regression                  running test_hx711.test_hx711_wait_ready (3/5)
+                                                             DOUT stays high for 2 ms after reset: the host sends no pulse before DOUT falls, and
+6127220.00ns INFO     cocotb.tb                          HX711 first pulse 599998 ps after DOUT fell
+6151840.00ns INFO     cocotb.regression                  test_hx711.test_hx711_wait_ready passed
+6151840.00ns INFO     cocotb.regression                  running test_hx711.test_hx711_power_down (4/5)
+                                                             Fig. 3: after a read with 26 pulses (next: B/32), SLEEP holds PD_SCK high and answers
+7768220.00ns INFO     cocotb.tb                          HX711 power down: A0 after 96.5 us high, read after reset ('A', 128)
+7792820.00ns INFO     cocotb.regression                  test_hx711.test_hx711_power_down passed
+7792820.00ns INFO     cocotb.regression                  running test_hx711.test_hx711_errors (5/5)
+                                                             READ with 24 or 28 pulses and READ with 0 answer E1 and give no pulse; an unknown
+8885840.00ns INFO     cocotb.regression                  test_hx711.test_hx711_errors passed
+8885840.00ns INFO     cocotb.regression                  *******************************************************************************************
+                                                         ** TEST                               STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         *******************************************************************************************
+                                                         ** test_hx711.test_hx711_read          PASS     1681400.00          41.59      40428.70  **
+                                                         ** test_hx711.test_hx711_gain_select   PASS     1982620.00          50.80      39027.28  **
+                                                         ** test_hx711.test_hx711_wait_ready    PASS     2487820.00          62.75      39644.27  **
+                                                         ** test_hx711.test_hx711_power_down    PASS     1640980.00          41.57      39477.49  **
+                                                         ** test_hx711.test_hx711_errors        PASS     1093020.00          24.77      44133.46  **
+                                                         *******************************************************************************************
+                                                         ** TESTS=5 PASS=5 FAIL=0 SKIP=0                 8885840.00         221.49      40118.74  **
+                                                         *******************************************************************************************
+make[1]: Leaving directory '/home/th/jane_sim/runs/newfw_sub2/mods/test_hx711/test'

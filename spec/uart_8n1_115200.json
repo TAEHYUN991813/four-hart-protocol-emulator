@@ -1,0 +1,47 @@
+{
+  "table": "uart_8n1_115200",
+  "protocol": "uart",
+  "title": "UART 8N1, 115200 bit/s",
+  "source": "TI TL16C550C data sheet (SLLS177I, March 2021); NXP MC9S12XDP512 Data Sheet Rev. 2.21, chapter 11 (S12SCIV5)",
+  "source_note": "A frame is a start bit (low), the data bits LSB first, the parity bit if any and the stop bits (high), with the line high between frames (S12SCIV5 11.4.3 and Figure 11-15, TL16C550C Table 7-6 and 7-7). Each bit is sampled in its middle, counted from the falling edge of the start bit (S12SCIV5 11.4.6.3). After a framing error, a false start or noise the receiver waits for the line to be high and then for the next falling edge; after a short stop bit the falling edge that cut it is the next start edge (resynchronisation as in docs/witness.md, TL16C550C 7.7.8 bit 3).",
+  "frame": {
+    "pin": 0,
+    "baud": 115200,
+    "data_bits": 8,
+    "parity": "none",
+    "stop_bits": 1,
+    "order": "lsb",
+    "idle": 1
+  },
+  "rules": [
+    {
+      "id": "framing",
+      "code": 1,
+      "kind": "framing",
+      "src": "S12SCIV5 11.4.6.4; TL16C550C 7.7.8 (LSR bit 3, FE)",
+      "text": "framing error: the first stop bit is low at its sample point"
+    },
+    {
+      "id": "stop",
+      "code": 2,
+      "kind": "stop",
+      "bits": 0.25,
+      "src": "TL16C550C 7.7.7 (LCR bit 2) and Table 7-7; S12SCIV5 11.4.3 and Figure 11-15",
+      "text": "stop bit short: the next falling edge comes less than 0.25 bit after the sample point of the first stop bit (the line must stay high for the 1 stop bit; the quarter-bit allowance is this table's choice, as in docs/witness.md)"
+    },
+    {
+      "id": "start_glitch",
+      "code": 3,
+      "kind": "start_glitch",
+      "src": "S12SCIV5 11.4.6.3 and Table 11-16 (start bit verification); TL16C550C 1 Features (false-start bit detection)",
+      "text": "false start: the line is high again before the sample point of the start bit (value 0)"
+    },
+    {
+      "id": "noise",
+      "code": 3,
+      "kind": "noise",
+      "src": "S12SCIV5 11.4.6.3 and Table 11-17 (noise inside a bit)",
+      "text": "noise: more than one edge between two sample points of a frame (value: the bit at the second sample point, 1 = first data bit); the S12SCIV5 looks at three samples around the middle, this table counts edges between sample points"
+    }
+  ]
+}

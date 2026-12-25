@@ -1,0 +1,16 @@
+{
+ "module": "test_sht1x",
+ "about": "planted bugs of docs/sht1x.md, Controls",
+ "controls": [
+  {"name": "sck_12_ticks", "file": "firmware/sht1x.pe",
+   "old": "\n.equ H, 13 ", "new": "\n.equ H, 12 ",
+   "tests": ["test_sht1x_measure"]},
+  {"name": "crc_start_rrc", "file": "firmware/sht1x.pe",
+   "old": "\nwr1:    shr r7\n        rlc r2\n", "new": "\nwr1:    shr r7\n        rrc r2\n",
+   "tests": ["test_sht1x_measure"]},
+  {"name": "soft_reset_10ms", "file": "firmware/sht1x.pe",
+   "old": "\n.equ SRH, 0x86          ; 34375 units of 8 ticks: 11 ms\n.equ SRL, 0x47\n",
+   "new": "\n.equ SRH, 0x7A          ; 34375 units of 8 ticks: 11 ms\n.equ SRL, 0x12\n",
+   "tests": ["test_sht1x_soft_reset"]}
+ ]
+}

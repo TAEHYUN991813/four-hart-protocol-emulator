@@ -1,0 +1,43 @@
+{
+  "run": "gl_sim_swap_shmwe_a00336ae_20261223",
+  "claims": [
+    "C4"
+  ],
+  "proves": "A gate-level simulation without delays of test/test_shm.py tells the swap_shmwe copy of the v2 final netlist (md5 87db886e, the one change the equivalence check left undecided) apart from the unmodified netlist (md5 a00336ae): 2 of 3 tests fail on the copy, 3 of 3 pass on the unmodified netlist, as registered before the runs.",
+  "date": "2026-12-23",
+  "commit": {
+    "id": "6b7d6b93",
+    "branch": "v2 hardening commit",
+    "note": "src/ tree a3aca5e2; netlists: runs/wokwi/final/nl of 6b7d6b93 (a00336ae) and its swap_shmwe copy written by the copy code of formal/run_equiv_gl_mutants.sh with the a00336ae table (87db886e); test/ of the v2 SDF runs (REPO v2_nop0_m2adj, b2d4c15e, src a3aca5e2)"
+  },
+  "artifact": {
+    "kind": "hardened netlist and a one-cell copy",
+    "netlist_md5": "a00336ae061ab4566d7dc7bce7495855",
+    "copy_md5": "87db886e02e6d24125478f760054f31c"
+  },
+  "result": {
+    "summary": "unmodified: test_shm 3 of 3 pass (963 s); swap_shmwe: 1 of 3 pass, 2 fail (test_shm_host_read_ahead reads zeros, test_shm_rmii100_stress: hart 1 does not finish), 1,084 s; prediction (unmodified 3 of 3, copy at least one failure) held; the equivalence verdict (14 caught, 1 undecided) is not changed",
+    "runs": 2
+  },
+  "reproduce": "registration/run_shmwe_gl_sub2.sh (corner none, module test_shm) through registration/remote_gl_tc_pf_taehyun.sh with NETLIST set to the unmodified netlist and to the copy",
+  "notes": "Icarus Verilog 13 and cocotb 2.0.1 on a remote Linux machine; run.log without three Icarus warning lines (README.md). The stamped registration and the note are byte copies renamed to .md.txt. The first attempt was refused by the runner's limit on concurrent runs before any simulation (registration/summary_attempt1_refused.txt).",
+  "outside": [],
+  "files": {
+    "gl_sim_swap_shmwe_a00336ae_20261223/README.md": "3b98fb7ca8335c618c8ab1eb4777c9db288b1406209afe7bf63728c4e6cf38d2",
+    "gl_sim_swap_shmwe_a00336ae_20261223/registration/NOTE_limit_sub2.md.txt": "cd66cbf821d1699be3d3055897843dc2eb55f3c4c0418d0da0ed7c66cc36bd64",
+    "gl_sim_swap_shmwe_a00336ae_20261223/registration/PREREG_shmwe_gl_sub2.md.ots": "b21c02991435bc7352c4f2402163a06407b6d297290c758a54fdc87399e64505",
+    "gl_sim_swap_shmwe_a00336ae_20261223/registration/PREREG_shmwe_gl_sub2.md.sha256": "62e681924f12823e002052955c50200080b9904ebfeec6803b316fec4135465a",
+    "gl_sim_swap_shmwe_a00336ae_20261223/registration/PREREG_shmwe_gl_sub2.md.txt": "01e5cc6c74573d7d334b5909a5c3dfd4b09970d45da3cb777403474ebd8a3d89",
+    "gl_sim_swap_shmwe_a00336ae_20261223/registration/remote_gl_tc_pf_taehyun.sh": "d3dafe3b7cf74f63a89700eb4ffe680c9ee962f4866917d6f89ff61a7907616d",
+    "gl_sim_swap_shmwe_a00336ae_20261223/registration/run_shmwe_gl_sub2.sh": "eed5e41c04c3d507f8755a12ef169a1df22763c293c075b7152948b43cda67ab",
+    "gl_sim_swap_shmwe_a00336ae_20261223/registration/summary.txt": "87f89aa5ae866c5b1e19fc7c422119dc284c471bbd04884939d2be34087f38d6",
+    "gl_sim_swap_shmwe_a00336ae_20261223/registration/summary_attempt1_refused.txt": "bc0efef1c64843a3d4e57bc723c15840b8062fa268bf5895a8e02c9b99e35c75",
+    "gl_sim_swap_shmwe_a00336ae_20261223/swap_shmwe/mutation.txt": "3da8b2e9f6da3640d552f0ae650f8de43a6d9ac48e0b2a83eededf056e39c883",
+    "gl_sim_swap_shmwe_a00336ae_20261223/swap_shmwe/netlist.md5": "75d7895df6e9b87f1623dd1b6e3034aa3431fd4762fef11bcda17892c50e93fd",
+    "gl_sim_swap_shmwe_a00336ae_20261223/swap_shmwe/results.xml": "86ac9b27d34ab982598cb368da1028432e789a3e378ab266267ea8d4d2747b54",
+    "gl_sim_swap_shmwe_a00336ae_20261223/swap_shmwe/run.log": "72551ee5995eb2362cbddae71624e08f1ee22cd8bf71905e732c85063aadf1f9",
+    "gl_sim_swap_shmwe_a00336ae_20261223/unmodified/netlist.md5": "128e42ea98a181a8362188c669742e7e93b85dd29e41bb97c15467e822838022",
+    "gl_sim_swap_shmwe_a00336ae_20261223/unmodified/results.xml": "d53d2a40c60d455999eb959b3c0eac012c693d84b9f8fd8c97926dfa77144b44",
+    "gl_sim_swap_shmwe_a00336ae_20261223/unmodified/run.log": "3d8118c280f353bc2ae784192340bd3744a0a9b17475a957f953f7afbeb5c26b"
+  }
+}

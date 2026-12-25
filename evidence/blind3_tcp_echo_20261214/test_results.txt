@@ -1,0 +1,84 @@
+# test results (grep of the cocotb logs)
+## run3.log
+0.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_tcp_echo/test/test_su.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_tcp_echo/test/../src/pe_
+0.00ns INFO     cocotb.regression                  running test_tcp_echo.test_tcp_echo_model (1/6)
+0.00ns INFO     cocotb.regression                  test_tcp_echo.test_tcp_echo_model passed
+0.00ns INFO     cocotb.regression                  running test_tcp_echo.test_tcp_echo_session (2/6)
+3041380.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_tcp_echo/test/test_eth.py:72: DeprecationWarning: Use `signal.value_change` instead.
+9727300.00ns INFO     cocotb.tb                          tcp_echo: connection from 40000: chip ISS 0x41000000, MSS None, window 64; 103 bytes echoed, largest segment 64
+13215420.00ns INFO     cocotb.tb                          tcp_echo: connection from 40123: chip ISS 0x82000068, MSS None, window 64; 103 bytes echoed, largest segment 64
+13240020.00ns INFO     cocotb.regression                  test_tcp_echo.test_tcp_echo_session passed
+13240020.00ns INFO     cocotb.regression                  running test_tcp_echo.test_tcp_echo_window (3/6)
+21765420.00ns INFO     cocotb.tb                          tcp_echo window 8: 20 bytes came back as segments of [8, 8, 4]
+21790020.00ns INFO     cocotb.regression                  test_tcp_echo.test_tcp_echo_window passed
+21790020.00ns INFO     cocotb.regression                  running test_tcp_echo.test_tcp_echo_retransmit (4/6)
+AssertionError: (2884.5600000000013, 5000.040000000001)
+36615500.00ns WARNING  cocotb.regression                  test_tcp_echo.test_tcp_echo_retransmit failed
+36615500.00ns INFO     cocotb.regression                  running test_tcp_echo.test_tcp_echo_resets (5/6)
+49505440.00ns INFO     cocotb.regression                  test_tcp_echo.test_tcp_echo_resets passed
+49505440.00ns INFO     cocotb.regression                  running test_tcp_echo.test_tcp_echo_errors (6/6)
+62890560.01ns INFO     cocotb.tb                          tcp_echo errors: bad TCP and IP checksums and another address dropped; far segment acknowledged; SYN on the connection: challenge ACK
+62915160.01ns INFO     cocotb.regression                  test_tcp_echo.test_tcp_echo_errors passed
+** TESTS=6 PASS=5 FAIL=1 SKIP=0                     62915160.01        1191.92      52784.50  **
+## copy2/bounds.log
+0.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_tcp_echo/test/test_su.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/claude-1000/s/148756709772/scratchpad/copy2/test/../src/pe_pblock.v' mode='r' encoding='u
+0.00ns INFO     cocotb.regression                  running test_tcp_echo_bounds.test_tcp_echo_port_setting (1/3)
+3041380.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_tcp_echo/test/test_eth.py:72: DeprecationWarning: Use `signal.value_change` instead.
+8184900.00ns INFO     cocotb.regression                  test_tcp_echo_bounds.test_tcp_echo_port_setting passed
+8184900.00ns INFO     cocotb.regression                  running test_tcp_echo_bounds.test_tcp_echo_data_with_fin (2/3)
+16380620.00ns INFO     cocotb.regression                  test_tcp_echo_bounds.test_tcp_echo_data_with_fin passed
+16380620.00ns INFO     cocotb.regression                  running test_tcp_echo_bounds.test_tcp_echo_full_window_twice (3/3)
+24875940.00ns INFO     cocotb.regression                  test_tcp_echo_bounds.test_tcp_echo_full_window_twice passed
+** TESTS=3 PASS=3 FAIL=0 SKIP=0                                   24875940.00         459.76      54106.82  **
+## ctl_nopseudo.log
+0.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_tcp_echo/test/test_su.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/claude-1000/s/148756709772/scratchpad/copy2/test/../src/pe_pblock.v' mode='r' encoding='u
+0.00ns INFO     cocotb.regression                  running test_tcp_echo.test_tcp_echo_session (1/1)
+3041380.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_tcp_echo/test/test_eth.py:72: DeprecationWarning: Use `signal.value_change` instead.
+AssertionError: no SYN,ACK
+8325460.00ns WARNING  cocotb.regression                  test_tcp_echo.test_tcp_echo_session failed
+** TESTS=1 PASS=0 FAIL=1 SKIP=0                   8325460.00         130.26      63916.20  **
+## ctl_txsum.log
+0.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_tcp_echo/test/test_su.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/claude-1000/s/148756709772/scratchpad/copy2/test/../src/pe_pblock.v' mode='r' encoding='u
+0.00ns INFO     cocotb.regression                  running test_tcp_echo.test_tcp_echo_session (1/1)
+3041380.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_tcp_echo/test/test_eth.py:72: DeprecationWarning: Use `signal.value_change` instead.
+6595460.00ns WARNING  ..ho_session.test_tcp_echo_session RFC 9293 3.1: TCP checksum does not verify
+raise ModelError("RFC 9293 3.1: TCP checksum does not verify")
+tcp_echo_model.ModelError: RFC 9293 3.1: TCP checksum does not verify
+6595460.00ns WARNING  cocotb.regression                  test_tcp_echo.test_tcp_echo_session failed
+** TESTS=1 PASS=0 FAIL=1 SKIP=0                   6595460.00          96.33      68470.43  **
+## ctl_nowindow.log
+0.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_tcp_echo/test/test_su.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/claude-1000/s/148756709772/scratchpad/copy2/test/../src/pe_pblock.v' mode='r' encoding='u
+0.00ns INFO     cocotb.regression                  running test_tcp_echo.test_tcp_echo_window (1/1)
+3041380.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_tcp_echo/test/test_eth.py:72: DeprecationWarning: Use `signal.value_change` instead.
+7083980.00ns WARNING  ..echo_window.test_tcp_echo_window RFC 9293 3.8.6: data up to 0x41000015 past the client's window edge 0x41000009 (ACK 0x41000001 + window 8)
+raise ModelError(f"RFC 9293 3.8.6: data up to {seq_add(s.seq, len(s.data)):#x} past the "
+tcp_echo_model.ModelError: RFC 9293 3.8.6: data up to 0x41000015 past the client's window edge 0x41000009 (ACK 0x41000001 + window 8)
+7083980.00ns WARNING  cocotb.regression                  test_tcp_echo.test_tcp_echo_window failed
+** TESTS=1 PASS=0 FAIL=1 SKIP=0                  7083980.00         102.06      69406.63  **
+## jc_txsum.log
+0.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_tcp_echo/test/test_su.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/claude-1000/s/148756709772/scratchpad/copy2/test/../src/pe_pblock.v' mode='r' encoding='u
+0.00ns INFO     cocotb.regression                  running test_tcp_echo_judgecap.test_tcp_echo_judgecap (1/1)
+3041380.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_tcp_echo/test/test_eth.py:72: DeprecationWarning: Use `signal.value_change` instead.
+6595460.00ns WARNING  .._judgecap.test_tcp_echo_judgecap RFC 9293 3.1: TCP checksum does not verify
+raise ModelError("RFC 9293 3.1: TCP checksum does not verify")
+tcp_echo_model.ModelError: RFC 9293 3.1: TCP checksum does not verify
+6595460.00ns WARNING  cocotb.regression                  test_tcp_echo_judgecap.test_tcp_echo_judgecap failed
+** TESTS=1 PASS=0 FAIL=1 SKIP=0                             6595460.00          78.12      84423.95  **
+## jc_clean.log
+0.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_tcp_echo/test/test_su.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/claude-1000/s/148756709772/scratchpad/copy2/test/../src/pe_pblock.v' mode='r' encoding='u
+0.00ns INFO     cocotb.regression                  running test_tcp_echo_judgecap.test_tcp_echo_judgecap (1/1)
+3041380.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_tcp_echo/test/test_eth.py:72: DeprecationWarning: Use `signal.value_change` instead.
+8470380.00ns INFO     cocotb.regression                  test_tcp_echo_judgecap.test_tcp_echo_judgecap passed
+** TESTS=1 PASS=1 FAIL=0 SKIP=0                             8470380.00         108.28      78224.56  **
+## fix_nodouble.log
+0.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_tcp_echo/test/test_su.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/claude-1000/s/148756709772/scratchpad/fixunits/test/../src/pe_pblock.v' mode='r' encoding
+0.00ns INFO     cocotb.regression                  running test_tcp_echo.test_tcp_echo_retransmit (1/1)
+3041380.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_tcp_echo/test/test_eth.py:72: DeprecationWarning: Use `signal.value_change` instead.
+AssertionError: (2.88448, 2.999879999999999)
+12825460.00ns WARNING  cocotb.regression                  test_tcp_echo.test_tcp_echo_retransmit failed
+** TESTS=1 PASS=0 FAIL=1 SKIP=0                     12825460.00         170.19      75360.51  **
+## fix_clean.log (private copy, test_tcp_echo.py lines 307/319 p/1e9)
+RTO 2 ms (bytes 12 and 13). (a) The client does not answer the SYN,ACK: the chip
+31793140.00ns INFO     cocotb.tb                          tcp_echo RTO 2 ms: SYN,ACK again after 2.885 and 5.000 ms, data again after 2.090 and 5.000 ms; a repeated segment got only an ACK
+31817740.00ns INFO     cocotb.regression                  test_tcp_echo.test_tcp_echo_retransmit passed
+** TESTS=1 PASS=1 FAIL=0 SKIP=0                     31817740.00         505.30      62968.40  **

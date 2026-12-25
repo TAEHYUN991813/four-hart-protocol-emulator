@@ -1,0 +1,10 @@
+<!-- v4 claims A 의 여섯 번째 등록 ADD7: 마지막 묶음의 커밋 4e5b9fa3 에서, linux-mini 코어 8, 9, 10, 11 네 줄로 (지휘, 2026-12-25 03:06:47 KST 에 씀, 이 커밋의 A 결과가 하나도 없을 때) -->
+# PREREG ADD7: claims A 를 커밋 4e5b9fa3ec92f6718cae3fdcb63bdce55c23d777 에서
+
+- ADD6 과 바뀐 것: 커밋(e80d7aa8 → 4e5b9fa3; src tree 8c316b21 그대로), 지문(fp_A_ADD7.txt, 25 항목; ADD6 과의 차이 fp_A_ADD6_vs_ADD7.diff: firmware 와 test 둘뿐이고 src, macro, gl, formal_without_README.md, info.yaml, 도구 스물은 같음), 줄 수(코어 14 한 줄 → 코어 8, 9, 10, 11 네 줄).
+- 바뀐 firmware 와 test 의 내용: f171a0d3 의 clkfollow_tx.pe 와 그 시험, 새 시험 test_pel_step(이 여덟 행이 돌리는 모듈이 아님), 69b0d820 의 대조군 스크립트(test/controls*.sh, 이 여덟 행이 부르지 않음).
+- 바꾸지 않는 것: PREREG_claims_A_v4.md 의 여덟 행, 기대 rc, 기대 끝 줄, 판정. 4e5b9fa3 의 docs/claims.md 에서 이 여덟 행의 명령과 기대 끝 줄은 e80d7aa8 과 같고 초만 다름(지휘가 diff 로 대조함).
+- 까닭: 마지막 커밋은 이 지문이 같은 채로 문서와 evidence/ 만 더합니다. 지문이 같으면(claims_fp.py compare 가 SAME) 이 결과를 마지막 커밋에도 씁니다. 다르면 다시 돌립니다.
+- 실행: run_claims_A_v4_lm4.sh(run_claims_A_v4_c14.sh 사본): 단일 커밋 사본(git archive, 사본의 트리 해시가 커밋과 다르면 멈춤), qrun_v4_core.sh(qrun_v4_c14.sh 사본, 코어 번호만 인자로), nice 10. 줄 1 equiv_gl, 줄 2 shard_su·shard_usb_fs, 줄 3 fw_controls·shard_pel, 줄 4 test_py·shard_mbist·shard_dly. 줄마다 트리 사본 하나. ADD6 의 행 시간 합은 13,375 s 이고 가장 긴 줄은 equiv_gl(4,337 s)입니다.
+- 판정: 여덟 행 모두 PREREG_claims_A_v4.md 의 기대와 같으면 PASS(judge_claims_A_ADD6.py). equiv_gl 의 miter.aig·lemma.aig md5 를 앞 등록의 값(miter b7f7435d1fd186f2fe961ac1ccb95d21, lemma 7556b3d7aedaa763e65ee29e35190c14)과 견줘 적습니다.
+- 예측: 여덟 행 모두 기대와 같음.

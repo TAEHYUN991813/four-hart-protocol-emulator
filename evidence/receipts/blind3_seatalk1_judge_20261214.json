@@ -1,0 +1,40 @@
+{
+  "run": "blind3_seatalk1_judge_20261214",
+  "claims": [],
+  "proves": "Blind round 3, pick 3 (SeaTalk 1): firmware/seatalk1.pe as talker and listener against the test model written from Knauf's reference before the firmware, the five planted-bug controls of the round, and the sigrok uart 9-bit judge on P0 with its negative controls.",
+  "date": "2026-12-13T15:23:57Z to 2026-12-13T17:55Z",
+  "commit": {
+    "id": "b3ee66a9",
+    "branch": "blind3/integrate",
+    "note": "b3ee66a9 of blind3/integrate, originally d7960686 on blind3/fw-seatalk1; firmware of 802b7001 (here 3dc83fb8); test model b79f0eba of blind3/models-sub2 (here e656cc16). The post-round model correction 13ea3a2e and the idle9 control d860a1df came after this folder and are recorded in heldout/result_seatalk1.md, not here"
+  },
+  "artifact": {
+    "kind": "firmware",
+    "file": "firmware/seatalk1.pe",
+    "md5": "6c0831d8aa3db3b1102ef5d91f9a1c73",
+    "sha256": "c456a0883a271e98befe127b84d0d30ce081e711933d650fd8b5af2e1c1816aa"
+  },
+  "result": {
+    "summary": "test_seatalk1_tx 4/4 and test_seatalk1_rx 3/3 (full_tx.log, full_rx.log); controls no_readback, idle10, cmdbit_all, no_cancel and msb_first fail the tests named for them (controls.txt); sigrok uart 9-bit judge MATCH on the clean P0 and DIFFER on the flipped bit and on cmdbit_all",
+    "pass": 7,
+    "fail": 0
+  },
+  "reproduce": "cd test && make -B COCOTB_TEST_MODULES=test_seatalk1_tx (and test_seatalk1_rx); controls: test/fw_controls/seatalk1_run.sh; judge: test/seatalk1_sigrok_judge.py",
+  "notes": "pass counts the tests of full_tx.log and full_rx.log. These are the round's runs, with the tests before the post-round correction.",
+  "files": {
+    "blind3_seatalk1_judge_20261214/bugfw_cmdbit_all/sigrok.txt": "fdbe8deb94e9066d0c2b7b0ad9efb13a3c6ad4a28b89942388141293549cb308",
+    "blind3_seatalk1_judge_20261214/bugfw_cmdbit_all/verdict.txt": "2b86debbad0e72e4de915698ef541369c23c1de970f2b2930b402b51da230515",
+    "blind3_seatalk1_judge_20261214/clean/sigrok.txt": "a80bc4d11928064945ed710a85debce1d36c5cf84a4b36483058d2a835fab2a6",
+    "blind3_seatalk1_judge_20261214/clean/verdict.txt": "aecab323e2fd6645899ae43dad6621cf73d3b4ebcfeb50e3040ae46a3c6e4b6c",
+    "blind3_seatalk1_judge_20261214/controls.txt": "a1e9964157aec3049bb4ed9b1617d576b9ffd5b96f7dec9845388d240cb18206",
+    "blind3_seatalk1_judge_20261214/ctl_cmdbit_all.log": "80ad22380ba935d1becb0fd7eb593a4a9a7e4067e6f322d7ab1e2f4b10a607f7",
+    "blind3_seatalk1_judge_20261214/ctl_idle10.log": "7fd8ed60a24e3e491f7f0f390c610184f1768926c71a1b3c72e11a1d9ff9b9d2",
+    "blind3_seatalk1_judge_20261214/ctl_msb_first.log": "cf6950f93bedf941639b48535113441e479002492635ed31aa874d2b20f11a9c",
+    "blind3_seatalk1_judge_20261214/ctl_no_cancel.log": "4aa00bb1e14f4511525e4a4e8bec4ad11102ccf7f92a856ea418c7306f36a380",
+    "blind3_seatalk1_judge_20261214/ctl_no_readback.log": "79e5f80ea0319f8e318e1a1ffdcf02cd377051eb9dd3c6ccc3a20c584eab8998",
+    "blind3_seatalk1_judge_20261214/flip/sigrok.txt": "5117b12fb82191310d50c8e935fdb762a0c1365c863a893bc2745dc28f6134c2",
+    "blind3_seatalk1_judge_20261214/flip/verdict.txt": "4433350b08d44a646875b6e7d2d88d9dbe5f00745c2327da01a6e1e34395663e",
+    "blind3_seatalk1_judge_20261214/full_rx.log": "369b66786ff4f396d912ada2b6d773af38bf0d00f929cdec12cc55f717c50b8e",
+    "blind3_seatalk1_judge_20261214/full_tx.log": "398cd6be80538735e73827c2edef436259fb98f753e91cd652e1f6a3358df8eb"
+  }
+}

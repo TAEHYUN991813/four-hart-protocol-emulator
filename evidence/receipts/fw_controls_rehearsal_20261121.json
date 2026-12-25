@@ -1,0 +1,48 @@
+{
+  "run": "fw_controls_rehearsal_20261121",
+  "claims": [
+    "C3",
+    "C2"
+  ],
+  "proves": "The five planted-bug controls of the flexibility rehearsal (SHT1x 3, ZACwire 2), run by tools/fw_controls.py in private copies of the tree: each makes the test its config names fail, and the clean copies pass the same tests.",
+  "date": "2026-11-21T04:39+09:00 to 2026-11-21T04:47+09:00",
+  "commit": {
+    "id": "aefb30b",
+    "branch": "int8_su_tests",
+    "note": "the working tree had tools/petime.py and test/test_petime.py changed (the tsetr range of the same commit as this folder); fw_controls.py copies src/, firmware/ and the tracked files of test/, and neither changed file is read by test_sht1x or test_zacwire. src/ 333edc3a."
+  },
+  "artifact": {
+    "kind": "RTL simulation of firmware copies with a planted bug",
+    "simulator": "Icarus Verilog 11.0, cocotb 2.0.1",
+    "command": "python3 tools/fw_controls.py test/fw_controls/sht1x.json test/fw_controls/zacwire.json --jobs 4 --log <folder>"
+  },
+  "result": {
+    "summary": "FW_CONTROLS PASS (5 of 5 planted bugs caught); sht1x.clean 2 of 2 named tests pass, zacwire.clean 2 of 2; caught: sck_12_ticks and crc_start_rrc by test_sht1x_measure, soft_reset_10ms by test_sht1x_soft_reset, sample_half_tstrobe by test_zacwire_timing_boundary, data_lsb_first by test_zacwire_read; 527 s wall, four runs at a time",
+    "controls": 5,
+    "caught": 5,
+    "clean_pass": 2
+  },
+  "reproduce": "python3 tools/fw_controls.py test/fw_controls/sht1x.json test/fw_controls/zacwire.json --jobs 4 --log <folder>",
+  "notes": "sht1x.json and zacwire.json are copies of the configs in test/fw_controls/ at the time of the run. log/ is the --log folder unchanged: the make log and results.xml of each run and summary.txt; run.txt is the console output. The rehearsal's own scratch runs of these controls are not kept; this is a rerun with the tool that replaced them (docs/flexibility.md, To fix before the draw, item 4).",
+  "files": {
+    "fw_controls_rehearsal_20261121/log/sht1x.clean.log": "71c4817a818b096d0203fa279c26a31737c70ce45216877494b35f74cad97236",
+    "fw_controls_rehearsal_20261121/log/sht1x.clean.xml": "a8cc6eeb8b4e6d118137f25d8c1d5f7ac07ae177ea22d202ace0445855d7f54f",
+    "fw_controls_rehearsal_20261121/log/sht1x.crc_start_rrc.log": "72fb3cd791a306b2f342034c4a0694e542333fffe8821103bcda7df9014a3ef0",
+    "fw_controls_rehearsal_20261121/log/sht1x.crc_start_rrc.xml": "514a249e4da6c404ed454e96d283a79c82b6c0b99b7f8691b22c990fb1db65e6",
+    "fw_controls_rehearsal_20261121/log/sht1x.sck_12_ticks.log": "496217ad0f61136f6760ce3c616c3a23a283c2d068cc7909a421aeb86442a29f",
+    "fw_controls_rehearsal_20261121/log/sht1x.sck_12_ticks.xml": "74c5f5ea61405d537e8f318151f715fe216b037c4ef0b6e8abbb61a9e29e904c",
+    "fw_controls_rehearsal_20261121/log/sht1x.soft_reset_10ms.log": "34babf314472d89b690a31e407930628c6f1e25cccea9ad807d3f76c386c25e3",
+    "fw_controls_rehearsal_20261121/log/sht1x.soft_reset_10ms.xml": "e398c65a7a9177ff41565ef728d3d351bc0a33843bcf74723e02246c1a82a4bb",
+    "fw_controls_rehearsal_20261121/log/summary.txt": "0f90052ca57c9f04d1e43f98b0fb54b6f1e294f1d626f6abc5d0090c01deee1e",
+    "fw_controls_rehearsal_20261121/log/zacwire.clean.log": "d28a96a8489592f831aa45e07b26f28f25610baf867719ea54701add06dd907c",
+    "fw_controls_rehearsal_20261121/log/zacwire.clean.xml": "edda0278912ba42fe343bca73826fe5a7e9f5dd13ab8326d0cb3e041a22e0a23",
+    "fw_controls_rehearsal_20261121/log/zacwire.data_lsb_first.log": "96cfde23a3c232da263cab0b0b5f90388a1083e1317c4a325e659d9ad07fdb53",
+    "fw_controls_rehearsal_20261121/log/zacwire.data_lsb_first.xml": "bb6987dccc4995b14d2a4d60440aaf07e5315059ceb47a684aa18a2bdcfbe383",
+    "fw_controls_rehearsal_20261121/log/zacwire.sample_half_tstrobe.log": "7742818550da20a5a51301664ca4de6350192f8d93c1b650a6214b988e833b37",
+    "fw_controls_rehearsal_20261121/log/zacwire.sample_half_tstrobe.xml": "be29ff4c02fc17c1bf6aba3c1ed7992f0c3b8364633b5ddce2d689756d0748fb",
+    "fw_controls_rehearsal_20261121/run.txt": "0ab328c3d75620dba6b8fc7b25465c27aa5b52fb8729bb27d572ff1329c1724b",
+    "fw_controls_rehearsal_20261121/sht1x.json": "8d548729407bc632aa39da5ec7922cf40faf815844d7d1d7cf5b1147d60ebe33",
+    "fw_controls_rehearsal_20261121/zacwire.json": "23fa9fee989653da7f6cec414718fa09db65dfe02fa132dfffd8ead653465979"
+  },
+  "outside": []
+}

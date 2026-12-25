@@ -1,0 +1,41 @@
+{
+  "run": "board_inject_g474_0eeefc8d_20261123",
+  "claims": [
+    "C7"
+  ],
+  "proves": "The submitted RTL (bit 0eeefc8d) running firmware/inject_spi.pe as SPI master puts each chosen error (an extra SCK pulse, an early CS, a flipped CRC or data byte, a short or long clock phase) where its table says, and an STM32G474 SPI1 slave with hardware NSS, an EXTI edge counter and its CRC unit sees exactly those errors, frame by frame, as the time-stamped simulation predicted.",
+  "date": "2026-11-23T17:53:39+09:00 to 2026-11-23T17:53:43+09:00",
+  "commit": {
+    "id": "8250232",
+    "branch": "int8_su_tests",
+    "note": "bit 0eeefc8d built from a worktree of e28ae09 (src/ 333edc3a), PADS bit 17, K3 wiring. fpga/zcu104_demo/g474_inject of sub3's 7f880b0 (this branch 8250232); its G474 binary, prediction and judge listed in stamp/ots_inject_mw_jtag_20261123.sha256, sent to the calendars at 17:52:34 KST. Run by the director's session."
+  },
+  "artifact": {
+    "kind": "FPGA bitstream",
+    "file": "02_FPGA_BUILD/zcu104_demo_int8su_spis_e28ae09/zcu104_demo.bit",
+    "md5": "0eeefc8d7c914201bb3085b476621719",
+    "sha256": "e722247ddf42f37734acbc5419a428047743c3790c87b49c6b4304283a3df235"
+  },
+  "result": {
+    "summary": "INJ_JUDGE AGREES: clean 1 try, 40-bit frame, CRC-8 62h; table 3 tries, frames of 25 bits (status 2, the extra pulse), 40 bits status 1 (flipped CRC), then status 0; flip_twice 3 tries, status 1, 1, 0; clock 1 try, status 0.",
+    "pass": 4,
+    "fail": 0
+  },
+  "reproduce": "cd fpga/zcu104_demo/g474_inject && python3 judge_inject.py ../../../evidence/board_inject_g474_0eeefc8d_20261123/run/inject.jsonl (prints judge.txt).",
+  "notes": "pass counts the four cases. The G474 runs our firmware; it judges each frame with its EXTI counter and CRC unit. The G474 flash before the run packed with xz (81ee64cc). Times are PC times (KST).",
+  "files": {
+    "board_inject_g474_0eeefc8d_20261123/bitstream.sha256": "2322aba27c4a21f07475c2065f5ed7caaf298d715dcdf1150de45ea1b95eaae4",
+    "board_inject_g474_0eeefc8d_20261123/built_from.txt": "c5b30b125460e9568eea181eea666acb95ac07e0c4b0eed16fd3ed122a30835c",
+    "board_inject_g474_0eeefc8d_20261123/judge.txt": "d0083c42bb6a266d6c5bc0e8f29a0ce2ff15fc51a36aeaf2d3309798d4ff6fc7",
+    "board_inject_g474_0eeefc8d_20261123/logs/flash_backup.log": "da99746b044525f862ada5c3c008a58c8a6ca0481cea11ff0bfa2b79e6611603",
+    "board_inject_g474_0eeefc8d_20261123/logs/flash_inject.log": "59564cbcda72dbcbdb8fd1b5ca71032b0ed29ca612c204629bb16e6bf3328b3a",
+    "board_inject_g474_0eeefc8d_20261123/logs/g474_flash_before_inject.bin.xz": "acaaebccc473c4475bdab20fa8f64a5cdb96dd3a521c4ffb8ed008f605606cfc",
+    "board_inject_g474_0eeefc8d_20261123/logs/run_time.txt": "37e6ec27976d0b2cb55edf0051d1e2018497593ba33e91ceeab988a6c5ddf0f8",
+    "board_inject_g474_0eeefc8d_20261123/run/drive.log": "e023f7e2ba562160115822465544c63cb06a49db4423ab932aebba64bc626d68",
+    "board_inject_g474_0eeefc8d_20261123/run/inject.jsonl": "63db9bb67cbf3ef7483d2f7c3034cdd51e934f1ad67b5e3c8c2754540f77c5b0",
+    "board_inject_g474_0eeefc8d_20261123/stamp/ots_inject_mw_jtag_20261123.sha256": "e88df94ac15f593ba9e9dfac6f3cf4016718a25e9306ffda82847299e54758a7",
+    "board_inject_g474_0eeefc8d_20261123/stamp/ots_inject_mw_jtag_20261123.sha256.ots": "0e8bdca29a37c7b9a8e1a9cd42af259cf9839192088382335de1c43c45a745df",
+    "board_inject_g474_0eeefc8d_20261123/summary.md": "0f7e5592f8ec8b0ce6d03edb4c897873bf654141c59f0fb98ff4857b74e91291"
+  },
+  "outside": []
+}

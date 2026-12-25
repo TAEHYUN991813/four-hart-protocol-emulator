@@ -1,0 +1,28 @@
+{
+ "run": "uart_rate_limit_8c316b21_20261225",
+ "claims": [
+  "C2"
+ ],
+ "proves": "The UART receiver of firmware/uart_gen.pe reads a sender whose bit time is up to 4.0 % short (8E1, 50 ticks a bit) and no more: -3.9 % passes and -4.1 % fails at all 15 sender phases in two simulators. test_uart_rate_tolerance asks for exactly that limit, which is why it can fail under Verilator and pass under Icarus Verilog: they differ only at -4.0 % when the sender's edges fall at the same instant as the chip's clock edges.",
+ "date": "2026-12-25",
+ "commit": {
+  "id": "e80d7aa8",
+  "note": "src/ 8c316b21, the submitted RTL; firmware/uart_gen.pe and test/test_uart.py unchanged since"
+ },
+ "artifact": {
+  "kind": "RTL simulation",
+  "simulator": "Icarus Verilog 11.0 and Verilator 5.053, cocotb 2.0.1"
+ },
+ "result": {
+  "summary": "Sender bit 1,922 ns (-3.9 %): 15 of 15 phases pass in both simulators. 1,920 ns (-4.0 %): 15 of 15 in Icarus, 14 of 15 in Verilator (phase 0 fails). 1,918 ns (-4.1 %): 0 of 15 in both"
+ },
+ "reproduce": "test_uart_limit.py as test/test_uart_limit.py, then the two make commands of the README in test/ of e80d7aa8",
+ "notes": "The slow side (+5 % passes, +6 % fails) comes from the regression and was not measured again.",
+ "outside": [],
+ "files": {
+  "uart_rate_limit_8c316b21_20261225/README.md": "bde5eadb8c72df2a537f301860c04297db22b0428d365dd95a2eaf292bb37d6f",
+  "uart_rate_limit_8c316b21_20261225/limit_icarus.log": "f3f4ade1decb7d374f97a772d7d5e3206f688fed5803f7367dddbe55dd6b6e76",
+  "uart_rate_limit_8c316b21_20261225/limit_verilator.log": "c83f6ff246ddf1117e3012db626aff501122e8e52308214561565c0076540cea",
+  "uart_rate_limit_8c316b21_20261225/test_uart_limit.py": "f6ab1a73c7c11a52b05b1fb46df12daa6fe2597ed394b4deeebb6a94407485cc"
+ }
+}

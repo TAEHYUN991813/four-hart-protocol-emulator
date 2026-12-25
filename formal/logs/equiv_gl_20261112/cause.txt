@@ -1,0 +1,21 @@
+Cause check, 2026-11-12: flip-flop bits of the old int3 run (script of 0a07d60, PDK functional SRAM model on both sides,
+netlist md5 0a081fd1). Counted from gold1.il / gate1.il of that run by cell type; sram_model = cells under i_SRAM_1P_behavioral.
+
+gold1.il: design      $adff            176 bits
+gold1.il: design      $adffe          3021 bits
+gold1.il: sram_model  $dff           16384 bits
+gold1.il: sram_model  $dffe             32 bits
+gold1.il: totals {'design': 3197, 'sram_model': 16416}
+gate1.il: design      $_DFF_PN0_      3195 bits
+gate1.il: sram_model  $dff           16416 bits
+gate1.il: totals {'design': 3195, 'sram_model': 16416}
+
+Old miter (dprove.log of that run):
+miter                         : i/o = 1599/    2  lat =78357  and = 390056  lev = 74
+NBeg = 390056. NEnd = 336245. (Gain =  13.80 %).  RBeg = 78357. REnd = 61569. (Gain =  21.43 %).
+TOTAL       =  4853.96 sec (100.00 %)
+NBeg = 390025. NEnd = 336205. (Gain =  13.80 %).  RBeg = 78352. REnd = 61558. (Gain =  21.43 %).
+miter                         : i/o = 1599/    2(c=1)  lat =61569  and = 336245  lev = 74
+
+New miter, macros cut (int3_0a081fd1/dprove.log):
+miter                         : i/o = 1533/    2  lat =12709  and =  92219  lev = 74

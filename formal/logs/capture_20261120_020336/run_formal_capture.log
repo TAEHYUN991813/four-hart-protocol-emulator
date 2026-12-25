@@ -1,0 +1,58 @@
+src_tree: cd2dce2503ad020f043b728e36ecb34191e150f4
+src_head: c6222f58e8fca9fb141994ab5a74078bb6feb099
+src_dirty: n
+md5 ../src/RM_IHPSG13_1P_1024x16_c2_bm_bist.v: d13f6a6df012ff13335c8156779c1bf8
+md5 ../src/RM_IHPSG13_1P_512x16_c2_bm_bist.v: 18cf1c7fe2b4bd3b475b4d97575ebd3a
+md5 ../src/config.json: 2933b848d45bec25c126bb85499be269
+md5 ../src/pdn_cfg.tcl: c1651b38281621e4eaf8b13e2bcf79c4
+md5 ../src/pe_capture.v: 9d5ba24ab0bc3f749c6ef1aeba4844a2
+md5 ../src/pe_core.v: c92345c230c110f325b685fc6606dd2c
+md5 ../src/pe_dbg.v: 4b63644c7d9028d03eb4fab0c1ed1c43
+md5 ../src/pe_dly.sdc: c75433b385adf93a7f6d2673661f30d6
+md5 ../src/pe_dly.v: aa4668f88ffcb8a3118972aa015d58d0
+md5 ../src/pe_dly_pnr.sdc: 1dd4dea48801188c36bffe1a9b865c44
+md5 ../src/pe_eth_rx.v: 2e8a062c20de7839705dc3a6ac2c34b2
+md5 ../src/pe_eth_tx.v: f5f6b48aecddd14aca6b08433cfa15d3
+md5 ../src/pe_ffmem.v: 0b5e7dd5cac2d4f29be0a6f558d4b773
+md5 ../src/pe_fifo.v: b52a78d13a1c2147a2b9b8f8751a49bc
+md5 ../src/pe_hart_regs.v: a74c15109bd7e95dac3bc66d5f399ea5
+md5 ../src/pe_host_spi.v: a71c53e3fdf58821bc2f1a844ab5ae19
+md5 ../src/pe_mbist.v: 0b921522b970f447a06dd4b7daa6f3aa
+md5 ../src/pe_mbist_col.v: 917c021e8a180be81c9b6a417bb27b36
+md5 ../src/pe_pel.v: 7b664a4d0e9876f5d31cf1c46057458d
+md5 ../src/pe_progmem.v: 8c790bdd8710cf62f2aae519cce96bae
+md5 ../src/pe_progmem1k.v: 41a5bc048eeade507caa01a5579a719e
+md5 ../src/pe_rf.v: d1109537b8c6e8e2206076d21fef5a2c
+md5 ../src/pe_rmii.v: 528a772a80ac164886de8e4fa7d0f356
+md5 ../src/pe_shm.v: 9e0984858a6850b3692c6387c9345cdd
+md5 ../src/pe_spw.v: 1eaead1a9449450beb649977879e5845
+md5 ../src/pe_su.v: 5a7fcaac922a6267c39ad53e338b2c7b
+md5 ../src/pe_tickgen.v: 8aaa561ea575389dae7ea8acc75152bb
+md5 ../src/pe_usb_fs.v: 1c2041308c396b7654cfe9df695a666a
+md5 ../src/project.v: 5d1b345bed572a1982c096f0f9375a7b
+md5 pe_capture_props.sv: f5a4bb2a69159e8bd39685929cf02d0b
+md5 run_formal_capture.sh: 95a04923aaa8c608b232632082cc8c12
+CAPTURE_PROOF PASS (unbounded, every assertion, 38 s)
+CAPTURE_REACH PASS (32-entry fill: trace of 34 clocks found, 3 s)
+CAPTURE_REACH_RING PASS (deep ring drop then trigger at index 64: trace of 70 clocks found, 40 s)
+CAPTURE_REACH_FULL PASS (deep 512-entry fill: trace of 514 clocks found, 30 s)
+MUTANT 1 caught: (deep_on ? 9'd511 : 9'd31) -> (deep_on ? 9'd511 : 9'd30)
+MUTANT 2 caught: last) & mask); -> last) & 8'hff);
+MUTANT 3 caught: dt <= dt + 8'd1; -> dt <= dt + 8'd2;
+MUTANT 4 caught: capview[count[4:0]] <= 1'b1; -> capview[count[4:0] + 5'd1] <= 1'b1;
+MUTANT 5 caught: fb_ok    = (state == S_IDLE) && !ext_busy; -> fb_ok    = !ext_busy;
+MUTANT 6 caught: end else if (stop) begin -> end else if (1'b0) begin
+MUTANT 7 caught:         div     <= 15'd0; ->         div     <= div;
+MUTANT 8 caught: (count[8:0] == {pre_q, 6'd0}) -> (count[8:0] == {pre_q, 6'd1})
+MUTANT 9 caught: (tedge[3] && epin && !elast) -> (tedge[3] && !epin && elast)
+MUTANT 10 caught: (((pins ^ tval) & tmask) == 8'd0) -> (((pins ^ tval) & tmask) != 8'hff)
+MUTANT 11 caught: assign mem_addr  = base + (mem_we ? count[8:0] : draddr); -> assign mem_addr  = mem_we ? base + count[8:0] : draddr;
+MUTANT 12 caught: wire        pause    = ext_busy && !deep_on; -> wire        pause    = ext_busy;
+MUTANT 13 caught: tpos <= count[8:0]; -> tpos <= count[8:0] + 9'd1;
+MUTANT 14 caught: (deep_on ? 9'd511 : 9'd31) -> (deep_on ? 9'd510 : 9'd31)
+MUTANT 15 caught: (wr && !deep_on) -> (wr)
+MUTANT 16 caught: assign mem_we    = wr; -> assign mem_we    = wr && deep_on;
+MUTANT 17 caught: if (arm && deep && !clear) capview <= 32'd0; -> if (1'b0) capview <= 32'd0;
+MUTANT 18 caught: if (fbw && !fbw_word[5]) capview -> if (1'b0) capview
+MUTANT 19 caught: assign view = !vaddr[5] && capview -> assign view = capview
+CAPTURE_MUTANTS PASS (19 caught)

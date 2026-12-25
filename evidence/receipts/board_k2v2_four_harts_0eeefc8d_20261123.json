@@ -1,0 +1,37 @@
+{
+  "run": "board_k2v2_four_harts_0eeefc8d_20261123",
+  "claims": [
+    "C7"
+  ],
+  "proves": "Four harts of the submitted RTL (src/ 333edc3a, bit 0eeefc8d) run at once on the ZCU104 (SPI master through the shift unit, UART, WS2812, DShot600); each protocol decodes to the values sent, each protocol's edges in the joint runs are the same as alone, and with the start phase fixed (a start CTRL byte that carries the soft reset) every capture of all 100 repetitions equals, to the clock, the simulation committed and time-stamped before the run.",
+  "date": "2026-11-23T15:39:50+09:00 to 2026-11-23T15:40:42+09:00",
+  "commit": {
+    "id": "841d497",
+    "branch": "int8_su_tests",
+    "note": "bit 0eeefc8d built from a worktree of e28ae09 (src/ 333edc3a), loop mode (PADS bit 16). four_seq_v2.py, four_board_v2.py, images_v2.json (sha256 44b5bce5), prediction_four_v2_20261123.json (sha256 91f6a947) and test/test_four_board_v2.py of 0ed3723, stamped 15:39:01 KST (841d497); judge_four.py and four_decode.py of version 1 (5df1950, stamped 14:39 KST), unchanged. Version 2 was made after the result of version 1 (board_k2_four_harts_0eeefc8d_20261123, FOUR_JUDGE DIFFERS) was known. Prepared by sub3, run by the director's session; the copies run are byte for byte the files of the repository."
+  },
+  "artifact": {
+    "kind": "FPGA bitstream",
+    "file": "02_FPGA_BUILD/zcu104_demo_int8su_spis_e28ae09/zcu104_demo.bit",
+    "md5": "0eeefc8d7c914201bb3085b476621719",
+    "sha256": "e722247ddf42f37734acbc5419a428047743c3790c87b49c6b4304283a3df235"
+  },
+  "result": {
+    "summary": "FOUR_JUDGE AGREES (judge_four.py, --min-repeat 100, with the version 2 prediction and images): 100 complete repetitions of 10 runs, 100 of 100 equal to the prediction entry for entry (512 entries, capture state, no late flag, SPI bytes) and passing the decoding checks: SPI MOSI 3c a5 0f f0 55 aa 81 7e, UART 4hrt, WS2812 10 80 01 a5 3c 0f (16/32, 64), DShot 82c6 (32/62, 84), each protocol's joint edges the same as alone, the nop control moving DShot by 2 clocks and WS2812 not, joint_a_again equal to joint_a, and the runs with one clock of host delay equal to those without.",
+    "pass": 1000,
+    "fail": 0
+  },
+  "reproduce": "xz -dk evidence/board_k2v2_four_harts_0eeefc8d_20261123/four_board_v2.log.xz; cd fpga/zcu104_demo/four_harts && python3 judge_four.py ../../../evidence/board_k2v2_four_harts_0eeefc8d_20261123/four_board_v2.log prediction_four_v2_20261123.json images_v2.json (prints judge.txt). Board: fpga/zcu104_demo/four_harts/README.md, Version 2. Simulation: from test/, make -B NODUMP=1 COCOTB_TEST_MODULES=test_four_board_v2.",
+  "notes": "pass counts the 1000 runs (100 repetitions of 10) equal to the prediction entry for entry. The board log is packed with xz (MD5 of the text: 6495ca1a). No device receives the signals (loop mode: MISO reads high, the SPI bytes stored are FF); the judge is the chip's own capture memory. Times are PC times (KST).",
+  "files": {
+    "board_k2v2_four_harts_0eeefc8d_20261123/bitstream.sha256": "2322aba27c4a21f07475c2065f5ed7caaf298d715dcdf1150de45ea1b95eaae4",
+    "board_k2v2_four_harts_0eeefc8d_20261123/built_from.txt": "c5b30b125460e9568eea181eea666acb95ac07e0c4b0eed16fd3ed122a30835c",
+    "board_k2v2_four_harts_0eeefc8d_20261123/four_board_v2.log.xz": "8505f7a732128e6490e4e611a27a55b1ef7922387b196acc8fe41affee5fb5c6",
+    "board_k2v2_four_harts_0eeefc8d_20261123/judge.txt": "0de284c4292dbf327518eb6c9703f296ae824e10adad31dba0fc1a91a5166912",
+    "board_k2v2_four_harts_0eeefc8d_20261123/logs/board_stdout.txt": "bbd999d8c70a62b47b6a5d683bfce753f59bba0d20c2b70f0c158f2fc313693a",
+    "board_k2v2_four_harts_0eeefc8d_20261123/logs/run_time.txt": "0a4b559ce71eeccbdc5781b05432a31300fd97e1ec48e4181113792d32aa86a4",
+    "board_k2v2_four_harts_0eeefc8d_20261123/meta.txt": "9c3430df8feef1542cd036c9082b4e74c5948b2e634b3efea2d526f4c4918e42",
+    "board_k2v2_four_harts_0eeefc8d_20261123/summary.md": "0bab0a72eb7203e7eed40a08b9a05d27f955dc76c47a39c59e62d9df30212880"
+  },
+  "outside": []
+}

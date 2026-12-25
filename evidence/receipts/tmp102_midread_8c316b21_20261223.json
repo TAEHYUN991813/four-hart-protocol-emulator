@@ -1,0 +1,34 @@
+{
+ "run": "tmp102_midread_8c316b21_20261223",
+ "claims": [
+  "C2"
+ ],
+ "proves": "A two-byte read of the tmp102 temperature register is one conversion result even when a conversion ends during the read (21 offsets across the read), with the firmware fixed on 2026-12-23; before the fix two of the 21 reads gave the MSB of one result and the LSB of the other.",
+ "date": "2026-12-23",
+ "commit": {
+  "id": "bb439ea9",
+  "branch": "fw/midread-20261224",
+  "note": "src/ 8c316b21; the firmware and test of this folder's commit",
+  "tests": "self"
+ },
+ "artifact": {
+  "kind": "RTL simulation",
+  "simulator": "Icarus Verilog, cocotb 2.0.1",
+  "command": "make -B NODUMP=1 COCOTB_TEST_MODULES=test_tmp102 COCOTB_TESTCASE=test_tmp102_read_across_conversion_end"
+ },
+ "result": {
+  "summary": "before the fix FAIL (2 of 21 mix), after the fix PASS (21 of 21 one result, 2 with the store between the bytes)"
+ },
+ "reproduce": "the command above in test/ of this commit; firmware/tmp102.pe of the parent commit for the run before the fix",
+ "notes": "Run 1 compared with the raw input values instead of the 12-bit result format; it is kept as the first run with wrong expected values (README.md). Runs 2 and 3 on window-mini (WSL), whose logs name that machine's home folder.",
+ "outside": [],
+ "files": {
+  "tmp102_midread_8c316b21_20261223/1_before_fix_expected_values_wrong.log": "0241dfeba3304e1490ff7ad3853fb8c4e3c405687b5dd054653da18b8c1ce798",
+  "tmp102_midread_8c316b21_20261223/1_inputs.sha256": "da55759c73499f3b4da422b13234d2dee13628aea40219cd0e75c27c01557b5a",
+  "tmp102_midread_8c316b21_20261223/2_before_fix.log": "21c487c3bb96ca24d6cb6237b8f1b49c18694732ecd06d6ce2f7949db4f8d0cf",
+  "tmp102_midread_8c316b21_20261223/2_inputs.sha256": "5556727c19cd69615f23f7bb196fe16cf2119ab5e3f9fbb01e0007320356d0d2",
+  "tmp102_midread_8c316b21_20261223/3_after_fix.log": "028c42e702150b416f29fef9c3fb60e37b8c5bac71d22ca434df16aef344a798",
+  "tmp102_midread_8c316b21_20261223/3_inputs.sha256": "21ba791888fde34b61fb5d484b530fd629ed857d565fafa53835b3400b54d4f0",
+  "tmp102_midread_8c316b21_20261223/README.md": "b91130785daae356824b516995a08abb2eb7d13b2153ed52f1d9fd22e029bd09"
+ }
+}

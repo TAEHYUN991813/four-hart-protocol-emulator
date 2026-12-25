@@ -1,0 +1,72 @@
+{
+  "run": "board_newfw_278a2d1c_20261223",
+  "claims": [
+    "C7"
+  ],
+  "proves": "The firmware of c1050123 (spi_device_mode, can_gen with the intermission fix, modbus256, modbus_master256, dmx512_tx, dmx512_rx) replayed on the v2 replayer bit 278a2d1c (FPGA emulation of src a3aca5e2 on the ZCU104, Y0 to Y3) gives the simulated chip outputs: attempt 2 PASS 2 of 2 runs (8 rows BOARD_OWN_JUDGE:PASS, 2 controls PASS, 8 expected-value controls FAIL, 4 input controls CONTROL_OK), after attempt 1 NOT_PASS (one input control CONTROL_BAD from a fixed-prediction rule, one NOTRUN). Not a chip; partner devices are replayed cocotb models",
+  "date": "2026-12-23T07:07+09:00 (attempt 1) and 07:57 to 08:31+09:00 (attempt 2)",
+  "commit": {
+    "id": "c1050123",
+    "branch": "v2/docs-wip-20261222",
+    "note": "firmware and expectations from the v2 RTL simulation of the c1050123 firmware; bit 278a2d1c994ea6c3463ab6af754ea967 (replayer); rule of the input controls changed after attempt 1 by ADD1, stamped before attempt 2; the bit's src tree is 6e63a908 (commit 886ffd37), which differs from a3aca5e2 in one line of config.json"
+  },
+  "artifact": {
+    "kind": "FPGA bitstream",
+    "bit_md5": "278a2d1c994ea6c3463ab6af754ea967"
+  },
+  "result": {
+    "summary": "attempt 2: PASS 2 of 2 runs, max VCCINT 4,625 mA; attempt 1: NOT_PASS (INCOMPLETE: nf_mb_slave256__in CONTROL_BAD, nf_dmx_univ__in NOTRUN)",
+    "runs": 2,
+    "pass": 2
+  },
+  "reproduce": "GATE/v2_20261220/board_newfw: bash NEWFW_R2_GO (run_board_newfw_r2.sh) with the bit and the board as in registration/",
+  "notes": "ILA captures (291 MB) stay in 40_BOARD_EVIDENCE_20261119/board_newfw_278a2d1c_20261223_0707 and _0757; this folder keeps the verdicts, result lines, judge outputs of the input controls, the registration and the r2 tools. nf_mb_slave256__in matched the phase table at three phases (2750, 6314, 5790).; absolute paths in 11 copied text files were replaced with placeholders (README.md, _subs.txt; original_files.sha256 has the SHA-256 before the replacement), and the stamped registration/SHA256SUMS_board_newfw.txt is left out (its SHA-256 in _subs.txt, its .ots kept)",
+  "outside": [],
+  "files": {
+    "board_newfw_278a2d1c_20261223/README.md": "5731c7c69a4d7d6db27f5800533b1fac5936068d375612726e80c96f1006bddc",
+    "board_newfw_278a2d1c_20261223/_subs.txt": "5a6788d7a0a3ba74ad7f69078f2b51740e43d6f399d7fbd5b77246d15df2237f",
+    "board_newfw_278a2d1c_20261223/attempt1_0707/nf_can_gap125__in.judge.txt": "da682536a4cb0cedd112685f6c5c40a45ae9d13ed53e1670571b59a80657db43",
+    "board_newfw_278a2d1c_20261223/attempt1_0707/nf_dmx_univ__in_w0.ila.log": "13efb4fe45b3ce1c3389882e43109b3d83225bc9947c8a464aff8178353c4f58",
+    "board_newfw_278a2d1c_20261223/attempt1_0707/nf_mb_slave256__in.judge.txt": "90b9e23186635980edb956c7274355afd1b975e86ecdf3b4b0b3466ad50f2a47",
+    "board_newfw_278a2d1c_20261223/attempt1_0707/nf_spi_mode__in.judge.txt": "dac2cda533af914d3b2139d500c7ac40db5a34cfbe280c2fbc5819a9300f9271",
+    "board_newfw_278a2d1c_20261223/attempt1_0707/run1.verdict": "e91913e69793f449b7539bce93971dd5292a4afa2b44c80db73b073c215893af",
+    "board_newfw_278a2d1c_20261223/attempt1_0707/run1_RESULT_lines.txt": "d9271fff96c3a98e43411c6e8a90541252f153ec3975746a40b0b8b29df0242d",
+    "board_newfw_278a2d1c_20261223/attempt1_0707/steps.log": "8fb58e770a64582d0f01bd080dbc81c477d68f1be460d4e5c26f2866be6138cb",
+    "board_newfw_278a2d1c_20261223/attempt2_0757/mon_summary.txt": "16139a49ad99513d287a4fcfce833417837a28f10ca3af04477818de665bfce8",
+    "board_newfw_278a2d1c_20261223/attempt2_0757/run1/RESULT_lines.txt": "6698b8bc39d4ac8f8e8801b9d3f6fc80dc4bfe75bd2652d1a4d2e38fed5da589",
+    "board_newfw_278a2d1c_20261223/attempt2_0757/run1/nf_can_gap125__in.judge.txt": "abdbb453399851cde01ee973c35508a3bb9172abd033daa3c2d78870163e3bd0",
+    "board_newfw_278a2d1c_20261223/attempt2_0757/run1/nf_dmx_univ__in.judge.txt": "d257d3253aa54958fad30ae812e0b8a153c9646aae4322794921bc7819f7887d",
+    "board_newfw_278a2d1c_20261223/attempt2_0757/run1/nf_mb_slave256__in.judge.txt": "5a3edaa7805f38e5439bf8f82cbb18ece68a77a8c86e0fdd56a7682f1b5c410f",
+    "board_newfw_278a2d1c_20261223/attempt2_0757/run1/nf_spi_mode__in.judge.txt": "7c8c108b4aecc737bbca5ea859f38759c2ea1b23bac0c9ca121db56134739688",
+    "board_newfw_278a2d1c_20261223/attempt2_0757/run1/run1.verdict": "679b0dd2a85837213631d987bb1e9ebc01178a99719b5d76b93d2d6a9533d348",
+    "board_newfw_278a2d1c_20261223/attempt2_0757/run2/RESULT_lines.txt": "2b1c278b5ff2888caee0e3595a71d281430112215e05900bf1bf7c26e2b55c8c",
+    "board_newfw_278a2d1c_20261223/attempt2_0757/run2/nf_can_gap125__in.judge.txt": "a3c14f6c5156f8781bfb78f7fbb3dbe79cabc5f78b4bf2bf6a12f9f6110a8ada",
+    "board_newfw_278a2d1c_20261223/attempt2_0757/run2/nf_dmx_univ__in.judge.txt": "9f5d54bc3ca1618f0760de1165b12168241db9e772a0711897a1c436136fa6bd",
+    "board_newfw_278a2d1c_20261223/attempt2_0757/run2/nf_mb_slave256__in.judge.txt": "736800f725571d1585a5ac9b2856e7d574a6eb283e24d51c535cfadd8e74bd09",
+    "board_newfw_278a2d1c_20261223/attempt2_0757/run2/nf_spi_mode__in.judge.txt": "eb52522b44f8eea148227d7e63c9e6941e9b93de067cd7d9b2e5a785496f387e",
+    "board_newfw_278a2d1c_20261223/attempt2_0757/run2/run2.verdict": "49cc3371ffd3019ba588325638e3278db62c46d8b898dbdc7e72053cb22dc7a0",
+    "board_newfw_278a2d1c_20261223/attempt2_0757/steps.log": "aedd20c583daf3ab3eac111e0ad3025b1323ff8c78a8017d7219f5ce61e46384",
+    "board_newfw_278a2d1c_20261223/original_files.sha256": "01832ee4e5563c3402186033d671bc4cb420f501b9def3745c4e1cb7c24210c4",
+    "board_newfw_278a2d1c_20261223/phase_tables/nf_can_gap125__in.phase.json": "b25c384186eacd4e153932c7bb82ca3c4f3bae46b3a8fe6935c715bba08f821f",
+    "board_newfw_278a2d1c_20261223/phase_tables/nf_can_gap125__in.predict": "93e29b267d5cd57e5251bc2bc942afce29e240a0769e0fba523b7e211e3a58d9",
+    "board_newfw_278a2d1c_20261223/phase_tables/nf_dmx_univ__in.phase.json": "4bcb60b7092f5378f2b2f2eaea8a6b21573df4004027279d792f1c0742540d9c",
+    "board_newfw_278a2d1c_20261223/phase_tables/nf_dmx_univ__in.predict": "3f0d57be4b69d594cf8c3ed9d8c980132ab861d64c201d0d8f49f651d8230b5f",
+    "board_newfw_278a2d1c_20261223/phase_tables/nf_mb_slave256__in.phase.json": "e5e8c2adf4ed67427e807aec6434da1271fadda2d997fd2ba70226547362f782",
+    "board_newfw_278a2d1c_20261223/phase_tables/nf_mb_slave256__in.predict": "d8e2bf4ec169780a1954599fc9a549f28e4bccab83eb5765e0022bbddfd78c78",
+    "board_newfw_278a2d1c_20261223/phase_tables/nf_spi_mode__in.phase.json": "7b4d9903369db998a29a0b915ea517188c48548dcd465817544b6d82eeb8a692",
+    "board_newfw_278a2d1c_20261223/phase_tables/nf_spi_mode__in.predict": "593c9d3f8639a623ebb9226f514389f76b81d9ee6a86c3a7279ec5969d181fbe",
+    "board_newfw_278a2d1c_20261223/r2_tools/NEWFW_R2_GO": "85616a27b1f5a054cc73917846c0bdf6727343ffba734e416242bb4c83de2c3d",
+    "board_newfw_278a2d1c_20261223/r2_tools/first_mismatch_r2.py": "56120dc71aba6c1c74edfcee16fa8e7c5c32618f624ff561491f52d8d536c47c",
+    "board_newfw_278a2d1c_20261223/r2_tools/phase_scan.py": "e9eb080efa4f4fd3c18f562279f87e0ea323c0911846910d8d6e813037a830ab",
+    "board_newfw_278a2d1c_20261223/r2_tools/run_board_newfw_r2.sh": "368b0e0cad16f8b7e99a67b8ba2621a5f76af0e6b291d2c2edebe11a59b0ccb3",
+    "board_newfw_278a2d1c_20261223/r2_tools/run_replay_newfw_r2_y03.sh": "b89da0d4da072c8c7a39fc6c4c1e5ebeedf7dae46e2313338d10fcb9e86855a3",
+    "board_newfw_278a2d1c_20261223/registration/NOTE_ADD1_spi_scan.md.txt": "20bca02e25aefe237c24354098f40b60c1a339cc27243873b47123c4eb854eda",
+    "board_newfw_278a2d1c_20261223/registration/PREREG_board_newfw.md.txt": "c8957e55de210bce87546cf15e92032542fb46823834214f2999deeb3f060049",
+    "board_newfw_278a2d1c_20261223/registration/PREREG_board_newfw_ADD1.md.ots": "e7ee2dc4cfc6c6f0974cf3a1ad47a62091eae0ed4ef40af0fb37a6f1a106403a",
+    "board_newfw_278a2d1c_20261223/registration/PREREG_board_newfw_ADD1.md.txt": "c05c064dde2d5ecb5f1ecad03e1b7f74f1b095775454e1c6e36f238380c92ccd",
+    "board_newfw_278a2d1c_20261223/registration/SHA256SUMS_board_newfw.txt": "16cf4e2d229b768353bc7bab1b4a0b6c1f3df65bed53fd502bbc5d11600f543e",
+    "board_newfw_278a2d1c_20261223/registration/SHA256SUMS_board_newfw.txt.ots": "cc0d0164ace719763b4f2e4bcaf52fcfd9e2e1588b1e0134bf0bc5ab35c73d91",
+    "board_newfw_278a2d1c_20261223/registration/SHA256SUMS_board_newfw_r2.txt": "e045d79f2178719664e8d5d0dc4f4ac9eacc197df8c74edda772db99f2607783",
+    "board_newfw_278a2d1c_20261223/registration/SHA256SUMS_board_newfw_r2.txt.ots": "fe5c272e1eaab838109d5616e42e1a17bc85d8a1a29b3ea6cab723e91bcca9df"
+  }
+}

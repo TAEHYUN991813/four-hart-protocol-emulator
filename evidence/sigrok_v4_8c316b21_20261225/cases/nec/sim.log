@@ -1,0 +1,33 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/trees/sigrok_v4_b/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -I/home/th/jane_sim/trees/sigrok_v4_b/test/../src -s edge_log -f sim_build/rtl/cmds.f  /home/th/jane_sim/trees/sigrok_v4_b/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/trees/sigrok_v4_b/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/trees/sigrok_v4_b/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/trees/sigrok_v4_b/test/../src/project.v /home/th/jane_sim/trees/sigrok_v4_b/test/../src/pe_core.v /home/th/jane_sim/trees/sigrok_v4_b/test/../src/pe_pad.v /home/th/jane_sim/trees/sigrok_v4_b/test/../src/pe_tickgen.v /home/th/jane_sim/trees/sigrok_v4_b/test/../src/pe_hart_regs.v /home/th/jane_sim/trees/sigrok_v4_b/test/../src/pe_ffmem.v /home/th/jane_sim/trees/sigrok_v4_b/test/../src/pe_rf.v /home/th/jane_sim/trees/sigrok_v4_b/test/../src/pe_shm.v /home/th/jane_sim/trees/sigrok_v4_b/test/../src/pe_progmem.v /home/th/jane_sim/trees/sigrok_v4_b/test/../src/pe_progmem1k.v /home/th/jane_sim/trees/sigrok_v4_b/test/../src/pe_fifo.v /home/th/jane_sim/trees/sigrok_v4_b/test/../src/pe_capture.v /home/th/jane_sim/trees/sigrok_v4_b/test/../src/pe_hostif.v /home/th/jane_sim/trees/sigrok_v4_b/test/../src/pe_pel.v /home/th/jane_sim/trees/sigrok_v4_b/test/../src/pe_dly.v /home/th/jane_sim/trees/sigrok_v4_b/test/../src/pe_dbg.v /home/th/jane_sim/trees/sigrok_v4_b/test/../src/pe_mbist.v /home/th/jane_sim/trees/sigrok_v4_b/test/../src/pe_mbist_col.v /home/th/jane_sim/trees/sigrok_v4_b/test/../src/pe_pblock.v /home/th/jane_sim/trees/sigrok_v4_b/test/../src/pe_pulse.v /home/th/jane_sim/trees/sigrok_v4_b/test/../src/pe_frule.v /home/th/jane_sim/trees/sigrok_v4_b/test/../src/pe_sym.v /home/th/jane_sim/trees/sigrok_v4_b/test/tb.v /home/th/jane_sim/trees/sigrok_v4_b/test/edge_log.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_ir COCOTB_TESTCASE=test_nec_rx_real COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -none +edgelog=/home/th/jane_sim/sigrok_v4/work_b/nec/edges.log 
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798148763
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns WARNING  py.warnings                        /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/_init.py:102: DeprecationWarning: COCOTB_TESTCASE is deprecated in favor of COCOTB_TEST_FILTER
+                                                          _setup_regression_manager()
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_ir.test_nec_rx_real (1/1)
+                                                            nec_rx.pe on hart 1 at the real NEC times: one frame and one repeat code.
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/nec_rx.pe sha256=ea15ccd5dd04e09d words=90 defines=0
+74557240.00ns INFO     cocotb.tb                          IR nec real times 0x10/0xEF: 10 ef ef 10 status 0
+88394120.00ns INFO     cocotb.tb                          IR nec rx real: frame and repeat code at the real times, late flags 0
+88418740.00ns INFO     cocotb.regression                  test_ir.test_nec_rx_real passed
+88418740.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                          ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **************************************************************************************
+                                                          ** test_ir.test_nec_rx_real       PASS    88418740.00        4421.07      19999.39  **
+                                                          **************************************************************************************
+                                                          ** TESTS=1 PASS=1 FAIL=0 SKIP=0           88418740.00        4421.09      19999.30  **
+                                                          **************************************************************************************
+VCD info: dumping is suppressed.
+make[1]: Leaving directory '/home/th/jane_sim/trees/sigrok_v4_b/test'

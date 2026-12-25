@@ -1,0 +1,56 @@
+{
+  "run": "fw_v2_c1050123_20261223",
+  "claims": [
+    "C2"
+  ],
+  "proves": "The firmware merged by c1050123 passes its cocotb modules on the submitted RTL src a3aca5e2: the six modules that load can_gen.pe (intermission fix, 520 words), 35 tests, and modbus256, dmx512, spi_device_mode, spi_master_mcs run again on c1050123, 40 tests; 75 of 75 pass. The old can_gen against the new third-bit test fails, as the control; the two CAN controls tied to the fix are caught",
+  "date": "2026-12-23 (can chain3 ended 06:15+09:00; modules 07:18 to 08:33+09:00)",
+  "commit": {
+    "id": "c1050123",
+    "branch": "v2/docs-wip-20261222",
+    "note": "run on a copy of 9360aa2c (fw/can-gen-ifs-20261223); every file the CAN modules read is the same blob in c1050123 (README.md of this folder); src tree a3aca5e2"
+  },
+  "artifact": {
+    "kind": "RTL simulation",
+    "simulator": "Icarus Verilog 13.0, cocotb 2.0.1",
+    "command": "make -B NODUMP=1 COCOTB_TEST_MODULES=<module> per run on the second PC, core 11, one at a time (can/chain3.sh)"
+  },
+  "result": {
+    "summary": "10 modules, 75 tests, 75 pass, 0 fail, 0 skipped, every make status 0; control third_old 1 FAIL as intended; CAN controls: 2 of 2 tied to the fix, and the other 17 (controls_can_tx 4, controls_can_fc 9, controls_can_j7 4) caught on linux-mini",
+    "runs": 10,
+    "tests": 75,
+    "pass": 75,
+    "fail": 0,
+    "skip": 0
+  },
+  "reproduce": "on a checkout of c1050123, in test/, the make lines of can/chain3.sh",
+  "notes": "Plain logs; results.xml was not kept. can/: run on a copy of 9360aa2c whose files read by the CAN modules are the blobs of c1050123 (README). modules/: run on git archive c1050123, taehyun core 11, 2026-12-23 07:18 to 08:3x. controls/: the two CAN controls of controls_can_tx.sh tied to the fix (tx_blind_sof, rx_idle_gap), both caught. The other 17 CAN controls ran on linux-mini on a copy equal to c1050123 in its CAN firmware, CAN tests, control scripts and src/ (36 files by MD5); controls/rest_summary.txt holds their verdict lines, and the full logs (with work-machine paths) stay outside, listed in controls/rest_original_files.sha256.",
+  "outside": [],
+  "files": {
+    "fw_v2_c1050123_20261223/README.md": "7ad9e57ed4d38601daee828e599e0c945a97269265f05c436fe7f95079216083",
+    "fw_v2_c1050123_20261223/can/chain3.sh": "c6bffdee04ad85d3b61a957f46aa878644bb52591966113cd8ae025d33cea659",
+    "fw_v2_c1050123_20261223/can/chain3.txt": "293728df5ac61c90871d8c6b088e539d32dfc2d0b58c7c3351a4f51f96fe209e",
+    "fw_v2_c1050123_20261223/can/gap_final.log": "7c584db7f0cb35e6c87893ea8ad91619eea79bfa8cc91106204bbdc20ee26aea",
+    "fw_v2_c1050123_20261223/can/reg_can_b500.log": "510cee024030b9b473b943275ad4e2c43d4cf54668de7ea94939e7381eade696",
+    "fw_v2_c1050123_20261223/can/reg_can_dist.log": "58af9afae07e7c609fb0645f16dbc441715a318fe34306a03894d6bb6b6639ac",
+    "fw_v2_c1050123_20261223/can/reg_can_fc.log": "0b6dfa7125dc93bee9ad7986ff3b63b6848e517d61db884e0264b0a21af16c0c",
+    "fw_v2_c1050123_20261223/can/reg_can_gen.log": "0ee0eced0cf0381952a39b1e92c01045da31a462afc9374703b922715a2b4171",
+    "fw_v2_c1050123_20261223/can/reg_can_j7.log": "a11598cd08610d66750f9291e464999c359765734e3d7cf5e9b96fdbb0c2197b",
+    "fw_v2_c1050123_20261223/can/reg_inject_can.log": "27a3ef309e1b7becb9b3f178e597b2497e53004cccb708020ca4ffe83b45a6c2",
+    "fw_v2_c1050123_20261223/can/third_old.log": "d75814a399a3c76098c437b96e0b399366a88b68ce4a1e3030a317903c4d88a0",
+    "fw_v2_c1050123_20261223/can/tree_blobs_taehyun.txt": "76af70864468fd23dca9dd8e65a3a1b5586b468b1d399f1a511e8b50778b4276",
+    "fw_v2_c1050123_20261223/controls/controls_can_tx.out": "d225e942d40b5573e875ae9a675575a4677fe46ca905729707ce690c61085ab9",
+    "fw_v2_c1050123_20261223/controls/rest_original_files.sha256": "1603d14e2254537b4f6541c737b111d3b7136f13270645727420ec213eae89b9",
+    "fw_v2_c1050123_20261223/controls/rest_summary.txt": "d71aaff503a1a369c5a5da5b7a6ddc24cef161c69cd0caea6ec267f095c1e31c",
+    "fw_v2_c1050123_20261223/controls/rx_idle_gap.log": "9c1ac1cc4e65d9c20b3d197579616f0d3e0b2155d86e7964845459766cee10ce",
+    "fw_v2_c1050123_20261223/controls/summary.txt": "bc6e991f8c8ef620bfada37f39a9a15596a0999939171600fcc1ac7b5c67e1d7",
+    "fw_v2_c1050123_20261223/controls/tx_blind_sof.log": "44f5fc1752e303cbe96fa500c600f034e111025bde71ea21b5a03ed2fdfcb980",
+    "fw_v2_c1050123_20261223/modules/blobs_c1050123.txt": "4a6b9784433e80040c65fee7c13b8d1bef1e71b428a2a4b5aa70cecaae79640f",
+    "fw_v2_c1050123_20261223/modules/evid_c1050123_c11_sub2.sh": "cd2fac3f1d97da6decc0919beb9ec733e0246ffac2670b0b080eb1d7c46fdbd3",
+    "fw_v2_c1050123_20261223/modules/summary.txt": "307ff9dc695e8d791a763e63b3151e8ed68dfb3e2fb899bf83d9d948f1676c99",
+    "fw_v2_c1050123_20261223/modules/test_dmx512.log": "b7f7ebcff277f0b6763bef18e69d60aa430d5a1aa2ff69c82d7ae1153d6e373c",
+    "fw_v2_c1050123_20261223/modules/test_modbus256.log": "1afec9d055cb8e4cd1f31abc4d851d7cc67b0ab32e4c1195d5aee372404d62fa",
+    "fw_v2_c1050123_20261223/modules/test_spi_device_mode.log": "465492ada3f32fb4234a54f0ad3c2c6da8b580e5a4062aed41dfc8fb8e26048b",
+    "fw_v2_c1050123_20261223/modules/test_spi_master_mcs.log": "3c80cd034a68bb0e6f44a10226481898ff8f0dfa10b7238d908f229cd9e5a0b2"
+  }
+}

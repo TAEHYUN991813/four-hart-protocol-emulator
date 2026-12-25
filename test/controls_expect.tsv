@@ -1,0 +1,479 @@
+# tools/ctl_apply.sh: where each control's edit lands, for the controls a full run found caught (rerun on fb566984, GATE controls_rerun_fb566984_1224; the r5 fixes from their runs on linux-mini)
+test/controls.sh	r1_shared_reg	src/pe_core.v	7b184b1d508e6275 outA    <= outB_n; @ end else begin
+test/controls.sh	r1_no_hart1_oe	src/pe_core.v	19a39217c371cfb4 assign own_oe   = oeA_n | oeB_n; @ `endif
+test/controls.sh	r1_high_wins	src/pe_core.v	8d8f4c3ec3c26694 wire [7:0] want_out   = soft_rst ? 8'd0 : (drive_high & ~drive_low); @ `endif
+test/controls.sh	r1_shared_reg_tt	src/pe_core.v	7b184b1d508e6275 outA    <= outB_n; @ end else begin
+test/controls.sh	r1_fire_wrong_hart	src/pe_core.v	cce71d21f44e8eeb if (pel_fire_hart == slot) outA_n[pel_fire_pin] = pel_fire_val; @ if (pel_fire && !pel_fire_oe) begin
+test/controls.sh	w12_up_both	src/pe_pad.v	4fa03e7e708cda54 wire [7:0] up_first   = ~pin_oe & ~pe & want_oe & want_out; @ );
+test/controls.sh	w12_down_both	src/pe_pad.v	0df7eb89e3b53dbc wire [7:0] down_first =  pin_oe &  pe & ~want_oe; @ );
+test/controls.sh	w11_waitp2_no_pin2	src/pe_core.v	821892bd46eed22d wire       pin2_hit = ins[5] && (pins_in[rd] == ins[4]); @ `endif
+test/controls.sh	w11_waitp2_c_pin_a	src/pe_core.v	d0b8adae46fa8c6e if (ins[5] && !ins[3]) c_d = pin2_hit; @ if (ins[3] ? m_hit : (pin_val == val || pin2_hit)) begin
+test/controls.sh	w11_eeprom_no_pin2	src/pe_core.v	821892bd46eed22d wire       pin2_hit = ins[5] && (pins_in[rd] == ins[4]); @ `endif
+test/controls.sh	r2_adc_no_cin	src/pe_core.v	5688229d99265a22 wire [8:0] sum    = {1'b0, rd_val} + {1'b0, is_sub ? ~alu_b : alu_b} + {8'd0, is_sub ^ use_c}; @ `endif
+test/controls.sh	r2_sbc_no_borrow	src/pe_core.v	5688229d99265a22 wire [8:0] sum    = {1'b0, rd_val} + {1'b0, is_sub ? ~alu_b : alu_b} + {8'd0, is_sub ^ use_c}; @ `endif
+test/controls.sh	r2_rlc_fill0	src/pe_core.v	98bd2af0340128c1 rf_wdata = {rd_val[6:0], alu_x && c_q}; @ 3'd6: begin
+test/controls.sh	r2_rrc_fill0	src/pe_core.v	459949d00c0f6c53 rf_wdata = {alu_x && c_q, rd_val[7:1]}; @ default: begin
+test/controls.sh	r2_par_7bit	src/pe_core.v	b64f699e571ff886 if (alu_x && (alu_f == 3'd0 || alu_f == 3'd3 || alu_f[2:1] == 2'b10)) c_d = ^rf_wdata; @ OP_ALU: begin
+test/controls.sh	r2_par_not_and	src/pe_core.v	b64f699e571ff886 if (alu_x && (alu_f == 3'd0 || alu_f == 3'd3 || alu_f[2:1] == 2'b10)) c_d = ^rf_wdata; @ OP_ALU: begin
+test/controls.sh	r2_jtab_no_plus1	src/pe_core.v	252dc98f362eff38 BR_JTAB: pc_d = {pc_q[9], pc_q[8:0] + {1'b0, rs_val} + 9'd1}; @ case (cond)
+test/controls.sh	r2_jtab_8bit	src/pe_core.v	252dc98f362eff38 BR_JTAB: pc_d = {pc_q[9], pc_q[8:0] + {1'b0, rs_val} + 9'd1}; @ case (cond)
+test/controls.sh	c_ljmp_9bit	src/pe_core.v	fe35ac298ebb9ba7 pc_d = ins[9:0]; @ if (ins[11]) begin
+test/controls.sh	c_wrap_10bit	src/pe_core.v	c2a8376b9495f964 wire [9:0]  pc_inc = {pc_q[9], pc_q[8:0] + 9'd1}; @ );
+test/controls.sh	c_near_segment0	src/pe_core.v	83068557028ae985 wire [9:0]  pc_tgt = {pc_q[9], target}; @ );
+test/controls.sh	c_ldx_page_ignored	src/project.v	17d7eb8b50383ffc wire [9:0]  shm_addr = dm_x ? {dm_page, dm_addr} : dm_ram ? {3'b000, dm_addr[6:0]} : {2'b10, fb_off}; @ );
+test/controls.sh	c_start1_bit9_lost	src/pe_hostif.v	98d57087304b86c9 else start1 <= {start1[1:0], rx_byte}; @ S_START1B: begin
+test/controls.sh	a_gpo_core1_wins	src/pe_core.v	f1b0ee6bc32a5328 if (peer_gpo_we && !gpo_we) gpo <= peer_gpo; @ end else begin
+test/controls.sh	a_peer_fifo_own	src/project.v	3f964f32819a4c9e .pin_data (p10_rdata), @ `endif
+test/controls.sh	a_pads_core0_only	src/pe_core.v	ecdec41d29f0a82d wire [7:0] drive_low  = own_low | peer_low; @ `endif
+test/controls.sh	a_start3_ignored	src/pe_hostif.v	4582189685e348df if (hstart3) start3 <= {2'b0, rx_byte}; @ S_START1: begin
+test/controls.sh	a_chip_peer_own	src/project.v	3f964f32819a4c9e .pin_data (p10_rdata), @ `endif
+test/controls.sh	a_chip_gpo_core1_wins	src/pe_core.v	f1b0ee6bc32a5328 if (peer_gpo_we && !gpo_we) gpo <= peer_gpo; @ end else begin
+test/controls.sh	a_chip_sel_core1_wins	src/pe_core.v	1fb51ada982d3eef if (peer_sel_we && !sel_we) begin @ end else begin
+test/controls.sh	r2_tpre_ignored	src/pe_core.v	e25244b48f07a156 tmr_d      = (tmr_q != 16'd0 && !frz_q && ptick) ? tmr_q - 16'd1 : tmr_q; @ always @* begin
+test/controls.sh	r2_tend_any_tick	src/pe_core.v	cc9aec53f96ae791 assign     tmr_end  = tmr_zero && ptick; @ `endif
+test/controls.sh	r2_tset_keeps_pre	src/pe_core.v	750d6d886f813a2d pre_d = 7'd0; @ OP_TSET: begin
+test/controls.sh	r2_psc_shared	src/pe_core.v	abe6a050ce7b08ae wire [2:0]  psc_q = pscA; @ );
+test/controls.sh	cap_ring_keeps_65	src/pe_capture.v	3a2717cbd62aebbe wire        drop     = (state == S_ARMED) && !wr_trig && (count[8:0] == {pre_q, 6'd0}); @ );
+test/controls.sh	cap_rising_as_falling	src/pe_capture.v	0c3fdb80baa3e97f wire        edge_hit = (tedge[3] && epin && !elast) || (tedge[4] && !epin && elast); @ );
+test/controls.sh	cap_draddr_no_lookahead	src/pe_hostif.v	cdad230dbb987f99 (cap_rdeep ? {cap_addr[8], rx_byte} : {3'd0, rx_byte[5:0]}) : @ assign cap_draddr = (selected && byte_valid && state == S_CR_ADDR) ?
+test/controls.sh	cap_deep_ends_511	src/pe_capture.v	e7e06e28551d529b wire        last_ent = (count[8:0] == (deep_on ? 9'd511 : 9'd31)); @ );
+test/controls.sh	cap_read_no_base	src/pe_capture.v	dea5a653156b97ad assign mem_addr  = base + (mem_we ? count[8:0] : draddr); @ );
+test/controls.sh	cap_cfg_keeps_trigger	src/pe_hostif.v	98191a202d190dba cap_tmask    <= 8'd0; @ 4'd0: begin
+test/controls.sh	cap_view_never	src/pe_capture.v	f0b32c131aec772b assign view = !vaddr[5] && capview[vaddr[4:0]]; @ );
+test/controls.sh	cap_view_kept_on_deep_arm	src/pe_capture.v	f96a57a8738a47df if (arm && deep && !clear) capview <= 32'd0; @ end else begin
+test/controls.sh	cap_view_kept_on_fb_write	src/pe_capture.v	b7b59395bacf3a24 if (fbw && !fbw_word[5]) capview[fbw_word[4:0]] <= 1'b0; @ end else begin
+test/controls.sh	cap_view_no_lookahead	src/pe_hostif.v	cdad230dbb987f99 (cap_rdeep ? {cap_addr[8], rx_byte} : {3'd0, rx_byte[5:0]}) : @ assign cap_draddr = (selected && byte_valid && state == S_CR_ADDR) ?
+test/controls.sh	shm_cache_1word	src/pe_shm.v	d27b8fcf42f5e2a0 wire        lr_need = l_busy && (v != 4'b1111); @ );
+test/controls.sh	shm_no_read_ahead	src/pe_shm.v	f6505a1f674746ee wire sel_p  = !busy_u && !h_req && !w_pend && p_need; @ );
+test/controls.sh	shm_no_late_write	src/pe_core.v	df67b9e6ed52f005 .we_b   (ldw_pend), @ pe_rf u_rf (
+test/controls.sh	shm_no_zero_fill	src/pe_shm.v	6dd9fa3bbbf741cc if (init) ic <= ic + 8'd1; @ end else begin
+test/controls.sh	reset_no_sync	src/project.v	14d57965f5e0cafb always @(posedge clk or negedge rst_s) begin @ );
+test/controls.sh	reset_one_stage	src/project.v	0770502e94e9b44a rst_s <= rst_m; @ end else begin
+test/controls.sh	reset_one_stage_exposure	src/project.v	0770502e94e9b44a rst_s <= rst_m; @ end else begin
+test/controls.sh	st_rev_filler	src/pe_hostif.v	bfa5900c61ac7ce2 4'd11:   tx_next = RTL_REV; @ case (stat_idx)
+test/controls.sh	st_rev_in_byte12	src/pe_hostif.v	bfa5900c61ac7ce2 4'd11:   tx_next = RTL_REV; @ case (stat_idx)
+test/controls.sh	st_wdrop_never	src/pe_hostif.v	02d7c93cc5922721 wire        w_lost = byte_valid && run_any && ((state == S_PW_LO) || (state == S_DW && hram(prog_addr[7:0]))); @ );
+test/controls.sh	st_wdrop_no_data	src/pe_hostif.v	02d7c93cc5922721 wire        w_lost = byte_valid && run_any && ((state == S_PW_LO) || (state == S_DW && hram(prog_addr[7:0]))); @ );
+test/controls.sh	st_wdrop_any_addr	src/pe_hostif.v	02d7c93cc5922721 wire        w_lost = byte_valid && run_any && ((state == S_PW_LO) || (state == S_DW && hram(prog_addr[7:0]))); @ );
+test/controls.sh	st_wdrop_core0_only	src/pe_hostif.v	02d7c93cc5922721 wire        w_lost = byte_valid && run_any && ((state == S_PW_LO) || (state == S_DW && hram(prog_addr[7:0]))); @ );
+test/controls.sh	st_wdrop_not_sticky	src/pe_hostif.v	ada7fa46ef640a00 else if (w_lost) wdrop <= 1'b1; @ end else begin
+test/controls.sh	st_wdrop_no_clear	src/pe_hostif.v	10da6230e0ebf886 if (soft_rst) wdrop <= 1'b0; @ end else begin
+test/controls.sh	usb_rx_write_lost_on_store	src/pe_shm.v	ce2779e56e51403e wire        push = w_we && !w_full; @ );
+test/controls.sh	d2_taps_swapped	src/pe_dly.v	21f18711c4502b7a ftap_q <= (fine_tsel == 2'd1) ? tap_q[5:0] : (fine_tsel == 2'd2) ? tap_q[11:6] : 6'd0; @ end else begin
+test/controls.sh	d2_fine_without_usb	src/pe_dly.v	b4a283c5afa7f780 wire [3:0]  fp      = fine_on ? fine_pins : 4'd0; @ `endif
+test/controls.sh	d2_fine_bit_not_read	src/pe_dly.v	98cfeff97ccc94c5 {en_q[sel0], fine_q && sel0 == 3'd0, tap_q[6*sel0+:6]}; @ assign rdata0 = rcal0 ? {cal_ok, 1'b0, cal} :
+test/controls.sh	x_cal_onq_immediate	src/pe_dly.v	3dd946d767153e5c on_q    <= (soft_rst ? 8'd0 : en_q) & ((still & {8{cal_ok}}) | (~still & on_q)); @ end else begin
+test/controls.sh	x_tick_carry_inverted_isa3	src/pe_tickgen.v	0d984ca3ab22ed74 wire        f_c   = fon && !f_sub[13]; @ );
+test/controls.sh	x_tick_counts_stopped_chip	src/pe_tickgen.v	53dd0b890e72d4b6 if (run && on) begin @ end else begin
+test/controls.sh	dbg_bp_next_word	src/pe_dbg.v	368cad0f79b6a953 bpm[h] <= bp_en[h] && ((soft_rst ? pc_rst[10*h+:10] : pc[10*h+:10]) == bp_pc[10*h+:10]); @ for (h = 0; h < 4; h = h + 1) begin
+test/controls.sh	dbg_bp_stale_after_reset	src/pe_dbg.v	368cad0f79b6a953 bpm[h] <= bp_en[h] && ((soft_rst ? pc_rst[10*h+:10] : pc[10*h+:10]) == bp_pc[10*h+:10]); @ for (h = 0; h < 4; h = h + 1) begin
+test/controls.sh	dbg_bp_holds_other_hart	src/pe_dbg.v	381c33005f353390 assign go       = (run & ~bpm) | (step & mine & {4{!hold}}) | step2; @ );
+test/controls.sh	dbg_step_held_by_bp	src/pe_dbg.v	381c33005f353390 assign go       = (run & ~bpm) | (step & mine & {4{!hold}}) | step2; @ );
+test/controls.sh	dbg_hit_never_set	src/pe_dbg.v	7d72e5e00842147d if (run[h] && bpm[h] && !step[h] && !halted[h]) hit[h] <= 1'b1; @ if (mine[h] && !soft_rst && !hold) begin
+test/controls.sh	dbg_step_not_spent	src/pe_dbg.v	bf3ee24db21cc367 wire [3:0] spent = mine & {4{!soft_rst && !hold}}; @ );
+test/controls.sh	dbg_step_other_hart	src/pe_dbg.v	ca52d73213f014a9 step <= (step & ~spent) | ((we && waddr == 4'd8) ? wdata[3:0] : 4'd0); @ end else begin
+test/controls.sh	dbg_inj_other_hart	src/pe_core.v	0dd551621a229155 wire inj_ld = inj_req && (slot != inj_hart) && !soft_rst; @ `endif
+test/controls.sh	dbg_inj_other_core	src/pe_dbg.v	592f428e269111da assign inj_req  = {inj_v && inj_h[1], inj_v && !inj_h[1]}; @ );
+test/controls.sh	dbg_inj_moves_pc	src/pe_core.v	f83ceec5233f75b2 if ((is_mem && !dm_skip && !dm_gnt) || (inj_x && !inj_jmp)) pc_d = pc_q; @ always @* begin
+test/controls.sh	dbg_inj_jmp_ignored	src/pe_core.v	580ac0e6c5564427 wire       inj_jmp = (op == OP_BR && cond == BR_JMP) || (op == OP_X && ins[11] && !ins[10]); @ `endif
+test/controls.sh	dbg_inj_needs_run	src/pe_core.v	0f1b752e837ff0d3 wire exec = (((slot ? run[1] : run[0]) && !hlt_q) || inj_x) && !soft_rst; @ );
+test/controls.sh	dbg_inj_drops_fetched_word	src/pe_core.v	f83ceec5233f75b2 if ((is_mem && !dm_skip && !dm_gnt) || (inj_x && !inj_jmp)) pc_d = pc_q; @ always @* begin
+test/controls.sh	dbg_flags_swapped	src/pe_core.v	f4e9025c1f1ff2ff assign flags    = {z1_q, c1_q, z0_q, c0_q}; @ `endif
+test/controls.sh	dbg_lockstep_inj_ticks_timer	src/pe_core.v	e25244b48f07a156 tmr_d      = (tmr_q != 16'd0 && !frz_q && ptick) ? tmr_q - 16'd1 : tmr_q; @ always @* begin
+test/controls.sh	isa3_h_lands_at_once	src/pe_core.v	77321ac771c59d9e if (exec && !half_w) begin @ always @* begin
+test/controls.sh	isa3_h_never_lands	src/pe_core.v	7f39169892067a06 hp_v    <= exec && half_w; @ end else begin
+test/controls.sh	isa3_twait_t_no_toggle	src/pe_core.v	ccebf1c04004f3f8 if (ins[11]) out_d = out_q ^ (8'd1 << ins[10:8]);   // twait.t @ if (tmr_end) begin
+test/controls.sh	isa3_twait_t_while_waiting	src/pe_core.v	e3b0c44298fc1c14 
+test/controls.sh	isa3_waitm_mask_ignored	src/pe_core.v	43448d7d39da7e72 is_waitm ? (((pins_in & rd_val) == (rs_val & rd_val)) != val) : 1'b0; @ wire       m_hit    = is_waite ? |(ev_now & rd_val) :
+test/controls.sh	isa3_waitm_ne_ignored	src/pe_core.v	43448d7d39da7e72 is_waitm ? (((pins_in & rd_val) == (rs_val & rd_val)) != val) : 1'b0; @ wire       m_hit    = is_waite ? |(ev_now & rd_val) :
+test/controls.sh	isa3_waite_no_flags	src/pe_core.v	ba06b53625dcee2b wire [7:0] ev_now   = {evf, tmr_end, !out_full, !in_empty, 1'b0}; @ `endif
+test/controls.sh	isa3_evc_does_nothing	src/pe_core.v	09c24a609a9b0ff8 if (exec && evc_c && ins[10]) evf[ins[9:8]] <= 1'b0; @ end else begin
+test/controls.sh	isa3_waite_no_timer_event	src/pe_core.v	ba06b53625dcee2b wire [7:0] ev_now   = {evf, tmr_end, !out_full, !in_empty, 1'b0}; @ `endif
+test/controls.sh	isa3_waite_no_fifo_event	src/pe_core.v	ba06b53625dcee2b wire [7:0] ev_now   = {evf, tmr_end, !out_full, !in_empty, 1'b0}; @ `endif
+test/controls.sh	isa3_evf_survives_soft_reset	src/pe_core.v	a66875ca6fa6c1b5 evf     <= 4'd0; @ end else if (soft_rst) begin
+test/controls.sh	x_cs_no_filter	src/pe_hostif.v	55c828706f6ebe91 wire      selected = !(cs_s[1] && cs_hi == 2'd3); @ );
+test/controls.sh	x_cs_filter_short	src/pe_hostif.v	55c828706f6ebe91 wire      selected = !(cs_s[1] && cs_hi == 2'd3); @ );
+test/controls.sh	x_h_full_byte	src/pe_core.v	d312c6d5add0aca7 outB_n = (outB & ~hp_mo) | (hp_out & hp_mo); @ if (hp_v) begin
+test/controls.sh	x_h1_full_byte	src/pe_core.v	d312c6d5add0aca7 outB_n = (outB & ~hp_mo) | (hp_out & hp_mo); @ if (hp_v) begin
+test/controls.sh	x_h_same_bit_xor	src/pe_core.v	8860c5d8729d7f51 wire [7:0] h_mo  = h_pin ? pin_mask : (out_d ^ out_q); @ `endif
+test/controls.sh	x_h_port_full_byte	src/pe_core.v	8860c5d8729d7f51 wire [7:0] h_mo  = h_pin ? pin_mask : (out_d ^ out_q); @ `endif
+test/controls.sh	x_h1_same_bit_xor	src/pe_core.v	4026e16080c45a10 hp_mo   <= h_mo; @ if (exec && half_w) begin
+test/controls.sh	x_step_lost_in_mbist	src/pe_dbg.v	bf3ee24db21cc367 wire [3:0] spent = mine & {4{!soft_rst && !hold}}; @ );
+test/controls.sh	x_step_width_raw	src/pe_dbg.v	381c33005f353390 assign go       = (run & ~bpm) | (step & mine & {4{!hold}}) | step2; @ );
+test/controls.sh	x_step_one_clock	src/pe_dbg.v	381c33005f353390 assign go       = (run & ~bpm) | (step & mine & {4{!hold}}) | step2; @ );
+test/controls.sh	x_step_rearm	src/pe_dbg.v	ca52d73213f014a9 step <= (step & ~spent) | ((we && waddr == 4'd8) ? wdata[3:0] : 4'd0); @ end else begin
+test/controls.sh	x_step2_h0_only	src/pe_dbg.v	e0b9fd2c47654944 step2[h] <= step[h] && mine[h] && !hold && !soft_rst; @ for (h = 0; h < 4; h = h + 1) begin
+test/controls.sh	x_inj_during_mbist	src/project.v	afd90d9a5c76b907 .inj_req (inj_req[0] && !mb_busy), @ `endif
+test/controls.sh	x_inj1_during_mbist	src/project.v	11011e3912f076b7 .inj_req (inj_req[1] && !mb_busy), @ `endif
+test/controls.sh	x_inj_retarget	src/pe_dbg.v	649fa49f80fce87e inj_v <= 1'b0; @ 4'd9: begin
+test/controls.sh	spw_pb_par_even	firmware/spw_pb.pe	f54560921926e2bb ldi r0, 0xFF            ; CTRL all on: drop and fill pairs, odd parity, rx, tx @ start:  ldi r0, Y_CTRL          ; Started (5.5.7.5): transmitter on, Nulls only
+test/controls.sh	spw_pb_first_null_p1	src/pe_sym.v	29e70f3feefaa573 tunit <= 1'b0; ttail <= 1'b0; st_fill <= 1'b0; @ if (!rst_n) begin
+test/controls.sh	spw_pb_no_reset	firmware/spw_pb.pe	907a5737f8e90dc1 jz er_c                 ; D = S = 0: nothing to reset @ ereset: ldi r0, Y_TUS           ; ErrorReset (5.5.7.2): a time-code still in the H unit (ready
+test/controls.sh	spw_pb_reset_gap_long	firmware/spw_pb.pe	d167ea3b32e6ccf4 pbwrite TXD, r0             ; falls one Run bit, 2 clocks = 40 ns, later) @ ereset: ldi r0, Y_TUS           ; ErrorReset (5.5.7.2): a time-code still in the H u
+test/controls.sh	spw_pb_disc_short	firmware/spw_pb.pe	fa4804b9bffa0df6 .equ QCLK, 38                   ; disconnect: 38 clocks without a bit (with the synchronizers @ 
+test/controls.sh	spw_pb_null_kept	firmware/spw_pb.pe	f54560921926e2bb ldi r0, 0xFF            ; CTRL all on: drop and fill pairs, odd parity, rx, tx @ start:  ldi r0, Y_CTRL          ; Started (5.5.7.5): transmitter on, Nulls only
+test/controls.sh	d_tap_off_by_one	src/pe_dly.v	fe026e1391dfda53 wire [47:0] x = {{(47-NT){t[NT]}}, t, a}; @ );
+test/controls.sh	d_tap_pair_swapped	src/pe_dly.v	857d8da5d5fe1400 pe_dly_mux4 u_m (.d(x[4*g+:4]), .s(tap[1:0]), .y(m1[g])); @ for (g = 0; g < 12; g = g + 1) begin : g_m1
+test/controls.sh	d_tap_top_group	src/pe_dly.v	7bdc5ee77b57abc7 pe_dly_mux4 u_m3 (.d({t[NT], m2}), .s(tap[5:4]), .y(m3)); @ );
+test/controls.sh	d_oe_other_register	src/pe_dly.v	447609f62afa041e pe_dly_line #(.NT(NT)) u_oe  (.a(oe_in[i]),  .tap(otap[6*i+:6]), .on(oon[i]), .y(oe_dly[i])); @ for (i = 0; i < 4; i = i + 1) begin : g_pin
+test/controls.sh	d_oe_tap_plus_one	src/pe_dly.v	447609f62afa041e pe_dly_line #(.NT(NT)) u_oe  (.a(oe_in[i]),  .tap(otap[6*i+:6]), .on(oon[i]), .y(oe_dly[i])); @ for (i = 0; i < 4; i = i + 1) begin : g_pin
+test/controls.sh	d_oe_not_delayed	src/project.v	42803d93be063887 assign uio_oe  = {pad_oe[7:4], dly_oe}; @ `endif
+test/controls.sh	d_out_p0_not_delayed	src/project.v	da6ec2829039b801 assign uio_out = {pad_out[7:4], dly_out}; @ `endif
+test/controls.sh	d_in_other_register	src/pe_dly.v	e9eb6d4b17d71a1f pe_dly_line #(.NT(NT)) u_in  (.a(pin_in[i]), .tap(tap_q[6*i+24+:6]), .on(on_q[i+4]), @ for (i = 0; i < 4; i = i + 1) begin : g_pin
+test/controls.sh	d_in_not_delayed	src/project.v	af19b2d8a4841db5 wire [7:0] pins_d = {uio_in[7:4], pin_dly}; @ );
+test/controls.sh	d_in_tap_off_by_one	src/pe_dly.v	fe026e1391dfda53 wire [47:0] x = {{(47-NT){t[NT]}}, t, a}; @ );
+test/controls.sh	d_reset_not_bypass	src/pe_dly.v	5014cbb0c3c1bd99 en_q  <= 8'd0; @ if (!rst_n) begin
+test/controls.sh	d_soft_reset_keeps	src/pe_dly.v	04faf1c0b482087d end else if (soft_rst) begin @ always @(posedge clk or negedge rst_n) begin
+test/controls.sh	d_on_after_soft_reset	src/pe_dly.v	3dd946d767153e5c on_q    <= (soft_rst ? 8'd0 : en_q) & ((still & {8{cal_ok}}) | (~still & on_q)); @ end else begin
+test/controls.sh	d_cal_fail_ignored	src/pe_dly.v	3dd946d767153e5c on_q    <= (soft_rst ? 8'd0 : en_q) & ((still & {8{cal_ok}}) | (~still & on_q)); @ end else begin
+test/controls.sh	d_cal_min_ignored	src/pe_dly.v	0c2f39c990a04ef4 cal_ok <= (cnt >= CAL_MIN) && !(cnt > CAL_MAX); @ if (cal_cnt == 6'd3) begin
+test/controls.sh	d_cal_max_ignored	src/pe_dly.v	0c2f39c990a04ef4 cal_ok <= (cnt >= CAL_MIN) && !(cnt > CAL_MAX); @ if (cal_cnt == 6'd3) begin
+test/controls.sh	d_cal_compare_inverted	src/pe_dly.v	ebf662f22ae12178 if (cs_s[j] != cs_s[1]) cnt = j[5:0] - 6'd1; @ for (j = NT; j >= 2; j = j - 1)
+test/controls.sh	d_cal_counts_one_more	src/pe_dly.v	ebf662f22ae12178 if (cs_s[j] != cs_s[1]) cnt = j[5:0] - 6'd1; @ for (j = NT; j >= 2; j = j - 1)
+test/controls.sh	d_cal_sampled_late	src/pe_dly.v	fa9f9aa9e2756675 if (cal_cnt == 6'd1) cs_m <= cal_t; @ end else begin
+test/controls.sh	d_cal_not_read	src/pe_core.v	3c7399e991bca013 assign dly_rcal = ins[6]; @ `endif
+test/controls.sh	d_bit6_reads_enable	src/pe_dly.v	98cfeff97ccc94c5 {en_q[sel0], fine_q && sel0 == 3'd0, tap_q[6*sel0+:6]}; @ assign rdata0 = rcal0 ? {cal_ok, 1'b0, cal} :
+test/controls.sh	d_core1_wins	src/pe_dly.v	10bbf3758804d87d if (we0 && sel0 == k[2:0]) begin @ for (k = 0; k < 8; k = k + 1) begin
+test/controls.sh	d_core1_write_lost	src/pe_dly.v	4aec986947d346d9 end else if (we1 && sel1 == k[2:0]) begin @ for (k = 0; k < 8; k = k + 1) begin
+test/controls.sh	d_train_tap_off_by_one	src/pe_dly.v	fe026e1391dfda53 wire [47:0] x = {{(47-NT){t[NT]}}, t, a}; @ );
+test/controls.sh	a_chip_dly_core1_wins	src/pe_dly.v	10bbf3758804d87d if (we0 && sel0 == k[2:0]) begin @ for (k = 0; k < 8; k = k + 1) begin
+test/controls.sh	a_chip_dly_write_lost	src/pe_dly.v	4aec986947d346d9 end else if (we1 && sel1 == k[2:0]) begin @ for (k = 0; k < 8; k = k + 1) begin
+test/controls.sh	a_chip_dly_soft_reset_keeps	src/pe_dly.v	04faf1c0b482087d end else if (soft_rst) begin @ always @(posedge clk or negedge rst_n) begin
+test/controls.sh	f_train_run_end	firmware/dly_train.pe	97061599884f92c2 sub r3, r0              ; the middle: last tap - (length - 1) / 2 @ pick:   ld r2, W_LEN            ; r2 = length of the longest run, r3 = its last tap
+test/controls.sh	f_train_no_count	firmware/dly_train.pe	b16dc42678adb5e8 addi r5, 1              ; a wrong byte @ tbyte:  mov r0, r2
+test/controls.sh	f_train_map_shift	firmware/dly_train.pe	944ec161874d6259 tmap:   ldi r0, MAP             ; map store @ 
+test/controls.sh	f_train_wrong_line	firmware/dly_train.pe	c4fb23b88d801f50 jz sro @ setreg: tset QUIET
+test/controls.sh	f_train_no_range_check	firmware/dly_train.pe	45360ded3ccc8294 jnc norng               ; out of range: the line stays off @ train:  st r0, W_LP
+test/controls.sh	f_train_drift_inverted	firmware/dly_train.pe	a3a29a639895f1e3 jc cnext                ; moved less than DRIFT: the tap stays @ chk:    ld r0, [r6]
+test/controls.sh	f_train_relim_ignored	firmware/dly_train.pe	8745e6f1b22e1bfa jnc cfar                ; too far from the training: ask for a new one @ chk:    ld r0, [r6]
+test/controls.sh	f_train_scale_no_ratio	firmware/dly_train.pe	c432bc4300041b3d smul:   add r0, r7              ; tap times: one more cal @ 
+test/controls.sh	f_train_scale_no_round	firmware/dly_train.pe	37b441133926e124 shr r0                  ; r0 = cal0 / 2, for rounding @ chk:    ld r0, [r6]
+test/controls.sh	f_train_no_lost	firmware/dly_train.pe	2c5bc3b21568ce36 jnc lost                ; out of range now @ xfer:   rxb r0
+test/controls.sh	f_train_out_no_host	firmware/dly_train.pe	576d831ad5f81da8 rxb r5                  ; it answers with the peer's count of wrong bytes @ tgood:  djnz r4, tbyte
+test/controls.sh	f_train_out_run_end	firmware/dly_train.pe	97061599884f92c2 sub r3, r0              ; the middle: last tap - (length - 1) / 2 @ pick:   ld r2, W_LEN            ; r2 = length of the longest run, r3 = its last tap
+test/controls.sh	f_train_rtl_tap_off_by_one	src/pe_dly.v	fe026e1391dfda53 wire [47:0] x = {{(47-NT){t[NT]}}, t, a}; @ );
+test/controls.sh	r7_dly_decode_wide	src/pe_core.v	3f77aec67fe3f72a end else if (ins[4:3] == 2'b01 && !ins[5]) begin @ OP_X: begin
+test/controls.sh	r7_no_stall	src/pe_core.v	7492f2828d14f471 else if (!tg_ready) pc_d = pc_q; @ end else if (ins[10:8] == 3'd0 && ins[2:1] == 2'd0) begin
+test/controls.sh	r7_late_not_ored	src/pe_core.v	c6a3a303455b02e6 assign late     = {late1_q | tg_late_h[1], late0_q | tg_late_h[0]}; @ `endif
+test/controls.sh	r7_run_ignores_halt	src/pe_core.v	8f993924334c74da .run  (run[0] && !hlt0_q), @ pe_tickgen u_tg0 (
+test/controls.sh	r7_no_clear	src/pe_core.v	2ab38d6234d6be7d .clear(soft_rst), @ pe_tickgen u_tg0 (
+test/controls.sh	r7_wsel_swapped	src/pe_core.v	ccaf0c11f4462427 .wsel (ins[7:6]), @ pe_tickgen u_tg0 (
+test/controls.sh	r7_wdata_swapped	src/pe_core.v	308c5e101d46a095 .wdata({rd_val, rs_val}), @ pe_tickgen u_tg0 (
+test/controls.sh	r7_take_other_slot	src/pe_core.v	c45c69d490724b73 .take (exec && slot && tf_take_c), @ pe_tickgen u_tg1 (
+test/controls.sh	r7_nb_z_inverted	src/pe_core.v	6ccb90bc0e25547f if (ins[0]) z_d = !tg_ready; @ end else if (ins[10:8] == 3'd0 && ins[2:1] == 2'd0) begin
+test/controls.sh	mb_prog_not_held	src/pe_progmem1k.v	83fd0d246233f965 wire       men = !bist_hold; @ `endif
+test/controls.sh	mb_capmem_not_held	src/pe_progmem.v	83fd0d246233f965 wire       men = !bist_hold; @ `endif
+test/controls.sh	mb_shm_not_held	src/pe_shm.v	913477b3992c7440 .men  (s_men && !bist_hold), @ pe_sram512bm u_sram (
+test/controls.sh	mb_hold_wrong_macro	src/project.v	8b8f42d6bf21c538 .bist_hold(mb_hold[3]), @ pe_progmem1k u_prog1 (
+test/controls.sh	mb_en_missing_prog1	src/project.v	5233b53f00d86bfe .bist_en  (mb_en[3]), @ pe_progmem1k u_prog1 (
+test/controls.sh	mb_en_missing_shm1	src/project.v	f3a3cc1e9517f674 .bist_en  (mb_en[4]), @ pe_shm #(.LINE(0)) u_shm1 (
+test/controls.sh	mb_en_swapped	src/project.v	99182858dd3f37d6 .bist_en  (mb_en[1]), @ pe_shm u_shm (
+test/controls.sh	mb_dout_swapped	src/project.v	c1ecee60d877f002 .bist_din(mb_din1), .dout(mb_dout1), .syn_in(mb_syn0), .syn_out(mb_syn1)); @ pe_mbist_col #(.BIG(1'b0)) u_mbc1 (
+test/controls.sh	mb_bist_clk_off	src/pe_progmem1k.v	3ce67d69183db550 .A_BIST_CLK (sram_clk), @ RM_IHPSG13_1P_1024x16_c2_bm_bist u_sram (
+test/controls.sh	mb_big_wrong	src/project.v	d6a70e5b9382a959 pe_mbist #(.NMAC(5), .BIG(5'b01001)) u_mbist ( @ `else
+test/controls.sh	mb_big_wrong_fault	src/project.v	d6a70e5b9382a959 pe_mbist #(.NMAC(5), .BIG(5'b01001)) u_mbist ( @ `else
+test/controls.sh	mb_no_run_refusal	src/pe_hostif.v	b1cf2cda7849e822 assign mb_start   = byte_valid && (state == S_MBIST) && (run == 4'd0); @ );
+test/controls.sh	mb_refusal_core0_only	src/pe_hostif.v	b1cf2cda7849e822 assign mb_start   = byte_valid && (state == S_MBIST) && (run == 4'd0); @ );
+test/controls.sh	mb_index_off_by_one	src/pe_hostif.v	f844e1fab8d93870 assign mb_idx     = stat_idx; @ );
+test/controls.sh	mb_index_no_increment	src/pe_hostif.v	a636a5cd353ecd34 S_MBIST_R: stat_idx <= stat_idx + 4'd1; @ case (state)
+test/controls.sh	mb_ctrl_runs_in_test	src/pe_hostif.v	79e0c571e3e761aa run      <= mb_busy ? 4'd0 : {rx_byte[4:3], rx_byte[1:0]}; @ S_CTRL: begin
+test/controls.sh	mb_writes_in_test	src/pe_hostif.v	54bf42d575c8aafa wire run_any = (hcore ? |run[3:2] : |run[1:0]) || mb_busy; @ );
+test/controls.sh	mb_read_ahead_kept	src/pe_shm.v	490e11cbaf73300f if (bist_hold) pv <= 1'b0; @ end else begin
+test/controls.sh	mb_soft_reset_stops	src/project.v	e953c560b2233037 .rst_n     (rst_s), @ pe_mbist #(.NMAC(5), .BIG(5'b01001)) u_mbist (
+test/controls.sh	mb_cfg_alg_lost	src/pe_hostif.v	34d5d0b4f8c3263c assign mb_cfg     = rx_byte; @ );
+test/controls.sh	su_decode_ins3	src/pe_core.v	ef52060367060cbb wire       su_op    = (op == OP_X) && !ins[11] && ins[4]; @ `endif
+test/controls.sh	su_decode_no_ins11	src/pe_core.v	ef52060367060cbb wire       su_op    = (op == OP_X) && !ins[11] && ins[4]; @ `endif
+test/controls.sh	su_owner_ignored	src/pe_core.v	f1fd70be7a70e396 wire       su_mine  = slot ? su_own[1] : su_own[0]; @ `endif
+test/controls.sh	su_owner_swapped	src/project.v	fd3dda448552475f .su_own      ({su_owner[0], !su_owner[0]}), @ `endif
+test/controls.sh	su_no_stall	src/pe_core.v	6dd698475188aeec end else if (su_stall) begin @ end else begin
+test/controls.sh	su_nb_no_z	src/pe_core.v	63b1e222d50739aa if (ins[6]) z_d = 1'b1; @ end else if (su_stall) begin
+test/controls.sh	su_other_keeps_rd	src/pe_core.v	051eec779043da9e rf_we    = 1'b1; @ if (!ins[7]) begin
+test/controls.sh	su_sel_bit4_lost	src/pe_core.v	60fc996a715913e7 assign su_sel   = {ins[5], ins[3:0]}; @ `endif
+test/controls.sh	su_wired_and_no_low	src/project.v	f686c85140354fac .peer_low (c1_low | pb_low1), @ `endif
+test/controls.sh	pad_no_half	src/project.v	a14314aa92ee972f wire [7:0] core_pad = core_pin_out ^ core_pin_x;   // both flip-flops, changing at different edges @ `endif
+test/controls.sh	pad_fine_not_su	src/project.v	037a9d646ba5d540 .fine_tsel(su_tsel), @ pe_dly u_dly (
+test/controls.sh	su_wired_and_no_oe	src/project.v	8df72fb2b8cb1f1e .peer_oe  (c1_oe | pb_oe), @ `endif
+test/controls.sh	su_pad_direct	src/project.v	b8a8b7c4059ac225 wire [7:0] pad_out = core_pad; @ `endif
+test/controls.sh	su_cmd_wrong_bit	src/pe_hostif.v	2ef7ff80df2dc7f5 S_SU_OWN: su_owner <= rx_byte[1:0]; @ case (state)
+test/controls.sh	su_no_soft_reset	src/project.v	2715b69b9033a3ad .clear   (soft_rst), @ pe_pblock u_pblock (
+test/controls.sh	su_mbist_clears	src/project.v	2715b69b9033a3ad .clear   (soft_rst), @ pe_pblock u_pblock (
+test/controls.sh	su_pins_in_early	src/project.v	53ffc53978284631 .pins_in (su_pin_s), @ pe_pblock u_pblock (
+test/controls.sh	pb1_no_pads	src/project.v	937e976ab7d65bb8 wire [7:0]  pb_low1 = (su_oe & ~su_v1) | (su1_oe & ~su1_v1); @ `endif
+test/controls.sh	pb1_no_hart	src/project.v	fd3bb7db97dc4ed9 .su_own      ({su_owner[1], !su_owner[1]}), @ `endif
+test/controls.sh	pb1_owner_bit0	src/project.v	fd3bb7db97dc4ed9 .su_own      ({su_owner[1], !su_owner[1]}), @ `endif
+test/controls.sh	pb1_owner_ignored	src/project.v	fd3bb7db97dc4ed9 .su_own      ({su_owner[1], !su_owner[1]}), @ `endif
+test/controls.sh	pb1_lcfg_taken	src/pe_pblock.v	db6a13b5a6cf22ac wire        hl_we  = wr_ok && (ADV != 0) && (page == 2'd0) && (sel[4:3] == 2'b11) && (sel[2:0] <= 3'd4);   // hart sel 24..28, page 0 (ADV 0: adv0_rej) @ `endif
+test/controls.sh	pb1_no_late	src/pe_pblock.v	8d6bea6941d8f47e else if ((cfg_we && !cfg_ok) || (hl_we && !hl_ok) || (t2_we && !t2_ok) || ctrl_rej || rbp_rej || stuf_rej || stp_rej || st_sup || adv0_rej) cfg_late <= 1'b1; @ 
+test/controls.sh	edge_no_fall	src/pe_pblock.v	c582c748b7ff671b wire        eb     = fin_r[0] ^ edgr[5]; @ );
+test/controls.sh	edge_fall_lane_fixed	src/pe_pblock.v	12919add9031daa0 wire [7:0]  fin_r  = rotr(pins_fin, rxp); @ );
+test/controls.sh	edge_midmin_ignored	src/pe_pblock.v	34ef2feacbce43eb wire        c_m0   = e0 && (c_since >= midmin); @ );
+test/controls.sh	edge_bit_before	src/pe_pblock.v	55b65019b0fbcda3 wire        c_bit  = c_m1 ? eb : ea; @ );
+test/controls.sh	edge_end_never	src/pe_pblock.v	a13c290a5481f9ea wire        c_end  = e_act && emode[1] && c_data && c_stop;   // the frame ends (or a rule rearmed) @ );
+test/controls.sh	frule_drop_ignored	src/pe_pblock.v	d317775d865c26a4 wire rpush_ok = rp_v && rspace && !fb_rx && !fr_drop && !rmerge;   // a frame rule drops the rest of the frame @ );
+test/controls.sh	frule_no_start	src/pe_pblock.v	e2095d07c086c771 else if (clear || fr_start) fr_idx <= 11'd0; @ always @(posedge clk or negedge rst_n)
+test/controls.sh	frule_lane_rearm_ignored	src/pe_pblock.v	0815004c7fd342cd wire        c_stop = h_late || (c_quiet && !vln) || fr_rq || (eend && fr_lev) || v_lo2_q; @ );
+test/controls.sh	rxs_no_resync	src/pe_pblock.v	1375a557e6e3c9ed if (ed) rx_step = {1'b0, 10'd0, finit}; @ begin
+test/controls.sh	rxs_sample_at_edge	src/pe_pblock.v	ec17708cd6656bfb else rx_step = {h1 == rx_hf, h1, fr}; @ begin
+test/controls.sh	rxs_no_fraction	src/pe_pblock.v	f07d5fe2cc589252 wire        rx_cy  = fon && !rx_fs[12]; @ );
+test/controls.sh	rxs_sync_bit_data	src/pe_pblock.v	685b124eb7382e45 s_r <= c_data && !c_end && !v_lo2 && !v_lo2_q;   // the bit that ends the sync is not data, nor a bit taken as the frame ends @ end else if (e3) begin
+test/controls.sh	rxs_keep_partial	src/pe_pblock.v	911a2f098f44b483 if (r_done || r_fl || ((e3 || e2r) && c_end)) begin   // emode 3: an unfinished word at the end is dropped (or pushed by rtail) @ end else begin
+test/controls.sh	pulse_no_drive	src/pe_pblock.v	f9607a4ec434ada1 wire       p_on     = p_drv && !act && on;   // only while the unit is on, not in a soft reset (por KIND, 85e8a8c3, f68dbbba) @ );
+test/controls.sh	pulse_soft_reset_drives	src/pe_pblock.v	f9607a4ec434ada1 wire       p_on     = p_drv && !act && on;   // only while the unit is on, not in a soft reset (por KIND, 85e8a8c3, f68dbbba) @ );
+test/controls.sh	pulse_drives_unit_off	src/pe_pblock.v	f9607a4ec434ada1 wire       p_on     = p_drv && !act && on;   // only while the unit is on, not in a soft reset (por KIND, 85e8a8c3, f68dbbba) @ );
+test/controls.sh	sym_pair_no_toggle	src/pe_pblock.v	5a5c1ba5d5ba4d20 csl  = (k == 0) ? ps_ref ^ (clv_in == lv_prev) : ps_ref; @ for (k = 0; k < 4; k = k + 1) begin
+test/controls.sh	sym_pair_end_idle	src/pe_pblock.v	d3fe7ebeb787f288 wire       didle_p = pair_tx ? pd_ref : didle; @ );
+test/controls.sh	sym_pair_rx_one_lane	src/pe_pblock.v	3a638d49cf948690 wire       pr_e  = pair_rx && ((rin[0] ^ rin[1]) != xr_q); @ );
+test/controls.sh	sym_rx_no_high	src/pe_pblock.v	676a7961e31aa41e rp_h <= sym_rx ? sy_d[9:8] : {1'b0, r_tl}; @ end else begin
+test/controls.sh	sym_tx_no_push	src/pe_pblock.v	be0fab075847a0d7 wire        s_push = sym_tx && sl_v && (f_room || (dt && nb_pop)) && !fb_busy; @ `endif
+test/controls.sh	sym_rx_words	src/pe_pblock.v	347d6ff71f032e8e rp_v <= (sym_rx ? sy_v : (e_act && !e3 && !e2r) ? e_push : rpush) && !rflush; @ end else begin
+test/controls.sh	sym_no_resync	src/pe_pblock.v	e39f383b2eaf3308 assign s_sync = sym_rx && (!sym_rx_q || rflush); @ );
+test/controls.sh	reset_x_pad_out	src/pe_pad.v	6d4391886e8bf00b pin_out <= 8'd0; @ if (!rst_n) begin
+test/controls.sh	g6_mask_ignored	src/pe_pblock.v	f1b9c47d8ae56065 wire        sp_hit  = sv && s_r && !sp_m && (((sp_next ^ spv) & spm) == 12'd0); @ );
+test/controls.sh	g6_match_is_data	src/pe_pblock.v	f067d0663598f3a4 assign sp_ok = !sp_on || sp_m; @ );
+test/controls.sh	g6_flush_keeps_match	src/pe_pblock.v	268a58c1e81671b7 if (!sp_on || rflush || fr_end) begin sp_m <= 1'b0; sp_hist <= 12'd0; end @ else begin
+test/controls.sh	g6_quiet_no_restart	src/pe_pblock.v	f782005265b785cd q_cnt  <= (qiet == 8'd0 || q_src != q_last || !q_go) ? 8'd0 : (q_cnt == 8'hFF) ? 8'hFF : q_cnt + 8'd1;   // held at 0 while the watch is off @ else begin
+test/controls.sh	g6_quiet_off_by_one	src/pe_pblock.v	2d3d0960f4a9f52c else if (qiet != 8'd0 && q_go && {1'b0, q_cnt} + 9'd1 >= {1'b0, qiet} && q_src == q_last) qflag <= 1'b1; @ else begin
+test/controls.sh	g6_quiet_equal_only	src/pe_pblock.v	2d3d0960f4a9f52c else if (qiet != 8'd0 && q_go && {1'b0, q_cnt} + 9'd1 >= {1'b0, qiet} && q_src == q_last) qflag <= 1'b1; @ else begin
+test/controls.sh	lm_line_w_ignored	src/pe_hostif.v	b62efeeb05cd293e lw_we <= 1'b1; @ S_LW: begin
+test/controls.sh	lm_shm_not_busy	src/project.v	a294be20ed5c8539 wire        l_busy   = su_fbbusy;   // a unit feeds a frame (u_shm) @ );
+test/controls.sh	lm_done_no_end	src/project.v	203c50104baf6ca1 assign su_rxend = su_rxarm && ((su_fre && !fr_drop) || su_qev); @ `endif
+test/controls.sh	lm_dropped_frame_ends	src/project.v	203c50104baf6ca1 assign su_rxend = su_rxarm && ((su_fre && !fr_drop) || su_qev); @ `endif
+test/controls.sh	lm_rx_store_after_done	src/project.v	9be0c0445bc396c8 .rx_on   (su_rxarm),   // done holds the frame until RX_ARM arms again @ pe_pblock u_pblock (
+test/controls.sh	lm_rx_store_64	src/pe_pblock.v	9c5b6f3aecc5b3b6 wire        r_room   = (rx_len[10:1] < {3'd0, r_lim}); @ `endif
+test/controls.sh	lm_rx_store_txbase_ignored	src/pe_pblock.v	44d1fd108e12dcc8 wire [6:0]  r_lim    = (txbase[5:0] == 6'd0) ? 7'd64 : {1'b0, txbase[5:0]}; @ `endif
+test/controls.sh	lm_rx_no_flush	src/pe_pblock.v	f3094f3a30fb932a end else if (fb_rx && rx_on && fr_end && rx_len[0] && r_room && !rbw) rfl <= 1'b1; @ end else begin
+test/controls.sh	lm_tail_not_pushed	src/pe_pblock.v	a41725166b910bda wire [2:0]  f_end  = tail[7] ? 3'd6 : 3'd0;   // the state after a frame's last entry @ `endif
+test/controls.sh	lm_tail_lane_value	src/pe_pblock.v	d6b45b0bcb06c8c7 assign fentry = (f_tail || f_tail2) ? {K_RAW, tlanes, 3'd1, 1'b0, f_tail2 ? tail2[6:0] : tail[6:0]} : @ `endif
+test/controls.sh	lm_idle_zero_ignored	src/pe_pblock.v	89eafc95d454b866 wire        pz     = smpr[6];     // table differential pair: both lanes 0 between frames (IDLE-LVL) @ );
+test/controls.sh	g6_qpair_ignored	src/pe_pblock.v	b892192c35fcfbd6 wire        q_src = qpair ? (rin[0] ^ rin[1]) : rin[0]; @ );
+test/controls.sh	g6_qarm1_ignored	src/pe_pblock.v	efc8ec25a3f193ef wire        q_go  = !qarm1 || q_armd;   // counting allowed @ );
+test/controls.sh	lm_etx_any_hart	src/pe_core.v	c09f92fd4e9ee99d if (!su_mine) ; @ SYS_ERXON: begin
+test/controls.sh	lm_erxw_any_hart	src/pe_core.v	dabad8550bd10754 if (!su_mine) z_d = 1'b1; @ SYS_ERXW: begin
+test/controls.sh	lm_no_cfg_hold	src/project.v	c59305ec645c4ac4 .cfg_hold(l_busy || rx_own),   // no switch while a unit feeds a frame or a receive holds the buffer @ pe_pblock u_pblock (
+test/controls.sh	lm_cfg_hold_no_busy_both	src/project.v	c59305ec645c4ac4 .cfg_hold(l_busy || rx_own),   // no switch while a unit feeds a frame or a receive holds the buffer @ pe_pblock u_pblock (
+test/controls.sh	lm_cfg_hold_no_busy_both	src/pe_pblock.v	37ed6bdf3fa42735 wire        cfg_ok = cfg_we && !fb_go && !fb_busy && !cfg_hold; @ `endif
+test/controls.sh	lm_cfg_hold_no_rxown	src/project.v	c59305ec645c4ac4 .cfg_hold(l_busy || rx_own),   // no switch while a unit feeds a frame or a receive holds the buffer @ pe_pblock u_pblock (
+test/controls.sh	lmod100_e3_holds_tx	src/pe_pblock.v	031e3a3c193d4d9e wire rx_idle = !dl_any && !stb && (pair_rx || e3_d || (!sv && (rcnt == 4'd0) && !rp_v)); @ );
+test/controls.sh	lmod100_no_seg1	firmware/rmii_pb.pe	1d3687c1149dc7b8 ldi r0, 0x20            ; SLNK seg1 (direct shift; the other SLNK bits 0) @ s100:   ldi r0, 0x00            ; 100 Mbit/s: no half-clock units, cpol 0, didle 0
+test/controls.sh	rx_void_line_off	src/project.v	f05bcdf79547248c end else if (rx_void) begin @ always @(posedge clk or negedge rst_s) begin
+test/controls.sh	rx_void_line_off_rmii	src/project.v	f05bcdf79547248c end else if (rx_void) begin @ always @(posedge clk or negedge rst_s) begin
+test/controls.sh	arm_refuse_disarms	src/project.v	b416630e1bbf51bb end else if (rx_take_lm) begin @ always @(posedge clk or negedge rst_s) begin
+test/controls.sh	rate_frame_start_only_spw	src/pe_pblock.v	8a1364c8733b2cb6 wire        dir    = seg1 && !nb_kind[1] && (act ? (dir_f || (sf && d_cfg)) : (d_cfg && nb_ok));   // nb is TXD or TXO @ );
+test/controls.sh	rx_arm_any_emode	src/project.v	591206f97eda99d8 wire        rx_take_lm = rx_arm && lm_rx && su_rxeok; @ );
+test/controls.sh	lmod100_crc_late	src/pe_pblock.v	18aa7beca4d63021 assign crc_ok = (crc_fin == cres) && !(sbad && f_serr); @ `endif
+test/controls_can_fc.sh	fc_no_exception1	firmware/can_gen.pe	af0226a8bcdffeb8 jz ef4                  ; exception 1: passive, ACK error, no dominant bit in the flag @ ef2:    ldi r6, 1               ; receiver: receive count + 1 (rule 1)
+test/controls_can_fc.sh	fc_tec_plus1	firmware/can_gen.pe	d3d7f745553be801 ldi r6, 8               ; transmitter: transmit count + 8 (rule 3) @ ef2:    ldi r6, 1               ; receiver: receive count + 1 (rule 1)
+test/controls_can_fc.sh	fc_no_suspend	firmware/can_gen.pe	2da50bec90a818a0 addi r4, 8 @ sus:    test r6, r6             ; r6 = STATE (state was just called)
+test/controls_can_fc.sh	fc_passive_sends_active	firmware/can_gen.pe	1c72c2604a893e5e jnz pfl                 ; error passive: passive error flag @ efl:    ld r5, STATE
+test/controls_can_fc.sh	fc_bus_off_64	firmware/can_gen.pe	16f53c8b2934ed79 ldi r0, 128 @ boff:   ld r5, BITH
+test/controls_can_fc.sh	fc_no_rule2	firmware/can_gen.pe	13005702a92d141b call cinc               ; receiver, first bit after its flag dominant: + 8 (rule 2) @ ef5:    waitp.to RXD, 1         ; recessive before the sample point: the f
+test/controls_can_fc.sh	dist_no_step	firmware/can_dist.pe	d3490632ae4149fc add r6, r0 @ pt:     ld r5, D0H
+test/controls_can_fc.sh	dist_thr_plus1	firmware/can_dist.pe	8c92ee562df45268 thf:    st r1, THRI @ 
+test/controls_can_fc.sh	dist_odd_long	firmware/can_dist.pe	0a1066ec993931e3 p3:     addi r6, -6             ; odd, D = 13 + 2 X: X = m - 6, hart 0 ends the pulse @ 
+test/controls_can_j7.sh	j7_tec_plus1	firmware/can_gen.pe	d3d7f745553be801 ldi r6, 8               ; transmitter: transmit count + 8 (rule 3) @ ef2:    ldi r6, 1               ; receiver: receive count + 1 (rule 1)
+test/controls_can_j7.sh	j7_no_rule7	firmware/can_gen.pe	13e7c3a1b908cf4c addi r5, -1 @ tt4:    call rwt
+test/controls_can_j7.sh	j7_bus_off_64	firmware/can_gen.pe	16f53c8b2934ed79 ldi r0, 128 @ boff:   ld r5, BITH
+test/controls_can_j7.sh	j7_no_bit_error	firmware/can_gen.pe	cf7c1ced2f8aa43c jc tbe @ trSD:   twait                   ; readback, a stuff bit next: a difference is a bit error
+test/controls_can_tx.sh	tx_no_lost_undo	firmware/can_gen.pe	fb4b84496ba72edb tlf:    addi r2, -128           ; the bookkeeping took the bit as recessive, it was dominant: @ 
+test/controls_can_tx.sh	tx_no_biterr_undo	firmware/can_gen.pe	d4bebde48d1611aa bun:    cmpi r7, 5 @ 
+test/controls_can_tx.sh	rx_no_fast_ack	firmware/can_gen.pe	b46bfa60a1954255 low TXD                 ; ACK until the end of the slot (ev5a) @ rcd:    call smp                ; the delimiter; Z = dominant
+test/controls_can_tx.sh	tx_blind_sof	firmware/can_gen.pe	1f9bf6331cfc539a jnz sof @ txw:    ld r7, TXBUF            ; bit 7 = SOF, then the identifier
+test/controls_can_tx.sh	rx_idle_gap	firmware/can_gen.pe	4a1f128c74b37f80 idl:    ld r4, TXREQ @ 
+test/controls_gaps.sh	gap_ethrx_jitter14_as_9	test/test_eth_rx.py	5899719df37aa6da st = await receive(b, frame, ppm=ppm, jitter_ps=14000, rng=rng) @ for i in range(30):
+test/controls_gaps.sh	gap_slip_empty_counted_short	firmware/slip_ppp.pe	e2bc3d24a3cdb903 jz r_new                ; nothing before it @ r_send: ld r6, RBASE            ; SLIP END
+test/controls_gaps.sh	gap_swdg_default_retry_60	firmware/swd_host_gen.pe	7e0b70b9158db4a4 .equ RETRY, 100 @ 
+test/controls_gaps.sh	gap_swo_stim_counted_as_hw	firmware/swo.pe	8b9f8749849d726b st r0, C_STIM @ is1:    st r0, D_SKIP
+test/controls_gaps.sh	gap_pic_model_no_tdh_sample	test/test_picicsp.py	d25dce622a8177f1 if self.last_fall is not None and self.mode and not self.driving: @ while True:
+test/controls_gaps.sh	gap_ds18b20_never_busy	firmware/ds18b20.pe	5e3d147f5ab98551 .equ LOOP, 0 @ 
+test/controls_gaps.sh	gap_ds18b20_presence_50us	firmware/ds18b20.pe	e853168ff9715b12 .equ T120, 3000         ; 120 us @ 
+test/controls_gaps.sh	gap_autobaud_timer_starts_2_ticks_late	firmware/autobaud.pe	e3b0c44298fc1c14 
+test/controls_gaps.sh	gap_capture_dt_starts_at_1	src/pe_capture.v	69cecd83737f8f96 dt <= 8'd0; @ if (wr) begin
+test/controls_gaps.sh	gap_capture_dt_starts_at_1_deep	src/pe_capture.v	69cecd83737f8f96 dt <= 8'd0; @ if (wr) begin
+test/controls_gaps.sh	gap_dual_fmp_tlow_setting_9	test/test_dual_role.py	839b07dbb53801a7 mon = await dual_i2c(b, 11, 4, stretch=stretch, tsu=8) @ for stretch in (False, True):
+test/controls_gaps.sh	gap_spec_drive_1ns_late	test/test_spec.py	1034818b7d62ad3d await Timer(tm - t, unit="ns") @ if tm > t:
+test/controls_gaps.sh	gap_inject_i2c_short_su_sto	firmware/inject_i2c.pe	d6414ef24b0ec663 tsetr r0, r5 @ stop:   ld r5, QX
+test/controls_gaps.sh	gap_i3c_ctrl_start_header_pushpull	firmware/i3c_ctrl.pe	bdb6eb1f88173cdb st1:    shout.od r3, SDA @ 
+test/controls_gaps.sh	gap_i3c_ctrl_daa_address_pushpull	firmware/i3c_ctrl.pe	b8095814661cfee4 da5:    ldi r2, 1 @ 
+test/controls_gaps.sh	gap_avs_master_crc_check_off	firmware/avsbus.pe	f581b8fcb12f9827 ldi r1, 0xE0 @ mc1:    ld r0, [r6]
+test/controls_gaps.sh	gap_sniff_stop_count_zero	firmware/i2c_sniff.pe	d506abe3f70ff795 sub r2, r1 @ h1:     ld r0, [r4]             ; a record?
+test/controls_gaps.sh	gap_eeprom93_do_400ns_late	firmware/eeprom93.pe	e3b0c44298fc1c14 
+test/controls_gaps.sh	gap_sgpio_reset_60_steps	firmware/sgpio.pe	f683f889670f5890 ldi r0, 64 @ hart1:  rel SDI
+test/controls_gaps.sh	gap_eeprom24_sda_3600ns_late	firmware/eeprom24.pe	b9488e1196fe1377 tb:     shout.od r0, SDA @ 
+test/controls_gaps.sh	gap_eeprom256_sda_3600ns_late	firmware/eeprom256.pe	b9488e1196fe1377 tb:     shout.od r0, SDA @ 
+test/controls_gaps.sh	gap_i2c_master_sda_3800ns_late	firmware/i2c_master_gen.pe	f4b39323308b1e1f x_bit:  shout.od r0, SDA @ 
+test/controls_gaps.sh	gap_bridge_any_address	firmware/i2c_uart_bridge.pe	c9c8953e6f4769a6 xor r3, r0 @ start:  waitp SCL, 0
+test/controls_gaps.sh	gap_bridge_uart_msb_first	firmware/i2c_uart_bridge.pe	87ee961287e213a1 shout.lsb r0, TX @ ubit:   twait
+test/controls_gaps.sh	gap_uart_ovr_counts_2	firmware/uart_gen.pe	2f813937603dcc98 addi r1, 1 @ rxovr:  ld r1, OVR
+test/controls_gaps.sh	gap_uart_autobaud_half_shift	firmware/uart_gen.pe	c2b55f5c7ec3af86 rxab1:  ldi r1, 2             ; B = (elapsed + 3) / 4 @ 
+test/controls_gaps.sh	gap_uart_sample_17_ticks_early	firmware/uart_gen.pe	57a5e6dd6e88f5b2 addi r5, -5 @ hf2:    add r4, r2
+test/controls_gaps.sh	gap_uart_rx_6_nops_after_stop	firmware/uart_gen.pe	e3b0c44298fc1c14 
+test/controls_gaps.sh	gap_uart_rx_6_nops_after_ff	firmware/uart_gen.pe	e3b0c44298fc1c14 
+test/controls_gaps.sh	gap_uart_tx_bit_high_byte_0	firmware/uart_gen.pe	0ad6a244394b0be4 ld r2, BITH @ txw:    ld r7, READY
+test/controls_gaps.sh	gap_ipmb_idle_40us	firmware/ipmb.pe	9f4718af2fc1c7de .equ TIDLE, 1375                ; 55 us of SCL and SDA high: the bus is idle @ 
+test/controls_gaps.sh	gap_spi_fill_byte_a5	firmware/spi_master_gen.pe	86d9b06b3673b32f bf:     ld r0, FILL @ 
+test/controls_gaps.sh	gap_i2c_target_step_fixed_4	firmware/i2c_target_gen.pe	d3a2a6bff4c96222 ld r7, S_STEP @ i_a:    shl r3
+test/controls_gaps.sh	gap_w25q_quad_6b_single	firmware/w25q_quad.pe	3ef072dbd022a518 cmpi r6, 0x6B           ; 6Bh: the same 8 dummy clocks, then quad data @ fd4:    waitp.to CLK, 1
+test/controls_gaps.sh	gap_device_i2c_ack_step_3	firmware/i2c_target.pe	1b47e99967ef3d03 tset STEP @ ackl:   gpi r3
+test/controls_gaps.sh	gap_device_spi_byte3_no_delay	firmware/spi_device.pe	9adca9d056feb6bf d6:     djnz r3, d6 @ 
+test/controls_gaps.sh	gap_j1850_no_ifs	firmware/j1850.pe	3753cd52b3d52e5f tifs:   ldi r6, 0x1D            ; IFS: passive for 7,500 ticks @ 
+test/controls_gaps.sh	gap_1553_bc_timeout_short	firmware/mil1553.pe	7eb2437bbd4b8827 .equ BCTMO, 300         ; BC no-response time-out (ticks after its last word) @ 
+test/controls_gaps.sh	gap_1553_rt_no_rsp_count	firmware/mil1553.pe	1fb5dcd2c315fbf5 st r0, RRSP @ rtans:  ld r6, RTXC
+test/controls_gaps.sh	gap_1553_loop_no_rsp_count	firmware/mil1553.pe	1fb5dcd2c315fbf5 st r0, RRSP @ rtans:  ld r6, RTXC
+test/controls_gaps.sh	gap_j1850_loop_order	firmware/j1850.pe	1859f155a3fe66b0 txb r0 @ ti4:    xor r7, r5              ; the bit = long XOR active
+test/controls_gaps.sh	gap_knx_tx_pitch_12	firmware/knx.pe	2e6e5c3d96ecf34e twait                   ; still sending: two idle bits, the next start bit @ tx2:    cmpi r3, 0
+test/controls_gaps.sh	gap_knx_rt_idle_half	firmware/knx.pe	75236ea3a64901a2 .equ I1H, 0x0A          ; one bit: 2604 = 0x0A2C @ 
+test/controls_gaps.sh	gap_kline_ecu_p2_short	firmware/kline.pe	181122c4a67a0556 ldi r1, 10              ; P2: 20 units of gap already, 10 more @ ec1:    ld r0, [r6]
+test/controls_gaps.sh	gap_can_arb_trailer	firmware/can.pe	a35944a807f46a7c tlost:  ldi r7, 0x40 @ 
+test/controls_gaps.sh	gap_can_biterr_trailer	firmware/can.pe	2388372730956fe2 ldi r7, 0x20            ; sent dominant, read recessive @ tx1:    jz txd
+test/controls_gaps.sh	gap_can_dist_bit_plus1	firmware/can_dist.pe	e3b0c44298fc1c14 
+test/controls_gaps.sh	gap_arinc_ls_rate	firmware/arinc429.pe	c1062b98e64b0bcb ldi r1, 0xE8 @ ; r7 host bytes collected
+test/controls_gaps.sh	gap_can_gen_no_filter	firmware/can_gen.pe	26b38fc782ddd85d jnz tin                 ; filtered out @ flt:    ld r5, [r4]
+test/controls_gaps.sh	gap_rdm_uid_cmp_last_byte	firmware/rdm.pe	8a11a1a697486634 jnz ucr @ uc1:    ld r0, [r3]
+test/controls_gaps.sh	gap_pb_hunt_5_bits	firmware/profibus.pe	bc40fd070c2013d0 sync:   ldi r7, 22 @ 
+test/controls_gaps.sh	gap_cec_ack_long	firmware/cec.pe	63f8018773bef537 ldi r6, 30 @ rbit:   ldi r0, BH
+test/controls_gaps.sh	gap_cec_next_frame_5	firmware/cec.pe	c6d1c86a8a27ed19 ldi r2, 7 @ tok:    twait                   ; step 48: the frame has ended
+test/controls_gaps.sh	gap_kline_tester_w4_20	firmware/kline.pe	4a3fc4d369bbadc0 ldi r1, 30              ; W4 @ tb4:    djnz r4, tb1
+test/controls_gaps.sh	gap_kline_tester_p4_2	firmware/kline.pe	7f2568bbe818c980 ldi r1, 5               ; P4 @ ts1:    ld r0, [r3]
+test/controls_gaps.sh	gap_kline_tester_p3_40	firmware/kline.pe	1063fb9ae69d497a ldi r1, 55              ; P3 @ tc1:    rxb r0
+test/controls_gaps.sh	gap_kline_tester_w5_200	firmware/kline.pe	58197ae653e4da13 ldi r1, 150 @ tw5:    ld r6, MSUH
+test/controls_gaps.sh	gap_knx_arb_ack_17	firmware/knx.pe	14dc12caa555867d ldi r4, 14              ; 15 idle bit times in all @ rx8:    twait                   ; the end of the last stop bit, 16 ticks late on this grid
+test/controls_gaps.sh	gap_xy2_type_010	firmware/xy2.pe	d795aa2b8f16f684 low XD @ ; bit 1: type C1 = 0; parity of the new Y
+test/controls_gaps.sh	gap_adb_host_stop_35us	firmware/adb.pe	dd7f5cdace32184d ldi r2, 13 @ b3:     twait
+test/controls_gaps.sh	gap_led_sk_ack	firmware/ws2812.pe	8989ed7abf97faae txb r4 @ bit:    twait
+test/controls_gaps.sh	gap_ws2812_sweep_ack	firmware/ws2812.pe	8989ed7abf97faae txb r4 @ bit:    twait
+test/controls_gaps.sh	gap_led_sk_slot10	firmware/ws2812.pe	b71ab44668f4cb18 .equ DEFSLOT, 8 @ 
+test/controls_gaps.sh	gap_led_apa_end_frame	firmware/apa102.pe	ce18d4d4e6efc1e7 ldi r0, 0xFF            ; end frame after the last LED frame @ fl3:    rxb r0                  ; blue, green, red
+test/controls_gaps.sh	gap_ws2812_full_lsb	firmware/ws2812.pe	c43e401890ccfccf shout r0, DIN         ; slot 2: the bit, MSB first @ bit:    twait
+test/controls_gaps.sh	gap_wiegand_tend_150	firmware/wiegand.pe	674048b966fc39c0 pnew:   ldi r3, 250 @ 
+test/controls_gaps.sh	gap_vga_join_no_vsync_wait	firmware/vga.pe	3edb1902d97c4ccd waitp VS, 0           ; VSYNC leading edge @ p_frm:  waitp VS, 1
+test/controls_gaps.sh	gap_pegen_dali_variant	test/test_pegen.py	c5b583af8d50d0f3 await load(b, spec("dali_tx", zero=[0, 1], one=[1, 0])) @ async def test_pegen_dali(dut):
+test/controls_gaps.sh	gap_adb_srq_sample_265us	firmware/adb.pe	927dac6b56e2ede5 tset 2                  ; Srq: still low after the release @ b4:     twait
+test/controls_gaps.sh	gap_endat_enc_3us_timeout	firmware/endat.pe	a3d6c54696091311 ebit:   waitp CLK, 0 @ 
+test/controls_gaps.sh	gap_qi_short_preamble_counted	firmware/qi.pe	c5d463b3f70a459c jc  rx0                 ; start bit @ pst:    cmpi r6, 8              ; at least 4 preamble ONEs (8 half bits) before the
+test/controls_gaps.sh	gap_endat_master_no_status1	firmware/endat.pe	73e4d3cfe460751d txb r0 @ mc5:    twait
+test/controls_gaps.sh	gap_nmea_bad_checksum_stores_hour	firmware/nmea.pe	e3b0c44298fc1c14 
+test/controls_gaps.sh	gap_joy_console_no_stop_status0	firmware/joybus.pe	57665fd83868fc54 nost:   ldi r0, 2 @ 
+test/controls_gaps.sh	gap_qi_stop_as_parity	firmware/qi.pe	fe99eb6c3357f6ca rx2:    ldi r0, 2 @ 
+test/controls_gaps.sh	gap_sbus_rx_no_stop_check	firmware/rcser.pe	cfdd798785686bd9 jnz rsbad               ; first stop bit (low) @ rb3:    shr r4
+test/controls_host.sh	id_0x51	src/pe_hostif.v	f87514f79f956175 4'd5:    tx_next = hstat2 ? 8'h51 : 8'h50; @ case (stat_idx)
+test/controls_host.sh	start1_8bit	src/pe_hostif.v	98d57087304b86c9 else start1 <= {start1[1:0], rx_byte}; @ S_START1B: begin
+test/controls_host.sh	prog_write_no_carry	src/pe_hostif.v	68020bb25b3fc763 prog_addr <= prog_addr + 10'd1; @ S_PW_LO: begin
+test/controls_host.sh	prog_read_no_lookahead	src/pe_hostif.v	f7a552f304672243 (selected && byte_valid && state == S_PR_LO) ? prog_addr + 10'd1 : @ assign prog_raddr = (selected && byte_valid && state == S_PR_ADDR) ? {2'b0, rx_byte} :
+test/controls_host.sh	data_map_b0	src/pe_hostif.v	55b907e53ec4011c smap = ((a[7:5] == 3'd0) || (a >= 8'hA0)) ? {3'b000, a[6:0]} : {2'b10, a - 8'h20}; @ function [9:0] smap(input [7:0] a);
+test/controls_host.sh	frame_write_on_hi	src/pe_hostif.v	259a2f94f8ecdeba wire        ew_go  = byte_valid && (state == S_EW_LO) && fb_ok; @ );
+test/controls_host.sh	fifo_pop_unsent	src/pe_hostif.v	c78a486a2b00ab80 assign out_pop    = byte_valid && (state == S_FIFO_R) && out_sent; @ );
+test/controls_host.sh	cap_draddr_no_lookahead	src/pe_hostif.v	cdad230dbb987f99 (cap_rdeep ? {cap_addr[8], rx_byte} : {3'd0, rx_byte[5:0]}) : @ assign cap_draddr = (selected && byte_valid && state == S_CR_ADDR) ?
+test/controls_host.sh	gpi_rotated	src/project.v	722b241eb188d07c gpi_m  <= ui_in[7:3]; @ end else begin
+test/controls_host.sh	shin_lsb_as_msb	src/pe_core.v	0701928be38bf324 rf_wdata = lsb ? {pin_val, rd_val[7:1]} : {rd_val[6:0], pin_val}; @ PIN_SHIN: begin
+test/controls_host.sh	no_hart1_oe	src/pe_core.v	19a39217c371cfb4 assign own_oe   = oeA_n | oeB_n; @ `endif
+test/controls_inject.sh	uart_table_ignored	firmware/inject_uart.pe	cde4452f125a9845 plan:   ldi r1, PT @ 
+test/controls_inject.sh	uart_flip_wrong_bit	firmware/inject_uart.pe	de9d9c061b5c7dad xor r3, r4              ; wrong byte on the line @ cp1:    djnz r4, cp
+test/controls_inject.sh	i2c_count_kept	firmware/inject_i2c.pe	9b72a3940f66d0d1 addi r3, -1 @ take:   ld r1, K
+test/controls_inject.sh	spi_byte_early	firmware/inject_spi.pe	e3b0c44298fc1c14 
+test/controls_inject.sh	i2c_glitch_wider	firmware/inject_i2c.pe	e3b0c44298fc1c14 
+test/controls_inject_can.sh	can_flip_ignored	firmware/inject_can.pe	39ba1346f586cbe4 xor r5, r4 @ fq:     ld r4, [r7]
+test/controls_inject_can.sh	can_stuff_right	firmware/inject_can.pe	6599c831435b0dd5 xor r5, r7              ; STUFF: the sixth equal bit @ bl2:    ld r6, I
+test/controls_inject_can.sh	can_form_late	firmware/inject_can.pe	0b3e6596e2a5be67 addi r6, 1              ; VAL 1..8 -> tail bit 2..9 @ p3:     cmpi r3, T_FORM
+test/controls_inject_can.sh	can_no_abort	firmware/inject_can.pe	71b5a5ad9372c166 jnz ab                  ; sent recessive, read dominant @ lp:     twait
+test/controls_inject_can.sh	can_eflag_short	firmware/inject_can.pe	1afaa43d591cb0e1 efl:    ld r6, EFL              ; EFLAG: VAL dominant bits instead of bit POS @ 
+test/controls_margin.sh	no_step	firmware/margin_i2c.pe	2e2cd85070b59c3a addi r0, 1              ; next offset @ stp:    waitp SCL, 0            ; STOP: SDA low near the end of the low phase,
+test/controls_margin.sh	map_shift	firmware/margin_i2c.pe	cce71c806fa3e101 ldi r0, MAP @ ; ===================================================================== hart 0
+test/controls_margin.sh	eye_left	firmware/margin_i2c.pe	4daaf76d9db1421d addi r0, 1 @ ey3:    addi r1, 1
+test/controls_margin.sh	no_launch	firmware/margin_i2c.pe	6737b5d425e522bc plaunchr SDA, 0, r0     ; SDA = bit at the next SCL fall + r0 clocks @ ab:     shl r3                  ; C = next address bit, MSB first
+test/controls_mbist.sh	no_down	src/pe_mbist.v	91e3b7b1347ee868 wire       down   = (el == 3'd3) || (el == 3'd4); @ );
+test/controls_mbist.sh	no_down	src/pe_mbist_col.v	91e3b7b1347ee868 wire       down   = (el == 3'd3) || (el == 3'd4); @ );
+test/controls_mbist.sh	no_final_read	src/pe_mbist.v	67f2335d3bda18b4 wire       laste  = (el == 3'd5); @ );
+test/controls_mbist.sh	no_final_read	src/pe_mbist_col.v	67f2335d3bda18b4 wire       laste  = (el == 3'd5); @ );
+test/controls_mbist.sh	ss_single_read	src/pe_mbist.v	dcb76512794a2b0b wire       w_now  = (el == 3'd0) || (mid && (alg ? (op == 3'd2 || op == 3'd4) : (op == 3'd1))); @ );
+test/controls_mbist.sh	ss_single_read	src/pe_mbist_col.v	6f92ddb973c84994 wire       w_now  = (el == 3'd0) || (mid && (alg ? (op == 3'd2 || op == 3'd4) : (op == 3'd1))); @ );
+test/controls_mbist.sh	one_background	src/pe_mbist_col.v	98e902837fde4496 assign bist_din  = pattern(o_bg) ^ {16{o_x}}; @ `endif
+test/controls_mbist.sh	big_ignored	src/pe_mbist.v	75fd9144d734f033 mac <= cfg[2:0]; allbg <= cfg[3]; alg <= cfg[4]; big <= BIG[cfg[2:0]]; @ S_IDLE: if (start && cfg[2:0] < NMAC) begin
+test/controls_mbist.sh	big_ignored	src/pe_mbist_col.v	806871d37a91511c wire [9:0] amax   = BIG ? 10'd1023 : 10'd511; @ );
+test/controls_mbist.sh	no_compare	src/pe_mbist.v	be3cf3d6a596cda7 wire        bad   = c_rd && (syn != 16'd0); @ );
+test/controls_mbist.sh	no_func_hold	src/pe_mbist.v	46e7bc22eea949e6 func_hold[cfg[2:0]] <= 1'b1; @ S_IDLE: if (start && cfg[2:0] < NMAC) begin
+test/controls_mbist.sh	no_enter_clock	src/pe_mbist.v	d389296499fe99e5 st <= S_ENTER; @ S_HOLD: begin
+test/controls_mbist.sh	compare_stage	src/pe_mbist_col.v	889f2ceb9943ecde assign cmp     = {16{c_rd}} & (dout ^ pattern(c_bg) ^ {16{y}}); @ `endif
+test/controls_su.sh	pinchk_unit2_const	src/pe_pblock.v	8d55ef9ccec78938 wire unit2    = hme ? (divi == 8'd0 || divi >= 8'd4) : (divi != 8'd1); @ );
+test/controls_su.sh	pinchk_seg_per_clock	src/pe_pblock.v	99f559196e7439b5 if (t_bit) one_seg <= one_seg_n; @ end else begin
+test/controls_su.sh	pinchk_seg_live	src/pe_pblock.v	845144067d5e409a wire seg_last = ph || one_seg; @ );
+test/controls_su.sh	pinchk_divi_late	src/pe_pblock.v	61003bc29b0a9798 reg  pre, wcfg_q; @ );
+test/controls_su.sh	hoff_no_up_first	src/pe_pblock.v	4fa03e7e708cda54 wire [7:0] up_first   = ~pin_oe & ~pe & want_oe & want_out; @ );
+test/controls_su.sh	hm_live	src/pe_pblock.v	5c1381c6a4298715 wire        hme    = act ? hm_f : hm; @ );
+test/controls_su.sh	frac_no_carry	src/pe_pblock.v	34d0c33dabe7890e xc    <= acc_rs ? f0_c : f_c; @ end else if (utick) begin
+test/controls_su.sh	frac_start_zero	src/pe_pblock.v	8f066e6c5deff89a facc  <= !fon ? 12'd0 : f0_c ? f0_sub[11:0] : f0_add[11:0]; @ if (t_ini) begin
+test/controls_su.sh	stuff_n_minus_1	src/pe_pblock.v	0cbe0beb707c83ac wire       need_st = st_on && (run_a == stn); @ );
+test/controls_su.sh	destuff_keeps	src/pe_pblock.v	6e1c5ab23b742629 wire       take_b = sv && s_r && !is_st && sp_ok; @ );
+test/controls_su.sh	nrzi_inverted	src/pe_pblock.v	e9faadfe48847606 wire       nrz    = rnrzi ? (s_v[0] == rprev) : s_v[0]; @ );
+test/controls_su.sh	strobe_late	src/pe_pblock.v	098f1bbbabc9c9b4 if (m_seg1 && smp != 2'd0 && j == smp - 2'd1) begin @ for (j = 0; j < 3; j = j + 1) begin
+test/controls_su.sh	lane_order	src/pe_pblock.v	356ae80068936154 (l == 2'd1) ? {v[1:0], v[3:2], v[5:4], v[7:6]} : {v[3:0], v[7:4]}; @ r = (l == 2'd0) ? {v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7]} :
+test/controls_su.sh	cpha_ignored	src/pe_pblock.v	d2750edcbfe13088 cclv = cpol ^ (ckfr ? (ca && cdr) : (ca && (cp ^ cpha))); @ for (k = 0; k < 4; k = k + 1) begin
+test/controls_su.sh	table_len_swap	src/pe_pblock.v	b71b1f581740a742 scnt   <= tbl ? (nb_one ? w10 : w00) : 8'd1; @ if (t_bit) begin
+test/controls_su.sh	rxonly_drives	src/pe_pblock.v	4acbdb2a63691d79 nx_drv   = (hk != K_RXO); @ end else if (!tempty || f_e0) begin
+test/controls_su.sh	device_launch	src/pe_pblock.v	980e3e6f95990ae3 wire e_lau    = early ? e_smp : (cpha ? lead : trail); @ );
+test/controls_su.sh	arb_no_stop	src/pe_pblock.v	a5a1798829d0b964 wire       frc   = lost && rbstop && mst; @ );
+test/controls_su.sh	no_overrun_flag	src/pe_pblock.v	62f9e461cfbff929 if (rp_v && !rspace && !fb_rx && !fr_drop && !rmerge) over <= 1'b1; @ end else begin
+test/controls_su.sh	lsb_rx_place	src/pe_pblock.v	c06b3e386051de4a wire [7:0] rsr_n  = lsb ? (rsr | ({4'd0, rdv} << rcnt[2:0])) @ );
+test/controls_su.sh	pad_up_both	src/pe_pblock.v	4fa03e7e708cda54 wire [7:0] up_first   = ~pin_oe & ~pe & want_oe & want_out; @ );
+test/controls_su.sh	pad_down_both	src/pe_pblock.v	0df7eb89e3b53dbc wire [7:0] down_first =  pin_oe &  pe & ~want_oe; @ );
+test/controls_su.sh	tx_never_full	src/pe_pblock.v	0904ffe33ba6208a wire        tfull  = tcnt[1]; @ );
+test/controls_su.sh	stb_short	src/pe_pblock.v	7068142359758968 end else if (j < 2) begin @ for (j = 0; j < 3; j = j + 1) begin
+test/controls_su.sh	clear_keeps_ctrl	src/pe_pblock.v	81e6df5ec8245821 ctrl <= 8'd0; pins <= 8'd0; pin2 <= 8'd0; clkc <= 8'd0; divi <= 8'd0; divk_l <= 8'd0; @ end else if (clear) begin
+test/controls_su.sh	rxs_divi0_768	src/pe_pblock.v	713bd7c92e1a6c7a wire [9:0]  rx_bl  = (e3u2 ? {hn_base[8:0], 1'b0} : hn_base) + {9'd0, rx_cy};   // DIVI half clocks (0 = 256, 1 = 2), x 2 with e3u2, + carry @ );
+test/controls_su.sh	rxs_end_sample_data	src/pe_pblock.v	188d304f2d3672c6 s_r <= c_data && !c_end; @ end else if (e2r) begin
+test/controls_su.sh	rxs_end_sample_data_e3	src/pe_pblock.v	685b124eb7382e45 s_r <= c_data && !c_end && !v_lo2 && !v_lo2_q;   // the bit that ends the sync is not data, nor a bit taken as the frame ends @ end else if (e3) begin
+test/controls_su.sh	sym_tx_during_frame	src/pe_pblock.v	be0fab075847a0d7 wire        s_push = sym_tx && sl_v && (f_room || (dt && nb_pop)) && !fb_busy; @ `endif
+test/controls_su.sh	fast_one_stage	src/pe_pblock.v	9b628fbdd0fd1440 wire dt       = t_bit && dir;   // a direct bit is shown: nb takes the bit after it @ );
+test/controls_su.sh	fast_seg1_ignored	src/pe_pblock.v	25e861ea41b95f47 wire one_seg_n = (unit2 && ((tbl && ((nb_one ? w11 : w01) == 8'd0)) || (nb_kind == K_RAW))) || dir; @ );
+test/controls_su.sh	fast_no_full_push	src/pe_pblock.v	be0fab075847a0d7 wire        s_push = sym_tx && sl_v && (f_room || (dt && nb_pop)) && !fb_busy; @ `endif
+test/controls_su.sh	fast_kind_unchecked	src/pe_pblock.v	ee5fadd79731d5df wire        dh_ok  = dh_v && (dhead[14:13] != K_RXO);   // TXD, TXO or raw @ );
+test/controls_su.sh	fast_tail_as_raw	src/pe_pblock.v	ee5fadd79731d5df wire        dh_ok  = dh_v && (dhead[14:13] != K_RXO);   // TXD, TXO or raw @ );
+test/controls_su.sh	fast_lane_swap	src/pe_pblock.v	172a646e021ee45f wire [3:0]  nn_cur   = d_more ? take(nbp_tsr, nb_wl) : dh_raw ? {dhead[7], 1'b0, dhead[1:0]} : take(dhead[7:0], dhl); @ );
+test/controls_su.sh	fast_latch_per_bit	src/pe_pblock.v	d0ce426e2436ea14 dir_f  <= act ? (seg1 && (dir_f || (d_cfg && sf))) : (seg1 && d_cfg && nb_ok); @ end else begin
+test/controls_su.sh	fast_stuff_in_frame	src/pe_pblock.v	4a8d11bc7446961c !(seg1 && act && dir_f); @ wire       st_onr = stx && (rule != S_OFF) && (stn != 4'd0) && act && wdrv && (wl == 2'd0) && (wkind != K_RAW) &&
+test/controls_su.sh	fast_seg1_on_at_once	src/pe_pblock.v	d0ce426e2436ea14 dir_f  <= act ? (seg1 && (dir_f || (d_cfg && sf))) : (seg1 && d_cfg && nb_ok); @ end else begin
+test/controls_su.sh	fast_tbl_seg1_ignored	src/pe_pblock.v	25e861ea41b95f47 wire one_seg_n = (unit2 && ((tbl && ((nb_one ? w11 : w01) == 8'd0)) || (nb_kind == K_RAW))) || dir; @ );
+test/controls_su.sh	fast_tbl_cfg_off	src/pe_pblock.v	363e91a8ad5398fc (!tbl || (w00 == 8'd1 && w10 == 8'd1 && w01 == 8'd0 && w11 == 8'd0)); @ wire        d_cfg  = seg1 && mst && (divi == 8'd1) && !hme && !fon && !st_cfg &&
+test/controls_su.sh	rate_frame_start_only	src/pe_pblock.v	8a1364c8733b2cb6 wire        dir    = seg1 && !nb_kind[1] && (act ? (dir_f || (sf && d_cfg)) : (d_cfg && nb_ok));   // nb is TXD or TXO @ );
+test/controls_su.sh	rate_edge_same_clock	src/pe_pblock.v	11960bae357afb00 wire        dir    = seg1 && !nb_kind[1] && (act ? (dir_f || (sf && d_cfg)) : (d_cfg && nb_ok));   // nb is TXD or TXO @ );
+test/controls_su.sh	rate_stuf_ignored	src/pe_pblock.v	37a464537b679fc2 wire        d_cfg  = seg1 && mst && (divi == 8'd1) && !hme && !fon && !st_cfg && @ );
+test/controls_su.sh	rate_no_sf	src/pe_pblock.v	8a1364c8733b2cb6 wire        dir    = seg1 && !nb_kind[1] && (act ? (dir_f || (sf && d_cfg)) : (d_cfg && nb_ok));   // nb is TXD or TXO @ );
+test/controls_su.sh	tbl_divi2_two_segments	src/pe_pblock.v	8d55ef9ccec78938 wire unit2    = hme ? (divi == 8'd0 || divi >= 8'd4) : (divi != 8'd1); @ );
+test/controls_su.sh	tbl_divi200_only	src/pe_pblock.v	8d55ef9ccec78938 wire unit2    = hme ? (divi == 8'd0 || divi >= 8'd4) : (divi != 8'd1); @ );
+test/controls_su.sh	pair_rx_lane0_only	src/pe_pblock.v	3a638d49cf948690 wire       pr_e  = pair_rx && ((rin[0] ^ rin[1]) != xr_q); @ );
+test/controls_su.sh	raw_hold_ignored	src/pe_pblock.v	65992635741c67a7 nx_rrep  = (hk == K_RXO) ? hd : (hk == K_RAW) ? {3'd0, hd[6:2]} : 8'd0; @ end else if (!tempty || f_e0) begin
+test/controls_su.sh	raw_hold_restarts	src/pe_pblock.v	e27610baff8ee5db nx_cur   = {2'b00, cur[1:0]}; @ end else if (act && wkind == K_RAW && rrep != 8'd0) begin
+test/controls_su.sh	crc_two_bits_a_clock	src/pe_pblock.v	067006ba96cdfdea crc <= adv4(crc, ca_byte[3:0], cpoly); cab <= {4'd0, ca_byte[7:4]}; cac <= 3'd1; @ end else if (f_absorb || r_absorb) begin
+test/controls_su.sh	rpt_pop_ignores_repeats	src/pe_pblock.v	8be7ee5d22045935 wire        rpop_e = (rpop && (rr_h == 4'd0)) || rxn_pop;   // the read frees the head entry @ );
+test/controls_su.sh	rxn_one_copy	src/pe_pblock.v	8be7ee5d22045935 wire        rpop_e = (rpop && (rr_h == 4'd0)) || rxn_pop;   // the read frees the head entry @ );
+test/controls_su.sh	rxn_snap_wrong	src/pe_pblock.v	d3c8b8a320d7ed31 else if (rxn_pop) begin snap <= {rhead_h, rhead}; snap_v <= 1'b1; end @ always @(posedge clk or negedge rst_n)
+test/controls_su.sh	rpt_no_saturation	src/pe_pblock.v	83f477eb343dae02 (rr_t != 4'd15) && !(rpop_e && rqc == 1);   // not into an entry leaving now @ wire        rmerge   = rpt && rp_v && !fb_rx && !fr_drop && !rempty && ({rp_h, rp
+test/controls_su.sh	rpt_merges_any_value	src/pe_pblock.v	f6256b985728b0a6 wire        rmerge   = rpt && rp_v && !fb_rx && !fr_drop && !rempty && ({rp_h, rp_d} == r_tail) && @ );
+test/controls_su.sh	pdbl_never_set	src/pe_pblock.v	c60cc3593442c374 else if (p_dbl) pdbl <= 1'b1; @ always @(posedge clk or negedge rst_n)   // pdbl (above, next to the pair receive)
+test/controls_su.sh	pdbl_no_w1c	src/pe_pblock.v	6d9b7f8e20b48eb9 else if (slnk_we && wdata[4]) pdbl <= 1'b0; @ always @(posedge clk or negedge rst_n)   // pdbl (above, next to the pair receive)
+test/controls_sym.sh	sync_ignored	src/pe_sym.v	02bfd24be16dea7d end else if (clear || !rx_on || s_sync) begin @ always @(posedge clk or negedge rst_n) begin
+test/controls_sym.sh	tail_off_by_one	src/pe_sym.v	3b35cc05b2a86406 tail_par = ^(v & ~lowm(f)); @ function tail_par(input [9:0] v, input [3:0] f);
+test/controls_sym.sh	no_history	src/pe_sym.v	d6eb88a77306caf8 rtail <= tail_par(r_n, pf); @ end else if (r_end) begin
+test/controls_sym.sh	tx_polarity	src/pe_sym.v	2fa208d1801f98e4 wire       t_p   = par_odd ^ ttail ^ head_par(t_sym, pc); @ );
+test/controls_sym.sh	marker_two	src/pe_sym.v	5dd685bef8bbce86 mk = !on ? 2'd0 : two ? {v[{1'b0, p} + 4'd1], v[p]} : {1'b0, v[p]}; @ begin
+test/controls_sym.sh	drop_no_len	src/pe_sym.v	de530a1ce6af7ddc wire       m_da   = (r_len == da_len) && (((r_n ^ da) & dm & lowm(r_len)) == 10'd0); @ );
+test/controls_sym.sh	pair_no_first	src/pe_sym.v	77e1df17f54155d6 wire       d_two  = drop_on && drop_two && rhv && rhm && m_db; @ );
+test/controls_sym.sh	fill_split	src/pe_sym.v	a130a92b00522539 wire ld_nx = ld && nx_v; @ );
+test/controls_sym.sh	fill_flag_fb	src/pe_sym.v	9bb2d51d47dde8c2 st_fill <= ld_fb || ld_fa; @ if (ld_nx || ld_h || ld_m || ld_q || ld_fa) begin
+test/controls_sym.sh	hold_always	src/pe_sym.v	11fec237a770ebef wire hold = (drop_on && drop_two) || (par_on && pf < 4'd10); @ );
+test/controls_sym.sh	queue_overwrite	src/pe_sym.v	e09e494971425d3e wire       push_ok = push && tx_on && (tqn != 2'd2 || ld_q); @ );
+test/controls_sym.sh	class_rank_off	src/pe_sym.v	c59f4b97d10ebb0e wire       s_h = h_v && !(m_v && k_m < k_h) && !(n_v && k_n < k_h); @ );
+test/controls_sym.sh	class_pair_unlocked	src/pe_sym.v	9d82eb5fe3cf6c46 wire ld_nx = ld && nx_v; @ );
+test/controls_sym.sh	class_asm_ready	src/pe_sym.v	be69533da77e3e65 if (u_more) begin hu0 <= u_val; h_asm <= 1'b1; h_v <= 1'b0; end @ if (h_wok) begin
+test/controls_sym.sh	class_m_pair	src/pe_sym.v	27d897e62fe0b5a8 wire       m_wok = upush && tx_on && u_m && !u_more && (!m_v || ld_m); @ );
+test/controls_symmetry.sh	sym_h1_period	src/pe_core.v	0efd64f08f2ad7f6 wire [15:0] per_q = perA; @ );
+test/controls_symmetry.sh	sym_h1_zflag	src/pe_core.v	3b9b360315f96174 wire        z_q   = zA; @ );
+test/controls_symmetry.sh	sym_h1_crc	src/pe_core.v	f8eebd63da0f4d8e wire [15:0] crc_q = crcA; @ );
+test/controls_tickgen.sh	no_carry	src/pe_tickgen.v	3136d747cc750b61 xc   <= f_c; @ if (last && !xc) begin
+test/controls_tickgen.sh	acc_start_zero	src/pe_tickgen.v	d27f4d5d2d5c5818 acc  <= fon ? k : 12'd0; @ if (start) begin
+test/controls_tickgen.sh	reload_short	src/pe_tickgen.v	92d9f1f749c1e991 cnt  <= n; @ if (last && !xc) begin
+test/controls_tickgen.sh	k_equal_m	src/pe_tickgen.v	288e54e93a5771ee wire        fon   = (k != 12'd0) && (k < m);  // fraction on @ );
+test/controls_tickgen.sh	counts_stopped	src/pe_tickgen.v	53dd0b890e72d4b6 if (run && on) begin @ end else begin
+test/controls_tickgen.sh	stop_not_ready	src/pe_tickgen.v	83e03c6ca6122901 assign ready = pend || !on; @ );
+test/controls_tickgen.sh	take_drops_tick	src/pe_tickgen.v	d018f32ed3f08f97 pend <= tick; @ if (take) begin
+test/controls_tickgen.sh	start_keeps_pend	src/pe_tickgen.v	f75fddf49d61d371 pend <= 1'b0; @ if (start) begin
+test/controls_tickgen.sh	late_never	src/pe_tickgen.v	df0551b2b5e25f07 if (pend) late <= 1'b1; @ end else if (tick) begin

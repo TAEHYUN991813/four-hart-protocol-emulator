@@ -1,0 +1,7 @@
+<!-- x64 등록의 덧붙임 ADD1: 판정 문구를 결과 파일의 형식에 맞춤 (sub2, 2026-12-24 02:49:28 KST; 결과 하나를 본 뒤) -->
+# ADD1: job 의 판정은 그 job 이 고른 시험 하나로
+
+- 본 결과: 첫 job test_mbus_edge_start_inside@v4(fpga-work, 02:48:26 끝)의 요약이 "시험 13, 통과 1, FAIL 0, skip 12, rc 0" 이었고, 분배기가 등록문의 "시험 1, 통과 1" 과 다르다고 FAIL.txt 에 적었습니다.
+- 까닭: cocotb 2.0.1 은 COCOTB_TESTCASE 로 시험 하나를 골라도, 그 모듈의 고르지 않은 시험을 results.xml 에 skipped 로 적습니다. 결과 파일에서 고른 시험 test_mbus_edge_start_inside 는 통과(329 s)이고, 나머지 열둘은 skipped 입니다.
+- 고친 판정(등록문의 "job 마다" 를 이렇게 읽음): 기대가 pass 인 job 은 results.xml 에서 그 job 이 고른 시험(job 이름의 @ 앞)이 통과이고 failure 나 error 가 없으며 rc 0. 기대가 skip 인 job(test_cbm_iec_edge_debug)은 그 시험이 skipped. 고르지 않은 시험의 skipped 는 세지 않습니다. 128 개 모두 맞으면 PASS 이고, 대상, 기대, 예측은 그대로입니다.
+- 이 덧붙임은 결과 하나(통과)를 본 뒤에 썼습니다. 분배기(x64_dispatch.sh)는 고치지 않고, 판정은 rejudge_x64_sub2.py 로 다시 합니다. 분배기가 FAIL.txt 에 적는 줄은 이 판정으로 다시 봅니다.

@@ -1,0 +1,772 @@
+; 고정 D+ 풀업 보드에서 칩을 다시 올리면 호스트가 재열거하도록 시작 때 D+/D- 를 SE0 로 끌어내린 뒤 usb_fs_pb.pe 와 똑같이 도는 USB full-speed HID 펌웨어
+; Re-enumeration variant of firmware/usb_fs_pb.pe (2026-12-24). The only change is the SE0
+; step below, at the very start, before the fine edges, the descriptors, suset (the Protocol
+; Block setup) and `high PU`; every line after it is the line of usb_fs_pb.pe.
+; Why: on the board the 1.5 kOhm D+ pull-up is wired to 3.3 V, not to P2, so `high PU` changes
+; nothing there and the bus shows J (attached) as soon as the board has power. After a host gave
+; up enumerating (12-22), reloading the chip never shows the host a disconnect, so it never
+; tries again. USB 2.0 7.1.7.3: SE0 for more than TDDIS 2.5 us at the host's port is a
+; disconnect; when J comes back the host sees an attach (TATTDB debounce, 100 ms) and resets and
+; enumerates the device again (9.1.2).
+; The step: `low DP` and `low DM` drive D+ (P0) and D- (P1) to 0 (output enable on, output 0;
+; docs/architecture.md, instruction table: low, high, rel), so both lines are low against the
+; fixed pull-up: SE0. The timer holds it for SE0_MS x SE0_PMS periods of SE0_PER ticks: one tick
+; is two clocks of the 50 MHz chip clock, 40 ns, so SE0_PER 2500 is 100 us, SE0_PMS 10 periods
+; are 1 ms, and SE0_MS 10 gives 10 ms (each twait ends exactly one period after the one before,
+; docs/architecture.md, Timing). Then `rel DP` and `rel DM` release both lines (enable off, and
+; the output bit back to 0), the pull-up makes J and the host sees the attach.
+; Why here: after the soft reset the Protocol Block is off and its pins are released (docs/
+; pblock.md, soft reset: pins released); it is turned on at the end of suset (pbwrite CTRL), and
+; with PINS rel_idle it then releases its lanes between frames and drives them only to send.
+; Nothing drives P0/P1 before this step, so the SE0 is the hart's own drive, released before
+; suset, and the unit never meets a hart drive on its pins (a hart's low would win the wired AND
+; of the pad, docs/architecture.md). The timer is not used anywhere else in this firmware.
+; Registers: r0 and r1 only; the next lines write both before they read them (dlyr.cal r0,
+; ldi r1 on both paths).
+.equ SE0_MS, 10                 ; SE0 length in ms (the board value; at least 1: 0 would be 256)
+.equ SE0_PMS, 10                ; timer periods per ms
+.equ SE0_PER, 2500              ; ticks per period: 2500 x 40 ns = 100 us (tset: 12 bits)
+; One hart (harts=1), core 0, owner of the Protocol Block (SU_OWN 0). The same device as
+; firmware/usb_fs.pe (docs/usb_fs.md: descriptors, requests, toggles, reports), on the
+; generic Protocol Block instead of the dedicated USB unit (PE_SU_ABSORB_PLAN 31.4, step 4b).
+; Before the run the host leaves LINE_CFG bit 4 clear (no USB unit) and writes the line
+; settings with LINE_W (tools/line_presets.py usb_fs): fb_tx, fb_rx, the CRC16 (generator
+; 0xA001, residue 0xB001, init all ones, inverted output, crc_skip 1: the PID is not in it),
+; TXBASE 16 (frame byte 32, the layout of usb_fs.pe), the SYNC as the prefix byte 0x80 and the
+; EOP as the tail entry (SE0 for two bits). This firmware sets the unit's own registers below:
+; table-mode NRZI on P0 (D+) and P1 (D-) with stuffing, EDGE emode 3 receive on D+ with the
+; 4b settings (EDGE bit 4: the receive ends at the lane rule's event; SPVH bit 6: the sync
+; ends on a repeated K; SPVH bit 4: a stuffing error makes the line-mode ok 0; SPMH bit 6 with
+; QIET 129: 2.6 us of SE0 is a receive event with length 0, the bus reset; SPMH bit 7: every
+; received byte is written in its clock, so the bytes are in the buffer at rxwait; page 2 sel 28
+; TAIL2: the J of the EOP after the SE0 tail, 4b R-C), and the handshakes as immediate bytes.
+; No frame rule: SOF packets reach the firmware (4b row 19).
+; What the dedicated unit checked and this firmware does instead:
+;   PID check: every PID is compared as a whole byte, so a wrong check nibble is "anything else".
+;   CRC5 of tokens: the token CRC5 is a fixed-constant comparison: byte 2 of a token to our
+;     address is a constant for each endpoint we answer (C0, and r5 for endpoint 1), worked out
+;     with the CRC unit when the address changes (newa, busrst); no CRC5 is computed for
+;     arbitrary tokens.
+;   CRC16 of DATA: the unit's line-mode CRC (rxwait Z), checked on the DATA path only, since
+;     tokens and handshakes have no CRC16. ABI (4b): in this mode the ok bit of RX_STATUS
+;     (4e: FB_RXS) means only 'the CRC16 of a DATA packet' (and no stuffing error).
+;   length rules (token 3, handshake 1, 4b feature 4): after every rxarm the firmware writes
+;     MARK to the PID byte RX and to RX+2. A short token leaves byte 2 at MARK, whose ENDP[3:1]
+;     is 1, so it matches neither C0 nor r5 (ENDP[3:1] 0) and is not answered; RX+1 needs no
+;     write, as SPMH bit 7 writes byte 0 as {PID, 0}. A handshake is taken only with length 1.
+;     In the nin path byte 2 is copied to B2 before the MARK, and the SETUP/OUT checks read B2.
+;   SOF: an SOF (good or with a bad CRC5) clears PEND, as the old unit's bad path (4b row 19);
+;     a good SOF on the old unit was dropped and left PEND as it was, which differs only when a
+;     host puts an SOF between a token and its DATA (not a USB transaction).
+;   bus reset: a receive event with no byte, so RX still reads MARK, and the pins are SE0.
+; Fine edges: the same first lines as usb_fs.pe (FINE_PRE), with CLKC bit 0 on.
+.equ DP, 0
+.equ DM, 1
+.equ PU, 2
+.equ NAKC, 0x82                 ; txframe operand 0x81..0x83: immediate byte ITAB1..3: NAK 0x5A
+.equ STLC, 0x83                 ; STALL 0x1E
+.equ ACKC, 0x81                 ; ACK 0xD2
+.equ RX, 0x20                   ; received packet (frame bytes 0 to 31), PID first
+.equ MARK, 0x01                 ; RX, RX+2 before a packet: not a PID, ENDP[3:1] of byte 2 is 1
+.equ TX, 0x40                   ; packet to send (frame byte 32 on): PID, up to 8 bytes
+; state in the data memory
+.equ PEND, 0x00                 ; handshake for the host's next DATA (0: none expected)
+.equ SENT, 0x01                 ; our DATA waits for the host's ACK: 1 EP0, 2 EP1, 0 none
+.equ PTR, 0x02                  ; EP0 data stage: address of the next byte
+.equ REM, 0x03                  ; EP0 data stage: bytes left
+.equ LASTN, 0x04                ; data bytes in the staged EP0 packet
+.equ TOG0, 0x05                 ; PID of the next EP0 packet to stage (DATA1 0x4B, DATA0 0xC3)
+.equ ACT, 0x06                  ; after the status IN is acknowledged: 1 set address, 2 set configuration
+.equ NEWV, 0x07                 ; the new address or configuration value
+.equ CFG, 0x08                  ; configuration value (GET_CONFIGURATION reads it here)
+.equ SEQ, 0x09                  ; EP1 report: sequence number
+.equ TOG1, 0x0A                 ; EP1 report: PID
+.equ SETUPF, 0x0B               ; the token before the expected DATA was a SETUP
+.equ ADV, 0x0C                  ; PTR, REM and TOG0 already moved past the staged packet
+.equ C0, 0x0D                   ; byte 2 of a token to endpoint 0 at our address (r5: endpoint 1)
+.equ CZ, 0x82                   ; the same two for address 0 (frame buffer 0x82, 0x83)
+.equ B2, RX+31                  ; byte 2 of the last token in the nin path (RX+2 is MARK by then);
+                                ; frame byte 31: our packets are at most 11 bytes
+; descriptors (written below, at start)
+.equ DEVD, 0x0E                 ; device descriptor, 18 bytes, data memory 0x0E to 0x1F
+.equ ZERO2, 0x12                ; its bDeviceClass, bDeviceSubClass: two zero bytes (GET_STATUS)
+.equ CFGD, 0x49                 ; configuration, interface, HID, endpoint: 34 bytes, frame buffer
+.equ REPD, 0x6B                 ; HID report descriptor, 21 bytes, frame buffer to 0x7F
+
+; Registers: r3 = the answer to an IN for EP0 and r4 for EP1 (txframe operand: packet length,
+; or NAKC / STLC), r5 = byte 2 of an EP1 token, r6 = address (EP0 token byte 1). After suset
+; the unit stays at page 2, so that 'pbread r, 26' reads the frame rules' hits (4b).
+
+; ---- re-enumeration: SE0 on D+ and D- for SE0_MS ms, then both released (see the header)
+        low DP                  ; D+ driven 0
+        low DM                  ; D- driven 0: SE0, the host reads a disconnect after 2.5 us
+        tset SE0_PER            ; period 100 us, counted from here
+        ldi r1, SE0_MS
+se0_ms: ldi r0, SE0_PMS
+se0_p:  twait
+        djnz r0, se0_p
+        djnz r1, se0_ms
+        rel DP                  ; both released: the pull-up makes J, the host sees an attach
+        rel DM
+; fine edges: taps from the calibration value (rounded: cal + 0.5 over 6 and over 3)
+        dlyr.cal r0
+        shl r0                  ; C = in range, r0 = 2 cal
+        jnc fq_off
+        mov r2, r0
+        addi r0, 4
+        ldi r1, 0
+fq_b:   cmpi r0, 6
+        jc fq_bd
+        addi r0, 250            ; - 6
+        addi r1, 1
+        jmp fq_b
+fq_bd:  dlyw 1, r1
+        addi r2, 7
+        ldi r1, 0xC0
+fq_a:   cmpi r2, 12
+        jc fq_ad
+        addi r2, 244            ; - 12
+        addi r1, 1
+        jmp fq_a
+fq_ad:  dlyw 0, r1
+fq_off:
+        ldi r1, 0
+; descriptors
+        ldi r0, 0x12
+        st r0, DEVD+0
+        ldi r0, 0x01
+        st r0, DEVD+1
+        st r1, DEVD+2
+        ldi r0, 0x02
+        st r0, DEVD+3
+        st r1, DEVD+4
+        st r1, DEVD+5
+        st r1, DEVD+6
+        ldi r0, 0x08
+        st r0, DEVD+7
+        ldi r0, 0x09
+        st r0, DEVD+8
+        ldi r0, 0x12
+        st r0, DEVD+9
+        ldi r0, 0x01
+        st r0, DEVD+10
+        st r1, DEVD+11
+        st r1, DEVD+12
+        st r0, DEVD+13
+        st r1, DEVD+14
+        st r1, DEVD+15
+        st r1, DEVD+16
+        st r0, DEVD+17
+        ldi r0, 0x09
+        st r0, CFGD+0
+        ldi r0, 0x02
+        st r0, CFGD+1
+        ldi r0, 0x22
+        st r0, CFGD+2
+        st r1, CFGD+3
+        ldi r0, 0x01
+        st r0, CFGD+4
+        st r0, CFGD+5
+        st r1, CFGD+6
+        ldi r0, 0x80
+        st r0, CFGD+7
+        ldi r0, 0x32
+        st r0, CFGD+8
+        ldi r0, 0x09
+        st r0, CFGD+9
+        ldi r0, 0x04
+        st r0, CFGD+10
+        st r1, CFGD+11
+        st r1, CFGD+12
+        ldi r0, 0x01
+        st r0, CFGD+13
+        ldi r0, 0x03
+        st r0, CFGD+14
+        st r1, CFGD+15
+        st r1, CFGD+16
+        st r1, CFGD+17
+        ldi r0, 0x09
+        st r0, CFGD+18
+        ldi r0, 0x21
+        st r0, CFGD+19
+        ldi r0, 0x11
+        st r0, CFGD+20
+        ldi r0, 0x01
+        st r0, CFGD+21
+        st r1, CFGD+22
+        st r0, CFGD+23
+        ldi r0, 0x22
+        st r0, CFGD+24
+        ldi r0, 0x15
+        st r0, CFGD+25
+        st r1, CFGD+26
+        ldi r0, 0x07
+        st r0, CFGD+27
+        ldi r0, 0x05
+        st r0, CFGD+28
+        ldi r0, 0x81
+        st r0, CFGD+29
+        ldi r0, 0x03
+        st r0, CFGD+30
+        ldi r0, 0x02
+        st r0, CFGD+31
+        st r1, CFGD+32
+        ldi r0, 0x0A
+        st r0, CFGD+33
+        ldi r0, 0x06
+        st r0, REPD+0
+        st r1, REPD+1
+        ldi r0, 0xFF
+        st r0, REPD+2
+        ldi r0, 0x09
+        st r0, REPD+3
+        ldi r0, 0x01
+        st r0, REPD+4
+        ldi r0, 0xA1
+        st r0, REPD+5
+        ldi r0, 0x01
+        st r0, REPD+6
+        ldi r0, 0x15
+        st r0, REPD+7
+        st r1, REPD+8
+        ldi r0, 0x26
+        st r0, REPD+9
+        ldi r0, 0xFF
+        st r0, REPD+10
+        st r1, REPD+11
+        ldi r0, 0x75
+        st r0, REPD+12
+        ldi r0, 0x08
+        st r0, REPD+13
+        ldi r0, 0x95
+        st r0, REPD+14
+        ldi r0, 0x02
+        st r0, REPD+15
+        ldi r0, 0x09
+        st r0, REPD+16
+        ldi r0, 0x01
+        st r0, REPD+17
+        ldi r0, 0x81
+        st r0, REPD+18
+        ldi r0, 0x02
+        st r0, REPD+19
+        ldi r0, 0xC0
+        st r0, REPD+20
+        st r1, SEQ
+        ldi r0, 0xC3
+        st r0, TOG1
+        lcall suset             ; the Protocol Block's own registers (segment 1)
+        ldi r1, 0
+        call newa               ; C0 and r5 for address 0
+        ld r0, C0
+        ldi r2, CZ
+        st r0, [r2]
+        addi r2, 1
+        st r5, [r2]
+        call busrst
+        high PU                 ; attach
+
+; ---- every packet: the IN and DATA answers first (bus turnaround, 6.5 bit times)
+loop:   rxarm
+        ldi r0, MARK            ; PID byte and byte 2 MARK until a packet stores its own (bus
+        st r0, RX               ; reset: none); after the arm: a store while the unit sends
+        st r0, RX+2             ; is dropped
+wt:     rxwait                    ; Z: bad CRC16; used on the DATA path only
+        ld r0, RX               ; PID
+        cmpi r0, 0x69           ; IN
+        jnz nin
+        pbread r1, 26              ; page 2 sel 26: the frame rules' hits of this frame (4b): 1 = IN
+        cmpi r1, 1              ; to EP0 at our address (PID, byte 1, byte 2 = C0: CRC5), 2 = to
+        jz in0                  ; EP1 (byte 2 = r5), +4 = more than 3 bytes; anything else
+        cmpi r1, 2              ; (another address or endpoint, a bad CRC5, a short or long
+        jnz loop                ; token) is not answered
+        txframe r4                  ; EP1: the report, or NAK
+        cmpi r4, 0x80
+        jnc loop                ; a handshake: nothing to wait for
+        ldi r0, 2
+        st r0, SENT
+        jmp loop
+in0:    txframe r3                  ; EP0: data or status packet, NAK or STALL
+        cmpi r3, 0x80
+        jnc loop
+        ldi r0, 1
+        st r0, SENT
+        ld r0, ADV              ; move PTR, REM and the toggle past this packet, once
+        or r0, r0
+        jnz loop
+        ldi r0, 1
+        st r0, ADV
+        ld r0, LASTN
+        ld r1, PTR
+        add r1, r0
+        st r1, PTR
+        ld r1, REM
+        sub r1, r0
+        st r1, REM
+        ld r0, TOG0
+        ldi r1, 0x88            ; DATA0 0xC3 <-> DATA1 0x4B
+        xor r0, r1
+        st r0, TOG0
+        jmp loop
+
+nin:    cmpi r0, 0xC3           ; DATA0
+        jz dat
+        cmpi r0, 0x4B           ; DATA1
+        jz dat
+        rxbytes r1                 ; the length (rxarm restarts it; 4b feature 4)
+        rxarm                   ; anything else: listen again at once (a DATA follows SETUP, OUT)
+        ldi r2, MARK
+        st r2, RX
+        cmpi r0, 0xD2           ; ACK first: its path stages the next packet before the next IN
+        jz hack
+        ld r2, RX+2             ; byte 2 of a token to B2 (tok compares it there), then MARK
+        st r2, B2
+        ldi r2, MARK
+        st r2, RX+2
+        ldi r2, 0
+        cmpi r0, 0xA5           ; SOF (4b row 19): only PEND, as the old unit's bad path
+        jz sof
+        st r2, SENT             ; only an ACK right after our DATA counts
+        st r2, PEND             ; only a DATA right after our OUT or SETUP counts
+        cmpi r0, 0x2D           ; SETUP
+        jz tsu
+        cmpi r0, 0xE1           ; OUT
+        jz tok
+        cmpi r0, MARK
+        jnz wt                  ; anything else is ignored
+        or r1, r1               ; PID MARK and length 0: a receive event without a byte
+        jnz wt
+        shin r0, DP
+        jnz wt
+        shin r0, DM
+        jnz wt
+        call busrst             ; 7.1.7.5: address 0, not configured
+        waitp DP, 1             ; until the reset ends (J)
+        jmp loop
+tok:    st r2, SETUPF           ; OUT (r2 = 0) or SETUP (r2 = 1)
+        ld r1, RX+1
+        cmp r1, r6
+        jnz tokn
+        ld r0, B2
+        ld r2, C0
+        cmp r0, r2
+        jnz wt                  ; another endpoint, or a bad CRC5
+        jmp tok0                ; endpoint 0 at our address
+sof:    st r2, PEND             ; r2 = 0
+        jmp wt
+hbad:   ldi r2, 0
+        st r2, PEND             ; old unit's bad path: PEND 0, SENT as it was
+        jmp wt
+tokn:   ld r0, ACT              ; the ACK of our SET_ADDRESS status was lost and the
+        cmpi r0, 1              ; host uses the new address already
+        jnz wt
+        ld r0, NEWV
+        cmp r1, r0
+        jnz wt
+        call newa               ; (taken before byte 2 is compared with the new C0)
+        ld r0, B2
+        ld r2, C0
+        cmp r0, r2
+        jnz wt
+tok0:   ld r0, SETUPF
+        or r0, r0
+        jnz ts
+        ldi r0, ACKC            ; OUT: ACK the data, or STALL while EP0 is halted
+        cmpi r3, STLC
+        jnz to1
+        ldi r0, STLC
+to1:    st r0, PEND
+        jmp wt
+tsu:    ldi r2, 1
+        jmp tok
+ts:     ldi r3, NAKC            ; SETUP: always taken (8.4.6.4), ends any transfer
+        ldi r4, NAKC
+        ldi r0, 0
+        st r0, ACT
+        ldi r0, ACKC
+        st r0, PEND
+        jmp wt
+
+; ---- the host's ACK of our DATA (r1 = length; the receiver listens already)
+; (r2 = MARK; time: the host's next IN comes 2 bit times after this ACK, so this path to
+; wt is kept short: PEND is not cleared here, it is 0 unless a host puts an ACK between a
+; token and its DATA, not a USB transaction)
+hack:   st r2, RX+2             ; MARK
+        cmpi r1, 1              ; a handshake is one byte (4b feature 4): a longer 'ACK' is a
+        jnz hbad                ; bad packet, which leaves SENT as it was (old unit)
+        ld r1, SENT
+        ldi r2, 0
+        st r2, SENT             ; only an ACK right after our DATA counts
+        cmpi r1, 1
+        jz ack0
+        cmpi r1, 2
+        jnz wt
+        ld r0, SEQ              ; EP1: report taken, the next one
+        addi r0, 1
+        st r0, SEQ
+        ld r0, TOG1
+        ldi r1, 0x88
+        xor r0, r1
+        st r0, TOG1
+        call stg1
+        jmp wt
+ack0:   ld r0, ACT
+        or r0, r0
+        jnz act
+        call stg0               ; the next packet of the data stage
+        jmp wt
+act:    ld r1, NEWV             ; status stage of SET_ADDRESS (1) or SET_CONFIGURATION (2)
+        ldi r2, 0
+        st r2, ACT
+        cmpi r0, 1
+        jnz acf
+        call newa
+        jmp ac2
+acf:    st r1, CFG
+        ldi r0, 0xC3            ; EP1 starts with DATA0 after SET_CONFIGURATION (9.4.5)
+        st r0, TOG1
+ac2:    call idle0
+        jmp wt
+
+; ---- DATA from the host: the handshake first
+dat:    rxwait                    ; Z again (the receive is still done): 1 = bad CRC16
+        jz dbad
+        ld r1, PEND             ; 0: not after an OUT or SETUP to us
+        txframe r1                  ; ACK or STALL; 0 sends nothing (LCFG len0_off, tools/line_presets.py)
+        ldi r0, 0
+        st r0, PEND
+        cmpi r1, ACKC
+        jnz loop
+        ld r0, SETUPF
+        or r0, r0
+        jnz req
+        rxarm                   ; OUT data: the status stage of a control read is over
+        ldi r0, MARK
+        st r0, RX
+        st r0, RX+2
+        call idle0
+        jmp wt
+
+; ---- SETUP request, decoded while the ACK goes out (the received bytes stay until rxarm)
+req:    ld r0, RX+1             ; bmRequestType
+        ld r1, RX+2             ; bRequest
+        cmpi r1, 6
+        jz rgd
+        cmpi r1, 5
+        jz rsa
+        cmpi r1, 9
+        jz rsc
+        cmpi r1, 8
+        jz rgc
+        cmpi r1, 0
+        jz rgs
+rstl:   ldi r3, STLC            ; request error (9.2.7): STALL the data or status stage
+        rxarm
+        ldi r0, MARK
+        st r0, RX
+        st r0, RX+2
+        call stg1               ; EP1 may use the buffer meanwhile
+        jmp wt
+rgd:    ld r2, RX+4             ; GET_DESCRIPTOR: descriptor type
+        cmpi r0, 0x81
+        jz rgr
+        cmpi r0, 0x80
+        jnz rstl
+        ldi r0, DEVD
+        ldi r1, 18
+        cmpi r2, 1
+        jz rrd
+        ldi r0, CFGD
+        ldi r1, 34
+        cmpi r2, 2
+        jz rrd
+        jmp rstl
+rgr:    ldi r0, REPD            ; HID report descriptor, to the interface
+        ldi r1, 21
+        cmpi r2, 0x22
+        jnz rstl
+rrd:    st r0, PTR              ; control read: r1 bytes at r0, at most wLength
+        ld r2, RX+8
+        or r2, r2
+        jnz rrd1
+        ld r2, RX+7
+        cmp r2, r1
+        jnc rrd1
+        mov r1, r2
+rrd1:   st r1, REM
+        ldi r0, 0
+        st r0, ACT
+        jmp rdo
+rgs:    cmpi r0, 0x80           ; GET_STATUS, device, interface or endpoint: two zero bytes
+        jc rstl
+        cmpi r0, 0x83
+        jnc rstl
+        ldi r0, ZERO2
+        ldi r1, 2
+        jmp rrd
+rgc:    cmpi r0, 0x80           ; GET_CONFIGURATION
+        jnz rstl
+        ldi r0, CFG
+        ldi r1, 1
+        jmp rrd
+rsa:    cmpi r0, 0              ; SET_ADDRESS: in effect after the status stage (9.4.6)
+        jnz rstl
+        ld r1, RX+3
+        ldi r0, 1
+        jmp rnd
+rsc:    cmpi r0, 0              ; SET_CONFIGURATION 0 or 1 (0x21 0x09 is HID SET_REPORT)
+        jnz rstl
+        ld r1, RX+3
+        cmpi r1, 2
+        jnc rstl
+        ldi r0, 2
+rnd:    st r0, ACT              ; no data stage: the status stage is a zero-length DATA1
+        st r1, NEWV
+        ldi r0, 0
+        st r0, REM
+rdo:    ldi r0, 0x4B            ; data and status stages start with DATA1
+        st r0, TOG0
+        rxarm                   ; the ACK has gone out: the buffer takes stores again
+        ldi r0, MARK
+        st r0, RX
+        st r0, RX+2
+        call stg0
+        jmp wt
+
+; ---- DATA with a bad CRC16 (or stuffing that broke it)
+dbad:   ldi r0, 0
+        st r0, PEND             ; a DATA after a damaged packet is not ours to take
+        jmp loop
+
+; ---- subroutines (one call level)
+; stage the next EP0 packet: PID TOG0, then min(8, REM) bytes from PTR, copied backwards
+stg0:   ldi r3, NAKC            ; NAK while it is written
+        ldi r0, 0
+        st r0, ADV
+        ld r2, REM
+        cmpi r2, 9
+        jc s0a
+        ldi r2, 8
+s0a:    st r2, LASTN
+        ld r0, TOG0
+        st r0, TX
+        ld r1, PTR
+        add r1, r2
+        ldi r0, 8
+        sub r0, r2
+        mov r4, r0
+        add r0, r0
+        add r0, r4              ; skip 3 x (8 - n) words
+        jtab r0
+        addi r1, -1
+        ld r0, [r1]
+        st r0, TX+8
+        addi r1, -1
+        ld r0, [r1]
+        st r0, TX+7
+        addi r1, -1
+        ld r0, [r1]
+        st r0, TX+6
+        addi r1, -1
+        ld r0, [r1]
+        st r0, TX+5
+        addi r1, -1
+        ld r0, [r1]
+        st r0, TX+4
+        addi r1, -1
+        ld r0, [r1]
+        st r0, TX+3
+        addi r1, -1
+        ld r0, [r1]
+        st r0, TX+2
+        addi r1, -1
+        ld r0, [r1]
+        st r0, TX+1
+        ld r3, LASTN
+        addi r3, 1              ; PID and the data bytes
+        ldi r4, NAKC            ; the buffer is EP0's
+        ret
+
+; EP0 transfer over: stage the EP1 report when configured
+idle0:  ldi r3, NAKC
+stg1:   ldi r4, NAKC
+        ld r0, CFG
+        or r0, r0
+        jz s1x
+        ld r0, TOG1
+        st r0, TX
+        ld r0, SEQ
+        st r0, TX+1
+        gpi r0
+        st r0, TX+2
+        ldi r4, 3
+s1x:    ret
+
+busrst: ldi r6, 0
+        ldi r2, CZ
+        ld r0, [r2]
+        st r0, C0
+        addi r2, 1
+        ld r5, [r2]
+        ldi r3, NAKC
+        ldi r4, NAKC
+        ldi r0, 0
+        st r0, PEND
+        st r0, SENT
+        st r0, ACT
+        st r0, CFG
+        jmp frw                 ; the rule values for address 0 (frw returns)
+        jmp 0                   ; end of segment 0 (never reached)
+
+        .org 512
+; the Protocol Block (docs/pblock.md; values: tools/line_presets.py usb_fs), called once at start
+suset:
+        ldi r0, 0x88
+        pbwrite PINS, r0            ; txp 0, rxp 0 (D+), lanes released between frames, enabled 1 clock early
+        ldi r0, 0x13
+        pbwrite CLKC, r0            ; idle level, half-clock units, fine taps
+        ldi r0, 8
+        pbwrite DIVI, r0
+        ldi r0, 1
+        pbwrite DIVK, r0
+        ldi r0, 3
+        pbwrite DIVM, r0            ; a bit is 8 + 1/3 half clocks
+        ldi r0, 2
+        pbwrite 29, r0              ; finit 2
+        ldi r0, 0x30
+        pbwrite 30, r0              ; FSEL: P0 and P1 take the fine edges (with CLKC bit 0)
+        ldi r0, 1
+        pbwrite W00, r0
+        pbwrite W10, r0
+        ldi r0, 0
+        pbwrite W01, r0
+        pbwrite W11, r0             ; one segment a bit
+        ldi r0, 0xFE
+        pbwrite LVL, r0             ; NRZI: a 0 toggles, a 1 keeps
+        ldi r0, 0xD6
+        pbwrite STUF, r0            ; tx and rx, a 0 after six 1s
+        ldi r0, 0x80
+        pbwrite SMP, r0             ; receive NRZI
+        ldi r0, 0x08
+        pbwrite LEN, r0             ; page 2: frame rules (none for SOF: SOF reaches the firmware)
+        ldi r0, 0x40            ; IN token rules (4b): line 0 = EP0, line 1 = EP1 of our address,
+        pbwrite 24, r0              ; line 2 = a byte 3 (more than 3 bytes); report only, no drop or
+        ldi r0, 0x69            ; rearm; VAL1, VAL2, VAL4, VAL5 are written by frw
+        pbwrite 25, r0              ; VAL0 = IN
+        ldi r0, 0x43
+        pbwrite 24, r0
+        ldi r0, 0x69
+        pbwrite 25, r0              ; VAL3 = IN
+        ldi r0, 0x48
+        pbwrite 24, r0
+        ldi r0, 0xFF
+        pbwrite 25, r0
+        pbwrite 25, r0
+        pbwrite 25, r0
+        pbwrite 25, r0
+        pbwrite 25, r0
+        pbwrite 25, r0              ; MSK0..MSK5 = 0xFF
+        ldi r0, 0
+        pbwrite 25, r0
+        pbwrite 25, r0              ; MSK6, MSK7 = 0 (slot 6: any byte)
+        ldi r0, 0x50
+        pbwrite 24, r0
+        ldi r0, 0
+        pbwrite 25, r0              ; POS0 0
+        pbwrite 25, r0              ; BAS0 0
+        ldi r1, 0x43
+        pbwrite 25, r1              ; CFG0: report, len 3
+        pbwrite 25, r0              ; (0x53, not used)
+        pbwrite 25, r0              ; POS1 0
+        ldi r0, 3
+        pbwrite 25, r0              ; BAS1 3
+        pbwrite 25, r1              ; CFG1: report, len 3
+        ldi r0, 0
+        pbwrite 25, r0              ; (0x57)
+        ldi r0, 3
+        pbwrite 25, r0              ; POS2 3
+        ldi r0, 6
+        pbwrite 25, r0              ; BAS2 6
+        ldi r0, 0x41
+        pbwrite 25, r0              ; CFG2: report, len 1
+        ldi r0, 0x60
+        pbwrite 24, r0
+        ldi r0, 0x63
+        pbwrite 25, r0              ; LPAT: report, rearm, both lanes low (EOP)
+        ldi r0, 2
+        pbwrite 25, r0              ; LRUN 2
+        ldi r0, 0x81
+        pbwrite 28, r0              ; TAIL2 (4b R-C): after the SE0 tail, J (lanes 01) for 1 unit;
+                                ; a tree without R-C ignores this write (page 2 sel 28)
+        ldi r0, 0x88
+        pbwrite LEN, r0             ; page 3
+        ldi r0, 0x50
+        pbwrite 25, r0              ; SPVH: bit 6 the sync ends on a repeated 0 (K), bit 4 sbad
+        ldi r0, 0xC0
+        pbwrite 27, r0              ; SPMH: bit 6 quiet event, bit 7 rbw (every byte in its clock)
+        ldi r0, 129
+        pbwrite 28, r0              ; QIET 129 clocks (2.6 us of SE0)
+        ldi r0, 0x80
+        pbwrite LEN, r0             ; page 1
+        ldi r0, 3
+        pbwrite 25, r0              ; ECNT 3 (as the old unit's three 0 bits)
+        ldi r0, 100
+        pbwrite 28, r0              ; ENDGAP 100 half clocks
+        ldi r0, 0xD0
+        pbwrite 24, r0              ; EDGE emode 3, bit 4: the frame ends at the lane rule's event
+        ldi r0, 0x00
+        pbwrite LEN, r0             ; page 0, 8-bit words
+        ldi r0, 0xD2
+        pbwrite 25, r0              ; ITAB1 ACK
+        ldi r0, 0x5A
+        pbwrite 26, r0              ; ITAB2 NAK
+        ldi r0, 0x1E
+        pbwrite 27, r0              ; ITAB3 STALL
+        ldi r0, 0xAC
+        pbwrite CTRL, r0            ; on, table mode, differential, LSB first
+        ldi r0, 0x08
+        pbwrite LEN, r0             ; page 2 from here on: 'pbread r, 26' reads the frame rules' hits
+        ret
+
+; (segment 1, 4b: segment 0 is full) the token constants of a new address
+newa:   ldi r0, 0               ; take the new address r1; C0, r5: byte 2 of its tokens
+        st r0, ACT
+        mov r6, r1
+        mov r7, r1
+        ldi r0, 0x80
+        or r7, r0
+        ldi r0, 0               ; CRC-5/USB, LSB first: poly 0x14, init 0x1F, inverted
+        ldi r2, 0x14
+        crcpoly r0, r2
+        ldi r2, 0x1F
+        crcset r0, r2
+        crc.lsb r6, 8           ; ADDR, ENDP[0] = 0
+        crc.lsb r0, 3           ; ENDP[3:1] = 0
+        crcgl r0
+        xor r0, r2
+        shl r0
+        shl r0
+        shl r0
+        st r0, C0
+        ldi r0, 0
+        crcset r0, r2
+        crc.lsb r7, 8           ; ADDR, ENDP[0] = 1
+        crc.lsb r0, 3
+        crcgl r5
+        xor r5, r2
+        shl r5
+        shl r5
+        shl r5
+; the IN rules' values of our address (frame rule slots 1, 2, 4, 5; page 2): tail of newa and busrst
+frw:    ldi r0, 0x41
+        pbwrite 24, r0              ; XIDX: VAL1
+        pbwrite 25, r6              ; VAL1 = address (EP0 byte 1)
+        ld r0, C0
+        pbwrite 25, r0              ; VAL2 = C0
+        ldi r0, 0x44
+        pbwrite 24, r0              ; XIDX: VAL4
+        ldi r0, 0x80
+        or r0, r6
+        pbwrite 25, r0              ; VAL4 = address | 0x80 (EP1 byte 1)
+        pbwrite 25, r5              ; VAL5 = byte 2 of EP1
+        ret

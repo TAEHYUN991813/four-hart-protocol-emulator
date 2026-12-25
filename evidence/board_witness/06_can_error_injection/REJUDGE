@@ -1,0 +1,1 @@
+T=$(mktemp -d) && cp -r run1 $T/ && python3 run1/05_scripts/judge_can_inject.py run1/05_scripts/plan_can_inject.json $T/run1 >/dev/null && diff -q $T/run1/03_logs/judge.txt run1/03_logs/judge.txt >/dev/null && echo "REJUDGE AGREES" || { echo "REJUDGE DIFFERS"; exit 1; }

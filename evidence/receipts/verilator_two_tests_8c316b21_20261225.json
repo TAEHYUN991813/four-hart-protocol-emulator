@@ -1,0 +1,36 @@
+{
+ "run": "verilator_two_tests_8c316b21_20261225",
+ "claims": [
+  "C2"
+ ],
+ "proves": "test_1553_rt_mode_codes and test_first_clock_exposure fail under Verilator and pass under Icarus Verilog for reasons that lie in the simulators, not in the circuit: the 1553 bench changes the bus at the same instant as a clock edge (moved 5, 9 or 13 ns away, both simulators give the same response times and the test passes), and the program memory of core 1 is never written in the reset test (X under Icarus, 0 under Verilator).",
+ "date": "2026-12-25",
+ "commit": {
+  "id": "404b7953",
+  "note": "src/ 8c316b21, the submitted RTL; the Icarus runs on d5b7c23a, whose src/, test/ and firmware/ are the same"
+ },
+ "artifact": {
+  "kind": "RTL simulation",
+  "simulator": "Icarus Verilog 11.0 and Verilator 5.053, cocotb 2.0.1"
+ },
+ "result": {
+  "summary": "Response times with the bus at the clock edge: 6.04, 6.06, 6.08 us (Icarus, pass) and 6.00 to 6.06 us (Verilator, fail: 0.06 us apart, 0.045 allowed); 5, 9 and 13 ns off the edge: the same three times in both, pass. u_core1.ins after the first edge: X (Icarus), 0 (Verilator)"
+ },
+ "reproduce": "test_vl_cause.py as test/test_vl_cause.py, then the make commands of the README in test/",
+ "outside": [],
+ "files": {
+  "verilator_two_tests_8c316b21_20261225/README.md": "52513bffead2bfeb1a1d8e6be866d60a1b54eab168061416a606a0d86941433e",
+  "verilator_two_tests_8c316b21_20261225/icarus_0ns.log": "b3691e89bc3e0017c30f7ca05e2418e4a281a119a958278a241efa2c4f0e97a0",
+  "verilator_two_tests_8c316b21_20261225/icarus_13ns.log": "89323e74d7cc0e4c38d2b9484d39460749c438400ae42660f5715f6d708f2b60",
+  "verilator_two_tests_8c316b21_20261225/icarus_5ns.log": "c8704ae5bd96e4a6143a3417e498c7f35788688531ae1f72880545b07a8aa5f7",
+  "verilator_two_tests_8c316b21_20261225/icarus_9ns.log": "77693c551e7e076cb828847cdde47959ea9a3ae87fc24b693900ef73a2ad6487",
+  "verilator_two_tests_8c316b21_20261225/results.txt": "6618ef864080b1b4f3c92e09fbb28834fbbaab001aac094e65d0fca2111b266a",
+  "verilator_two_tests_8c316b21_20261225/run_icarus.sh": "51bd5cf3452e8a362e1a2fc5abb4bb897ffadc7cd7e852dc7e8af935b5fdc861",
+  "verilator_two_tests_8c316b21_20261225/run_verilator.sh": "03567a7cbdd5c7fc3c4155bafcd25c714c83ac7f2e162fb86e5250e9951622aa",
+  "verilator_two_tests_8c316b21_20261225/test_vl_cause.py": "2d7fab1d1e69e36f84ac3eb1caf8e58e4578fc24696b80ba5f065be41d61c7df",
+  "verilator_two_tests_8c316b21_20261225/verilator_0ns.log": "35d79eac37679b0975a70f66e777063c71bffb6767e014e7f8b9efdf35c2e9d8",
+  "verilator_two_tests_8c316b21_20261225/verilator_13ns.log": "054219eaca5f70b899abc16031b608ee774d5b1daad475cab4638ab541c6d7d4",
+  "verilator_two_tests_8c316b21_20261225/verilator_5ns.log": "954e9c6b6beebfa40a5b3639abdef691fa75a5ce7ff932733a97c4c86c5de569",
+  "verilator_two_tests_8c316b21_20261225/verilator_9ns.log": "6eec325f9406634bb91f182eee0f0ac61cbae2ddcb9aaad32ff294799f07e382"
+ }
+}

@@ -1,0 +1,11 @@
+<!-- 다음 묶음 (가): 입력이 바뀐 28 run 의 재실행 등록 (sub2, 2026-12-24 07:29:16 KST, 실행 전) -->
+# PREREG r4_rerun (가)
+
+- 커밋: 가지 v4/r4-bundle-sub2 의 5da4cfa1(바탕 117f1a96 = v4 합친 커밋, 트리 f312bce6). 그 위의 일곱 커밋: 6f83a6c3 펌웨어 10 개, 4949899e R4, 1ed3fe1a R1, 203aeca1 시험 midsend a·b, e201f5b6 i2c_target_gen·gen_m 과 test_i2c_midread, ecffbe33 ds1302 count_1000 이 펌웨어를 스스로 고름, 5da4cfa1 문서 word 수. src, macro, gl 은 117f1a96 과 같습니다.
+- 트리: git archive 5da4cfa1 을 fpga-work(r4_rerun_A/tree)와 taehyun(~/jane_sim/trees/r4_5da4cfa1)에 풂. 두 트리의 src·macro·firmware·tools·test·host 파일 md5 목록 해시가 같음(ddf66c2fd5de).
+- 고른 방법: classify_rerun_sub2.py(입력 = sim_gap_check.read_files + pehost 를 쓰면 host/pehost/*.py + test/*.v·*.sv + src·macro 트리; r3 의 208 run 은 1eecfff2, 블라인드 과제 run 은 eb4ff994 와 md5 대조; (나) 후보는 근거 로그의 FWLOAD 해시를 지금 트리와 대조, FWLOAD 가 없으면 (가), 다만 r3 판정 2'(b) 표에서 none 인 run 은 (나)). 결과: (가) 28, (나) 200(classify_real/bundle_class.tsv, bundle_inputs.tsv). 대조 둘 PASS: firmware/uart.pe 를 바꾼 임시 커밋에서 그것을 읽는 run 만 (가)로(170 run, 잘못 0); host/pehost/images.py 를 1eecfff2 내용으로 되돌린 임시 커밋에서 images.py 만이 이유였던 셋(can_b500, four_board, four_board_v2)만 (나)로, 다른 이유가 있던 둘은 (가)에 남고 다른 run 은 그대로.
+- 실행: dispatch_A.sh. 오래 걸리는 것부터, taehyun 내 몫 5(run_mod_remote_v4th.sh, nice 10), fpga-work 새 vvp 3(regress_v4/run_mod.sh, nice 19, vvp·z3·yosys-abc 합 10 미만·부하 40 미만). linux-mini 는 쓰지 않음. make 인자는 expected_runs_A.tsv(ci_shards.py runs 그대로).
+- 기대: expected_runs_A.tsv 와 expected_tests_A.tsv(164 시험). r3 에 있던 run 은 r3 의 기대 그대로, 새 셋은 모든 시험 pass(midsend_a 6, midsend_b 7, midread 9), test_ds1302_edge 8 시험 가운데 count_1000 만 skip(DS1302_SCALED 없음), test_hdq_model 3 pass.
+- 판정(judge_A.py): run 마다 results.xml 의 시험 이름 집합이 기대와 같고, pass 기대는 통과, skipped 기대는 skip, FAIL 0, make 0, ci_shards.judge 가 pass. 28 개 모두면 PASS. 실패는 다시 돌려 덮지 않고 남깁니다.
+- 증거 폴더: r4_rerun_20261224(이 결과와 (나) 표). 이 폴더가 들어가면 tools/sim_gap_allow.txt 의 "until r4_rerun_20261224" 줄을 모두 지웁니다(합치기 후보에서 0).
+- 예측: 28 모두 PASS. 가장 걸릴 만한 곳은 데이터 비트의 SDA 변화가 40 ns 늦어진 것(Fm 445~520 ns)이 기존 I2C 시험의 hold/setup 단언에 닿는 경우와, test_tmp102(r3 16,075 s)가 가장 늦게 끝나는 것입니다.

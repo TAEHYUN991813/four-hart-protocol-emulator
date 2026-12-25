@@ -1,0 +1,42 @@
+Yosys 0.55 (git sha1 60f126cd0, ccache clang 18.1.3 -O3 -flto -flto)
+src_tree: 21b5ec450d35b41f964b39f398e1b0f46e89ee88
+src_head: none
+src_dirty: y
+md5 ../src/RM_IHPSG13_1P_1024x16_c2_bm_bist.v: d13f6a6df012ff13335c8156779c1bf8
+md5 ../src/RM_IHPSG13_1P_512x16_c2_bm_bist.v: 18cf1c7fe2b4bd3b475b4d97575ebd3a
+md5 ../src/config.json: c1e5f0af42f0c3ff7f5286ecea878327
+md5 ../src/pdn_cfg.tcl: c1651b38281621e4eaf8b13e2bcf79c4
+md5 ../src/pe_capture.v: ccb81c6fb2a2d1b18f86eb99775f538e
+md5 ../src/pe_core.v: eafa9f66d12be85a15a887e9449e4c0f
+md5 ../src/pe_dbg.v: 3ef653ac5bb8e99907738ddeedd699ce
+md5 ../src/pe_dly.sdc: c75433b385adf93a7f6d2673661f30d6
+md5 ../src/pe_dly.v: 04772592dbe6d313c050ee1c582bded9
+md5 ../src/pe_dly_pnr.sdc: 4762ce6172ac34e0d7c85144b73a3efd
+md5 ../src/pe_ffmem.v: 0b5e7dd5cac2d4f29be0a6f558d4b773
+md5 ../src/pe_fifo.v: b52a78d13a1c2147a2b9b8f8751a49bc
+md5 ../src/pe_frule.v: 10ee7507fa03a360832cb1134e052a0a
+md5 ../src/pe_hart_regs.v: a74c15109bd7e95dac3bc66d5f399ea5
+md5 ../src/pe_hostif.v: 608c298092cb85ffe9bf4bef8e7f86ef
+md5 ../src/pe_mbist.v: 0b921522b970f447a06dd4b7daa6f3aa
+md5 ../src/pe_mbist_col.v: bfec1ae34d2cdf54608a0b31e5ebd9c0
+md5 ../src/pe_pad.v: 18ebfb895285510d9babe95ec68e4e34
+md5 ../src/pe_pblock.v: b7affe234451a077d502d322d24bfcf6
+md5 ../src/pe_pel.v: 7b664a4d0e9876f5d31cf1c46057458d
+md5 ../src/pe_progmem.v: 11605c05bf15154d6f0c9ac9cdc7d333
+md5 ../src/pe_progmem1k.v: 907987c56b3bb937dc2baad106d0ca0b
+md5 ../src/pe_pulse.v: 0f747e72565dd3066fdb25428490d247
+md5 ../src/pe_rf.v: d1109537b8c6e8e2206076d21fef5a2c
+md5 ../src/pe_shm.v: 515a12451a6d0ad32668f8ce64564428
+md5 ../src/pe_sym.v: 40d8f64083045561ce272a4034f7c564
+md5 ../src/pe_tickgen.v: c9099b1f56d1935ac67977cecb42e4cb
+md5 ../src/project.v: 72664cd175ceb5fca287adcbdb4ebac6
+md5 pe_pad_pb_model_props.sv: 21e5a97d537a8d1e7ce3fadee9e9b9c5
+md5 run_formal_pad_pb_model.sh: a177c62901df29cd3cd5f0146547ebbc
+md5 mutant_lib.sh: ffe11e3b5d6fe3b758fae70130cc671c
+PADPBM_KIND PASS (k-induction depth 8 steps)
+PADPBM_BMC PASS steps=24 (P1, P2)
+MUTANT 1 caught (bmc, pe_pad.v, props.sv:97):   wire \[7:0\] flip       = pb_oe \& pb_flip \& ~others_low \& ~(up_first | down_first);
+MUTANT 2 caught (bmc, props, m2.v:96):   wire \[7:0\] c1_low_m = c1_low; 
+MUTANT 3 caught (bmc, pe_pad.v, props.sv:98):       pin_out <= (want_out | down_first) ^ pin_x;
+logs: logs/pad_pb_model_20261208_093605
+PADPBM_ALL PASS

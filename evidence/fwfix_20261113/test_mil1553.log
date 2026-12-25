@@ -1,0 +1,53 @@
+rm -f results.xml
+"make" -f /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/Makefile results.xml
+make[1]: 디렉터리 '/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_mil1553' 들어감
+mkdir -p /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_mil1553/build
+/usr/bin/iverilog -o /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_mil1553/build/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src -f /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_mil1553/build/cmds.f  /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/project.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_core.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_hart_regs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_ffmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_progmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_fifo.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_capture.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_host_spi.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_eth_tx.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_eth_rx.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_usb_fs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_pel.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_mil1553 COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_mil1553/build/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1794500538
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_mil1553.test_1553_model (1/6)
+                                                            The model alone: sync shapes, Manchester one = positive then negative, odd parity,
+     0.00ns INFO     cocotb.tb                          1553 model: syncs, Manchester II, odd parity, word count and mode code rules
+     0.00ns INFO     cocotb.regression                  test_mil1553.test_1553_model passed
+     0.00ns INFO     cocotb.regression                  running test_mil1553.test_1553_bc (2/6)
+                                                            Hart 0 alone (BC) against a model RT at address 5: receive commands with data words,
+7628380.00ns INFO     cocotb.tb                          1553 bc: 11 messages, words as sent, codes right; zero crossings at most 1 clocks (20 ns) off; response times (model us, BC ticks, real ticks) [(6.0, 148, 150.0), (4.0, 98, 100.0), (12.0, 298, 300.0), (13.9, 346, 347.5), (6.0, 148, 150.0), (6.0, 148, 150.0)]; shortest gap to the next command's mid-sync 59.20 us; words 437
+7628380.00ns INFO     cocotb.regression                  test_mil1553.test_1553_bc passed
+7628380.00ns INFO     cocotb.regression                  running test_mil1553.test_1553_rt (3/6)
+                                                             Hart 1 alone (RT 5) against a model BC: receive and transmit commands (4 and 32
+12229120.00ns INFO     cocotb.tb                          1553 rt: answers as the standard says; response times [6.02, 6.06] us; zero crossings at most 1 clocks off; counters (commands, responses, word errors, message errors) (10, 9, 1, 2); words 437
+12229120.00ns INFO     cocotb.regression                  test_mil1553.test_1553_rt passed
+12229120.00ns INFO     cocotb.regression                  running test_mil1553.test_1553_rt_mode_codes (4/6)
+                                                              Hart 1 alone (RT 5): mode commands through subaddress 0 and 31, mode codes below 16
+15442580.00ns INFO     cocotb.tb                          1553 rt mode codes: 12 mode commands answered, late flags 0, response times [6.04, 6.06, 6.08] us
+15442580.00ns INFO     cocotb.regression                  test_mil1553.test_1553_rt_mode_codes passed
+15442580.00ns INFO     cocotb.regression                  running test_mil1553.test_1553_rt_tolerance (5/6)
+                                                              Hart 1 alone: commands whose zero crossings are moved +-150 ns (4.5.2.1.2.1) in four
+20092020.00ns INFO     cocotb.tb                          1553 rt tolerance: +-150 ns patterns and +-0.1 % bit rate all taken
+30304540.00ns INFO     cocotb.tb                          1553 rt tolerance: largest displacement taken (ns) {'mid +': 250, 'mid -': 175, 'bnd +': 175, 'bnd -': 350}; largest bit time error taken (%) {'slower': 10, 'faster': 8}
+30304540.00ns INFO     cocotb.regression                  test_mil1553.test_1553_rt_tolerance passed
+30304540.00ns INFO     cocotb.regression                  running test_mil1553.test_1553_loop (6/6)
+                                                              Both harts: the BC on the chip commands the RT on the same chip (address 9): receive
+36277720.01ns INFO     cocotb.tb                          1553 loop: 32 words there and back, mode code 2, absent RT -> code 1; response times [6.06, 6.06, 6.06] us (BC counted 150, 150 ticks); RT counters (3, 3, 0, 0)
+36277720.01ns INFO     cocotb.regression                  test_mil1553.test_1553_loop passed
+36277720.01ns INFO     cocotb.regression                  **********************************************************************************************
+                                                          ** TEST                                  STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **********************************************************************************************
+                                                          ** test_mil1553.test_1553_model           PASS           0.00           0.00          0.00  **
+                                                          ** test_mil1553.test_1553_bc              PASS     7628380.00          37.30     204530.50  **
+                                                          ** test_mil1553.test_1553_rt              PASS     4600740.00          20.88     220386.71  **
+                                                          ** test_mil1553.test_1553_rt_mode_codes   PASS     3213460.00          13.33     241156.59  **
+                                                          ** test_mil1553.test_1553_rt_tolerance    PASS    14861960.00          69.71     213211.84  **
+                                                          ** test_mil1553.test_1553_loop            PASS     5973180.00          27.69     215732.38  **
+                                                          **********************************************************************************************
+                                                          ** TESTS=6 PASS=6 FAIL=0 SKIP=0                   36277720.01         168.90     214785.16  **
+                                                          **********************************************************************************************
+make[1]: 디렉터리 '/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_mil1553' 나감

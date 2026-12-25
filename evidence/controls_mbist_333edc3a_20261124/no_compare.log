@@ -1,0 +1,46 @@
+rm -f results.xml
+"make" -f Makefile.mbist results.xml
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/no_compare.W9gD/test' 들어감
+mkdir -p sim_build/mbist_fault
+/usr/bin/iverilog -o sim_build/mbist_fault/sim.vvp -s tb_mbist -g2012 -DNODUMP -f sim_build/mbist_fault/cmds.f  /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/no_compare.W9gD/test/../src/pe_mbist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/no_compare.W9gD/test/../src/pe_mbist_col.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/no_compare.W9gD/test/tb_mbist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/no_compare.W9gD/test/sram_fault_bm_bist.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_mbist COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_fault_table COCOTB_TOPLEVEL=tb_mbist TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /home/th/.local/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/mbist_fault/sim.vvp   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1795443056
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/.local/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/dash/testing/plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+                                                        Please use the pytest.hookimpl(tryfirst=True) decorator instead
+                                                         to configure the hooks.
+                                                         See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+                                                          @pytest.mark.tryfirst
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_mbist.test_fault_table (1/1)
+                                                            Every row: the RTL's result bytes equal the model's prediction (pass, or first
+2253002.00ns INFO     cocotb.tb_mbist                    ROW none | macro 0 (1024) | SS 5bg | pass | - | 112644 clocks | model pass | none(a=0,b=0,a2=0,b2=0,v=0)
+2457922.00ns INFO     cocotb.tb_mbist                    ROW SAF0 last word bit 15 | macro 0 (1024) | C- 1bg | pass | - | 10244 clocks | model FAIL | SAF(a=1023,b=15,a2=0,b2=0,v=0)
+2457922.00ns WARNING  ..est_fault_table.test_fault_table SAF0 last word bit 15 SAF(a=1023,b=15,a2=0,b2=0,v=0): RTL differs from tools/march_model.py (RTL, model): {'fail': (False, True), 'count': (0, 2), 'el': (0, 2), 'addr': (0, 1023), 'syn': (0, 32768), 'bit': (0, 15)}
+                                                         assert not {'fail': (False, True), 'count': (0, 2), 'el': (0, 2), 'addr': (0, 1023), ...}
+                                                         Traceback (most recent call last):
+                                                           File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/no_compare.W9gD/test/test_mbist.py", line 240, in test_fault_table
+                                                             await fault_case(dut, name, mac, f, alg, allbg)
+                                                           File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/no_compare.W9gD/test/test_mbist.py", line 127, in fault_case
+                                                             compare(got, exp, f"{name} {f}")
+                                                           File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/no_compare.W9gD/test/test_mbist.py", line 111, in compare
+                                                             assert not bad, f"{what}: RTL differs from tools/march_model.py (RTL, model): {bad}"
+                                                         AssertionError: SAF0 last word bit 15 SAF(a=1023,b=15,a2=0,b2=0,v=0): RTL differs from tools/march_model.py (RTL, model): {'fail': (False, True), 'count': (0, 2), 'el': (0, 2), 'addr': (0, 1023), 'syn': (0, 32768), 'bit': (0, 15)}
+                                                         assert not {'fail': (False, True), 'count': (0, 2), 'el': (0, 2), 'addr': (0, 1023), ...}
+2457922.00ns WARNING  cocotb.regression                  test_mbist.test_fault_table failed
+2457922.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                         ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         **************************************************************************************
+                                                         ** test_mbist.test_fault_table    FAIL     2457922.00          10.88     225866.28  **
+                                                         **************************************************************************************
+                                                         ** TESTS=1 PASS=0 FAIL=1 SKIP=0            2457922.00          10.90     225410.60  **
+                                                         **************************************************************************************
+make[1]: *** [/home/th/.local/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: results.xml] 오류 1
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/no_compare.W9gD/test' 나감
+make: *** [/home/th/.local/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] 오류 2

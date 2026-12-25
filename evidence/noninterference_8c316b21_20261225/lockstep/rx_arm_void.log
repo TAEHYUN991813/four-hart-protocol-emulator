@@ -1,0 +1,40 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/jane_coreiso_ub/kit4/t/lock/test' 들어감
+mkdir -p sim_build/ethpb
+/usr/bin/iverilog -o sim_build/ethpb/sim.vvp -s tb -g2012 -DFUNCTIONAL -DETH_PB -DNODUMP -I/dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src -f sim_build/ethpb/cmds.f  /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/project.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_core.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_pad.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_tickgen.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_hart_regs.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_ffmem.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_rf.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_shm.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_progmem.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_progmem1k.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_fifo.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_capture.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_hostif.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_pel.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_dly.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_dbg.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_mbist.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_mbist_col.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_pblock.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_pulse.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_frule.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_sym.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=eth_pb_mode,test_rx_arm_void COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/ethpb/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798168451
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /dev/shm/jane_coreiso_ub/kit4/t/lock/test/test_su.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_pblock.v' mode='r' encoding='utf8'>
+                                                          RX_DEPTH = int(re.search(r"`define PE_SU_RXD (\d+)", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "pe_pblock.v"), encoding="utf8").read()).group(1))
+     0.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/_init.py:283: UserWarning: No tests were discovered in module: eth_pb_mode
+                                                          cocotb._regression_manager.discover_tests(*modules)
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  skipping test_rx_arm_void.test_rx_void_capture_line (1/5)
+     0.00ns INFO     cocotb.regression                  skipping test_rx_arm_void.test_rx_void_own_kept (2/5)
+     0.00ns INFO     cocotb.regression                  running test_rx_arm_void.test_rx_void_eth_tx (3/5)
+ 31980.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/eth_pb.pe sha256=48cd39ea2cbd7af2 words=601 defines=0
+3735540.00ns INFO     cocotb.tb                          RX VOID eth tx: first {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}, transmitter busy 8, after the host arm {'own': 0, 'done': 0, 'fcs_ok': 0, 'len': 0}, second {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+3760160.00ns INFO     cocotb.regression                  test_rx_arm_void.test_rx_void_eth_tx passed
+3760160.00ns INFO     cocotb.regression                  skipping test_rx_arm_void.test_rx_void_rmii_capture (4/5)
+3760160.00ns INFO     cocotb.regression                  skipping test_rx_arm_void.test_rx_void_not_owner (5/5)
+3760160.00ns INFO     cocotb.regression                  ****************************************************************************************************
+                                                         ** TEST                                        STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         ****************************************************************************************************
+                                                         ** test_rx_arm_void.test_rx_void_capture_line   SKIP           0.00           0.00          -.--  **
+                                                         ** test_rx_arm_void.test_rx_void_own_kept       SKIP           0.00           0.00          -.--  **
+                                                         ** test_rx_arm_void.test_rx_void_eth_tx         PASS     3760160.00         299.62      12549.86  **
+                                                         ** test_rx_arm_void.test_rx_void_rmii_capture   SKIP           0.00           0.00          -.--  **
+                                                         ** test_rx_arm_void.test_rx_void_not_owner      SKIP           0.00           0.00          -.--  **
+                                                         ****************************************************************************************************
+                                                         ** TESTS=5 PASS=1 FAIL=0 SKIP=4                          3760160.00         299.63      12549.19  **
+                                                         ****************************************************************************************************
+LOCKSTEP PASS: 947 registers and the outputs at 188009 clock edges, 0 differences; 1152 clocks with a pin that changes at the falling edge, 1307 with a pin whose two samples differ
+make[1]: 디렉터리 '/dev/shm/jane_coreiso_ub/kit4/t/lock/test' 나감

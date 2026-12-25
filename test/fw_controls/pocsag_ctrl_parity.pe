@@ -1,0 +1,786 @@
+; 대조군: POCSAG 펌웨어에서 codeword 짝수 parity 를 홀수로 뒤집은 사본(test_pocsag_tx_numeric 이 실패해야 함)
+;
+; Hart 0 only. Host contract: test/test_pocsag_tx.py and test/test_pocsag_rx.py headers.
+;   CONFIG 01 P2 P1 P0 N  bit period P clocks (even, P/2 <= 65535 ticks), preamble N x 32 bits
+;   SEND   02 K {I2 I1 I0 F L C1..CL} x K   one transmission on P0, A0 at the end
+;   LISTEN 03 I2 I1 I0 C  pager of identity I on P1, C reports, then A0
+; Encoder: every codeword of the transmission is built first in shared SRAM page 1 (64 at
+; most, 4 bytes each, MSB first); BCH(31,21) check bits from the CRC unit (generator
+; x^10+x^9+x^8+x^6+x^5+x^3+1, 0x369 left aligned = 0xDA40), even parity with par. Then the
+; bits go out with twait + shout: every pin write one instruction after the end of a timer
+; period of P/2 ticks, so every edge lies on the bit grid.
+; Decoder: the timer is restarted at each line edge so that the next sample falls in the bit
+; centre (P/4 ticks later), then runs with period P/2: waitp.to ends at the next edge or the
+; next centre. Codeword check: 31 bits through the CRC unit (remainder 0) and even parity.
+; Reports go into a ring of 256 bytes in page 1 and to the host one byte per bit (txb.nb).
+
+.equ TX, 0
+.equ RX, 1
+
+; data memory 0x00..0x1F
+.equ PTH, 0x00          ; bit period in ticks (P/2), high
+.equ PTL, 0x01
+.equ QTH, 0x02          ; edge to centre in ticks (P/4 - 4)
+.equ QTL, 0x03
+.equ NPRE, 0x04         ; preamble words of 32 bits
+.equ ERR, 0x05
+.equ K, 0x06
+.equ CBASE, 0x07        ; record of the call being placed
+.equ NXT, 0x08          ; first free codeword index
+.equ PME, 0x09          ; earliest address of a call with message (end of last message + 2)
+.equ POS, 0x0A          ; codeword index mkcw writes
+.equ MCNT, 0x0B         ; bits in the message field accumulator
+.equ M2, 0x0C
+.equ M1, 0x0D
+.equ M0, 0x0E
+.equ WTX, 0x0F          ; character width of the call being packed
+.equ CREM, 0x10         ; characters left
+.equ CHP, 0x11          ; address of the next character
+.equ NB, 0x12           ; batches
+.equ CIDX, 0x13         ; calls left
+; decoder
+.equ MY3, 0x00+0x14
+.equ MY2, 0x15
+.equ MY1, 0x16
+.equ MYFR, 0x17
+.equ REPS, 0x18         ; reports still to send (0: done, drain and leave)
+.equ CWI, 0x19          ; codeword index in the batch, 16 = SC slot, 0x80 = hunting
+.equ BCNT, 0x1A         ; bit index in the codeword
+.equ MSG, 0x1B          ; 1: inside a call to this pager
+.equ LVL, 0x1C          ; line level at the last sample
+.equ FUN, 0x1D
+.equ W, 0x1E            ; character width of the call (0: no characters)
+.equ HDR, 0x1F          ; ring index of the report header
+.equ RPH, 0x08          ; P/2 - 2 ticks: the period restarted at a timeout
+.equ RPL, 0x09
+; frame buffer area used as plain memory (no capture, no Protocol Block in this firmware)
+.equ NCH, 0x20
+.equ CACC, 0x21
+.equ CBIT, 0x22
+.equ WPTR, 0x23
+.equ SPTR, 0x24
+.equ CPTR, 0x25
+.equ BAD, 0x26
+.equ PBAD, 0x27
+.equ SCW, 0x28          ; snapshot at the start of the current codeword: WPTR CACC CBIT NCH
+.equ SCC, 0x29
+.equ SCB, 0x2A
+.equ SCN, 0x2B
+.equ SBW, 0x2C          ; snapshot before the previous (bad) codeword
+.equ SBC, 0x2D
+.equ SBB, 0x2E
+.equ SBN, 0x2F
+
+start:  low TX
+        ldi r0, 0xDA
+        ldi r1, 0x40
+        crcpoly r0, r1
+cmd:    rxb r0
+        cmpi r0, 1
+        jz config
+        cmpi r0, 2
+        jz send
+        cmpi r0, 3
+        jz listen
+        ldi r0, 0xE0
+        txb r0
+        jmp cmd
+e1:     ldi r0, 0xE1
+        txb r0
+        jmp cmd
+
+; ------------------------------------------------------------------ CONFIG
+config: rxb r1
+        rxb r2
+        rxb r3
+        rxb r4
+        cmpi r4, 0
+        jz e1
+        mov r0, r1
+        or r0, r2
+        or r0, r3
+        jz e1
+        mov r0, r3
+        shr r0
+        jc e1                   ; odd period
+        shr r1
+        rrc r2
+        rrc r3
+        cmpi r1, 0
+        jnz e1                  ; P/2 over 16 bits
+        st r2, PTH
+        st r3, PTL
+        st r4, NPRE
+        shr r2
+        rrc r3
+        ldi r0, 4
+        sub r3, r0
+        ldi r0, 0
+        sbc r2, r0
+        st r2, QTH
+        st r3, QTL
+        ldi r0, 0xA0
+        txb r0
+        jmp cmd
+
+; ------------------------------------------------------------------ SEND: read and check
+send:   rxb r0
+        st r0, K
+        cmpi r0, 1
+        jz s_ok
+        cmpi r0, 2
+        jnz e1
+s_ok:   ldi r0, 0
+        st r0, ERR
+        ldi r6, 0xA0
+        ld r5, K
+s_call: mov r4, r6
+        rxb r0                  ; I2
+        st r0, [r4]
+        addi r4, 1
+        cmpi r0, 0x20
+        jc a1
+        ldi r1, 1
+        st r1, ERR
+a1:     rxb r0                  ; I1
+        st r0, [r4]
+        addi r4, 1
+        rxb r0                  ; I0
+        st r0, [r4]
+        addi r4, 1
+        rxb r7                  ; F
+        st r7, [r4]
+        addi r4, 1
+        cmpi r7, 4
+        jc a2
+        ldi r1, 1
+        st r1, ERR
+a2:     rxb r3                  ; L
+        st r3, [r4]
+        addi r4, 1
+        cmpi r3, 41
+        jc a3
+        ldi r1, 1
+        st r1, ERR
+s_skip: rxb r0                  ; more than 40: read and drop
+        djnz r3, s_skip
+        jmp s_next
+a3:     cmpi r3, 0
+        jz a4
+        cmpi r7, 1
+        jz a3e
+        cmpi r7, 2
+        jnz a4
+a3e:    ldi r1, 1
+        st r1, ERR
+a4:     cmpi r7, 0              ; the idle codeword's identity (Table 2)
+        jnz a5
+        ld r0, [r6]
+        cmpi r0, 0x1E
+        jnz a5
+        mov r1, r6
+        addi r1, 1
+        ld r0, [r1]
+        cmpi r0, 0xA2
+        jnz a5
+        addi r1, 1
+        ld r0, [r1]
+        ldi r2, 0xF8
+        and r0, r2
+        cmpi r0, 0x70
+        jnz a5
+        ldi r1, 1
+        st r1, ERR
+a5:     cmpi r3, 0
+        jz s_next
+        ldi r2, 128
+        cmpi r7, 0
+        jnz a6
+        ldi r2, 16
+a6:     rxb r0
+        st r0, [r4]
+        addi r4, 1
+        cmp r0, r2
+        jc a7
+        ldi r1, 1
+        st r1, ERR
+a7:     djnz r3, a6
+s_next: ldi r0, 45
+        add r6, r0
+        djnz r5, s_call
+        ld r0, ERR
+        cmpi r0, 0
+        jnz e1
+
+; ------------------------------------------------------------------ SEND: build codewords
+        ldi r4, 0               ; page 1: 64 idle codewords
+fill:   ldi r0, 0x7A
+        stx r0, 1:[r4]
+        addi r4, 1
+        ldi r0, 0x89
+        stx r0, 1:[r4]
+        addi r4, 1
+        ldi r0, 0xC1
+        stx r0, 1:[r4]
+        addi r4, 1
+        ldi r0, 0x97
+        stx r0, 1:[r4]
+        addi r4, 1
+        jnz fill
+        ldi r0, 0
+        st r0, NXT
+        st r0, PME
+        ldi r0, 0xA0
+        st r0, CBASE
+        ld r0, K
+        st r0, CIDX
+place:  ld r6, CBASE
+        mov r4, r6
+        addi r4, 2
+        ld r3, [r4]             ; I0
+        ldi r0, 7
+        and r3, r0              ; frame
+        addi r4, 2
+        ld r5, [r4]             ; L
+        ld r2, NXT
+        cmpi r5, 0
+        jz p_fr
+        ld r0, PME
+        cmp r2, r0
+        jnc p_fr
+        mov r2, r0
+p_fr:   mov r0, r2
+        shr r0
+        ldi r1, 7
+        and r0, r1
+        cmp r0, r3
+        jz p_at
+        addi r2, 1
+        jmp p_fr
+p_at:   st r2, POS
+        ld r1, [r6]             ; address codeword: ((I >> 1) & ~3) | F
+        mov r4, r6
+        addi r4, 1
+        ld r2, [r4]
+        addi r4, 1
+        ld r3, [r4]
+        addi r4, 1
+        ld r7, [r4]             ; F
+        shr r1
+        rrc r2
+        rrc r3
+        ldi r0, 0xFC
+        and r3, r0
+        or r3, r7
+        call mkcw
+        ld r6, CBASE
+        mov r4, r6
+        addi r4, 3
+        ld r7, [r4]
+        addi r4, 1
+        ld r5, [r4]             ; L
+        addi r4, 1
+        st r4, CHP
+        st r5, CREM
+        ldi r0, 0
+        st r0, MCNT
+        st r0, M2
+        st r0, M1
+        st r0, M0
+        cmpi r5, 0
+        jz p_done
+        ldi r0, 7
+        cmpi r7, 0
+        jnz p_w
+        ldi r0, 4
+p_w:    st r0, WTX
+p_ch:   ld r4, CHP
+        ld r6, [r4]
+        addi r4, 1
+        st r4, CHP
+        ld r7, WTX
+p_bit:  shr r6                  ; C = next bit, bit 1 of the character first
+        call putbit
+        djnz r7, p_bit
+        ld r0, CREM
+        addi r0, -1
+        st r0, CREM
+        jnz p_ch
+p_pad:  ld r0, MCNT             ; fill the last message codeword
+        cmpi r0, 0
+        jz p_end
+        ld r0, WTX
+        cmpi r0, 4
+        jz p_sp
+        ldi r6, 0               ; alphanumeric: zero bits (NUL)
+        shr r6
+        call putbit
+        jmp p_pad
+p_sp:   ldi r6, 0x0C            ; numeric: space 1100, bit 1 first
+        ldi r7, 4
+p_spb:  shr r6
+        call putbit
+        djnz r7, p_spb
+        jmp p_pad
+p_end:  ld r0, POS
+        addi r0, 1
+        st r0, PME
+        ld r0, POS
+        st r0, NXT
+        jmp p_nx
+p_done: ldi r0, 0
+        st r0, PME
+        ld r0, POS
+        st r0, NXT
+p_nx:   ld r0, CBASE
+        addi r0, 45
+        st r0, CBASE
+        ld r0, CIDX
+        addi r0, -1
+        st r0, CIDX
+        jnz place
+        ld r0, NXT              ; batches = (NXT + 1 + 15) / 16
+        addi r0, 16
+        shr r0
+        shr r0
+        shr r0
+        shr r0
+        st r0, NB
+
+; ------------------------------------------------------------------ SEND: transmit
+        ld r0, PTH
+        ld r1, PTL
+        tsetr r0, r1
+        ld r5, NPRE
+pre:    ldi r4, 4
+pre_b:  ldi r7, 0xAA
+        call sendbyte
+        djnz r4, pre_b
+        djnz r5, pre
+        ld r5, NB
+        ldi r4, 0
+batch:  ldi r7, 0x7C            ; SC, Table 1
+        call sendbyte
+        ldi r7, 0xD2
+        call sendbyte
+        ldi r7, 0x15
+        call sendbyte
+        ldi r7, 0xD8
+        call sendbyte
+        ldi r3, 64
+cwb:    ldx r7, 1:[r4]
+        call sendbyte
+        addi r4, 1
+        djnz r3, cwb
+        djnz r5, batch
+        twait
+        low TX
+        ldi r0, 0xA0
+        txb r0
+        jmp cmd
+
+sendbyte: ldi r6, 8
+sb:     twait
+        shout r7, TX
+        djnz r6, sb
+        ret
+
+; putbit: C = message bit; full field of 20 bits -> message codeword (falls into mkcw)
+putbit: ld r1, M2
+        ld r2, M1
+        ld r3, M0
+        rlc r3
+        rlc r2
+        rlc r1
+        st r1, M2
+        st r2, M1
+        st r3, M0
+        ld r0, MCNT
+        addi r0, 1
+        st r0, MCNT
+        cmpi r0, 20
+        jz pb_full
+        ret
+pb_full: ldi r0, 0
+        st r0, MCNT
+        st r0, M2
+        st r0, M1
+        st r0, M0
+        ldi r0, 0x10            ; bit 1 = 1: message codeword
+        or r1, r0
+; mkcw: information bits {r1[4:0], r2, r3} -> codeword at index POS of page 1, POS + 1
+mkcw:   ldi r0, 0
+        crcset r0, r0
+        crc r1, 5
+        crc r2, 8
+        crc r3, 8
+        crcgh r0
+        crcgl r5
+        shl r0
+        rlc r3
+        rlc r2
+        rlc r1
+        shl r0
+        rlc r3
+        rlc r2
+        rlc r1
+        shl r0
+        rlc r3
+        rlc r2
+        rlc r1
+        shr r5
+        shr r5
+        shr r5
+        shr r5
+        shr r5
+        or r0, r5
+        mov r4, r1
+        xor r4, r2
+        xor r4, r3
+        xor r4, r0
+        par r4
+        jc mk_ev
+        ldi r4, 1
+        or r0, r4
+mk_ev:  ld r4, POS
+        shl r4
+        shl r4
+        stx r1, 1:[r4]
+        addi r4, 1
+        stx r2, 1:[r4]
+        addi r4, 1
+        stx r3, 1:[r4]
+        addi r4, 1
+        stx r0, 1:[r4]
+        ld r4, POS
+        addi r4, 1
+        st r4, POS
+        ret
+
+; ------------------------------------------------------------------ LISTEN (segment 1)
+.org 512
+listen: rxb r1
+        rxb r2
+        rxb r3
+        rxb r0
+        cmpi r0, 0
+        jz e1
+        st r0, REPS
+        ldi r0, 7
+        and r0, r3
+        st r0, MYFR
+        ldi r0, 0xF8
+        and r3, r0
+        shl r3                  ; (I & ~7) << 10: codeword bits 30..13
+        rlc r2
+        rlc r1
+        shl r3
+        rlc r2
+        rlc r1
+        st r1, MY3
+        st r2, MY2
+        st r3, MY1
+        ldi r0, 0
+        st r0, MSG
+        st r0, WPTR
+        st r0, SPTR
+        st r0, CPTR
+        ldi r0, 0x80
+        st r0, CWI
+        ld r0, PTH
+        ld r1, PTL
+        ldi r2, 2
+        sub r1, r2
+        ldi r2, 0
+        sbc r0, r2
+        st r0, RPH
+        st r1, RPL
+        ld r0, PTH
+        ld r1, PTL
+        tsetr r0, r1
+
+sample: shin r0, RX
+        ldi r3, 0
+        jz s_lo
+        ldi r3, 1
+s_lo:   st r3, LVL
+        mov r0, r3
+        shr r0                  ; C = bit
+        rlc r7
+        rlc r6
+        rlc r5
+        rlc r4
+        ld r0, CWI
+        cmpi r0, 0x80
+        jnz insync
+        cmpi r4, 0x7C           ; hunting: the SC
+        jnz pump
+        cmpi r5, 0xD2
+        jnz pump
+        cmpi r6, 0x15
+        jnz pump
+        cmpi r7, 0xD8
+        jnz pump
+        ldi r0, 0
+        st r0, CWI
+        st r0, BCNT
+        crcset r0, r0
+        jmp pump
+insync: ld r2, BCNT
+        cmpi r0, 16
+        jz scslot
+        cmpi r2, 31
+        jz nocrc
+        crc r7, 1
+nocrc:  ld r0, MSG
+        cmpi r0, 0
+        jz cnt
+        ld r0, W
+        cmpi r0, 0
+        jz cnt
+        cmpi r2, 0
+        jz cnt
+        cmpi r2, 21
+        jnc cnt
+        mov r0, r3              ; message bit -> character, bit 1 first
+        shr r0
+        ld r1, CACC
+        rrc r1
+        st r1, CACC
+        ld r1, CBIT
+        addi r1, 1
+        st r1, CBIT
+        ld r0, W
+        cmp r1, r0
+        jnz cnt
+        ld r1, CACC
+        cmpi r0, 4
+        jnz ch7
+        shr r1
+        shr r1
+        shr r1
+ch7:    shr r1
+        ld r0, WPTR
+        stx r1, 1:[r0]
+        addi r0, 1
+        st r0, WPTR
+        ld r0, NCH
+        addi r0, 1
+        st r0, NCH
+        ldi r0, 0
+        st r0, CACC
+        st r0, CBIT
+cnt:    addi r2, 1
+        st r2, BCNT
+        cmpi r2, 32
+        jnz pump
+        jmp cwend
+
+scslot: addi r2, 1
+        st r2, BCNT
+        cmpi r2, 32
+        jnz pump
+        ldi r0, 0
+        st r0, BCNT
+        st r0, CWI
+        crcset r0, r0
+        cmpi r4, 0x7C
+        jnz lost
+        cmpi r5, 0xD2
+        jnz lost
+        cmpi r6, 0x15
+        jnz lost
+        cmpi r7, 0xD8
+        jz pump
+lost:   ldi r0, 0x80
+        st r0, CWI
+        ld r0, MSG
+        cmpi r0, 0
+        jz pump
+        ld r0, BAD
+        cmpi r0, 0
+        ldi r0, 0xA1
+        jz lost_s
+        ldi r0, 0xE5
+lost_s: call finish
+        jmp pump
+
+cwend:  ldi r0, 0
+        st r0, BCNT
+        ldi r3, 0               ; r3 = 1: decipherable
+        crcgh r0
+        crcgl r1
+        or r0, r1
+        jnz cw_v
+        mov r0, r4
+        xor r0, r5
+        xor r0, r6
+        xor r0, r7
+        par r0
+        jc cw_v
+        ldi r3, 1
+cw_v:   ldi r0, 0
+        crcset r0, r0
+        ld r0, CWI
+        mov r2, r0
+        addi r0, 1
+        st r0, CWI
+        ld r0, MSG
+        cmpi r0, 0
+        jz cw_addr
+        cmpi r3, 0
+        jz cw_bad
+        mov r0, r4
+        shl r0
+        jnc cw_endm             ; bit 1 = 0: address or idle codeword ends the message
+        ldi r0, 0
+        st r0, PBAD
+        jmp cw_snap
+cw_bad: ld r0, PBAD
+        cmpi r0, 0
+        jnz cw_two
+        ldi r0, 1
+        st r0, PBAD
+        st r0, BAD
+        ld r0, SCW
+        st r0, SBW
+        ld r0, SCC
+        st r0, SBC
+        ld r0, SCB
+        st r0, SBB
+        ld r0, SCN
+        st r0, SBN
+        jmp cw_snap
+cw_two: ld r0, SBW              ; two in a row: only the codewords before them (2.5.1)
+        st r0, WPTR
+        ld r0, SBN
+        st r0, NCH
+        ldi r0, 0xE6
+        call finish
+        jmp pump
+cw_endm: ld r0, SCW
+        st r0, WPTR
+        ld r0, SCN
+        st r0, NCH
+        ld r0, BAD
+        cmpi r0, 0
+        ldi r0, 0xA1
+        jz cw_s
+        ldi r0, 0xE5
+cw_s:   call finish
+cw_addr: cmpi r3, 0
+        jz pump
+        mov r0, r4
+        shl r0
+        jc pump
+        shr r2                  ; frame of the codeword
+        ld r0, MYFR
+        cmp r2, r0
+        jnz pump
+        ldi r0, 0x7F
+        and r0, r4
+        ld r1, MY3
+        cmp r0, r1
+        jnz pump
+        ld r1, MY2
+        cmp r5, r1
+        jnz pump
+        ldi r0, 0xE0
+        and r0, r6
+        ld r1, MY1
+        cmp r0, r1
+        jnz pump
+        mov r0, r6              ; a call to this pager
+        shr r0
+        shr r0
+        shr r0
+        ldi r1, 3
+        and r0, r1
+        st r0, FUN
+        ldi r1, 4
+        cmpi r0, 0
+        jz cw_w
+        ldi r1, 7
+        cmpi r0, 3
+        jz cw_w
+        ldi r1, 0
+cw_w:   st r1, W
+        ld r0, WPTR
+        st r0, HDR
+        addi r0, 3
+        st r0, WPTR
+        ldi r0, 0
+        st r0, NCH
+        st r0, CACC
+        st r0, CBIT
+        st r0, BAD
+        st r0, PBAD
+        ldi r0, 1
+        st r0, MSG
+cw_snap: ld r0, WPTR
+        st r0, SCW
+        ld r0, CACC
+        st r0, SCC
+        ld r0, CBIT
+        st r0, SCB
+        ld r0, NCH
+        st r0, SCN
+
+pump:   ld r0, SPTR
+        ld r1, CPTR
+        cmp r0, r1
+        jz p_emp
+        ldx r2, 1:[r0]
+        txb.nb r2
+        jz wait
+        addi r0, 1
+        st r0, SPTR
+        jmp wait
+p_emp:  ld r1, REPS
+        cmpi r1, 0
+        jz cmd
+wait:   ld r2, LVL
+        ld r0, RPH              ; a timeout does not reload the timer: tsetr in tmo
+        ld r1, RPL
+        cmpi r2, 0
+        jz w0
+        waitp.to RX, 0
+        jz tmo
+        jmp edge
+w0:     waitp.to RX, 1
+        jnz edge
+tmo:    tsetr r0, r1            ; two ticks after the period end: P/2 - 2
+        jmp sample
+edge:   ld r0, QTH
+        ld r1, QTL
+        tsetr r0, r1
+        twait
+        ld r0, PTH
+        ld r1, PTL
+        tsetr r0, r1
+        jmp sample
+
+; finish: r0 = status; header S F L at HDR, report committed
+finish: ld r1, HDR
+        stx r0, 1:[r1]
+        addi r1, 1
+        ld r0, FUN
+        stx r0, 1:[r1]
+        addi r1, 1
+        ld r0, NCH
+        stx r0, 1:[r1]
+        ld r0, WPTR
+        st r0, CPTR
+        ldi r0, 0
+        st r0, MSG
+        ld r0, REPS
+        addi r0, -1
+        st r0, REPS
+        jnz f_ret
+        ld r1, WPTR
+        ldi r0, 0xA0
+        stx r0, 1:[r1]
+        addi r1, 1
+        st r1, WPTR
+        st r1, CPTR
+f_ret:  ret

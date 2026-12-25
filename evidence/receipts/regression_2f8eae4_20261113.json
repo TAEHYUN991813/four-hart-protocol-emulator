@@ -1,0 +1,42 @@
+{
+  "run": "regression_2f8eae4_20261113",
+  "claims": [
+    "C2"
+  ],
+  "proves": "Every cocotb module of the tree of 2f8eae4 (branch int5e: the two-core RTL with the delay lines, with the SDF tools, the gap tests and the late decorators merged) was run whole in one regression: 131 modules, 721 tests, 718 pass, 1 fail, 2 skipped. The failing test, test_can_gen.test_can_gen_rates, passed its own checks and was failed by the @no_late_at_end decorator; commit bea5db6 marks the two limit sweeps of that module as late on purpose, and the module was run again on that tree: 8 of 8 pass (run/test_can_gen_rerun_bea5db6.log).",
+  "date": "2026-11-13T17:42+09:00 to 2026-11-13T21:10+09:00",
+  "commit": {
+    "id": "2f8eae406e4b35852911f78e0974210ff11043ce",
+    "branch": "int5e",
+    "note": "run tree = the tree of 2f8eae4. src/ is the RTL of dbf86bc (the delay lines, RTL_REV 0x02). The rerun of test_can_gen is on bea5db6, which changes test/test_can_gen.py only among the files that module reads."
+  },
+  "artifact": {
+    "kind": "RTL simulation",
+    "simulator": "Icarus Verilog 11.0, cocotb 2.0.1; a virtual environment with the packages of test/requirements-thirdparty.txt first in PATH (run/job.sh)",
+    "command": "make -B NODUMP=1 COCOTB_TEST_MODULES=<module>, each module in its own copy of test/ (run/job.sh), at most six at a time (run/progress.log)"
+  },
+  "result": {
+    "summary": "131 modules, 721 tests, 718 pass, 1 fail (test_can_gen.test_can_gen_rates, make return code 2 for that module), 2 skipped (both in test_sdf, which needs a hardened netlist with SDF), 75,043 s of test time added up, 3 h 29 min wall clock",
+    "modules": 131,
+    "tests": 721,
+    "pass": 718,
+    "fail": 1,
+    "skip": 2
+  },
+  "reproduce": "cd test && for m in test.py test_*.py; do make -B NODUMP=1 COCOTB_TEST_MODULES=${m%.py}; done; python3 tools/evidence_check.py check recomputes summary.tsv from the archived results.xml files",
+  "notes": "summary.tsv: one row per module with the SHA-256 of its log and results.xml inside logs.tar.xz and results_xml.tar.xz. wall_s includes compile time. Logs contain machine paths and some Korean comments. The script that started the jobs of queue.txt is not in the run folder; the number of jobs at a time is read from the START and END lines of run/progress.log. run/summarize.py and run/summary_all.txt were written after the run from the kept results.xml files, as were summary.tsv and the two archives. Why the decorator read a late flag that the bench's own STATUS2 reads did not show is not established; the two tests drive rates past the limit of the program on purpose, which is why they are now declared late on purpose. The whole regression was not repeated on bea5db6.",
+  "files": {
+    "regression_2f8eae4_20261113/logs.tar.xz": "8537094407397873c5d7d6f7d5ce8fe0394213a3e5a0e646cb772bdf94712c18",
+    "regression_2f8eae4_20261113/results_xml.tar.xz": "19bf2345f5bff74d45958e44eec1349335cb40ba6d2e738066b0542c12f7f0bf",
+    "regression_2f8eae4_20261113/run/commit.txt": "8590d72c2b66a7289af0162f8e70b5e37da1a3b6686fcd9f51f7b30eee88f8a4",
+    "regression_2f8eae4_20261113/run/job.sh": "974bec768283e62131dc80ad377eaeff68ecca191d40c1c5d0c81f3ec22ff8bf",
+    "regression_2f8eae4_20261113/run/mods.tsv": "ce774e784acb87788b7ed98e350d1649d4c9f6a876d139838d94a1e97f3cd856",
+    "regression_2f8eae4_20261113/run/progress.log": "77646c2ad55a541502a2ed4374fc8bfc1268c5a9306196f08fcedd39c5a4994d",
+    "regression_2f8eae4_20261113/run/queue.txt": "456ff55c9a45c181efa68863f13bc6833ca085fad9e73d2b57cb1c91541d1295",
+    "regression_2f8eae4_20261113/run/summarize.py": "30c2910847b1fc725436271cc88600edf3b36ff5ddbdb2b87a33f512d7c50932",
+    "regression_2f8eae4_20261113/run/summary_all.txt": "54a2d8ebe28fff32b488b2f8fd30ae5d1db1fc9d69ea259b56a5099b9131c725",
+    "regression_2f8eae4_20261113/run/test_can_gen_rerun_bea5db6.log": "9b2c1624b546be6ad186becec4fdcdd38bac68d1dfa32e1567945e43fb1927cf",
+    "regression_2f8eae4_20261113/summary.tsv": "2232e551b4940ab3444667db3b37b4149d8faec1a30e0df571ebe1a91443e314"
+  },
+  "outside": []
+}

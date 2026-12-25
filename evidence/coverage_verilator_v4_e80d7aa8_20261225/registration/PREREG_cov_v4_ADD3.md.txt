@@ -1,0 +1,63 @@
+<!-- PREREG_cov_v4.md 의 덧붙임 3: 측정 PC 를 fpga-work 에서 노트북으로 바꾸고 r5 회귀를 기다리지 않음. e80d7aa8 의 coverage 를 하나도 재기 전에 등록함 -->
+# PREREG_cov_v4 ADD3: 측정 PC 를 노트북으로 바꿈
+
+- 등록 시각(date 출력): `2026-12-24 20:49:32`
+- 원 등록문: `PREREG_cov_v4.md` (sha256 `5be0ffb7899da7bb7f56468bd92ea31b443199db0f20ea6f29ef2ef9d7b109d3`)
+- 덧붙임 1: `PREREG_cov_v4_ADD1.md` (sha256 `d21bfd31fd6d20304a95b68f47e7f248a1457aaefe14a53ae1b437068a95e421`)
+- 덧붙임 2: `PREREG_cov_v4_ADD2.md` (sha256 `febc0b388cdf3c46454b1d54360c6ad655c8218de3d759ce2e5be9379029387a`)
+- 세 파일은 고치지 않았습니다.
+
+## 바꾸는 것
+
+| | 덧붙임 2 | 이 덧붙임 |
+|---|---|---|
+| PC | fpga-work | linux-notebook (Ryzen AI 9 HX PRO 370, Ubuntu 22.04.5) |
+| 시작 조건 | r5 회귀의 대기열이 빈 뒤 | 아래 '노트북을 쓰는 조건' 이 맞은 뒤 바로 |
+| 코어와 동시 수 | 7,8,9, 동시 3 | 16-19, 동시 4. 같은 노트북을 쓰는 다른 작업이 허락하면 16-23, 동시 8 |
+| 입력 | 저장소에서 실행기가 만드는 git archive | 이 PC 에서 만든 git archive tar(`COVMUT_TAR`, 원 등록과 같은 방식). sha256 앞 16 자 `333275c99112ce65`, 실행기가 커밋 번호를 대조함 |
+| 출력 폴더 | `/dev/shm/jane_cov_v4_e80d7aa8/` | 노트북의 `/home/th/jane_covmut_v4_prep/cov_v4_e80d7aa8/` (작업 공간 안의 경로) |
+
+노트북에는 `/home/th` 가 없으므로 `cov_nb/nb_box.sh` 가 bwrap 으로 linux-mini 와 같은 경로를 만들고 코어와 nice 19 를 겁니다. 실행기는 고치지 않습니다.
+
+시작 명령(노트북에서):
+
+```sh
+COVMUT_TAR=/home/th/jane_covmut_v4_prep/tree_e80d7aa82fe7c38f5c1cce26757a0d8b7b0cc5ca.tar ~/jane/nb_box.sh bash /home/th/jane_covmut_v4_prep/run_cov_v4.sh e80d7aa82fe7c38f5c1cce26757a0d8b7b0cc5ca 16-19 4 /home/th/jane_covmut_v4_prep/cov_v4_e80d7aa8
+```
+
+일꾼은 덧붙임 2 와 같이 `cov_grow/cov_add_workers.sh` 로 더하고, 더한 시각과 코어를 NOTE 에 적습니다.
+
+## 바꾸는 이유
+
+일정 때문입니다. 덧붙임 2 의 계획으로는 r5 회귀가 끝나는 2026-12-25 05:00 무렵에야 시작할 수 있습니다. 노트북의 8 스레드는 비어 있습니다. 수치 때문에 바꾸는 것이 아닙니다.
+
+## 노트북을 쓰는 조건
+
+커밋 042dc351 의 run 셋(`test_i2c_midsend_a`, `test_i2c_midsend_b`, `test_i2c_midread`)을 노트북에서 다시 재어, fpga-work 가 12-24 에 잰 `.dat` 와 `cov_nb/cmp_dat.py` 로 견줍니다. 이 도구는 점의 이름과 횟수가 같은지만 세고 coverage 수치는 출력하지 않습니다.
+
+- 세 run 이 모두 SAME(한쪽에만 있는 점 0, 횟수가 다른 점 0)이면 노트북을 씁니다.
+- 하나라도 DIFFERENT 이면 노트북을 쓰지 않고 덧붙임 2 의 계획으로 돌아갑니다. 다른 까닭과 결과를 적어 둡니다.
+
+확인 실행은 2026-12-24 20:48:54 에 시작했습니다. 이 문서를 쓸 때 결과는 나오지 않았습니다.
+
+## 끊겼을 때
+
+- 노트북은 덮개를 닫으면 잠들 수 있고, 사용자가 다시 부팅할 수 있습니다. 그때 돌던 run 은 결과로 세지 않고 처음부터 다시 돌리며, 시각과 까닭을 출력 폴더의 NOTE 에 적습니다. 잠든 시간 때문에 한도(28,800 s)를 넘은 run 도 같습니다.
+- 노트북을 두 시간 넘게 쓸 수 없으면 끝난 run 의 `.dat`, `.xml`, `.log` 와 `results.tsv` 를 fpga-work 로 옮겨 나머지를 같은 실행기로 이어서 잽니다. 위의 확인이 통과했을 때만 두 PC 의 결과를 합칩니다. 어느 run 을 어느 PC 에서 쟀는지 적습니다.
+
+## 바꾸지 않는 것
+
+- 대상 커밋 e80d7aa8, 대상 run 213 개, 측정 방법, 세는 방법 A 와 B, 판정 규칙, 예측표의 범위, run 한도 28,800 s, 회귀와의 대조.
+- r5 회귀에서 시험 파일을 고쳐야 하는 결함이 나오면 이 측정을 쓰지 않고 다시 등록한다는 규칙(덧붙임 2).
+- 실행기와 도구 6 개: 노트북의 사본이 원 등록문의 sha256 과 같음을 2026-12-24 20:48 에 확인했습니다(6 / 6).
+- Verilator: 노트북의 실행 파일 셋(`bin/verilator`, `bin/verilator_bin`, `libexec/verilator_bin`)과 `share/verilator` 의 파일 115 개가 fpga-work 의 것과 sha256 이 같습니다. cocotb 2.0.1(linux-mini 의 venv3p 를 복사), g++ 11.4.0, GNU Make 4.3, Python 3.10.12 도 같습니다.
+
+## 이 덧붙임을 쓰기 전에 본 것
+
+e80d7aa8 의 coverage 는 하나도 재지 않았습니다. 042dc351 의 수치도 열지 않았습니다.
+
+## 더한 도구 (sha256)
+
+- `cov_nb/nb_box.sh` 92305b33ef7f3efd50e342a8cb2169b79751d6d63f5044f3aef5d7e307ebdf86
+- `cov_nb/cmp_dat.py` 9dee9a0b797a88f97c372cdabae9afc2da0df5092795e379367a92d6bacd2260
+- `cov_grow/cov_add_workers.sh` 0787c75fb7c21845c95759839aac17102e62a303e8027497b9bcb840eb6cb32c

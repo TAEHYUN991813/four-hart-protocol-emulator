@@ -1,0 +1,42 @@
+VIO zcu last_rx = 00
+VIO zcu pass_count = 000000d7
+VIO zcu section = 06
+ILA_OK zcu uart
+ILA_OK zcu spi
+ILA_OK zcu i2c
+VIO zcu fail_count = 00000000
+VIO zcu fail_got = 00
+VIO zcu fail_section = 00
+VIO zcu fail_want = 00
+VIO zcu last_rx = 00
+VIO zcu pass_count = 00000117
+VIO zcu section = 0f
+VIO kd240 i2c_count = 08c0
+VIO kd240 spi_count = 1d88
+VIO kd240 uart_count = 0e37
+ILA_TEST_DONE
+UART chip TX P0 ['0x41', '0x7e', '0x0']
+UART peer TX P1 ['0x42', '0x7f', '0x1']
+SPI MOSI ['0x12', '0xfe', '0x70'] MISO ['0xa5', '0xed', '0x1']
+I2C chip side ['S', '84a', '5aa', 'c3a', 'P']
+Traceback (most recent call last):
+  File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int1/fpga/board/decode_ila.py", line 67, in <module>
+    p, _ = load(f"{d}/kd240_i2c.csv")
+  File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int1/fpga/board/decode_ila.py", line 8, in load
+    rows = list(csv.reader(open(path)))
+FileNotFoundError: [Errno 2] No such file or directory: '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/02_FPGA_BUILD/ila_results_int3_1112/kd240_i2c.csv'
+--- 04:23:45 restore (vivado rc=0)
+KD_DAEMON_NONE
+remove from slot 0 returns: 0 (Ok)
+qspi-rise: loaded to slot 0
+qspi-rise 0,
+BRIDGE_BIT_OK
+28987 python3 -u zcu_mcu_daemon.py --cmd-x4 --rsp-x4 serve --port 5555 --fast-slot --recor
+129975 python3 -u /home/ubuntu/qspi_bridge/kd_cam_daemon.py --cmd-x4 --rsp-x4 serve --link
+qspi-rise 0,
+GUARD end
+ZCU_PING_OK
+KD_PING_OK
+INT3_BOARD_END rc=0
+
+[exited with code 0]

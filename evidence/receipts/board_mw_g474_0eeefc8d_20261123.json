@@ -1,0 +1,41 @@
+{
+  "run": "board_mw_g474_0eeefc8d_20261123",
+  "claims": [
+    "C7"
+  ],
+  "proves": "The submitted RTL (bit 0eeefc8d) running firmware/eeprom93.pe answers an STM32G474 SPI1 master driven as a Microwire master (CS active high, start bit, dummy 0) exactly as the time-stamped simulation predicted, with the 93LC46B data sheet's behaviour: read, write, erase, busy, address wrap, write refused after EWDS.",
+  "date": "2026-11-23T17:53:45+09:00 to 2026-11-23T17:53:47+09:00",
+  "commit": {
+    "id": "8250232",
+    "branch": "int8_su_tests",
+    "note": "bit 0eeefc8d built from a worktree of e28ae09 (src/ 333edc3a), PADS bit 18, K3 wiring. fpga/zcu104_demo/g474_mw of sub3's 7f880b0 (this branch 8250232); its G474 binary, prediction and judge listed in stamp/ots_inject_mw_jtag_20261123.sha256, sent to the calendars at 17:52:34 KST. Run by the director's session."
+  },
+  "artifact": {
+    "kind": "FPGA bitstream",
+    "file": "02_FPGA_BUILD/zcu104_demo_int8su_spis_e28ae09/zcu104_demo.bit",
+    "md5": "0eeefc8d7c914201bb3085b476621719",
+    "sha256": "e722247ddf42f37734acbc5419a428047743c3790c87b49c6b4304283a3df235"
+  },
+  "result": {
+    "summary": "MW_JUDGE AGREES: 14 of 14 steps equal to the prediction byte for byte; READ 5 05FA, READ 3 and 4 1234 A5C3, FFFF after ERASE, 3EC1 3FC0 00FF 01FE across the wrap from 63 to 0, WRITE refused after EWDS, dummy bit 0; busy polls ended after 1 poll (simulation 8), within the judge's tolerance.",
+    "pass": 14,
+    "fail": 0
+  },
+  "reproduce": "cd fpga/zcu104_demo/g474_mw && python3 judge_mw.py ../../../evidence/board_mw_g474_0eeefc8d_20261123/run/mw.log (prints judge.txt).",
+  "notes": "pass counts the 14 steps. The G474 runs our firmware; no real 93LC46B was involved. The G474 flash before the run packed with xz (508e344f). Times are PC times (KST).",
+  "files": {
+    "board_mw_g474_0eeefc8d_20261123/bitstream.sha256": "2322aba27c4a21f07475c2065f5ed7caaf298d715dcdf1150de45ea1b95eaae4",
+    "board_mw_g474_0eeefc8d_20261123/built_from.txt": "c5b30b125460e9568eea181eea666acb95ac07e0c4b0eed16fd3ed122a30835c",
+    "board_mw_g474_0eeefc8d_20261123/judge.txt": "9d6078e2c47df97d9ed42469c47d5a855bfd9b149281a7864f77f4494baba37c",
+    "board_mw_g474_0eeefc8d_20261123/logs/flash_backup.log": "2c45563526eda392851e7fd44a9a304786f4322b945f91612fd4c6ec96fce708",
+    "board_mw_g474_0eeefc8d_20261123/logs/flash_mw.log": "19e172e72bc4d7807dba2f2d3f008414e6d8eec6e3fdc4f81291b9182c9c81e5",
+    "board_mw_g474_0eeefc8d_20261123/logs/g474_flash_before_mw.bin.xz": "60eb35078308fbf8bc99fdfb92f8bf0efd45d4f4b03d3ded33c273c53bc745b6",
+    "board_mw_g474_0eeefc8d_20261123/logs/run_time.txt": "2503db08af924fe377235ef7854125f5fd4f4169c0c02d9b0db90e71a33a911b",
+    "board_mw_g474_0eeefc8d_20261123/run/drive.log": "d4249314085f5271fb3e9f0900e68acb1b19cbf595ea648a6ced582eefb67c4a",
+    "board_mw_g474_0eeefc8d_20261123/run/mw.log": "59bee255c38dc10c68171c8aeca4db3361eb45af6b2f86631fda357498b9b5bf",
+    "board_mw_g474_0eeefc8d_20261123/stamp/ots_inject_mw_jtag_20261123.sha256": "e88df94ac15f593ba9e9dfac6f3cf4016718a25e9306ffda82847299e54758a7",
+    "board_mw_g474_0eeefc8d_20261123/stamp/ots_inject_mw_jtag_20261123.sha256.ots": "0e8bdca29a37c7b9a8e1a9cd42af259cf9839192088382335de1c43c45a745df",
+    "board_mw_g474_0eeefc8d_20261123/summary.md": "589f33e330c368d957db332de021574f7913d63a10bb525e8d78628ab263531f"
+  },
+  "outside": []
+}

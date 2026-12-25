@@ -1,0 +1,41 @@
+rm -f /home/linux-mini/jane_sim/gl/sub3_tight_extra_zd4/results_test_zd_probe4.xml
+"make" -f Makefile /home/linux-mini/jane_sim/gl/sub3_tight_extra_zd4/results_test_zd_probe4.xml
+make[1]: Entering directory '/mnt/data/1214_Jane/gl/sub3_tight_extra_zd4/test'
+mkdir -p sim_build/gl
+/home/linux-mini/jane_sim/iverilog13/bin/iverilog -o sim_build/gl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DGL_TEST -DSIM -DNODUMP -I/home/linux-mini/jane_sim/gl/sub3_tight_extra_zd4/test/../src -f sim_build/gl/cmds.f  /home/linux-mini/jane_sim/gl/sub3_tight_extra_zd4/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/linux-mini/jane_sim/gl/sub3_tight_extra_zd4/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/linux-mini/jane_sim/gl/sub3_tight_extra_zd4/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/linux-mini/jane_sim/pdk_rc1/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/verilog/sg13cmos5l_io.v /home/linux-mini/jane_sim/pdk_rc1/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_udp.v /home/linux-mini/jane_sim/pdk_rc1/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v /home/linux-mini/jane_sim/gl/sub3_tight_extra_zd4/test/gate_level_netlist.v /home/linux-mini/jane_sim/gl/sub3_tight_extra_zd4/test/tb.v
+rm -f /home/linux-mini/jane_sim/gl/sub3_tight_extra_zd4/results_test_zd_probe4.xml
+COCOTB_TEST_MODULES=test_zd_probe4 COCOTB_TESTCASE=test_zd_probe4 COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/linux-mini/jane_sim/iverilog13/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/gl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797956172
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns WARNING  py.warnings                        /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/_init.py:102: DeprecationWarning: COCOTB_TESTCASE is deprecated in favor of COCOTB_TEST_FILTER
+                                                          _setup_regression_manager()
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_zd_probe4.test_zd_probe4 (1/1)
+     0.00ns WARNING  py.warnings                        /mnt/data/1214_Jane/gl/sub3_tight_extra_zd4/test/test_zd_probe4.py:38: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(sig)
+   180.00ns INFO     test                               ZDPROBE4 netlist a00336ae, table v2 (6b7d6b93)
+1618660.00ns INFO     test                               ZDPROBE4 after _tight_run (1618660 ns, wall 1545 s) raw/(1)/(2): u_sym.nx[0]=0/0/0, u_sym.tsr[8]=0/0/0, u_sym.tq1[6]=0/0/0, u_shm.qd2[15]=0/0/0, u_sym.tq1[0]=0/0/0, u_sym.nx[9]=0/0/0, u_shm.xq[11]=138/36/36, u_core.polyB[14]=6/0/0, u_in_fifo.mem1[1]=0/0/0
+1618660.00ns WARNING  py.warnings                        /mnt/data/1214_Jane/gl/sub3_tight_extra_zd4/test/test_su.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='/mnt/data/1214_Jane/gl/sub3_tight_extra_zd4/test/../src/pe_pblock.v' mode='r' encoding='utf8'>
+                                                           RX_DEPTH = int(re.search(r"`define PE_SU_RXD (\d+)", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "pe_pblock.v"), encoding="utf8").read()).group(1))
+6966840.00ns INFO     test                               ZDPROBE4 after _tight_more (6966840 ns, wall 7053 s) raw/(1)/(2): u_sym.nx[0]=0/0/0, u_sym.tsr[8]=0/0/0, u_sym.tq1[6]=6/0/0, u_shm.qd2[15]=0/0/0, u_sym.tq1[0]=10/0/0, u_sym.nx[9]=0/0/0, u_shm.xq[11]=142/38/38, u_core.polyB[14]=6/0/0, u_in_fifo.mem1[1]=0/0/0
+6966840.00ns INFO     test                               TIGHT_EXTRA start at 6966840 ns
+7026840.00ns INFO     test                               TIGHT_EXTRA fifo done at 7026840 ns
+7564440.00ns INFO     test                               TIGHT_EXTRA sym done (marker 0x5a) at 7564440 ns
+8317360.00ns INFO     test                               TIGHT_EXTRA rmii rbw done [{'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 134}, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 134}] at 8317360 ns
+8317360.00ns INFO     test                               ZDPROBE4 after _tight_extra (8317360 ns, wall 8567 s) raw/(1)/(2): u_sym.nx[0]=36/4/4, u_sym.tsr[8]=126/40/40, u_sym.tq1[6]=38/8/8, u_shm.qd2[15]=1083/95/95, u_sym.tq1[0]=42/8/8, u_sym.nx[9]=24/4/4, u_shm.xq[11]=152/40/40, u_core.polyB[14]=33724/33716/33716, u_in_fifo.mem1[1]=16/4/4
+8317360.00ns INFO     test                               ZDPROBE4 _tight_extra took 1350520 ns; sym marker 0x5a; rmii [{'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 134}, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 134}]; (1) = 0: []; 9/9 by (1)
+8317360.00ns INFO     cocotb.regression                  test_zd_probe4.test_zd_probe4 passed
+8317360.00ns INFO     cocotb.regression                  ***************************************************************************************
+                                                         ** TEST                           STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         ***************************************************************************************
+                                                         ** test_zd_probe4.test_zd_probe4   PASS     8317360.00        8569.37        970.59  **
+                                                         ***************************************************************************************
+                                                         ** TESTS=1 PASS=1 FAIL=0 SKIP=0             8317360.00        8569.38        970.59  **
+                                                         ***************************************************************************************
+make[1]: Leaving directory '/mnt/data/1214_Jane/gl/sub3_tight_extra_zd4/test'
+ZDPROBE4_RUN_DONE rc=0 wall=8594s

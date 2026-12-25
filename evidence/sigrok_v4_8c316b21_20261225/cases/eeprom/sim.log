@@ -1,0 +1,34 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/trees/sigrok_v4_d/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -I/home/th/jane_sim/trees/sigrok_v4_d/test/../src -s edge_log -f sim_build/rtl/cmds.f  /home/th/jane_sim/trees/sigrok_v4_d/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/trees/sigrok_v4_d/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/trees/sigrok_v4_d/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/project.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_core.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_pad.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_tickgen.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_hart_regs.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_ffmem.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_rf.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_shm.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_progmem.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_progmem1k.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_fifo.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_capture.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_hostif.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_pel.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_dly.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_dbg.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_mbist.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_mbist_col.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_pblock.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_pulse.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_frule.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_sym.v /home/th/jane_sim/trees/sigrok_v4_d/test/tb.v /home/th/jane_sim/trees/sigrok_v4_d/test/edge_log.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_eeprom24 COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_eeprom_linux_at24 COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -none +edgelog=/home/th/jane_sim/sigrok_v4/work_d2/eeprom/edges.log 
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798148496
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_eeprom24.test_eeprom_linux_at24 (1/1)
+                                                            100 kHz, the order of Linux at24 for a 24c02: probe's one-byte read; 16 bytes at
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/eeprom24.pe sha256=6e5cedada3afc527 words=109 defines=0
+   180.00ns WARNING  py.warnings                        /home/th/jane_sim/trees/sigrok_v4_d/test/test_i2c.py:139: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await First(Edge(scl), Edge(sda))
+   180.00ns WARNING  py.warnings                        /home/th/jane_sim/trees/sigrok_v4_d/test/test_i2c.py:148: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await First(Edge(dut.uio_out), Edge(dut.uio_oe))
+17131960.00ns INFO     cocotb.tb                          EEPROM at24: ['probe read: 1 tries', 'write 8@0x10: 1 tries', 'write 8@0x18: 3 tries', 'read 16@0x10: 3 tries', 'write 1@0x2e: 1 tries', 'write 1@0x2f: 3 tries', 'write 1@0x30: 3 tries']; NACKs at [0, 1346, 0, 1516, 0, 1346, 0, 1346] us after the write STOP; write cycle ended by 3031 us; tVD;DAT max 1200 ns (Sm limit 3450 ns); bus low=4700 high=4000 hd_sta=4000 su_sta=4700 su_sto=4000 buf=4700 su_dat=3500 period=8700 hd_dat=100
+17156580.00ns INFO     cocotb.regression                  test_eeprom24.test_eeprom_linux_at24 passed
+17156580.00ns INFO     cocotb.regression                  **********************************************************************************************
+                                                          ** TEST                                  STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **********************************************************************************************
+                                                          ** test_eeprom24.test_eeprom_linux_at24   PASS    17156580.00        1392.54      12320.39  **
+                                                          **********************************************************************************************
+                                                          ** TESTS=1 PASS=1 FAIL=0 SKIP=0                   17156580.00        1392.55      12320.27  **
+                                                          **********************************************************************************************
+VCD info: dumping is suppressed.
+make[1]: Leaving directory '/home/th/jane_sim/trees/sigrok_v4_d/test'

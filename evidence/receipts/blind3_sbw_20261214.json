@@ -1,0 +1,43 @@
+{
+  "run": "blind3_sbw_20261214",
+  "claims": [],
+  "proves": "Blind round 3, pick 5 (Spy-Bi-Wire): firmware/sbw.pe as the master of the Spy-Bi-Wire target model written from TI SLAU320AJ before the firmware, the three planted-bug controls and the boundary firmware copies around the timing limits.",
+  "date": "2026-12-13T15:32:49Z to 2026-12-13T15:44:26Z",
+  "commit": {
+    "id": "29a1e057",
+    "branch": "blind3/integrate",
+    "note": "f20d4f71 (firmware) and 29a1e057 (controls, boundary runs, result) of blind3/integrate, originally f7f95835 and ef94e469 on blind3/fw-sbw; test model 4a797203 of blind3/models-sub2 (here d420bacd)"
+  },
+  "artifact": {
+    "kind": "firmware",
+    "file": "firmware/sbw.pe",
+    "md5": "caae38ba4c78f4b798487c41b7071ade",
+    "sha256": "0f54fd9679033efb636477f494b30a8bc96df41a18d7e4df9b153ae52c597618"
+  },
+  "result": {
+    "summary": "test_sbw 5/5 (run1_clean.log); controls dr20order, exit80 and tmsldh fail the tests named for them; the six boundary firmware copies (exit 2490 and 2510, shin 0 to 3) as summarised in controls_boundary_summary.txt",
+    "pass": 5,
+    "fail": 0
+  },
+  "reproduce": "cd test && make -B NODUMP=1 COCOTB_TEST_MODULES=test_sbw; controls and boundary copies with SBW_FW=<firmware>",
+  "notes": "pass counts the tests of run1_clean.log. boundary_fw/ holds the firmware copies of the boundary runs. Outcome and prereg: heldout/result_sbw.md, prereg_sbw.md.",
+  "files": {
+    "blind3_sbw_20261214/bnd_exit2490.log": "64cd68130ab19dfe199bfa25d7f23d15052270c94dd06df70565ebbd06210469",
+    "blind3_sbw_20261214/bnd_exit2510.log": "899f73ee831139ed65909bfbc11f2fb0be0dc6e5850ce88a3e8fa86c8976dc9f",
+    "blind3_sbw_20261214/bnd_shin0.log": "0316ec10bf9f2fee441a6d0d1912ee932279c250ae2811dec63a239d2f75617f",
+    "blind3_sbw_20261214/bnd_shin1.log": "bedcd591ec11170d1e87c4f45e36ad536961bef64496987e24e33e22d872abb3",
+    "blind3_sbw_20261214/bnd_shin2.log": "9fb5e847a291785e7ab129c33dfaf211f800fc8f2ca89b8eef8bede398415d0b",
+    "blind3_sbw_20261214/bnd_shin3.log": "a2254b2ce572ce58c69b4cb3e1dea3ac78fcf95ae86797d01abdd72b62df0589",
+    "blind3_sbw_20261214/boundary_fw/bnd_exit2490.pe": "494e1bd58f0429513c0ac8954e6fa117e28f9bb57cb535eb341a68eb8a1a59d9",
+    "blind3_sbw_20261214/boundary_fw/bnd_exit2510.pe": "eb24406a0753cba93941a3a77c373209be7c4ad986c9c6162d0513e640622400",
+    "blind3_sbw_20261214/boundary_fw/bnd_shin0.pe": "c05c63438e4d6343b4f985a17fe0804a0f2e315bf51d28659752033b282806fb",
+    "blind3_sbw_20261214/boundary_fw/bnd_shin1.pe": "c8db4a88ba5a874e2262e3a3e73570bc55908ea8ea9c3f3880bdb97c1a507673",
+    "blind3_sbw_20261214/boundary_fw/bnd_shin2.pe": "8cccc32100e6f7f8021d536f7ff786628759ab0b148f764f45ce2e000b8c5d2f",
+    "blind3_sbw_20261214/boundary_fw/bnd_shin3.pe": "2d8b7b167554fea0f2afa3babb5f35228ce6433b45674a8df435fdfe11c565fb",
+    "blind3_sbw_20261214/controls_boundary_summary.txt": "5bf38786385c4ba7081109a3d85e8d9edca8567b5a75c2a879d7bf35798354ad",
+    "blind3_sbw_20261214/ctl_dr20order.log": "7d0a1569289d573d378645b54e0f142ba74f2057f8f80636bf4fe2d2d78f8cf2",
+    "blind3_sbw_20261214/ctl_exit80.log": "3f0a5d08a05af05a88f74a3be29e3a7bd6260865d7da355888f58b204d6e514e",
+    "blind3_sbw_20261214/ctl_tmsldh.log": "4c98e051358a47d194f8f0e824b497c50da0ae64591f4d0d55252af45aa051b5",
+    "blind3_sbw_20261214/run1_clean.log": "5d9d125f3eed90b68f516bfd67e5d48c099a4dbc713a85667ce7c8ff9e9bc78d"
+  }
+}

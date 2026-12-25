@@ -1,0 +1,49 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/pattern_director/t.s5DK54/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/pattern_director/t.s5DK54/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/pattern_director/t.s5DK54/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/pattern_director/t.s5DK54/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/pattern_director/t.s5DK54/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/pattern_director/t.s5DK54/test/../src/project.v /home/th/jane_sim/pattern_director/t.s5DK54/test/../src/pe_core.v /home/th/jane_sim/pattern_director/t.s5DK54/test/../src/pe_pad.v /home/th/jane_sim/pattern_director/t.s5DK54/test/../src/pe_tickgen.v /home/th/jane_sim/pattern_director/t.s5DK54/test/../src/pe_hart_regs.v /home/th/jane_sim/pattern_director/t.s5DK54/test/../src/pe_ffmem.v /home/th/jane_sim/pattern_director/t.s5DK54/test/../src/pe_rf.v /home/th/jane_sim/pattern_director/t.s5DK54/test/../src/pe_shm.v /home/th/jane_sim/pattern_director/t.s5DK54/test/../src/pe_progmem.v /home/th/jane_sim/pattern_director/t.s5DK54/test/../src/pe_progmem1k.v /home/th/jane_sim/pattern_director/t.s5DK54/test/../src/pe_fifo.v /home/th/jane_sim/pattern_director/t.s5DK54/test/../src/pe_capture.v /home/th/jane_sim/pattern_director/t.s5DK54/test/../src/pe_hostif.v /home/th/jane_sim/pattern_director/t.s5DK54/test/../src/pe_pel.v /home/th/jane_sim/pattern_director/t.s5DK54/test/../src/pe_dly.v /home/th/jane_sim/pattern_director/t.s5DK54/test/../src/pe_dbg.v /home/th/jane_sim/pattern_director/t.s5DK54/test/../src/pe_mbist.v /home/th/jane_sim/pattern_director/t.s5DK54/test/../src/pe_mbist_col.v /home/th/jane_sim/pattern_director/t.s5DK54/test/../src/pe_pblock.v /home/th/jane_sim/pattern_director/t.s5DK54/test/../src/pe_pulse.v /home/th/jane_sim/pattern_director/t.s5DK54/test/../src/pe_frule.v /home/th/jane_sim/pattern_director/t.s5DK54/test/../src/pe_sym.v /home/th/jane_sim/pattern_director/t.s5DK54/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_modbus256 COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_modbus256.test_m256_slave_rates$ COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798168475
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns WARNING  py.warnings                        /home/th/jane_sim/pattern_director/t.s5DK54/tools/su_model.py:40: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/th/jane_sim/pattern_director/t.s5DK54/tools/../src/pe_pblock.v' mode='r' encoding='utf8'>
+                                                          m = re.search(r"`define PE_SU_RXD (\d+)", open(src, encoding="utf8").read())
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_modbus256.test_m256_slave_rates (1/1)
+                                                            The slave at every standard rate from 19200 down to 150 bit/s: frames of 255, 256 and
+     0.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/modbus256.pe sha256=6074970e1c0bc8ea words=241 defines=11
+     0.00ns INFO     cocotb.tb                          M256 slave 19200 bit/s (TPRE 0, bit 19201.23 bit/s): bytes on the line [255, 255, 256, 257], silence taken up to 1.501 characters, frames apart from 3.501 / after a broken one 3.500 / first 3.500 / after a response 3.454
+     0.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/modbus256.pe sha256=6074970e1c0bc8ea words=241 defines=11
+     0.00ns INFO     cocotb.tb                          M256 slave 14700 bit/s (TPRE 1, bit 14705.88 bit/s): bytes on the line [255, 255, 256, 257], silence taken up to 1.500 characters, frames apart from 3.500 / after a broken one 3.499 / first 3.499 / after a response 3.454
+     0.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/modbus256.pe sha256=6074970e1c0bc8ea words=241 defines=11
+     0.00ns INFO     cocotb.tb                          M256 slave 14400 bit/s (TPRE 1, bit 14400.92 bit/s): bytes on the line [255, 255, 256, 257], silence taken up to 1.500 characters, frames apart from 3.501 / after a broken one 3.500 / first 3.500 / after a response 3.454
+     0.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/modbus256.pe sha256=6074970e1c0bc8ea words=241 defines=11
+     0.00ns INFO     cocotb.tb                          M256 slave 9600 bit/s (TPRE 1, bit 9600.61 bit/s): bytes on the line [255, 255, 256, 257], silence taken up to 1.500 characters, frames apart from 3.500 / after a broken one 3.500 / first 3.500 / after a response 3.454
+     0.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/modbus256.pe sha256=6074970e1c0bc8ea words=241 defines=11
+     0.00ns INFO     cocotb.tb                          M256 slave 4800 bit/s (TPRE 2, bit 4800.31 bit/s): bytes on the line [255, 255, 256, 257], silence taken up to 1.500 characters, frames apart from 3.500 / after a broken one 3.500 / first 3.500 / after a response 3.454
+     0.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/modbus256.pe sha256=6074970e1c0bc8ea words=241 defines=11
+     0.00ns INFO     cocotb.tb                          M256 slave 2400 bit/s (TPRE 3, bit 2400.15 bit/s): bytes on the line [255, 255, 256, 257], silence taken up to 1.500 characters, frames apart from 3.500 / after a broken one 3.500 / first 3.500 / after a response 3.454
+     0.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/modbus256.pe sha256=6074970e1c0bc8ea words=241 defines=11
+     0.00ns INFO     cocotb.tb                          M256 slave 1200 bit/s (TPRE 4, bit 1200.08 bit/s): bytes on the line [255, 255, 256, 257], silence taken up to 1.500 characters, frames apart from 3.500 / after a broken one 3.500 / first 3.500 / after a response 3.454
+     0.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/modbus256.pe sha256=6074970e1c0bc8ea words=241 defines=11
+     0.00ns INFO     cocotb.tb                          M256 slave 600 bit/s (TPRE 5, bit 600.04 bit/s): bytes on the line [255, 255, 256, 257], silence taken up to 1.500 characters, frames apart from 3.500 / after a broken one 3.500 / first 3.500 / after a response 3.454
+     0.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/modbus256.pe sha256=6074970e1c0bc8ea words=241 defines=11
+     0.00ns INFO     cocotb.tb                          M256 slave 300 bit/s (TPRE 6, bit 300.02 bit/s): bytes on the line [255, 255, 256, 257], silence taken up to 1.500 characters, frames apart from 3.500 / after a broken one 3.500 / first 3.500 / after a response 3.454
+     0.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/modbus256.pe sha256=6074970e1c0bc8ea words=241 defines=11
+     0.00ns INFO     cocotb.tb                          M256 slave 150 bit/s (TPRE 7, bit 150.01 bit/s): bytes on the line [255, 255, 256, 257], silence taken up to 1.500 characters, frames apart from 3.500 / after a broken one 3.500 / first 3.500 / after a response 3.454
+  1000.00ns INFO     cocotb.regression                  test_modbus256.test_m256_slave_rates passed
+  1000.00ns INFO     cocotb.regression                  **********************************************************************************************
+                                                        ** TEST                                  STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **********************************************************************************************
+                                                        ** test_modbus256.test_m256_slave_rates   PASS        1000.00         115.20          8.68  **
+                                                        **********************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                       1000.00         115.24          8.68  **
+                                                        **********************************************************************************************
+make[1]: Leaving directory '/home/th/jane_sim/pattern_director/t.s5DK54/test'

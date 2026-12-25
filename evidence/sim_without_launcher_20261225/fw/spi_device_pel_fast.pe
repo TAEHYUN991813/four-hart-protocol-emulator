@@ -1,0 +1,491 @@
+; 예측 발사기로 응답을 놓되 짧은 비트용으로 풀어 쓴 SPI device 탐색 펌웨어 (spi_device_edge_fast.pe 와 같은 뼈대)
+; off <= -4: each launch is armed one fall earlier with T + off (T from pelper); -3 .. 3: armed right after the
+; fall before; off >= 4: armed as soon as the launch before is out (plaunchr waits for it).
+.equ SCK, 2
+.equ MOSI, 0
+.equ MISO, 1
+.equ CS, 3
+.equ K, 0x01
+.equ BM, 0x02
+.equ LO1, 0x08
+.equ HI1, 0x09
+.equ OFF1, 0x0A
+.equ LOK, 0x0B
+.equ HIK, 0x0C
+.equ LOFF, 0x0D
+.equ HOFF, 0x0E
+.equ PHASE, 0x0F
+.equ TF, 0x10
+.equ TI, 0x11
+.equ TOK, 0x12
+.equ PAT, 0x14
+.equ TOLD, 1                    ; 1: the host writes T before the run; 0: the chip measures it
+
+
+        pelsel SCK, 0
+        rel MISO
+        call clear
+idle:   rel MISO
+        waitp CS, 1
+        call prep
+        ldi r1, 0               ; r1 = full timer periods with CS high (to 3)
+il:     tset 4095
+        waitp.to CS, 0
+        jnz fell
+        cmpi r1, 3
+        jz il
+        addi r1, 1
+        cmpi r1, 3
+        jnz il
+        call clear              ; a long pause: a new run
+        call prep
+        ldi r1, 3
+        jmp il
+fell:   low MISO
+        ldi r1, 5
+        waitp2 SCK, 1, CS, 1    ; command bit 7
+        jc  idle
+        shin r4, MOSI
+        jz  wcmd
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1    ; command bit 6
+        jc  idle
+rc:     waitp SCK, 0
+        waitp2 SCK, 1, CS, 1    ; command bits 5 .. 1
+        jc  idle
+        djnz r1, rc             ; r1 = 0 at the end
+        par r0, r3              ; C and Z: bit 6 of the first byte
+        waitp SCK, 0            ; fall 7: one more rise (command bit 0) before the first data bit
+        jtab r7
+        jmp L1e
+        jmp L2e
+        jmp L3e
+        jmp none
+; Write. Sample MOSI after each SCK rise; the four data bytes go to r4..r7.
+wcmd:   addi r1, 2
+wc:     waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        jc  idle
+        djnz r1, wc
+        ldi r1, 8
+wb4:    waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        jc  idle
+        shin r4, MOSI
+        djnz r1, wb4
+        ldi r1, 8
+wb5:    waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        jc  idle
+        shin r5, MOSI
+        djnz r1, wb5
+        ldi r1, 8
+wb6:    waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        jc  idle
+        shin r6, MOSI
+        djnz r1, wb6
+        ldi r1, 8
+wb7:    waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        jc  idle
+        shin r7, MOSI
+        djnz r1, wb7
+; Compare (sweep only): bit k of the bitmap = 1 when the four bytes came back unchanged.
+        ld  r3, PHASE
+        test r3, r3
+        jnz idle
+        cmpi r4, 0xA5
+        jnz next
+        cmpi r5, 0x5A
+        jnz next
+        cmpi r6, 0xC3
+        jnz next
+        cmpi r7, 0x3C
+        jnz next
+        ld r3, K                ; r0 = address of byte k / 8, r2 = 1 << (k % 8)
+        mov r0, r3
+        shr r0
+        shr r0
+        shr r0
+        addi r0, BM
+        ldi r2, 7
+        and r3, r2
+        ldi r2, 1
+bsh:    test r3, r3
+        jz bset
+        shl r2
+        addi r3, 0xFF
+        jmp bsh
+bset:   ld r1, [r0]
+        or r1, r2
+        st r1, [r0]
+next:   ld r3, K
+        addi r3, 1
+        st r3, K
+        cmpi r3, 32
+        jnz nx48
+        call coarse
+        jmp idle
+nx48:   cmpi r3, 48
+        jnz idle
+        call fine
+        jmp idle
+
+; The next read: r0 = first byte, r2 = address of the second, r5 = off, r6 = T + off (rounded), r7 = loop
+prep:
+pknow:  ld  r0, PHASE
+        test r0, r0
+        jnz pres
+        ldi r3, PAT
+        ld  r2, K
+        cmpi r2, 32             ; C = 1 when k < 32
+        jc  pco
+        cmpi r2, 40
+        jc  plo
+        addi r2, 0xD8           ; k - 40
+        ld  r0, HOFF
+        add r2, r0
+        jmp pzone
+plo:    addi r2, 0xE0           ; k - 32
+        ld  r0, LOFF
+        add r2, r0
+        jmp pzone
+pco:    addi r2, 0xF0           ; (k - 16) * 4
+        shl r2
+        shl r2
+        jmp pzone
+pres:   ld  r2, OFF1
+        ldi r3, BM
+pzone:  pelper r6, int
+        pelper r0, frac
+        shl r0                  ; C = fraction of one half or more
+        adc r6, r2
+        mov r5, r2
+        mov r2, r3
+        mov r0, r5
+        addi r0, 0x80
+        cmpi r0, 125            ; C = 1 when off < -3
+        jc  pl2
+        ldi r7, 2
+        cmpi r0, 132            ; C = 1 when off < 4
+        jc  pz
+        ldi r7, 0
+        jmp pz
+pl2:    ldi r7, 3
+        mov r1, r6
+        addi r1, 0x80
+        cmpi r1, 135            ; C = 1 when T + off < 7: bit 6 would meet bit 7
+        jc  pz
+        ldi r7, 1
+pz:     ldi r3, 0x40
+        ld  r0, [r2]
+        addi r2, 1
+        ret
+; After round 31: the longest run of ones in bitmap bytes 0 to 3 -> lo_k, hi_k, LOFF, HOFF.
+; r0 byte, r1 bits left, r2 address, r3 k, r4 run length, r5 run start, r6 best length,
+; r7 best start.
+coarse: ldi r2, BM
+        ldi r3, 0
+        ldi r4, 0
+        ldi r5, 0
+        ldi r6, 0
+        ldi r7, 0
+cby:    ld r0, [r2]
+        ldi r1, 8
+cbi:    shr r0                  ; C = bit k
+        jnc czero
+        test r4, r4
+        jnz cinc
+        mov r5, r3
+cinc:   addi r4, 1
+        cmp r6, r4              ; C = 1 when best < run
+        jnc cnext
+        mov r6, r4
+        mov r7, r5
+        jmp cnext
+czero:  ldi r4, 0
+cnext:  addi r3, 1
+        djnz r1, cbi
+        addi r2, 1
+        cmpi r2, BM + 4
+        jnz cby
+        test r6, r6
+        jnz chave
+        ldi r7, 16
+        ldi r6, 1
+chave:  st r7, LOK
+        add r6, r7
+        addi r6, 0xFF           ; hi_k = start + length - 1
+        st r6, HIK
+        addi r7, 0xF0           ; LOFF = (lo_k - 16) * 4 - 4
+        shl r7
+        shl r7
+        addi r7, 0xFC
+        st r7, LOFF
+        addi r6, 0xF0           ; HOFF = (hi_k - 16) * 4 - 3
+        shl r6
+        shl r6
+        addi r6, 0xFD
+        st r6, HOFF
+        ret
+
+; After round 47: lo, hi and the offset from bitmap bytes 4 (rounds 32..39) and 5 (40..47).
+fine:   ld r0, BM + 4           ; passing rounds counted down from round 39 -> r4
+        ldi r4, 0
+        ldi r1, 8
+flo:    shl r0                  ; C = bit 7, then 6, ...
+        jnc flod
+        addi r4, 1
+        djnz r1, flo
+flod:   ld r6, LOFF             ; lo = LOFF + 8 - r4
+        addi r6, 8
+        sub r6, r4
+        st r6, LO1
+        ld r0, BM + 5           ; passing rounds counted up from round 40 -> r5
+        ldi r5, 0
+        ldi r1, 8
+fhi:    shr r0                  ; C = bit 0, then 1, ...
+        jnc fhid
+        addi r5, 1
+        djnz r1, fhi
+fhid:   ld r7, HOFF             ; hi = HOFF - 1 + r5
+        addi r7, 0xFF
+        add r7, r5
+        st r7, HI1
+        add r6, r7              ; offset = (lo + hi) / 2, arithmetic shift
+        mov r1, r6
+        shl r1                  ; C = sign
+        rrc r6
+        st r6, OFF1
+        ldi r0, 1
+        st r0, PHASE
+        ret
+
+; Everything to 0 but T, then the pattern; T stays valid only when the host tells it.
+clear:  ldi r0, 0
+        ldi r1, 15
+        ldi r2, K
+cl:     st r0, [r2]
+        addi r2, 1
+        djnz r1, cl
+        ldi r0, 0xA5
+        st r0, PAT
+        ldi r0, 0x5A
+        st r0, PAT + 1
+        ldi r0, 0xC3
+        st r0, PAT + 2
+        ldi r0, 0x3C
+        st r0, PAT + 3
+        ldi r0, TOLD
+        st r0, TOK
+        ret
+
+.org 512
+none:   waitp CS, 1             ; cannot be placed: MISO stays low, the round fails
+out:    jmp idle
+
+; ---- L1: off >= 4
+L1:     waitp SCK, 0            ; fall 0: bit 7 by reaction
+        shout r0, MISO
+        shl r0
+        jc  L1a0
+        plaunchr MISO, 0, r5
+        jmp L1n0
+L1a0:
+        plaunchr MISO, 1, r5
+L1n0:
+        shl r0
+        jc  L1a1
+        plaunchr MISO, 0, r5
+        jmp L1n1
+L1a1:
+        plaunchr MISO, 1, r5
+L1n1:
+        shl r0
+        jc  L1a2
+        plaunchr MISO, 0, r5
+        jmp L1n2
+L1a2:
+        plaunchr MISO, 1, r5
+L1n2:
+        shl r0
+        jc  L1a3
+        plaunchr MISO, 0, r5
+        jmp L1n3
+L1a3:
+        plaunchr MISO, 1, r5
+L1n3:
+        shl r0
+        jc  L1a4
+        plaunchr MISO, 0, r5
+        jmp L1n4
+L1a4:
+        plaunchr MISO, 1, r5
+L1n4:
+        shl r0
+        jc  L1a5
+        plaunchr MISO, 0, r5
+        jmp L1n5
+L1a5:
+        plaunchr MISO, 1, r5
+L1n5:
+        shl r0
+        jc  L1a6
+        plaunchr MISO, 0, r5
+        jmp L1n6
+L1a6:
+        plaunchr MISO, 1, r5
+L1n6:
+        waitp2 SCK, 1, CS, 1
+        jc  out
+        waitp SCK, 0
+        ld  r0, [r2]
+        addi r2, 1
+L1e:    waitp2 SCK, 1, CS, 1
+        jnc L1
+        jmp idle
+
+; ---- L2: off <= -4, bit 6 is armed before fall 0
+L2:     waitp SCK, 0
+        shout r0, MISO
+        shl r0
+        shl r0
+        jc  L2a0
+        plaunchr MISO, 0, r6
+        jmp L2n0
+L2a0:
+        plaunchr MISO, 1, r6
+L2n0:
+        shl r0
+        jc  L2a1
+        plaunchr MISO, 0, r6
+        jmp L2n1
+L2a1:
+        plaunchr MISO, 1, r6
+L2n1:
+        shl r0
+        jc  L2a2
+        plaunchr MISO, 0, r6
+        jmp L2n2
+L2a2:
+        plaunchr MISO, 1, r6
+L2n2:
+        shl r0
+        jc  L2a3
+        plaunchr MISO, 0, r6
+        jmp L2n3
+L2a3:
+        plaunchr MISO, 1, r6
+L2n3:
+        shl r0
+        jc  L2a4
+        plaunchr MISO, 0, r6
+        jmp L2n4
+L2a4:
+        plaunchr MISO, 1, r6
+L2n4:
+        shl r0
+        jc  L2a5
+        plaunchr MISO, 0, r6
+        jmp L2n5
+L2a5:
+        plaunchr MISO, 1, r6
+L2n5:
+        waitp2 SCK, 1, CS, 1
+        jc  out
+        waitp SCK, 0
+        ld  r0, [r2]
+        addi r2, 1
+        par r0, r3
+        waitp SCK, 1
+        waitp SCK, 0
+L2e:    jc  L2f
+        plaunchr MISO, 0, r6
+        waitp2 SCK, 1, CS, 1
+        jnc L2
+        jmp idle
+L2f:    plaunchr MISO, 1, r6
+        waitp2 SCK, 1, CS, 1
+        jnc L2
+        jmp idle
+
+; ---- L3: off from -3 to 3
+L3:     jnz L3a                 ; Z = 0: bit 6 is 1
+        waitp SCK, 0
+        shout r0, MISO
+        plaunchr MISO, 0, r5
+        jmp L3b
+L3a:    waitp SCK, 0
+        shout r0, MISO
+        plaunchr MISO, 1, r5
+L3b:    shl r0
+        waitp2 SCK, 1, CS, 1
+        jc  out
+        shl r0
+        jc  L3c0
+        waitp SCK, 0
+        plaunchr MISO, 0, r5
+        jmp L3n0
+L3c0:
+        waitp SCK, 0
+        plaunchr MISO, 1, r5
+L3n0:
+        waitp SCK, 1
+        shl r0
+        jc  L3c1
+        waitp SCK, 0
+        plaunchr MISO, 0, r5
+        jmp L3n1
+L3c1:
+        waitp SCK, 0
+        plaunchr MISO, 1, r5
+L3n1:
+        waitp SCK, 1
+        shl r0
+        jc  L3c2
+        waitp SCK, 0
+        plaunchr MISO, 0, r5
+        jmp L3n2
+L3c2:
+        waitp SCK, 0
+        plaunchr MISO, 1, r5
+L3n2:
+        waitp SCK, 1
+        shl r0
+        jc  L3c3
+        waitp SCK, 0
+        plaunchr MISO, 0, r5
+        jmp L3n3
+L3c3:
+        waitp SCK, 0
+        plaunchr MISO, 1, r5
+L3n3:
+        waitp SCK, 1
+        shl r0
+        jc  L3c4
+        waitp SCK, 0
+        plaunchr MISO, 0, r5
+        jmp L3n4
+L3c4:
+        waitp SCK, 0
+        plaunchr MISO, 1, r5
+L3n4:
+        waitp SCK, 1
+        shl r0
+        jc  L3c5
+        waitp SCK, 0
+        plaunchr MISO, 0, r5
+        jmp L3n5
+L3c5:
+        waitp SCK, 0
+        plaunchr MISO, 1, r5
+L3n5:
+        waitp SCK, 1
+        waitp SCK, 0
+        ld  r0, [r2]
+        addi r2, 1
+        par r0, r3
+L3e:    waitp2 SCK, 1, CS, 1
+        jnc L3
+        jmp idle

@@ -1,0 +1,85 @@
+rm -f /home/th/jane_sim/sdf_env/gl/shmwe_gl_sub2_mut/none_test_shm_20000/results.xml
+"make" -f Makefile /home/th/jane_sim/sdf_env/gl/shmwe_gl_sub2_mut/none_test_shm_20000/results.xml
+make[1]: Entering directory '/home/th/jane_sim/sdf_env/gl/shmwe_gl_sub2_mut/none_test_shm_20000/test'
+mkdir -p sim_build/gl
+/home/th/jane_sim/sdf_env/iverilog13/bin/iverilog -o sim_build/gl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DGL_TEST -DSIM -DNODUMP -I/home/th/jane_sim/sdf_env/gl/shmwe_gl_sub2_mut/none_test_shm_20000/test/../src -f sim_build/gl/cmds.f  /home/th/jane_sim/sdf_env/gl/shmwe_gl_sub2_mut/none_test_shm_20000/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/sdf_env/gl/shmwe_gl_sub2_mut/none_test_shm_20000/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/sdf_env/gl/shmwe_gl_sub2_mut/none_test_shm_20000/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/sdf_env/pdk_rc1/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/verilog/sg13cmos5l_io.v /home/th/jane_sim/sdf_env/pdk_rc1/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_udp.v /home/th/jane_sim/sdf_env/pdk_rc1/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v /home/th/jane_sim/sdf_env/gl/shmwe_gl_sub2_mut/none_test_shm_20000/test/gate_level_netlist.v /home/th/jane_sim/sdf_env/gl/shmwe_gl_sub2_mut/none_test_shm_20000/test/tb.v
+rm -f /home/th/jane_sim/sdf_env/gl/shmwe_gl_sub2_mut/none_test_shm_20000/results.xml
+COCOTB_TEST_MODULES=test_shm COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/sdf_env/iverilog13/bin/vvp -M /home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/gl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/sdf_env/py310/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798002851
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns WARNING  py.warnings                        /home/th/jane_sim/sdf_env/gl/shmwe_gl_sub2_mut/none_test_shm_20000/test/test_su.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/th/jane_sim/sdf_env/gl/shmwe_gl_sub2_mut/none_test_shm_20000/test/../src/pe_pblock.v' mode='r' encoding='utf8'>
+                                                          RX_DEPTH = int(re.search(r"`define PE_SU_RXD (\d+)", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "pe_pblock.v"), encoding="utf8").read()).group(1))
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_shm.test_shm_zero_fill (1/3)
+654200.00ns INFO     cocotb.regression                  test_shm.test_shm_zero_fill passed
+654200.00ns INFO     cocotb.regression                  running test_shm.test_shm_host_read_ahead (2/3)
+1732600.00ns WARNING  ..d_ahead.test_shm_host_read_ahead [0, 0, 0, 0, 0, 0]
+                                                         Traceback (most recent call last):
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/regression.py", line 378, in func
+                                                             await with_timeout(f(*args, **kwargs), timeout, self._test.timeout_unit)
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 411, in with_timeout
+                                                             res = await First(timeout_timer, trigger)
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 203, in _wait
+                                                             return completed[0].result()
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                             return cast("Outcome[ResultType]", self._outcome).get()
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                             raise self.error
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 73, in _wait_callback
+                                                             return await trigger
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/task.py", line 493, in __await__
+                                                             return self.result()
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                             return cast("Outcome[ResultType]", self._outcome).get()
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                             raise self.error
+                                                           File "/home/th/jane_sim/sdf_env/gl/shmwe_gl_sub2_mut/none_test_shm_20000/test/late_check.py", line 77, in run
+                                                             await fn(dut, *args, **kwargs)
+                                                           File "/home/th/jane_sim/sdf_env/gl/shmwe_gl_sub2_mut/none_test_shm_20000/test/test_shm.py", line 86, in test_shm_host_read_ahead
+                                                             assert got == pattern, got
+                                                         AssertionError: [0, 0, 0, 0, 0, 0]
+1732600.00ns WARNING  cocotb.regression                  test_shm.test_shm_host_read_ahead failed
+1732600.00ns INFO     cocotb.regression                  running test_shm.test_shm_rmii100_stress (3/3)
+6021600.00ns WARNING  ..0_stress.test_shm_rmii100_stress hart 1 did not finish rmii_pb.pe
+                                                         Traceback (most recent call last):
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/regression.py", line 378, in func
+                                                             await with_timeout(f(*args, **kwargs), timeout, self._test.timeout_unit)
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 411, in with_timeout
+                                                             res = await First(timeout_timer, trigger)
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 203, in _wait
+                                                             return completed[0].result()
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                             return cast("Outcome[ResultType]", self._outcome).get()
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                             raise self.error
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 73, in _wait_callback
+                                                             return await trigger
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/task.py", line 493, in __await__
+                                                             return self.result()
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                             return cast("Outcome[ResultType]", self._outcome).get()
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                             raise self.error
+                                                           File "/home/th/jane_sim/sdf_env/gl/shmwe_gl_sub2_mut/none_test_shm_20000/test/late_check.py", line 77, in run
+                                                             await fn(dut, *args, **kwargs)
+                                                           File "/home/th/jane_sim/sdf_env/gl/shmwe_gl_sub2_mut/none_test_shm_20000/test/test_shm.py", line 127, in test_shm_rmii100_stress
+                                                             raise AssertionError("hart 1 did not finish rmii_pb.pe")
+                                                         AssertionError: hart 1 did not finish rmii_pb.pe
+6021600.00ns WARNING  cocotb.regression                  test_shm.test_shm_rmii100_stress failed
+6021600.00ns INFO     cocotb.regression                  *******************************************************************************************
+                                                         ** TEST                               STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         *******************************************************************************************
+                                                         ** test_shm.test_shm_zero_fill         PASS      654200.00          52.97      12349.34  **
+                                                         ** test_shm.test_shm_host_read_ahead   FAIL     1078400.00          99.39      10849.72  **
+                                                         ** test_shm.test_shm_rmii100_stress    FAIL     4289000.00         914.55       4689.74  **
+                                                         *******************************************************************************************
+                                                         ** TESTS=3 PASS=1 FAIL=2 SKIP=0                 6021600.00        1066.93       5643.84  **
+                                                         *******************************************************************************************
+make[1]: *** [/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: /home/th/jane_sim/sdf_env/gl/shmwe_gl_sub2_mut/none_test_shm_20000/results.xml] Error 2
+make[1]: Leaving directory '/home/th/jane_sim/sdf_env/gl/shmwe_gl_sub2_mut/none_test_shm_20000/test'
+make: *** [/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2

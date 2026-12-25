@@ -17,9 +17,11 @@ one() {
   rm -f "$x"
   ( cd "$HERE" && MARGIN_FW="$fw" timeout 7200 make -B NODUMP=1 SIM_BUILD="sim_build/ctl_$name" \
       COCOTB_RESULTS_FILE="$x" COCOTB_TEST_MODULES=test_margin > "$LOG/$name.log" 2>&1 )
+  local rc=$?
   local n=0 f=0
   [ -f "$x" ] && { n=$(grep -c "<testcase" "$x"); f=$(grep -c "<failure" "$x"); }
-  if [ "$n" -gt 0 ] && [ "$f" -gt 0 ]; then echo "CONTROL $name caught ($f of $n tests FAIL)"
+  if [ "$rc" -eq 124 ]; then echo "CONTROL $name TIME_LIMIT (stopped by timeout, no verdict; see $LOG/$name.log)"
+  elif [ "$n" -gt 0 ] && [ "$f" -gt 0 ]; then echo "CONTROL $name caught ($f of $n tests FAIL)"
   else echo "CONTROL $name SURVIVED ($f of $n tests FAIL)"; fi
 }
 export -f one; export ROOT HERE LOG

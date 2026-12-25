@@ -1,0 +1,19 @@
+Tests in these runs that are not counted as SDF results (each in all three corners):
+
+Named with COCOTB_TESTCASE although the test is marked skip=GL; cocotb 2.0.1 runs a skipped
+test when it is named (regression.py line 339, TESTCASE mode), and the test fails at once on
+"tb.user_project contains no child object named u_core" (it reads the RTL hierarchy):
+  test_core1.test_four_harts_wired_and
+  test_reset_sync.test_release_sweep_internal_reset_on_clock_edge
+  test_reset_sync.test_short_and_repeated_reset
+These are the FAIL counts of the rc=2 lines in summary.txt (test_core1 1, test_reset_sync 2).
+
+Return at once on the gate-level netlist (skip_gl(), they read the RTL hierarchy) and so
+report PASS without a measurement:
+  test_reset_release.test_release_time_sweep_state
+  test_reset_release.test_first_clock_exposure
+  test_reset_release.test_staggered_release
+
+Every run printed 5,046 or 5,047 "SDF WARNING" lines, all for TIMINGCHECK entries that Icarus
+does not support; the delays (IOPATH, INTERCONNECT) are annotated and no run reported an SDF
+error (sdf_errors=0 in summary.txt).

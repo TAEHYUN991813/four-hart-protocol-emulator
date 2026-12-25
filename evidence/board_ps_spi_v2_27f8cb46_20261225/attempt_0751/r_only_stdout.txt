@@ -1,0 +1,19 @@
+R1 CONFIG_CAN_DEV=y
+R1 CONFIG_CAN_XILINXCAN=y
+R1 CONFIG_OF_OVERLAY=y
+R1 CONFIG_OF_CONFIGFS=y
+R1 CONFIG_EEPROM_AT24=y
+R1 CONFIG_I2C_CADENCE=y
+R1 CONFIG_SPI_CADENCE=y
+R1 CONFIG_SPI_SPIDEV=y
+R2 symbols: can0 i2c0 spi0 
+R2 overlays dir: /sys/kernel/config/device-tree/overlays
+R3 spi@ff040000 status disabled
+R3 i2c@ff020000 status disabled
+R3 can@ff060000 status disabled
+R3 platform devices: 
+R4 PS_REG SPI0_REF_CTRL 0xFF5E007C = 0x01001800 clkact 1 divisor0 24 srcsel 0
+R4 PS_REG CAN0_REF_CTRL 0xFF5E0084 = 0x01012000 clkact 1 divisor0 32 srcsel 0
+R4 PS_REG I2C0_REF_CTRL 0xFF5E0120 = 0x01000500 clkact 1 divisor0 5 srcsel 0
+R4 PS_REG RST_LPD_IOU2 0xFF5E0238 = 0x00010280 spi0_reset 0 can0_reset 1 i2c0_reset 1
+PS_R_ONLY_DONE <work>/40_BOARD_EVIDENCE_20261119/ps_spi_20261225_0751

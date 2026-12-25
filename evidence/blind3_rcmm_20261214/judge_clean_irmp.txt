@@ -1,0 +1,26 @@
+$ SIGROKDECODE_DIR=~/jane_tools/libsigrokdecode/decoders /usr/bin/sigrok-cli -I vcd:downsample=20000 -i judge_clean_p0.vcd -P ir_irmp:polarity=active-high
+srd: LibraryError: Protocol decoder instance ir_irmp-1: : libirmp.so: cannot open shared object file: No such file or directory
+srd: Traceback (most recent call last):
+  File "/home/th/jane_tools/libsigrokdecode/decoders/ir_irmp/pd.py", line 113, in decode
+    self.irmp = irmp_library.IrmpLibrary()
+  File "/home/th/jane_tools/libsigrokdecode/decoders/ir_irmp/irmp_library.py", line 111, in __init__
+    self._lib = ctypes.cdll.LoadLibrary(filename)
+  File "/usr/lib/python3.10/ctypes/__init__.py", line 452, in LoadLibrary
+    return self._dlltype(name)
+  File "/usr/lib/python3.10/ctypes/__init__.py", line 374, in __init__
+    self._handle = _dlopen(self._name, mode)
+OSError: libirmp.so: cannot open shared object file: No such file or directory
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/th/jane_tools/libsigrokdecode/decoders/ir_irmp/pd.py", line 116, in decode
+    raise LibraryError(txt)
+ir_irmp.pd.LibraryError: libirmp.so: cannot open shared object file: No such file or directory
+
+Exception ignored in: <function IrmpLibrary.__del__ at 0x7a2eba5c2290>
+Traceback (most recent call last):
+  File "/home/th/jane_tools/libsigrokdecode/decoders/ir_irmp/irmp_library.py", line 119, in __del__
+    if self._inst:
+AttributeError: 'IrmpLibrary' object has no attribute '_inst'
+exit=0

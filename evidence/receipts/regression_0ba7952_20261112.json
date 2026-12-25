@@ -1,0 +1,53 @@
+{
+  "run": "regression_0ba7952_20261112",
+  "claims": [
+    "C2"
+  ],
+  "proves": "Every cocotb module of the merged tree was run whole on the RTL of 422ec10: 116 modules, 620 tests, 617 pass in the first run; the 3 failing tests of test_can_dist pass after the firmware change of b2fd371; every control script catches its planted bugs.",
+  "date": "2026-11-12T14:40+09:00 to 2026-11-12T19:12+09:00",
+  "commit": {
+    "id": "0ba7952e00aac753b34b1d455c7ce8aa55cd95c0",
+    "branch": "gold_int3 (merged into mem512)",
+    "note": "run tree = git archive of 0ba7952 (checked: diff -r against the archive shows only __pycache__); src/ and macro/ are those of 422ec10. can_dist rerun and the final controls.sh run on the tree of 7e2b08a (b2fd371 can_dist.pe, 055e6e3 control scripts). Between 0ba7952 and 966d429 the only changed file under src/, macro/, firmware/, test/test*.py, spec/ is firmware/can_dist.pe."
+  },
+  "artifact": {
+    "kind": "RTL simulation",
+    "simulator": "Icarus Verilog 11.0, cocotb 2.0.1",
+    "command": "make -B NODUMP=1 COCOTB_TEST_MODULES=<module>, each module in its own copy of test/, at most four at a time (run/job.sh, run/sched.sh)"
+  },
+  "result": {
+    "summary": "first run: 116 modules, 620 tests, 617 pass, 3 fail (test_can_dist sweeps), 0 skipped, 60,582 s of test time added up; rerun of test_can_dist on 7e2b08a: 4 of 4 pass; controls.sh 33 of 39 in the first run (6 test_dual_role controls ran no test: spec/ not linked), 7 of 7 in the rerun of those, 39 of 39 on the final tree; controls_symmetry 3 of 3, controls_margin 4 of 4, controls_inject 5 of 5, controls_can_fc 9 of 9, iss_mutants 15 of 15",
+    "modules": 116,
+    "tests": 620,
+    "first_run_pass": 617,
+    "first_run_fail": 3,
+    "after_fix_pass": 620
+  },
+  "reproduce": "cd test && for m in test.py test_*.py; do make -B NODUMP=1 COCOTB_TEST_MODULES=${m%.py}; done; python3 tools/evidence_check.py check recomputes summary.tsv from the archived results.xml files",
+  "notes": "summary.tsv: one row per module with the SHA-256 of its log and results.xml inside logs.tar.xz and results_xml.tar.xz. wall_s includes compile time. Logs contain machine paths and some Korean comments. The formal logs of the same tree are in formal/logs/gold_int3_20261112/.",
+  "files": {
+    "regression_0ba7952_20261112/can_dist_rerun_7e2b08a/summary.txt": "e03efc5bfc0497196c0694b0cc60337b566c6205397da4e3798480bd0867c5ac",
+    "regression_0ba7952_20261112/can_dist_rerun_7e2b08a/test_can_dist.log": "7c67f8b4876fba8ca87bbeb641387f0d789ec1fdc167723652e915ac06583829",
+    "regression_0ba7952_20261112/can_dist_rerun_7e2b08a/test_can_dist.xml": "1a63df14a1e35bca751d82d9b6ca938e511f230dfef1a3cf713e3ed0bafde3c8",
+    "regression_0ba7952_20261112/controls/controls.txt": "09e0744f6134a49d4f1675171acaf604849a177dc33b1b1c827ff17ff47a77a9",
+    "regression_0ba7952_20261112/controls/controls_can_fc.txt": "a42a47e870c5cd60eaea08d471d06e686e63550abcd45622fbd9055c94413400",
+    "regression_0ba7952_20261112/controls/controls_final_7e2b08a.txt": "b19e3ff45dd8edc16db39e8fe365e1825b82d4aa254819f2e3bacad3d6bfb207",
+    "regression_0ba7952_20261112/controls/controls_inject.txt": "ff0cb3242488910bb969c8bd51b74836d80d910149924bb186716921fa097934",
+    "regression_0ba7952_20261112/controls/controls_margin.txt": "95351a12de47bbe096b4a29f3425d56cbc343c28d8dbccb55bafeedbfb31c80e",
+    "regression_0ba7952_20261112/controls/controls_rerun.txt": "44544b7ec78f763af78a916372a2ac3590958a5ce44cc2a2d5a48eaa80cf9bf8",
+    "regression_0ba7952_20261112/controls/controls_symmetry.txt": "5a5ac77a6e3f045e3ba22a2c7d71c9c1e9e51f310287b515f0e113adf5ed5845",
+    "regression_0ba7952_20261112/controls/iss_mutants.txt": "b54fd37c8a9d756d94871f638b1c1cd39b8241efe1d2de891d391085cb938562",
+    "regression_0ba7952_20261112/logs.tar.xz": "fa18347c072451c1f65da8788df71b5c78b9a17c6e81019a7b60a9500e000493",
+    "regression_0ba7952_20261112/results_xml.tar.xz": "d5a526a92e1f37245f4c45ee30ff8ef4cdd29381d5506e445787643e30b1205f",
+    "regression_0ba7952_20261112/run/ctl.tsv": "128a7dd2828f996ce7a60ab416fc10553ddb6374c10402d1c6379613e119408f",
+    "regression_0ba7952_20261112/run/job.sh": "c75863837724bbfffff9c45d7d924a3f7f9840b12f16c48404c74aa75ffd918e",
+    "regression_0ba7952_20261112/run/mods.tsv": "2c7f9b78e00f6ae351d9f57daaa84f92b365dccefc5f690379cf31a87c467b1f",
+    "regression_0ba7952_20261112/run/progress.log": "b6708e25dfa8dac3477e5721a17e89e0f57c26c114b6daa8ca737b48ab3a56b0",
+    "regression_0ba7952_20261112/run/queue.txt": "1e266c9c160bbf494aa1c180ee9bb996618d0f99e1dac27937765cc349c44343",
+    "regression_0ba7952_20261112/run/sched.sh": "c7325473a811c3541da0222f29c7406fad6aad2b0a3e7241f2f60fb7a8d5eef4",
+    "regression_0ba7952_20261112/run/summarize.py": "42e28e36a6253cb0b4aa4824b76482e0eb3abfa1bfa9bc9176a08450134f046e",
+    "regression_0ba7952_20261112/run/summary_all.txt": "6031de1ad9044b65af64d551ba5186ae498c839550e99d6e675d1339e31d9032",
+    "regression_0ba7952_20261112/summary.tsv": "974998d00f0a9a7965f207501efc46920f1df1fdbb5db5e2f2520bb5f2c7d88a"
+  },
+  "outside": []
+}

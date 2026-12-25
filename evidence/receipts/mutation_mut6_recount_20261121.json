@@ -1,0 +1,57 @@
+{
+  "run": "mutation_mut6_recount_20261121",
+  "claims": [
+    "C2"
+  ],
+  "proves": "The third mutation campaign (MUT6, src/ c74b3267) counted again with the tests added for its gaps and with the 41 cases missing from its case list: of 1,126 scored mutants 989 killed (877 first counted), 2 invalid, 11 equivalent (8 formal, 3 by reading), 26 gap, 1 unreached, 97 undecided; raw score 88.0 % and adjusted 88.9 % (first counted 78.0 % and 78.8 %), both lower bounds.",
+  "date": "2026-11-21T23:40+09:00 to 2026-11-22T13:22+09:00",
+  "commit": {
+    "id": "c2bd34f",
+    "branch": "sub3/mut6m41",
+    "note": "src/ c74b3267 (tree d2b7a18), tools of 416ca85 (the fixed list_tests). Two commits of a second agent session (sub3), brought in by cherry-pick: 7fcd816 (first recount: gap tests and a weak run of the 41 cases; in this tree e6eeb94) and c2bd34f (second recount: the infected pairs of the cases of 300 s or less run with the mutant in place; in this tree fff2749). The first count stays in evidence/mutation_mut6_c74b3267."
+  },
+  "artifact": {
+    "kind": "RTL mutation testing",
+    "simulator": "Icarus Verilog 11.0, cocotb 2.0.1 (07_WT/static_k/.venv3p)",
+    "command": "tools/mutation mutrun.py weak over the 127 survivors and the 41 cases (chain_m41.sh), then run --only over the infected pairs of the 38 cases of 300 s or less (chain_real300.sh); recount.py and recount_v2.py write MUT6_recount.md and MUT6_recount_v2.md"
+  },
+  "result": {
+    "summary": "step 1: the 109 survivors that the gap tests kill (run again on 3acc498 of sub3/mut6gap, 153 of 153 the same) count as killed; step 2: the 41 missing cases pass on the original 41 of 41, the weak run infects 100 of the 127 survivors left (all 99 undecided, 1 gap) in 4,009 pairs, the 27 not infected keep their class; step 3: 3,712 pairs of the 38 cases of 300 s or less ran with the mutant in place, 3,668 runs, 79.1 CPU-h, 3 more killed (t2_pe_core_003, t2_pe_core_005, t2_project_015, each by test_iss_chip.test_iss_chip_isa3_tick), 97 survived; totals 989 killed, 26 gap, 1 unreached, 97 undecided, raw 989/1,124 = 88.0 %, adjusted 989/1,113 = 88.9 %; pe_shm 39.9 % -> 91.4 %",
+    "scored": 1126,
+    "killed": 989,
+    "invalid": 2,
+    "equivalent": 11,
+    "gap": 26,
+    "unreached": 1,
+    "undecided": 97
+  },
+  "reproduce": "recount_v2.py reads the work folders 32_MUT6_20261119 (final_tables.py and records), 35_MUT6GAP_20261121/gap_result.json and 36_MUT6_MISSED41_20261121 (infected_pairs.json, work300/records.jsonl, work/baseline.json); run on 2026-11-22 with its output redirected to a scratch file, it wrote MUT6_recount_v2.md byte for byte. work300_records.jsonl here is the record of step 3: 100 final records, 97 survived and 3 killed, 3,668 case runs, 79.1 h of case time.",
+  "notes": "The pages and the comments of the scripts are in Korean; docs/mutation.md gives the numbers in English. Not run: the 291 infected pairs of the three cases over 300 s (test_can_gen_limit, test_can_gen_rates, test_mdio_sta_speed), 97 mutants, 33.4 CPU-h; and, as in the first count, the cases of the 748 left unchecked for the undecided mutants; both scores are lower bounds. The 109 kills of step 1 are by the new tests run alone, not by a run of the whole suite with them. During step 3 the disk filled at 04:28 on 2026-11-22 (Errno 28); two threads ended, their cases ran again and were recorded as passes, and no mutant lost its result (MUT6_recount_v2.md). MUT6_recount.md is the first recount (986 killed, 87.7 % and 88.6 %), before step 3.",
+  "files": {
+    "mutation_mut6_recount_20261121/MUT6_recount.md": "e25a7d9c85c6e2db9928419af23c31aa9e1df7c2da262785ad2205cfe8607ed4",
+    "mutation_mut6_recount_20261121/MUT6_recount_v2.md": "c7c4d3897a7d01304d9ae453ff9dba2363227c91096744dfa8af19feb1c8b802",
+    "mutation_mut6_recount_20261121/cases41_regex.txt": "e65d1b707ebffaa047dd5fd515d95b46a92e735f829a293a147e4089a082cc0a",
+    "mutation_mut6_recount_20261121/chain_m41.sh": "d4cfd6f6da1c52ccbbc04820f918083e3a2834ef1ed5a66dad2b58af753324ad",
+    "mutation_mut6_recount_20261121/chain_real300.sh": "95d9b8c95484105ae60b2ad50605f3867065a3451c10985c830af2fbcefff83b",
+    "mutation_mut6_recount_20261121/cost_estimate.md": "3acea96d64cf9e19ea4d35ffb764ea604e34541c19cc6cda293995a12ec07a00",
+    "mutation_mut6_recount_20261121/infected_cost.py": "4d2d7da36968ec9e6f99b115818266dd518a703fef33d94c787e62f156df0859",
+    "mutation_mut6_recount_20261121/infected_pairs.json": "c942f2df6339666d9e19279685241a795d360fbb441f87ae054d1f3a8f269240",
+    "mutation_mut6_recount_20261121/merge_baseline.py": "3fcbd9b3d18f76cdea7d0e28f12df6eff47031abb87dbd0f1c9e180235f9ce1f",
+    "mutation_mut6_recount_20261121/mut6_missed41.json": "e8a805eff53f431eef760f31106c6315ba14a8932c0800209a4a80e8b88f3baa",
+    "mutation_mut6_recount_20261121/recount.py": "ad851c97b3b7e8ec81da857d1e72b1746ed4ff400870f4ee3b52401e6d33fd09",
+    "mutation_mut6_recount_20261121/recount_v2.py": "88d29334f155a07a2f6532512dc8f7a8837edbe506c5e46687362e0f37ea21a8",
+    "mutation_mut6_recount_20261121/targets.json": "607933f6252b987999b0fb434725edbe6bfea336c85cf00eed68cd9e91133a58",
+    "mutation_mut6_recount_20261121/targets.py": "489a7e11669e255b7d58bdcd9c30233936b8ed6073b251da23f0ef105ff441b1",
+    "mutation_mut6_recount_20261121/work300_records.jsonl": "d2afe26f50ff39f8c5c444711f78be8e68be99e90b2ce2b3a5d640cc4881765f"
+  },
+  "outside": [
+    {
+      "path": "36_MUT6_MISSED41_20261121/",
+      "note": "the work folder of the recount: work/ (weak), work300/ (step 3), baseline, logs"
+    },
+    {
+      "path": "35_MUT6GAP_20261121/",
+      "note": "the gap test runs of the survivors (gap_result.json)"
+    }
+  ]
+}

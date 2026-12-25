@@ -1,0 +1,22 @@
+md5 ../src/pe_rmii.v: 528a772a80ac164886de8e4fa7d0f356
+md5 ../src/pe_shm.v: 9e0984858a6850b3692c6387c9345cdd
+md5 ../src/pe_spw.v: 1eaead1a9449450beb649977879e5845
+md5 ../src/pe_su.v: 48a923af25f6d412dd937be7a3c0879b
+md5 ../src/pe_sym.v: dfe72d2d5dd2f56545c2bab588bff09a
+md5 ../src/pe_tickgen.v: 8aaa561ea575389dae7ea8acc75152bb
+md5 ../src/pe_usb_fs.v: 1c2041308c396b7654cfe9df695a666a
+md5 ../src/project.v: 61c6fb95f6c8ad4751054440b818c5db
+md5 pe_sym_props.sv: 6ac77f0beb342df0450dd0989323f9aa
+md5 run_formal_sym.sh: aa5c076574e7791c8d183c9d5f2645a8
+SYM_KIND PASS (k-induction depth 4, induction in step 2)
+SYM_BMC PASS depth=24 (properties 1 to 5)
+MUTANT 1 caught (bmc, Checking assertions in step 4; Assert failed in pe_sym_props: pe_sym_props.sv:71.21-71.62): end else if (clear || !tx_on) begin
+MUTANT 2 caught (bmc, Checking assertions in step 5; Assert failed in pe_sym_props: pe_sym_props.sv:74.7-74.27): (tqn != 2'd2 || ld_q)
+MUTANT 3 caught (bmc, Checking assertions in step 3; Assert failed in pe_sym_props: pe_sym_props.sv:81.18-81.38): wire ld_fa = ld \&\& !fph \&\& tqn == 2'd0 \&\& fill_on;
+MUTANT 4 caught (bmc, Checking assertions in step 4; Assert failed in pe_sym_props: pe_sym_props.sv:85.9-85.96): end else if (clear || !rx_on || s_sync) begin
+MUTANT 5 caught (bmc, Checking assertions in step 5; Assert failed in pe_sym_props: pe_sym_props.sv:89.19-89.56): wire       r_on   = rx_on \&\& !s_sync \&\& !rstop;
+MUTANT 6 caught (bmc, Checking assertions in step 4; Assert failed in pe_sym_props: pe_sym_props.sv:78.7-78.38): tsr  <= {1'b0, tsr\[10:1\]};
+logs: logs/sym_20261125_220058
+SYM_ALL PASS
+
+[exited with code 0]

@@ -1,0 +1,15 @@
+Third prediction for the change of the bit length, written 2026-12-25 08:13:58, before the first run of spi_device_edge_fast6.pe with a changed bit.
+Settings, right answers and conditions: clock_change_expected.txt.
+
+Why there is a third one: with an uneven clock spi_device_edge_fast5.pe lost a bit at the offset -4 when the next fall came early (3 of 12
+searches right with bits up to 8 ticks longer or shorter, 1 of 12 with every edge up to 8 ticks off). fast6 has one more loop (X) for the
+offsets -7 to -4 at bits of 24 clocks and more, which does not mind an early fall; the other loops are those of fast5. fast5 was as predicted
+in 79 of 79 changes (raw/fifth_version_fast5/change_program.txt).
+
+part                 prediction for spi_device_edge_fast6.pe on two harts
+A (before round 8)   right in 16 of 16
+B (before round 32)  right in 10 of 10
+C middle (S1 = 40)   right in all 8 reads in 18 of 18
+C late   (S1 = 64)   right in 17 of 17
+C early  (S1 = 24)   right in 14 of 18: wrong in all 8 reads for 48, 56, 60 and 64 ticks (the host reads before bit 7 can be there); 68 ticks, wrong in
+                     the first read with fast4 and fast5, is now right

@@ -260,7 +260,7 @@ class CanBench(Bench):
         self.T = bit * TICK_NS * 1000
         with open(FW, encoding="utf8") as f:
             words, labels = assemble(f.read())
-        assert len(words) <= 512  # the program memory (can_gen.pe filled the old 256 words)
+        assert len(words) <= 1024  # the program memory (1024 words since branch int5)
         await self.xfer([0x01, 0])
         await self.xfer([0x10, 0] + [x for w in words for x in (w >> 8, w & 0xFF)])
         await self.xfer([0x02, labels["hart1"]])
@@ -762,6 +762,7 @@ async def test_can_gen_rates(dut):
                       f"RX {'PASS' if rx_ok else 'FAIL'} (late {late_rx})")
         await b.idle_bits(30)
     assert all(all(result[r]) for r in (125, 250, 333, 500)), result
+    assert not any(result[1000]), result[1000]   # docs/can.md: 1 Mbit/s fails both ways
 
 
 @cocotb.test(timeout_time=80, timeout_unit="ms")
@@ -870,3 +871,133 @@ async def test_can_gen_overrun(dut):
     ovr = (await b.xfer([0x13, OVR_ADDR, 0]))[2]
     dut._log.info(f"CANG overrun: a sixth frame delivered, OVR {ovr}")
     assert ovr == 3, f"OVR {ovr} != 3 after a delivered frame"
+
+
+# ---------------------------------------------------------------- SOF gap (intermission)
+TECL_ADDR, STATE_ADDR = 19, 22  # data memory: transmit error count low byte, state
+GAP_RATES = [int(x) for x in os.environ.get("CAN_GAP_RATES", "125,250,500").split(",")]
+
+
+def chip_sofs(b, t_from):
+    """Chip SOF times on the bus (TXD fall + transceiver loop) after t_from."""
+    return [t + LOOP_NS * 1000 for t, v in b.p0_edges if v == 0 and t > t_from]
+
+
+async def own_pair(b, kws):
+    """Queue requests for kws (all at once); the model receives and ACKs each. Returns the
+    chip SOF times and the stuffed lengths (SOF..CRC) of the frames."""
+    t_from = get_sim_time("ps")
+    n0 = len(b.records())
+    lens = []
+    for kw in kws:
+        b.send(request(kw["ident"], kw.get("data", ())))
+        lens.append(len(frame_bits(fields_of(kw))[0]))
+    for _ in kws:
+        f = await model_rx(b)
+        assert f["crc_ok"], f
+    await b.wait_records(n0 + len(kws))
+    return chip_sofs(b, t_from), lens
+
+
+async def sof_gaps(b, rate):
+    """The chip's SOF after the end of the previous frame on four paths (bits):
+    rx: after a frame of the model node, a request held; own: after its own frame, the next
+    request held; error: after its active ACK error flag, the retransmission (from the flag's
+    end: 8 delimiter + 3 intermission bits); passive: error passive, after its own frame, the
+    next request (3 intermission + 8 suspend bits). Spec minimum 3, 3, 11, 11."""
+    T = b.T
+    out = {}
+    # rx
+    node = fields_of(dict(ident=0x400, data=[0x55] * 8))
+    nb, _, _ = frame_bits(node)
+    b.send(request(0x7F0, [0xA0, 0x0F]))
+    acked, t_slot, _, lost = await model_tx(b, nb)
+    assert acked and lost is None
+    f = await model_rx(b)
+    assert f["id"] == 0x7F0 and f["crc_ok"]
+    out["rx"] = (chip_sofs(b, t_slot + 1.5 * T)[0] - (t_slot + 9 * T)) / T
+    await b.idle_bits(20)
+    # own: two requests, the second sent right after the first
+    s, lens = await own_pair(b, [dict(ident=0x111, data=[1]), dict(ident=0x112, data=[2])])
+    eof_end = s[0] + (lens[0] + 10) * T
+    out["own"] = (min(t for t in s if t > s[0] + (lens[0] + 3) * T) - eof_end) / T
+    await b.idle_bits(20)
+    # error: no ACK once, then ACK the retransmission
+    t_from = get_sim_time("ps")
+    b.send(request(0x222, [3]))
+    await model_rx(b, ack=False, tail=False)
+    await b.idle_bits(8)                      # the flag (6 bits) is over
+    fl = chip_low_pulses(b, t_from)
+    assert fl, "no active error flag"
+    fl_end = fl[0][1] + LOOP_NS * 1000
+    f = await model_rx(b)
+    assert f["id"] == 0x222 and f["crc_ok"]
+    out["error"] = (chip_sofs(b, fl_end)[0] - fl_end) / T
+    await b.idle_bits(20)
+    # passive: TEC 200 written while the harts are stopped (bus idle), then two requests
+    await b.xfer([0x01, 0])
+    await b.xfer([0x12, TECL_ADDR, 200])
+    await b.xfer([0x01, 3])
+    s, lens = await own_pair(b, [dict(ident=0x333, data=[4]), dict(ident=0x334, data=[5])])
+    st = (await b.xfer([0x13, STATE_ADDR, 0]))[2]
+    assert st == 1, f"STATE {st}, want 1 (error passive)"
+    eof_end = s[0] + (lens[0] + 10) * T
+    out["passive"] = (min(t for t in s if t > s[0] + (lens[0] + 3) * T) - eof_end) / T
+    return out
+
+
+@cocotb.test(timeout_time=400, timeout_unit="ms")
+async def test_can_gen_sof_gap(dut):
+    """Intermission (Bosch CAN 2.0 Part A 3.1.5 and 9.1, docs/can.md 'Spec references'): the
+    chip's SOF comes at least 3 bits after the EOF of a received or its own frame, at least
+    8 + 3 after its error flag and 3 + 8 (suspend) after its own frame while error passive,
+    at 125, 250 and 500 kbit/s (CAN_GAP_RATES; 500 is the highest rate the firmware runs,
+    'Measured rates'). Printed as 'CANG gap ...'."""
+    b = CanBench(dut)
+    await b.start()
+    want = dict(rx=3, own=3, error=11, passive=11)
+    bad = []
+    for kb in GAP_RATES:
+        await b.load(RATES[kb])
+        g = await sof_gaps(b, kb)
+        dut._log.info(f"CANG gap {kb} kbit/s: " + ", ".join(f"{k} {v:.3f}" for k, v in g.items())
+                      + " bits (min " + ", ".join(f"{k} {v}" for k, v in want.items()) + ")")
+        bad += [f"{kb} {k} {v:.3f}" for k, v in g.items() if v < want[k]]
+    assert not bad, f"SOF too early: {bad}"
+
+
+@cocotb.test(timeout_time=100, timeout_unit="ms")
+async def test_can_gen_sof_third_bit(dut):
+    """A node SOF in the third intermission bit is a SOF (Bosch CAN 2.0 Part A 9.1, as
+    docs/can.md 'Spec references' records it): the model sends frame B
+    2.5 bits after the EOF of its frame A, once with the bus otherwise idle and once with a
+    request of the chip held; the chip ACKs B and records it (status 0x01); the held
+    request goes out after B. At 125, 250 and 500 kbit/s."""
+    b = CanBench(dut)
+    await b.start()
+    for kb in GAP_RATES:
+        await b.load(RATES[kb])
+        T = b.T
+        for held in (False, True):
+            n0 = len(b.records())
+            fa = fields_of(dict(ident=0x101, data=[0x11]))
+            fb = fields_of(dict(ident=0x102, data=[0x22, 0x33]))
+            ba, _, _ = frame_bits(fa)
+            bb, crc_b, _ = frame_bits(fb)
+            if held:
+                b.send(request(0x7A0, [0x44]))
+            acked, t_slot, _, lost = await model_tx(b, ba)
+            assert acked and lost is None
+            await Timer(int(round(t_slot + 11.5 * T - get_sim_time("ps"))), unit="ps")
+            acked_b, _, _, lost_b = await model_tx(b, bb)
+            rx = cocotb.start_soon(model_rx(b)) if held else None  # before the chip's SOF
+            recs = await b.wait_records(n0 + 2)
+            if held:
+                f = await rx
+                assert f["id"] == 0x7A0 and f["crc_ok"]
+                recs = await b.wait_records(n0 + 3)
+            dut._log.info(f"CANG third bit {kb} kbit/s, request held {held}: B ACK {acked_b}, "
+                          f"lost {lost_b}, records " + " ".join(f"{r[2]:#04x}" for r in recs[n0:]))
+            assert acked_b and lost_b is None, f"B: ACK {acked_b}, lost {lost_b}"
+            check_record(recs[n0 + 1], 0x01, fb, crc_b)
+            await b.idle_bits(20)

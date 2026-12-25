@@ -1,0 +1,46 @@
+{
+  "run": "heldout_rehearsal_20261123",
+  "claims": [
+    "C3"
+  ],
+  "proves": "The sealed draw of docs/flexibility.md can be run and checked as written: on a past drand round, the same inputs give the same eight picks twice and in an independent implementation, and the controls of draw, verify and freeze_check fail; register_protocol.py does not yet pass on a new page.",
+  "date": "2026-11-23T00:10+09:00 to 2026-11-23T00:16+09:00",
+  "commit": {
+    "id": "2dab1d4",
+    "branch": "sub3/freeze",
+    "note": "run in scratch clones of 2dab1d4; the scratch tags and the commit ba9fe2a exist only there. src/ 333edc3a. heldout/commitment_v2.json was read, not changed; round 6703166 was not fetched."
+  },
+  "artifact": {
+    "kind": "draw rehearsal on drand default chain round 6662846",
+    "beacon": "https://api.drand.sh/8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce/public/6662846",
+    "randomness": "91324b3d4e20c923df2d50a820f26774da2c9736147def5d4fdfad17ac990137"
+  },
+  "result": {
+    "summary": "picks lldp c2 smpte_ltc em4100 mbus lanc ds1302 cbm_iec, twice, records identical, same from indep_draw.py (raw-seed reading); round off by one refused; verify refuses the record without a freeze time, a tag after the round, swapped picks, a pass without commits and a result commit that changes src/; freeze_check refuses a tag message with a wrong frozen-digest; register_protocol.py on a dummy page: REGISTER FAIL (4 of 5 checks pass)",
+    "picks": 8,
+    "controls_failed": 6,
+    "controls": 6
+  },
+  "reproduce": "bash evidence/heldout_rehearsal_20261123/run.sh (from the repository root, no network)",
+  "files": {
+    "heldout_rehearsal_20261123/indep_draw.py": "95238812a08d30900225dff1c3d272d60d8079eb6462c4719485826d9b0215c3",
+    "heldout_rehearsal_20261123/register_protocol_rehx.txt": "9fd9121aca035364f7203bcdc35652d36cdcc15660999b14b3c60c85addeab18",
+    "heldout_rehearsal_20261123/rehearsal_commitment.json": "3905d6f0480baa897d23e03a822c55a8ec638248e8d42dacf9ba3e7477d2cd51",
+    "heldout_rehearsal_20261123/rehearsal_record_a.json": "e0fb971cd6f7d000d0aa3a12e1531d549fa02e89dd2cd56668be2558ab48d999",
+    "heldout_rehearsal_20261123/rehearsal_record_b.json": "e0fb971cd6f7d000d0aa3a12e1531d549fa02e89dd2cd56668be2558ab48d999",
+    "heldout_rehearsal_20261123/rehearsal_record_filled.json": "0003020351a18556af78e4b250731cd42b82f8fe76d43a98d3bbf143fcaf2c0c",
+    "heldout_rehearsal_20261123/run.sh": "8e3d162b8f9232992b62b15c052844390d3a2d0c4784386e0a6bf7fcfc01cd2b",
+    "heldout_rehearsal_20261123/run.txt": "265340b83a278015a8d1c6a500cb140ceca34c3d19278f9fc47f587fd732d0e2",
+    "heldout_rehearsal_20261123/verify_git_scratch.txt": "5f7f9be8e9aabbd000ab33fd3a761407ce076efe390182575b02a28fc3095a68",
+    "heldout_rehearsal_20261123/drand/chain_info.json": "fcf35be5d74f73c785df566af0914881d18a5c5c9c875d530407295620cbd927",
+    "heldout_rehearsal_20261123/drand/round_6662846_api.drand.sh.json": "77e4a96e7878f7e29c647069fd3b2d26f480216fe1063d0213bca12be024d9e5",
+    "heldout_rehearsal_20261123/drand/round_6662846_api2.drand.sh.json": "77e4a96e7878f7e29c647069fd3b2d26f480216fe1063d0213bca12be024d9e5",
+    "heldout_rehearsal_20261123/drand/round_6662846_drand.cloudflare.com.json": "3d106e43e8c51f848844dd7c708c0c09c8db7fdf32bdd79ff4030742201b14e4",
+    "heldout_rehearsal_20261123/controls/ctl_late_tag.json": "24cc87efd9b718e6db51ce948aa9b47fb2780e0eb94b523198c8e3d11a62da92",
+    "heldout_rehearsal_20261123/controls/ctl_pass_no_commit.json": "44d850723ed666acb0849ce43b6215792aaa6edd4148e1a4ee1992268137071f",
+    "heldout_rehearsal_20261123/controls/ctl_src_change.json": "261b0505ee782be38663ff1337462ebe3aee5a545937ea1e68004f496e11e734",
+    "heldout_rehearsal_20261123/controls/ctl_swapped_picks.json": "a14af1158999f62cf66ce500775fb5f4b7f9c3d5b11cbd642034d0fecac32f47"
+  },
+  "outside": [],
+  "notes": "The drand values were fetched on 2026-11-23 from three public endpoints; the BLS signature was not checked. The freeze block of rehearsal_record_filled.json names a scratch tag and a tag_utc set by hand, so the PASS of that record shows the checks, not a freeze. The fw_controls rerun of the same day (5 of 5 caught) is not kept here; it repeats fw_controls_rehearsal_20261121."
+}

@@ -8,39 +8,67 @@ A protocol page is a docs/*.md that the ledger entry docs_protocol_pages does no
 Per page: its title (first '# ' line), the firmware files it names that exist
 (firmware/...pe), the test modules it names that exist (test/test_*.py) with their test
 count in the full regression named by SUMMARY, the board evidence of BOARD (by hand: the
-pages whose protocol ran on an FPGA board against something else than the chip), and a
-link to its first heading that contains "Limit". check: exit 1 if docs/protocols.md is not
-what write would give.
+pages whose protocol ran on an FPGA board, each with the RTL it ran on and the other side), the verdicts of REPLAY for its firmware files (recorded simulation
+inputs played into the v2 bit, no other device), and a link to its first heading that
+contains "Limit". check: exit 1 if docs/protocols.md is not what write would give.
 """
 import csv
+import glob
 import os
 import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SUMMARY = "evidence/regression_src_a5e5cff8/summary.tsv"
+SUMMARY = "evidence/regression_r6_8c316b21_20261225/summary.tsv"
+REPLAY = "evidence/board_v2_b9921653_20261222"
 OUT = "docs/protocols.md"
+V1 = "evidence/board_submitted_45bdd3f5_20261208"
+RETEST = "evidence/board_retest_submitted_0eeefc8d_20261123"
+FOUR = "evidence/board_k2v2_four_harts_0eeefc8d_20261123"
+SPIDEV = "`333edc3a`: emulated against an STM32G474 SPI master (second run; the first differed, the G474 firmware's CS inverted)"
 BOARD = {
-    "inject.md": [("inject_spi against an STM32G474 SPI1 slave counting edges and checking the CRC in hardware", "evidence/board_inject_g474_0eeefc8d_20261123")],
-    "eeprom93.md": [("emulated against an STM32G474 SPI1 master driven as a Microwire master", "evidence/board_mw_g474_0eeefc8d_20261123")],
-    "abz.md": [("A, B and Z counted by the TIM3 encoder interface and TIM2 of an STM32G474", "evidence/board_abz_g474_0eeefc8d_20261123")],
-    "eeprom256_fram.md": [("the FRAM emulated against an STM32G474 SPI master (second run; the first differed, the G474 firmware's CS inverted)", "evidence/board_spidev_g474_0eeefc8d_20261123")],
-    "sdspi.md": [("emulated against an STM32G474 SPI master (second run; the first differed, the G474 firmware's CS inverted)", "evidence/board_spidev_g474_0eeefc8d_20261123")],
-    "w25q.md": [("emulated against an STM32G474 SPI master (second run; the first differed, the G474 firmware's CS inverted)", "evidence/board_spidev_g474_0eeefc8d_20261123")],
-    "uart.md": [("FPGA self test of the 512-word RTL", "evidence/board_1110e_selftest")],
-    "spi.md": [("FPGA self test of the 512-word RTL; the device against Xilinx AXI Quad SPI under Linux (older RTL)", "evidence/board_1110e_selftest"),
-               ("the shift unit as master at 12.5 MHz against an STM32G474", "evidence/board_su_spi_f6e7c3de_20261120"),
-               ("spi_master_gen in modes 0 to 3 and LSB first against an STM32G474 slave with hardware NSS", "evidence/board_smg_g474_0eeefc8d_20261123")],
-    "i2c.md": [("FPGA self test of the 512-word RTL; the target against Xilinx AXI IIC under Linux (older RTL)", "evidence/board_1110e_selftest")],
-    "can.md": [("a KD240's CAN controller through a transceiver", "evidence/board_area_cc9fbbae_20261118"),
-               ("500 kbit/s with ILA", "evidence/board_ila_gui_cc9fbbae_20261119")],
-    "usb_ls.md": [("a PC's USB host", "evidence/board_usb_replug_20261119"),
-                  ("with ILA and Wireshark", "evidence/board_ila_gui_cc9fbbae_20261119")],
-    "net.md": [("10BASE-T to a PC network card", "evidence/board_area_cc9fbbae_20261118"),
-               ("with ILA and Wireshark", "evidence/board_ila_gui_cc9fbbae_20261119")],
-    "swd.md": [("ST-Link V2-1 probe against the chip's target", "evidence/board_swd_stlink_20261119"),
-               ("the chip reads an STM32G474", "evidence/board_swd_host_g474_20261119"),
-               ("memory read through the MEM-AP", "evidence/board_swd_mem_g474_cc9fbbae_20261119")],
+    "abz.md": [("`333edc3a`: A, B and Z counted by the TIM3 encoder interface and TIM2 of an STM32G474", "evidence/board_abz_g474_0eeefc8d_20261123")],
+    "can.md": [("v4: the hard CAN controller of the Zynq device around the FPGA with the vendor's driver, 40 of 40 frames each at 125 and 250 kbit/s", "evidence/board_ps_can_v2_27f8cb46_20261225/summary.md"),
+               ("v1: a KD240's CAN controller through a transceiver at 500 kbit/s, and with errors put in (`inject_can.pe`)", V1),
+               ("`333edc3a`: the same controller, 250 and 500 kbit/s", RETEST),
+               ("`1ea8457`: the same, 250 kbit/s", "evidence/board_area_cc9fbbae_20261118"),
+               ("`1ea8457`: 500 kbit/s with ILA", "evidence/board_ila_gui_cc9fbbae_20261119")],
+    "dshot.md": [("`333edc3a`: a variant of the transmitter in loop mode, no other device, read by the chip's own capture", FOUR)],
+    "inject.md": [("`333edc3a`: inject_spi against an STM32G474 SPI1 slave counting edges and checking the CRC in hardware", "evidence/board_inject_g474_0eeefc8d_20261123")],
+    "eeprom24.md": [("v4: the hard I2C controller of the same Zynq device with the vendor's driver, all 256 bytes at 100 and at 400 kHz", "evidence/board_ps_i2c_v2_add1_27f8cb46_20261225/summary.md")],
+    "eeprom256_fram.md": [(SPIDEV + ", the FRAM only", "evidence/board_spidev_g474_0eeefc8d_20261123")],
+    "eeprom93.md": [("`333edc3a`: emulated against an STM32G474 SPI1 master driven as a Microwire master", "evidence/board_mw_g474_0eeefc8d_20261123")],
+    "ethernet_pb.md": [("v1: transmit only, ILA at the pads, nothing on the wire", V1)],
+    "i2c.md": [("512-word RTL: FPGA self test against a KD240 peer; the target against Xilinx AXI IIC under Linux (256-word RTL)", "evidence/board_1110e_selftest")],
+    "jtag.md": [("v1: an STM32F446; the debug TAP's IDCODE right, the judge DIFFERS (the boundary-scan TAP's IDCODE is not the manual's) and JTAG-DP INCOMPLETE", V1)],
+    "net.md": [("`333edc3a`: 10BASE-T transmit of frames made by the host to a PC network card, on the line unit removed since; `net.pe` not run", RETEST),
+               ("`1ea8457`: the same", "evidence/board_area_cc9fbbae_20261118"),
+               ("`1ea8457`: with ILA and Wireshark", "evidence/board_ila_gui_cc9fbbae_20261119")],
+    "pblock.md": [("`333edc3a`: SPI master at 12.5 MHz against an STM32G474", "evidence/board_su_spi_f6e7c3de_20261120"),
+                  ("`333edc3a`: SPI device at 9 MHz against an STM32G474, 18 MHz not", "evidence/board_su_spi_device_0eeefc8d_20261122")],
+    "sdspi.md": [(SPIDEV, "evidence/board_spidev_g474_0eeefc8d_20261123")],
+    "spacewire.md": [("RTL `66bc7ba3`: a loop inside the FPGA with a third-party codec, no separate device; one error case differs from the simulation in LERR", "evidence/board_spwloop_2d74296b_20261128")],
+    "spi.md": [("v4: the search for the host's reading window, against an STM32G474", "evidence/board_k3b_v4_c16c4d8b_20261224"),
+               ("v4: the same against the hard SPI controller of the Zynq device around the FPGA", "evidence/board_ps_spi_v2_27f8cb46_20261225/summary.md"),
+               ("`333edc3a`: `spi_master_gen.pe` in modes 0 to 3 and LSB first against an STM32G474 slave with hardware NSS", "evidence/board_smg_g474_0eeefc8d_20261123"),
+               ("`333edc3a`: `spi_device_pel.pe` against an STM32G474 master (first run differs, second agrees)", "evidence/board_pel_sweep_g474_0eeefc8d_20261123"),
+               ("`333edc3a`: the shift unit as master at 12.5 MHz against an STM32G474", "evidence/board_su_spi_f6e7c3de_20261120"),
+               ("512-word RTL: FPGA self test against a KD240 peer; the device against Xilinx AXI Quad SPI under Linux (256-word RTL)", "evidence/board_1110e_selftest")],
+    "swd.md": [("v1: the chip reads an STM32F446, DPIDR right", V1),
+               ("v1: the registered soak of those reads failed after 31 minutes", "evidence/board_soak_45bdd3f5_20261208"),
+               ("`333edc3a`: the chip reads an STM32G474", RETEST),
+               ("`1ea8457`: the same, memory through the MEM-AP", "evidence/board_swd_mem_g474_cc9fbbae_20261119"),
+               ("F5t-d66: the same, DPIDR", "evidence/board_swd_host_g474_20261119"),
+               ("F5t-d66: an ST-Link V2-1 probe reads the chip's target", "evidence/board_swd_stlink_20261119")],
+    "uart.md": [("RTL `45aba6af`: a KD240's UART both ways at three rates; at the fastest, 304 kbaud, the chip got 4 of its 6 bytes", "evidence/board_int9_rxn_173b7c38_20261127"),
+                ("512-word RTL: FPGA self test against a KD240 peer", "evidence/board_1110e_selftest")],
+    "usb_fs.md": [("v1: a PC's USB host, configured in 3 of 3 runs", V1),
+                  ("v4: a PC found the device and got no answer, most likely because of a damaged part of our FPGA board", "evidence/board_usb_reenum_c16c4d8b_20261225")],
+    "usb_ls.md": [("`333edc3a`: a PC's USB host, 10 of 10 (9 of 10 in the first batch)", RETEST),
+                  ("`1ea8457` and F5t-d66: the same, 3 of 3 each", "evidence/board_usb_replug_20261119"),
+                  ("`1ea8457`: with ILA and Wireshark", "evidence/board_ila_gui_cc9fbbae_20261119")],
+    "w25q.md": [(SPIDEV, "evidence/board_spidev_g474_0eeefc8d_20261123")],
+    "ws2812.md": [("`333edc3a`: a variant in loop mode, no other device, read by the chip's own capture", FOUR)],
 }
 
 
@@ -71,8 +99,30 @@ def tests():
     return n
 
 
+def replays():
+    """{firmware file name: verdict} of the replay on the v2 bit, by the last run of each row"""
+    rows = {}
+    for f in sorted(glob.glob(os.path.join(ROOT, REPLAY, "runs/replay_*/RESULT_lines.txt")), key=lambda f: f.split("_2026")[-1]):
+        for m in re.finditer(r"^ALLPROTO (\S+) (\S+) run=(\S+)", open(f, encoding="utf8").read(), re.M):
+            rows[m[1], m[3]] = m[2]
+    out = {}
+    for (fw, _), v in rows.items():
+        out.setdefault(fw, set()).add(v)
+    return {fw: "SHORT" if vs - {"PASS", "BOARD_OWN_JUDGE:PASS"} else "PASS" if "PASS" in vs else "PASS (own judge)"
+            for fw, vs in out.items()}
+
+
+def replay_cell(fw, verdict):
+    names = [x[len("firmware/"):] for x in fw]
+    if not any(n in verdict for n in names):
+        return "not run"
+    return "<br>".join("%s: %s" % (v, ", ".join("`%s`" % n for n in names if verdict.get(n, "not run") == v))
+                       for v in ("PASS", "PASS (own judge)", "SHORT", "not run") if any(verdict.get(n, "not run") == v for n in names))
+
+
 def table():
     tcount = tests()
+    verdict = replays()
     rows = []
     for f in pages():
         text = open(os.path.join(ROOT, "docs", f), encoding="utf8").read()
@@ -85,12 +135,15 @@ def table():
         t_s = "<br>".join("`%s` %s" % (x, tcount[x]) if x in tcount else "`%s`" % x for x in mods[:6]) + ("<br>and %d more" % (len(mods) - 6) if len(mods) > 6 else "")
         b_s = "<br>".join("[%s](../%s)" % (t, p) for t, p in BOARD.get(f, [])) or "not run"
         l_s = "[%s](%s#%s)" % (lim.strip("` "), f, slug(lim)) if lim else ""
-        rows.append("| [%s](%s) | %s | %s | %s | %s |" % (title.replace("|", "/"), f, fw_s, t_s, b_s, l_s))
+        rows.append("| [%s](%s) | %s | %s | %s | %s | %s |" % (title.replace("|", "/"), f, fw_s, t_s, b_s, replay_cell(fw, verdict), l_s))
     head = ("# Protocols, one row each\n\n"
-            "Every protocol page of `docs/` with the firmware files it names, the test modules it names and their tests in the full regression of the submitted design, the RTL in `src/` ([evidence](../%s)), the board runs against another device, and its section on limits. \\\n"
+            "Every protocol page of `docs/` with the firmware files it names, the test modules it names and their tests in the full regression of the submitted design, the RTL in `src/` ([evidence](../%s)), its FPGA board runs, and its section on limits. \\\n"
+            "\"Board run\" names the RTL ([revisions.md](revisions.md); v4 is the submitted one) and the other side of each run. \\\n"
+            "\"Replay, v2 bit\" is not such a run: a replayer in the same FPGA plays the inputs recorded in the simulation into the chip, and the outputs are judged by a sigrok decoder, or only by our own comparison with the simulation (\"own judge\"); no other device takes part. SHORT is the first judgement, also of the second run; an offline rejudgement of that capture passes, and the judges' negative control missed its registered bar ([evidence](../%s/summary.md)). \\\n"
+            "A page that says \"not on a board\" does not count this replay. \\\n"
             "Written by `python3 tools/protocol_table.py write`; `check` compares this page with what it would write. \\\n"
             "A page counts as a protocol page when the ledger entry `docs_protocol_pages` does not exclude it (%d pages); the other pages are listed in [README.md](README.md).\n\n"
-            "| Page | Firmware | Tests (tests in the regression) | Board | Limits |\n|---|---|---|---|---|\n") % (SUMMARY, len(rows))
+            "| Page | Firmware | Tests (tests in the regression) | Board run | Replay, v2 bit | Limits |\n|---|---|---|---|---|---|\n") % (SUMMARY, REPLAY, len(rows))
     return head + "\n".join(rows) + "\n"
 
 

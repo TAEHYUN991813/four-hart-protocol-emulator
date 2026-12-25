@@ -1,0 +1,5 @@
+# G4 follow-up: contrast tests on two RTLs, and the clean-copy formal summary of ba4a7119
+
+- `write_in_frame_on_1374127b.log` (FAIL, intended) and `write_in_frame_on_ba4a7119.log` (PASS): `test_su_chip.test_su_chip_half_clock_write_in_frame` (e675104c) run on 1374127b (the file copied into a clean worktree of it, then restored) and on ba4a7119. On 1374127b a CLKC bit 1 write at the frame-start clock changes the first frame (gaps of 5 half clocks); on ba4a7119 the first frame keeps whole-clock units in every write position except "before the start".
+- `device_to_master_on_1374127b.log` and `device_to_master_on_ba4a7119.log`: `test_su.test_device_to_master_in_word` (5dab115d), PASS on both: a confirmation test, the pins do not tell the two RTLs apart (see its docstring).
+- `formal_batch_*.out`: `tools/formal_batch.sh <copy> su su_line su_pins=60 su_hm pad` on a clean `git worktree --detach` copy of ba4a7119, 2026-11-25 07:38 to about 09:00 KST; the logs themselves are in `formal/logs/*_20261125_073823` (stamped, src_dirty n). SU_ALL, SUL_ALL, SUP_ALL, SUH_ALL, PAD_ALL PASS; planted bugs 13, 10, 4, 4, 4 of the same.

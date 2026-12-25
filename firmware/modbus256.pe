@@ -1,0 +1,296 @@
+; Modbus RTU slave: 19200 bit/s 이하의 느린 속도(tpre)와 256 바이트 frame(ldx/stx page 1), 125 register, modbus.pe 와 같은 기능 03/06/16
+; Modbus RTU slave on hart 0 (docs/modbus256.md), MODBUS over Serial Line V1.02 and Application
+; Protocol V1.1b3. The functions of modbus.pe, with
+;   - every time in units of 2^TPRE ticks, so t3.5 fits the 16-bit timer down to 150 bit/s;
+;   - frames of up to 256 bytes, the RTU maximum, in page 1 of the shared SRAM;
+;   - 125 holding registers, the most one read can ask for.
+; Characters: start, 8 data bits LSB first, even parity, stop (2.5.1).
+; Times are counted from the middle of the stop bit of the last character received.
+; Register k, high byte first, in the ld/st address space: k = 0 to 47 at 0xA0 + 2k (as
+; modbus.pe), k = 48 to 124 at 0x06 + 2(k - 48). The host reaches 0x06-0x1F and 0xA0-0xFF
+; with DATA_W/DATA_R and 0x20-0x9F, the frame buffer, with FRAME_W/CAP_R.
+.equ TX, 0
+.equ RX, 1
+.equ DE, 2
+.equ TPRE, 1            ; timer unit 2^TPRE ticks. With the constants below:
+                        ; 0: 19200, 1: 9600, 2: 4800, 3: 2400, 4: 1200, 5: 600, 6: 300, 7: 150 bit/s
+.equ BIT, 1302          ; bit time in units
+.equ HBIT, 651
+.equ T15H, 0x56         ; t1.5 + half a bit: 16.5 + 0.5 bits = 22134 units
+.equ T15L, 0x76
+.equ TCWH, 0x6F         ; t3.5 - t1.5: 22 bits = 28644 units
+.equ TCWL, 0xE4
+.equ T35H, 0xC6         ; t3.5 + half a bit: 38.5 + 0.5 bits = 50778 units
+.equ T35L, 0x5A
+.equ TRSH, 0xC1         ; after the slave's own response: t3.5 - half a bit, 38 bits = 49476 units
+.equ TRSL, 0x44
+.equ ADDR, 1            ; slave address used while MADDR is 0
+.equ MADDR, 0x00        ; slave address, 1 to 247 (written by the host)
+.equ MBUS, 0x01         ; counters: frames with a good CRC on the bus
+.equ MCRC, 0x02         ; frames with a wrong CRC (or fewer than 4 bytes)
+.equ MEXC, 0x03         ; exception responses sent
+.equ MSLV, 0x04         ; frames for this slave (broadcast included)
+.equ MCHR, 0x05         ; frames dropped: parity, framing, a gap over t1.5, over 256 bytes
+.equ REG, 0xA0          ; register 0
+.equ REGW, 0x06         ; register 48: the register pointer goes on here after 0xFF
+.equ NREG, 125
+
+        high TX
+        low DE
+        tpre TPRE
+        ldi r6, 0xA0
+        ldi r7, 0x01
+        crcpoly r6, r7          ; CRC-16, reflected polynomial 0xA001 (6.2.2)
+        ldi r7, 0x80
+; Initial state: the line must be idle for t3.5 before a frame is taken (Figure 14). A
+; character starts the time again from the middle of its stop bit.
+init:   ldi r6, T35H
+        ldi r4, T35L
+in1:    tsetr r6, r4
+        waitp.to RX, 0
+        jz idle
+        call rxchar
+        jmp init
+idle:   ldi r5, 0               ; frame bytes, modulo 256
+        ldi r3, 0               ; frame status: 0 good, 1 dropped
+        ldi r6, 0xFF
+        crcset r6, r6
+        waitp RX, 0             ; first start bit
+        call rxchar
+        jmp rst
+rch:    call rxchar
+        cmpi r5, 0
+        jnz rst
+        ldi r3, 1               ; 256 bytes are there already
+        jmp rnx
+rst:    stx r0, 1:[r5]
+        addi r5, 1
+        crc.lsb r0, 8
+rnx:    ldi r6, T15H
+        ldi r4, T15L
+        tsetr r6, r4
+        waitp.to RX, 0
+        jnz rch                 ; the next character within t1.5
+        ldi r6, TCWH            ; control and waiting: silence until t3.5
+        ldi r4, TCWL
+        tsetr r6, r4
+rcw:    waitp.to RX, 0
+        jz rend
+        ldi r3, 1               ; a character after t1.5: the frame is incomplete (2.5.1.1)
+        call rxchar
+        ldi r6, T35H
+        ldi r4, T35L
+        tsetr r6, r4
+        jmp rcw
+; End of frame after t3.5 of silence. From here r5 = frame length with the CRC - 1.
+rend:   ldi r4, MCHR
+        cmpi r3, 0
+        jnz rcnt
+        ldi r4, MCRC
+        addi r5, -1
+        cmpi r5, 3
+        jc rcnt                 ; fewer than 4 bytes
+        crcgh r0
+        crcgl r6
+        or r0, r6
+        jnz rcnt                ; CRC over the frame and its CRC is 0 when right
+        ld r0, MBUS
+        addi r0, 1
+        st r0, MBUS
+        ld r0, MADDR
+        cmpi r0, 0
+        jnz rad
+        ldi r0, ADDR
+rad:    ldi r2, 0
+        ldx r6, 1:[r2]          ; address of the frame, kept in r6
+        cmp r6, r0
+        jz rme
+        cmpi r6, 0
+        jnz idle                ; for another slave
+rme:    ld r0, MSLV
+        addi r0, 1
+        st r0, MSLV
+        addi r2, 1
+        ldx r0, 1:[r2]          ; function
+        cmpi r0, 3
+        jz f03
+        cmpi r0, 6
+        jz f06
+        cmpi r0, 16
+        jz f16
+        ldi r0, 1               ; ILLEGAL FUNCTION
+; Exception response: address, function + 0x80, code r0.
+exc:    cmpi r6, 0
+        jz idle                 ; no response to a broadcast
+        ldi r2, 2
+        stx r0, 1:[r2]
+        addi r2, -1
+        ldx r0, 1:[r2]
+        or r0, r7
+        stx r0, 1:[r2]
+        ld r0, MEXC
+        addi r0, 1
+        st r0, MEXC
+        ldi r5, 3
+        jmp send
+rcnt:   ld r0, [r4]
+        addi r0, 1
+        st r0, [r4]
+        jmp idle
+
+f03:    cmpi r6, 0
+        jz idle                 ; a broadcast read is not a valid request
+        ldi r1, 125
+        ldi r4, 7
+        call chk
+        mov r4, r1
+        add r4, r1              ; byte count
+        ldi r5, 2
+        stx r4, 1:[r5]
+        addi r5, 1
+f03a:   ld r0, [r2]
+        stx r0, 1:[r5]
+        addi r2, 1
+        jnz f03b
+        ldi r2, REGW            ; after register 47
+f03b:   addi r5, 1
+        djnz r4, f03a
+        jmp send                ; 3 + byte count
+f06:    ldi r0, 3
+        cmpi r5, 7
+        jnz exc
+        ldi r1, 1
+        call adr
+        ldi r5, 4
+        ldi r4, 2
+        jmp wreg
+f16:    ldi r0, 3
+        cmpi r5, 8
+        jc exc                  ; no byte count in the frame
+        ldi r4, 6
+        ldx r1, 1:[r4]          ; byte count
+        ldi r4, 5
+        ldx r4, 1:[r4]
+        add r4, r4
+        cmp r1, r4
+        jnz exc                 ; byte count is not 2 x quantity
+        ldi r1, 123
+        addi r4, 8              ; length - 1 = 8 + byte count
+        call chk
+        mov r4, r1
+        add r4, r1
+        ldi r5, 7
+; Write r4 bytes from frame byte r5 to the registers at r2.
+wreg:   ldx r0, 1:[r5]
+        st r0, [r2]
+        addi r2, 1
+        jnz wr1
+        ldi r2, REGW
+wr1:    addi r5, 1
+        djnz r4, wreg
+        cmpi r6, 0
+        jz idle                 ; broadcast write: done, no response
+        ldi r5, 6               ; 06 echoes the request, 16 its first six bytes
+        jmp send
+
+; chk: frame length - 1 (r5) must equal r4, quantity in 1..r1, start + quantity within the
+; registers. Returns r1 = quantity, r2 = address of the first register. adr is its second
+; half: the start for a quantity r1 already known. On a failure they do not return: they
+; send the exception.
+chk:    ldi r0, 3
+        cmp r5, r4
+        jnz exc
+        ldi r2, 4
+        ldx r4, 1:[r2]
+        cmpi r4, 0
+        jnz exc
+        addi r2, 1
+        ldx r4, 1:[r2]
+        cmpi r4, 0
+        jz exc
+        cmp r1, r4
+        jc exc                  ; quantity over the function's maximum
+        mov r1, r4
+adr:    ldi r0, 2
+        ldi r4, 2
+        ldx r4, 1:[r4]
+        cmpi r4, 0
+        jnz exc
+        ldi r4, 3
+        ldx r2, 1:[r4]
+        cmpi r2, NREG
+        jnc exc
+        ldi r4, NREG
+        sub r4, r2
+        cmp r4, r1
+        jc exc                  ; start + quantity beyond the last register
+        add r2, r2
+        addi r2, REG
+        jnc adr1
+        addi r2, REGW           ; register 48 and up
+adr1:   ret
+
+; Send r5 bytes of the frame and the CRC, low byte first, as one continuous stream.
+send:   high DE
+        tset BIT
+        ldi r6, 0xFF
+        crcset r6, r6
+        ldi r6, 0
+snd1:   ldx r0, 1:[r6]
+        crc.lsb r0, 8
+        call txchar
+        addi r6, 1
+        djnz r5, snd1
+        crcgl r0
+        crcgh r6
+        call txchar
+        mov r0, r6
+        call txchar
+        twait
+        low DE
+        ldi r6, TRSH            ; a request may start t3.5 after this stop bit
+        ldi r4, TRSL
+        jmp in1
+
+; One character r0 with even parity, edges one tick after the period boundaries. Called
+; inside a period; returns inside the stop bit.
+txchar: twait
+        low TX
+        ldi r1, 8
+        ldi r2, 0
+tx1:    twait
+        shout.lsb r0, TX
+        test r0, r7
+        jz tx2
+        addi r2, 1
+tx2:    djnz r1, tx1
+        twait
+        shout.lsb r2, TX        ; parity: the count of ones, bit 0
+        twait
+        high TX
+        ret
+
+; One character after its start edge: r0 data, r3 = 1 on a parity or framing error.
+rxchar: tset HBIT
+        twait
+        tset BIT
+        shin r4, RX
+        jnz rxbad               ; the start bit is gone at its middle
+        ldi r1, 8
+        ldi r2, 0
+rx1:    twait
+        shin.lsb r0, RX
+        jz rx2
+        addi r2, 1
+rx2:    djnz r1, rx1
+        twait
+        shin r4, RX
+        jz rx3
+        addi r2, 1
+rx3:    twait
+        shin r4, RX
+        jz rxbad                ; stop bit low
+        shr r2
+        jnc rxok                ; data and parity bits: an even count of ones
+rxbad:  ldi r3, 1
+rxok:   ret

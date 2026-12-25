@@ -1,0 +1,92 @@
+; HDQ 한 선 버스(P0)의 host 역할: FIFO 로 받은 command 를 break 와 함께 보내고 read 의 응답을 돌려주는 펌웨어
+; SPDX-License-Identifier: Apache-2.0
+; Source: TI SLUA408A, Table 1 (p. 4). One hart, open drain: only `low` and `rel` touch the pin.
+;
+; Host FIFO in : command byte (bits 0 to 6 the register, bit 7 = 1 for a write), then the data
+;                byte of a write.
+; Host FIFO out: for a read 0x00 and the data, or 0x01 and 0x01 when the device did not send
+;                its eight bits in time. Nothing for a write.
+;
+; Every communication: break 250 us, recovery 60 us, bits of 200 us (5 kbit/s, p. 1), least-
+; significant bit first. Times count from the fall of the bit.
+; Timer unit 4 ticks = 160 ns: 1 us = 6.25 units.
+
+        .equ HDQ, 0
+        .equ T_B, 1563          ; 250 us  break                     (190 or more)
+        .equ T_BR, 375          ;  60 us  break recovery            (40 or more)
+        .equ T_ONE, 256         ;  41 us  low of a 1                (32 to 50)
+        .equ T_ZERO, 506        ; +81 us = 122, low of a 0          (100 to 145)
+        .equ T_HIGH, 488        ; +78 us = 200, end of the bit      (190 or more)
+        .equ T_RSPS, 1363       ; +218 us = 340 after the R/W fall  (response up to 320)
+        .equ T_SMP, 406         ;  65 us  sample of a data bit      (1 up to 50, 0 from 80)
+        .equ T_CYCD, 1344       ; +215 us = 280, the next fall      (up to 260, note 4)
+
+; r0 command, r1 data to write, r3 bits to send, r4 bit count, r5 data read, r6 mask of the
+; R/W bit, r7 status
+
+        tpre 2
+        ldi r6, 0x80
+main:   rxb r0
+        test r0, r6
+        jz brk
+        rxb r1                  ; the data of a write, before the line is touched
+brk:    low HDQ
+        tset T_B
+        twait
+        rel HDQ
+        tset T_BR
+        twait
+        mov r3, r0
+        ldi r4, 7
+        call send               ; address
+        test r0, r6
+        jz read
+        ldi r4, 1
+        call send               ; R/W = 1
+        mov r3, r1
+        ldi r4, 8
+        call send               ; data
+        jmp main
+
+; R/W = 0. The response may begin 190 us after this fall, so its bit time is not waited out.
+read:   low HDQ
+        tset T_ONE+T_ZERO
+        twait
+        rel HDQ
+        tset T_RSPS
+        ldi r4, 8
+        waitp.to HDQ, 1
+        jz tout
+rbit:   waitp.to HDQ, 0         ; fall of a data bit
+        jz tout
+        tset T_SMP
+        twait
+        shin.lsb r5, HDQ
+        tset T_CYCD
+        waitp.to HDQ, 1         ; the line is released again (or it is stuck low)
+        jz tout
+        djnz r4, rbit
+        twait                   ; past the end of the last bit
+        ldi r7, 0
+        txb r7
+        txb r5
+        jmp main
+tout:   ldi r7, 1
+        txb r7
+        txb r7
+        jmp main
+
+; Send r4 bits of r3, least-significant bit first.
+send:   low HDQ
+        tset T_ONE
+        twait
+        shr r3                  ; C = the bit
+        jnc zero
+        rel HDQ
+zero:   tset T_ZERO
+        twait
+        rel HDQ
+        tset T_HIGH
+        twait
+        djnz r4, send
+        ret

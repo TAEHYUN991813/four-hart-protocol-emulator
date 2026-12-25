@@ -22,7 +22,17 @@
   evidence_check.py selftest   controls: a copy with one changed log byte, one with a
                                changed pass count and one with an unlisted file must fail;
                                a formal stamp with one changed src md5 and one with another
-                               src tree must fail
+                               src tree must fail; a planted simulator error line in a log,
+                               one more error line in an allowed log, and a script whose
+                               `| tee ... ||` decides on tee's status must be reported
+
+  check also (6) counts the simulator error lines (SDF ERROR, VPI error, No tests left) of
+  every log of evidence/ (plain .log/.out/.txt files and the members of logs.tar.xz); a log
+  with such lines must be in LOG_ERRORS_ALLOWED with the same count and a reason, and (7)
+  in evidence/ itself, every tracked shell script outside evidence/ that decides with || or
+  && on a pipeline whose last command is tee, tail, head, cut, sort, uniq or wc, without
+  `pipefail`, is an error (the status is that last command's, always 0). It lists the runs
+  with no log file at all (NO_LOG): their result cannot be checked against a log here.
 
 Exit status 0 only if nothing is wrong.
 """
@@ -98,6 +108,27 @@ def counts(xml_bytes):
     return n, p, f, s, t, failed
 
 
+def counts_picked(xml_bytes, names):
+    """((tests, pass, fail, skip) over the testcases a COCOTB_TESTCASE list picked (name, or name/<param>),
+    the picked names that are no testcase)"""
+    n = p = f = s = 0
+    seen = set()
+    for tc in ET.fromstring(xml_bytes).iter("testcase"):
+        nm = tc.get("name") or ""
+        base = nm if nm in names else nm.split("/")[0]
+        if base not in names:
+            continue
+        seen.add(base)
+        n += 1
+        if tc.find("skipped") is not None:
+            s += 1
+        elif tc.find("failure") is not None or tc.find("error") is not None:
+            f += 1
+        else:
+            p += 1
+    return (n, p, f, s), names - seen
+
+
 def check_regression(folder, errors):
     """summary.tsv against the archives beside it. Returns the totals."""
     name = os.path.basename(folder)
@@ -113,7 +144,12 @@ def check_regression(folder, errors):
             errors.append(f"{name}: {m} has no archived log or results.xml")
             continue
         n, p, f, s, t, failed = counts(xmls[m + ".xml"])
-        want = [str(n), str(p), str(f), str(s)]
+        # other_part (added with the r6 regression): tests of a split module that another of its runs ran; cocotb writes
+        # them as skipped in this run's results.xml, the summary leaves them out of tests and skip
+        o = int(r[col["other_part"]]) if "other_part" in col else 0
+        if o > s:
+            errors.append(f"{name}: {m} other_part {o} is more than the skipped tests of results.xml ({s})")
+        want = [str(n - o), str(p), str(f), str(s - o)]
         got = [r[col[k]] for k in ("tests", "pass", "fail", "skip")]
         if want != got:
             errors.append(f"{name}: {m} summary says tests/pass/fail/skip {got}, results.xml gives {want}")
@@ -125,12 +161,21 @@ def check_regression(folder, errors):
             errors.append(f"{name}: {m} log hash differs")
         # the log's own summary line, where cocotb printed one
         line = [l for l in logs[m + ".log"].decode("utf8", "replace").splitlines() if "TESTS=" in l and "PASS=" in l]
+        # a run that picks tests (COCOTB_TESTCASE, the split runs of tools/ci_shards.py) lists the other tests of its
+        # module as skipped in results.xml, while cocotb's summary line counts only the tests it picked
+        ln = (n, p, f, s)
+        pick = re.search(r"(?:^|\s)COCOTB_TESTCASE=(\S+)", r[col["make_args"]]) if "make_args" in col else None
+        if pick:
+            names = set(pick.group(1).split(","))
+            ln, missing = counts_picked(xmls[m + ".xml"], names)
+            if missing:
+                errors.append(f"{name}: {m} picked test(s) not in results.xml: {', '.join(sorted(missing))}")
         if line:
             last = line[-1]
-            for key, v in (("TESTS", n), ("PASS", p), ("FAIL", f), ("SKIP", s)):
+            for key, v in zip(("TESTS", "PASS", "FAIL", "SKIP"), ln):
                 if f"{key}={v} " not in last + " ":
                     errors.append(f"{name}: {m} log line '{last.strip()[:60]}' disagrees with results.xml ({key}={v})")
-        for i, v in enumerate((n, p, f, s, t)):
+        for i, v in enumerate((n - o, p, f, s - o, t)):
             tot[i] += v
     extra = set(x[:-4] for x in xmls) ^ set(r[col["module"]] for r in rows)
     if extra:
@@ -226,6 +271,69 @@ def check_formal(errors, quiet=False):
               f"{n_old} older runs without stamp (before {STAMP_FROM})")
 
 
+LOG_ERROR_RE = re.compile(rb"SDF ERROR|VPI error|No tests left")
+# Logs with simulator error lines that are known and explained: path -> (lines, reason).
+_INT8SU = ("2: one INTERCONNECT, wire11833.X -> uo_out[1] (4 ps in all three corners, annot.sdf "
+           "line 70487), could not be inserted by Icarus (VPI error + SDF ERROR), so the 4 ps "
+           "wire delay to that pin was not simulated; the 19/19 and 1/1 test results stand for "
+           "the netlist without it (int8_su, 2026-11-20, not the submitted netlist); written in "
+           "its receipt (result and notes) and in docs/revisions.md (int8_su row)")
+LOG_ERRORS_ALLOWED = {
+    f"physical_int8su_tdr_20261120/chain/sdf/{c}_{t}_excerpt.log": (2, _INT8SU)
+    for c in ("slow", "typ", "fast") for t in ("test_20000", "test_usb_fs_20000_test_usb_fs_fine_sdf")
+}
+PIPE_RC_RE = re.compile(r"\|\s*(tee|tail|head|cut|sort|uniq|wc)\b[^|;&#]*?(\|\||&&)(?!\s*true\b)")
+
+
+def log_error_lines(root):
+    """{path: number of simulator error lines} for every log with at least one."""
+    out = {}
+    for p in files_of(root):
+        f = os.path.join(root, p)
+        if p.endswith("logs.tar.xz"):
+            for k, v in members(f).items():
+                n = sum(1 for l in v.split(b"\n") if LOG_ERROR_RE.search(l))
+                if n:
+                    out[p + ":" + k] = n
+        elif re.search(r"\.(log|out|txt)$", p):
+            n = sum(1 for l in open(f, "rb").read().split(b"\n") if LOG_ERROR_RE.search(l))
+            if n:
+                out[p] = n
+    return out
+
+
+def _strip_subst(line):
+    """The line without its $( ... ) parts (balanced), whose status is not the line's."""
+    out, depth, i = [], 0, 0
+    while i < len(line):
+        if line.startswith("$(", i):
+            depth += 1; i += 2; continue
+        if depth and line[i] == "(":
+            depth += 1
+        elif depth and line[i] == ")":
+            depth -= 1; i += 1; continue
+        if not depth:
+            out.append(line[i])
+        i += 1
+    return "".join(out)
+
+
+def pipe_rc_issues(paths):
+    """Lines that decide with || or && on a pipeline ending in an always-0 command, in files
+    without pipefail."""
+    bad = []
+    for f in paths:
+        t = open(f, errors="replace").read()
+        if "pipefail" in t:
+            continue
+        for i, l in enumerate(t.split("\n"), 1):
+            if l.lstrip().startswith("#"):
+                continue
+            if PIPE_RC_RE.search(_strip_subst(l.split(" #")[0])):
+                bad.append(f"{f}:{i}: {l.strip()[:100]}")
+    return bad
+
+
 def check(root, quiet=False):
     errors = []
     # 1. manifest
@@ -276,7 +384,27 @@ def check(root, quiet=False):
                            input="".join(os.path.join(root, p) + "\n" for p in files_of(root)).encode())
         for p in r.stdout.decode().split():
             errors.append(f"IGNORED: {os.path.relpath(p, root)} is ignored by .gitignore and not tracked (git add -f)")
+    # 6. simulator error lines in the logs
+    found = log_error_lines(root)
+    for p, n in sorted(found.items()):
+        if p not in LOG_ERRORS_ALLOWED:
+            errors.append(f"LOG_ERROR: {p}: {n} simulator error line(s) (SDF ERROR, VPI error, No tests left)")
+        elif LOG_ERRORS_ALLOWED[p][0] != n:
+            errors.append(f"LOG_ERROR: {p}: {n} error line(s), {LOG_ERRORS_ALLOWED[p][0]} allowed")
+    for p in sorted(set(LOG_ERRORS_ALLOWED) - set(found)):
+        if os.path.exists(os.path.join(root, p.split(":")[0])):
+            errors.append(f"LOG_ERROR: {p}: allowed with {LOG_ERRORS_ALLOWED[p][0]} error lines, found none")
+    # 7. pipelines whose || or && sees an always-0 status (repository scripts)
+    if root == EVIDENCE:
+        r = subprocess.run(["git", "-C", REPO, "ls-files", "*.sh"], capture_output=True, text=True)
+        paths = [os.path.join(REPO, f) for f in r.stdout.split() if not f.startswith("evidence/")]
+        for b in pipe_rc_issues(paths):
+            errors.append(f"PIPE_RC: {os.path.relpath(b, REPO)}")
     if not quiet:
+        runs_nolog = [d for d in sorted(runs) if not any(
+            re.search(r"(\.(log|out|txt)|logs\.tar\.xz)$", p) for p in files_of(os.path.join(root, d)))]
+        print(f"LOG_ERRORS {sum(found.values())} line(s) in {len(found)} log(s), {len(LOG_ERRORS_ALLOWED)} allowed")
+        print(f"NO_LOG {len(runs_nolog)} run folder(s) without a log: " + " ".join(runs_nolog))
         for e in errors:
             print("ERROR", e)
         print(f"EVIDENCE_CHECK {'PASS' if not errors else 'FAIL'} ({len(files_of(root))} files, {len(errors)} errors)")
@@ -322,10 +450,83 @@ def selftest(root):
         e = check(c, quiet=True)
         results.append(("raised pass count caught against results.xml", any("results.xml gives" in x for x in e)))
 
+        # split runs (COCOTB_TESTCASE): the log line against the picked tests (added with the r5 regression)
+        sp = os.path.join(root, reg, "summary.tsv")
+        sl = open(sp).read().splitlines()
+        hd = sl[0].split("\t")
+        lg = members(os.path.join(root, reg, "logs.tar.xz"))
+        xm = members(os.path.join(root, reg, "results_xml.tar.xz"))
+        k = next(i for i in range(1, len(sl)) if any("TESTS=" in x and "PASS=" in x for x in
+                 lg.get(sl[i].split("\t")[hd.index("module")] + ".log", b"").decode("utf8", "replace").splitlines()))
+        run_k = sl[k].split("\t")[hd.index("module")]
+        all_names = ",".join(sorted({(tc.get("name") or "").split("/")[0] for tc in ET.fromstring(xm[run_k + ".xml"]).iter("testcase")}))
+
+        def split_copy(tag, pick, log_edit=None):
+            c = copy(tag)
+            p = os.path.join(c, reg, "summary.tsv")
+            rows = [x.split("\t") for x in open(p).read().splitlines()]
+            if "make_args" not in rows[0]:
+                rows = [x + (["make_args"] if i == 0 else [""]) for i, x in enumerate(rows)]
+            ci = rows[0].index("make_args")
+            rows[k][ci] = (rows[k][ci] + " COCOTB_TESTCASE=" + pick).strip()
+            if log_edit:
+                lp = os.path.join(c, reg, "logs.tar.xz")
+                m = members(lp)
+                m[run_k + ".log"] = log_edit(m[run_k + ".log"])
+                buf = io.BytesIO()
+                with tarfile.open(fileobj=buf, mode="w") as t:
+                    for name in sorted(m):
+                        ti = tarfile.TarInfo(name)
+                        ti.size = len(m[name])
+                        t.addfile(ti, io.BytesIO(m[name]))
+                open(lp, "wb").write(lzma.compress(buf.getvalue()))
+                rows[k][rows[0].index("log_sha256")] = sha(m[run_k + ".log"])
+            open(p, "w").write("\n".join("\t".join(x) for x in rows) + "\n")
+            refresh(c, reg)
+            return check(c, quiet=True)
+        e = split_copy("split_clean", all_names)
+        results.append(("split run: log line against its picked tests passes", not any(run_k in x for x in e)))
+        e = split_copy("split_missing", all_names + ",no_such_test_r5")
+        results.append(("split run: a picked test missing from results.xml caught", any("not in results.xml" in x and "no_such_test_r5" in x for x in e)))
+        e = split_copy("split_tests", all_names, lambda b: re.sub(rb"TESTS=(\d+)", lambda mm: b"TESTS=%d" % (int(mm.group(1)) + 1), b))
+        results.append(("split run: a changed log line caught", any("disagrees with results.xml" in x and run_k in x for x in e)))
+        c = copy("other_part")   # an other_part column with a count the skipped tests do not back
+        p_ = os.path.join(c, reg, "summary.tsv")
+        rows = [x.split("\t") for x in open(p_).read().splitlines()]
+        rows = [x + (["other_part"] if i == 0 else ["0"]) for i, x in enumerate(rows)]
+        rows[k][-1] = "1"
+        open(p_, "w").write("\n".join("\t".join(x) for x in rows) + "\n")
+        refresh(c, reg)
+        e = check(c, quiet=True)
+        results.append(("other_part: a count not taken out of tests and skip caught", any(run_k in x and ("summary says" in x or "other_part" in x) for x in e)))
+
         c = copy("unlisted")  # a file nobody listed
         open(os.path.join(c, reg, "extra.log"), "w").write("x\n")
         e = check(c, quiet=True)
         results.append(("unlisted file caught", any("not listed" in x for x in e) and any("not in the receipt" in x for x in e)))
+
+        c = copy("sdf_error")  # a simulator error line planted in a log that has none
+        plain = [p for p in sorted(files_of(c)) if p.endswith(".log") and p not in LOG_ERRORS_ALLOWED
+                 and not LOG_ERROR_RE.search(open(os.path.join(c, p), "rb").read())][0]
+        open(os.path.join(c, plain), "ab").write(b"\nSDF ERROR: annot.sdf:1: Could not find intermodpath!\n")
+        run = plain.split("/")[0]
+        refresh(c, run)
+        e = check(c, quiet=True)
+        results.append(("planted SDF ERROR line caught", any("LOG_ERROR" in x and plain in x for x in e)))
+
+        allowed = [p for p in sorted(LOG_ERRORS_ALLOWED) if os.path.exists(os.path.join(root, p))]
+        if allowed:
+            c = copy("more_errors")  # one more error line in an allowed log
+            open(os.path.join(c, allowed[0]), "ab").write(b"\nVPI error: Could not insert intermodpath!\n")
+            refresh(c, allowed[0].split("/")[0])
+            e = check(c, quiet=True)
+            results.append(("one more error line in an allowed log caught", any("allowed" in x and allowed[0] in x for x in e)))
+
+        sh_bad = os.path.join(tmp, "bad.sh")
+        open(sh_bad, "w").write("#!/bin/bash\npython3 gate.py | tee out.txt || exit 1\n")
+        sh_good = os.path.join(tmp, "good.sh")
+        open(sh_good, "w").write("#!/bin/bash\nset -o pipefail\npython3 gate.py | tee out.txt || exit 1\nn=$(ls | wc -l) || true\n")
+        results.append(("pipeline decided on tee's status caught", bool(pipe_rc_issues([sh_bad])) and not pipe_rc_issues([sh_good])))
 
     # formal stamps: the newest stamped log against its own src, then two broken copies
     logs = os.path.join(REPO, "formal", "logs")

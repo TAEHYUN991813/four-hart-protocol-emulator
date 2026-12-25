@@ -1,0 +1,47 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test/../src/project.v /home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test/../src/pe_core.v /home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test/../src/pe_pad.v /home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test/../src/pe_tickgen.v /home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test/../src/pe_hart_regs.v /home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test/../src/pe_ffmem.v /home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test/../src/pe_rf.v /home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test/../src/pe_shm.v /home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test/../src/pe_progmem.v /home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test/../src/pe_progmem1k.v /home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test/../src/pe_fifo.v /home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test/../src/pe_capture.v /home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test/../src/pe_hostif.v /home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test/../src/pe_pel.v /home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test/../src/pe_dly.v /home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test/../src/pe_dbg.v /home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test/../src/pe_mbist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test/../src/pe_mbist_col.v /home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test/../src/pe_pblock.v /home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test/../src/pe_pulse.v /home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test/../src/pe_frule.v /home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test/../src/pe_sym.v /home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_rcmm COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798024320
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_rcmm.test_rcmm_model (1/5)
+                                                            The model alone against its source (symbol order, message times 3.5 to 6.5 ms,
+     0.00ns INFO     cocotb.tb                          RCMM_MODEL SELFTEST PASS
+     0.00ns INFO     cocotb.regression                  test_rcmm.test_rcmm_model passed
+     0.00ns INFO     cocotb.regression                  running test_rcmm.test_rcmm_tx (2/5)
+                                                            Sender: a 12-bit keyboard message, the 24-bit OEM message of the source (customer
+900780.00ns WARNING  py.warnings                        /home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test/test_rcmm.py:78: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(line)
+26216560.00ns INFO     cocotb.tb                          rcmm tx: [(12, '0x941', 4337.5), (24, '0xe0005', 7335.6), (12, '0xfff', 6502.8)] us; 207 carrier pulses, period 27.760..27.760 us, duty 25.1..25.1 %; gaps [3504, 3492] us
+26241180.00ns INFO     cocotb.regression                  test_rcmm.test_rcmm_tx passed
+26241180.00ns INFO     cocotb.regression                  running test_rcmm.test_rcmm_tx_args (3/5)
+                                                              Requests outside the source (16 bits, a 12-bit value of 13 bits) are E1h and the
+27887560.00ns INFO     cocotb.regression                  test_rcmm.test_rcmm_tx_args passed
+27887560.00ns INFO     cocotb.regression                  running test_rcmm.test_rcmm_rx (4/5)
+                                                              Receiver at the source's times: the keyboard message, the OEM message, 000h (the
+74723180.00ns INFO     cocotb.regression                  test_rcmm.test_rcmm_rx passed
+74723180.00ns INFO     cocotb.regression                  running test_rcmm.test_rcmm_rx_boundary (5/5)
+                                                              Receiver at the edges of its windows, then sequences that are not messages: marks
+148478640.00ns INFO     cocotb.regression                  test_rcmm.test_rcmm_rx_boundary passed
+148478640.00ns INFO     cocotb.regression                  *****************************************************************************************
+                                                           ** TEST                             STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                           *****************************************************************************************
+                                                           ** test_rcmm.test_rcmm_model         PASS           0.00           0.00          0.00  **
+                                                           ** test_rcmm.test_rcmm_tx            PASS    26241180.00        2422.90      10830.49  **
+                                                           ** test_rcmm.test_rcmm_tx_args       PASS     1646380.00         126.71      12992.87  **
+                                                           ** test_rcmm.test_rcmm_rx            PASS    46835620.00        3627.73      12910.43  **
+                                                           ** test_rcmm.test_rcmm_rx_boundary   PASS    73755460.00        4161.49      17723.31  **
+                                                           *****************************************************************************************
+                                                           ** TESTS=5 PASS=5 FAIL=0 SKIP=0             148478640.00       10338.87      14361.20  **
+                                                           *****************************************************************************************
+make[1]: Leaving directory '/home/th/jane_sim/runs/newfw_sub2/mods/test_rcmm/test'

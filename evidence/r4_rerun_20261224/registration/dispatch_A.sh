@@ -1,0 +1,28 @@
+#!/bin/bash
+# 다음 묶음 (가) 28 run 을 오래 걸리는 것부터 taehyun(내 몫 5)과 fpga-work(새 vvp 3, 바쁨 합 10 미만, 부하 40 미만)에 거는 분배기 (sub2, PREREG_r4_rerun_A.md)
+RA=$(cd "$(dirname "$0")" && pwd); T=$RA/tree; TT='~/jane_sim/trees/r4_5da4cfa1'; RR='~/jane_sim/runs/r4_rerun_A_sub2'
+RUN=/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/GATE/v3v4_20261222/regress_v4/run_mod.sh
+mkdir -p $RA/claim $RA/pc; log() { echo "$(date '+%F %T') $*" >> $RA/dispatch.log; }
+jobs=$(grep -v '^#' $RA/expected_runs_A.tsv | sort -t$'\t' -k5,5nr | cut -f1)
+log "begin: $(echo $jobs | wc -w) runs"
+for j in $jobs; do
+  a=$(awk -F'\t' -v j=$j '$1==j{print $2}' $RA/expected_runs_A.tsv)
+  while :; do
+    th=$(ssh -o BatchMode=yes -o ConnectTimeout=20 taehyun "ps -eo args= | grep -c '^bash .*run_mod_remote_v4th.sh /home/th/jane_sim/runs/r4_rerun_A_sub2 '" 2>/dev/null || echo 99)
+    if [ "$th" -lt 5 ]; then
+      ssh -o BatchMode=yes taehyun "mkdir -p $RR; setsid nohup nice -n 10 bash ~/jane_sim/runner/run_mod_remote_v4th.sh $RR $TT $j '$a' > /dev/null 2>&1 < /dev/null &" && { mkdir -p $RA/claim/$j; echo taehyun > $RA/claim/$j/host; log "START taehyun $j (mine there $th)"; break; }
+    fi
+    pc=$(ps -eo args= | grep -c "^bash $RUN $RA/pc ")
+    busy=$(ps -eo comm= | grep -cxE 'vvp|z3|yosys-abc'); load=$(cut -d' ' -f1 /proc/loadavg)
+    if [ "$pc" -lt 3 ] && [ "$busy" -lt 10 ] && awk -v l=$load 'BEGIN{exit !(l < 40)}'; then
+      mkdir -p $RA/claim/$j; echo fpga-work > $RA/claim/$j/host
+      nice -n 19 bash $RUN $RA/pc $T $j "$a" > /dev/null 2>&1 & log "START fpga-work $j (mine $pc, busy $busy, load $load)"; break
+    fi
+    timeout 60 tail -f /dev/null
+  done
+  timeout 20 tail -f /dev/null
+done
+log "all started; waiting"
+until [ $(( $(wc -l < $RA/pc/summary.tsv 2>/dev/null || echo 0) + $(ssh -o BatchMode=yes taehyun "wc -l < /home/th/jane_sim/runs/r4_rerun_A_sub2/summary.tsv" 2>/dev/null || echo 0) )) -ge $(echo $jobs | wc -w) ]; do timeout 120 tail -f /dev/null; done
+mkdir -p $RA/th; rsync -a --exclude mods taehyun:jane_sim/runs/r4_rerun_A_sub2/ $RA/th/
+log ALL_DONE

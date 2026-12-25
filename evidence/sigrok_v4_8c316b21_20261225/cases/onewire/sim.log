@@ -1,0 +1,35 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/trees/sigrok_v4_d/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -I/home/th/jane_sim/trees/sigrok_v4_d/test/../src -s edge_log -f sim_build/rtl/cmds.f  /home/th/jane_sim/trees/sigrok_v4_d/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/trees/sigrok_v4_d/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/trees/sigrok_v4_d/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/project.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_core.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_pad.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_tickgen.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_hart_regs.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_ffmem.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_rf.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_shm.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_progmem.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_progmem1k.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_fifo.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_capture.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_hostif.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_pel.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_dly.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_dbg.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_mbist.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_mbist_col.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_pblock.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_pulse.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_frule.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_sym.v /home/th/jane_sim/trees/sigrok_v4_d/test/tb.v /home/th/jane_sim/trees/sigrok_v4_d/test/edge_log.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_onewire COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_ow_rom_and_scratchpad COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -none +edgelog=/home/th/jane_sim/sigrok_v4/work_d/onewire/edges.log 
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798142256
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_onewire.test_ow_rom_and_scratchpad (1/1)
+                                                            Read ROM, Skip ROM + Read Scratchpad, Write Scratchpad and read it back.
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/onewire.pe sha256=89cd0a8113790c92 words=99 defines=0
+495380.00ns WARNING  py.warnings                        /home/th/jane_sim/trees/sigrok_v4_d/test/test_onewire.py:199: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await First(Edge(self.dut.uio_oe), Edge(self.dut.uio_out))
+6603780.00ns INFO     cocotb.tb                          OW Read ROM 021cb801000000a2 chip CRC 0x00
+24970780.00ns INFO     cocotb.tb                          OW scratchpad after write 50055aa53fff001049 chip CRC 0x00
+32206180.00ns INFO     cocotb.tb                          OW scratchpad with byte 3 bit 0 flipped: chip CRC 0x37
+32223180.00ns INFO     cocotb.tb                          OW master low times (count, min us, max us): {'reset': (5, 480.08, 480.08), 'low1': (336, 6.08, 6.08), 'low60': (40, 61.16, 61.16)}
+32247800.00ns INFO     cocotb.regression                  test_onewire.test_ow_rom_and_scratchpad passed
+32247800.00ns INFO     cocotb.regression                  *************************************************************************************************
+                                                          ** TEST                                     STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          *************************************************************************************************
+                                                          ** test_onewire.test_ow_rom_and_scratchpad   PASS    32247800.00        2732.90      11799.84  **
+                                                          *************************************************************************************************
+                                                          ** TESTS=1 PASS=1 FAIL=0 SKIP=0                      32247800.00        2732.92      11799.77  **
+                                                          *************************************************************************************************
+VCD info: dumping is suppressed.
+make[1]: Leaving directory '/home/th/jane_sim/trees/sigrok_v4_d/test'

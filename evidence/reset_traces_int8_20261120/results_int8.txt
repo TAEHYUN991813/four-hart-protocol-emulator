@@ -1,0 +1,49 @@
+== iso 14:14:25 MUTS=1 2 3 4 5 6 7 8 9 10 11 12 13 BD=12 RD=200 bash run_formal_iso_deep.sh 12 7200
+== por 14:14:25 MUTS=11 22 26 32 36 16 23 31 33 STEPS=bmc3 bash run_formal_por_mut.sh 14 7200 200
+iso MUTANT 1 reset trace (smtbmc BMC, Checking assertions in step 3, 4 s)
+iso MUTANT 2 reset trace (smtbmc BMC, Checking assertions in step 3, 5 s)
+iso MUTANT 3 reset trace (smtbmc BMC, Checking assertions in step 3, 5 s)
+iso MUTANT 4 reset trace (smtbmc BMC, Checking assertions in step 3, 5 s)
+iso MUTANT 5 reset trace (smtbmc BMC, Checking assertions in step 4, 5 s)
+iso MUTANT 6 reset trace (smtbmc BMC, Checking assertions in step 5, 9 s)
+iso MUTANT 7 reset trace (smtbmc BMC, Checking assertions in step 9, 452 s)
+iso MUTANT 8 reset trace (smtbmc BMC, Checking assertions in step 5, 18 s)
+iso MUTANT 9 reset trace (smtbmc BMC, Checking assertions in step 7, 123 s)
+iso MUTANT 10 reset trace (smtbmc BMC, Checking assertions in step 4, 11 s)
+iso MUTANT 11 reset trace (smtbmc BMC, Checking assertions in step 3, 6 s)
+iso MUTANT 12 reset trace (smtbmc BMC, Checking assertions in step 4, 6 s)
+iso MUTANT 13 reset trace (smtbmc BMC, Checking assertions in step 2, 6 s)
+== CTL_iso_bmc12 14:25:20 MUTS=14 BD=12 RD=1 bash run_formal_iso_ctl.sh 12 7200
+por MUTANT 11 ABC bmc3 to 200: trace of 54 clocks, assert 73254 (1252 s)
+CTL_iso_bmc12 MUTANT 14 smtbmc BMC to 12: PASS (2670 s)
+CTL_iso_bmc12 MUTANT 14 no reset trace (No output asserted in 1 frames; Resource limit reached (conf limit 0); 0 s)
+== su 15:09:50 MUTS=1 2 3 4 5 6 7 8 BD=40 RD=200 bash run_formal_su_deep.sh 20 7200
+su MUTANT 1 reset trace (smtbmc BMC, Checking assertions in step 3, 5 s)
+su MUTANT 2 reset trace (smtbmc BMC, Checking assertions in step 5, 6 s)
+su MUTANT 3 reset trace (smtbmc BMC, Checking assertions in step 2, 5 s)
+su MUTANT 4 reset trace (smtbmc BMC, Checking assertions in step 5, 4 s)
+su MUTANT 5 reset trace (smtbmc BMC, Checking assertions in step 8, 17 s)
+su MUTANT 6 reset trace (smtbmc BMC, Checking assertions in step 9, 21 s)
+su MUTANT 7 reset trace (smtbmc BMC, Checking assertions in step 6, 7 s)
+su MUTANT 8 reset trace (smtbmc BMC, Checking assertions in step 8, 17 s)
+== CTL_su_bmc40_bmc3_200 15:11:12 MUTS=10 BD=40 RD=200 bash run_formal_su_ctl.sh 20 7200
+CTL_su_bmc40_bmc3_200 MUTANT 10 smtbmc BMC to 40: PASS (3219 s)
+CTL_su_bmc40_bmc3_200 MUTANT 10 no reset trace (No output asserted in 200 frames; Resource limit reached (conf limit 0); 84 s)
+== slot X done 16:06:16
+== porZ 16:07:37 MUTS=22 26 32 36 STEPS=bmc3 bash run_formal_por_mut.sh 14 7200 200
+== porW 16:07:40 MUTS=23 31 33 STEPS=bmc3 bash run_formal_por_mut.sh 14 7200 200
+porZ MUTANT 22 ABC bmc3 to 200: trace of 54 clocks, assert 72454 (1237 s)
+por MUTANT 16 ABC bmc3 to 200: no trace;  (7255 s)
+  (note) POR 16 (int8): bmc3 finished frame 96 before the 7,200 s limit: no reset trace within 96 clocks; slot Y stopped 16:36 after it, partial m22 logs moved to _partial_slotY_m22
+== porV 16:37:10 MUTS=33 STEPS=bmc3 bash run_formal_por_mut.sh 14 7200 200
+porZ MUTANT 26 ABC bmc3 to 200: trace of 54 clocks, assert 73754 (1126 s)
+porZ MUTANT 32 ABC bmc3 to 200: trace of 69 clocks, assert 61169 (2321 s)
+porZ MUTANT 36 ABC bmc3 to 200: trace of 54 clocks, assert 60354 (1068 s)
+== CTL_por_bmc3_100 17:43:29 MUTS=37 STEPS=bmc3 bash run_formal_por_ctl.sh 14 7200 100
+porW MUTANT 23 ABC bmc3 to 200: no trace;  (7259 s)
+porV MUTANT 33 ABC bmc3 to 200: no trace;  (7245 s)
+== slot V done 18:37:55
+CTL_por_bmc3_100 MUTANT 37 ABC bmc3 to 100: no trace; No output asserted in 100 frames (5281 s)
+== slot Z done 19:11:30
+porW MUTANT 31 ABC bmc3 to 200: no trace;  (7241 s)
+(note) slot W stopped 20:10 right after POR 31 (its m33 rerun cut, partial logs moved to _partial_slotW_m33/; POR 33 is slot V's run).

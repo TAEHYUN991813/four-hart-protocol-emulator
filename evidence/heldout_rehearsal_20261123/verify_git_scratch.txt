@@ -1,0 +1,10 @@
+# verify --git in the scratch clone (2dab1d4 with the scratch tags rtl-freeze-rehearsal and rtl-freeze-rehearsal2, and the commit ba9fe2a that adds a comment line to src/pe_fifo.v)
+-- rehearsal_record_filled
+verify: PASS
+-- ctl_src_change
+FAIL: lldp: ba9fe2a7714179c9e6543d4c06415611814d11f7 changes frozen files: ['src/pe_fifo.v']
+verify: FAIL
+-- freeze_check: tag message with the right frozen-digest, then one character wrong
+freeze check rtl-freeze-rehearsal2..rtl-freeze-rehearsal2: PASS (digest ba7c802b40ee858a1f290269b5301c190a74b2c35a3b9d8ff2b06a2bbfe20935)
+FAIL: digest ba7c802b40ee858a1f290269b5301c190a74b2c35a3b9d8ff2b06a2bbfe20935 at rtl-freeze-rehearsal2, the tag message says 0000802b40ee858a1f290269b5301c190a74b2c35a3b9d8ff2b06a2bbfe20935
+freeze check rtl-freeze-bad..rtl-freeze-rehearsal2: FAIL (digest ba7c802b40ee858a1f290269b5301c190a74b2c35a3b9d8ff2b06a2bbfe20935)

@@ -1,0 +1,36 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/jane_clkfix/t.6MkXQH/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/dev/shm/jane_clkfix/t.6MkXQH/test/../src -f sim_build/rtl/cmds.f  /dev/shm/jane_clkfix/t.6MkXQH/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /dev/shm/jane_clkfix/t.6MkXQH/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /dev/shm/jane_clkfix/t.6MkXQH/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /dev/shm/jane_clkfix/t.6MkXQH/test/../src/project.v /dev/shm/jane_clkfix/t.6MkXQH/test/../src/pe_core.v /dev/shm/jane_clkfix/t.6MkXQH/test/../src/pe_pad.v /dev/shm/jane_clkfix/t.6MkXQH/test/../src/pe_tickgen.v /dev/shm/jane_clkfix/t.6MkXQH/test/../src/pe_hart_regs.v /dev/shm/jane_clkfix/t.6MkXQH/test/../src/pe_ffmem.v /dev/shm/jane_clkfix/t.6MkXQH/test/../src/pe_rf.v /dev/shm/jane_clkfix/t.6MkXQH/test/../src/pe_shm.v /dev/shm/jane_clkfix/t.6MkXQH/test/../src/pe_progmem.v /dev/shm/jane_clkfix/t.6MkXQH/test/../src/pe_progmem1k.v /dev/shm/jane_clkfix/t.6MkXQH/test/../src/pe_fifo.v /dev/shm/jane_clkfix/t.6MkXQH/test/../src/pe_capture.v /dev/shm/jane_clkfix/t.6MkXQH/test/../src/pe_hostif.v /dev/shm/jane_clkfix/t.6MkXQH/test/../src/pe_pel.v /dev/shm/jane_clkfix/t.6MkXQH/test/../src/pe_dly.v /dev/shm/jane_clkfix/t.6MkXQH/test/../src/pe_dbg.v /dev/shm/jane_clkfix/t.6MkXQH/test/../src/pe_mbist.v /dev/shm/jane_clkfix/t.6MkXQH/test/../src/pe_mbist_col.v /dev/shm/jane_clkfix/t.6MkXQH/test/../src/pe_pblock.v /dev/shm/jane_clkfix/t.6MkXQH/test/../src/pe_pulse.v /dev/shm/jane_clkfix/t.6MkXQH/test/../src/pe_frule.v /dev/shm/jane_clkfix/t.6MkXQH/test/../src/pe_sym.v /dev/shm/jane_clkfix/t.6MkXQH/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=clkmon,test_pdm COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_pdm.test_pdm_mic_external COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798154533
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/_init.py:283: UserWarning: No tests were discovered in module: clkmon
+                                                          cocotb._regression_manager.discover_tests(*modules)
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_pdm.test_pdm_mic_external (1/1)
+                                                            Hart 1 alone as a left microphone (SEL 0, level 6Dh) clocked by a codec model at
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/pdm.pe sha256=a3e3e8233d99cfbe words=85 defines=0
+   840.00ns INFO     test                               CLKMON test_pdm.test_pdm_mic_external tb.clk generator 1 phases [0] of 20000 measured 20000.0 OK
+840265.00ns INFO     test                               CLKMON test_pdm.test_pdm_mic_external tb.clk generator 2 phases [0, 5000] of 20000 measured 20000.0 OK
+1589045.00ns INFO     test                               CLKMON test_pdm.test_pdm_mic_external tb.clk generator 3 phases [0, 5000] of 20000 measured 20000.0 OK
+2233137.50ns INFO     test                               CLKMON test_pdm.test_pdm_mic_external tb.clk generator 4 phases [0, 5000, 17500] of 20000 measured 20000.0 OK
+2831917.50ns INFO     test                               CLKMON test_pdm.test_pdm_mic_external tb.clk generator 5 phases [0, 5000, 17500] of 20000 measured 20000.0 OK
+3405697.50ns INFO     test                               CLKMON test_pdm.test_pdm_mic_external tb.clk generator 6 phases [0, 5000, 17500] of 20000 measured 20000.0 OK
+3951293.75ns INFO     cocotb.tb                          PDM microphone hart (kHz, bits right, drive after rise max ns, release after fall max ns): [(768, True, 240, 140), (1000, True, 225, 145), (1536, True, 245, 145), (2000, True, 238, 138), (2400, True, 238, 138), (3072, False, 238, 178)]; IM69D130 tDD 40-80 ns, tHZ 5-30 ns
+3975897.50ns INFO     cocotb.regression                  test_pdm.test_pdm_mic_external passed
+3975897.50ns INFO     cocotb.regression                  ****************************************************************************************
+                                                         ** TEST                            STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         ****************************************************************************************
+                                                         ** test_pdm.test_pdm_mic_external   PASS     3975897.50          50.01      79498.08  **
+                                                         ****************************************************************************************
+                                                         ** TESTS=1 PASS=1 FAIL=0 SKIP=0              3975897.50          50.02      79490.03  **
+                                                         ****************************************************************************************
+make[1]: 디렉터리 '/dev/shm/jane_clkfix/t.6MkXQH/test' 나감

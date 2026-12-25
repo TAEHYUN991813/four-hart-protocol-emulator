@@ -1,0 +1,36 @@
+2026-12-25 04:06:28 start python3 tools/sigrok_judge.py all rc5 wiegand jtag --ila evidence/board_1110e_selftest/ila --work /home/th/jane_sim/sigrok_v4/work_a --rerun
+sigrok-cli 0.7.2, libsigrokdecode 0.5.3/6:1:2
+
+case     item                                           sigrok    model  verdict   (bytes compared)
+rc5      frames (toggle, address, command), one windo        3        3  PASS
+rc5      commands decoded from the whole line (decode        2        3  info
+rc5      cocotb test test_rc5_tx                                         1/1 passed
+wiegand  26-bit message                                      1        1  PASS
+wiegand  cocotb test test_wiegand_reader_default                         1/1 passed
+jtag     36 scans, TDI and TDO bits (3242 bits)              1        1  PASS
+jtag     cocotb test test_jtag_single_tap                                1/1 passed
+
+ILA                      item       sigrok                 house decoder          same  expected  verdict
+board_1110e_selftest     uart_chip  00                     00                     yes   yes       PASS
+board_1110e_selftest     uart_peer  01                     01                     yes   yes       PASS
+board_1110e_selftest     spi_mosi   12 FE 70               12 FE 70               yes   yes       PASS
+board_1110e_selftest     spi_miso   A5 ED 01               A5 ED 01               yes   yes       PASS
+board_1110e_selftest     i2c        S 84a 5aa c3a P        S 84a 5aa c3a P        yes   yes       PASS
+
+control                broken                                                     clean decode -> broken decode
+Traceback (most recent call last):
+  File "/home/th/jane_sim/trees/sigrok_v4_a/tools/sigrok_judge.py", line 1253, in <module>
+    sys.exit(main())
+  File "/home/th/jane_sim/trees/sigrok_v4_a/tools/sigrok_judge.py", line 1244, in main
+    for name, what, clean, hit, good in controls(a.work):
+  File "/home/th/jane_sim/trees/sigrok_v4_a/tools/sigrok_judge.py", line 1150, in controls
+    stop = first(anns_sorted(vcd, pd, "uart"), r"Stop bit$")
+  File "/home/th/jane_sim/trees/sigrok_v4_a/tools/sigrok_judge.py", line 499, in anns_sorted
+    return sorted(decode(vcd, pd, ann, extra_in), key=lambda a: (a[0], a[1]))
+  File "/home/th/jane_sim/trees/sigrok_v4_a/tools/sigrok_judge.py", line 202, in decode
+    raise RuntimeError(f"sigrok-cli failed: {' '.join(cmd)}\n{r.stderr}")
+RuntimeError: sigrok-cli failed: /home/th/jane_sim/sigrok_v4/root/usr/bin/sigrok-cli -i /home/th/jane_sim/sigrok_v4/work_a/uart/uart_0.vcd -I vcd -P uart:tx=p0:baudrate=500000 -A uart --protocol-decoder-samplenum
+sr: session-file: Not a regular file: /home/th/jane_sim/sigrok_v4/work_a/uart/uart_0.vcd.
+Failed to load /home/th/jane_sim/sigrok_v4/work_a/uart/uart_0.vcd: No such file or directory.
+
+2026-12-25 07:28:24 end rc 1

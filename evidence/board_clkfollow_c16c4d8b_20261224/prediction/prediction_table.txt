@@ -1,0 +1,31 @@
+G474 clock: no CF ID line
+ECHO p 300: OK
+ECHO p 1000: OK
+CAL 0.003: OK rho 0.347235356 clocks/tick, max residual 0.16 clocks
+ECHO latency mean 5.035 clocks (rise 5.035, fall 5.035); A_RF = 0.1 clocks on falling edges
+LAT expected (not judged): 10 + (5.035 - 4.99) = 10.045 clocks, +-2 clocks of the chip and about 1 tick
+RHO 0.347235356 chip clocks per tick from 1 CAL sets, spread 0.00 ppm (nominal 0.347222222, +37.8 ppm)
+MAIN  p_tick  P_clk      frac   int  ok/out/wrong/unread  worst |d|/bound (i, d, bound)   ppm mean (bound)   lat clk
+MAIN     107    37.1542  0.154  no     1/  0/  0/  0           0.659 (5, -1.736, 2.635)         -296.7 ( 2727.7)    10.764
+MAIN     235    81.6003  0.600  no     1/  0/  0/  0           0.448 (14, -1.389, 3.097)         -202.6 ( 1242.0)    10.070
+MAIN     519   180.2151  0.215  no     1/  0/  0/  0           0.510 (8, -1.389, 2.722)         -152.9 (  562.4)    11.459
+MAIN    1144   397.2372  0.237  no     1/  0/  0/  0           0.519 (18, -1.736, 3.347)          -69.4 (  255.1)    10.764
+MAIN    1700   590.3001  0.300  no     1/  0/  0/  0           0.401 (6, -1.042, 2.597)          +28.0 (  171.7)     9.723
+MAIN   10079  3499.7851  0.785  no     1/  0/  0/  0           0.602 (9, +1.736, 2.885)           -1.6 (   29.0)    10.070
+CTL   p_tick  P_clk      f      judged  i_sure  first outside  d_65 (bound)   result
+CTL      235    81.6003  0.600  yes     12      5               -38.543 (6.385)   EXCEEDS
+CTL     1144   397.2372  0.237  yes     31      11              -15.626 (6.385)   EXCEEDS
+CTL      632   219.4527  0.453  yes     15      7               -29.515 (6.385)   EXCEEDS
+SIM TRUE ECHO p 300 edges 130 latency_clk min 4.017 max 5.970 rise_mean 4.993 fall_mean 4.971
+SIM TRUE ECHO p 1000 edges 130 latency_clk min 4.012 max 5.980 rise_mean 4.988 fall_mean 4.995
+SIM TRUE CAL edges 8 gaps_clk min 20000.000 max 20000.000
+SIM TRUE MAIN p 107 P_clk 37.1542 edges 64 r_2 +0.576 worst_r i 5 -0.886 (bound 2.312) worst_d i 5 -1.462 (bound 2.188) d_65 -0.712
+SIM TRUE MAIN p 1144 P_clk 397.2369 edges 64 r_2 +0.859 worst_r i 5 +1.148 (bound 2.312) worst_d i 3 -1.237 (bound 2.062) d_65 -1.926
+SIM TRUE MAIN p 235 P_clk 81.6002 edges 64 r_2 -0.139 worst_r i 14 -1.342 (bound 2.875) worst_d i 56 -2.413 (bound 5.375) d_65 -0.815
+SIM TRUE MAIN p 1700 P_clk 590.2996 edges 64 r_2 -0.292 worst_r i 6 -1.491 (bound 2.375) worst_d i 6 -1.198 (bound 2.250) d_65 +1.124
+SIM TRUE MAIN p 519 P_clk 180.2150 edges 64 r_2 +1.370 worst_r i 2 +1.370 (bound 2.125) worst_d i 9 -1.505 (bound 2.438) d_65 -1.545
+SIM TRUE MAIN p 10079 P_clk 3499.7823 edges 64 r_2 +0.119 worst_r i 9 +1.643 (bound 2.562) worst_d i 9 +1.524 (bound 2.438) d_65 -0.283
+SIM TRUE CTL p 235 P_clk 81.6002 edges 64 r_2 -0.850 worst_r i 65 -39.665 (bound 6.062) worst_d i 65 -38.815 (bound 5.938) d_65 -38.815
+SIM TRUE CTL p 1144 P_clk 397.2369 edges 64 r_2 +0.523 worst_r i 65 -15.403 (bound 6.062) worst_d i 65 -15.926 (bound 5.938) d_65 -15.926
+SIM TRUE CTL p 632 P_clk 219.4526 edges 64 r_2 +0.297 worst_r i 65 -29.214 (bound 6.062) worst_d i 65 -29.512 (bound 5.938) d_65 -29.512
+CF_JUDGE AGREES main ok 6 outside_or_wrong 0 unreadable 0; ctl judged 3 exceeded 3

@@ -1,0 +1,47 @@
+17a18
+>     input  wire [7:0] uio_fall, // the pins at the falling edge before
+64,73c65,69
+<   reg [7:0] pins_fm, pins_fs;
+<   always @(negedge clk or negedge rst_s) begin
+<     if (!rst_s) begin
+<       pins_fm <= 8'd0;
+<       pins_fs <= 8'd0;
+<     end else begin
+<       pins_fm <= pins_d;
+<       pins_fs <= pins_fm;
+<     end
+<   end
+---
+>   wire [7:0] pins_fm = rst_s ? uio_fall : 8'd0;   // pins_d is the pin: the delay lines have no delay here
+>   reg  [7:0] pins_fs;
+>   always @(posedge clk or negedge rst_s)
+>     if (!rst_s) pins_fs <= 8'd0;
+>     else pins_fs <= pins_fm;
+30c30
+<     output reg  [7:0] pin_x
+---
+>     output wire [7:0] pin_x
+51,53c51,55
+<   always @(negedge clk or negedge rst_n)
+<     if (!rst_n) pin_x <= 8'd0;
+<     else pin_x <= pin_x ^ xpend;
+---
+>   reg  [7:0] pin_x_q;
+>   assign pin_x = pin_x_q ^ xpend;
+>   always @(posedge clk or negedge rst_n)
+>     if (!rst_n) pin_x_q <= 8'd0;
+>     else pin_x_q <= pin_x;
+162c162
+<     output reg  [7:0] pin_x,      // falling-edge part: the pin's value is pin_out ^ pin_x
+---
+>     output wire [7:0] pin_x,      // falling-edge part: the pin's value is pin_out ^ pin_x
+929,931c929,933
+<   always @(negedge clk or negedge rst_n)
+<     if (!rst_n) pin_x <= 8'd0;
+<     else pin_x <= pin_x ^ xpend;
+---
+>   reg  [7:0] pin_x_q;
+>   assign pin_x = pin_x_q ^ xpend;
+>   always @(posedge clk or negedge rst_n)
+>     if (!rst_n) pin_x_q <= 8'd0;
+>     else pin_x_q <= pin_x;

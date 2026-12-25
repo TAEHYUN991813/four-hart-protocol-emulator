@@ -1,0 +1,28 @@
+// PS SPI0(EMIO, PL 안에서 칩 P0..P3 로 연결)를 켜고 spidev 하나를 붙이는 device-tree overlay(ps_hosts, sub2 12-25)
+/dts-v1/;
+/plugin/;
+
+/ {
+	fragment@0 {
+		target-path = "/amba/spi@ff040000";
+		__overlay__ {
+			status = "okay";
+			// SPI0_REF (clock id 58, xlnx-zynqmp-clk.h) to about 134 MHz: /128 = 1.05 MHz and /256 = 0.52 MHz,
+			// near the G474 rates; at 214 MHz /128 is 29.9 chip clocks per bit, which spi_device_pel_auto2.pe
+			// does not follow (connection simulation 12-25). The runner reads the rate the clock framework set.
+			assigned-clocks = <&zynqmp_clk 58>;
+			assigned-clock-rates = <134000000>;
+			num-cs = <1>;
+			is-decoded-cs = <0>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			// spidev binds only to a name of its own table (Linux 5.4: rohm,dh2228fv is one);
+			// a bare "spidev" compatible gets a warning (same choice as fpga/kd240/pe_host.dts)
+			spidev@0 {
+				compatible = "rohm,dh2228fv";
+				reg = <0>;
+				spi-max-frequency = <2000000>;
+			};
+		};
+	};
+};

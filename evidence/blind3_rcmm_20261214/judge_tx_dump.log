@@ -1,0 +1,35 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -I/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test/../src -f sim_build/rtl/cmds.f  /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test/../src/project.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test/../src/pe_core.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test/../src/pe_pad.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test/../src/pe_tickgen.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test/../src/pe_hart_regs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test/../src/pe_ffmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test/../src/pe_rf.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test/../src/pe_shm.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test/../src/pe_progmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test/../src/pe_progmem1k.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test/../src/pe_fifo.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test/../src/pe_capture.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test/../src/pe_hostif.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test/../src/pe_pel.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test/../src/pe_dly.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test/../src/pe_dbg.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test/../src/pe_mbist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test/../src/pe_mbist_col.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test/../src/pe_pblock.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test/../src/pe_pulse.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test/../src/pe_frule.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test/../src/pe_sym.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_rcmm COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_rcmm_tx$ COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /home/th/.local/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797183171
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/.local/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/dash/testing/plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+                                                        Please use the pytest.hookimpl(tryfirst=True) decorator instead
+                                                         to configure the hooks.
+                                                         See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+                                                          @pytest.mark.tryfirst
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_rcmm.test_rcmm_tx (1/1)
+                                                            Sender: a 12-bit keyboard message, the 24-bit OEM message of the source (customer
+900780.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test/test_rcmm.py:78: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(line)
+26216560.00ns INFO     cocotb.tb                          rcmm tx: [(12, '0x941', 4337.5), (24, '0xe0005', 7335.6), (12, '0xfff', 6502.8)] us; 207 carrier pulses, period 27.760..27.760 us, duty 25.1..25.1 %; gaps [3504, 3492] us
+26241180.00ns INFO     cocotb.regression                  test_rcmm.test_rcmm_tx passed
+26241180.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                          ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **************************************************************************************
+                                                          ** test_rcmm.test_rcmm_tx         PASS    26241180.00         435.35      60275.77  **
+                                                          **************************************************************************************
+                                                          ** TESTS=1 PASS=1 FAIL=0 SKIP=0           26241180.00         435.35      60275.39  **
+                                                          **************************************************************************************
+FST info: dumpfile tb.fst opened for output.
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_rcmm/test' 나감

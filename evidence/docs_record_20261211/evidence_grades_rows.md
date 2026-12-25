@@ -1,0 +1,7 @@
+# Rows taken out of docs/evidence_grades.md
+
+The row below graded `test_usb_fs` when it judged the dedicated USB full-speed line unit `pe_usb_fs` (RTL `422ec10`). That unit is not in the RTL in `src/`; the module now judges `usb_fs_pb.pe` on the Protocol Block, and docs/evidence_grades.md has that row. Columns as in docs/evidence_grades.md.
+
+| Module | Protocol | Firmware | Chip role | Best | Bulk | What judges the pins | Specification numbers compared | Controls | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| `test_usb_fs` | USB 2.0 full speed (line unit pe_usb_fs + HID device; as read then: RTL `422ec10`, the dedicated unit `pe_usb_fs` and `usb_fs.pe`; the unit is no longer in the RTL, the module now judges `usb_fs_pb.pe`, next row) | usb_fs.pe (USBFS_FW); line tests run with no firmware | device; RTL line TX/RX | C | C | Author's FS host: `analyse` decodes chip packets from edge times, +-1/4 bit window (test_usb_fs.py:96-127), `Host.recv` (242-275); line coding imported from test_usb.py | crcdes.pdf packets (via test_usb.py:128-145); TIPD 2 / TRSPIPD1 6.5 bit (684, 714, 830); TJR1 18.5 / TJR2 9 ns (686); TFDRATE +-0.25 %, dcd 9.25 / jitter 4.5 ns RX points (699, 739, 761); TDETRST | controls.sh `usb_*` x9 (RTL): line_tx x4, line_rx x3, errors x1, store_while_rx x1. No firmware control listed in docs/usb_fs.md | No sigrok/board/real host (FAQ 8: not claimed to meet USB 2.0). TX jitter asserted against the design's own 6.67 ns bound, not source TDJ1/TDJ2 |

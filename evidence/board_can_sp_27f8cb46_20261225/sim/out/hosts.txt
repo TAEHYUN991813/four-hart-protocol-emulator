@@ -1,0 +1,11 @@
+The 72 settings of the registered run were also simulated, on 2026-12-25 from 17:29, after the registration and beside the board run (not a part of the registered judgement). One program built with Verilator (among the tools, folder fast) holds the RTL of the whole chip (`src/` `8c316b21`) and a CAN controller written from the Bosch CAN 2.0 specification. Two searches at each setting, with the controller's clock slower than the chip's, equal and faster. The text of every search is in the folder sim/out.
+
+| Controller's clock | Settings | Searches | LO | HI | SL | JW | TQ | Frames | Lost or doubled | Errors after ordinary acknowledges, frames received wrong, late flags |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 500 ppm slower | 72 | 144 | 1.60 | 2.71 | 1.71 | 1.94 | 1.68 | 24426 | 0 | 0 |
+| equal | 72 | 144 | 2.00 | 2.00 | 1.67 | 1.80 | 2.00 | 24008 | 0 | 0 |
+| 500 ppm faster | 72 | 144 | 2.15 | 2.12 | 2.19 | 1.69 | 2.20 | 24138 | 0 | 0 |
+
+LO to TQ: the largest difference from the prediction of the registration, in ticks of 40 ns. The constants of that prediction were measured on the board, so the input delay of the model, which is not that of the real controller, is a part of these differences. Of the 2,160 numbers one is more than 2.5 ticks from the prediction, the limit of the board's judge: HI at the setting 27,7,8,3 (BRP,TS1,TS2,SJW) with the controller's clock 500 ppm slower, +2.71 ticks.
+
+In 11 of the 216 runs (one setting at one clock, two searches) the chip had counted one frame more than the model had finished sending. A run stops as soon as its last search is over, while the last frame, which the chip has already acknowledged, is still on the bus.

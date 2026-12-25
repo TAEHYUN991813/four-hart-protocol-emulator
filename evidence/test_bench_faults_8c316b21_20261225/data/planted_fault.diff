@@ -1,0 +1,12 @@
+diff -ru fixed/src/pe_shm.v fixed_mut2/src/pe_shm.v
+--- fixed/src/pe_shm.v
++++ fixed_mut2/src/pe_shm.v
+@@ -202,7 +202,7 @@
+       s_din  = qd0;
+     end else if (sel_lu || sel_lr) begin
+       s_men  = 1'b1;
+-      s_addr = lr_word;
++      s_addr = {lr_word[8:6], 1'b0, lr_word[4:0]};
+     end else if (sel_h) begin
+       s_men  = 1'b1;
+       s_we   = h_we;

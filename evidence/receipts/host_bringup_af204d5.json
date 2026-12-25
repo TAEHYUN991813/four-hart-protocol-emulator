@@ -1,0 +1,33 @@
+{
+  "run": "host_bringup_af204d5",
+  "claims": [
+    "C2"
+  ],
+  "proves": "The host library with both cores and 1024-word programs runs the first-day bring-up sequence on the two-core RTL in simulation: test_host_bringup 7 of 7 (16 steps: 15 pass, board skipped; the two-core steps alone 3 of 3) and test_host_partial 4 of 4.",
+  "date": "2026-11-14T11:16+09:00 to 2026-11-14T12:11+09:00",
+  "commit": {
+    "id": "af204d5b2cad3f1a6e8de29a2d3949dc857a8030",
+    "branch": "host_m",
+    "note": "src/ and macro/ of bea5db6 (Verilog as dbf86bc: 44 taps per delay line, RTL revision 0x02); the test file in the run folder is test/test_host_bringup.py of af204d5. The run was not repeated on the RTL with 46 taps and the fine USB edges (revision 0x03)."
+  },
+  "artifact": {
+    "kind": "RTL simulation",
+    "simulator": "Icarus Verilog 11.0, cocotb 2.0.1"
+  },
+  "result": {
+    "summary": "test_host_bringup TESTS=7 PASS=7 FAIL=0 SKIP=0 (1,082 s; test_bringup_all: bring-up 15 PASS, 0 FAIL, 1 SKIP); test_host_partial TESTS=4 PASS=4 FAIL=0 SKIP=0 (618 s; nine wires: 14 PASS, 0 FAIL, 2 SKIP)",
+    "modules": 2,
+    "tests": 11,
+    "fail": 0
+  },
+  "reproduce": "cd test && make -B NODUMP=1 COCOTB_TEST_MODULES=test_host_bringup (and test_host_partial), each in a copy of the test folder",
+  "notes": "Two modules run alone, one after the other; not a regression. The FAIL lines inside the logs are the control tests, which plant a fault and require the sequence to report it.",
+  "files": {
+    "host_bringup_af204d5/summary.txt": "11ad68e90b90db7edfcd0cf8e7206a5466bf0c07ae8327e0f9941913cf49d390",
+    "host_bringup_af204d5/test_host_bringup.log": "a03d964fbf76bce81326b85a449b8f1d9207eacd4a344f2c1b5add164fcf65a0",
+    "host_bringup_af204d5/test_host_bringup.xml": "d1fc40024c0ad81c42c89834c6e1cc428686804b2f24a2162167b77421ca7322",
+    "host_bringup_af204d5/test_host_partial.log": "3ff7471bd3f08f5e9234db9fcc31718ae9498005dcd75b0c6d9e86ed19cc4bfb",
+    "host_bringup_af204d5/test_host_partial.xml": "2da99ee9af1cec1e8ae978c56f3c1948c4166ade97797cde2767c7cdfbe1cd1a"
+  },
+  "outside": []
+}

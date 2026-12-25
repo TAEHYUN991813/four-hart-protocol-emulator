@@ -1,0 +1,41 @@
+rm -f results.xml
+"make" -f Makefile.mbist results.xml
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/compare_stage.jk0G/test' 들어감
+mkdir -p sim_build/mbist_pdk
+/usr/bin/iverilog -o sim_build/mbist_pdk/sim.vvp -s tb_mbist -g2012 -DFUNCTIONAL -DMODEL_PDK -DNODUMP -f sim_build/mbist_pdk/cmds.f  /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/compare_stage.jk0G/test/../src/pe_mbist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/compare_stage.jk0G/test/../src/pe_mbist_col.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/compare_stage.jk0G/test/tb_mbist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/compare_stage.jk0G/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/compare_stage.jk0G/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/compare_stage.jk0G/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_mbist COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_pdk_pass_all COCOTB_TOPLEVEL=tb_mbist TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /home/th/.local/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/mbist_pdk/sim.vvp   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1795443075
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/.local/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/dash/testing/plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+                                                        Please use the pytest.hookimpl(tryfirst=True) decorator instead
+                                                         to configure the hooks.
+                                                         See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+                                                          @pytest.mark.tryfirst
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_mbist.test_pdk_pass_all (1/1)
+                                                            Both algorithms with five backgrounds pass on every macro of the PDK model, in
+1024222.00ns INFO     cocotb.tb_mbist                    ROW pdk | macro 0 (1024) | C- 5bg | FAIL | element 1 op 0 bg 0 addr 0 syn 0xffff bit 0 count 20480 | 51204 clocks
+1024222.00ns WARNING  ..t_pdk_pass_all.test_pdk_pass_all macro 0 alg 0: {'busy': 0, 'done': 1, 'fail': True, 'alg': 0, 'allbg': 1, 'mac': 0, 'count': 20480, 'el': 1, 'op': 0, 'addr': 0, 'syn': 65535, 'bg': 0, 'bit': 0, 'cycles': 51204, 'id': 77}
+                                                         assert (not True)
+                                                         Traceback (most recent call last):
+                                                           File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/compare_stage.jk0G/test/test_mbist.py", line 151, in test_pdk_pass_all
+                                                             assert not got["fail"] and got["count"] == 0, f"macro {mac} alg {alg}: {got}"
+                                                         AssertionError: macro 0 alg 0: {'busy': 0, 'done': 1, 'fail': True, 'alg': 0, 'allbg': 1, 'mac': 0, 'count': 20480, 'el': 1, 'op': 0, 'addr': 0, 'syn': 65535, 'bg': 0, 'bit': 0, 'cycles': 51204, 'id': 77}
+                                                         assert (not True)
+1024222.00ns WARNING  cocotb.regression                  test_mbist.test_pdk_pass_all failed
+1024222.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                         ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         **************************************************************************************
+                                                         ** test_mbist.test_pdk_pass_all   FAIL     1024222.00           4.48     228416.42  **
+                                                         **************************************************************************************
+                                                         ** TESTS=1 PASS=0 FAIL=1 SKIP=0            1024222.00           4.49     228028.76  **
+                                                         **************************************************************************************
+make[1]: *** [/home/th/.local/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: results.xml] 오류 1
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/compare_stage.jk0G/test' 나감
+make: *** [/home/th/.local/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] 오류 2

@@ -1,0 +1,110 @@
+{
+  "table": "onewire_std",
+  "protocol": "onewire",
+  "title": "1-Wire standard speed, link layer: reset, presence and time slots on DQ",
+  "source": "Maxim DS18B20 data sheet, AC Electrical Characteristics and 1-Wire signaling (Initialization Procedure: Reset and Presence Pulses; Read/Write Time Slots); Maxim application note 126, 1-Wire Communication Through Software (standard speed timing A to J). Editions not recorded, as in docs/onewire.md and docs/ds18b20.md",
+  "source_note": "One open-drain line, DQ, read without driving it. The line shows only falls and rises, not who pulls it low, so the table reads the roles from the order and the length of the lows: (1) the presence pulse is the first low that starts within presence_window_ns (480 us) after the rise of a reset pulse, because the master receives for tRSTH (480 us minimum) after a reset and only devices pull the line low then (Initialization Procedure); this window is the table's reading of tRSTH; (2) every other low is the master's (SLOT_FALL): a time slot, or a reset pulse when the low lasts longer than slot_low_max_ns (120 us, the longest low of a time slot: tLOW0 and tSLOT at most 120 us). That boundary is the table's own choice: a low between 120 and 480 us is taken as a reset pulse that is too short (tRSTL), which is also where a write-0 low too long would land. (3) A time slot is measured from its fall to the next fall that the master makes, the only marks the line has; the recovery after it lies inside that interval and is checked from the release (tREC). Not checked, because the line alone cannot show them: tLOW0 at least 60 us and tLOW1 at most 15 us (a write slot cannot be told from a read slot in which a device holds the line low for its 0, tRDV 15 us), tSLOT at most 120 us (the bus may stay idle between slots), and the master's sample point (tRDV).",
+  "frame": {
+    "pin": 0,
+    "slot_low_max_ns": 120000,
+    "presence_window_ns": 480000
+  },
+  "rules": [
+    {
+      "id": "tRSTL",
+      "code": 1,
+      "kind": "min",
+      "ns": 480000,
+      "from": "SLOT_FALL",
+      "to": "RST_RISE",
+      "src": "DS18B20 AC table, tRSTL (reset time low, 480 us minimum); Initialization Procedure",
+      "text": "reset pulse: a master low longer than a time slot (120 us) lasts at least 480 us"
+    },
+    {
+      "id": "tPDHIGH_min",
+      "code": 2,
+      "kind": "min",
+      "ns": 15000,
+      "from": "RST_RISE",
+      "to": "PD_FALL",
+      "src": "DS18B20 AC table, tPDHIGH (presence-detect high, 15 us minimum); Initialization Procedure",
+      "text": "presence pulse: the device waits at least 15 us after the reset pulse's rise before it pulls the line low"
+    },
+    {
+      "id": "tPDHIGH_max",
+      "code": 3,
+      "kind": "max",
+      "ns": 60000,
+      "from": "RST_RISE",
+      "to": "PD_FALL",
+      "src": "DS18B20 AC table, tPDHIGH (presence-detect high, 60 us maximum); Initialization Procedure",
+      "text": "presence pulse: the device pulls the line low at most 60 us after the reset pulse's rise"
+    },
+    {
+      "id": "tPDLOW_min",
+      "code": 4,
+      "kind": "min",
+      "ns": 60000,
+      "from": "PD_FALL",
+      "to": "PD_RISE",
+      "src": "DS18B20 AC table, tPDLOW (presence-detect low, 60 us minimum); Initialization Procedure",
+      "text": "presence pulse: the low lasts at least 60 us"
+    },
+    {
+      "id": "tPDLOW_max",
+      "code": 5,
+      "kind": "max",
+      "ns": 240000,
+      "from": "PD_FALL",
+      "to": "PD_RISE",
+      "src": "DS18B20 AC table, tPDLOW (presence-detect low, 240 us maximum); Initialization Procedure",
+      "text": "presence pulse: the low lasts at most 240 us"
+    },
+    {
+      "id": "tRSTH",
+      "code": 6,
+      "kind": "min",
+      "ns": 480000,
+      "from": "RST_RISE",
+      "to": "SLOT_FALL",
+      "src": "DS18B20 AC table, tRSTH (reset time high, 480 us minimum: the master's receive time after a reset); Initialization Procedure",
+      "text": "the master starts a time slot or another reset at least 480 us after the reset pulse's rise (a slot started before the reset and presence sequence has ended)"
+    },
+    {
+      "id": "tSLOT",
+      "code": 7,
+      "kind": "min",
+      "ns": 60000,
+      "from": "SLOT_FALL",
+      "to": "SLOT_FALL",
+      "after": [
+        "RST_RISE"
+      ],
+      "src": "DS18B20 AC table, tSLOT (time slot, 60 us minimum); Read/Write Time Slots (every slot at least 60 us). Measured fall to fall: the table's choice (see source_note)",
+      "text": "time slot: from the fall that starts a slot to the master's next fall, at least 60 us (not across a reset pulse)"
+    },
+    {
+      "id": "tLOW1",
+      "code": 8,
+      "kind": "min",
+      "ns": 1000,
+      "from": "SLOT_FALL",
+      "to": "SLOT_RISE",
+      "src": "DS18B20 AC table, tLOW1 and tLOWR (write-1 and read low time, 1 us minimum; a write 0, tLOW0, is longer); Read/Write Time Slots",
+      "text": "the low that starts a time slot lasts at least 1 us"
+    },
+    {
+      "id": "tREC",
+      "code": 9,
+      "kind": "min",
+      "ns": 1000,
+      "from": "RISE",
+      "to": "SLOT_FALL",
+      "after": [
+        "RST_RISE"
+      ],
+      "src": "DS18B20 AC table, tREC (recovery time, 1 us minimum); Read/Write Time Slots (at least 1 us of recovery between slots)",
+      "text": "recovery: the line high at least 1 us before the master's next fall (after a slot or a presence pulse; after a reset pulse tRSTH applies)"
+    }
+  ]
+}

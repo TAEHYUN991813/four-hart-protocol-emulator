@@ -1,0 +1,59 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test'
+mkdir -p sim_build/ethpb
+/home/th/jane_sim/bin/iverilog -o sim_build/ethpb/sim.vvp -s tb -g2012 -DFUNCTIONAL -DETH_PB -DNODUMP -I/home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/../src -f sim_build/ethpb/cmds.f  /home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/../src/project.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/../src/pe_core.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/../src/pe_pad.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/../src/pe_tickgen.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/../src/pe_hart_regs.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/../src/pe_ffmem.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/../src/pe_rf.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/../src/pe_shm.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/../src/pe_progmem.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/../src/pe_progmem1k.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/../src/pe_fifo.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/../src/pe_capture.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/../src/pe_hostif.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/../src/pe_pel.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/../src/pe_dly.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/../src/pe_dbg.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/../src/pe_mbist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/../src/pe_mbist_col.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/../src/pe_pblock.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/../src/pe_pulse.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/../src/pe_frule.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/../src/pe_sym.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=eth_pb_mode,test_tcp_echo COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/ethpb/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798029941
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns WARNING  py.warnings                        /home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/test_su.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/../src/pe_pblock.v' mode='r' encoding='utf8'>
+                                                          RX_DEPTH = int(re.search(r"`define PE_SU_RXD (\d+)", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "pe_pblock.v"), encoding="utf8").read()).group(1))
+     0.00ns WARNING  py.warnings                        /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/_init.py:283: UserWarning: No tests were discovered in module: eth_pb_mode
+                                                          cocotb._regression_manager.discover_tests(*modules)
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_tcp_echo.test_tcp_echo_model (1/6)
+                                                            The model alone against its sources (RFC 1071 example, modulo-2^32 comparisons, the
+     0.00ns INFO     cocotb.tb                          TCP_ECHO_MODEL SELFTEST PASS
+     0.00ns INFO     cocotb.regression                  test_tcp_echo.test_tcp_echo_model passed
+     0.00ns INFO     cocotb.regression                  running test_tcp_echo.test_tcp_echo_session (2/6)
+                                                            Handshake from ISS 0xFFFFFFF0 (the client's sequence wraps past 2^32 during the
+3041380.00ns WARNING  py.warnings                        /home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test/test_eth.py:72: DeprecationWarning: Use `signal.value_change` instead.
+                                                           await Edge(sig)
+9727300.00ns INFO     cocotb.tb                          tcp_echo: connection from 40000: chip ISS 0x41000000, MSS None, window 64; 103 bytes echoed, largest segment 64
+13215420.00ns INFO     cocotb.tb                          tcp_echo: connection from 40123: chip ISS 0x82000068, MSS None, window 64; 103 bytes echoed, largest segment 64
+13240020.00ns INFO     cocotb.regression                  test_tcp_echo.test_tcp_echo_session passed
+13240020.00ns INFO     cocotb.regression                  running test_tcp_echo.test_tcp_echo_window (3/6)
+                                                              A client that advertises an 8-byte window [3.8.6]: the chip never has more than 8
+21765420.00ns INFO     cocotb.tb                          tcp_echo window 8: 20 bytes came back as segments of [8, 8, 4]
+21790020.00ns INFO     cocotb.regression                  test_tcp_echo.test_tcp_echo_window passed
+21790020.00ns INFO     cocotb.regression                  running test_tcp_echo.test_tcp_echo_retransmit (4/6)
+                                                              RTO 2 ms (bytes 12 and 13). (a) The client does not answer the SYN,ACK: the chip
+53583180.00ns INFO     cocotb.tb                          tcp_echo RTO 2 ms: SYN,ACK again after 2.885 and 5.000 ms, data again after 2.090 and 5.000 ms; a repeated segment got only an ACK
+53607780.00ns INFO     cocotb.regression                  test_tcp_echo.test_tcp_echo_retransmit passed
+53607780.00ns INFO     cocotb.regression                  running test_tcp_echo.test_tcp_echo_resets (5/6)
+                                                              RFC 9293 3.10.7: a SYN to a port with no listener gets <SEQ=0><ACK=SEG.SEQ+1>
+66497740.00ns INFO     cocotb.regression                  test_tcp_echo.test_tcp_echo_resets passed
+66497740.00ns INFO     cocotb.regression                  running test_tcp_echo.test_tcp_echo_errors (6/6)
+                                                              On an open connection: a segment with a wrong TCP checksum and one with a wrong IP
+79882860.00ns INFO     cocotb.tb                          tcp_echo errors: bad TCP and IP checksums and another address dropped; far segment acknowledged; SYN on the connection: challenge ACK
+79907460.00ns INFO     cocotb.regression                  test_tcp_echo.test_tcp_echo_errors passed
+79907460.00ns INFO     cocotb.regression                  ************************************************************************************************
+                                                          ** TEST                                    STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ************************************************************************************************
+                                                          ** test_tcp_echo.test_tcp_echo_model        PASS           0.00           0.00          0.00  **
+                                                          ** test_tcp_echo.test_tcp_echo_session      PASS    13240020.00         336.28      39372.32  **
+                                                          ** test_tcp_echo.test_tcp_echo_window       PASS     8550000.00         200.60      42623.03  **
+                                                          ** test_tcp_echo.test_tcp_echo_retransmit   PASS    31817760.00         815.08      39036.46  **
+                                                          ** test_tcp_echo.test_tcp_echo_resets       PASS    12889960.00         346.81      37167.73  **
+                                                          ** test_tcp_echo.test_tcp_echo_errors       PASS    13409720.00         371.04      36140.99  **
+                                                          ************************************************************************************************
+                                                          ** TESTS=6 PASS=6 FAIL=0 SKIP=0                     79907460.00        2069.85      38605.49  **
+                                                          ************************************************************************************************
+make[1]: Leaving directory '/home/th/jane_sim/runs/newfw_sub2/mods/test_tcp_echo/test'

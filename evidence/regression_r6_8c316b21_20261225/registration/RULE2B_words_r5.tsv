@@ -1,0 +1,36 @@
+# commit e2efae78e079a43155db20ddf47e964f3f8c5db2
+# rule 2' (b) word table for r5_full (judge_r5_full.py and r5_dispatch.sh identity read it): run, word (none | words | prebuilt | other), reason, source.
+# Filled at M10 (2026-12-24, before the stamp and before the run) for every run of e80d7aa8 expected to have no FWLOAD line: the 28 FWLOAD-0 runs of r3 (all still runs at e80d7aa8; their imports re-read at e80d7aa8 with tools/sim_gap_check.read_files: the only peasm users reached are test.py, test_net.py, test_su_chip.py, test_uart.py, test_ws2812.py through imports, as in r3)
+# and three runs new in r5 whose evidence logs have no FWLOAD line. Every other new run has FWLOAD lines in its evidence (r3 blind logs, x64 v4 logs, r4 logs, the r5 registration logs, sub3's ack300 log).
+# run	word	reason	source
+test_host_bringup	prebuilt	host/pehost/images.py (IMAGES), words assembled earlier	r3_full/RULE2B_words.tsv (1eecfff2); imports re-read at e80d7aa8
+test_host_partial	prebuilt	host/pehost/images.py (IMAGES), words assembled earlier	r3_full/RULE2B_words.tsv (1eecfff2); imports re-read at e80d7aa8
+test_mbist.pdk	none	no module in its imports knows the assembler	r3_full/RULE2B_words.tsv (1eecfff2); imports re-read at e80d7aa8
+test_mbist.fault	none	no module in its imports knows the assembler	r3_full/RULE2B_words.tsv (1eecfff2); imports re-read at e80d7aa8
+test_miso_margin	none	uses Bench of test.py, reads memory over SPI, no program load	r3_full/RULE2B_words.tsv (1eecfff2); imports re-read at e80d7aa8
+test_pe_frule	none	no module in its imports knows the assembler	r3_full/RULE2B_words.tsv (1eecfff2); imports re-read at e80d7aa8
+test_pe_pulse	none	no module in its imports knows the assembler	r3_full/RULE2B_words.tsv (1eecfff2); imports re-read at e80d7aa8
+test_pe_sym	none	no module in its imports knows the assembler	r3_full/RULE2B_words.tsv (1eecfff2); imports re-read at e80d7aa8
+test_reset_x	none	uses start_clock and GL only	r3_full/RULE2B_words.tsv (1eecfff2); imports re-read at e80d7aa8
+test_rmii	none	the PHY model only; frame helpers of test_net	r3_full/RULE2B_words.tsv (1eecfff2); imports re-read at e80d7aa8
+test_shm_unit	none	no module in its imports knows the assembler	r3_full/RULE2B_words.tsv (1eecfff2); imports re-read at e80d7aa8
+test_su	none	no module in its imports knows the assembler	r3_full/RULE2B_words.tsv (1eecfff2); imports re-read at e80d7aa8
+test_su_adv0	none	no module in its imports knows the assembler	r3_full/RULE2B_words.tsv (1eecfff2); imports re-read at e80d7aa8
+test_su_edge_rz	none	no module in its imports knows the assembler	r3_full/RULE2B_words.tsv (1eecfff2); imports re-read at e80d7aa8
+test_su_edge_slow	none	no module in its imports knows the assembler	r3_full/RULE2B_words.tsv (1eecfff2); imports re-read at e80d7aa8
+test_su_edge_stuff	none	no module in its imports knows the assembler	r3_full/RULE2B_words.tsv (1eecfff2); imports re-read at e80d7aa8
+test_su_fast	none	no module in its imports knows the assembler	r3_full/RULE2B_words.tsv (1eecfff2); imports re-read at e80d7aa8
+test_su_flush	none	no module in its imports knows the assembler	r3_full/RULE2B_words.tsv (1eecfff2); imports re-read at e80d7aa8
+test_su_line	none	no module in its imports knows the assembler	r3_full/RULE2B_words.tsv (1eecfff2); imports re-read at e80d7aa8
+test_su_model	none	no module in its imports knows the assembler	r3_full/RULE2B_words.tsv (1eecfff2); imports re-read at e80d7aa8
+test_su_pair	none	no module in its imports knows the assembler	r3_full/RULE2B_words.tsv (1eecfff2); imports re-read at e80d7aa8
+test_su_pinchk	none	no module in its imports knows the assembler	r3_full/RULE2B_words.tsv (1eecfff2); imports re-read at e80d7aa8
+test_su_rx_tail	none	no module in its imports knows the assembler	r3_full/RULE2B_words.tsv (1eecfff2); imports re-read at e80d7aa8
+test_su_rxs	none	no module in its imports knows the assembler	r3_full/RULE2B_words.tsv (1eecfff2); imports re-read at e80d7aa8
+test_su_tbl_rxw	none	no module in its imports knows the assembler	r3_full/RULE2B_words.tsv (1eecfff2); imports re-read at e80d7aa8
+test_su_tbl_slow	none	no module in its imports knows the assembler	r3_full/RULE2B_words.tsv (1eecfff2); imports re-read at e80d7aa8
+test_su_usb_ref	none	no module in its imports knows the assembler	r3_full/RULE2B_words.tsv (1eecfff2); imports re-read at e80d7aa8
+test_tickgen	none	no module in its imports knows the assembler	r3_full/RULE2B_words.tsv (1eecfff2); imports re-read at e80d7aa8
+test_hdq_model	none	the two sides of hdq_model.py against each other, without the chip and without firmware (module docstring); it imports test_hdq only for its cases	new in r5 run list; x64 v4 logs of its 3 tests and the r4 log have no FWLOAD line
+test_su_rxs_end_e2	none	pe_pblock alone on tb_su.v (Makefile.su compiles src/pe_pblock.v and tb_su.v only): no core, no program; imports test_su (none in r3)	new r5 module; its registration run R1 (r5_rxs_end_e2_sub2/run_lm_add2/R1.log) has no FWLOAD line
+test_su_rxn_tail_reg	none	pe_pblock alone on tb_su.v (Makefile.su): no core, no program; imports test_su and test_su_rxs_end_e2 only	new r5 module; its registration run (r5_rxn_tail_reg_sub2/run/tail_reg.log) has no FWLOAD line

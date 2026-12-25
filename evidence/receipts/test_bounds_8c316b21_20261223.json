@@ -1,0 +1,50 @@
+{
+ "run": "test_bounds_8c316b21_20261223",
+ "claims": [
+  "C2"
+ ],
+ "proves": "Ten tests that printed a bound stated in the documents now assert it (SPI device hold, MDIO speed and hold, CAN 1 Mbit/s, W25Q quad and FRAM speed, I2C target speed, SPI master MISO delay, JTAG TAP speed, PIC ICSP data latency, SpaceWire receive FIFO), on the v4 RTL (src/ 8c316b21), each changed test run once apart from the regression",
+ "date": "2026-12-23T18:52+09:00 to 2026-12-23T20:01+09:00",
+ "commit": {
+  "id": "9cae4381",
+  "branch": "v4",
+  "note": "src/ 8c316b21; the test files of this folder's commit",
+  "tests": "self"
+ },
+ "artifact": {
+  "kind": "RTL simulation",
+  "simulator": "Icarus Verilog 11.0, cocotb 2.0.1",
+  "command": "make -B NODUMP=1 COCOTB_TEST_MODULES=<module> with COCOTB_TEST_FILTER=\\.<test>$ (the SPI device module whole)"
+ },
+ "result": {
+  "summary": "10 of 10 PASS; every stated bound holds (values in README.md)"
+ },
+ "reproduce": "on a checkout of this branch, in test/, the command of the artifact for each row of summary.tsv",
+ "notes": "Run on taehyun and linux-mini. The 189-run regression (regression_src_8c316b21) used the test files of a637e2c4; these runs are separate. first_attempt holds a try with spec/ missing from the copy (no test ran).",
+ "outside": [],
+ "files": {
+  "test_bounds_8c316b21_20261223/README.md": "d8ae92219cf67ea87f9dd26312e29e9dc34a5d93941f23f052f8a7ece078479b",
+  "test_bounds_8c316b21_20261223/first_attempt/test_i2c_taehyun_no_spec.log": "fb63dee058a6630ec3e3bff95505726b722aeaa9bc676df8f9e018a001f589ce",
+  "test_bounds_8c316b21_20261223/logs/test_can_gen.log": "bc18fd355c6e66614237ae36359b718e3fb182dea6ed0d949fe1f3dd7d9519e6",
+  "test_bounds_8c316b21_20261223/logs/test_eeprom256_fram.log": "e92ad9a7439106efd681b2ef9b8902ca1773e332ec6dc044f63ca287e1c4e6ae",
+  "test_bounds_8c316b21_20261223/logs/test_i2c.log": "34f7779f4d958e9915ffae0d9b05ce2ca68eb1a50c217b9e15862f6a259486bb",
+  "test_bounds_8c316b21_20261223/logs/test_jtag_tap.log": "5c52fe5ea0d487e17d06578fbb26411204bb4d51a952b6889a18965af7a6198e",
+  "test_bounds_8c316b21_20261223/logs/test_mdio.log": "91c1e6defaa48c52534219f25bbae603f59a0a61fead2696387e4ae01c82a434",
+  "test_bounds_8c316b21_20261223/logs/test_picicsp.log": "ac167f8cd3afe301bc0ade69fca7ccddcfcf2a781595fc9bbf73910bf53c8f40",
+  "test_bounds_8c316b21_20261223/logs/test_spi.log": "1c779ccfc3d8fc7558f4135cd87b16f4cbe8a6616adc7db2ba6cd0e3b26748ad",
+  "test_bounds_8c316b21_20261223/logs/test_spi_device_mode.log": "ee03b391ea904c6f073cf419773387274ddea45df00009e768b03c9beffff0b6",
+  "test_bounds_8c316b21_20261223/logs/test_spw.log": "d70d264d9aaee95410c25a6610379e0275a14c35a2d58ae51e3b0a8ad88bebf2",
+  "test_bounds_8c316b21_20261223/logs/test_w25q_quad.log": "d05d3564d4cc68f3f6773d9b9695c959c7a2ab48d60b35b23f691f621af410d1",
+  "test_bounds_8c316b21_20261223/results/test_can_gen.xml": "f3dd68c9d26a2016266d4af931d07f445aebd5eeb7ee4ce9f0eb11fc34dc1d35",
+  "test_bounds_8c316b21_20261223/results/test_eeprom256_fram.xml": "c352580bad81d4abc1da15ba3bec0960d729636b791dcf7a56da07994e4a974d",
+  "test_bounds_8c316b21_20261223/results/test_i2c.xml": "1397551bec408a149b04174da43fc3ca9c72e7a0cb9f8f270adaa5d24ca0a060",
+  "test_bounds_8c316b21_20261223/results/test_jtag_tap.xml": "600c953c6afb327ec726fea0ea421dcb343d7af696b310cc98f3a1d616029d05",
+  "test_bounds_8c316b21_20261223/results/test_mdio.xml": "c6a0f18104c5406fcbf82bd3d331c66dbd5c77803c457d213bdc48e7d6c9daeb",
+  "test_bounds_8c316b21_20261223/results/test_picicsp.xml": "e9220d97a6f8205869859738d786e1a534b0db7f839b1f1abfc60633ace04cef",
+  "test_bounds_8c316b21_20261223/results/test_spi.xml": "7b3c5b38744c40e2f777738c811ff90a0684fca7900ab66ae7b5b6935bb1e2a8",
+  "test_bounds_8c316b21_20261223/results/test_spi_device_mode.xml": "c673a452d7e50a40423e278d9d94a8802a38fda095885465eb646ae7e357f9d5",
+  "test_bounds_8c316b21_20261223/results/test_spw.xml": "a0d968d85ffa3409f99de7063b1281f06d3cce828a42328111907c9c4ba0c6a6",
+  "test_bounds_8c316b21_20261223/results/test_w25q_quad.xml": "cab1ba057f787d1ee9af873fd14d48659abf44df59fffd3bdb19f419a3311d9a",
+  "test_bounds_8c316b21_20261223/summary.tsv": "be8c58bd4ae79b73a78bcdc8030382d63f3a64ba13ba1ac124fe7ce2055978f4"
+ }
+}

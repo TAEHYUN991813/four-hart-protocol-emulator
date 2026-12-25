@@ -1,0 +1,18 @@
+; docs/can.md 'Late flag (2026-11-13)' 절의 CAN 유휴 루프(firmware/can.pe iw/pl)만 떼어 조립한 tmo_lint 양성 대조
+; The idle loop of firmware/can.pe (lines 50-56), which docs/can.md (line 952) describes:
+; "the idle loop leaves through a waitp.to whose period has run out". The frame code after it
+; is replaced by halt; only the loop is checked.
+.equ RXD, 1
+.equ IDLE, 2200                 ; 11 bit times of recessive before SOF is allowed
+.equ SP0, 145
+        ldi r7, 0
+iw:     tset IDLE               ; bus idle = IDLE ticks without dominant
+        waitp.to RXD, 0
+        jnz iw
+pl:     rxb.nb r7
+        jnz tx
+        waitp.to RXD, 0         ; timer expired: polls once
+        jz pl
+        tset SP0                ; SOF: hard sync
+        halt
+tx:     halt

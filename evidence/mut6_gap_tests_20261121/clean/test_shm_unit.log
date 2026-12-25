@@ -1,0 +1,45 @@
+rm -f /tmp/claude-1000/-home-th/7d1422a9-06ba-44f1-bb3f-5c2a4700d902/scratchpad/simv/gapclean/test_shm_unit.xml
+"make" -f Makefile.shmunit /tmp/claude-1000/-home-th/7d1422a9-06ba-44f1-bb3f-5c2a4700d902/scratchpad/simv/gapclean/test_shm_unit.xml
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int8_su_tests/test' 들어감
+mkdir -p sim_build/shmunit
+/usr/bin/iverilog -o sim_build/shmunit/sim.vvp -s pe_shm -g2012 -DFUNCTIONAL -f sim_build/shmunit/cmds.f  /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int8_su_tests/test/../src/pe_shm.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int8_su_tests/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int8_su_tests/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v
+rm -f /tmp/claude-1000/-home-th/7d1422a9-06ba-44f1-bb3f-5c2a4700d902/scratchpad/simv/gapclean/test_shm_unit.xml
+COCOTB_TEST_MODULES=test_shm_unit COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=pe_shm TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/shmunit/sim.vvp   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1795206774
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_shm_unit.test_shm_unit_queue_directed (1/4)
+                                                            The harts hold the port with loads while the receiver pushes words 0x101, 0x101
+  1830.00ns INFO     cocotb.pe_shm                      SHM_UNIT directed: edges 196, errors 0, qn_max 4, qn2 13, merge 1, merge2 1, merge_x 1, pre_push 0, hfwd 1, xfwd 1, full 2, dropped 0, pushes 4, hloads 9, hstores 1, xreads 5, xwrites 1, phit 0
+  1830.00ns INFO     cocotb.regression                  test_shm_unit.test_shm_unit_queue_directed passed
+  1830.00ns INFO     cocotb.regression                  running test_shm_unit.test_shm_unit_random_traffic (2/4)
+                                                            20,000 clocks of random traffic in bursts: phases in which the harts hold the port
+208970.00ns INFO     cocotb.pe_shm                      SHM_UNIT random: edges 20727, errors 0, qn_max 4, qn2 9015, merge 539, merge2 60, merge_x 140, pre_push 91, hfwd 675, xfwd 207, full 1623, dropped 524, pushes 3944, hloads 5470, hstores 3810, xreads 1427, xwrites 862, phit 142
+208970.00ns INFO     cocotb.regression                  test_shm_unit.test_shm_unit_random_traffic passed
+208970.00ns INFO     cocotb.regression                  running test_shm_unit.test_shm_unit_queue_age (3/4)
+                                                            The head of the write queue waits at most QAGE = 7 clocks behind hart requests
+210340.00ns INFO     cocotb.pe_shm                      SHM_UNIT queue age: hart grants from the push edge [1, 1, 1, 1, 1, 1, 1, 1, 0, 1]
+210390.00ns INFO     cocotb.pe_shm                      SHM_UNIT queue full: hart grants [1, 1, 1, 1, 0]
+210980.00ns INFO     cocotb.pe_shm                      SHM_UNIT queue age: edges 214, errors 0, qn_max 4, qn2 5, merge 0, merge2 0, merge_x 0, pre_push 0, hfwd 0, xfwd 0, full 1, dropped 0, pushes 5, hloads 13, hstores 0, xreads 6, xwrites 0, phit 0
+210980.00ns INFO     cocotb.regression                  test_shm_unit.test_shm_unit_queue_age passed
+210980.00ns INFO     cocotb.regression                  running test_shm_unit.test_shm_unit_cache_age (4/4)
+                                                            A transmitter's read cache that lacks its word or the next one for LAGE = 3 clocks
+212660.00ns INFO     cocotb.pe_shm                      SHM_UNIT cache age: hart grants from the frame start [1, 1, 1, 1, 0, 0, 0, 0, 1]
+213170.00ns INFO     cocotb.pe_shm                      SHM_UNIT cache age: edges 232, errors 0, qn_max 0, qn2 0, merge 0, merge2 0, merge_x 0, pre_push 0, hfwd 0, xfwd 0, full 0, dropped 0, pushes 0, hloads 5, hstores 0, xreads 5, xwrites 4, phit 0
+213170.00ns INFO     cocotb.regression                  test_shm_unit.test_shm_unit_cache_age passed
+213170.00ns INFO     cocotb.regression                  ****************************************************************************************************
+                                                        ** TEST                                        STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ****************************************************************************************************
+                                                        ** test_shm_unit.test_shm_unit_queue_directed   PASS        1830.00           0.02      95546.99  **
+                                                        ** test_shm_unit.test_shm_unit_random_traffic   PASS      207140.00           3.06      67707.95  **
+                                                        ** test_shm_unit.test_shm_unit_queue_age        PASS        2010.00           0.01     175870.97  **
+                                                        ** test_shm_unit.test_shm_unit_cache_age        PASS        2190.00           0.01     180037.75  **
+                                                        ****************************************************************************************************
+                                                        ** TESTS=4 PASS=4 FAIL=0 SKIP=0                           213170.00           3.11      68546.00  **
+                                                        ****************************************************************************************************
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int8_su_tests/test' 나감

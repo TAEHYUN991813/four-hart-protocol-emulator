@@ -1,0 +1,6 @@
+; bring-up 의 일반 입출력 단계에서 호스트 바이트를 gpo(uo[7:2])에 쓰고 gpi(ui[7:3]) 값을 돌려주는 펌웨어
+loop:   rxb r0
+        gpo r0
+        gpi r1
+        txb r1
+        jmp loop

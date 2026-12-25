@@ -1,0 +1,16 @@
+Second prediction for the change of the bit length, written 2026-12-25 07:57:16, before the full run of spi_device_edge_fast5.pe.
+The right answers are those of clock_change_expected.txt; the settings and the conditions are the same.
+
+Why there is a second one: the first full run (spi_device_edge_fast4.pe, 07:35) showed that near the fall (offset -4 .. 5) the
+first read after a change was wrong in 16 of 18 cases, because loop E counted all seven bits from one fall. fast5 has a new loop
+there for bits of 24 clocks and more (R, every bit from the rise before it) and the same loops as before everywhere else.
+Seen before this was written: single trials of fast5 in part C "middle" with the new bit length 42, 44, 45, 46, 47, 48, 50, 52, 54, 56, 60,
+64, 68, 72, 78, 82, 88, 96, 104 and 112 ticks. So the line for "middle" below is not a prediction of something unseen; the others are.
+
+part                 prediction for spi_device_edge_fast5.pe on two harts
+A (before round 8)   right in 16 of 16
+B (before round 32)  right in 10 of 10
+C middle (S1 = 40)   right in all 8 reads in 17 or 18 of 18 changes (seen in the trials: 8 of 8 from 46 to 112 ticks)
+C late   (S1 = 64)   right in 17 of 17: loop U is unchanged
+C early  (S1 = 24)   as fast4: right in 13 of 18. Wrong in all 8 reads for 48, 56, 60 and 64 ticks (the new sampling time is 8 to 16 ticks after
+                     the fall, bit 7 needs 4 to 6 clocks = 12 to 17 ticks), wrong in the first read only for 68 ticks

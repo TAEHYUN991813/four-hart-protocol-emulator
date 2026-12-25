@@ -1,0 +1,72 @@
+rm -f /tmp/claude-1000/-home-th/7d1422a9-06ba-44f1-bb3f-5c2a4700d902/scratchpad/simv/gapclean/test_mbist.pdk.xml
+"make" -f Makefile.mbist /tmp/claude-1000/-home-th/7d1422a9-06ba-44f1-bb3f-5c2a4700d902/scratchpad/simv/gapclean/test_mbist.pdk.xml
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int8_su_tests/test' 들어감
+mkdir -p sim_build/mbist_pdk
+/usr/bin/iverilog -o sim_build/mbist_pdk/sim.vvp -s tb_mbist -g2012 -DFUNCTIONAL -DMODEL_PDK -DNODUMP -f sim_build/mbist_pdk/cmds.f  /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int8_su_tests/test/../src/pe_mbist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int8_su_tests/test/../src/pe_mbist_col.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int8_su_tests/test/tb_mbist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int8_su_tests/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int8_su_tests/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int8_su_tests/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v
+rm -f /tmp/claude-1000/-home-th/7d1422a9-06ba-44f1-bb3f-5c2a4700d902/scratchpad/simv/gapclean/test_mbist.pdk.xml
+COCOTB_TEST_MODULES=test_mbist COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb_mbist TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/mbist_pdk/sim.vvp   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1795206861
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_mbist.test_pdk_pass_all (1/12)
+                                                            Both algorithms with five backgrounds pass on every macro of the PDK model, in
+1024222.00ns INFO     cocotb.tb_mbist                    ROW pdk | macro 0 (1024) | C- 5bg | pass | - | 51204 clocks
+3277302.00ns INFO     cocotb.tb_mbist                    ROW pdk | macro 0 (1024) | SS 5bg | pass | - | 112644 clocks
+3789582.00ns INFO     cocotb.tb_mbist                    ROW pdk | macro 1 (512) | C- 5bg | pass | - | 25604 clocks
+4916262.00ns INFO     cocotb.tb_mbist                    ROW pdk | macro 1 (512) | SS 5bg | pass | - | 56324 clocks
+5428542.00ns INFO     cocotb.tb_mbist                    ROW pdk | macro 2 (512) | C- 5bg | pass | - | 25604 clocks
+6555222.00ns INFO     cocotb.tb_mbist                    ROW pdk | macro 2 (512) | SS 5bg | pass | - | 56324 clocks
+7579502.00ns INFO     cocotb.tb_mbist                    ROW pdk | macro 3 (1024) | C- 5bg | pass | - | 51204 clocks
+9832582.00ns INFO     cocotb.tb_mbist                    ROW pdk | macro 3 (1024) | SS 5bg | pass | - | 112644 clocks
+10344862.00ns INFO     cocotb.tb_mbist                    ROW pdk | macro 4 (512) | C- 5bg | pass | - | 25604 clocks
+11471542.00ns INFO     cocotb.tb_mbist                    ROW pdk | macro 4 (512) | SS 5bg | pass | - | 56324 clocks
+11471670.00ns INFO     cocotb.regression                  test_mbist.test_pdk_pass_all passed
+11471670.00ns INFO     cocotb.regression                  running test_mbist.test_pdk_single_background (2/12)
+                                                              The solid background alone: 4 + 10 x 512 clocks for March C- on a 512-word macro.
+11574272.00ns INFO     cocotb.tb_mbist                    ROW pdk | macro 2 (512) | C- 1bg | pass | - | 5124 clocks
+11574272.00ns INFO     cocotb.regression                  test_mbist.test_pdk_single_background passed
+11574272.00ns INFO     cocotb.regression                  running test_mbist.test_start_rules (3/12)
+                                                              A start with a macro number of 5 to 7 does nothing, a start while busy is ignored,
+11779512.00ns INFO     cocotb.regression                  test_mbist.test_start_rules passed
+11779512.00ns INFO     cocotb.regression                  skipping test_mbist.test_fault_table (4/12)
+                                                              Every row: the RTL's result bytes equal the model's prediction (pass, or first
+11779512.00ns INFO     cocotb.regression                  skipping test_mbist.test_step_down_order (5/12)
+                                                              CFid with the aggressor above the victim: only a down element sees it with one background.
+11779512.00ns INFO     cocotb.regression                  skipping test_mbist.test_step_final_read (6/12)
+                                                              CFid set by a falling aggressor below the victim during down(r1,w0): only the last up(r0) reads it.
+11779512.00ns INFO     cocotb.regression                  skipping test_mbist.test_step_double_read (7/12)
+                                                              DRDF: March SS's second read sees the cell the first read flipped; March C- cannot.
+11779512.00ns INFO     cocotb.regression                  skipping test_mbist.test_step_backgrounds (8/12)
+                                                              CFid between two bits of one word: found with five backgrounds, not with the solid one.
+11779512.00ns INFO     cocotb.regression                  skipping test_mbist.test_step_final_read_top_word (9/12)
+                                                              The same coupling one word below the top word of a 512-word macro: only the last
+11779512.00ns INFO     cocotb.regression                  skipping test_mbist.test_step_background_0f0f (10/12)
+                                                              CFid from bit 3 to bit 7 of one word: of the five backgrounds only 0x0F0F gives the two
+11779512.00ns INFO     cocotb.regression                  skipping test_mbist.test_step_upper_half (11/12)
+                                                              SAF at word 900 of a 1024-word macro: the address range follows the macro size.
+11779512.00ns INFO     cocotb.regression                  skipping test_mbist.test_fault_free_all (12/12)
+                                                              The fault model without a fault passes on every macro (March C-, one background).
+11779512.00ns INFO     cocotb.regression                  **************************************************************************************************
+                                                          ** TEST                                      STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **************************************************************************************************
+                                                          ** test_mbist.test_pdk_pass_all               PASS    11471670.00          36.62     313271.25  **
+                                                          ** test_mbist.test_pdk_single_background      PASS      102602.00           0.34     304497.14  **
+                                                          ** test_mbist.test_start_rules                PASS      205240.00           0.64     321085.52  **
+                                                          ** test_mbist.test_fault_table                SKIP           0.00           0.00          -.--  **
+                                                          ** test_mbist.test_step_down_order            SKIP           0.00           0.00          -.--  **
+                                                          ** test_mbist.test_step_final_read            SKIP           0.00           0.00          -.--  **
+                                                          ** test_mbist.test_step_double_read           SKIP           0.00           0.00          -.--  **
+                                                          ** test_mbist.test_step_backgrounds           SKIP           0.00           0.00          -.--  **
+                                                          ** test_mbist.test_step_final_read_top_word   SKIP           0.00           0.00          -.--  **
+                                                          ** test_mbist.test_step_background_0f0f       SKIP           0.00           0.00          -.--  **
+                                                          ** test_mbist.test_step_upper_half            SKIP           0.00           0.00          -.--  **
+                                                          ** test_mbist.test_fault_free_all             SKIP           0.00           0.00          -.--  **
+                                                          **************************************************************************************************
+                                                          ** TESTS=12 PASS=3 FAIL=0 SKIP=9                      11779512.00          37.60     313266.88  **
+                                                          **************************************************************************************************
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int8_su_tests/test' 나감

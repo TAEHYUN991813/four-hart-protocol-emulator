@@ -43,6 +43,8 @@ Exit status 0 only on PASS.
 Derive kinds (paths relative to the root; `archive.tar.xz::member` reads one member of a tar
 archive; numeric results take `invert`, `divide`, `scale` and `offset`, in that order):
   count_files     glob (string or list), exclude (list of paths or patterns)
+  count_ots       glob, exclude: different files that the OpenTimestamps proofs found stamp (by
+                  the SHA-256 inside each proof; two proofs of the same bytes count once)
   count_regex     files (glob or list), regex: number of matches (re.M); with `after` and/or
                   `before` (regexes) only the text after the first match of `after` and
                   before the next match of `before` is counted
@@ -399,6 +401,16 @@ def _derive_raw(ctx, d, kind):
     if kind == "count_files":
         _need(d, "glob")
         return len(ctx.globs(d["glob"], d.get("exclude")))
+    if kind == "count_ots":
+        _need(d, "glob")
+        seen = set()
+        for f in ctx.globs(d["glob"], d.get("exclude")):
+            with open(ctx.path(f), "rb") as h:
+                b = h.read(65)
+            if not b.startswith(b"\x00OpenTimestamps\x00") or b[31:33] != b"\x01\x08" or len(b) != 65:
+                raise DeriveError(f"{f}: not an OpenTimestamps proof of a SHA-256")
+            seen.add(b[33:])
+        return len(seen)
     if kind == "count_regex":
         _need(d, "files", "regex")
         files = ctx.globs(d["files"])
@@ -517,7 +529,7 @@ def _derive_raw(ctx, d, kind):
         return total
     if kind == "peasm_count":
         _need(d, "glob")
-        files = ctx.globs(d["glob"])
+        files = ctx.globs(d["glob"], d.get("exclude"))
         words = [ctx.peasm(f) for f in files]
         if d.get("over") is not None:
             return sum(1 for w in words if w is not None and w > int(d["over"]))
@@ -912,8 +924,15 @@ def cmd_selftest(root, ledger, git_root):
 
         # part 2: a copy of this tree
         copy = os.path.join(tmp, "tree")
-        shutil.copytree(root, copy, symlinks=True, ignore=shutil.ignore_patterns(
-            ".git", "__pycache__", "*.fst", "*.vcd", "sim_build", "runs", "*.gds", "*.bit"))
+        # simulation outputs are left out, but not under evidence/ (board runs keep a runs/ folder there)
+        skip_gen = shutil.ignore_patterns(".git", "__pycache__", "*.fst", "*.vcd", "sim_build", "runs", "*.gds", "*.bit")
+
+        def skip(d, names):
+            rel = os.path.relpath(d, root)
+            if rel == "evidence" or rel.startswith("evidence" + os.sep):
+                return {n for n in names if n in (".git", "__pycache__")}
+            return skip_gen(d, names)
+        shutil.copytree(root, copy, symlinks=True, ignore=skip)
         cled = os.path.join(copy, os.path.relpath(ledger, root))
         real = {p.key() for p in _quiet_check(root, ledger, git_root)}
         base = {p.key() for p in _quiet_check(copy, cled, git_root)}

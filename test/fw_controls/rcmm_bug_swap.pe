@@ -1,0 +1,213 @@
+; 심은 버그 대조군: rcmm.pe 의 01 과 10 심볼을 송신·수신 모두 바꾼 사본, test_rcmm_tx 와 test_rcmm_rx 가 실패해야 함
+; Source: SB-Projects, Philips RC-MM Protocol (docs/sources.tsv, rcmm). Hart 0 only.
+;
+; Host:  [54h, 12, hi, lo] / [54h, 24, b2, b1, b0] -> send; A0h after the closing mark,
+;        then about 3.47 ms signal free time before anything else runs.
+;        E1h for another bit count or a 12-bit value above 0FFFh (LED untouched).
+; Line:  each message received on P1 -> [B0h, nbits, 2 or 3 bytes], unasked.
+;
+; Sender: one carrier period = 694 ticks (27.76 us, 36.02 kHz). Each period starts at a
+; twait; a mark period drives P0 high for 174 ticks (25 %), a space period leaves it low.
+; Receiver: marks and spaces are counted in units of 100 ticks (4 us) by a polling loop.
+; Windows (counts): header mark 77..130, data mark 23..66, spaces 00 54..84, 01 96..126,
+; 10 138..167, 11 179..209 (centre +- 60 us); 250 counts (1 ms) high ends a message.
+;
+; Registers: r0 scratch / byte, r1:r2:r3 value (24 bits), r4 count, r5 symbols,
+; r6 run length / delay, r7 delay / shin scratch.
+
+.equ LED, 0
+.equ RX, 1
+.equ PERIOD, 694          ; ticks of one carrier period
+.equ HIGHK, 172           ; djnz count: high for HIGHK + 2 ticks
+.equ UNITK, 93            ; djnz count: measuring loop = UNITK + 7 ticks = 100
+.equ FREEP, 125           ; periods of signal free time after a message
+
+        low LED
+idle:   rxb.nb r0
+        jnz cmd
+        shin r7, RX               ; Z = 1: P1 low, a mark starts
+        jz rxmsg
+        jmp idle
+
+; ---------------------------------------------------------------- host command
+cmd:    cmpi r0, 0x54
+        jnz idle                  ; anything else is ignored
+        rxb r0                    ; bit count
+        cmpi r0, 12
+        jz t12
+        cmpi r0, 24
+        jz t24
+earg:   ldi r0, 0xE1
+        txb r0
+        jmp idle
+t12:    rxb r2
+        rxb r3
+        cmpi r2, 16
+        jnc earg                  ; 12-bit value above 0FFFh
+        mov r1, r2                ; left align: shift 12 = one byte and 4 bits
+        mov r2, r3
+        ldi r3, 0
+        ldi r5, 4
+al4:    shl r3
+        rlc r2
+        rlc r1
+        djnz r5, al4
+        ldi r5, 6
+        jmp send
+t24:    rxb r1
+        rxb r2
+        rxb r3
+        ldi r5, 12
+
+; ---------------------------------------------------------------- sender
+send:   tset PERIOD
+        ldi r6, 15
+        call mark                 ; header
+        ldi r6, 10
+        call space
+sym:    ldi r6, 6
+        call mark
+        ldi r6, 10                ; 00: 10, 01: 16, 10: 22, 11: 28 periods
+        shl r3
+        rlc r2
+        rlc r1
+        jnc sb0
+        addi r6, 6        ; BUG: bit weights swapped (01 <-> 10)
+sb0:    shl r3
+        rlc r2
+        rlc r1
+        jnc sb1
+        addi r6, 12
+sb1:    call space
+        djnz r5, sym
+        ldi r6, 6
+        call mark                 ; closing mark
+        ldi r0, 0xA0
+        txb r0
+        ldi r6, FREEP
+        call space                ; signal free time
+        jmp idle
+
+; r6 periods with a carrier pulse each
+mark:   twait
+        high LED
+        ldi r7, HIGHK
+mk1:    djnz r7, mk1
+        low LED
+        djnz r6, mark
+        ret
+
+; r6 periods without
+space:  twait
+        djnz r6, space
+        ret
+
+; ---------------------------------------------------------------- receiver
+; P1 went low: header mark
+rxmsg:  call mmark
+        cmpi r4, 77
+        jc bad
+        cmpi r4, 131
+        jnc bad
+        call mspace
+        jc bad                    ; C = 1: no mark within 1 ms
+        cmpi r4, 54
+        jc bad
+        cmpi r4, 85
+        jnc bad
+        ldi r1, 0
+        ldi r2, 0
+        ldi r3, 0
+        ldi r5, 0
+rsym:   call mmark
+        cmpi r4, 23
+        jc bad
+        cmpi r4, 67
+        jnc bad
+        call mspace
+        jc rend                   ; quiet: that mark was the closing mark
+        cmpi r5, 12
+        jnc bad                   ; a 13th symbol
+        ldi r0, 0
+        cmpi r4, 54
+        jc bad
+        cmpi r4, 85
+        jc rs_ok
+        ldi r0, 2         ; BUG: 01 <-> 10
+        cmpi r4, 96
+        jc bad
+        cmpi r4, 127
+        jc rs_ok
+        ldi r0, 1
+        cmpi r4, 138
+        jc bad
+        cmpi r4, 168
+        jc rs_ok
+        ldi r0, 3
+        cmpi r4, 179
+        jc bad
+        cmpi r4, 210
+        jnc bad
+rs_ok:  shl r3
+        rlc r2
+        rlc r1
+        shl r3
+        rlc r2
+        rlc r1
+        or r3, r0
+        addi r5, 1
+        jmp rsym
+rend:   cmpi r5, 6
+        jz r12
+        cmpi r5, 12
+        jnz idle                  ; not 6 or 12 symbols: not a message
+        ldi r0, 0xB0
+        txb r0
+        ldi r0, 24
+        txb r0
+        txb r1
+        txb r2
+        txb r3
+        jmp idle
+r12:    ldi r0, 0xB0
+        txb r0
+        ldi r0, 12
+        txb r0
+        txb r2
+        txb r3
+        jmp idle
+
+; not a message: wait until P1 has been high for 1 ms, then idle
+bad:    shin r7, RX
+        jz bad                    ; still in a mark
+        call mspace
+        jnc bad                   ; another mark came
+        jmp idle
+
+; length of the mark now on P1 (low), in counts -> r4; 140 counts or more is bad
+mmark:  ldi r4, 0
+mm1:    shin r7, RX
+        jnz mm9                   ; high: the mark ended
+        addi r4, 1
+        cmpi r4, 140
+        jnc mm8
+        ldi r6, UNITK
+mm2:    djnz r6, mm2
+        jmp mm1
+mm8:    ldi r4, 255               ; too long: fails every window
+mm9:    ret
+
+; length of the space now on P1 (high), in counts -> r4; C = 1 when 250 counts pass
+mspace: ldi r4, 0
+ms1:    shin r7, RX
+        jz ms9                    ; low: next mark
+        addi r4, 1
+        cmpi r4, 250
+        jnc ms8                   ; C = 0 here: timeout
+        ldi r6, UNITK
+ms2:    djnz r6, ms2
+        jmp ms1
+ms8:    cmpi r4, 255              ; 250 - 255 borrows: C = 1
+        ret
+ms9:    cmpi r4, 0                ; r4 - 0: no borrow, C = 0
+        ret

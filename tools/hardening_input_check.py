@@ -10,7 +10,7 @@ this repository (default HEAD):
   1. the git tree of src/ and macro/ and the blob of info.yaml at REV equal the run's inputs
      (a git tree id depends only on the files under it, so equal ids mean the same files);
   2. the run's own stamp (src_tree.txt, written by tools/hard_gate.py stamp when the run
-     started) names the same src tree;
+     ended; the run script checked the commit and src/ when it started) names the same src tree;
   3. gl/, gds/ and lef/ at REV have the MD5 that the run's artifacts.md5 gives for its netlist,
      GDS and LEF;
   4. with --commit-id FILE (the commit_id.json of a flow run of this repository, such as the
@@ -30,8 +30,8 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-INPUTS = "evidence/hardening_input_a3aca5e2_20261222"
-RUN = "evidence/physical_rc1_6b7d6b93_20261221"
+INPUTS = "evidence/hardening_input_8c316b21_20261223"
+RUN = "evidence/physical_v4_9cae4381_20261223"
 OUTPUTS = [  # file in this repository, name in the run's artifacts.md5
     ("gl/tt_um_taehyun9999_protocol_emulator.v", "nl/tt_um_taehyun9999_protocol_emulator.nl.v"),
     ("gds/tt_um_taehyun9999_protocol_emulator.gds", "gds/tt_um_taehyun9999_protocol_emulator.gds"),

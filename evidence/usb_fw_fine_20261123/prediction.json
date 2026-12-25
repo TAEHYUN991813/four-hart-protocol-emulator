@@ -1,0 +1,10 @@
+{
+ "what": "test_usb_fs_fw_fine_sdf: firmware/usb_fs.pe with the FINE_PRE lines as its first lines, post-route SDF of the int8_su netlist (07_WT/int8_su_tdr, the submitted src/), GET_DESCRIPTOR(device, 64) after a bus reset",
+ "written": "2026-11-23, before the run",
+ "basis": "the same netlist and the same register writes measured on 2026-11-20 with FINE_PRE alone (int8_su_tdr_simv, test_usb_fs_fine_sdf): taps fast 0xc6/0x0d, typ 0xc4/0x09, slow 0xc3/0x06; paired 0.323 / 0.439 / 0.365 ns; next 0.346 / 0.462 / 0.387 ns; control without the fine bit 6.69 to 6.72 ns",
+ "prediction": {
+  "every corner": {"test": "PASS", "paired_ns_max": 0.5, "next_ns_max": 0.5, "se0_ns": [169.5, 170.1], "last_transition_to_se0_ns": [-0.3, 0.6]},
+  "word count": 446
+ },
+ "judgement": "AGREES when all three corners PASS and every number is inside its predicted range; the test's own limits are paired and next at most 1.0 ns, SE0 160 to 175 ns, TFDEOP -2 to 5 ns"
+}

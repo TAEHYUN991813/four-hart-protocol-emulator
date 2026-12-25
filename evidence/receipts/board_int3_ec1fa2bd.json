@@ -1,0 +1,39 @@
+{
+  "run": "board_int3_ec1fa2bd",
+  "claims": [
+    "C7"
+  ],
+  "proves": "The RTL of 422ec10 on the ZCU104 at 50 MHz passes the self test script once (sections 1 to 16) against the KD240 peer.",
+  "date": "2026-11-12T04:17+09:00 to 2026-11-12T04:25+09:00",
+  "commit": {
+    "id": "422ec100db480875b1342d1e8e2ad7fa648f38ba",
+    "branch": "int3",
+    "note": "built_from.txt"
+  },
+  "artifact": {
+    "kind": "FPGA bitstream",
+    "file": "02_FPGA_BUILD/zcu104_int3_1112/zcu104_pe.bit",
+    "md5": "ec1fa2bd832d67d5f4b49f0335bdd637"
+  },
+  "result": {
+    "summary": "VIO pass_count 0x117 (279), fail_count 0, fail_section 0; ILA_OK for the ZCU104 UART, SPI and I2C captures; WNS 7.074 ns, WHS 0.012 ns",
+    "pass": 279,
+    "fail": 0
+  },
+  "reproduce": "build the bit with fpga/zcu104/build.tcl from 422ec10, then int3_board_test_h.sh (two boards, machine paths inside)",
+  "notes": "One pass of the self test, not an 8-hour run. The SRAMs are block RAM on the FPGA. The decode ends with a traceback because the KD240-side I2C capture is not written by this ILA script (same as board_1110e_selftest). board_run.log and fpga_build_tail.log are the captured outputs of the run and build jobs.",
+  "files": {
+    "board_int3_ec1fa2bd/bitstream.sha256": "80f2df6cbc1c57ca503c3ed0244ffefdc9e426ebceafdfe86bef48dcbbe2c908",
+    "board_int3_ec1fa2bd/board_run.log": "aa033c55719f076927589660807d9f13b74da1efb5b61de0ea92b4e7f379c249",
+    "board_int3_ec1fa2bd/built_from.txt": "0d67b9104d98da33eca9ad4d5e7b741ad2ea21666103379429c32c9152dce600",
+    "board_int3_ec1fa2bd/fpga_build_tail.log": "3d5d8bd4dd2bf98bfaf00e70c890fc0777478996b138330cbdf0f55f772fdee4",
+    "board_int3_ec1fa2bd/ila/zcu_i2c.csv": "b04f1a18884db62b7002ff0e348a1c1b9bdef01545cd823dd46d42672e7388c1",
+    "board_int3_ec1fa2bd/ila/zcu_spi.csv": "c57ffb984c32a504ac040e5e082219aef9e3d4b38c90b0bed62bccd4a5fb7c05",
+    "board_int3_ec1fa2bd/ila/zcu_uart.csv": "6d6180b276c2115a786c4107d249b6014a3280cc09c55dfbeeabc9193b216406",
+    "board_int3_ec1fa2bd/ila_stdout.log": "8056291165d04cd7e59e8282655ea66c9f1173ce1268d0a9a9866cc7ed627b47",
+    "board_int3_ec1fa2bd/int3_board_test_h.sh": "e9fd03ec694eece639cd8c881e5c52a0dda4c57ecb4d09cbf92908e9bb563cc0",
+    "board_int3_ec1fa2bd/timing_summary.rpt": "aa5235f1a9e44d0e9b4b9c6165b30d6b997f91c2d4055f605de3e5bf5515702b",
+    "board_int3_ec1fa2bd/utilization.rpt": "607fbc4c9ada9e34ff0d4ca532eed348ac346666b07d60777b363df2a9abb0e9"
+  },
+  "outside": []
+}

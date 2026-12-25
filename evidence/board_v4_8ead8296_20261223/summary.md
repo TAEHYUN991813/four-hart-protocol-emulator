@@ -1,0 +1,15 @@
+# The v4 design on the ZCU104 (replayer bit 8ead8296), 2026-12-23
+
+This is an FPGA emulation of the RTL in `src/` (`RTL_REV` `0x10`, tree `8c316b21`), not a measurement of a chip: silicon timing, supply and temperature are not seen. The bit was built for clock regions Y0 to Y3 of this project's ZCU104, like the v2 bits, and was checked before loading (`BIT_ACCEPT PASS`, md5 `8ead829630165cd6dbc4a3b185615acc`, `registration/BIT_MD5`).
+
+Only the verdict lines, the registrations and the hashes are kept here. The captures, the per-row files and the logs stay on the work machine; every file of each original run is listed with its SHA-256 in `runs/<run>/original_files.sha256`, hashed before any change. `README.md` says which strings were replaced. The registrations are `registration/PREREG_board_v4.md` and ADD2 with their time stamps, and the time stamp of ADD1 (its text names tools of the work folder and is left out, SHA-256 in `_subs.txt`); `registration/RESULT_board_v4_A.md` is the result as written in the work folder (in Korean).
+
+| Item | Result | Run |
+|---|---|---|
+| Stage A, first attempt (registered rows `055_jtag_idcode`, `000_abz`, `v4_pel_host`, `v4_pel_rate`, `v4_dummy`, six negative controls) | **FAIL**: `V4_RUN FAIL fail ['v4_pel_host']`, 113 mismatches from clock 211,794. Cause: the expected values came from an RTL simulation whose delay model gives `dlyr.cal` 153; the board reads 46. The run stopped after run 1 | `board_v4_8ead8296_A_20261223_0724`, diagnosis `v4_diag_8ead8296_20261223_0728` (`V4_DIAG PASS`, 33 lines) |
+| What changed before the second attempt (ADD1, stamped before it started) | the expected values made again from the same tree with `-DSYNTHESIS` (the delay cells without the RTL delay model); against the old ones they differ only in the 720 clocks of the two `dlyr.cal` replies of `v4_pel_host` (one bit, 0x100); no row was cut, no read was taken out of the judgement; judges, tolerance, replay tables, bit and rows unchanged | `registration/PREREG_board_v4_ADD1.md` |
+| Stage A, second attempt | `BOARD_V4_END PASS 2 of 2 runs`: every registered row PASS in both runs (`v4_pel_host` 775 of 776 states, 0 mismatches; `v4_pel_rate` 6,421 of 6,421; `v4_dummy` 9,027 of 9,027), the three expected-value negatives FAIL and the three input negatives CONTROL_OK at their predicted first mismatch, as registered; `dlyr.cal` 46 as predicted in ADD1 | `board_v4_8ead8296_Ar2_20261223_0832`, diagnosis `v4_diag_8ead8296_20261223_0832` |
+| Stage B: the v2 replay rows on the v4 bit (reported, not part of the stage A verdict) | 132 rows (130 distinct; the positive controls `000_abz` and `055_jtag_idcode` in both batches): **PASS 131, FAIL 0, NOTRUN 1** (`125_tmp102`, the JTAG cable was not listed by the hardware server when its ILA was to be armed) | `board_v4_8ead8296_B_20261223_0855` |
+| Stage B rerun (ADD2, stamped before it ran): `055_jtag_idcode`, `000_abz`, `125_tmp102` | 3 of 3 PASS | `board_v4_8ead8296_Brerun_20261223_1216` |
+
+Supply: the largest VCCINT in the runs is 5,000 mA (stage B), no alarm. The probes are inside the FPGA: pin voltages and external parts are not seen.

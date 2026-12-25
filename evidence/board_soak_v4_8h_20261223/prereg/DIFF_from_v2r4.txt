@@ -1,0 +1,141 @@
+=== <work>/GATE/v2_20261220/soak_v2/soak_v2r4.sh -> soak_v4.sh (같으면 차이 줄 없음)
+2,3c2,3
+< # v2 비트 soak 실행기 r4(12-22 지휘, soak_v2r3.sh 사본 + PREREG_SOAK_V2_ADD4): 비트 적재 중의 fpga 상태는 다시 읽고 판정. 그 밖은 r3 와 같음
+< # usage: [PRECHECK_ONLY=1] [SOAK_HOURS=8] soak_v2r4.sh    PREREG: PREREG_SOAK_V2.md + PREREG_SOAK_V2_ADD1.md, ADD2, ADD3, ADD4
+---
+> # v4 재생 비트(8ead8296, RTL_REV 0x10)의 8 시간 soak 실행기: soak_v2r4.sh 사본, 비트·행·폴더와 더 엄한 시작 검사만 다름(DIFF_from_v2r4.md)
+> # usage: [PRECHECK_ONLY=1] [SOAK_HOURS=8] soak_v4.sh    PREREG: PREREG_soak_v4.md (rules of PREREG_SOAK_V2.md, ADD1 to ADD4)
+6,8c6,9
+< R=<work>; S=$R/GATE/v2_20261220/soak_v2; Y=$R/GATE/v2_20261220/zcu104_g_y03
+< BITA=$R/02_FPGA_BUILD/zcu104_demo_v2c1c2_886ffd37_y03_20261222                       # v2 y03 e3, b9921653 (C2 PADS)
+< BITR=$R/02_FPGA_BUILD/zcu104_allproto_play256k_rep_noY72_v2c1c2_886ffd37_y03_20261222  # replay v2 y03, 278a2d1c (055, 000)
+---
+> R=<work>; S=$R/GATE/v3v4_20261222/soak_v4; V2S=$R/GATE/v2_20261220/soak_v2; Y=$R/GATE/v2_20261220/zcu104_g_y03
+> BITR=$R/02_FPGA_BUILD/zcu104_allproto_play256k_rep_v4_8c316b21_y03_20261223  # replay v4 y03, 8ead8296 (replay rows)
+> BITA=$BITR; BITMD5=8ead829630165cd6dbc4a3b185615acc                          # C2 PADS on the same bit: it has the same PADS model, no v4 demo bit exists
+> ROWS5="055_jtag_idcode 000_abz v4_pel_host v4_pel_rate v4_dummy"
+13c14
+< SOAK_DIR=$S; source $S/soak_v2r3_lib.sh; source $S/soak_v2r4_lib.sh
+---
+> SOAK_DIR=$S; source $S/soak_v4_lib.sh; source $S/soak_v2r4_lib.sh
+22,26c23,29
+<   for b in $BITA/zcu104_demo_e3_strip.bit $BITR/zcu104_demo_y03_strip.bit $IDLE; do allow_local $b || ok=0; done
+<   [ -f $BITA/BIT_ACCEPTED_b9921653 ] && [ -f $BITR/BIT_ACCEPTED_278a2d1c ] && echo "ACCEPTED_OK b9921653 278a2d1c" || { echo "PRE_FAIL BIT_ACCEPTED missing"; ok=0; }
+<   PRECHECK_ONLY=1 bash $S/run_c2_pads_soak.sh $BITA | tail -1 | grep -q PRECHECK_PASS && echo "C2_PRECHECK_PASS" || { echo "PRE_FAIL c2 precheck"; ok=0; }
+<   ( cd /tmp && Y03_BITF=zcu104_demo_y03_strip.bit Y03_LTXF=zcu104_demo_y03.ltx ROWS=v2g_055_000_rows.tsv PRECHECK_ONLY=1 REPLAY_OUT=$S/precheck_replay_out \
+<       bash $Y/run_replay_v2_y03.sh $BITR 2>&1 | tail -1 ) | grep -q PRECHECK_PASS && echo "REPLAY_PRECHECK_PASS" || { echo "PRE_FAIL replay precheck"; ok=0; }
+---
+>   ( cd $S && LC_ALL=C sha256sum -c --quiet SHA256SUMS_soak_v4.txt ) && echo "SHA_OK SHA256SUMS_soak_v4.txt" || { echo "PRE_FAIL a registered file changed"; ok=0; }
+>   [ "$(md5sum < $BITR/zcu104_demo_y03_strip.bit | cut -c1-32)" = $BITMD5 ] && echo "BIT_OK $BITMD5" || { echo "PRE_FAIL the bit is not $BITMD5"; ok=0; }
+>   for b in $BITR/zcu104_demo_y03_strip.bit $IDLE; do allow_local $b || ok=0; done
+>   [ -f $BITR/BIT_ACCEPTED_8ead8296 ] && echo "ACCEPTED_OK 8ead8296" || { echo "PRE_FAIL BIT_ACCEPTED missing"; ok=0; }
+>   PRECHECK_ONLY=1 bash $S/run_c2_pads_soak_v4.sh $BITA | tail -1 | grep -q PRECHECK_PASS && echo "C2_PRECHECK_PASS" || { echo "PRE_FAIL c2 precheck"; ok=0; }
+>   ( cd /tmp && Y03_BITF=zcu104_demo_y03_strip.bit Y03_LTXF=zcu104_demo_y03.ltx ROWS=v4_rows_r2.tsv PRECHECK_ONLY=1 REPLAY_OUT=$S/precheck_replay_out \
+>       bash $S/run_replay_v4_soak.sh $BITR $ROWS5 2>&1 | tail -1 ) | grep -q PRECHECK_PASS && echo "REPLAY_PRECHECK_PASS" || { echo "PRE_FAIL replay precheck"; ok=0; }
+52c55
+<     python3 $S/judge_replay_r3.py $S/tests_r3/${cs%:*} > /dev/null; w2=$?; [ -d $S/tests_r3/${cs%:*} ] && [ $w2 = ${cs#*:} ] && n3=$((n3 + 1)) || { echo "PRE_FAIL r3 rule ${cs%:*} -> $w2"; ok=0; }; done
+---
+>     python3 $S/judge_replay_v4.py $S/tests_r3/${cs%:*} > /dev/null; w2=$?; [ -d $S/tests_r3/${cs%:*} ] && [ $w2 = ${cs#*:} ] && n3=$((n3 + 1)) || { echo "PRE_FAIL r3 rule ${cs%:*} -> $w2"; ok=0; }; done
+53a57,60
+>   # v4: the replay judge with the three v4 rows, on real v4 board results and cut or changed copies of them
+>   local n5=0; for cs in real_ar2:0 real_a1_fail:1 v4_cable:10 v4_missing:1 v4_invalid:1 v4_partial:1; do
+>     python3 $S/judge_replay_v4.py $S/tests_v4/${cs%:*} > /dev/null; w2=$?; [ -d $S/tests_v4/${cs%:*} ] && [ $w2 = ${cs#*:} ] && n5=$((n5 + 1)) || { echo "PRE_FAIL v4 rows ${cs%:*} -> $w2"; ok=0; }; done
+>   [ $ok = 1 ] && echo "V4_ROWS_SELFTEST_PASS $n5 of 6 cases"
+78c85
+< if [ -n "${PRECHECK_ONLY:-}" ]; then pre && { echo "SOAK_V2_PRECHECK_PASS (board untouched)"; exit 0; } || { echo "SOAK_V2_PRECHECK_FAIL"; exit 2; }; fi
+---
+> if [ -n "${PRECHECK_ONLY:-}" ]; then pre && { echo "SOAK_V4_PRECHECK_PASS (board untouched)"; exit 0; } || { echo "SOAK_V4_PRECHECK_FAIL"; exit 2; }; fi
+79a87,88
+> [ -f $S/SHA256SUMS_soak_v4.txt.ots ] || { echo "STOP: PREREG_soak_v4 is not stamped (SHA256SUMS_soak_v4.txt.ots missing)"; exit 2; }
+> [ -e /tmp/jane_zcu104.owner ] && { echo "STOP: the board has an owner: $(cat /tmp/jane_zcu104.owner)"; exit 2; }
+82,83c91,92
+< O=$R/40_BOARD_EVIDENCE_20261119/soak_v2r4_$(date +%Y%m%d_%H%M); mkdir -p $O/03_logs $O/05_scripts $O/cycles
+< cp $0 $S/mon_eval.py $S/run_c2_pads_soak.sh $S/PREREG_SOAK_V2.md $S/PREREG_SOAK_V2_ADD1.md $S/PREREG_SOAK_V2_ADD2.md $S/PREREG_SOAK_V2_ADD3.md $S/PREREG_SOAK_V2_ADD4.md $S/judge_replay_r3.py $S/soak_v2r3_lib.sh $S/soak_v2r4_lib.sh $S/../zcu104_g_y03/pin_gate_y03.sh $O/05_scripts/
+---
+> O=$R/40_BOARD_EVIDENCE_20261119/soak_v4_$(date +%Y%m%d_%H%M); mkdir -p $O/03_logs $O/05_scripts $O/cycles
+> cp $0 $S/mon_eval.py $S/run_c2_pads_soak_v4.sh $S/run_replay_v4_soak.sh $S/PREREG_soak_v4.md $S/SHA256SUMS_soak_v4.txt $V2S/PREREG_SOAK_V2*.md $S/judge_replay_v4.py $S/soak_v4_lib.sh $S/soak_v2r4_lib.sh $Y/pin_gate_y03.sh $O/05_scripts/
+86c95
+< echo "sub3 v2 soak pid $$ start $(date -d @$START '+%F %T') end_by $(date -d @$END '+%F %T') ($O)" > /tmp/jane_zcu104.owner
+---
+> echo "v4 soak pid $$ start $(date -d @$START '+%F %T') end_by $(date -d @$END '+%F %T') ($O)" > /tmp/jane_zcu104.owner
+110a120
+>   [ $2 = 0 ] && [ -e $STOPF ] && set -- "STOP $(cat $STOPF) after the last step" 6   # v4: a stop in the last seconds must not end as PASS
+118c128
+< real_replay() { step REPLAY$([ "${1##*/}" = replay_r1 ] && echo _R1) $1.out env Y03_BITF=zcu104_demo_y03_strip.bit Y03_LTXF=zcu104_demo_y03.ltx ROWS=v2g_055_000_rows.tsv REPLAY_OUT=$1 bash $Y/run_replay_v2_y03.sh $BITR; }
+---
+> real_replay() { step REPLAY$([ "${1##*/}" = replay_r1 ] && echo _R1) $1.out env Y03_BITF=zcu104_demo_y03_strip.bit Y03_LTXF=zcu104_demo_y03.ltx ROWS=v4_rows_r2.tsv REPLAY_OUT=$1 bash $S/run_replay_v4_soak.sh $BITR $ROWS5; }
+123c133
+<   step C2_PADS $C/c2.out env C2_OUT=$C/c2 bash $S/run_c2_pads_soak.sh $BITA
+---
+>   step C2_PADS $C/c2.out env C2_OUT=$C/c2 bash $S/run_c2_pads_soak_v4.sh $BITA
+=== <work>/GATE/v2_20261220/soak_v2/soak_v2r3_lib.sh -> soak_v4_lib.sh (같으면 차이 줄 없음)
+1,2c1,2
+< # soak_v2r1 의 재생 단계와 INFRA_RETRY 규칙(PREREG_SOAK_V2_ADD1.md): 실제 실행기와 시험이 같은 함수를 씀
+< # replay_cycle <cycle dir>: calls "$REPLAY_CMD <out dir>" once, and once more only when judge_replay_r3.py says INFRA.
+---
+> # [v4 soak 사본 12-23: 판정기 이름만 judge_replay_v4.py 로 바꿈] soak 의 재생 단계와 INFRA_RETRY 규칙(PREREG_SOAK_V2_ADD1.md): 실제 실행기와 시험이 같은 함수를 씀
+> # replay_cycle <cycle dir>: calls "$REPLAY_CMD <out dir>" once, and once more only when judge_replay_v4.py says INFRA.
+9c9
+<   w=$(python3 $SOAK_DIR/judge_replay_r3.py $C/replay); v=$?
+---
+>   w=$(python3 $SOAK_DIR/judge_replay_v4.py $C/replay); v=$?
+16c16
+<   w=$(python3 $SOAK_DIR/judge_replay_r3.py $C/replay_r1); v=$?
+---
+>   w=$(python3 $SOAK_DIR/judge_replay_v4.py $C/replay_r1); v=$?
+=== <work>/GATE/v2_20261220/soak_v2/soak_v2r4_lib.sh -> soak_v2r4_lib.sh (같으면 차이 줄 없음)
+=== <work>/GATE/v2_20261220/soak_v2/mon_eval.py -> mon_eval.py (같으면 차이 줄 없음)
+=== <work>/GATE/v2_20261220/soak_v2/judge_replay_r3.py -> judge_replay_v4.py (같으면 차이 줄 없음)
+2,5c2,5
+< # soak_v2r1 의 재생 단계 판정: RESULT_lines 와 ila.log 를 읽어 PASS, INFRA(JTAG 케이블 끊김으로만 NOTRUN), FAIL 로 가르는 도구
+< """usage: judge_replay.py <replay out dir>      prints REPLAY_PASS | REPLAY_INFRA <rows> | REPLAY_FAIL <reason>; exit 0 / 10 / 1
+< Rows: 055_jtag_idcode and 000_abz (ROWS=v2g_055_000_rows.tsv). Rules (PREREG_SOAK_V2_ADD1.md, fixed before soak data):
+<   PASS   both rows have an ALLPROTO line with PASS (or BOARD_OWN_JUDGE:PASS) and no INVALID line
+---
+> # [v4 soak 사본 12-23: 행 목록에 v4 세 행을 더한 것만 judge_replay_r3.py 와 다름] soak 재생 단계 판정: RESULT_lines 와 ila.log 를 읽어 PASS, INFRA(JTAG 케이블 끊김으로만 NOTRUN), FAIL 로 가르는 도구
+> """usage: judge_replay_v4.py <replay out dir>      prints REPLAY_PASS | REPLAY_INFRA <rows> | REPLAY_FAIL <reason>; exit 0 / 10 / 1
+> Rows: 055_jtag_idcode, 000_abz and the v4 rows v4_pel_host, v4_pel_rate, v4_dummy (ROWS=v4_rows_r2.tsv). Rules (PREREG_SOAK_V2_ADD1.md, fixed before soak data):
+>   PASS   all five rows have an ALLPROTO line with PASS (or BOARD_OWN_JUDGE:PASS) and no INVALID line
+14c14
+< ROWS = ("055_jtag_idcode", "000_abz")
+---
+> ROWS = ("055_jtag_idcode", "000_abz", "v4_pel_host", "v4_pel_rate", "v4_dummy")
+=== <work>/GATE/v2_20261220/soak_v2/run_c2_pads_soak.sh -> run_c2_pads_soak_v4.sh (같으면 차이 줄 없음)
+2c2
+< # [12-22 soak 사본: 출력 폴더만 C2_OUT 로 받음, 그 밖은 run_c2_pads_y03.sh 와 같음] [12-22 y03 사본] v2 y03 비트(strip OK)를 허용 목록 검사 뒤 보드에 적재해 C2 PADS 시험(c2_pads.py)을 돌리고 y03 쉼 비트로 돌리는 실행기
+---
+> # [12-23 v4 soak 사본: 비트·탐침 이름 기본값을 v4 재생 비트로, c2_pads.py(RTL_REV 0x10) 폴더를 soak_v4 로 바꾼 것만 run_c2_pads_soak.sh 와 다름] [12-22 soak 사본: 출력 폴더만 C2_OUT 로 받음, 그 밖은 run_c2_pads_y03.sh 와 같음] [12-22 y03 사본] v2 y03 비트(strip OK)를 허용 목록 검사 뒤 보드에 적재해 C2 PADS 시험(c2_pads.py)을 돌리고 y03 쉼 비트로 돌리는 실행기
+6c6
+< BITF=${Y03_BITF:-zcu104_demo_e3_strip.bit}; LTXF=${Y03_LTXF:-zcu104_demo_e3.ltx}   # y03: the strip-OK bit and its probes in the build dir
+---
+> BITF=${Y03_BITF:-zcu104_demo_y03_strip.bit}; LTXF=${Y03_LTXF:-zcu104_demo_y03.ltx}   # y03: the strip-OK bit and its probes in the build dir
+10c10
+< HP=$R/BOARD_STAGE_PIPELINE/rerun_6_1_57bd080c_20261208/host_preset; V=$R/07_WT/v2_c1c2_20261220; D=$R/GATE/v2_20261220/stageG_sub2
+---
+> HP=$R/BOARD_STAGE_PIPELINE/rerun_6_1_57bd080c_20261208/host_preset; V=$R/07_WT/v2_c1c2_20261220; D=$R/GATE/v3v4_20261222/soak_v4
+=== <work>/GATE/v2_20261220/stageG_sub2/c2_pads.py -> c2_pads.py (같으면 차이 줄 없음)
+1c1
+< # v2 C2 핀 경합 플래그를 ZCU104 보드에서 PADS 레지스터(P4~P7 wired-AND 모델)로 끌어 CONT_R(0x35)로 읽는 보드 실행기
+---
+> # [v4 soak 사본 12-23: RTL_REV 기대값 0x0E -> 0x10 만 다름] v2 C2 핀 경합 플래그를 ZCU104 보드에서 PADS 레지스터(P4~P7 wired-AND 모델)로 끌어 CONT_R(0x35)로 읽는 보드 실행기
+55c55
+< if rev != 0x0E:
+---
+> if rev != 0x10:
+=== <work>/GATE/v2_20261220/stageG_sub2/c2_image.json -> c2_image.json (같으면 차이 줄 없음)
+=== <work>/GATE/v2_20261220/stageG_sub2/build_c2_image.py -> build_c2_image.py (같으면 차이 줄 없음)
+=== <work>/GATE/v3v4_20261222/board_v4/run_replay_v4_r3_y03.sh -> run_replay_v4_soak.sh (같으면 차이 줄 없음)
+1a2
+> # [v4 soak 사본 12-23] run_replay_v4_r3_y03.sh 에서 ILA 무장 전 자체 재시도 조건만 v2 soak r4 의 실행기(run_replay_v2_y03.sh)와 같게 되돌림(44-199 는 여기서 다시 하지 않고 soak 의 INFRA_RETRY 로 셈)
+126c127
+<     for i in $(seq 1 120); do grep -q "ARMED\|ILA_PROBE\|SQ_PROBE\|CABLE_NOT_ONE\\|'connect_hw_server' failed\|Labtoolstcl 44-199" $O/03_logs/${job}_w$w.ila.log 2>/dev/null && break; timeout 1 tail -f /dev/null; done
+---
+>     for i in $(seq 1 120); do grep -q "ARMED\|ILA_PROBE\|SQ_PROBE\|CABLE_NOT_ONE\\|'connect_hw_server' failed" $O/03_logs/${job}_w$w.ila.log 2>/dev/null && break; timeout 1 tail -f /dev/null; done
+128c129
+<     grep -q "'connect_hw_server' failed\|Labtoolstcl 44-199" $O/03_logs/${job}_w$w.ila.log || break   # ADD1 r2: 44-199 before arming too
+---
+>     grep -q "'connect_hw_server' failed" $O/03_logs/${job}_w$w.ila.log || break
+131c132
+<     echo "$(date +%T) RETRY ${job}_w$w connect_hw_server or 44-199 failed before arming (try $try of 3, log ${job}_w$w.ila.try$try.log), again in 5 s" | tee -a $O/03_logs/retry.log
+---
+>     echo "$(date +%T) RETRY ${job}_w$w connect_hw_server failed before arming (try $try of 3, log ${job}_w$w.ila.try$try.log), again in 5 s" | tee -a $O/03_logs/retry.log

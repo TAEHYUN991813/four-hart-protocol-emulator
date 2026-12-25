@@ -236,6 +236,7 @@ async def test_pic_target_session(dut):
     cfg2 = await p.read_words(0x8000, 11)
     assert cfg2[1] == 0x1234 and cfg2[7] == 0x3FE4 and cfg2[6] == dev, f"after programming {cfg2}"
     lat = dat_checks(p)
+    assert lat <= 20, lat   # docs/picicsp.md: read data at most 20 clocks after an ICSPCLK rise
     assert all(p.oe), "ICSPDAT not driven at the first fall of a read"
     await p.exit()
     assert int(dut.uio_oe.value) >> DAT & 1 == 0

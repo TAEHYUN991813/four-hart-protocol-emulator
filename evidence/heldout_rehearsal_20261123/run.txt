@@ -1,0 +1,39 @@
+== round arithmetic
+round 6662846 at 2026-11-22T03:00:00Z
+round 6703166 at 2026-12-06T03:00:00Z
+== randomness = sha256(signature) on all three endpoints
+round_6662846_api.drand.sh.json 6662846 True 91324b3d4e20c923
+round_6662846_api2.drand.sh.json 6662846 True 91324b3d4e20c923
+round_6662846_drand.cloudflare.com.json 6662846 True 91324b3d4e20c923
+== rehearsal commitment (same list and tool, past round)
+wrote c.json, sha256 3905d6f0480baa897d23e03a822c55a8ec638248e8d42dacf9ba3e7477d2cd51
+same as rehearsal_commitment.json
+== draw twice
+wrote a.json
+picks: lldp c2 smpte_ltc em4100 mbus lanc ds1302 cbm_iec
+wrote b.json
+picks: lldp c2 smpte_ltc em4100 mbus lanc ds1302 cbm_iec
+both records identical to rehearsal_record_a.json
+== independent implementation
+seed=hex text      forward: kcs c2 tcp_echo cctalk lanc dht22 tm1638 sbw
+seed=hex text      backward: kcs sbw lldp lanc hx711 pocsag ds1302 seatalk1
+seed=raw 32 bytes  forward: lldp c2 smpte_ltc em4100 mbus lanc ds1302 cbm_iec
+seed=raw 32 bytes  backward: lldp sbw em4100 c2 smpte_ltc dht22 loconet mbus
+== controls of the draw
+picks: tm1638 psx_pad seatalk1 psram_qpi tpi dht22 mdb wol
+FAIL: round 6662847 given, the commitment fixed 6662846
+== verify (without --git: the result-commit control needs the scratch commit, see README)
+-- rehearsal_record_a.json
+FAIL: freeze.tag_utc (or chosen_utc) missing or not a UTC time
+verify: FAIL
+-- rehearsal_record_filled.json
+verify: PASS
+-- controls/ctl_late_tag.json
+FAIL: freeze 2026-11-23T00:00:00Z is not before the draw 2026-11-22T03:00:00Z
+verify: FAIL
+-- controls/ctl_swapped_picks.json
+FAIL: picks ['c2', 'lldp', 'smpte_ltc', 'em4100', 'mbus', 'lanc', 'ds1302', 'cbm_iec'] differ from the draw ['lldp', 'c2', 'smpte_ltc', 'em4100', 'mbus', 'lanc', 'ds1302', 'cbm_iec']
+verify: FAIL
+-- controls/ctl_pass_no_commit.json
+FAIL: lldp: pass without commits
+verify: FAIL

@@ -1,0 +1,46 @@
+{
+  "run": "official_ci_v2_51045212783",
+  "claims": [
+    "C6"
+  ],
+  "proves": "The official Tiny Tapeout GDS action, run on a GitHub-hosted runner for the public copy of the v2 design (commit 5c7a7d73, src a3aca5e2), made the same layout as the local v2 run: the OAS, the placed and routed netlist and the LEF are byte for byte the same, the GDS is the same with the time fields of its BGNLIB and BGNSTR records blanked, the SPEF with its DATE line left out, and 253 of the 263 metrics are equal (the other 10 are run times); its precheck passed 10 of 10",
+  "date": "2026-12-22T11:24:51Z to 2026-12-22T15:54:59Z (gds job)",
+  "commit": {
+    "id": "5c7a7d73",
+    "branch": "-",
+    "note": "the public copy of the v2 design; its src/ is the tree a3aca5e2 of 6b7d6b93. Compared with the local LibreLane 3.1.0rc1 run of 6b7d6b93 (07_WT/v2_nop0_m2adj_20261221/tt_submission), the run whose GDS, LEF and netlist are those of this repository (gds/, lef/, gl/)"
+  },
+  "artifact": {
+    "kind": "GitHub Actions artifacts of the gds workflow",
+    "workflow_run": "51045212783 (workflow_dispatch)",
+    "jobs": {
+      "gds": "success, 2026-12-22T11:24:51Z to 15:54:59Z",
+      "precheck": "success, 10 of 10 (precheck_results.md, precheck_results.xml)",
+      "viewer": "failure (GitHub Pages deployment), so GitHub shows the run as failed",
+      "gl_test": "success, 2026-12-22T15:55:01Z to 16:32:38Z, TESTS=19 PASS=19 FAIL=0, the same simulated time as the local gate-level run (12869300.02 ns); read from the job by the director's session (GATE/v2_20261220/public_ci_51045212783/RESULT_ADD1.md), log not copied"
+    },
+    "downloads": "tt_submission (sha256 da86704d..., the digest GitHub shows) and precheck_reports (978dbe1f..., the digest GitHub shows); artifacts.sha256"
+  },
+  "result": {
+    "summary": "CMP_CI PASS: gds SAME (346 time fields blanked on each side), oas SAME, v SAME, lef SAME, nom.spef SAME (one DATE line left out on each side), metrics 263 and 263 with no difference but 10 run-time keys; precheck 10 of 10. gds, precheck and gl_test (19 of 19) passed; viewer failed on the Pages deployment, so the run is shown as failed",
+    "gds": "SAME",
+    "oas": "SAME",
+    "netlist": "SAME",
+    "lef": "SAME",
+    "spef": "SAME",
+    "precheck_pass": 10,
+    "precheck_checks": 10,
+    "gl_tests": 19,
+    "gl_pass": 19
+  },
+  "reproduce": "gh run download 51045212783 -n tt_submission -n precheck_reports (in the public repository), then python3 cmp_ci.py <tt_submission of the download> <local tt_submission> tt_um_taehyun9999_protocol_emulator",
+  "notes": "cmp_ci.py and the first comparison by the director's session (GATE/v2_20261220/public_ci_51045212783); cmp_ci.txt here is sub3's rerun on a fresh extraction of the downloaded tt_submission.zip, identical to the director's output. The same tool versions on both sides (LibreLane 3.1.0rc1, PDK e73adb40); it says nothing about v3 or v4.",
+  "outside": [],
+  "files": {
+    "official_ci_v2_51045212783/artifacts.sha256": "4cf943c2927ee9cb2b61285bc213cb0aca2204d94168e18ec5a5c576f04167ea",
+    "official_ci_v2_51045212783/cmp_ci.py": "0277b0ea3fcced43622f956e09ef62095b40263fcc7f9f421927a24d85911a92",
+    "official_ci_v2_51045212783/cmp_ci.txt": "0a508063a07243a28d412d78b5d5525be51971f6ac1c86870484966b5185ad55",
+    "official_ci_v2_51045212783/precheck_results.md": "9e7d59447bbdb965b8dc26916347996f52aba83101cf9e5e3ce46065c4cda20a",
+    "official_ci_v2_51045212783/precheck_results.xml": "0d12bee3777176d2f1a149ed11802ba667512bc29239f7ecf4809b6c6164a014"
+  }
+}

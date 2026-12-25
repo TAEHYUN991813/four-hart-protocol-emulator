@@ -1,0 +1,19 @@
+<!-- v2 swap_shmwe 재생(보충)의 결과 (sub2, 2026-12-24 01:09:52 KST). 등록 PREREG_v2_shmwe_replay_sub2.md(00:37:49), ADD1(00:57:11) -->
+# RESULT (보충): v2 netlist a00336ae 의 swap_shmwe, 재생
+
+v2 의 스크립트 판정(formal/logs/equiv_gl_20261222/mutants_a00336ae: swap_shmwe KILLED-UNDECIDED, 3,600 s 와 14,400 s 두 번)은 바꾸지 않고 이 결과를 덧붙입니다. v2 의 src 와 macro 는 바꾸지 않았습니다.
+
+입력: v2 RTL(fb0b0655, src a3aca5e2)로 돌린 test_shm_host_read_ahead(TESTS=1 PASS=1), dump 를 miter 입력으로 좁혀 332,799 step. u_shm 의 읽은 값은 1.063 ms 부터 84 번 바뀝니다.
+
+| miter | md5 | netlist md5 (v2 실행과 같음) | bad 첫 1 | bad 1 인 step 수 | cons 첫 1 |
+|---|---|---|---|---|---|
+| identity | a5c48762 | a00336ae | 없음 | 0 | 없음 |
+| swap_txsr0 (등록 대조) | 2beee742 | debb6e72 | 없음 | 0 | 없음 |
+| swap_paddr0 (ADD1 대조) | 03387854 | 9abb1954 | 735 | 166,416 | 없음 |
+| swap_shmaddr0 (ADD1 대조) | 5aae082e | 3c3a6a45 | 13 | 11,952 | 없음 |
+| swap_shmwe | eb79d80c | 87db886e | 733 | 5,826 | 없음 |
+
+- 처음 등록한 조건(대조 swap_txsr0 의 bad 가 1)은 충족하지 못했습니다. swap_txsr0 은 0 이었습니다(이 시험에 DATA_RD 명령이 없는 것이 까닭으로 보이나 확인하지 않음).
+- 그래서 identity, swap_txsr0, swap_shmwe 의 결과를 본 뒤, 더한 두 대조의 결과가 나오기 전에 ADD1(도장 00:57:11)로 대조 둘을 더했습니다. 둘 다 bad 1, cons 0 이므로 재생기는 이 입력에서 다름을 봅니다.
+- 따라서 v2 swap_shmwe 는 리셋부터의 반례가 있습니다: step 733 에서 bad 1, 그때까지 cons 0. 같은 734 step 에서 identity 는 bad 0 이고, aigrun2 와 aigsim 이 같은 값을 냅니다.
+- 반례 입력 열(734 줄)과 miter: cex_v2/(stim.sha256). 다시 보기: xz -dk 뒤 aigsim swap_shmwe_miter.aig swap_shmwe_734.stim 의 마지막 줄 셋째 칸이 10.

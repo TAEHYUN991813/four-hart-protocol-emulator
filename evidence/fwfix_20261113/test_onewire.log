@@ -1,0 +1,47 @@
+rm -f results.xml
+"make" -f /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/Makefile results.xml
+make[1]: 디렉터리 '/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_onewire' 들어감
+mkdir -p /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_onewire/build
+/usr/bin/iverilog -o /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_onewire/build/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src -f /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_onewire/build/cmds.f  /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/project.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_core.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_hart_regs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_ffmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_progmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_fifo.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_capture.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_host_spi.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_eth_tx.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_eth_rx.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_usb_fs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_pel.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_onewire COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_onewire/build/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1794502777
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_onewire.test_ow_presence (1/3)
+                                                            No device, then one device at each corner of tPDHIGH and tPDLOW.
+495380.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/test_onewire.py:198: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await First(Edge(self.dut.uio_oe), Edge(self.dut.uio_out))
+2521380.00ns INFO     cocotb.tb                          OW presence tPDHIGH 15 us tPDLOW 60 us: answer 0
+3534380.00ns INFO     cocotb.tb                          OW presence tPDHIGH 60 us tPDLOW 60 us: answer 0
+4547380.00ns INFO     cocotb.tb                          OW presence tPDHIGH 15 us tPDLOW 240 us: answer 0
+5560380.00ns INFO     cocotb.tb                          OW presence tPDHIGH 60 us tPDLOW 240 us: answer 0
+6590380.00ns INFO     cocotb.tb                          OW master low times (count, min us, max us): {'reset': (6, 480.08, 480.08)}
+6590380.00ns INFO     cocotb.regression                  test_onewire.test_ow_presence passed
+6590380.00ns INFO     cocotb.regression                  running test_onewire.test_ow_rom_and_scratchpad (2/3)
+                                                             Read ROM, Skip ROM + Read Scratchpad, Write Scratchpad and read it back.
+13194180.00ns INFO     cocotb.tb                          OW Read ROM 021cb801000000a2 chip CRC 0x00
+31561180.00ns INFO     cocotb.tb                          OW scratchpad after write 50055aa53fff001049 chip CRC 0x00
+38796580.00ns INFO     cocotb.tb                          OW scratchpad with byte 3 bit 0 flipped: chip CRC 0x37
+38813580.00ns INFO     cocotb.tb                          OW master low times (count, min us, max us): {'reset': (5, 480.08, 480.08), 'low1': (336, 6.08, 6.08), 'low60': (40, 61.16, 61.16)}
+38813580.00ns INFO     cocotb.regression                  test_onewire.test_ow_rom_and_scratchpad passed
+38813580.00ns INFO     cocotb.regression                  running test_onewire.test_ow_search (3/3)
+                                                              Three devices whose ROMs share long prefixes: Search ROM finds all of them, then
+96941980.00ns INFO     cocotb.tb                          OW search found 28aa5410203040c0, 28aa55102030400d, 28aa551020304153
+132401580.00ns INFO     cocotb.tb                          OW master low times (count, min us, max us): {'reset': (6, 480.08, 480.08), 'low60': (306, 61.16, 61.16), 'low1': (750, 6.08, 6.08)}
+132401580.00ns INFO     cocotb.regression                  test_onewire.test_ow_search passed
+132401580.00ns INFO     cocotb.regression                  *************************************************************************************************
+                                                           ** TEST                                     STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                           *************************************************************************************************
+                                                           ** test_onewire.test_ow_presence             PASS     6590380.00          28.88     228198.79  **
+                                                           ** test_onewire.test_ow_rom_and_scratchpad   PASS    32223200.00         150.90     213541.34  **
+                                                           ** test_onewire.test_ow_search               PASS    93588000.00         426.97     219193.32  **
+                                                           *************************************************************************************************
+                                                           ** TESTS=3 PASS=3 FAIL=0 SKIP=0                     132401580.00         606.75     218214.85  **
+                                                           *************************************************************************************************
+make[1]: 디렉터리 '/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_onewire' 나감

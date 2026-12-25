@@ -1,0 +1,1 @@
+for s in 'E1 frames arp' 'E2 frames_rev count' 'E3 pulses'; do set -- $s; python3 run1/05_scripts/ila_eth.py run1/04_capture_data/$1.csv lib run1/05_scripts/eth_image.json $2 $3 > /tmp/rejudge_$1.txt 2>&1; diff -q /tmp/rejudge_$1.txt run1/03_logs/$1.judge.txt >/dev/null || { echo "REJUDGE DIFFERS $1"; exit 1; }; done; echo "REJUDGE AGREES"

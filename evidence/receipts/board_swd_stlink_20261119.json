@@ -1,0 +1,65 @@
+{
+  "run": "board_swd_stlink_20261119",
+  "claims": [
+    "C7"
+  ],
+  "proves": "A debug probe that is not a model, an ST-Link V2-1 with OpenOCD 0.11.0 (dapdirect_swd), reads the DPIDR 0x1BA01477 of swd_target_gen.pe on the chip (bit ad022a41 on the ZCU104) 10 of 10 times at 480 kHz and 5 of 5 times at 240 and at 100 kHz; at 950 kHz it fails 3 of 3.",
+  "date": "2026-11-19T11:29+09:00 to 2026-11-19T11:48+09:00",
+  "commit": {
+    "id": "e0716a4844a1008451c9ceae3074a0dcb6e4d5b9",
+    "branch": "ci/f5t-d66 (an ancestor of 834e279)",
+    "note": "bit ad022a41 from e0716a4 (F5t, the logic of the submitted F5t-d66 834e279); the firmware images were assembled from swd_target_gen.pe (MD5 6accdfbf) and swd_host.pe (MD5 ad56becc) with tools/peasm.py (MD5 e91b6815) of this tree, unchanged since e0716a4; built_from.txt"
+  },
+  "artifact": {
+    "kind": "FPGA bitstream",
+    "file": "02_FPGA_BUILD/zcu104_demo_mbloc2kw_e0716a4/zcu104_demo.bit",
+    "md5": "ad022a412dd9e3d56a4e9d14466ea426",
+    "sha256": "661a1b3ac34aa30abc972cb708cac408ffdc3d8d4bb5304f21561390dc2c6c0f"
+  },
+  "result": {
+    "summary": "480 kHz 10/10, 240 kHz 5/5, 100 kHz 5/5 'SWD DPIDR 0x1ba01477'; 950 kHz 0/3 and 1200 kHz 0/1 'Fail reading CTRL/STAT register'; after a failure the next connection fails and the one after it reads the DPIDR (4 of 4 in the recovery test); without the DPIDR written to 0x0C the probe reads 00000000",
+    "pass": 20,
+    "fail": 3
+  },
+  "reproduce": "python3 asm_swd.py (images_swd.json); on the ZCU104 PS with bit ad022a41 loaded: sudo python3 fpga/zcu104_demo/host/pe_demo.py load images_swd.json swd_target_gen; on the PC: STLINK_SERIAL=<probe serial> run_stlink.sh 480 240 100 950",
+  "notes": "Wiring: J55-5 (P0) SWCLK, J55-7 (P1) SWDIO with a 1.5 k pull-up, the USB series resistors and capacitors still on the lines, USB cable unplugged. The probe reads the target voltage as 0.006 to 0.017 V and warns; the connections were made in spite of it. 950 kHz is below the simulated limit of swd_target_gen.pe (1150 kHz back to back, 1200 kHz with idle cycles); the probe's sample point or the period of its 950 kHz step, not separated. The pe_demo.py run on the board is the board's copy, not compared with this tree's file. The measured run's per-speed logs were overwritten within a minute folder by the first script (run_stlink_first.sh); the counts of that run come from swd_target_stlink_20261119.txt. Not kept: a log of 08:42 from the ST-Link of another board (DPIDR 0x2ba01477, not this chip).",
+  "files": {
+    "board_swd_stlink_20261119/asm_swd.py": "6fe782b48e7b8b2922c86b3c6727afcf1cd35e9b05b1e89dac97e133657c4620",
+    "board_swd_stlink_20261119/bitstream.sha256": "b2fe62c44bd6fc29e7f715c19f7d2d84b3c3ad844725bb5b87f8080f1ffcdca0",
+    "board_swd_stlink_20261119/built_from.txt": "8f14356a073c8e5fe16c8a3e4f6ad6942bbabffb11400253a50d2c6ac5ad4861",
+    "board_swd_stlink_20261119/first_try_1129/openocd_100k.log": "b4f11a3e303e8851ad57d36c6b132f6c0f85e88e578d5602737c2e059b778d37",
+    "board_swd_stlink_20261119/first_try_1129/openocd_240k.log": "ac056b4b3b5646f033193052edd5f6737b459ec2e714ef511293fe2e7772a113",
+    "board_swd_stlink_20261119/first_try_1129/openocd_480k.log": "acec4ca0cd3e114a3ed8bdccf683bd1d2f74acafac9ea145ea54e8be0908f131",
+    "board_swd_stlink_20261119/first_try_1129/openocd_950k.log": "76e457cc6b98020cc0f0e968267f9b51d5e79b0cbf312e4aca19d270ad8584c9",
+    "board_swd_stlink_20261119/images_swd.json": "db432dcfeb25e79f626daa2c66574a7ba946a7cc97e0504388ece0ae76773b63",
+    "board_swd_stlink_20261119/recovery_114748/openocd_01_480k.log": "099fb0f9fa380bbb84e732d07992e08b92c2bb04552fe4bdc4b6d8dd6fa65721",
+    "board_swd_stlink_20261119/recovery_114748/openocd_02_480k.log": "099fb0f9fa380bbb84e732d07992e08b92c2bb04552fe4bdc4b6d8dd6fa65721",
+    "board_swd_stlink_20261119/recovery_114748/openocd_03_480k.log": "7c45f5a0e09b46a1f84ba144ecab5b1ba02339285ddbbf57d68e3c98513b8e2b",
+    "board_swd_stlink_20261119/recovery_114748/openocd_04_950k.log": "78a85fa395631ab3863f8cfcb171d9ecf7e35dd44f8cfd48812d6e7dcfffcb21",
+    "board_swd_stlink_20261119/recovery_114748/openocd_05_480k.log": "91b9e4a24346f4c5091b2be7525e7a12089c62af2e3a302a8a9e7544ebc2b2bf",
+    "board_swd_stlink_20261119/recovery_114748/openocd_06_480k.log": "099fb0f9fa380bbb84e732d07992e08b92c2bb04552fe4bdc4b6d8dd6fa65721",
+    "board_swd_stlink_20261119/recovery_114748/openocd_07_950k.log": "9411c352999094915f7dd01680996e2a7462b58ce4f20276841fa3684bb03a72",
+    "board_swd_stlink_20261119/recovery_114748/openocd_08_480k.log": "d451fdca1bc9bf558fc9ae2bfd68dd2fabf28017d03df568e4a1763a085636df",
+    "board_swd_stlink_20261119/recovery_114748/openocd_09_480k.log": "099fb0f9fa380bbb84e732d07992e08b92c2bb04552fe4bdc4b6d8dd6fa65721",
+    "board_swd_stlink_20261119/recovery_114748/openocd_10_950k.log": "76e457cc6b98020cc0f0e968267f9b51d5e79b0cbf312e4aca19d270ad8584c9",
+    "board_swd_stlink_20261119/recovery_114748/openocd_11_480k.log": "62d0570299a60e1b0d229161674075cce145f448f5f504e013aa58aeaec348e5",
+    "board_swd_stlink_20261119/recovery_114748/openocd_12_480k.log": "f8faed14bed802ea16b6b58bc86f381ea8637f2b2c6d6a485029816b398f61cf",
+    "board_swd_stlink_20261119/recovery_114748/openocd_13_1200k.log": "c2aaa05e477b7545aabf815fe5b3da03ea943d9526e162cc6338d3dff746b7f5",
+    "board_swd_stlink_20261119/recovery_114748/openocd_14_480k.log": "aea0156efc0f34167724ed95aaed9de4d329cef003728e86b5799cd57b2a7388",
+    "board_swd_stlink_20261119/recovery_114748/openocd_15_480k.log": "099fb0f9fa380bbb84e732d07992e08b92c2bb04552fe4bdc4b6d8dd6fa65721",
+    "board_swd_stlink_20261119/run_1144/openocd_100k.log": "d2875ce879657808930bf325f5437e406515ddfa9348f31831b3dbaa0bb9c327",
+    "board_swd_stlink_20261119/run_1144/openocd_240k.log": "e34ecbb73cf1fc7c920ac71700ee7e25079219849a4309db9db93ddfca147a14",
+    "board_swd_stlink_20261119/run_1144/openocd_480k.log": "62d0570299a60e1b0d229161674075cce145f448f5f504e013aa58aeaec348e5",
+    "board_swd_stlink_20261119/run_1144/openocd_950k.log": "a5f545749b20a10fff2a3792579b43425d157a0c123c0a91da29516929e39dcd",
+    "board_swd_stlink_20261119/run_1145/openocd_100k.log": "d2875ce879657808930bf325f5437e406515ddfa9348f31831b3dbaa0bb9c327",
+    "board_swd_stlink_20261119/run_1145/openocd_240k.log": "e34ecbb73cf1fc7c920ac71700ee7e25079219849a4309db9db93ddfca147a14",
+    "board_swd_stlink_20261119/run_1145/openocd_480k.log": "4299de4f7b9f267550e6d09b5143bd577c69536fa2f48653fee68ffa9dd2613a",
+    "board_swd_stlink_20261119/run_1145/openocd_950k.log": "a5f545749b20a10fff2a3792579b43425d157a0c123c0a91da29516929e39dcd",
+    "board_swd_stlink_20261119/run_stlink.sh": "ee3a244300ee818f742207eed8a01bc66ebda1f8f5854b6749c83be324b9d769",
+    "board_swd_stlink_20261119/run_stlink_first.sh": "6267e5ee7e0df8a789fb3bb0730c74b7c94d1571d447e17362c4678430d3fced",
+    "board_swd_stlink_20261119/stlink_repeat_1119.txt": "84ebe1622aefc94debe7c8439ecb5c91f7c6722d7f3cdbded19ac1d8897b031c",
+    "board_swd_stlink_20261119/swd_target_recovery_20261119.txt": "4be89517072dc0bfb02dc2457f087b0f01288d790c8ea7ca0ccb4378fe074047",
+    "board_swd_stlink_20261119/swd_target_stlink_20261119.txt": "7f65430013b4abea05adb04146a96ac81f330b2856997b906b6f6b0c9924c569"
+  },
+  "outside": []
+}

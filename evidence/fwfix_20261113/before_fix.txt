@@ -1,0 +1,10 @@
+# before the firmware changes: the new checks on the firmware of 92b38df (one line per run, from the logs of 2026-11-13)
+test_mil1553.test_1553_rt_mode_codes on mil1553.pe of 92b38df: AssertionError: command 2ff0 (SA 31, T/R 1, mode code 16): late flags (0, 1)
+test_can.test_can_tx on can.pe of 92b38df: AssertionError: CAN TX 0x123 DEADBEEF: late flag set (STATUS byte 3 & 0x88 = 0x80)
+test.test_spi_master on spi_master.pe of 92b38df: AssertionError: MOSI changes [16, 16, 16, 16, 4, 16, 16, 16] clocks before the next SCK rise
+test_usb_gen.test_usb_dev_late_flag on usb_dev.pe of 92b38df: AssertionError: over-long DATA0 of 12 bytes (answer, bit times, late, STAT, OUT state): ('ACK', 4.59, 0, 0, 90)
+# the over-long DATA packets on usb_dev.pe of 92b38df before the length check (exploratory run, same test without its assertions)
+USBD late flag: over-long DATA0, 12 bytes, CRC16 made good: answer ACK, 4.59 bit times, late flag 0
+USBD late flag: over-long DATA0, 20 bytes, CRC16 made good: answer ACK, 6.65 bit times, late flag 1
+USBD late flag: over-long DATA0, 25 bytes, CRC16 made good: answer ACK, 7.81 bit times, late flag 1
+USBD late flag: over-long DATA0, 51 bytes, CRC16 made good: answer ACK, 14.07 bit times, late flag 1

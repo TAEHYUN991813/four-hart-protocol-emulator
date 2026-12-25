@@ -1,0 +1,54 @@
+{
+  "run": "fwfix_20261113",
+  "claims": [
+    "C2"
+  ],
+  "proves": "After mil1553.pe, can.pe, spi_master.pe and usb_dev.pe were changed for late paths found by tools/petime.py and mem512 (0af7432) was merged, every test module that loads a changed firmware file or was changed passes when run alone on the RTL, the bring-up controls are caught, and the static deadline check over all firmware gives the totals of docs/petime.md.",
+  "date": "2026-11-13",
+  "commit": {
+    "id": "7aeaca5",
+    "branch": "fwfix_k",
+    "note": "modules run on the working tree of the merge 7aeaca5 (document changes only after it); petime JSON made at 27e6d78, whose firmware/ and tools/ are those of the merge; src/ and macro/ of 422ec10"
+  },
+  "artifact": {
+    "kind": "RTL simulation and static analysis",
+    "simulator": "Icarus Verilog 11.0, cocotb 2.0.1; test_thirdparty with cocotbext-uart 0.1.4, cocotbext-spi 0.6.2, cocotbext-i2c 0.1.2 from a virtual environment; tools/petime.py with Python 3.10"
+  },
+  "result": {
+    "summary": "test 19/19, test_mil1553 6/6, test_can 5/5, test_usb_gen 9/9, test_cec 5/5, test_dcc 5/5, test_onewire 3/3, test_petime 7/7, test_thirdparty 14/14, test_symmetry 11/11, test_host_bringup 6/6, test_host_partial 4/4, test_spec 3/3, test_uart 8/8, test_spi 8/8; controls_host.sh 11 of 11 caught; fpga/sim/ext 3/3 and its control as expected (1 pass, 2 skipped); petime A 39 PASS, 34 NO-DEADLINE, 3 VIOLATION, 67 UNDECIDED, B 43, 34, 5, 61",
+    "modules": 15,
+    "tests": 113,
+    "fail": 0
+  },
+  "reproduce": "cd test && make -B NODUMP=1 COCOTB_TEST_MODULES=<module>; ./controls_host.sh 1; cd fpga/sim/ext && make -B; python3 tools/petime.py --json [--data-default 0] firmware/*.pe firmware/gen/*.pe; python3 evidence/fwfix_20261113/late_survey.py . evidence/fwfix_20261113/petime_all_none.json",
+  "notes": "Fifteen modules run one at a time, not a full regression: the other test files were not rerun. The logs carry the paths of the author's scratch folder. before_fix.txt holds single lines copied from logs that are not kept. The late flag survey is a count by text patterns.",
+  "files": {
+    "fwfix_20261113/before_fix.txt": "fd32cb9ed687c4407bea05f633acce5f95e3eb64f09723a151ae6e40444bb3f6",
+    "fwfix_20261113/controls_host_summary.txt": "69b1fbb0f192791963c3cb9610f506be8179c071f38e9727b832a324494e671f",
+    "fwfix_20261113/fpga_sim_ext.log": "713eda6032124e13b498b4b13a7ed50d5c1be9336a028c15611ba30a4b9d2621",
+    "fwfix_20261113/fpga_sim_ext_ctrl.log": "d9c61b5d36e7b034e1d8e3a7aa8ff6904753ee62872c324a4425418e6a9d92b3",
+    "fwfix_20261113/late_survey.py": "6cfc1a16df44f50ad7385e11f3cb6fec84a34aeb5e523dcafeaa28c17c733b8d",
+    "fwfix_20261113/late_survey.txt": "78b16d2e77bf1cf133079c23a2180223b16784b7c7c9b228af1e2dc6acb7f0ec",
+    "fwfix_20261113/petime_all_none.json": "6552ff6c5eb0bfdba7cc5eccd866d06850f3d11c8d53d924802fc27152205e60",
+    "fwfix_20261113/petime_all_zero.json": "f0c0334dc2ee33c3e5121d778326930fd2b48be635dca81216904f6ed76c1840",
+    "fwfix_20261113/petime_summary.py": "02e8bb34217abbdc2d9edc67c1cb5fa9c7a306ac96bec12047b89b8802983f2d",
+    "fwfix_20261113/petime_summary.txt": "6d5e763cadfdfc189ffb447360b8fba7243bdd3d1d5e84bd429f15faf5cf306e",
+    "fwfix_20261113/summary.txt": "ac8120e3ae5e0209e0fe601007ad0e0d0932059a9f423e1b9d89de411c388dcf",
+    "fwfix_20261113/test.log": "57c539d8d9bf6b1f5d33758908118a62c5a7d4152125cb476bbac9ede4ecd50c",
+    "fwfix_20261113/test_can.log": "bc271a4f24a466ec95cefb9ac71d96b375e70c4eaf9527f35c62390377cf36fe",
+    "fwfix_20261113/test_cec.log": "c55c61d2f4ba8181a11d292387139804f271dc650aa369972939feb94f6873b0",
+    "fwfix_20261113/test_dcc.log": "b7c44c59888a64f7adecd300f35404ff8b65c8747eb105ee56cce01087537079",
+    "fwfix_20261113/test_host_bringup.log": "4cfb36711cddb4325ee0a9560d06f6b04a1a987ecaba45a4f180df0544e9348d",
+    "fwfix_20261113/test_host_partial.log": "a3ec5c8c9e9e230d40488dca84d1e64a23e12bb019ed5958a6e57bb42dc77168",
+    "fwfix_20261113/test_mil1553.log": "339e44f91091d04e42abdd378e885015b6d7c1ca7e51b9a754e60e1dd30d4631",
+    "fwfix_20261113/test_onewire.log": "66acb1e2d77ec65cc9b8294eda1694f46e0643baea4273bff788840dfee64719",
+    "fwfix_20261113/test_petime.log": "82ab9c11b9fc5a691cd5945fd3a58106e27bd382cdea15e156dad6e34f04a88c",
+    "fwfix_20261113/test_spec.log": "babb3d98f089b4c9ff90cefb679a5976a9bc044f175c173c1718da7f3d01f92a",
+    "fwfix_20261113/test_spi.log": "9aa3d69dc283a1ec6bfe9c34ac79eb43a36fb7b0bb1449fc0af0140bc28ad564",
+    "fwfix_20261113/test_symmetry.log": "cc11e1aa70c6a5cfb8b190ba865505b4f67335429820666c1ff2b6048729ce04",
+    "fwfix_20261113/test_thirdparty.log": "c1e84f1dc398feccf1135b5022ce860d257295251a9e77302ccb233e628ef972",
+    "fwfix_20261113/test_uart.log": "e6a43610765d6a254d6e228773532e08ddeda710a01ba1082945cc8d6752433c",
+    "fwfix_20261113/test_usb_gen.log": "2f12f35900c51fd9b6fff104eea761fd6c7fa1bb263be448adcf9149adb01472"
+  },
+  "outside": []
+}

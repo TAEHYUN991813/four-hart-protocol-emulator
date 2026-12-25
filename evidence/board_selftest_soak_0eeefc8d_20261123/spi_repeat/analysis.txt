@@ -1,0 +1,37 @@
+Reading of spi_repeat.log (50000 rounds, --cap default, 2026-11-23 run by the director's session)
+Computed from every dump in the log by this script's rules: for each dumped round, the entry and clock
+of the CS fall, the number of fillers (dt 255, no watched change) before the first SCK rise, the clock of
+the first SCK rise, the clock of the CS rise and the cap_count.
+
+round   result                         cap  CS fall  fillers before SCK  first SCK rise  last SCK rise  CS rise
+1       reference (pass)                 32  entry 0                   4            1208       1488 (8)     1516
+17254   FAIL cs_no_rise_full+sck_count   32  entry 0                  19            5026       5226 (6)     none
+24917   FAIL cs_no_rise_full+sck_count   32  entry 0                  26            6896       6976 (3)     none
+44130   FAIL cs_no_rise_full+sck_count   32  entry 0                  31            none           none     none
+45347   FAIL cs_no_rise_full+sck_count   32  entry 0                  17            4500       4740 (7)     none
+
+Every dump starts with the CS fall as entry 0 at clock 0 (the capture has no trigger, so its first
+entry is the first watched change). The length byte of FIFO_W 01 96 lowers CS; SCK starts when the
+data byte arrives. Between them the host link sends one byte per register write from Python on the
+PS (DemoChip.xfer), and the capture writes a filler every 256 clocks of no change.
+32 entries = 1 (CS fall) + F fillers + 16 SCK edges + 1 CS rise: the CS rise is entry 33 or later
+when F >= 15, that is when the first SCK rise comes 15 x 256 = 3840 clocks or more after the CS fall.
+Passing reference: first SCK rise at 1208 clocks (4 fillers), CS rise 28 clocks after the last SCK
+rise. The four failing rounds: first SCK rise at 5026, 6896 and 4500 clocks, and in round 44130 no
+change in the 32 entries (31 fillers, 7936 clocks or more). The chip's side is right in all four: reply
+96, SCK periods 40 clocks, late flags (0, 0), and the CS rise where it is still inside the window.
+sub2's cocotb run of the same sequence (director's message): 3830 clocks pass, 3930 to 4230 clocks give
+the board's message, CS rise 28 clocks after the last SCK rise, consistent with the 3840 bound.
+
+Soak round 9285 (soak.log.xz, no dump): 8 SCK rises 40 clocks apart, CS fall at clock 0, no CS rise.
+With the rule above that needs F = 15 exactly (16 SCK edges inside, the CS rise the 33rd entry): a first
+SCK rise between 3840 and 4095 clocks after the CS fall. The same shape as the four rounds here; the
+soak log cannot show the entries themselves.
+
+Deep capture (spi_repeat_deep.log, spi_try_deep.log, --cap deep of spi_repeat.py 2adb939, same bit, wiring and
+order, run by the director's session right after the default run): 200 rounds PASS (2 s), 50000 rounds PASS,
+0 fail (461 s). Round 1: 4 fillers before the first SCK rise (1198 clocks), cap_count 80 (the record goes on
+with fillers until cap_stop). The 512 entries leave room for 494 fillers, about 126,000 clocks of host delay
+between the length byte and the data byte. Limit of this run: spi_repeat dumps only round 1 and failing
+rounds, so the log does not say how many of the 50000 rounds had a late data byte; the default run of the
+same length had 4 rounds past the 3840-clock bound (17 to 31 fillers, all well inside 494).

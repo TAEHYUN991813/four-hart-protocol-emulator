@@ -1,0 +1,45 @@
+{
+  "run": "official_flow_c74b_44417614871",
+  "claims": [
+    "C6"
+  ],
+  "proves": "The official Tiny Tapeout flow passes on the src/ of this tree (c74b3267, the declaration fix): GitHub Actions run 44417614871 on branch ci/area-decl (d2b7a18) built the GDS, passed the precheck 10 of 10 (the KLayout SG13CMOS5L DRC among them) and passed the gate-level test 19 of 19; only the viewer job failed, on GitHub Pages of a private repository.",
+  "date": "2026-11-18T23:05Z to 2026-11-19T04:01Z",
+  "commit": {
+    "id": "d2b7a18cb5659b42a72591c3cb80be774bc479bf",
+    "branch": "ci/area-decl",
+    "note": "d2b7a18 is a commit of sub2/d66ant_prep with src/ c74b3267, that of this tree; the commits after it change tests, documents and evidence only (src diff 0). The test and docs workflows of the same push, runs 44417617093 and 44417617938, succeeded (director's reading)."
+  },
+  "artifact": {
+    "kind": "GitHub Actions job logs of the gds workflow",
+    "workflow_run": "44417614871 (tt-gds-action@ttihp27a, SHA e7a50f8f46f9f8df4b2c9935bfeb1cbc6b6ae4f6)",
+    "jobs": {
+      "gds": "success, 2026-11-18T23:05:23Z to 2026-11-19T03:28:20Z; log not copied (6,140,363 bytes, MD5 db69a3a3b026b04840aac9fc1e325103)",
+      "precheck": "success, 03:28:26Z to 03:41:16Z, 'INFO: Precheck passed for .../tt_submission/tt_um_taehyun9999_protocol_emulator.gds'",
+      "gl_test": "success, 03:28:26Z to 04:01:16Z, 'TESTS=19 PASS=19 FAIL=0 SKIP=0'",
+      "viewer": "failure, 03:28:27Z to 03:28:40Z, 'Creating Pages deployment failed', 'HttpError: Not Found', status 404: GitHub Pages is not enabled for the private repository; not a check of the design"
+    },
+    "precheck_reports": "artifact ID 14497255309 of the precheck job, 2026-11-19 03:33Z to 03:41Z, the five files in precheck_reports/ unchanged"
+  },
+  "result": {
+    "summary": "gds success; precheck 10 of 10 (results.md all passed, results.xml 10 testcases with no failure; drc_sg13cmos5l.xml 332 rule categories, 0 items; drc_zero_area.xml and drc_pin_label_purposes_overlapping_drawing.xml 0 items); gl_test 19 of 19; viewer failure (Pages)",
+    "checks": 10,
+    "pass": 10,
+    "fail": 0,
+    "gl_tests": 19,
+    "gl_pass": 19
+  },
+  "reproduce": "gh run view 44417614871 --log (or per job: gh run view --job <id> --log) on the repository; the job logs are the files here; gh run download 44417614871 -n precheck_reports",
+  "notes": "Logs and the precheck_reports artifact fetched by the director's session; GitHub masks every token in the logs (***), checked.",
+  "files": {
+    "official_flow_c74b_44417614871/gl_test.log": "b9fc9a578d03fe0167c4d930a8132c339fa994e482efc0d84faa1748da32aa14",
+    "official_flow_c74b_44417614871/precheck.log": "998556596d4939b02c20700dc9324bf1fd04bcbe69dbbbad0e802f5cea9954d6",
+    "official_flow_c74b_44417614871/precheck_reports/drc_pin_label_purposes_overlapping_drawing.xml": "cb1be8e8c7f0d6a62f509d522780d8eff8823fabd8dc4d8e02b5c5ea3080bd82",
+    "official_flow_c74b_44417614871/precheck_reports/drc_sg13cmos5l.xml": "63507603fd56bbf1f99cb120de204316d9144fb83d1079e862227e9a9bc4a178",
+    "official_flow_c74b_44417614871/precheck_reports/drc_zero_area.xml": "e4f73ceb640d6fb0314e61133b239e1aa60f410746b7f02bdcee1696f744e34e",
+    "official_flow_c74b_44417614871/precheck_reports/results.md": "9e7d59447bbdb965b8dc26916347996f52aba83101cf9e5e3ce46065c4cda20a",
+    "official_flow_c74b_44417614871/precheck_reports/results.xml": "e2c9692d352d575fb44a1740829bddd17b73d2983e9b9cfa7544bd6dfdea4876",
+    "official_flow_c74b_44417614871/viewer.log": "45c8ea8bce20598ef2e5df9fcb5cd361e952c03f55b452b471dbd104dbce1626"
+  },
+  "outside": []
+}

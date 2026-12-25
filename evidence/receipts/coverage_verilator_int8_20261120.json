@@ -1,0 +1,44 @@
+{
+  "run": "coverage_verilator_int8_20261120",
+  "claims": [
+    "C2"
+  ],
+  "proves": "Line and toggle coverage of src/ (333edc3a) over the 142 cocotb runs that use the chip's test/Makefile, under Verilator 5.053: line 834 of 1,118 points (74.6 %), toggle 27,095 of 42,968 (63.1 %).",
+  "date": "2026-11-20T14:26+09:00 to 2026-11-20T19:45+09:00",
+  "commit": {
+    "id": "0df0874",
+    "branch": "int8_su_tests",
+    "note": "six copies of the tree of 2b3c42c with firmware/sht1x.pe, firmware/zacwire.pe, test/test_sht1x.py and test/test_zacwire.py of flex/rehearsal-int8 added: src/ (333edc3a) and the tracked files of test/ are those of 0df0874 but for test/fw_controls/, which no run reads."
+  },
+  "artifact": {
+    "kind": "RTL simulation with coverage",
+    "simulator": "Verilator 5.053 (oss-cad-suite), cocotb 2.0.1",
+    "command": "<make command of runs.tsv> SIM=verilator FST= EXTRA_ARGS=\"--coverage-line --coverage-toggle --timing -Wno-fatal -Wno-lint -Wno-style\", each run alone in one of six copies of test/, a wall-time limit of 5400 s per run (run/worker.sh)"
+  },
+  "result": {
+    "summary": "142 runs, 805 tests: 793 pass, 6 fail (5 runs, each passing in the Icarus regression), 6 skipped; src/ line 834 of 1,118 points (74.6 %), toggle 27,095 of 42,968 (63.1 %); 6 runs left out (run/excluded.txt)",
+    "runs": 142,
+    "tests": 805,
+    "pass": 793,
+    "fail": 6,
+    "skip": 6,
+    "line_hit": 834,
+    "line_points": 1118,
+    "toggle_hit": 27095,
+    "toggle_points": 42968
+  },
+  "reproduce": "run/all.sh (six run/worker.sh taking lines of a queue of the 142 runs of runs.tsv); then python3 run/covpack.py <folder> <outside folder>, which writes runs.tsv, coverage_by_file.tsv (run/cov_summary.py over the 142 coverage.dat), merged_coverage.dat.xz and logs.tar.xz",
+  "notes": "Not the regression of record (Icarus, regression_int8su_e94d209). Line points are Verilator's: one per block of statements; branch points, the SRAM models of macro/ and the test benches are not counted; no FSM coverage. merged_coverage.dat.xz has every point with its count summed over the runs, the worker folder of each path cut to src/, macro/ or test/; covpack.py checks that verilator_coverage reads it and that run/cov_summary.py gives the same table from it as from the 142 files. The per-run coverage.dat files are in the tar named under outside. The per-run coverage.dat files were kept outside the repository as 43_COVERAGE_INT8_20261120/coverage_dat_per_run.tar (735,467,520 bytes, SHA-256 34063a8b648f4a0d3d29c849dbc665b64af4a34175d468530d15a294925b4f02) and deleted on 2026-11-22 to free disk space; the merged coverage (merged_coverage.dat.xz) and coverage_by_file.tsv of this folder remain, so the per-file numbers can be checked again but a single run's coverage.dat cannot.",
+  "files": {
+    "coverage_verilator_int8_20261120/coverage_by_file.tsv": "da8a41ca65e17bf208a6fe49f0b42accd67b9543f9310495590819e59bc88d9d",
+    "coverage_verilator_int8_20261120/logs.tar.xz": "b8332e8318acced9473b45c28a5d85102d9a4e9a972e864a4c3b23e1d8712ba5",
+    "coverage_verilator_int8_20261120/merged_coverage.dat.xz": "0536ecefbc04caf4280d23c5fb5f6c833e83f4527a0456eb6b707d02148e9dde",
+    "coverage_verilator_int8_20261120/run/all.sh": "b7b14e116a49b54c7ba28bb872491d67f80cca6c7a94d7a514a4d27b4e4e9cb7",
+    "coverage_verilator_int8_20261120/run/cov_summary.py": "e4a3856bd4a04a5845877d0f4dd23f0ceb26902cc953790f6a2287a67a3c49ce",
+    "coverage_verilator_int8_20261120/run/covpack.py": "27db84732bf6f778f28a8ea3ae2b155995b419dbef7f5b07a3babbfdcf7208d7",
+    "coverage_verilator_int8_20261120/run/excluded.txt": "1f63142c16596be7a66b486f8bbd0ddf8fbcadd5ba8e6f088602e52cd3aadf96",
+    "coverage_verilator_int8_20261120/run/worker.sh": "9f0fdb5a06be4c6daa9a96a975e4268ed501626ce18103e4f94ca24bfd62c486",
+    "coverage_verilator_int8_20261120/runs.tsv": "060b67bf636d5da2b702d4ea0e9721f87b6840a10b8b801b5a08ad03806cb50b"
+  },
+  "outside": []
+}

@@ -1,0 +1,12 @@
+FOUR solo spi: right MOSI [60, 165, 15, 240, 85, 170, 129, 126], MISO [18, 52, 86, 120, 154, 188, 222, 241]; 197 edges; late (0, 0)
+FOUR solo uart: right b'4hrt'; 24 edges; late (0, 0)
+FOUR solo i2c: right target [160, 17, 34], master reply [160]; 76 edges; late (0, 8)
+FOUR solo dshot: right 3 frames, values ['0x82c6']; 96 edges; late (0, 0)
+SU CHIP pads (four protocols): moves {'up': 2, 'down': 0, 'two_bits': 0, 'one_bit': 362}, violations 0, zero-width pulses 0, bench hazards (tb.v bus expression) 0
+FOUR joint spi: right MOSI [60, 165, 15, 240, 85, 170, 129, 126], MISO [18, 52, 86, 120, 154, 188, 222, 241]; 197 edges, the same clocks as alone
+FOUR joint uart: right b'4hrt'; 24 edges, the same clocks as alone
+FOUR joint i2c: right target [160, 17, 34], master reply [160]; 76 edges, the same clocks as alone
+FOUR joint dshot: right 3 frames, values ['0x82c6']; 96 edges, the same clocks as alone
+FOUR joint: late flags core 0 0x0, core 1 0x8 (0x08: the I2C master's wait for host bytes, the same alone)
+FOUR control (a nop in front of DShot): edges moved by [2] clocks; the other three unchanged
+** TESTS=1 PASS=1 FAIL=0 SKIP=0                              12944860.00          95.31     135819.09  **

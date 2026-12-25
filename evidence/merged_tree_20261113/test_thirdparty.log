@@ -1,0 +1,350 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_thirdparty/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_thirdparty/test/../src -f sim_build/rtl/cmds.f  /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_thirdparty/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_thirdparty/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_thirdparty/test/../src/project.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_thirdparty/test/../src/pe_core.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_thirdparty/test/../src/pe_hart_regs.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_thirdparty/test/../src/pe_ffmem.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_thirdparty/test/../src/pe_progmem.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_thirdparty/test/../src/pe_fifo.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_thirdparty/test/../src/pe_capture.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_thirdparty/test/../src/pe_host_spi.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_thirdparty/test/../src/pe_eth_tx.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_thirdparty/test/../src/pe_eth_rx.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_thirdparty/test/../src/pe_usb_fs.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_thirdparty/test/../src/pe_pel.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_thirdparty/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_thirdparty COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1794496758
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_thirdparty.test_uart_cocotbext_500k (1/14)
+                                                            500 kbaud (BIT 50 ticks): the third-party sink reads every byte hart 0 sends, and
+   180.00ns INFO     cocotb.tb.p0                       UART sink
+   180.00ns INFO     cocotb.tb.p0                       cocotbext-uart version 0.1.4
+   180.00ns INFO     cocotb.tb.p0                       Copyright (c) 2020-2025 Alex Forencich
+   180.00ns INFO     cocotb.tb.p0                       https://github.com/alexforencich/cocotbext-uart
+   180.00ns INFO     cocotb.tb.p0                       UART sink configuration:
+   180.00ns INFO     cocotb.tb.p0                         Baud rate: 500000 bps
+   180.00ns INFO     cocotb.tb.p0                         Byte size: 8 bits
+   180.00ns INFO     cocotb.tb.p0                         Stop bits: 1.000000 bits
+   180.00ns INFO     cocotb.tb.p1                       UART source
+   180.00ns INFO     cocotb.tb.p1                       cocotbext-uart version 0.1.4
+   180.00ns INFO     cocotb.tb.p1                       Copyright (c) 2020-2025 Alex Forencich
+   180.00ns INFO     cocotb.tb.p1                       https://github.com/alexforencich/cocotbext-uart
+   180.00ns INFO     cocotb.tb.p1                       UART source configuration:
+   180.00ns INFO     cocotb.tb.p1                         Baud rate: 500000 bps
+   180.00ns INFO     cocotb.tb.p1                         Byte size: 8 bits
+   180.00ns INFO     cocotb.tb.p1                         Stop bits: 1.000000 bits
+136780.00ns INFO     cocotb.tb.p1                       Write byte 0xff
+156780.00ns INFO     cocotb.tb.p1                       Write byte 0x00
+176780.00ns INFO     cocotb.tb.p1                       Write byte 0xa5
+177680.00ns INFO     cocotb.tb.p0                       Read byte 0x00
+196780.00ns INFO     cocotb.tb.p1                       Write byte 0x5a
+199680.00ns INFO     cocotb.tb.p0                       Read byte 0xff
+221680.00ns INFO     cocotb.tb.p0                       Read byte 0x55
+243680.00ns INFO     cocotb.tb.p0                       Read byte 0xaa
+265680.00ns INFO     cocotb.tb.p0                       Read byte 0x80
+287680.00ns INFO     cocotb.tb.p0                       Read byte 0x01
+309680.00ns INFO     cocotb.tb.p0                       Read byte 0x44
+331680.00ns INFO     cocotb.tb.p0                       Read byte 0x20
+353680.00ns INFO     cocotb.tb.p0                       Read byte 0x82
+375680.00ns INFO     cocotb.tb.p0                       Read byte 0x3c
+397680.00ns INFO     cocotb.tb.p0                       Read byte 0xfd
+419680.00ns INFO     cocotb.tb.p0                       Read byte 0xe6
+453960.00ns INFO     cocotb.tb.p1                       Write byte 0x7f
+473960.00ns INFO     cocotb.tb.p1                       Write byte 0xfe
+493960.00ns INFO     cocotb.tb.p1                       Write byte 0xf1
+513960.00ns INFO     cocotb.tb.p1                       Write byte 0xc2
+587140.00ns INFO     cocotb.tb.p1                       Write byte 0x6b
+607140.00ns INFO     cocotb.tb.p1                       Write byte 0x30
+627140.00ns INFO     cocotb.tb.p1                       Write byte 0xf9
+647140.00ns INFO     cocotb.tb.p1                       Write byte 0x0e
+761300.00ns INFO     cocotb.tb                          3P UART 500000 baud: UartSink got 12 bytes as sent, UartSource 12 bytes reached the host, late flags 0
+761300.00ns INFO     cocotb.regression                  test_thirdparty.test_uart_cocotbext_500k passed
+761300.00ns INFO     cocotb.regression                  running test_thirdparty.test_uart_cocotbext_115200 (2/14)
+                                                            115200 baud with BIT 217 ticks (115207 baud, 0.006 % off).
+761500.00ns INFO     cocotb.tb.p0                       UART sink
+761500.00ns INFO     cocotb.tb.p0                       cocotbext-uart version 0.1.4
+761500.00ns INFO     cocotb.tb.p0                       Copyright (c) 2020-2025 Alex Forencich
+761500.00ns INFO     cocotb.tb.p0                       https://github.com/alexforencich/cocotbext-uart
+761500.00ns INFO     cocotb.tb.p0                       UART sink configuration:
+761500.00ns INFO     cocotb.tb.p0                         Baud rate: 115200 bps
+761500.00ns INFO     cocotb.tb.p0                         Byte size: 8 bits
+761500.00ns INFO     cocotb.tb.p0                         Stop bits: 1.000000 bits
+761500.00ns INFO     cocotb.tb.p1                       UART source
+761500.00ns INFO     cocotb.tb.p1                       cocotbext-uart version 0.1.4
+761500.00ns INFO     cocotb.tb.p1                       Copyright (c) 2020-2025 Alex Forencich
+761500.00ns INFO     cocotb.tb.p1                       https://github.com/alexforencich/cocotbext-uart
+761500.00ns INFO     cocotb.tb.p1                       UART source configuration:
+761500.00ns INFO     cocotb.tb.p1                         Baud rate: 115200 bps
+761500.00ns INFO     cocotb.tb.p1                         Byte size: 8 bits
+761500.00ns INFO     cocotb.tb.p1                         Stop bits: 1.000000 bits
+898100.00ns INFO     cocotb.tb.p1                       Write byte 0xff
+984900.00ns INFO     cocotb.tb.p1                       Write byte 0x00
+1002460.00ns INFO     cocotb.tb.p0                       Read byte 0x00
+1071700.00ns INFO     cocotb.tb.p1                       Write byte 0xa5
+1089380.00ns INFO     cocotb.tb.p0                       Read byte 0xff
+1158500.00ns INFO     cocotb.tb.p1                       Write byte 0x5a
+1176300.00ns INFO     cocotb.tb.p0                       Read byte 0x55
+1263220.00ns INFO     cocotb.tb.p0                       Read byte 0xaa
+1350140.00ns INFO     cocotb.tb.p0                       Read byte 0x80
+1437060.00ns INFO     cocotb.tb.p0                       Read byte 0x01
+1523980.00ns INFO     cocotb.tb.p0                       Read byte 0x44
+1610900.00ns INFO     cocotb.tb.p0                       Read byte 0x20
+1678260.00ns INFO     cocotb.tb.p1                       Write byte 0x7f
+1697820.00ns INFO     cocotb.tb.p0                       Read byte 0x82
+1765060.00ns INFO     cocotb.tb.p1                       Write byte 0xfe
+1784740.00ns INFO     cocotb.tb.p0                       Read byte 0x3c
+1851860.00ns INFO     cocotb.tb.p1                       Write byte 0xf1
+1871660.00ns INFO     cocotb.tb.p0                       Read byte 0xfd
+1938660.00ns INFO     cocotb.tb.p1                       Write byte 0xc2
+1958580.00ns INFO     cocotb.tb.p0                       Read byte 0xe6
+2158820.00ns INFO     cocotb.tb.p1                       Write byte 0x6b
+2245620.00ns INFO     cocotb.tb.p1                       Write byte 0x30
+2332420.00ns INFO     cocotb.tb.p1                       Write byte 0xf9
+2419220.00ns INFO     cocotb.tb.p1                       Write byte 0x0e
+2760540.00ns INFO     cocotb.tb                          3P UART 115200 baud: UartSink got 12 bytes as sent, UartSource 12 bytes reached the host, late flags 0
+2760540.00ns INFO     cocotb.regression                  test_thirdparty.test_uart_cocotbext_115200 passed
+2760540.00ns INFO     cocotb.regression                  running test_thirdparty.test_uart_cocotbext_control_slow (3/14)
+                                                             Planted fault: a bit time 10 % long (BIT 55 against 500 kbaud models).
+2760740.00ns INFO     cocotb.tb.p0                       UART sink
+2760740.00ns INFO     cocotb.tb.p0                       cocotbext-uart version 0.1.4
+2760740.00ns INFO     cocotb.tb.p0                       Copyright (c) 2020-2025 Alex Forencich
+2760740.00ns INFO     cocotb.tb.p0                       https://github.com/alexforencich/cocotbext-uart
+2760740.00ns INFO     cocotb.tb.p0                       UART sink configuration:
+2760740.00ns INFO     cocotb.tb.p0                         Baud rate: 500000 bps
+2760740.00ns INFO     cocotb.tb.p0                         Byte size: 8 bits
+2760740.00ns INFO     cocotb.tb.p0                         Stop bits: 1.000000 bits
+2760740.00ns INFO     cocotb.tb.p1                       UART source
+2760740.00ns INFO     cocotb.tb.p1                       cocotbext-uart version 0.1.4
+2760740.00ns INFO     cocotb.tb.p1                       Copyright (c) 2020-2025 Alex Forencich
+2760740.00ns INFO     cocotb.tb.p1                       https://github.com/alexforencich/cocotbext-uart
+2760740.00ns INFO     cocotb.tb.p1                       UART source configuration:
+2760740.00ns INFO     cocotb.tb.p1                         Baud rate: 500000 bps
+2760740.00ns INFO     cocotb.tb.p1                         Byte size: 8 bits
+2760740.00ns INFO     cocotb.tb.p1                         Stop bits: 1.000000 bits
+2897340.00ns INFO     cocotb.tb.p1                       Write byte 0xff
+2917340.00ns INFO     cocotb.tb.p1                       Write byte 0x00
+2937340.00ns INFO     cocotb.tb.p1                       Write byte 0xa5
+2938240.00ns INFO     cocotb.tb.p0                       Read byte 0x00
+2957340.00ns INFO     cocotb.tb.p1                       Write byte 0x5a
+2960360.00ns INFO     cocotb.tb.p0                       Read byte 0xff
+2982480.00ns INFO     cocotb.tb.p0                       Read byte 0xa5
+3004600.00ns INFO     cocotb.tb.p0                       Read byte 0x5a
+3026720.00ns INFO     cocotb.tb.p0                       Read byte 0x00
+3048840.00ns INFO     cocotb.tb.p0                       Read byte 0x01
+3070960.00ns INFO     cocotb.tb.p0                       Read byte 0x84
+3093080.00ns INFO     cocotb.tb.p0                       Read byte 0x40
+3115200.00ns INFO     cocotb.tb.p0                       Read byte 0x02
+3137320.00ns INFO     cocotb.tb.p0                       Read byte 0x7c
+3159440.00ns INFO     cocotb.tb.p0                       Read byte 0xfd
+3181560.00ns INFO     cocotb.tb.p0                       Read byte 0xc6
+3212120.00ns INFO     cocotb.tb.p1                       Write byte 0x7f
+3232120.00ns INFO     cocotb.tb.p1                       Write byte 0xfe
+3252120.00ns INFO     cocotb.tb.p1                       Write byte 0xf1
+3272120.00ns INFO     cocotb.tb.p1                       Write byte 0xc2
+3342900.00ns INFO     cocotb.tb.p1                       Write byte 0x6b
+3362900.00ns INFO     cocotb.tb.p1                       Write byte 0x30
+3382900.00ns INFO     cocotb.tb.p1                       Write byte 0xf9
+3402900.00ns INFO     cocotb.tb.p1                       Write byte 0x0e
+3497680.00ns INFO     cocotb.tb                          3P UART control: 10 % slow firmware misread, sink 8 of 12 bytes wrong, host 8 of 12
+3497680.00ns INFO     cocotb.regression                  test_thirdparty.test_uart_cocotbext_control_slow passed
+3497680.00ns INFO     cocotb.regression                  running test_thirdparty.test_uart_cocotbext_control_msb (4/14)
+                                                             Planted fault: the transmitter sends MSB first.
+3497860.00ns INFO     cocotb.tb.p0                       UART sink
+3497860.00ns INFO     cocotb.tb.p0                       cocotbext-uart version 0.1.4
+3497860.00ns INFO     cocotb.tb.p0                       Copyright (c) 2020-2025 Alex Forencich
+3497860.00ns INFO     cocotb.tb.p0                       https://github.com/alexforencich/cocotbext-uart
+3497860.00ns INFO     cocotb.tb.p0                       UART sink configuration:
+3497860.00ns INFO     cocotb.tb.p0                         Baud rate: 500000 bps
+3497860.00ns INFO     cocotb.tb.p0                         Byte size: 8 bits
+3497860.00ns INFO     cocotb.tb.p0                         Stop bits: 1.000000 bits
+3497860.00ns INFO     cocotb.tb.p1                       UART source
+3497860.00ns INFO     cocotb.tb.p1                       cocotbext-uart version 0.1.4
+3497860.00ns INFO     cocotb.tb.p1                       Copyright (c) 2020-2025 Alex Forencich
+3497860.00ns INFO     cocotb.tb.p1                       https://github.com/alexforencich/cocotbext-uart
+3497860.00ns INFO     cocotb.tb.p1                       UART source configuration:
+3497860.00ns INFO     cocotb.tb.p1                         Baud rate: 500000 bps
+3497860.00ns INFO     cocotb.tb.p1                         Byte size: 8 bits
+3497860.00ns INFO     cocotb.tb.p1                         Stop bits: 1.000000 bits
+3634460.00ns INFO     cocotb.tb.p1                       Write byte 0xff
+3654460.00ns INFO     cocotb.tb.p1                       Write byte 0x00
+3674460.00ns INFO     cocotb.tb.p1                       Write byte 0xa5
+3675360.00ns INFO     cocotb.tb.p0                       Read byte 0x00
+3694460.00ns INFO     cocotb.tb.p1                       Write byte 0x5a
+3697360.00ns INFO     cocotb.tb.p0                       Read byte 0xff
+3719360.00ns INFO     cocotb.tb.p0                       Read byte 0xaa
+3741360.00ns INFO     cocotb.tb.p0                       Read byte 0x55
+3763360.00ns INFO     cocotb.tb.p0                       Read byte 0x01
+3785360.00ns INFO     cocotb.tb.p0                       Read byte 0x80
+3807360.00ns INFO     cocotb.tb.p0                       Read byte 0x22
+3829360.00ns INFO     cocotb.tb.p0                       Read byte 0x04
+3851360.00ns INFO     cocotb.tb.p0                       Read byte 0x41
+3873360.00ns INFO     cocotb.tb.p0                       Read byte 0x3c
+3895360.00ns INFO     cocotb.tb.p0                       Read byte 0xbf
+3917360.00ns INFO     cocotb.tb.p0                       Read byte 0x67
+3951640.00ns INFO     cocotb.tb.p1                       Write byte 0x7f
+3971640.00ns INFO     cocotb.tb.p1                       Write byte 0xfe
+3991640.00ns INFO     cocotb.tb.p1                       Write byte 0xf1
+4011640.00ns INFO     cocotb.tb.p1                       Write byte 0xc2
+4084820.00ns INFO     cocotb.tb.p1                       Write byte 0x6b
+4104820.00ns INFO     cocotb.tb.p1                       Write byte 0x30
+4124820.00ns INFO     cocotb.tb.p1                       Write byte 0xf9
+4144820.00ns INFO     cocotb.tb.p1                       Write byte 0x0e
+4242000.00ns INFO     cocotb.tb                          3P UART control: MSB-first transmitter read as bit-reversed bytes
+4242000.00ns INFO     cocotb.regression                  test_thirdparty.test_uart_cocotbext_control_msb passed
+4242000.00ns INFO     cocotb.regression                  running test_thirdparty.test_spi_master_cocotbext (5/14)
+                                                             Four 24-bit frames: the loopback slave returns each frame's MOSI word in the next
+4827580.00ns INFO     cocotb.tb                          3P SPI master: SpiSlaveLoopback returned 3 frames as sent, last word 3cc399
+4827580.00ns INFO     cocotb.regression                  test_thirdparty.test_spi_master_cocotbext passed
+4827580.00ns INFO     cocotb.regression                  running test_thirdparty.test_spi_master_cocotbext_control_late_mosi (6/14)
+                                                             Planted fault: MOSI changes one tick after the SCK rise instead of in the low half.
+5413180.00ns INFO     cocotb.tb                          3P SPI master control: late MOSI gave [9, 127, 56] for [18, 254, 112]
+5413180.00ns INFO     cocotb.regression                  test_thirdparty.test_spi_master_cocotbext_control_late_mosi passed
+5413180.00ns INFO     cocotb.regression                  running test_thirdparty.test_spi_master_cocotbext_control_cpha (7/14)
+                                                             Control on the model's side: a CPHA = 1 slave against the mode 0 firmware.
+5998780.01ns INFO     cocotb.tb                          3P SPI master control: CPHA 1 slave gave [9, 127, 56] for [18, 254, 112]
+5998780.01ns INFO     cocotb.regression                  test_thirdparty.test_spi_master_cocotbext_control_cpha passed
+5998780.01ns INFO     cocotb.regression                  running test_thirdparty.test_spi_device_cocotbext (8/14)
+6642980.01ns INFO     cocotb.tb                          3P SPI device: SpiMaster read a55ac33c, wrote DEADBEEF, read deadbeef
+6642980.01ns INFO     cocotb.regression                  test_thirdparty.test_spi_device_cocotbext passed
+6642980.01ns INFO     cocotb.regression                  running test_thirdparty.test_spi_device_cocotbext_control (9/14)
+                                                             Planted fault: the device shifts MISO out LSB first.
+7287160.01ns INFO     cocotb.tb                          3P SPI device control: LSB-first MISO read as a55ac33c, 7bb57df7
+7287160.01ns INFO     cocotb.regression                  test_thirdparty.test_spi_device_cocotbext_control passed
+7287160.01ns INFO     cocotb.regression                  running test_thirdparty.test_i2c_master_cocotbext (10/14)
+                                                             Write 8 bytes, read them back through the bus and from the model's own storage; an
+7287340.01ns INFO     cocotb.tb.p1                       I2C Memory
+7287340.01ns INFO     cocotb.tb.p1                       cocotbext-i2c version 0.1.2
+7287340.01ns INFO     cocotb.tb.p1                       Copyright (c) 2020-2025 Alex Forencich
+7287340.01ns INFO     cocotb.tb.p1                       https://github.com/alexforencich/cocotbext-i2c
+7287340.01ns INFO     cocotb.tb.p1                       I2C memory configuration:
+7287340.01ns INFO     cocotb.tb.p1                         Device address: 0x50
+7287340.01ns INFO     cocotb.tb.p1                         Size: 256 bytes
+7730760.01ns INFO     cocotb.tb.p1                       Got start bit
+7754760.01ns INFO     cocotb.tb.p1                       Address matched (write)
+7776360.01ns INFO     cocotb.tb.p1                       Set ptr 0x0010
+7797960.01ns INFO     cocotb.tb.p1                       Write ptr 0x0010 data 0x11
+7819560.01ns INFO     cocotb.tb.p1                       Write ptr 0x0011 data 0x22
+7841160.01ns INFO     cocotb.tb.p1                       Write ptr 0x0012 data 0x33
+7862760.01ns INFO     cocotb.tb.p1                       Write ptr 0x0013 data 0x44
+7884360.01ns INFO     cocotb.tb.p1                       Write ptr 0x0014 data 0x80
+7905960.01ns INFO     cocotb.tb.p1                       Write ptr 0x0015 data 0xff
+7927560.01ns INFO     cocotb.tb.p1                       Write ptr 0x0016 data 0x00
+7949160.01ns INFO     cocotb.tb.p1                       Write ptr 0x0017 data 0x7e
+7951560.01ns INFO     cocotb.tb.p1                       Got stop bit
+8013760.01ns INFO     cocotb.tb.p1                       Got start bit
+8037760.01ns INFO     cocotb.tb.p1                       Address matched (write)
+8059360.01ns INFO     cocotb.tb.p1                       Set ptr 0x0010
+8061760.01ns INFO     cocotb.tb.p1                       Got stop bit
+8120760.01ns INFO     cocotb.tb.p1                       Got start bit
+8144760.01ns INFO     cocotb.tb.p1                       Address matched (read)
+8144760.01ns INFO     cocotb.tb.p1                       Read ptr 0x0010 data 0x11
+8165160.01ns INFO     cocotb.tb.p1                       Read ptr 0x0011 data 0x22
+8187960.01ns INFO     cocotb.tb.p1                       Read ptr 0x0012 data 0x33
+8210760.01ns INFO     cocotb.tb.p1                       Read ptr 0x0013 data 0x44
+8233560.01ns INFO     cocotb.tb.p1                       Read ptr 0x0014 data 0x80
+8256360.01ns INFO     cocotb.tb.p1                       Read ptr 0x0015 data 0xff
+8279160.01ns INFO     cocotb.tb.p1                       Read ptr 0x0016 data 0x00
+8301960.01ns INFO     cocotb.tb.p1                       Read ptr 0x0017 data 0x7e
+8324760.01ns INFO     cocotb.tb.p1                       Got NACK
+8329560.01ns INFO     cocotb.tb.p1                       Got stop bit
+8381760.01ns INFO     cocotb.tb.p1                       Got start bit
+8425740.01ns INFO     cocotb.tb                          3P I2C master with I2cMemory: 8 bytes stored and read back, absent address NACKed, longest SCL low 2400 ns
+8425740.01ns INFO     cocotb.regression                  test_thirdparty.test_i2c_master_cocotbext passed
+8425740.01ns INFO     cocotb.regression                  running test_thirdparty.test_i2c_master_cocotbext_stretch (11/14)
+                                                             The same with the memory holding SCL low for 6 us after every byte written.
+8425940.01ns INFO     cocotb.tb.p1                       I2C Memory
+8425940.01ns INFO     cocotb.tb.p1                       cocotbext-i2c version 0.1.2
+8425940.01ns INFO     cocotb.tb.p1                       Copyright (c) 2020-2025 Alex Forencich
+8425940.01ns INFO     cocotb.tb.p1                       https://github.com/alexforencich/cocotbext-i2c
+8425940.01ns INFO     cocotb.tb.p1                       I2C memory configuration:
+8425940.01ns INFO     cocotb.tb.p1                         Device address: 0x50
+8425940.01ns INFO     cocotb.tb.p1                         Size: 256 bytes
+8869360.01ns INFO     cocotb.tb.p1                       Got start bit
+8893360.01ns INFO     cocotb.tb.p1                       Address matched (write)
+8920960.01ns INFO     cocotb.tb.p1                       Set ptr 0x0010
+8946320.01ns INFO     cocotb.tb.p1                       Write ptr 0x0010 data 0x11
+8971680.01ns INFO     cocotb.tb.p1                       Write ptr 0x0011 data 0x22
+8997040.01ns INFO     cocotb.tb.p1                       Write ptr 0x0012 data 0x33
+9022400.01ns INFO     cocotb.tb.p1                       Write ptr 0x0013 data 0x44
+9047760.01ns INFO     cocotb.tb.p1                       Write ptr 0x0014 data 0x80
+9073120.01ns INFO     cocotb.tb.p1                       Write ptr 0x0015 data 0xff
+9098480.01ns INFO     cocotb.tb.p1                       Write ptr 0x0016 data 0x00
+9123840.01ns INFO     cocotb.tb.p1                       Write ptr 0x0017 data 0x7e
+9124000.01ns INFO     cocotb.tb.p1                       Got stop bit
+9190360.01ns INFO     cocotb.tb.p1                       Got start bit
+9214360.01ns INFO     cocotb.tb.p1                       Address matched (write)
+9241960.01ns INFO     cocotb.tb.p1                       Set ptr 0x0010
+9242120.01ns INFO     cocotb.tb.p1                       Got stop bit
+9297360.01ns INFO     cocotb.tb.p1                       Got start bit
+9321360.01ns INFO     cocotb.tb.p1                       Address matched (read)
+9321360.01ns INFO     cocotb.tb.p1                       Read ptr 0x0010 data 0x11
+9341760.01ns INFO     cocotb.tb.p1                       Read ptr 0x0011 data 0x22
+9364560.01ns INFO     cocotb.tb.p1                       Read ptr 0x0012 data 0x33
+9387360.01ns INFO     cocotb.tb.p1                       Read ptr 0x0013 data 0x44
+9410160.01ns INFO     cocotb.tb.p1                       Read ptr 0x0014 data 0x80
+9432960.01ns INFO     cocotb.tb.p1                       Read ptr 0x0015 data 0xff
+9455760.01ns INFO     cocotb.tb.p1                       Read ptr 0x0016 data 0x00
+9478560.01ns INFO     cocotb.tb.p1                       Read ptr 0x0017 data 0x7e
+9501360.01ns INFO     cocotb.tb.p1                       Got NACK
+9506160.01ns INFO     cocotb.tb.p1                       Got stop bit
+9558360.01ns INFO     cocotb.tb.p1                       Got start bit
+9602340.01ns INFO     cocotb.tb                          3P I2C master with StretchingMemory: 8 bytes stored and read back, absent address NACKed, longest SCL low 6000 ns
+9602340.01ns INFO     cocotb.regression                  test_thirdparty.test_i2c_master_cocotbext_stretch passed
+9602340.01ns INFO     cocotb.regression                  running test_thirdparty.test_i2c_master_cocotbext_control (12/14)
+                                                             Planted fault: the controller sends its bytes LSB first, so the memory sees address
+9602540.01ns INFO     cocotb.tb.p1                       I2C Memory
+9602540.01ns INFO     cocotb.tb.p1                       cocotbext-i2c version 0.1.2
+9602540.01ns INFO     cocotb.tb.p1                       Copyright (c) 2020-2025 Alex Forencich
+9602540.01ns INFO     cocotb.tb.p1                       https://github.com/alexforencich/cocotbext-i2c
+9602540.01ns INFO     cocotb.tb.p1                       I2C memory configuration:
+9602540.01ns INFO     cocotb.tb.p1                         Device address: 0x50
+9602540.01ns INFO     cocotb.tb.p1                         Size: 256 bytes
+10045960.01ns INFO     cocotb.tb.p1                       Got start bit
+10089960.01ns INFO     cocotb.tb.p1                       Got start bit
+10111940.01ns INFO     cocotb.tb                          3P I2C master control: LSB-first controller got no ACK from I2cMemory
+10111940.01ns INFO     cocotb.regression                  test_thirdparty.test_i2c_master_cocotbext_control passed
+10111940.01ns INFO     cocotb.regression                  running test_thirdparty.test_i2c_target_cocotbext (13/14)
+10112140.01ns INFO     cocotb.tb.p7                       I2C Master
+10112140.01ns INFO     cocotb.tb.p7                       cocotbext-i2c version 0.1.2
+10112140.01ns INFO     cocotb.tb.p7                       Copyright (c) 2020-2025 Alex Forencich
+10112140.01ns INFO     cocotb.tb.p7                       https://github.com/alexforencich/cocotbext-i2c
+10112140.01ns INFO     cocotb.tb.p7                       I2C master configuration:
+10112140.01ns INFO     cocotb.tb.p7                         Speed: 400000 bps
+10734340.01ns INFO     cocotb.tb.p7                       Write [0] to device at I2C address 0x42
+10826840.01ns INFO     cocotb.tb.p7                       Read 4 bytes from device at I2C address 0x42
+11060590.01ns INFO     cocotb.tb.p7                       Write [0, 222, 173, 190, 239] to device at I2C address 0x42
+11336840.01ns INFO     cocotb.tb.p7                       Write [2] to device at I2C address 0x42
+11429340.01ns INFO     cocotb.tb.p7                       Read 4 bytes from device at I2C address 0x42
+11765590.01ns INFO     cocotb.tb                          3P I2C target: I2cMaster read a55ac33c, wrote deadbeef, read beefdead from register 2; address 0x43 not ACKed
+11765590.01ns INFO     cocotb.regression                  test_thirdparty.test_i2c_target_cocotbext passed
+11765590.01ns INFO     cocotb.regression                  running test_thirdparty.test_i2c_target_cocotbext_control (14/14)
+                                                              Planted fault: the target answers address 0x43 instead of 0x42.
+11765790.01ns INFO     cocotb.tb.p7                       I2C Master
+11765790.01ns INFO     cocotb.tb.p7                       cocotbext-i2c version 0.1.2
+11765790.01ns INFO     cocotb.tb.p7                       Copyright (c) 2020-2025 Alex Forencich
+11765790.01ns INFO     cocotb.tb.p7                       https://github.com/alexforencich/cocotbext-i2c
+11765790.01ns INFO     cocotb.tb.p7                       I2C master configuration:
+11765790.01ns INFO     cocotb.tb.p7                         Speed: 400000 bps
+12439240.01ns INFO     cocotb.tb.p7                       Read 4 bytes from device at I2C address 0x42
+12486740.01ns INFO     cocotb.tb.p7                       Got NACK
+12670490.01ns INFO     cocotb.tb                          3P I2C target control: wrong address in the firmware: NACK and FFh data
+12670490.01ns INFO     cocotb.regression                  test_thirdparty.test_i2c_target_cocotbext_control passed
+12670490.01ns INFO     cocotb.regression                  *********************************************************************************************************************
+                                                          ** TEST                                                         STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          *********************************************************************************************************************
+                                                          ** test_thirdparty.test_uart_cocotbext_500k                      PASS      761300.00           3.31     229987.99  **
+                                                          ** test_thirdparty.test_uart_cocotbext_115200                    PASS     1999240.00           8.71     229599.54  **
+                                                          ** test_thirdparty.test_uart_cocotbext_control_slow              PASS      737140.00           3.26     226092.47  **
+                                                          ** test_thirdparty.test_uart_cocotbext_control_msb               PASS      744320.00           3.37     220877.60  **
+                                                          ** test_thirdparty.test_spi_master_cocotbext                     PASS      585580.00           2.66     220117.00  **
+                                                          ** test_thirdparty.test_spi_master_cocotbext_control_late_mosi   PASS      585600.00           2.77     211563.93  **
+                                                          ** test_thirdparty.test_spi_master_cocotbext_control_cpha        PASS      585600.00           2.63     222747.79  **
+                                                          ** test_thirdparty.test_spi_device_cocotbext                     PASS      644200.00           2.53     254301.25  **
+                                                          ** test_thirdparty.test_spi_device_cocotbext_control             PASS      644180.00           2.53     254332.64  **
+                                                          ** test_thirdparty.test_i2c_master_cocotbext                     PASS     1138580.00           5.98     190529.41  **
+                                                          ** test_thirdparty.test_i2c_master_cocotbext_stretch             PASS     1176600.00           7.12     165190.37  **
+                                                          ** test_thirdparty.test_i2c_master_cocotbext_control             PASS      509600.00           2.74     185876.15  **
+                                                          ** test_thirdparty.test_i2c_target_cocotbext                     PASS     1653650.00           8.82     187401.89  **
+                                                          ** test_thirdparty.test_i2c_target_cocotbext_control             PASS      904900.00           3.91     231218.86  **
+                                                          *********************************************************************************************************************
+                                                          ** TESTS=14 PASS=14 FAIL=0 SKIP=0                                        12670490.01          60.36     209919.88  **
+                                                          *********************************************************************************************************************
+make[1]: 디렉터리 '/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_thirdparty/test' 나감

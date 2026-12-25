@@ -1,0 +1,43 @@
+{
+  "run": "board_k3b_pel_auto2_0eeefc8d_20261123",
+  "claims": [
+    "C7"
+  ],
+  "proves": "The submitted RTL (src/ 333edc3a, bit 0eeefc8d), in a device's place against SPI1 of an STM32G474 whose firmware only reads four bytes and writes them back, finds both ends of the passing range of its own MISO launch offset to one clock (20 ns) by itself; at 1.125 MHz the ends equal, to the clock, those of the PC's one-clock sweep (G6) on the same bit and host; all as predicted and time-stamped before the run.",
+  "date": "2026-11-23T14:30+09:00",
+  "commit": {
+    "id": "b94e9d0",
+    "branch": "int8_su_tests",
+    "note": "bit 0eeefc8d built from a worktree of e28ae09 (src/ 333edc3a; PADS bit 18). Chip firmware spi_device_pel_auto2.pe and images_pel_auto2.json (sha256 fd7b79cc), the prediction and judge_auto2.py (sha256 8e95ed0a) committed in c8ceb61, the G474 firmware g474_spi_autooff2.bin (sha256 06f51c29) in 92cec7c; all stamped 2026-11-23 14:26 KST (b94e9d0) and frozen before the run. Wiring of the K3 run, not touched since. Run by the director's session."
+  },
+  "artifact": {
+    "kind": "FPGA bitstream",
+    "file": "02_FPGA_BUILD/zcu104_demo_int8su_spis_e28ae09/zcu104_demo.bit",
+    "md5": "0eeefc8d7c914201bb3085b476621719",
+    "sha256": "e722247ddf42f37734acbc5419a428047743c3790c87b49c6b4304283a3df235"
+  },
+  "result": {
+    "summary": "AUTO2_JUDGE AGREES (frozen judge_auto2.py, --min-repeat 1000). BR 6: coarse k 11 to 21, lo -22, hi +20, offset -1 clocks (predicted -22, +21, -1, each +-1; G6's one-clock sweep by the PC -22 to +20). BR 7: coarse k 5 to 26, lo -44, hi +43, offset -1 (predicted the same; G6 in 4-clock steps passed +40, failed +44). Control F37: round 37 read right, written back with one bit changed, marked failed by the chip; lo -18. R 6 and R 7: 1000 result reads each, 0 different. In every command the chip's 48 verdicts equal what the G474 read.",
+    "pass": 5,
+    "fail": 0
+  },
+  "reproduce": "python3 fpga/zcu104_demo/pel_auto/judge_auto2.py evidence/board_k3b_pel_auto2_0eeefc8d_20261123/run1/vcp.txt (prints run1/judge.txt). Board: fpga/zcu104_demo/pel_auto/README.md (K3b); run/pel_auto2_board.py on the ZCU104 (with pe_demo.py of fpga/zcu104_demo/host), run/drive_k3b.py <out> 6 7 F37 6 R 6 R 7 on the PC. Simulation: fpga/zcu104_demo/pel_auto/run_sim2.sh <out>.",
+  "notes": "pass counts the five judged commands (6, 7, F37 6, R 6, R 7). Each fine offset is read once; the cells next to the ends read mixed bytes (-23: ad 12 83 7c, +21: e7 18 c3 3c), as G6 found -23 mixed and +21 right in 2 of 10. The G474 flash before K3b (the K3 firmware) is kept packed with xz (MD5 of the 524,288-byte image: 61ea690b). Times are PC times (KST); the ZCU104's clock in its BOARD_READY line is not set.",
+  "files": {
+    "board_k3b_pel_auto2_0eeefc8d_20261123/bitstream.sha256": "2322aba27c4a21f07475c2065f5ed7caaf298d715dcdf1150de45ea1b95eaae4",
+    "board_k3b_pel_auto2_0eeefc8d_20261123/built_from.txt": "c5b30b125460e9568eea181eea666acb95ac07e0c4b0eed16fd3ed122a30835c",
+    "board_k3b_pel_auto2_0eeefc8d_20261123/logs/flash_backup.log": "fe89355f84eccc2e81f6fe2086aa4366c84cc18f2fb1834f30a6fb9039c2515f",
+    "board_k3b_pel_auto2_0eeefc8d_20261123/logs/flash_k3b.log": "167f937e6b07fae020a0e29af9f8ef0afe4b1aa5d894c3452875f8ada16026a9",
+    "board_k3b_pel_auto2_0eeefc8d_20261123/logs/g474_flash_before_k3b.bin.xz": "ddad3d1cb862ecbf63480c757896adf8fd2da09058d12c7b996551a8035c8da4",
+    "board_k3b_pel_auto2_0eeefc8d_20261123/logs/g474_spi_autooff2.bin": "06f51c29b3b08011c108f3f4fcec9da5efe91f4392831c97038a9cd5610eff3b",
+    "board_k3b_pel_auto2_0eeefc8d_20261123/run/drive_k3b.py": "b8828aa1529beefd9dec520f894a558ec2d0926eff434f2fac4fa845d7605e51",
+    "board_k3b_pel_auto2_0eeefc8d_20261123/run/images_pel_auto2.json": "fd7b79cc6a92e1cb0c773e307977e62f22462bcb8cbf76c7a4b0791d56267d7a",
+    "board_k3b_pel_auto2_0eeefc8d_20261123/run/pel_auto2_board.py": "e625182e04e6ad31ce52a7f7e43b4dec16c80f033d666f3d112eff4ad7650c0c",
+    "board_k3b_pel_auto2_0eeefc8d_20261123/run1/drive.log": "211239c0782d4a6f24a3e1d2896966ff7b8bc39c8f7c0658b5409950271eaf45",
+    "board_k3b_pel_auto2_0eeefc8d_20261123/run1/judge.txt": "1f1f13d60c946809e87afe60a494e783c8b453a27eb88a8100abae9597c1c62a",
+    "board_k3b_pel_auto2_0eeefc8d_20261123/run1/meta.txt": "655007ffbc81e4f2a8ef3e9de07803a734ccad1698593fa64ac0b16f74a82c3d",
+    "board_k3b_pel_auto2_0eeefc8d_20261123/run1/vcp.txt": "067ae24395a3be53c14f91e92eb92b3d8e7dcbba48aedfe49ce068329e00e9e6",
+    "board_k3b_pel_auto2_0eeefc8d_20261123/summary.md": "734041d01e70f97e736c845ca4919b8ef0095fc04de2a9e7823c7ca6f6fd3076"
+  },
+  "outside": []
+}

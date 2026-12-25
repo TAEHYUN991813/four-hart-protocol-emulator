@@ -1,0 +1,32 @@
+id	rc	seconds	command	last_line
+fw_count	0	0.0	ls firmware/*.pe firmware/gen/*.pe | wc -l	157
+peasm	0	0.0	python3 tools/peasm.py firmware/uart.pe -o /tmp/uart.hex	23 words, hart1=12
+petime	0	0.0	python3 tools/petime.py firmware/uart.pe	  hart 1 (entry 12): PASS, 2 twait reached, 2 always in time, least margin 47 timer unit(s), 38 states
+evidence	0	0.8	python3 tools/evidence_check.py check	EVIDENCE_CHECK PASS (4475 files, 0 errors)
+ledger	0	3.6	python3 tools/ledger_check.py check	LEDGER_CHECK PASS (719 entries, 1320 mentions, 0 problems)
+doclinks	0	0.2	python3 tools/doclinks.py	DOCLINKS PASS (0 problems)
+readme_numbers	0	2.6	python3 tools/readme_numbers.py check	README_NUMBERS PASS (95 markers, 58 entries, 3 files, 0 problems)
+doc_controls	0	75.0	python3 tools/doc_controls.py	DOC_CONTROLS PASS (26 of 26 planted errors caught)
+asm_compat	0	0.3	python3 test/check_asm_compat.py	ASM_COMPAT PASS
+hardening_input	0	0.3	python3 tools/hardening_input_check.py	HARDENING_INPUT PASS (7 checks, 0 problems)
+verify_src	0	0.0	python3 tools/hard_gate.py verify-src gl/tt_um_taehyun9999_protocol_emulator.v --src-rev HEAD	VERIFY_SRC PASS
+phmap	0	0.4	python3 tools/private_history_map.py check	PRIVATE_HISTORY_MAP PASS (383 rows, 0 problems)
+src_tree	0	0.0	git rev-parse HEAD:src	a5e5cff8146e0395a23860807cd02b56322f1daf
+ctl_apply	0	1.6	bash tools/ctl_apply.sh . && echo CTL_APPLY PASS	CTL_APPLY PASS
+struct	0	4.8	python3 tools/struct_check.py	STRUCT_CHECK PASS (work tree, configurations asic,zcu104,zcu104_ext)
+loop	0	1.2	python3 tools/loop_check.py	LOOP_CHECK PASS (0 logic loops; work tree of /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/GATE/claims_20261210/pub_claims, top tt_um_taehyun9999_protocol_emulator, 24 files)
+struct_rev	1	0.0	python3 tools/struct_check.py --rev 7192284c	HISTORY_NEEDED: commit 7192284c is not in this clone; the development history is in a private repository (docs/private_history_map.tsv gives its trees), so --rev works only on commits of this reposito
+heldout	0	0.0	python3 tools/heldout.py selftest	selftest: PASS
+sources	0	0.0	python3 tools/sources.py check	SOURCES PASS (0 records, 0 problems)
+timebox	0	0.0	python3 tools/timebox.py check	TIMEBOX PASS (0 boxes, 0 events)
+freeze	0	2.2	git tag -f release HEAD >/dev/null && python3 tools/freeze_check.py check --tag release	freeze check release..HEAD: PASS (digest a5124f78e8e19be002619c3473d782748ae5a47fc0f0af1af730e102e1efd0b2)
+fw_controls	0	134.3	python3 tools/fw_controls.py test/fw_controls/sht1x.json	FW_CONTROLS PASS (3 of 3 planted bugs caught)
+ots_prereg	1	0.1	ots --no-bitcoin verify -f evidence/board_submitted_45bdd3f5_20261208/run/PREREG_6_1_planA_45bdd3f5_20261208.md evidence/board_submitted_45bdd3f5_20261208/run/PREREG_6_1_planA_45bdd3f5_20261208.md.ots	To verify manually, check that Bitcoin block 979265 has merkleroot a1fabb95786aab4ed83c7b5841791680e0059425fd84ac30da68926736b4d841
+board_mbist	0	0.0	grep -h "RESULT" evidence/board_submitted_45bdd3f5_20261208/run/mbist_*.out | sort | uniq -c	      3 mbist rc 0: RESULT mbist PASS
+test_py	0	138.4	cd test && make -B	make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/GATE/claims_20261210/pub_claims/test' 나감
+shard_su	0	28.5	python3 tools/ci_shards.py run test_su	test_su ok TESTS=27 PASS=27 FAIL=0 SKIP=0 wall_s=28
+shard_pel	0	169.0	python3 tools/ci_shards.py run test_pel test_pel_model	test_pel_model ok TESTS=9 PASS=9 FAIL=0 SKIP=0 wall_s=96
+shard_dly	0	232.7	python3 tools/ci_shards.py run test_dly	test_dly ok TESTS=13 PASS=11 FAIL=0 SKIP=2 wall_s=233
+shard_mbist	0	197.9	python3 tools/ci_shards.py run test_mbist_chip	test_mbist_chip ok TESTS=7 PASS=7 FAIL=0 SKIP=0 wall_s=198
+equiv_gl	0	1637	SRC_REV=HEAD PDK_ROOT=<pdk> YOSYS=yowasp-yosys formal/run_equiv_gl.sh gl/tt_um_taehyun9999_protocol_emulator.v	PASS: tt_um_taehyun9999_protocol_emulator.v is sequentially equivalent to the RTL (after reset)
+shard_usb_fs	0	688.5	python3 tools/ci_shards.py run test_usb_fs	test_usb_fs ok TESTS=8 PASS=7 FAIL=0 SKIP=1 wall_s=688

@@ -1,0 +1,34 @@
+work folder /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/11_GOLD_INT3_REG_20261112/ctl_logs/iss_mutants/tmp, seeds 0-79, test test_iss_random
+  shr_carry        FAIL (detected)             6 s  seed 3: mismatch at edge 1016 (model clock 1016): hart 0 c: model 1 rtl 0
+  djnz_predec      FAIL (detected)             5 s  seed 0: mismatch at edge 549 (model clock 549): hart 1 pc: model 7 rtl 5
+  twait_end        FAIL (detected)             5 s  seed 1: mismatch at edge 533 (model clock 533): hart 1 pc: model 8 rtl 7; tmr: model 21 rtl 0
+  fifo_depth3      FAIL (detected)             5 s  seed 0: mismatch at edge 565 (model clock 565): hart 1 z: model 0 rtl 1
+  shout_od         FAIL (detected)             5 s  seed 0: mismatch at edge 699 (model clock 699): hart 1 oe: model 0 rtl 32
+  pin_high_wins    FAIL (detected)             5 s  seed 2: mismatch at edge 568 (model clock 568): pin_out: model 0x0 rtl 0x40; bus: model 0x2f rtl 0x6f
+  pad_up_both      FAIL (detected)             5 s  seed 1: mismatch at edge 623 (model clock 623): pin_oe: model 0x0 rtl 0x10
+  waitp2_c_first   FAIL (detected)             6 s  seed 3: mismatch at edge 728 (model clock 728): hart 0 c: model 0 rtl 1
+  pin_shared_oe    FAIL (detected)             5 s  seed 0: mismatch at edge 675 (model clock 675): hart 1 oe: model 32 rtl 0
+  adc_no_cin       FAIL (detected)             6 s  seed 3: mismatch at edge 1022 (model clock 1022): hart 0 regs: model (15, 0, 2, 1, 65, 61, 133, 48) rtl (16, 0, 2, 1, 65, 61, 133, 48)
+  par_7bit         FAIL (detected)            11 s  seed 11: mismatch at edge 3079 (model clock 3079): hart 1 c: model 1 rtl 0
+  jtab_no_plus1    FAIL (detected)             6 s  seed 4: mismatch at edge 506 (model clock 506): hart 0 pc: model 5 rtl 4
+  tpre_ignored     FAIL (detected)             5 s  seed 2: mismatch at edge 495 (model clock 495): hart 1 tmr: model 2 rtl 1
+  dm_map_a0        FAIL (detected)             7 s  seed 5: mismatch at edge 526 (model clock 526): hart 0 regs: model (15, 28, 160, 0, 254, 61, 1, 176) rtl (15, 28, 160, 0, 254, 61, 1, 58)
+  model_sub_carry  FAIL (detected)             7 s  seed 6: mismatch at edge 837 (model clock 837): hart 1 c: model 0 rtl 1
+
+| Control | Change | Result | First mismatch |
+|---|---|---|---|
+| shr_carry | flag: shr puts bit 1 instead of bit 0 into C | FAIL (detected) | seed 3, edge 1016: hart 0 c: model 1 rtl 0 |
+| djnz_predec | djnz boundary: tests the count before the decrement (one pass more) | FAIL (detected) | seed 0, edge 549: hart 1 pc: model 7 rtl 5 |
+| twait_end | timer: a period ends one tick late (twait, waitp.to) | FAIL (detected) | seed 1, edge 533: hart 1 pc: model 8 rtl 7; tmr: model 21 rtl 0 |
+| fifo_depth3 | host FIFOs hold three bytes instead of four | FAIL (detected) | seed 0, edge 565: hart 1 z: model 0 rtl 1 |
+| shout_od | pins: shout.od drives low for a 1 and releases for a 0 | FAIL (detected) | seed 0, edge 699: hart 1 oe: model 0 rtl 32 |
+| pin_high_wins | pins: a high of one hart wins over a low of the other | FAIL (detected) | seed 2, edge 568: pin_out: model 0x0 rtl 0x40; bus: model 0x2f rtl 0x6f |
+| pad_up_both | pads: release -> high changes the output and the enable at one edge | FAIL (detected) | seed 1, edge 623: pin_oe: model 0x0 rtl 0x10 |
+| waitp2_c_first | waitp2: C names the first pin instead of the second | FAIL (detected) | seed 3, edge 728: hart 0 c: model 0 rtl 1 |
+| pin_shared_oe | pins: hart 1 starts from hart 0's enables (one shared enable view) | FAIL (detected) | seed 0, edge 675: hart 1 oe: model 32 rtl 0 |
+| adc_no_cin | adc/sbc/cpc ignore the carry in | FAIL (detected) | seed 3, edge 1022: hart 0 regs: model (15, 0, 2, 1, 65, 61, 133, 48) rtl (16, 0, 2, 1, 65, 61, 133, 48) |
+| par_7bit | par leaves bit 7 out of the parity | FAIL (detected) | seed 11, edge 3079: hart 1 c: model 1 rtl 0 |
+| jtab_no_plus1 | jtab lands one word early | FAIL (detected) | seed 4, edge 506: hart 0 pc: model 5 rtl 4 |
+| tpre_ignored | timer: the count drops every tick whatever the prescale | FAIL (detected) | seed 2, edge 495: hart 1 tmr: model 2 rtl 1 |
+| dm_map_a0 | address map: byte 0xA0 goes to the frame buffer instead of data byte 32 | FAIL (detected) | seed 5, edge 526: hart 0 regs: model (15, 28, 160, 0, 254, 61, 1, 176) rtl (15, 28, 160, 0, 254, 61, 1, 58) |
+| model_sub_carry | model: sub sets C when a > b (no RTL change) | FAIL (detected) | seed 6, edge 837: hart 1 c: model 0 rtl 1 |

@@ -1,0 +1,45 @@
+{
+  "run": "board_k3c_react_vs_launcher_0eeefc8d_20261123",
+  "claims": [
+    "C7"
+  ],
+  "proves": "At the same SCK, on the submitted RTL (bit 0eeefc8d) against SPI1 of an STM32G474 running our firmware, the launcher's MISO window spans -22 to +20 clocks around the host's predicted SCK fall, while a reactive reply, which can change MISO only after the fall (4.1 clocks at the earliest in simulation), passes only with delays that agree with the simulation; the launcher reaches the early part of the window and a reactive reply does not. The reactive reply is the faster one in simulation.",
+  "date": "2026-11-23T17:04:26+09:00 to 2026-11-23T17:04:38+09:00",
+  "commit": {
+    "id": "c036dbb",
+    "branch": "int8_su_tests",
+    "note": "bit 0eeefc8d built from a worktree of e28ae09 (src/ 333edc3a), PADS bit 18, the SPI device wiring of G6; G474 firmware g474_spi_sweep.bin of G6. Chip images, prediction and judge of fpga/zcu104_demo/k3c (sub3's 46c0e71, OTS a022d34 at 16:38:26 KST; f596ab6, c036dbb in this branch), frozen before the run. Run by the director's session."
+  },
+  "artifact": {
+    "kind": "FPGA bitstream",
+    "file": "02_FPGA_BUILD/zcu104_demo_int8su_spis_e28ae09/zcu104_demo.bit",
+    "md5": "0eeefc8d7c914201bb3085b476621719",
+    "sha256": "e722247ddf42f37734acbc5419a428047743c3790c87b49c6b4304283a3df235"
+  },
+  "result": {
+    "summary": "K3C_JUDGE AGREES: react passes at BR 6 and BR 7 (10 of 10); reactd passes for delays 0 to 4 at BR 6 (predicted last 4 +- 1) and 0 to 14 at BR 7 (16 +- 2); pel8 window at BR 6 -22 to +20 clocks (predicted -22 to +20 +- 2), 0 of 10 at -24 and +22; the contrast: the launcher's window starts 26 clocks before a reactive reply's earliest MISO change (simulation, 4.1 clocks after the fall).",
+    "pass": 6,
+    "fail": 0
+  },
+  "reproduce": "python3 fpga/zcu104_demo/k3c/judge_k3c.py evidence/board_k3c_react_vs_launcher_0eeefc8d_20261123/run (prints judge.txt). Board: fpga/zcu104_demo/k3c/README.md, Board run.",
+  "notes": "pass counts the six judged checks (react at two rates, reactd at two rates, the pel8 window, the contrast). The reactive reply's earliest MISO change (+4.1 clocks) is a simulation value; the board does not measure it. In the simulation the reactive reply passes down to a half period of 10 clocks and the launcher firmware to 12. The G474 flash before the run packed with xz (MD5 of the image 8db6f4cf). Times are PC times (KST).",
+  "files": {
+    "board_k3c_react_vs_launcher_0eeefc8d_20261123/bitstream.sha256": "2322aba27c4a21f07475c2065f5ed7caaf298d715dcdf1150de45ea1b95eaae4",
+    "board_k3c_react_vs_launcher_0eeefc8d_20261123/built_from.txt": "c5b30b125460e9568eea181eea666acb95ac07e0c4b0eed16fd3ed122a30835c",
+    "board_k3c_react_vs_launcher_0eeefc8d_20261123/judge.txt": "19da27097347095d4e226553239c9024d0b4f4319c01d4294c5a2af6e984b577",
+    "board_k3c_react_vs_launcher_0eeefc8d_20261123/logs/d1.txt": "64cebdb7f4e318dd0def3db140532067cc092b3f28ae3b3c3e96f9b2911d5809",
+    "board_k3c_react_vs_launcher_0eeefc8d_20261123/logs/drand_at_start.json": "32a2ef34e91656da7133c7ed4fc9e71bc643c28b16612fea75f8b7454867b430",
+    "board_k3c_react_vs_launcher_0eeefc8d_20261123/logs/flash_backup.log": "9852751a5721f9abfb93f96f445d735cc263e55508bae59392f2772040e43742",
+    "board_k3c_react_vs_launcher_0eeefc8d_20261123/logs/flash_g6.log": "a349136e7f697dc4394ae96eef0bc0a3eed53076f77bbfca82eefef059283dcc",
+    "board_k3c_react_vs_launcher_0eeefc8d_20261123/logs/g474_flash_before_k3c.bin.xz": "b1e51c09bde7fd390f032354c703557aa86b3a995bfa3ec7f54d38d630db3925",
+    "board_k3c_react_vs_launcher_0eeefc8d_20261123/logs/run_time.txt": "5e8a94a2bcba2f1b0da43e29ce808a23c8a5bebb913d29630f8392bb3eb6e870",
+    "board_k3c_react_vs_launcher_0eeefc8d_20261123/run/pel8/drive.log": "8f1c8654eaa8afa05115f5c547c4d3a4927cd6a208dce181d36b652f05f11e48",
+    "board_k3c_react_vs_launcher_0eeefc8d_20261123/run/pel8/sweep.tsv": "59bc1a6accfd32c068832144b75f29129a871aca6383139511ba836a7a330ece",
+    "board_k3c_react_vs_launcher_0eeefc8d_20261123/run/react/drive.log": "cd9befbee830268c625bd947170b6217edb6be40e5677b6c607c6ae9796a84b3",
+    "board_k3c_react_vs_launcher_0eeefc8d_20261123/run/react/sweep.tsv": "b88fce3f7fe1216e3e9bf7cd4bee0db0e72598e46aacf169f79af4a8d98a21d0",
+    "board_k3c_react_vs_launcher_0eeefc8d_20261123/run/reactd/drive.log": "93dd78adcb4d24fbc2de7faeeb78a5a574d27c69d9095ed9d86c2d93fed46733",
+    "board_k3c_react_vs_launcher_0eeefc8d_20261123/run/reactd/sweep.tsv": "9b294fcbf50f43483d146c4b908597ede78e34b807e2fc5f8ea786f581971f3f",
+    "board_k3c_react_vs_launcher_0eeefc8d_20261123/summary.md": "19ab745374fab375ab6aec24051debafeec1ca45eba43f55f44108765e40a2d7"
+  },
+  "outside": []
+}

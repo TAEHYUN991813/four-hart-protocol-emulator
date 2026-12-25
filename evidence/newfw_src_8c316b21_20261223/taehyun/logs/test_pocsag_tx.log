@@ -1,0 +1,48 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test/../src/project.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test/../src/pe_core.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test/../src/pe_pad.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test/../src/pe_tickgen.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test/../src/pe_hart_regs.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test/../src/pe_ffmem.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test/../src/pe_rf.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test/../src/pe_shm.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test/../src/pe_progmem.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test/../src/pe_progmem1k.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test/../src/pe_fifo.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test/../src/pe_capture.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test/../src/pe_hostif.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test/../src/pe_pel.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test/../src/pe_dly.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test/../src/pe_dbg.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test/../src/pe_mbist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test/../src/pe_mbist_col.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test/../src/pe_pblock.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test/../src/pe_pulse.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test/../src/pe_frule.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test/../src/pe_sym.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_pocsag_tx COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798028100
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_pocsag_tx.test_pocsag_tx_numeric (1/5)
+                                                            A numeric call (function 00, 12 characters of Table 3 including U, space, hyphen and
+17102580.00ns INFO     cocotb.tb                          POCSAG tx numeric: [{'preamble': 64, 'batches': 1, 'places': [10], 'bits': 608}, {'preamble': 64, 'batches': 1, 'places': [0], 'bits': 608}]
+17127200.00ns INFO     cocotb.regression                  test_pocsag_tx.test_pocsag_tx_numeric passed
+17127200.00ns INFO     cocotb.regression                  running test_pocsag_tx.test_pocsag_tx_alpha_batches (2/5)
+                                                              An alphanumeric call (function 11) of 40 characters, 14 message codewords, in frame 6:
+34156800.00ns INFO     cocotb.tb                          POCSAG tx alphanumeric: {'preamble': 64, 'batches': 2, 'places': [12], 'bits': 1152}
+34181420.00ns INFO     cocotb.regression                  test_pocsag_tx.test_pocsag_tx_alpha_batches passed
+34181420.00ns INFO     cocotb.regression                  running test_pocsag_tx.test_pocsag_tx_two_calls (3/5)
+                                                              Two calls in one transmission, both in frame 3: the second address is displaced by
+62369020.00ns INFO     cocotb.tb                          POCSAG tx two calls: [{'preamble': 64, 'batches': 2, 'places': [6, 22], 'bits': 1152}, {'preamble': 64, 'batches': 2, 'places': [14, 18], 'bits': 1152}]
+62393640.00ns INFO     cocotb.regression                  test_pocsag_tx.test_pocsag_tx_two_calls passed
+62393640.00ns INFO     cocotb.regression                  running test_pocsag_tx.test_pocsag_tx_preamble_576 (4/5)
+                                                              Boundary of 1.1: with N = 18 the preamble is at least 576 bits of reversals, at the
+89183240.00ns INFO     cocotb.tb                          POCSAG tx preamble: {'preamble': 576, 'batches': 1, 'places': [12], 'bits': 1120}
+89207860.00ns INFO     cocotb.regression                  test_pocsag_tx.test_pocsag_tx_preamble_576 passed
+89207860.00ns INFO     cocotb.regression                  running test_pocsag_tx.test_pocsag_tx_errors (5/5)
+                                                              E1 without a transmission for: K = 3; identity 2^21; function 4; 41 characters;
+102555460.00ns INFO     cocotb.tb                          POCSAG tx errors: 11 refused with E1, E0, then {'preamble': 64, 'batches': 1, 'places': [0], 'bits': 608}
+102580080.00ns INFO     cocotb.regression                  test_pocsag_tx.test_pocsag_tx_errors passed
+102580080.00ns INFO     cocotb.regression                  *****************************************************************************************************
+                                                           ** TEST                                         STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                           *****************************************************************************************************
+                                                           ** test_pocsag_tx.test_pocsag_tx_numeric         PASS    17127200.00         252.21      67907.94  **
+                                                           ** test_pocsag_tx.test_pocsag_tx_alpha_batches   PASS    17054220.00         256.44      66503.30  **
+                                                           ** test_pocsag_tx.test_pocsag_tx_two_calls       PASS    28212220.00         485.48      58112.35  **
+                                                           ** test_pocsag_tx.test_pocsag_tx_preamble_576    PASS    26814220.00         566.49      47334.05  **
+                                                           ** test_pocsag_tx.test_pocsag_tx_errors          PASS    13372220.00         274.61      48695.67  **
+                                                           *****************************************************************************************************
+                                                           ** TESTS=5 PASS=5 FAIL=0 SKIP=0                         102580080.00        1835.24      55894.76  **
+                                                           *****************************************************************************************************
+make[1]: Leaving directory '/home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_tx/test'

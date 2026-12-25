@@ -1,0 +1,8 @@
+173b7c380e491387fbb966b573534df4  zcu104_demo.bit
+df2de3810398a9d5be2e3cdcc88d1027  pe_demo.py
+3f6c5a8081ddc45cfbb3d972a68ae1e4  can_sp.py
+c233da47c0424e0d2b57a292a2deda3e  zc_uart_board.py
+a5d6f7c37d2f8626ec28338b4fd18fd1  images_can_sof.json
+1de4b9e26dc7be881df94e55d22bb174  images_demo.json
+4ba0a59849fe38ba0fcd542ea59aa338  images_swd.json
+7a4378fcfc46ac779cb977ced37b67a1  images_uart_swap.json

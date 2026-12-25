@@ -1,0 +1,45 @@
+RUN <board evidence>/board_blind4_278a2d1c_20261224_0158/run2
+CONTROL 055_jtag_idcode PASS
+CONTROL 000_abz PASS
+ROW b4_hdq_hcorn NOJUDGE | edges states=1790/1790 samples=25483 mismatch=0 first=- | edges negative states=1790/1790 samples=25483 mismatch=1 first=510437 | decoder negative -
+ROW b4_hdq_hwrite NOJUDGE | edges states=167/167 samples=4072 mismatch=0 first=- | edges negative states=167/167 samples=4072 mismatch=1 first=288559 | decoder negative -
+ROW b4_hdq_dcorn NOJUDGE | edges states=1263/1263 samples=10378 mismatch=0 first=- | edges negative states=1263/1263 samples=10378 mismatch=1 first=644913 | decoder negative -
+ROW b4_hdq_dbreak NOJUDGE | edges states=1262/1263 samples=10397 mismatch=0 first=- | edges negative states=1262/1263 samples=10397 mismatch=1 first=720081 | decoder negative -
+ROW b4_ds_judge PASS | edges states=1504/1505 samples=14749 mismatch=0 first=- | edges negative states=1503/1505 samples=14749 mismatch=1 first=102334 | decoder negative FAIL
+ROW b4_ds_ce PASS | edges states=2149/2150 samples=15461 mismatch=0 first=- | edges negative states=2148/2150 samples=15461 mismatch=1 first=132336 | decoder negative FAIL
+ROW b4_ds_ramburst PASS | edges states=3239/3240 samples=16970 mismatch=0 first=- | edges negative states=3238/3240 samples=16970 mismatch=1 first=146488 | decoder negative FAIL
+ROW b4_ds_second PASS | edges states=2609/2610 samples=16054 mismatch=0 first=- | edges negative states=2608/2610 samples=16054 mismatch=1 first=616282 | decoder negative FAIL
+ROW b4_x10_txpair NOJUDGE | edges states=1853/1854 samples=22488 mismatch=0 first=- | edges negative states=1852/1854 samples=22488 mismatch=1 first=1020596 | decoder negative -
+ROW b4_x10_rttx NOJUDGE | edges states=108/109 samples=7638 mismatch=0 first=- | edges negative states=108/109 samples=7638 mismatch=1 first=886136 | decoder negative -
+ROW b4_x10_rxlate NOJUDGE | edges states=326/326 samples=9641 mismatch=0 first=- | edges negative states=326/326 samples=9641 mismatch=1 first=264309 | decoder negative -
+ROW b4_iec_session PASS | edges states=5184/5184 samples=58979 mismatch=0 first=- | edges negative states=5184/5184 samples=58979 mismatch=1 first=669366 | decoder negative FAIL
+ROW b4_iec_talkrng PASS | edges states=4689/4689 samples=54878 mismatch=0 first=- | edges negative states=4689/4689 samples=54878 mismatch=1 first=304042 | decoder negative FAIL
+ROW b4_iec_lisrng PASS | edges states=3669/3669 samples=44839 mismatch=0 first=- | edges negative states=3669/3669 samples=44839 mismatch=1 first=269824 | decoder negative FAIL
+ROW b4_ami_khand NOJUDGE | edges states=2119/2119 samples=23912 mismatch=0 first=- | edges negative states=2119/2119 samples=23912 mismatch=1 first=144942 | decoder negative -
+ROW b4_ami_kresync NOJUDGE | edges states=229/229 samples=4307 mismatch=0 first=- | edges negative states=228/229 samples=4307 mismatch=1 first=144928 | decoder negative -
+ROW b4_ami_ctiming NOJUDGE | edges states=341/341 samples=2607 mismatch=0 first=- | edges negative states=341/341 samples=2607 mismatch=1 first=147000 | decoder negative -
+ROW b4_ami_cresync NOJUDGE | edges states=219/219 samples=2052 mismatch=0 first=- | edges negative states=218/219 samples=2052 mismatch=1 first=310902 | decoder negative -
+NEG_IN b4_hdq_hcorn__in | CONTROL_OK judge BOARD_OWN_JUDGE:FAIL first mismatch at clock 170441, simulation 170441 at heartbeat phase 2733 (capture phases [(2733, 8)]) | decoder -
+NEG_IN b4_hdq_dcorn__in | CONTROL_OK judge BOARD_OWN_JUDGE:FAIL first mismatch at clock 315347, simulation 315347 at heartbeat phase 4051 (capture phases [(4051, 9)]) | decoder -
+NEG_IN b4_ds_second__in | CONTROL_OK judge BOARD_OWN_JUDGE:FAIL first mismatch at clock 451638, simulation 451638 at heartbeat phase 6518 (capture phases [(6518, 8)]) | decoder FAIL
+NEG_IN b4_x10_txpair__in | CONTROL_OK judge BOARD_OWN_JUDGE:FAIL first mismatch at clock 857488, simulation 857488 at heartbeat phase 7309 (capture phases [(7309, 8)]) | decoder -
+NEG_IN b4_iec_session__in | CONTROL_OK judge BOARD_OWN_JUDGE:FAIL first mismatch at clock 641966, simulation 641966 at heartbeat phase 8 (capture phases [(8, 8)]) | decoder FAIL
+NEG_IN b4_ami_kresync__in | CONTROL_OK judge BOARD_OWN_JUDGE:FAIL first mismatch at clock 359844, simulation 359844 at heartbeat phase 6311 (capture phases [(6311, 8)]) | decoder -
+NEG_IN b4_ami_cresync__in | CONTROL_OK judge BOARD_OWN_JUDGE:FAIL first mismatch at clock 34562, simulation 34562 at heartbeat phase 5957 (capture phases [(5957, 8)]) | decoder -
+B4_RUN VALID incomplete [] invalid []
+B4_PICK hdq NOJUDGE rows NOJUDGE NOJUDGE NOJUDGE NOJUDGE
+  edges, no verdict: b4_hdq_hcorn states=1790/1790 samples=25483 mismatch=0 first=-
+  edges, no verdict: b4_hdq_hwrite states=167/167 samples=4072 mismatch=0 first=-
+  edges, no verdict: b4_hdq_dcorn states=1263/1263 samples=10378 mismatch=0 first=-
+  edges, no verdict: b4_hdq_dbreak states=1262/1263 samples=10397 mismatch=0 first=-
+B4_PICK ds1302 PASS rows PASS PASS PASS PASS
+B4_PICK x10_tw523 NOJUDGE rows NOJUDGE NOJUDGE NOJUDGE
+  edges, no verdict: b4_x10_txpair states=1853/1854 samples=22488 mismatch=0 first=-
+  edges, no verdict: b4_x10_rttx states=108/109 samples=7638 mismatch=0 first=-
+  edges, no verdict: b4_x10_rxlate states=326/326 samples=9641 mismatch=0 first=-
+B4_PICK cbm_iec PASS rows PASS PASS PASS
+B4_PICK amiga_kbd NOJUDGE rows NOJUDGE NOJUDGE NOJUDGE NOJUDGE
+  edges, no verdict: b4_ami_khand states=2119/2119 samples=23912 mismatch=0 first=-
+  edges, no verdict: b4_ami_kresync states=229/229 samples=4307 mismatch=0 first=-
+  edges, no verdict: b4_ami_ctiming states=341/341 samples=2607 mismatch=0 first=-
+  edges, no verdict: b4_ami_cresync states=219/219 samples=2052 mismatch=0 first=-

@@ -1,0 +1,42 @@
+{
+  "run": "board_selftest_soak_0eeefc8d_20261123",
+  "claims": [
+    "C7"
+  ],
+  "proves": "The submitted bit 0eeefc8d (src/ 333edc3a) on the ZCU104 passes the bring-up and the SRAM self test once, and in 8 hours of both in turn (10240 rounds) every SRAM self test passes and the bring-up passes 10239 times; round 9285 failed one bring-up check (spi: the capture had no CS rise), so the soak verdict is SOAK FAIL. The spi check repeated 50000 times (spi_repeat/) fails 4 times, each with the 32-entry default capture filled by fillers while the host's data byte came late (first SCK rise 4500 to 7936+ clocks after the CS fall, 3840 the bound); the chip's reply, SCK periods and late flags were right in every round: a fault of the check's measurement window, not of the chip. With the 512-entry deep capture (--cap deep) the same check passes 50000 of 50000.",
+  "date": "2026-11-23T00:33+09:00 to 2026-11-23T08:33+09:00",
+  "commit": {
+    "id": "e28ae093808d9044c33e5061545951509139cd2d",
+    "branch": "int8_su_tests",
+    "note": "built_from.txt: bit 0eeefc8d built from a worktree of e28ae09 (src/ 333edc3a). Host: fpga/zcu104_demo/host/pe_demo.py and soak_demo.py (sha256 fd900c0d, equal to this tree, sub3/freeze 931081f). Run by the director's session."
+  },
+  "artifact": {
+    "kind": "FPGA bitstream",
+    "file": "02_FPGA_BUILD/zcu104_demo_int8su_spis_e28ae09/zcu104_demo.bit",
+    "md5": "0eeefc8d7c914201bb3085b476621719",
+    "sha256": "e722247ddf42f37734acbc5419a428047743c3790c87b49c6b4304283a3df235"
+  },
+  "result": {
+    "summary": "id: chip ID 0x50, RTL revision 0x07; bring-up 15 PASS, 0 FAIL, 1 SKIP; mbist 10 of 10; soak 8 h 00 min, 10240 rounds: mbist 10240 of 10240 PASS, bring-up 10239 of 10240 PASS, round 9285 (7 h 15 min after the start) spi FAIL: reply 96 right, 8 SCK rises 40 clocks apart, CS edges [(0, 0)] (the CS rise not in the capture); SOAK FAIL; spi_repeat 50000 rounds (fpga/zcu104_demo/host/spi_repeat.py, --cap default): 4 fail, all cs_no_rise_full with 17 to 31 fillers before the first SCK rise; spi_try 200 rounds PASS; spi_repeat --cap deep: 200 rounds PASS, 50000 rounds PASS, 0 fail",
+    "pass": 3,
+    "fail": 1
+  },
+  "reproduce": "load 0eeefc8d, then on the ZCU104 PS: sudo python3 pe_demo.py id; bringup; mbist; sudo python3 soak_demo.py 8 soak.log (FREEZE_PLAN 8.1 order)",
+  "notes": "Kept as it is (a failure is not removed). The failing round's output is in soak.log after 'first failing round 9285'. The check (host/pehost/bringup.py step_spi) does not print cap_count or the raw entries, so the log cannot tell a capture stopped before the CS rise from a CS rise that came late; the data path of that round was right (the reply byte and the eight SCK periods). The board clock read 2021-03-31; elapsed times are right. pass/fail count id, bring-up, mbist and soak; the failing one is soak. spi_repeat/analysis.txt reads every dump of spi_repeat.log; soak round 9285 is given there only as the same shape (it needs exactly 15 fillers), since the soak log has no entries. The bring-up fix, a 512-entry deep capture in step_spi, is commit cd0aef6 (host/pehost/bringup.py); the 8 h soak runs again with it.",
+  "files": {
+    "board_selftest_soak_0eeefc8d_20261123/bitstream.sha256": "ce928c32bf9b3c3beb71feef2740bcdc98645d002ee5458eb592828caa31f5db",
+    "board_selftest_soak_0eeefc8d_20261123/bringup.txt": "837b0cd82e07b15d85bc43b2edfa03bdc7c229bb1614bc30a7838c69d9c8b6cd",
+    "board_selftest_soak_0eeefc8d_20261123/built_from.txt": "ba39837eef8b799f257c4b28763aaa2fae8d89283d52638c6b64a6c6cbc61aa2",
+    "board_selftest_soak_0eeefc8d_20261123/flash_g474_nss.log": "5e6e6d330b632212ffd6ed73023c51a3b6791d93ec84ddc2883cddaa8ae96769",
+    "board_selftest_soak_0eeefc8d_20261123/id.txt": "5c6b23cb830c89c0a0d66834242cd7d14088f24224f7bd9ded52ddcb61944dc6",
+    "board_selftest_soak_0eeefc8d_20261123/mbist.txt": "4ab5e3bf08ca2e1f8f9c5591f50f9799210e4f1139f62b1d09e3e6ee354a2026",
+    "board_selftest_soak_0eeefc8d_20261123/soak.log.xz": "951258d1b61e6f85415b29fdbab0c9ba5dba440b923abf58d2830b5804035d17",
+    "board_selftest_soak_0eeefc8d_20261123/spi_repeat/analysis.txt": "53611016063680abf1d448add1155a992a3071048ae369d91c3c9ec4ae9bb5e1",
+    "board_selftest_soak_0eeefc8d_20261123/spi_repeat/spi_repeat.log": "7433e1262a32e09227d87fda4b5d64e5b8bdca7bc822cba873b1a55718dfe305",
+    "board_selftest_soak_0eeefc8d_20261123/spi_repeat/spi_repeat_deep.log": "4ba3d10832668f9f9ecccbc32de981ebb57a4e4ef8e3eed5843817d74c898125",
+    "board_selftest_soak_0eeefc8d_20261123/spi_repeat/spi_try.log": "e9d938cf07d1ff79733b1aded01c43cc1a3b394824beff5e92289ee2eaabb58a",
+    "board_selftest_soak_0eeefc8d_20261123/spi_repeat/spi_try_deep.log": "e73f96b5ebdedf851808324b8a74046730ba1383bcc5454f26de0af12c73b4ce",
+    "board_selftest_soak_0eeefc8d_20261123/wiring.txt": "3686475dd3176037dcdfc0cfa12838d2d9c54ad9ab2cf683355c21795c2f9858"
+  },
+  "outside": []
+}

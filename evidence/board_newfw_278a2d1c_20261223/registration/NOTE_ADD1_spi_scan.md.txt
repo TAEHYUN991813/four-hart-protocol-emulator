@@ -1,0 +1,9 @@
+<!-- ADD1 도장 뒤에 끝난 nf_spi_mode__in 위상 계산의 기록 (sub2, 2026-12-23 07:57, r2 실행 전; ADD1 의 판정에는 쓰지 않음) -->
+# nf_spi_mode__in 위상 계산 (ADD1 뒤)
+
+- `r2scan/phase_scan.py nf_spi_mode__in` (이 PC, 07:57 끝): 변화 표본의 첫 불일치 241,804. 8192 위상 중 8,163 개는 241,804 이고, 29 개는 주기 표본이 먼저 불일치를 보아 241,775 ~ 241,803 입니다.
+- r2 는 ADD1 대로 이 행에 등록 규칙(241,804, 4 clock)을 씁니다. 등록 규칙으로 CONTROL_BAD 가 되는 위상의 수는 아래 줄의 계산값입니다. 첫 시도의 위상 5917 은 241,804 였습니다.
+- 표 파일 r2scan/nf_spi_mode__in.json 은 rexp 에 넣지 않았습니다(도장 뒤에 규칙을 바꾸지 않기 위함).
+- 등록 규칙으로 CONTROL_BAD 가 되는 위상: 25 / 8192 (0.31 %)
+- linux-mini 에서 따로 돌린 같은 계산(Icarus 11.0, 같은 vvp, 08:0x 끝)이 nf_spi_mode__in, nf_can_gap125__in, nf_dmx_univ__in 세 표 모두 이 PC 의 표와 8192 값 전부 같았습니다(nf_mb_slave256__in 은 ADD1 에 적은 대로 이미 같음).
+- 2026-12-23 08:3x(r2 PASS 뒤, 지휘 허락): rexp/nf_spi_mode__in.phase.json 을 넣었습니다. r2 의 두 실행은 이 파일 없이(등록 규칙으로) 판정됐습니다.

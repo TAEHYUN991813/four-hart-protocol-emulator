@@ -1,0 +1,99 @@
+SRC 65c4cd6f4a255302 (all .v files of the folder, in name order) and STUB 4f19abb0393a7632; Yosys 0.69+156 (git sha1 9d0c91b23-dirty, Release, Clang /us
+HALF_CLOCK PASS 6 edits, no falling edge left
+RULES PASS 360000 functions in 6000 random circuits, 0 wrong, 95792 without a new gate
+== core 0, whatever core 1 does
+EXPORT the chip: 5429 registers, all with an asynchronous reset; aig 178167 6758 5429 1049 165980; 60 s
+UNDEF 6622 undefined bits, 15747 next values and named nets: aig 200287 18809 0 1 181478
+UNDEF PASS no undefined bit can change a register or a named net, in any state (38 s)
+STRUCT 3599 of 5429 registers agree for ever once they agree (5 rounds); 537 of 549 claims closed, 12 left: out_pop; after u_core.gpo_we: u_core.gpo; after u_core.sel_we: u_core.pel_ref_pin u_core.pel_ref_pol pel_ref_oe; after pel_arm0,u_pel.arm_acc: u_pel.fire_hart u_pel.fire_pin u_pel.fire_val u_pel.pend; after dly_we0 0: u_dly.en_q u_dly.tap_q; after dly_we0 1: u_dly.en_q u_dly.tap_q; after dly_we0 2: u_dly.en_q u_dly.tap_q; after dly_we0 3: u_dly.en_q u_dly.tap_q; after dly_we0 4: u_dly.en_q u_dly.tap_q; after dly_we0 5: u_dly.en_q u_dly.tap_q; after dly_we0 6: u_dly.en_q u_dly.tap_q; after dly_we0 7: u_dly.en_q u_dly.tap_q
+STRUCT_REST PASS 12 of 12 of the claims left, no depth bound (35 s)
+REGISTERS 449 claimed (2877 bits), 8 not: u_core.gpo u_core.pel_ref_pin u_core.pel_ref_pol u_core.pel_ref_oe u_core.u_pad.pin_out u_core.u_pad.pin_oe u_core.u_pad.pin_x_q u_core.u_pad.xpend ; constant, or read by nothing, so not in the circuit: u_pblock.cst u_sym.sy_err u_sym.sy_drop u_frule.i
+PAIR 549 claims: aig 247492 183 10871 549 236438
+PAIR PASS 549 of 549 claims, no depth bound (8 s)
+REACH PASS the other core does go another way in the two copies: claim 'u_core1.u_hart0.pc' broken 2 clocks after the start of the four harts (13 s)
+== core 1, whatever core 0 does
+EXPORT the chip: 5429 registers, all with an asynchronous reset; aig 179000 6983 5429 887 166588; 44 s
+UNDEF 6846 undefined bits, 15735 next values and named nets: aig 201648 19258 0 1 182390
+UNDEF PASS no undefined bit can change a register or a named net, in any state (41 s)
+STRUCT 2275 of 5429 registers agree for ever once they agree (5 rounds); 330 of 331 claims closed, 1 left: out_pop1
+STRUCT_REST PASS 1 of 1 of the claims left, no depth bound (23 s)
+REGISTERS 253 claimed (1648 bits), 4 not: u_core1.u_pad.pin_out u_core1.u_pad.pin_oe u_core1.u_pad.pin_x_q u_core1.u_pad.xpend ; constant, or read by nothing, so not in the circuit: u_shm1.c0 u_shm1.c1 u_shm1.c2 u_shm1.c3 u_shm1.lage u_shm1.qw0 u_shm1.qw1 u_shm1.qw2 u_shm1.qw3 u_shm1.qd0 u_shm1.qd1 u_shm1.qd2 u_shm1.qd3 u_shm1.qn_q u_shm1.qage u_shm1.hf_v u_shm1.rd_l u_shm1.hf_d u_shm1.rd_lw u_pblock1.fine_tsel u_pblock1.fb_raddr u_pblock1.crcw u_pblock1.pres u_pblock1.tail2 u_pblock1.cres u_pblock1.slnk u_pblock1.seg1_r u_pblock1.dmis u_pblock1.lmod u_pblock1.lmodl u_pblock1.snap u_pblock1.snap_v u_pblock1.cst u_pblock1.nbp_tsr u_pblock1.nbp_tleft u_pblock1.nb_pop u_pblock1.dir_f u_pblock1.sf u_pblock1.pst_f u_pblock1.oe_def u_pblock1.def_v u_pblock1.c_data u_pblock1.xr_q u_pblock1.sym_rx_q u_pblock1.r0_q u_pblock1.pdbl u_pblock1.r_tln u_pblock1.xidx u_pblock1.spvl u_pblock1.spvh u_pblock1.spml u_pblock1.spmh u_pblock1.qiet u_pblock1.sp_hist u_pblock1.sp_m u_pblock1.q_last u_pblock1.q_armd u_pblock1.q_cnt u_pblock1.edgr u_pblock1.ecnt u_pblock1.midmin u_pblock1.midwin u_pblock1.endgap u_pblock1.elast u_pblock1.e_on u_pblock1.e_k u_pblock1.e_lo u_pblock1.e_hs u_pblock1.e_push u_pblock1.e_hi u_pblock1.e_word u_pblock1.e_hib u_pblock1.c_since u_pblock1.c_ps u_pblock1.c_alt u_pblock1.c_last u_pblock1.c_sr u_pblock1.c_cnt u_pblock1.rx_h u_pblock1.rx_h9 u_pblock1.rx_f u_pblock1.v_prev u_pblock1.c_wait u_pblock1.v_lo2_q u_pblock1.fr_rq u_pblock1.cviol u_pblock1.c_data_q u_pblock1.fpos u_pblock1.txl u_core1.u_pad.xpend
+PAIR 331 claims: aig 241982 200 10859 331 230923
+PAIR PASS 331 of 331 claims, no depth bound (11 s)
+REACH PASS the other core does go another way in the two copies: claim 'u_core.u_hart0.pc' broken 2 clocks after the start of the four harts (17 s)
+== the two harts of a core
+EXPORT pe_core: 597 registers, all with an asynchronous reset; aig 27751 2289 597 737 24865
+UNDEF 2080 undefined bits, 2390 next values and named nets: aig 39812 4966 0 1 34846
+UNDEF PASS no undefined bit can change a register or a named net of a core, in any state (3 s)
+hart 0 whatever hart 1 does: HART_ISO PASS: 75 of 75 claims closed, no depth bound (239 s)
+HART_STEP PASS the same sets of registers, one clock at a time, by a SAT solver (30 s)
+HART_REACH PASS hart 1 does go another way in the two copies: claim 'u_hart1.pc {}' broken in clock 2 from the reset
+hart 1 whatever hart 0 does: HART_ISO PASS: 74 of 74 claims closed, no depth bound (205 s)
+HART_STEP PASS the same sets of registers, one clock at a time, by a SAT solver (29 s)
+HART_REACH PASS hart 0 does go another way in the two copies: claim 'u_hart0.pc {}' broken in clock 2 from the reset
+PROOFS PASS
+== the search of the controls on the RTL as it is: it must find nothing
+core 0: TRACE NONE (No output asserted in 7 frames. Resource limit reached (timeout 300 sec). Time =   300.37 sec, 327 s)
+core 1: TRACE NONE (No output asserted in 7 frames. Resource limit reached (timeout 300 sec). Time =   300.85 sec, 327 s)
+hart 0: TRACE NONE (No output asserted in 9 frames. Resource limit reached (timeout 240 sec). Time =   240.06 sec)
+hart 1: TRACE NONE (No output asserted in 9 frames. Resource limit reached (timeout 240 sec). Time =   240.09 sec)
+== controls
+chip_bug1 | core 1 changes core 0 | caught | claim 'after u_core.sel_we: u_core.pel_ref_pin u_core.pel_ref_pol pel_ref_oe' broken 2 clocks after the start of the four harts | 51 s
+chip_bug2 | core 1 changes core 0 | caught | claim 'after u_core.gpo_we: u_core.gpo' broken 4 clocks after the start of the four harts | 58 s
+chip_bug3 | core 1 changes core 0 | caught | claim 'u_shm.u_sram.u_sram.A_ADDR' broken 2 clocks after the start of the four harts | 54 s
+chip_bug4 | core 1 changes core 0 | caught | claim 'in_push' broken 1 clocks after the start of the four harts | 54 s
+chip_bug5 | core 1 changes core 0 | caught | claim 'after dly_we0 0: u_dly.en_q u_dly.tap_q' broken 4 clocks after the start of the four harts | 62 s
+chip_bug6 | core 1 changes core 0 | caught | claim 'u_pblock.clkc' broken 4 clocks after the start of the four harts | 64 s
+chip_bug7 | core 0 changes core 1 | caught | claim 'u_shm1.u_sram.u_sram.A_DIN' broken 3 clocks after the start of the four harts | 57 s
+chip_bug8 | core 0 changes core 1 | caught | claim 'u_prog1.u_sram.A_ADDR' broken 1 clocks after the start of the four harts | 56 s
+chip_bug9 | core 0 changes core 1 | NOT CAUGHT | NONE (No output asserted in 8 frames. Resource limit reached (timeout 300 sec). Time =   300.16 sec, 315 s) | 354 s
+chip_bug10 | core 0 changes core 1 | caught | claim 'in_push1' broken 1 clocks after the start of the four harts | 53 s
+chip_bug11 | core 0 changes core 1 | caught | claim 'u_pblock1.ctrl' broken 4 clocks after the start of the four harts | 57 s
+chip_bug12 | core 0 changes core 1 | caught | claim 'u_core1.ins' broken 2 clocks after the start of the four harts | 46 s
+chip_bug13 | core 1 changes core 0 | caught | claim 'u_core.out0_q' broken 1 clocks after the start of the four harts | 49 s
+chip_bug14 | core 0 changes core 1 | caught | claim 'u_core1.out0_q' broken 1 clocks after the start of the four harts | 48 s
+core0_without_p10_rdata | channel p10_rdata not listed | caught | claim 'u_core.u_rf.flat' broken 5 clocks after the start of the four harts | 55 s
+core0_without_p10_empty | channel p10_empty not listed | caught | claim 'u_prog.u_sram.A_ADDR' broken 2 clocks after the start of the four harts | 40 s
+core0_without_p01_full | channel p01_full not listed | caught | claim 'u_prog.u_sram.A_ADDR' broken 5 clocks after the start of the four harts | 48 s
+core0_without_pel_busy | channel pel_busy not listed | NOT CAUGHT | NONE (No output asserted in 8 frames. Resource limit reached (timeout 300 sec). Time =   300.22 sec, 312 s) | 338 s
+core0_without_pel_fire | channel pel_fire not listed | NOT CAUGHT | NONE (No output asserted in 8 frames. Resource limit reached (timeout 300 sec). Time =   300.22 sec, 316 s) | 345 s
+core0_without_dly_rdata0 | channel dly_rdata0 not listed | caught | claim 'u_core.u_rf.flat' broken 5 clocks after the start of the four harts | 59 s
+core1_without_p01_rdata | channel p01_rdata not listed | caught | claim 'u_core1.u_rf.flat' broken 5 clocks after the start of the four harts | 74 s
+core1_without_p01_empty | channel p01_empty not listed | caught | claim 'u_prog1.u_sram.A_ADDR' broken 2 clocks after the start of the four harts | 70 s
+core1_without_p10_full | channel p10_full not listed | caught | claim 'u_prog1.u_sram.A_ADDR' broken 5 clocks after the start of the four harts | 53 s
+core1_without_pel_busy | channel pel_busy not listed | NOT CAUGHT | NONE (No output asserted in 8 frames. Resource limit reached (timeout 300 sec). Time =   300.18 sec, 312 s) | 346 s
+core1_without_pel_arm0 | channel pel_arm0 not listed | caught | claim 'u_prog1.u_sram.A_ADDR' broken 1 clocks after the start of the four harts | 40 s
+core1_without_pel_fire | channel pel_fire not listed | NOT CAUGHT | NONE (No output asserted in 8 frames. Resource limit reached (timeout 300 sec). Time =   300.25 sec, 313 s) | 348 s
+core1_without_dly_rdata1 | channel dly_rdata1 not listed | caught | claim 'u_core1.u_rf.flat' broken 5 clocks after the start of the four harts | 74 s
+chip_undef | an undefined bit reaches a register | caught | UNDEF FAIL (SATISFIABLE (output = 0) Time =     8.94 sec) | 49 s
+hart_bug1 | hart 1 changes hart 0 | caught | claim 'u_hart0.pc {}' broken in clock 3 from the reset | 6 s
+hart_bug2 | hart 0 changes hart 1 | caught | claim 'u_hart1.pc {}' broken in clock 2 from the reset | 6 s
+hart_bug3 | hart 1 changes hart 0 | caught | claim 'u_rf.flat[63:0] {}' broken in clock 3 from the reset | 6 s
+hart_bug4 | hart 0 changes hart 1 | caught | claim 'u_rf.flat[127:64] {}' broken in clock 3 from the reset | 6 s
+hart_bug5 | hart 1 changes hart 0 | ERROR MODEL ERROR KeyError: 'ldw_addr[3]' |  | 5 s
+hart_bug6 | hart 0 changes hart 1 | caught | claim 'u_rf.flat[127:64] {}' broken in clock 4 from the reset | 6 s
+hart_bug7 | hart 1 changes hart 0 | caught | claim 'out0_q {}' broken in clock 3 from the reset | 5 s
+hart_bug8 | hart 0 changes hart 1 | caught | claim 'out1_q {}' broken in clock 3 from the reset | 5 s
+hart_bug9 | hart 1 changes hart 0 | caught | claim 'oe0_q {}' broken in clock 4 from the reset | 6 s
+hart_bug10 | hart 0 changes hart 1 | caught | claim 'oe1_q {}' broken in clock 3 from the reset | 6 s
+hart_bug11 | hart 1 changes hart 0 | caught | claim 'g_tg.u_tg0.n {}' broken in clock 5 from the reset | 11 s
+hart_bug12 | hart 0 changes hart 1 | caught | claim 'g_tg.u_tg1.n {}' broken in clock 5 from the reset | 9 s
+hart_bug13 | hart 1 changes hart 0 | caught | claim 'late[0] {}' broken in clock 8 from the reset | 159 s
+hart_bug14 | hart 0 changes hart 1 | caught | claim 'late[1] {}' broken in clock 8 from the reset | 79 s
+hart_bug15 | hart 1 changes hart 0 | caught | claim 'fetch_addr {'slot[0]': 0, 'soft_rst[0]': 0}' broken in clock 5 from the reset | 9 s
+hart_bug16 | hart 0 changes hart 1 | caught | claim 'fetch_addr {'slot[0]': 1, 'soft_rst[0]': 0, 'soft_rst_next[0]': 0}' broken in clock 5 from the reset | 10 s
+hart_bug17 | hart 1 changes hart 0 | caught | claim 'g_tg.u_tg0.cnt {}' broken in clock 6 from the reset | 14 s
+hart_bug18 | hart 0 changes hart 1 | caught | claim 'g_tg.u_tg1.cnt {}' broken in clock 6 from the reset | 14 s
+hart_bug19 | hart 1 changes hart 0 | caught | claim 'hp_mo {'slot[0]': 1} hp_v[0]' broken in clock 4 from the reset | 6 s
+hart_bug20 | hart 0 changes hart 1 | caught | claim 'hp_mo {'slot[0]': 0} hp_v[0]' broken in clock 3 from the reset | 5 s
+hart_bug21 | hart 1 changes hart 0 | caught | claim 'fetch_addr {'slot[0]': 0, 'soft_rst[0]': 0}' broken in clock 2 from the reset | 4 s
+hart_bug22 | hart 0 changes hart 1 | caught | claim 'fetch_addr {'slot[0]': 1, 'soft_rst[0]': 0, 'soft_rst_next[0]': 0}' broken in clock 2 from the reset | 4 s
+hart_bug23 | hart 1 changes hart 0 | caught | claim 'u_rf.flat[63:0] {}' broken in clock 3 from the reset | 4 s
+hart_bug24 | hart 0 changes hart 1 | caught | claim 'u_rf.flat[127:64] {}' broken in clock 3 from the reset | 5 s
+hart_bug25 | hart 1 changes hart 0 | caught | claim 'su_wr = 0 {'slot[0]': 1, 'su_own[0]': 1}' broken in clock 2 from the reset | 4 s
+hart_bug26 | hart 0 changes hart 1 | caught | claim 'su_wr = 0 {'slot[0]': 0, 'su_own[1]': 1}' broken in clock 2 from the reset | 4 s
+hart_bug27 | hart 1 changes hart 0 | caught | claim 'out0_q {}' broken in clock 2 from the reset | 5 s
+hart_bug28 | hart 0 changes hart 1 | caught | claim 'out1_q {}' broken in clock 2 from the reset | 5 s
+hart_undef | an undefined bit reaches a register | caught | UNDEF FAIL (SATISFIABLE (output = 0) Time =     0.64 sec) | 4 s
+CONTROLS FAIL 51 of 57 caught by a run that breaks a claim
+NONINTERFERENCE_ALL FAIL

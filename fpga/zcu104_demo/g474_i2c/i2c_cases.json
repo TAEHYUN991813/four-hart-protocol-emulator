@@ -1,0 +1,13 @@
+{"rule": "i2c-board-v1",
+ "addr": 66, "bad_pec_cmd": 240, "bad_pec_xor": 90,
+ "note": "G474 I2C2 target 0x42; register c holds (c << 8) | (c ^ FFh) before the run; Write Word to 20h..2Fh; command F0h is read with a PEC XOR 5Ah",
+ "steps": [
+  {"name": "write_20_pec", "fw": "smbus_host", "addr": 66, "w": [32, 52, 18], "rlen": 0, "pec": true},
+  {"name": "read_20_pec", "fw": "smbus_host", "addr": 66, "w": [32], "rlen": 2, "pec": true},
+  {"name": "read_10_pec", "fw": "smbus_host", "addr": 66, "w": [16], "rlen": 2, "pec": true},
+  {"name": "read_f0_bad_pec", "fw": "smbus_host", "addr": 66, "w": [240], "rlen": 2, "pec": true},
+  {"name": "addr_43_nack", "fw": "smbus_host", "addr": 67, "w": [32, 1, 2], "rlen": 0, "pec": true},
+  {"name": "inject_pec_flip", "fw": "inject_i2c", "q": 50, "wl": [132, 33, 120, 86], "pec": 1, "rl": 0, "max": 3,
+   "table": [[4, 1, 0, 1, 1]]},
+  {"name": "read_21_pec", "fw": "smbus_host", "addr": 66, "w": [33], "rlen": 2, "pec": true}
+ ]}

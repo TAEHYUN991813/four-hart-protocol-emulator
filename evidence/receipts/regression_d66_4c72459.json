@@ -1,0 +1,38 @@
+{
+  "run": "regression_d66_4c72459",
+  "claims": [
+    "C2"
+  ],
+  "proves": "Every cocotb module of the submitted RTL (F5t-d66, src 3bd13cb7, with the SRAM self test and its collars) was run whole in one regression on the tree of 4c72459: 141 runs (140 modules, test_mbist twice), 804 tests, 789 pass, 0 fail, 15 skipped.",
+  "date": "2026-11-18T13:15+09:00 to 2026-11-18T18:32+09:00",
+  "commit": {
+    "id": "4c72459",
+    "branch": "sub2/d66_integ",
+    "note": "src/ stayed at 3bd13cb7 throughout. Each job copied the worktree's test/ when it started and linked src/, host/ and the rest, so commits made during the run reached the jobs started after them: test_reset_release took 3b61133, test_host_bringup and test_host_partial took ff405ac (summary.tsv columns tree_at_start and changed_during_run)."
+  },
+  "artifact": {
+    "kind": "RTL simulation",
+    "simulator": "Icarus Verilog 11.0, cocotb 2.0.1",
+    "command": "make -B NODUMP=1 <make arguments of run/jobs.txt>, each run in its own copy of test/, at most eight at a time (run/progress.log)"
+  },
+  "result": {
+    "summary": "141 runs, 804 tests, 789 pass, 0 fail, 15 skipped (5 need a netlist with SDF; 10 are the halves of the two test_mbist model runs), make return code 0 for every run",
+    "modules": 141,
+    "tests": 804,
+    "pass": 789,
+    "fail": 0,
+    "skip": 15
+  },
+  "reproduce": "cd test && make -B NODUMP=1 <arguments of run/jobs.txt> for each line; python3 tools/regress_summary.py <run folder> <worktree> 2026-11-18 <out> remakes summary.tsv; python3 tools/evidence_check.py check recomputes it from the archived results.xml.",
+  "notes": "summary.tsv made by tools/regress_summary.py: one row per run with the SHA-256 of its log and results.xml inside logs.tar.xz and results_xml.tar.xz, its start and end, the tree it copied and the skip conditions of its skipped tests.",
+  "files": {
+    "regression_d66_4c72459/logs.tar.xz": "d79702e067597aea96af0fc53ad2ebf809e2a7563fea5f769fa5d6fe031eb6eb",
+    "regression_d66_4c72459/results_xml.tar.xz": "6d9d59c2fe9a96da96950dcfddfc2976c08543a30d0c876aab796d298f77432f",
+    "regression_d66_4c72459/summary.tsv": "0d6a2d38d5736c14e4634035b5fda52d6c51266d14a85a9d97dcbec18c79b5a9",
+    "regression_d66_4c72459/run/commit.txt": "9a3748504d6c100a952db8904b075dd4794b241212bfffb0f67a8b61fb549e3b",
+    "regression_d66_4c72459/run/jobs.txt": "f1631fbd36292b23031fbe2a8fd278308ea5bfec0210e227c5075910bf6b2f8f",
+    "regression_d66_4c72459/run/notes.txt": "b2be1cfa49d7f0b1ebcd04d1a687e42f09ccf2b2d6fcdbf702112422f057ff0d",
+    "regression_d66_4c72459/run/progress.log": "7fa47d5f838e867a06101eb27dc8f0681f7be65294004bd2901de14263a62058",
+    "regression_d66_4c72459/run/start.txt": "1ab0430a4cb898da0797015e2ab4bafecb818dc67dda940afb7faa6d12b49870"
+  }
+}

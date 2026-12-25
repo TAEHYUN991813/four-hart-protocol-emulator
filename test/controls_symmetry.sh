@@ -20,9 +20,11 @@ one() {
   for d in macro firmware tools spec; do ln -s "$ROOT/$d" "$T/$d"; done
   mkdir "$T/test"; cp "$ROOT"/test/*.py "$ROOT"/test/tb.v "$ROOT"/test/Makefile "$T/test/"
   ( cd "$T/test" && timeout 7200 make -B FST=-none COCOTB_TEST_MODULES="$mod" COCOTB_TEST_FILTER="$filter" > "$LOG/$name.log" 2>&1 )
+  local rc=$?
   local x="$T/test/results.xml" n=0 f=0
   [ -f "$x" ] && { n=$(( $(grep -c "<testcase" "$x") - $(grep -c "<skipped" "$x") )); f=$(grep -c "<failure" "$x"); }
-  if [ "$n" -gt 0 ] && [ "$f" -gt 0 ]; then echo "CONTROL $name caught ($f of $n tests FAIL: $mod $filter)"
+  if [ "$rc" -eq 124 ]; then echo "CONTROL $name TIME_LIMIT (stopped by timeout, no verdict; see $LOG/$name.log)"
+  elif [ "$n" -gt 0 ] && [ "$f" -gt 0 ]; then echo "CONTROL $name caught ($f of $n tests FAIL: $mod $filter)"
   else echo "CONTROL $name SURVIVED ($f of $n tests FAIL: $mod $filter)"; fi
 }
 export -f one; export ROOT LOG

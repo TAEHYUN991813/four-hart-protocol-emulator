@@ -1,0 +1,67 @@
+// KD240 pe-host 앱 overlay: PL 비트 적재 + AXI IIC(i2c-dev) / AXI Quad SPI(spidev) host 노드
+/dts-v1/;
+/plugin/;
+
+// fragment 1 : program the PL (same form as the qspi-bridge / pe-peer overlays)
+&fpga_full {
+	#address-cells = <2>;
+	#size-cells = <2>;
+	firmware-name = "kd240_host.bit.bin";
+	resets = <&zynqmp_reset 116>, <&zynqmp_reset 117>, <&zynqmp_reset 118>, <&zynqmp_reset 119>;
+};
+
+// fragment 2 : controllers on HPM0 FPD. pl_ps_irq0[0] = GIC SPI 89, pl_ps_irq0[1] = GIC SPI 90.
+// The clock is a fixed-clock of the pl_clk0 rate, not <&zynqmp_clk 71>, so that a driver
+// runtime-suspend (clk_disable) can never gate PL0 that also clocks the AXI path and the ILA.
+&amba {
+	#address-cells = <2>;
+	#size-cells = <2>;
+
+	pe_host_clk: pe_host_clk {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <100000000>;
+		clock-output-names = "pe_host_pl_clk0";
+	};
+
+	pe_iic: i2c@a0000000 {
+		compatible = "xlnx,axi-iic-2.1", "xlnx,xps-iic-2.00.a";
+		reg = <0x0 0xa0000000 0x0 0x10000>;
+		interrupt-parent = <&gic>;
+		interrupts = <0 89 4>;
+		interrupt-names = "iic2intc_irpt";
+		clocks = <&pe_host_clk>;
+		clock-names = "s_axi_aclk";
+		clock-frequency = <100000>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+	};
+
+	pe_spi: spi@a0010000 {
+		compatible = "xlnx,axi-quad-spi-3.2", "xlnx,xps-spi-2.00.a";
+		reg = <0x0 0xa0010000 0x0 0x10000>;
+		interrupt-parent = <&gic>;
+		interrupts = <0 90 1>;
+		interrupt-names = "ip2intc_irpt";
+		// mainline spi-xilinx ignores clocks; the linux-xlnx variant asks for axi_clk / spi_clk.
+		// ext_spi_clk is really 9.375 MHz from the PL MMCM (SCK = 585.9 kHz); no driver reads its rate.
+		clocks = <&pe_host_clk>, <&pe_host_clk>, <&pe_host_clk>, <&pe_host_clk>;
+		clock-names = "axi_clk", "spi_clk", "ext_spi_clk", "s_axi_aclk";
+		xlnx,num-ss-bits = <0x1>;
+		num-cs = <0x1>;
+		xlnx,num-transfer-bits = <0x8>;
+		bits-per-word = <8>;
+		fifo-size = <16>;
+		xlnx,spi-mode = <0>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		// spidev binds by compatible only to its own of_device_id list (5.15: rohm,dh2228fv ...),
+		// a bare "spidev" compatible is rejected with a warning, so use rohm,dh2228fv.
+		pe_spidev: spidev@0 {
+			compatible = "rohm,dh2228fv";
+			reg = <0>;
+			spi-max-frequency = <585937>;
+		};
+	};
+};

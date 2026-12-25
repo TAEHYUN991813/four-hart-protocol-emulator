@@ -1,0 +1,43 @@
+<!-- PREREG_board_v4.md 의 추가 등록 1: 첫 시도 FAIL, 결과를 본 뒤 바꾼 기대값(지연선을 FPGA 와 같은 전선으로 둔 RTL 시뮬), 무장 전 44-199 재시도, 둘째 시도 r2 의 예측 (sub3, 2026-12-23, r2 실행 전) -->
+# PREREG board_v4 ADD1
+
+상태: r2 실행 전 고정(도장 `SHA256SUMS_board_v4_r2.txt` 와 `.ots`). 도장 전에는 r2 를 시작하지 않습니다.
+
+## 1. 첫 시도의 결과 (FAIL, 그대로 공개)
+- 증거: `40_BOARD_EVIDENCE_20261119/board_v4_8ead8296_A_20261223_0724/run1`. 07:39 에 run 1 에서 멈췄고 run 2 는 돌지 않았습니다.
+- `run1.verdict`: `V4_RUN FAIL fail ['v4_pel_host'] incomplete [] invalid []`. 055_jtag_idcode, 000_abz, v4_pel_rate, v4_dummy 는 PASS 이고, 기대값 음성 3 개는 FAIL, 입력 음성 3 개는 CONTROL_OK(첫 불일치 36643, 43673, 243736, 예측과 같음)로 등록대로였습니다.
+- v4_pel_host: `BOARD_OWN_JUDGE:FAIL states=771/780 judged=11759 mismatch=113`, 첫 불일치 clock 211,794(보드 `02fb`, 기대값 `03fb`).
+- 이 등록의 기대값 변경은 첫 시도의 결과를 본 뒤에 한 것입니다.
+
+## 2. 원인 확인 (sub3, 원자료에서 다시 확인)
+- 값 해석(`03_logs/v4_pel_host.values.txt` 와 등록 때의 `log/v4_pel_host.values_sim.txt`)에서 다른 것은 `dlyr.cal 4..7` 두 줄뿐입니다: 보드는 core 0, core 1 모두 `[46, 46, 46, 46]`(0x2E), 시뮬은 `[153, 153, 153, 153]`(0x99). pelper 값 6 개와 PEL_R 은 같습니다.
+- `src/pe_dly.v` 279~287 행(`pe_dly_tap`): `PE_DLY_CELLS` 가 없고 `SYNTHESIS` 가 정의되면 지연 칸은 전선(`assign dlyo = a`)이고 270~274 행 주석대로 cal 은 NT(46)로 읽힙니다. 정의가 없으면 RTL 시뮬은 칸마다 `pe_dly.tap_ps`(770 ps) 지연을 둡니다. Vivado 합성은 `SYNTHESIS` 를 정의하므로 비트는 전선 쪽입니다. 등록 때의 기대값은 cocotb RTL 시뮬(`-DFUNCTIONAL` 만, `SYNTHESIS` 없음)의 VCD 에서 나왔으므로 지연 모형이 비트와 다릅니다.
+- `SYNTHESIS` 를 보는 곳은 src 와 macro 를 통틀어 다섯 곳뿐입니다: `pe_dly.v` 4 행(timescale), 69 행(`tap_ps` 선언), 283 행(지연 칸), SRAM 모형 두 개의 61·63 행(시작 시점 `A_DLY` 확인, 동작 없음). 세 시험 파일과 tb.v 는 `tap_ps` 를 쓰지 않습니다.
+- 값 해석기의 전송 수는 보드 캡처 70, 시뮬 69 입니다(새 기대값에서도 69). 판정기는 이 수를 쓰지 않으며, 새 기대값으로 같은 캡처를 판정하면 불일치 0 입니다(4 절). 이 한 개 차이의 원인은 아직 보지 않았습니다(캡처 해석 쪽의 차이로 봅니다).
+
+## 3. 바꾼 것
+1. 기대값: 같은 트리(a637e2c4; linux-mini `trees/a637e2c4` 와 로컬 `tree_a637e2c4` 의 src, 세 시험, tb.v, Makefile md5 가 같음)로 cocotb RTL 시뮬을 `COMPILE_ARGS=-DSYNTHESIS` 만 더해 다시 돌리고(지휘 지시로 로컬에서 `tools/rsim_local.sh`, linux-mini `rsim.sh` 와 같은 절차, 코어 0-9; 로컬과 linux-mini 모두 Icarus Verilog 11.0 (stable), cocotb 2.0.1), 등록 때와 같은 `tools/own_replay_expect_e.py` 로 `rexp_r2/<행>.json` 을 만들었습니다. 행을 자르거나 어떤 읽기도 판정에서 빼지 않았습니다. 기대값 음성은 같은 `tools/make_negs.py` 로 `rexp_r2/<행>_neg.json` 을 만들었습니다.
+2. 새 기대값과 옛 기대값의 차이(`tools/expect_r2.sh` 의 STEPS_DIFF, 그리고 clock 마다의 상태 비교):
+   - `v4_pel_rate`: 단계 6,421 개 중 차이 0, end_clk 같음. 음성 기대값도 차이 0.
+   - `v4_dummy`: 단계 9,027 개 중 차이 0, end_clk 같음. 음성 기대값도 차이 0.
+   - `v4_pel_host`: 다른 clock 은 211,789~212,268 과 212,399~212,878 두 구간의 720 clock 뿐이고, 다른 비트는 0x100 하나입니다. 두 dlyr.cal 읽기(명령 211,669 와 212,279)의 응답 바이트이며, 값 해석으로 core 0, core 1 모두 `[46, 46, 46, 46]` 입니다(옛 기대값 153). 단계 수는 780 에서 776 으로 줄었습니다. end_clk 214,120 은 같고, 그 밖의 213,400 clock 은 상태가 같습니다. 음성 기대값도 같은 두 구간만 다릅니다(782 -> 778 단계).
+   - 세 행 모두 입력 음성 재생표는 다시 만든 것이 옛 `orig/<행>__in.json` 과 바이트가 같습니다(INPUT_NEG_SAME). 입력 음성의 예측 첫 불일치(36643, 43673, 243736)는 바뀐 구간보다 앞이라 `rexp/<행>__in.predict` 를 그대로 `rexp_r2` 에 두었습니다.
+   - SYNTHESIS 의 다른 영향: `pe_dly.v` 4 행(timescale 생략)은 pe_dly 안에 다른 지연문이 없어 동작에 닿지 않습니다. 69 행은 `tap_ps` 선언을 없애는데, 세 시험과 tb.v 는 `tap_ps` 를 쓰지 않습니다. SRAM 모형의 분기는 시작 시점 A_DLY 확인만 끕니다. 위 차이 목록이 이것을 실측으로 보여 줍니다.
+   - 시뮬용 사본의 한 줄: `test_pel.py` 492 행의 단언 `assert set(got) <= {0x80 | 25, 0x80 | 26}` 은 RTL 지연 모형의 cal 값을 요구하므로, SYNTHESIS 에서는 46 을 읽고 4,245,660 ns 에서 시험이 멈춥니다(`sim_local/v4_pel_host_syn`, TESTS=1 FAIL=1). 그러면 마지막 1,841 clock 이 시뮬에 없어 기대값이 행 끝까지 가지 못합니다. 그래서 시뮬용 사본에서만 이 집합에 46 을 더했습니다(`sim_local/v4_pel_host_synp/test_pel.patch.diff`, 한 줄). 자극은 바뀌지 않았고, 고친 사본은 TESTS=1 PASS=1 로 끝까지 돌았습니다. 등록된 트리와 저장소의 시험 파일은 고치지 않았습니다.
+3. 재생 실행기 `run_replay_v4_r2_y03.sh`(`run_replay_v4_y03.sh` 사본): 기대값 폴더를 `rexp_r2` 로 바꾸고, ILA 무장 전 재시도 조건에 `Labtoolstcl 44-199`(No matching targets found)를 더했습니다. 문구는 board_newfw r2 와 같습니다(`connect_hw_server or 44-199 failed before arming`, 최대 3 번, 5 초 뒤).
+4. 보드 실행기 `run_board_v4_r2.sh`(`run_board_v4.sh` 사본): 해시 목록 `SHA256SUMS_board_v4_r2.txt`, 행 표 `replay/v4_rows_r2.tsv`(기대값만 `v4/rexp_r2`), 재생 실행기 r2 를 씁니다. A 단계만 돌고, 증거 폴더 이름은 `board_v4_<md5>_Ar2_<시각>` 입니다.
+- 실행 사고 한 건: 로컬 `v4_dummy_syn` 이 도는 동안 `tools/rsim_local.sh` 를 고쳐(단언 한 줄 고치기 옵션을 더함), 그 실행은 07:55 에 `TESTS=1 PASS=1`, 8,746,420 ns 로 끝났지만 마지막 done 줄과 VCD 이름 바꾸기를 하지 못했습니다. done 줄은 손으로 적었고 그 사실을 줄 안에 밝혔습니다. VCD 는 끝 시각 `#8746420000` 까지 있습니다.
+- 판정기(`tools/judge_board_v4.py`, `own_replay_judge_d.py`), 허용 clock, 재생표, 비트, 행, 음성 대조의 위치는 바꾸지 않았습니다. 등록된 파일은 고치지 않았습니다.
+
+## 4. 첫 캡처의 재판정 (참고만, 판정에 쓰지 않음)
+- 같은 캡처(`run1/04_capture_data/v4_pel_host.csv`, t0 10000004)를 같은 판정기로 다시 판정했습니다.
+  - 옛 기대값: `BOARD_OWN_JUDGE:FAIL states=771/780 judged=11759 mismatch=113` (실행기 결과와 같음, 재판정 절차 확인)
+  - 새 기대값: `BOARD_OWN_JUDGE:PASS states=775/776 judged=11759 mismatch=0`
+  - 새 기대값 음성: `BOARD_OWN_JUDGE:FAIL states=775/778 mismatch=1`
+- 이 재판정은 참고이고 판정이 아닙니다. 첫 시도의 결과는 FAIL 입니다.
+
+## 5. 둘째 시도 r2 의 예측
+- 시작: `V4A_R2_GO` (지휘). A 단계를 두 번 돌리며, 두 실행이 모두 등록 기준(PREREG 6 절) PASS 일 때만 종료 코드 0 입니다.
+- 예측: 두 실행 모두 PASS. 055, 000, v4_pel_host, v4_pel_rate, v4_dummy 가 PASS, 기대값 음성 3 개 FAIL, 입력 음성 3 개 CONTROL_OK(첫 불일치 36643, 43673, 243736 에서 4 clock 안).
+- v4_pel_host 의 `dlyr.cal 4..7` 은 core 0, core 1 모두 46 으로 예측합니다. 나머지 값은 PREREG 8 절과 같습니다.
+- 두 번째 시도가 FAIL 이어도 첫 시도의 FAIL 과 함께 그대로 적습니다. B 단계는 A 가 PASS 한 뒤에만 지휘가 시작합니다.

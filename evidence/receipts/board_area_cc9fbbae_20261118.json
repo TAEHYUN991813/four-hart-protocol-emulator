@@ -1,0 +1,46 @@
+{
+  "run": "board_area_cc9fbbae_20261118",
+  "claims": [
+    "C7"
+  ],
+  "proves": "The area-reduced RTL (1ea8457) on the ZCU104 at 50 MHz passes bring-up, the SRAM self test, CAN both ways with the KD240 and 10BASE-T to a PC network card; its USB enumeration failed 0 of 3 with the PC's hub port out of service (measured again in board_usb_replug_20261119).",
+  "date": "2026-11-18T16:52+09:00 to 2026-11-18T17:06+09:00",
+  "commit": {
+    "id": "1ea84573a38b8963355f7b4c7bb5ffd7909c5ea5",
+    "branch": "int6_d66_area_f",
+    "note": "built_from.txt; the FPGA build read a copy of src/ whose 28 files equal this commit's (tree 3f2f637b). Its Verilog differs from src/ c74b3267 of this tree only by the SRAM input buffers under PE_DLY_CELLS (wires on the FPGA) and the two declaration lines of a3aed55"
+  },
+  "artifact": {
+    "kind": "FPGA bitstream",
+    "file": "02_FPGA_BUILD/zcu104_demo_area_1ea8457/zcu104_demo.bit",
+    "md5": "cc9fbbaed51ccf65747060f458f9c7f3",
+    "sha256": "2143fa0d57f77c795641676a8b1ab613696b3c1aa75255197b1a7fd0bdbe1c98"
+  },
+  "result": {
+    "summary": "bring-up 15 PASS, 0 FAIL, 1 SKIP; SRAM self test 10 of 10 March runs PASS; CAN 250 kbit/s chip to KD240 50 of 50, KD240 to chip 20 of 20, IDs and data equal, TEC 0, REC 0, OVR 0; 10BASE-T eth2.pcap 50 of 50 byte-exact (eth.pcap 49 of 49, first frame lost at link-up); USB 0 of 3 (host hub fault)",
+    "pass": 5,
+    "fail": 1
+  },
+  "reproduce": "build the bit with fpga/zcu104_demo/scripts/build.tcl from 1ea8457, then host/pe_demo.py on the ZCU104 PS (bringup, mbist, can with the KD240, eth 50 with tcpdump on the PC, usb) and host/eth_judge.py for the pcaps",
+  "notes": "The logs do not carry the bit hash: the bit loaded is named by the folder name and the board session's record (both bits report RTL revision 0x05). usb_1.log, usb_3.log and usb_f5t_check.log are byte-equal (no time in the logs); usb_f5t_check.log is the same check with the submitted-chip bit ad022a41 at 17:06, which also failed. The kernel lines of the hub fault are in board_usb_replug_20261119/kernel_hub_1118_1119.txt. pass/fail count the six checks of RESULT.md (load counted with bring-up), the failing one being USB.",
+  "files": {
+    "board_area_cc9fbbae_20261118/bitstream.sha256": "7f89e388bec14fac41930c1c5861eb790f1c8e22a188c8e71f29c7f35832a1f0",
+    "board_area_cc9fbbae_20261118/bringup.txt": "84ed8a20a6c762bc7221288128a00ef315b1e95ec9c7209791043879f0da9945",
+    "board_area_cc9fbbae_20261118/built_from.txt": "7c445d884ebd221550973d3082aecc6c1764540c1538d9c8cc4d54a782e4c048",
+    "board_area_cc9fbbae_20261118/eth.pcap": "1b4107e6a74bf52d024896de7812d3bea6f941f9f876b8dc91dc266a40c2effb",
+    "board_area_cc9fbbae_20261118/eth2.pcap": "9f7b09a568ec0d29cba20f978f83c434f4c5e934fc8ea53f07efe6ddda659da3",
+    "board_area_cc9fbbae_20261118/eth_send.txt": "58e06962c5a56f40de8b2434fefeb855b66cd541adf285405da763727ce43aa4",
+    "board_area_cc9fbbae_20261118/eth_send2.txt": "58e06962c5a56f40de8b2434fefeb855b66cd541adf285405da763727ce43aa4",
+    "board_area_cc9fbbae_20261118/kd_can.log": "80c214fa7c558b690b2ed5f65f4606c93f8c98150f2a92e38aa85be699f497d6",
+    "board_area_cc9fbbae_20261118/load.txt": "857808f7256755ba717f899a4c47dc6494c0cf27157fcb836d66d1d79cd97c35",
+    "board_area_cc9fbbae_20261118/mbist.txt": "1b029cfab5ee3050330fa87e8cabbce9e66bc0b7e335efd5a185073941d34ebf",
+    "board_area_cc9fbbae_20261118/tcpdump.err": "6b00c4bdf870fa2f46c01f03ee9c5f4cb8e4c4161abc8a00c6fc7ed9c5e7a80c",
+    "board_area_cc9fbbae_20261118/tcpdump2.err": "499ae61a3500706db0305431244b4569258ad9b84eb8aeb94adfe1fa2d987cbd",
+    "board_area_cc9fbbae_20261118/usb_1.log": "0c785422f30eaccc797f00ecc4df8d57c6e6e56d6994a542f9676f779d449315",
+    "board_area_cc9fbbae_20261118/usb_2.log": "2f72dc1b581d3295d1723f8ae7f11c727d2d1220feaecb6799cf66983d2cbad4",
+    "board_area_cc9fbbae_20261118/usb_3.log": "0c785422f30eaccc797f00ecc4df8d57c6e6e56d6994a542f9676f779d449315",
+    "board_area_cc9fbbae_20261118/usb_f5t_check.log": "0c785422f30eaccc797f00ecc4df8d57c6e6e56d6994a542f9676f779d449315",
+    "board_area_cc9fbbae_20261118/zcu_can.log": "7ef84ddf89409ca7ebc3c3069d98667488df665180ca6608f182f8e9137c580d"
+  },
+  "outside": []
+}

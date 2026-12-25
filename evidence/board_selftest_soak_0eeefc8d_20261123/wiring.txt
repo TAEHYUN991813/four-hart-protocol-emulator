@@ -1,0 +1,10 @@
+Wiring and the other board during the run (2026-11-23 00:33 to 08:33 KST, run by the director's session)
+
+ZCU104 J55: the wiring of board_su_spi_device_0eeefc8d_20261122, unchanged: the four SPI lines and CS of a
+NUCLEO-G474RE (SPI1 on PA4..PA7) on J55 pads 2, 4, 5 and 7, and ground.
+G474: flashed at 00:33 with fpga/zcu104_demo/g474_spi_slave/g474_spi_slave_nss.bin (MD5 42f7eb60, the file
+of this tree), log flash_g474_nss.log: an SPI device waiting for a master; nothing drives its SPI during the
+run. bring-up sets loop(True) (pe_demo.py), which releases J55 pads 2/4/5/7 and models P0/P1 inside the
+FPGA; PADS_SPIS is off during the loop. mbist uses no pin.
+Clock of the board: the ZCU104 Linux clock read 2021-03-31 (no network time); the UTC times of soak.log are
+that clock. Elapsed times are right: start 14:33:06, end 22:33:07, 8 h 00 min 01 s.

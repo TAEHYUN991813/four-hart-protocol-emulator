@@ -1,0 +1,49 @@
+2026-12-23 14:21:43 waiting: oe-skew runs done and main RSS known
+2026-12-23 14:55:21 launcher stopped by PID before any mutant started: the set is split with window-mini (ADD1)
+2026-12-23 14:55:33 waiting: oe-skew runs done and main RSS known
+2026-12-23 15:48:55 launcher (lm) stopped before start; relaunched with JOBS at most 2 (lm2)
+2026-12-23 15:48:55 waiting: oe-skew runs done and main RSS known
+2026-12-23 16:20:01 lm2 stopped before start; relaunched as lm3 with HARD_GATE_ALLOW_SRC_MISMATCH=1 SRC_REV=HEAD (mutant copies have no stamp)
+2026-12-23 16:20:01 waiting: oe-skew runs done and main RSS known
+2026-12-23 16:37:49 lm3 did not survive (no process; its log says the script path was not found); lm4 replaces it and takes the window-mini share (director 16:2x)
+2026-12-23 16:37:49 lm4 waiting for 18:00, then one at a time while vvp + proofs < 16: identity tie_uo2 tie_pinoe0_d nand_nor_st4 swap_st4 xor_xnor_capaddr0 swap_capwe swap_shmaddr0 tie_rsts_d nor_nand_uo6 swap_txsr0 swap_gpo swap_paddr0 swap_p1addr0 swap_shmwe and_or_shm1we
+2026-12-23 16:39:54 lm4 (PID 2487197) stopped before 18:00, nothing started; lm5 adds the two-proof cap while the SDF queue has runs left (director 16:4x)
+2026-12-23 16:39:54 lm5 waiting for 18:00, then one at a time while vvp + proofs < 16 and, until SDF_LM_ALL_STARTED, proofs < 2: identity tie_uo2 tie_pinoe0_d nand_nor_st4 swap_st4 xor_xnor_capaddr0 swap_capwe swap_shmaddr0 tie_rsts_d nor_nand_uo6 swap_txsr0 swap_gpo swap_paddr0 swap_p1addr0 swap_shmwe and_or_shm1we
+2026-12-23 17:39:37 lm5 (PID 2489731) stopped before 18:00, nothing started; lm6 splits with window-mini (ADD2_sub2.md)
+2026-12-23 17:39:37 lm6 waiting for 18:00; own: identity tie_uo2 tie_pinoe0_d nand_nor_st4 swap_st4 xor_xnor_capaddr0 swap_capwe swap_shmaddr0; window-mini share (skip if in WM_DONE, run here if WM_ALIVE stops for 20 min): tie_rsts_d nor_nand_uo6 swap_txsr0 swap_gpo swap_paddr0 swap_p1addr0 swap_shmwe and_or_shm1we
+2026-12-23 18:00:37 start identity (vvp 14, proofs 1, MemAvailable 30438 MB)
+2026-12-23 18:03:37 start tie_uo2 (vvp 13, proofs 2, MemAvailable 29891 MB)
+2026-12-23 18:05:37 start tie_pinoe0_d (vvp 12, proofs 3, MemAvailable 27465 MB)
+2026-12-23 18:07:38 start nand_nor_st4 (vvp 11, proofs 4, MemAvailable 27453 MB)
+2026-12-23 18:11:38 start swap_st4 (vvp 10, proofs 5, MemAvailable 26888 MB)
+2026-12-23 18:20:38 start xor_xnor_capaddr0 (vvp 10, proofs 5, MemAvailable 27781 MB)
+2026-12-23 18:24:39 start swap_capwe (vvp 9, proofs 6, MemAvailable 27701 MB)
+2026-12-23 19:10:42 start swap_shmaddr0 (vvp 8, proofs 7, MemAvailable 28412 MB)
+2026-12-23 20:04:05 end swap_st4 maxrss 854900 kB: swap_st4       cex@59           proved           -               6747  KILLED-CEX
+2026-12-23 20:12:18 end xor_xnor_capaddr0 maxrss 855720 kB: xor_xnor_capaddr0 proved           cex@0            -               6699  KILLED-CEX
+2026-12-23 20:13:01 end tie_pinoe0_d maxrss 856168 kB: tie_pinoe0_d   proved           cex@11           -               7643  KILLED-CEX
+2026-12-23 20:13:51 end identity maxrss 1020228 kB: identity       proved           proved           -               7994  PASS
+2026-12-23 20:16:43 skip tie_rsts_d (done on window-mini)
+2026-12-23 20:16:43 skip nor_nand_uo6 (done on window-mini)
+2026-12-23 20:16:43 skip swap_txsr0 (done on window-mini)
+2026-12-23 20:16:43 skip swap_gpo (done on window-mini)
+2026-12-23 20:16:43 skip swap_paddr0 (done on window-mini)
+2026-12-23 20:16:43 skip swap_p1addr0 (done on window-mini)
+2026-12-23 20:37:36 end swap_capwe maxrss 855752 kB: swap_capwe     proved           cex@11           -               7977  KILLED-CEX
+2026-12-23 21:51:44 skip swap_shmwe (done on window-mini)
+2026-12-23 22:06:18 end tie_uo2 maxrss 855128 kB: tie_uo2        proved           undecided        cex@83         14400  KILLED-CEX
+2026-12-23 22:07:38 end nand_nor_st4 maxrss 855828 kB: nand_nor_st4   cex@79           undecided        -              14400  KILLED-CEX
+2026-12-23 22:41:45 skip and_or_shm1we (done on window-mini)
+2026-12-23 23:25:46 end swap_shmaddr0 maxrss 856452 kB: swap_shmaddr0  proved           undecided        no trace       14400  KILLED-UNDECIDED
+2026-12-23 23:25:46 MUT_V4_DONE (window-mini ran: tie_rsts_d nor_nand_uo6 swap_txsr0 swap_gpo swap_paddr0 swap_p1addr0 swap_shmwe and_or_shm1we)
+mutant         lemma            main             bmc          seconds  verdict
+identity       proved           proved           -               7994  PASS
+tie_uo2        proved           undecided        cex@83         14400  KILLED-CEX
+tie_pinoe0_d   proved           cex@11           -               7643  KILLED-CEX
+nand_nor_st4   cex@79           undecided        -              14400  KILLED-CEX
+swap_st4       cex@59           proved           -               6747  KILLED-CEX
+xor_xnor_capaddr0 proved           cex@0            -               6699  KILLED-CEX
+swap_capwe     proved           cex@11           -               7977  KILLED-CEX
+swap_shmaddr0  proved           undecided        no trace       14400  KILLED-UNDECIDED
+all as expected
+2026-12-23 21:50:33 start swap_shmwe rerun (vvp 12, MemAvailable 35914 MB)

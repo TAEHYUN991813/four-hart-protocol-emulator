@@ -1,0 +1,62 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test/../src/project.v /home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test/../src/pe_core.v /home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test/../src/pe_pad.v /home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test/../src/pe_tickgen.v /home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test/../src/pe_hart_regs.v /home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test/../src/pe_ffmem.v /home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test/../src/pe_rf.v /home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test/../src/pe_shm.v /home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test/../src/pe_progmem.v /home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test/../src/pe_progmem1k.v /home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test/../src/pe_fifo.v /home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test/../src/pe_capture.v /home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test/../src/pe_hostif.v /home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test/../src/pe_pel.v /home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test/../src/pe_dly.v /home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test/../src/pe_dbg.v /home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test/../src/pe_mbist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test/../src/pe_mbist_col.v /home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test/../src/pe_pblock.v /home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test/../src/pe_pulse.v /home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test/../src/pe_frule.v /home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test/../src/pe_sym.v /home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_psx_pad COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798027734
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_psx_pad.test_psx_pad_model (1/8)
+                                                            The model alone against its source (byte orders, ID lengths, each timing rule
+     0.00ns INFO     cocotb.tb                          PSX_PAD_MODEL SELFTEST PASS
+     0.00ns INFO     cocotb.regression                  test_psx_pad.test_psx_pad_model passed
+     0.00ns INFO     cocotb.regression                  running test_psx_pad.test_psx_host_digital (2/8)
+                                                            Digital pad 5A41h [C, D]: Start and Select pressed (FFF6h), then Square and Up
+   180.00ns WARNING  py.warnings                        /home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test/test_psx_pad.py:68: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(line)
+1175180.00ns INFO     cocotb.tb                          psx host digital: 2 accesses, first CLK 22.3 us after /SEL, access 244.3 us long
+1199800.00ns INFO     cocotb.regression                  test_psx_pad.test_psx_host_digital passed
+1199800.00ns INFO     cocotb.regression                  running test_psx_pad.test_psx_host_analog (3/8)
+                                                             Analog pad 5A73h [C, D]: three halfwords, 9 bytes in all; the console reads the
+2257620.00ns INFO     cocotb.regression                  test_psx_pad.test_psx_host_analog passed
+2257620.00ns INFO     cocotb.regression                  running test_psx_pad.test_psx_host_ack_boundary (4/8)
+                                                             /ACK at the limits of [S]: 95 us after the byte and 2.1 us wide is read; DAT set
+4136020.00ns INFO     cocotb.tb                          psx host /ACK: 95 us read; 105 us and none -> E1h, /SEL released 100.6 us after the byte
+4160640.00ns INFO     cocotb.regression                  test_psx_pad.test_psx_host_ack_boundary passed
+4160640.00ns INFO     cocotb.regression                  running test_psx_pad.test_psx_host_no_pad (5/8)
+                                                             Nothing on the port: DAT and /ACK stay high, the first byte gets no /ACK, E1h.
+4916060.00ns INFO     cocotb.regression                  test_psx_pad.test_psx_host_no_pad passed
+4916060.00ns INFO     cocotb.regression                  running test_psx_pad.test_psx_pad_digital (6/8)
+                                                             The chip as a digital pad 5A41h: Hi-Z, 41h, 5Ah, switches FFFEh (Select pressed);
+6261820.00ns INFO     cocotb.tb                          psx pad digital: /ACK widths 3080.0..3080.0 ns, first /ACK 0.62 us after byte 0
+6286440.00ns INFO     cocotb.regression                  test_psx_pad.test_psx_pad_digital passed
+6286440.00ns INFO     cocotb.regression                  running test_psx_pad.test_psx_pad_analog (7/8)
+                                                             The chip as an analog pad 5A73h: 9 bytes with adc0..adc3 from data memory, then
+7817420.01ns INFO     cocotb.regression                  test_psx_pad.test_psx_pad_analog passed
+7817420.01ns INFO     cocotb.regression                  running test_psx_pad.test_psx_pad_boundary (8/8)
+                                                             The console at the edges the pad must meet: CLK halves of 1.6 us (the fastest the
+9104920.01ns INFO     cocotb.tb                          psx pad boundary (half ns, /SEL to CLK ns, reply, acks): [(1600, 4000, ['0xff', '0x41', '0x5a', '0xcb', '0xed'], 4), (2400, 4000, ['0xff', '0x41', '0x5a', '0xcb', '0xed'], 4), (2000, 20000, ['0xff', '0x41', '0x5a', '0xcb', '0xed'], 4)]
+9129520.01ns INFO     cocotb.regression                  test_psx_pad.test_psx_pad_boundary passed
+9129520.01ns INFO     cocotb.regression                  *************************************************************************************************
+                                                         ** TEST                                     STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         *************************************************************************************************
+                                                         ** test_psx_pad.test_psx_pad_model           PASS           0.00           0.01          0.00  **
+                                                         ** test_psx_pad.test_psx_host_digital        PASS     1199800.00         117.71      10192.75  **
+                                                         ** test_psx_pad.test_psx_host_analog         PASS     1057820.00          99.51      10630.02  **
+                                                         ** test_psx_pad.test_psx_host_ack_boundary   PASS     1903020.00         158.44      12011.14  **
+                                                         ** test_psx_pad.test_psx_host_no_pad         PASS      755420.00          50.11      15074.18  **
+                                                         ** test_psx_pad.test_psx_pad_digital         PASS     1370380.00         130.69      10486.01  **
+                                                         ** test_psx_pad.test_psx_pad_analog          PASS     1530980.00          67.58      22655.11  **
+                                                         ** test_psx_pad.test_psx_pad_boundary        PASS     1312100.00          42.44      30918.82  **
+                                                         *************************************************************************************************
+                                                         ** TESTS=8 PASS=8 FAIL=0 SKIP=0                       9129520.01         666.52      13697.31  **
+                                                         *************************************************************************************************
+make[1]: Leaving directory '/home/th/jane_sim/runs/newfw_sub2/mods/test_psx_pad/test'

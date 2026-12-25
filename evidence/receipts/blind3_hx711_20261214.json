@@ -1,0 +1,39 @@
+{
+  "run": "blind3_hx711_20261214",
+  "claims": [],
+  "proves": "Blind round 3, pick 7 (HX711): firmware/hx711.pe against the test model written from the Avia HX711 data sheet before the firmware: the clean runs, the boundary runs and the four planted-bug controls of the round, with the test of the power_down bookkeeping question (failures_hx711.md row 1) as a scratch copy.",
+  "date": "2026-12-13T15:50:03Z to 2026-12-13T16:29:41Z",
+  "commit": {
+    "id": "55f40ebc",
+    "branch": "blind3/integrate",
+    "note": "39f3ab20 (firmware, tests, controls) and 55f40ebc (result) of blind3/integrate, originally 2f933d4a and ff258ebb on blind3/fw-hx711; test model of blind3/models-sub2 (a9ed10e0 here b8b72538, the post-round model correction 714e4710 here cf097c8d)"
+  },
+  "artifact": {
+    "kind": "firmware",
+    "file": "firmware/hx711.pe",
+    "md5": "792b1ca7e3251cfd0bc81badb775239f",
+    "sha256": "166c558871c471b2e83fec2102d68513cd98984aa1cd8b787619e612f272454c"
+  },
+  "result": {
+    "summary": "round (before the model correction): test_hx711 4/5 (power_down fails on the test's bookkeeping, failures row 1), test_hx711_bound 4/4, controls early_sample, fixed25, no_phase_guard and no_ready_wait each fail the test named for them; the rerun after the model correction and the decision on no_phase_guard are in heldout/result_hx711.md",
+    "pass": 8,
+    "fail": 1
+  },
+  "reproduce": "cd test && HX711_FW=<firmware> make -B NODUMP=1 COCOTB_TEST_MODULES=test_hx711 (and test_hx711_bound); controls with HX711_FW=fw_controls/hx711_bug_<name>.pe",
+  "notes": "pass and fail count the tests of the last clean run of each module in this folder (run6_clean.log 4 pass 1 fail, run7_bound.log 4 pass). run5 and run8 are scratch checks of the power_down question with test_hx711_pdcheck.py.txt, not part of the result. Outcome, prereg and failure table: heldout/result_hx711.md, prereg_hx711.md, failures_hx711.md.",
+  "files": {
+    "blind3_hx711_20261214/ctl_early_sample.log": "48d2231cb956b328b28a242c83ee02690c6f0754ccf7b435c63e487d801cfad6",
+    "blind3_hx711_20261214/ctl_fixed25.log": "b96b9f8dbcf315667c6fc5655c9ea1813681638f91bd085606aea685083b4eed",
+    "blind3_hx711_20261214/ctl_no_phase_guard.log": "0457d7267b9a1bd8d6fda26a51b9b6966f9026fbfaad874b27151ec4978f55a8",
+    "blind3_hx711_20261214/ctl_no_ready_wait.log": "25968c727c59ca524cc0cbf9acdbbeba483c81461ed91c8b04bea5c8f4499b32",
+    "blind3_hx711_20261214/run1_clean.log": "961da9fd19aa779d556f45aff7eab0b46329b93339bcf6793f3e0ee25691313f",
+    "blind3_hx711_20261214/run2_clean.log": "45598ab08219fd2f8e4bf7ed7edb12a1f0cfdabb1a6fc20ff1420a8c7ac0b36f",
+    "blind3_hx711_20261214/run3_clean.log": "dbe0a38cc93bb8443a70d46dc09b5221e436b3b9403d70438e81b43c9b67c18a",
+    "blind3_hx711_20261214/run4_bound.log": "070e992e452412018836f128ade5a73a0fd08907f43918b17767b1d01020d056",
+    "blind3_hx711_20261214/run5_pdcheck_scratch.log": "57c7e983afe6126b0f983de0d82da4ec2652faf47a5f600a3a9f0ab0571dce1a",
+    "blind3_hx711_20261214/run6_clean.log": "37f23c80137cc0d0edef521016ed93bb1adf9462931be6de7f9b46e7c5fb03c8",
+    "blind3_hx711_20261214/run7_bound.log": "e1079ee0fa2653cf6b273e1de05b118587b8ca07662b33dfecebf4e1745873bf",
+    "blind3_hx711_20261214/run8_pdcheck_scratch.log": "a9780d677430e3aa034ba63adf2aac08439e5d7a4f4fc7edf67ecabbcefbfe02",
+    "blind3_hx711_20261214/test_hx711_pdcheck.py.txt": "a3f953a0ec97b1b329c993a4b0c5eb33889a80d9723b5304fa8a7932f2539513"
+  }
+}

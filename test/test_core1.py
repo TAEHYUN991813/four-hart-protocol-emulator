@@ -1,6 +1,6 @@
 # 둘째 코어(hart 2, 3)의 host 명령, peer FIFO, 네 hart 의 wired AND 와 pad 규칙, 공유 레지스터의 코어 0 우선, 두 브리지 동시 동작을 판정하는 cocotb 시험
 # SPDX-License-Identifier: Apache-2.0
-"""Core 1 of branch int5 (docs/int5.md, part A).
+"""Core 1 of branch int5 (evidence/docs_record_20261211/int5.md, part A).
 
 - test_core1_host_commands: PROG_W/PROG_R 0x14/0x15, START3 0x04, CTRL bits 3 and 4,
   STATUS2 0x05 (the STATUS layout with the hart fields of core 1, ID 0x51), DATA_W/DATA_R

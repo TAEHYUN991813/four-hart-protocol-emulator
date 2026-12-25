@@ -1,0 +1,40 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/trees/sigrok_v4_c/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -I/home/th/jane_sim/trees/sigrok_v4_c/test/../src -s edge_log -f sim_build/rtl/cmds.f  /home/th/jane_sim/trees/sigrok_v4_c/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/trees/sigrok_v4_c/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/trees/sigrok_v4_c/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/trees/sigrok_v4_c/test/../src/project.v /home/th/jane_sim/trees/sigrok_v4_c/test/../src/pe_core.v /home/th/jane_sim/trees/sigrok_v4_c/test/../src/pe_pad.v /home/th/jane_sim/trees/sigrok_v4_c/test/../src/pe_tickgen.v /home/th/jane_sim/trees/sigrok_v4_c/test/../src/pe_hart_regs.v /home/th/jane_sim/trees/sigrok_v4_c/test/../src/pe_ffmem.v /home/th/jane_sim/trees/sigrok_v4_c/test/../src/pe_rf.v /home/th/jane_sim/trees/sigrok_v4_c/test/../src/pe_shm.v /home/th/jane_sim/trees/sigrok_v4_c/test/../src/pe_progmem.v /home/th/jane_sim/trees/sigrok_v4_c/test/../src/pe_progmem1k.v /home/th/jane_sim/trees/sigrok_v4_c/test/../src/pe_fifo.v /home/th/jane_sim/trees/sigrok_v4_c/test/../src/pe_capture.v /home/th/jane_sim/trees/sigrok_v4_c/test/../src/pe_hostif.v /home/th/jane_sim/trees/sigrok_v4_c/test/../src/pe_pel.v /home/th/jane_sim/trees/sigrok_v4_c/test/../src/pe_dly.v /home/th/jane_sim/trees/sigrok_v4_c/test/../src/pe_dbg.v /home/th/jane_sim/trees/sigrok_v4_c/test/../src/pe_mbist.v /home/th/jane_sim/trees/sigrok_v4_c/test/../src/pe_mbist_col.v /home/th/jane_sim/trees/sigrok_v4_c/test/../src/pe_pblock.v /home/th/jane_sim/trees/sigrok_v4_c/test/../src/pe_pulse.v /home/th/jane_sim/trees/sigrok_v4_c/test/../src/pe_frule.v /home/th/jane_sim/trees/sigrok_v4_c/test/../src/pe_sym.v /home/th/jane_sim/trees/sigrok_v4_c/test/tb.v /home/th/jane_sim/trees/sigrok_v4_c/test/edge_log.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_lin COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_lin_loopback COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -none +edgelog=/home/th/jane_sim/sigrok_v4/work_c/lin/edges.log 
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798150165
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_lin.test_lin_loopback (1/1)
+                                                            Both harts on the one wire P0: the chip master talks to the chip slave and to a
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/lin.pe sha256=62170a3469cf4299 words=391 defines=0
+   180.00ns WARNING  py.warnings                        /home/th/jane_sim/trees/sigrok_v4_c/test/test_lin.py:123: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(self.line)
+7097740.00ns INFO     cocotb.tb                          LIN master loopback receive 0x10: status [0] data ['0x4a', '0x55', '0x93', '0xe5'] break 13.0022 delimiter 2.0022 bit 0.99994 header 35.003 nominal bits, response space 0.5042 errors []
+12178320.00ns INFO     cocotb.tb                          LIN master loopback publish 0x11: status [0] data [] break 13.0022 delimiter 2.0022 bit 0.99994 header 35.003 nominal bits, response space 0.0000 errors []
+19347340.00ns INFO     cocotb.tb                          LIN master loopback receive 0x3D classic: status [0] data ['0x12', '0x80', '0x81', '0xfe', '0x7f', '0x0', '0xc3', '0x99'] break 13.0022 delimiter 2.0022 bit 0.99994 header 35.003 nominal bits, response space 0.5042 errors []
+26599120.00ns INFO     cocotb.tb                          LIN master loopback publish 0x3C classic: status [0] data [] break 13.0022 delimiter 2.0022 bit 0.99994 header 35.003 nominal bits, response space 0.0000 errors []
+30132140.00ns INFO     cocotb.tb                          LIN master loopback receive 0x05: status [0] data ['0xff'] break 13.0022 delimiter 2.0022 bit 0.99994 header 35.003 nominal bits, response space 0.5042 errors []
+34167066.27ns INFO     cocotb.tb                          LIN master receive 0x22 from the model: status [0] data ['0x5a', '0xa5'] break 13.0022 delimiter 2.0022 bit 0.99994 header 35.003 nominal bits, response space 0.8917 errors []
+38699240.00ns INFO     cocotb.tb                          LIN master no response 0x20: status [1] data [] break 13.0022 delimiter 2.0022 bit 0.99994 header 35.003 nominal bits errors []
+43623600.00ns INFO     cocotb.tb                          LIN master loopback publish 0x11 classic: status [0] data [] break 13.0022 delimiter 2.0022 bit 0.99994 header 35.003 nominal bits, response space 0.0000 errors []
+43650380.00ns INFO     cocotb.tb                          LIN loopback slave counters (headers, ok, errors) (8, 5, 1)
+43692000.00ns INFO     cocotb.regression                  test_lin.test_lin_loopback passed
+43692000.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                          ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **************************************************************************************
+                                                          ** test_lin.test_lin_loopback     PASS    43692000.00        2167.99      20153.24  **
+                                                          **************************************************************************************
+                                                          ** TESTS=1 PASS=1 FAIL=0 SKIP=0           43692000.00        2168.04      20152.78  **
+                                                          **************************************************************************************
+VCD info: dumping is suppressed.
+make[1]: Leaving directory '/home/th/jane_sim/trees/sigrok_v4_c/test'

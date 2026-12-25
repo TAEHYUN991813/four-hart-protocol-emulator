@@ -1,0 +1,31 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/pattern_director/t.0wTZ5U/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/pattern_director/t.0wTZ5U/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/pattern_director/t.0wTZ5U/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/pattern_director/t.0wTZ5U/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/pattern_director/t.0wTZ5U/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/pattern_director/t.0wTZ5U/test/../src/project.v /home/th/jane_sim/pattern_director/t.0wTZ5U/test/../src/pe_core.v /home/th/jane_sim/pattern_director/t.0wTZ5U/test/../src/pe_pad.v /home/th/jane_sim/pattern_director/t.0wTZ5U/test/../src/pe_tickgen.v /home/th/jane_sim/pattern_director/t.0wTZ5U/test/../src/pe_hart_regs.v /home/th/jane_sim/pattern_director/t.0wTZ5U/test/../src/pe_ffmem.v /home/th/jane_sim/pattern_director/t.0wTZ5U/test/../src/pe_rf.v /home/th/jane_sim/pattern_director/t.0wTZ5U/test/../src/pe_shm.v /home/th/jane_sim/pattern_director/t.0wTZ5U/test/../src/pe_progmem.v /home/th/jane_sim/pattern_director/t.0wTZ5U/test/../src/pe_progmem1k.v /home/th/jane_sim/pattern_director/t.0wTZ5U/test/../src/pe_fifo.v /home/th/jane_sim/pattern_director/t.0wTZ5U/test/../src/pe_capture.v /home/th/jane_sim/pattern_director/t.0wTZ5U/test/../src/pe_hostif.v /home/th/jane_sim/pattern_director/t.0wTZ5U/test/../src/pe_pel.v /home/th/jane_sim/pattern_director/t.0wTZ5U/test/../src/pe_dly.v /home/th/jane_sim/pattern_director/t.0wTZ5U/test/../src/pe_dbg.v /home/th/jane_sim/pattern_director/t.0wTZ5U/test/../src/pe_mbist.v /home/th/jane_sim/pattern_director/t.0wTZ5U/test/../src/pe_mbist_col.v /home/th/jane_sim/pattern_director/t.0wTZ5U/test/../src/pe_pblock.v /home/th/jane_sim/pattern_director/t.0wTZ5U/test/../src/pe_pulse.v /home/th/jane_sim/pattern_director/t.0wTZ5U/test/../src/pe_frule.v /home/th/jane_sim/pattern_director/t.0wTZ5U/test/../src/pe_sym.v /home/th/jane_sim/pattern_director/t.0wTZ5U/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_sdnative COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_sdnative.test_sdn_identify_read$ COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798168666
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_sdnative.test_sdn_identify_read (1/1)
+                                                            400 kHz: 74 clocks, CMD0, CMD8, ACMD41 until ready, CMD2, CMD3, CMD7, CMD13, CMD17
+   180.00ns WARNING  py.warnings                        /home/th/jane_sim/pattern_director/t.0wTZ5U/test/test_sdnative.py:165: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/th/jane_sim/pattern_director/t.0wTZ5U/test/../firmware/sdnative.pe' mode='r' encoding='utf8'>
+                                                          words, _ = await load(b, open(FW, encoding="utf8").read(), 1, data=d)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/sdnative.pe sha256=09a72654e543819e words=337 defines=0
+27221960.00ns INFO     cocotb.tb                          SDN identification and read at 400 kHz: R7 01AAh, 4 ACMD41 (3 busy), OCR C0FF8000h, CID with CRC7 0x64, RCA 1234h, CMD7 (stby -> tran), CMD13 tran; block 0 window and zeros, block 5 zeros, CRC16 right, data start bit 9 clocks after R1; response start bits [5] clocks after the end bit for ACMD41 and CMD2 (NID 5), CMD8 5, CMD3 5; card did not drive CMD in the two Z clocks, CMD changed only while CLK low; counters [15, 0, 2]; words 337
+27246580.00ns INFO     cocotb.regression                  test_sdnative.test_sdn_identify_read passed
+27246580.00ns INFO     cocotb.regression                  **********************************************************************************************
+                                                          ** TEST                                  STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **********************************************************************************************
+                                                          ** test_sdnative.test_sdn_identify_read   PASS    27246580.00        2175.04      12526.96  **
+                                                          **********************************************************************************************
+                                                          ** TESTS=1 PASS=1 FAIL=0 SKIP=0                   27246580.00        2175.05      12526.86  **
+                                                          **********************************************************************************************
+make[1]: Leaving directory '/home/th/jane_sim/pattern_director/t.0wTZ5U/test'

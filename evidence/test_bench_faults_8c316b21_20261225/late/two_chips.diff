@@ -1,0 +1,22 @@
+--- a/test/late_check.py
++++ b/test/late_check.py
+@@ -41,6 +41,19 @@
+     """The late bits of the four harts, read with CS_N, SCK and MOSI of ui_in (bits 1, 0,
+     2): STATUS byte 3 & 0x88 (0x08 hart 0, 0x80 hart 1), and STATUS2 byte 3 & 0x88 in bits
+     15 to 8 (0x0800 hart 2, 0x8000 hart 3)."""
++    if not hasattr(dut, "ui_in"):  # tb2.v: two chips; chip b in bits 31 to 16
++        return await _both(_Chip(dut, "_a")) | (await _both(_Chip(dut, "_b")) << 16)
++    return await _both(dut)
++
++
++class _Chip:
++    """One chip of tb2.v: its ui_in and uo_out, and the shared clock."""
++
++    def __init__(self, dut, suffix):
++        self.ui_in, self.uo_out, self.clk = getattr(dut, "ui_in" + suffix), getattr(dut, "uo_out" + suffix), dut.clk
++
++
++async def _both(dut):
+     return await _read_status3(dut, 0x03) | (await _read_status3(dut, 0x05) << 8)
+ 
+ 

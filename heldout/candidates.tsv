@@ -1,0 +1,40 @@
+# Held-out protocol candidates for the sealed draw of docs/flexibility.md.
+# Rule heldout-v1 (tools/heldout.py): the sha256 of this file, as committed, enters the draw;
+# changing a byte after the commitment changes the hash and the verification fails.
+# Inclusion: not in firmware/ at the commit that adds this file, fits the exclusion rules of
+# docs/flexibility.md (pins, speed, analog, frame size, public source), needs new pin-level
+# behaviour (framing, line coding, a timing rule, arbitration or turnaround).
+# shortest_unit_ticks: the shortest time the firmware must place or sample, in 40 ns ticks,
+# estimated from the nominal rate given in the source; to be checked against the source when
+# a drawn protocol is implemented. "line unit": the 10BASE-T hardware sets the bit time.
+# origin: "survey" = a firmware candidate left open in the author's protocol survey (110 rows);
+# "outside" = not a row of that survey.
+id	protocol	roles	family	pins	shortest_unit_ticks	source	origin
+mbus	M-Bus (EN 13757-2) link layer, logic level after a level converter	slave answering SND_NKE and REQ_UD2 with RSP_UD	metering	2	2604	The M-Bus: A Documentation, Rev. 4.8 (m-bus.com); EN 13757-2 is not free	survey
+psram_qpi	SPI PSRAM in QPI mode (enter QPI, quad read and write)	device	memory	6	25	APMemory APS6404L-3SQR data sheet	survey
+dht22	DHT22 / AM2302 single-wire temperature and humidity sensor	sensor and host	sensor	1	650	Aosong AM2302 data sheet	outside
+hx711	HX711 load-cell ADC serial interface (gain selected by the pulse count)	host reading the ADC	sensor	2	25	Avia Semiconductor HX711 data sheet	outside
+psx_pad	PlayStation controller link (command, data, clock, attention, acknowledge)	pad and console	consumer	5	50	secondary: community descriptions of the PlayStation pad protocol	outside
+cbm_iec	Commodore serial IEC bus (ATN, CLK, DATA, with EOI)	talker and listener	consumer	3	500	Commodore 64 Programmer's Reference Guide, serial bus timing	outside
+amiga_kbd	Amiga keyboard link (KCLK, KDAT, handshake, resynchronisation)	keyboard and computer	consumer	2	500	Amiga Hardware Reference Manual, keyboard appendix	outside
+lanc	Sony LANC (Control-L), one open-collector line shared in byte slots	controller	consumer	1	2604	secondary: published descriptions of LANC	outside
+seatalk1	Raymarine SeaTalk 1, 9-bit frames with collision detection on one line	talker and listener	marine	1	5208	secondary: Thomas Knauf's SeaTalk technical reference	outside
+mdb	MDB vending bus (9-bit mode bit, addressed polls, response time)	peripheral	vending	2	2604	NAMA MDB/ICP specification; free availability TODO(verify)	outside
+cctalk	ccTalk coin and note acceptor bus (one wire with echo, checksum)	slave device	vending	1	2604	ccTalk Generic Specification	outside
+loconet	Digitrax LocoNet (CSMA/CD on one open-collector line)	node	model railway	1	1500	LocoNet Personal Use Edition 1.0	outside
+x10_tw523	X10 through a TW523 interface (zero-crossing input, 1 ms envelopes)	transmitter and receiver	home automation	3	25000	X10 TW523 technical note	outside
+rcmm	Philips RC-MM infrared (2-bit symbols by pulse distance)	sender and receiver	infrared	1	347	secondary: published RC-MM descriptions	outside
+tpi	Atmel/Microchip TPI (Tiny Programming Interface, ATtiny4/5/9/10)	programmer	debug and programming	3	125	Microchip ATtiny4/5/9/10 data sheet, TPI chapter	outside
+sbw	TI Spy-Bi-Wire (two-wire JTAG of the MSP430)	debug host	debug and programming	2	62	TI SLAU320, MSP430 programming with the JTAG interface	outside
+c2	Silicon Labs C2 interface (strobed two-wire debug)	debug host	debug and programming	2	25	Silicon Labs AN127, C2 interface	outside
+ds1302	DS1302 real-time clock three-wire interface (CE, SCLK, bidirectional I/O, burst mode)	device	device emulation	3	50	Analog Devices (Maxim) DS1302 data sheet	outside
+hdq	TI HDQ single-wire battery gauge interface	host and device	sensor	1	800	TI SLUA408, HDQ communication basics	outside
+em4100	EM4100 125 kHz RFID data (Manchester, header and parity grid), logic level	decoder of the demodulated data and encoder for the card side	identification	1	6400	EM Microelectronic EM4100 data sheet	outside
+kcs	Kansas City Standard tape format as logic-level square waves	encoder and decoder	data storage	1	5208	BYTE, February 1976, Kansas City Standard	outside
+smpte_ltc	SMPTE linear timecode (biphase mark, 80-bit frame with sync word)	generator and reader	time code	1	5208	secondary: published descriptions of SMPTE ST 12-1 LTC	outside
+pocsag	POCSAG paging baseband (preamble, sync codeword, BCH(31,21) codewords)	encoder and decoder	paging	1	10416	ITU-R M.584	outside
+tm1638	TM1638 LED and key driver (STB, CLK, bidirectional DIO, LSB first)	host	display	3	50	Titan Micro TM1638 data sheet	outside
+wol	Wake-on-LAN magic packet in a raw Ethernet frame (EtherType 0x0842)	receiver	network	3	line unit	AMD Magic Packet Technology white paper	outside
+lldp	LLDP announcement (chassis, port and TTL TLVs)	sender	network	3	line unit	IEEE 802.1AB	outside
+sntp	SNTP server over UDP on the 10BASE-T units	server	network	3	line unit	RFC 4330	outside
+tcp_echo	minimal TCP echo, one connection (handshake, sequence numbers, checksum, close)	server	network	3	line unit	RFC 9293	outside

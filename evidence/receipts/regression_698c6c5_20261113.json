@@ -1,0 +1,60 @@
+{
+  "run": "regression_698c6c5_20261113",
+  "claims": [
+    "C2"
+  ],
+  "proves": "Every cocotb module of the tree of 698c6c5 (branch int5b: the int5 RTL with two cores, shared SRAM, 1024-word program memory, reset synchronizer) was run whole in one regression: 129 modules, 707 tests, 704 pass, 3 fail, 0 skipped. The 3 failures are in test_reset_release, a test file written for the RTL without a reset synchronizer; after the test file was changed (02664a6, no RTL change) that module alone passes 4 of 4 on the tree of 0f9ce44. No run has all 129 modules on one commit after the change. On the tree of cbc5421 (the merge of mem512 82f1885; src/ and macro/ unchanged) every control script catches its planted bugs.",
+  "date": "2026-11-13T03:49+09:00 to 2026-11-13T07:54+09:00",
+  "commit": {
+    "id": "698c6c5baa6679ca4bf8f909c02c16f5683bf0f3",
+    "branch": "int5b",
+    "note": "run tree = git archive of 698c6c5 (checked: diff -r of the run's base folder against the archive shows only __pycache__ folders). git diff 698c6c5 0f9ce44 -- src macro is empty; between the two commits the files changed under test/ are test_reset_release.py and controls.sh. reset_release_rerun_0f9ce44/ is from the tree of 0f9ce44 (git archive, checked the same way). controls_cbc5421/ is from the tree of cbc5421 (git archive), 2026-11-13 07:59 to 08:10, the four scripts one after the other with three simulations at a time (controls_cbc5421/run_ctl.sh, progress.log)."
+  },
+  "artifact": {
+    "kind": "RTL simulation",
+    "simulator": "Icarus Verilog 11.0, cocotb 2.0.1; a virtual environment with the packages of test/requirements-thirdparty.txt first in PATH (run/job.sh)",
+    "command": "make -B NODUMP=1 COCOTB_TEST_MODULES=<module>, each module in its own copy of test/ (run/job.sh), at most five at a time (run/progress.log)"
+  },
+  "result": {
+    "summary": "129 modules, 707 tests, 704 pass, 3 fail (test_reset_release: test_release_time_sweep_state, test_first_clock_exposure, test_staggered_release), 0 skipped, make return code 0 for 128 modules and 2 for test_reset_release, 65,484 s of test time added up, 4 h 5 min wall clock; rerun of test_reset_release alone on 0f9ce44: 4 of 4 pass; controls on cbc5421: controls.sh 80 of 80 caught, controls_symmetry.sh 3 of 3, controls_host.sh 11 of 11, iss_mutants.py 17 of 17 detected",
+    "modules": 129,
+    "tests": 707,
+    "first_run_pass": 704,
+    "first_run_fail": 3,
+    "skip": 0,
+    "rerun_module": "test_reset_release",
+    "rerun_tests": 4,
+    "rerun_pass": 4,
+    "controls_caught": 80,
+    "controls_total": 80,
+    "controls_symmetry_caught": 3,
+    "controls_host_caught": 11,
+    "iss_mutants_detected": 17
+  },
+  "reproduce": "cd test && for m in test.py test_*.py; do make -B NODUMP=1 COCOTB_TEST_MODULES=${m%.py}; done; python3 tools/evidence_check.py check recomputes summary.tsv from the archived results.xml files",
+  "notes": "summary.tsv: one row per module with the SHA-256 of its log and results.xml inside logs.tar.xz and results_xml.tar.xz. wall_s includes compile time. Logs contain machine paths and some Korean comments. The script that started the jobs of queue.txt was not kept; the number of jobs at a time is read from the START and END lines of run/progress.log. run/summarize.py and run/summary_all.txt were written after the run from the kept results.xml files. The regression of 31851bb (branch mem512) ran on the same machine until 06:20, so the times of the two runs are not comparable module by module. controls_cbc5421/control_logs.tar.xz holds the simulation log of every control of controls.sh, controls_symmetry.sh and controls_host.sh; the work folders of iss_mutants.py were not kept, its output is iss_mutants.txt. The formal scripts were not run with this regression.",
+  "files": {
+    "regression_698c6c5_20261113/controls_cbc5421/commit.txt": "599265589278bd984c8e43d8757822e3df8c5cafe31f2acf78850f83b2b921f9",
+    "regression_698c6c5_20261113/controls_cbc5421/control_logs.tar.xz": "3c86b22eb434ee76c28d384184665a255eba1ecf9871725a1ad74299477994f3",
+    "regression_698c6c5_20261113/controls_cbc5421/controls.txt": "59e77bfa319453b80a05a1b792c851bebd8cc917a70a571f7f1c1f82c40e5543",
+    "regression_698c6c5_20261113/controls_cbc5421/controls_host.txt": "8e9ab2284f30cad9e20805a1841d889bc6f740de34bcb74cbd1e04964eada115",
+    "regression_698c6c5_20261113/controls_cbc5421/controls_symmetry.txt": "4b43e297ea88bde58d0688aef1ae69bfb42c5f0aae2b3b4268710f61adfaa4eb",
+    "regression_698c6c5_20261113/controls_cbc5421/iss_mutants.txt": "dc51e367cf8308b4d7460fc9a4f62a7f5f3265cacaecf4d7b981b0601ce8e7d3",
+    "regression_698c6c5_20261113/controls_cbc5421/progress.log": "fcd796c2fd642a51ecce711f5835059d797874a5e55ff921d7507317f9937564",
+    "regression_698c6c5_20261113/controls_cbc5421/run_ctl.sh": "ef515a4326f69eeb09fe98dc5f008f1176d96b6d230afb30334df97b05dfa41a",
+    "regression_698c6c5_20261113/logs.tar.xz": "b2beec6c3b1657a2ef9cf3e6e8efcc5e23427f615c4907593cd7786ca88ebbdd",
+    "regression_698c6c5_20261113/reset_release_rerun_0f9ce44/summary.txt": "e7453452a8db408165b38bfe1ae0946f92407bf71c6fea171b28c1ad9a74faa3",
+    "regression_698c6c5_20261113/reset_release_rerun_0f9ce44/test_reset_release.log": "5eaec7d2725eb6f55ea7b645236e5e3e0d65ba8fedf5ed7004b13810ad81193c",
+    "regression_698c6c5_20261113/reset_release_rerun_0f9ce44/test_reset_release.xml": "5e365d0f200bc12df9bbca3c967e831f3b8615d8e2c0c2e05d4b18670cf3cb0d",
+    "regression_698c6c5_20261113/results_xml.tar.xz": "eb733a8fb84f249e7a6cdf5def0c3311068dca3a59731a9bc651cf1057681338",
+    "regression_698c6c5_20261113/run/commit.txt": "118b0686fd56e0dd23ba0e5b963ebf9f645e81024d169566fab6349c1bf2a600",
+    "regression_698c6c5_20261113/run/job.sh": "dcccc94e6dc481027e309aa4367ef3ab14aaa718ffc586b581bc059ff8148bb5",
+    "regression_698c6c5_20261113/run/mods.tsv": "ba5eb2cadddad638876ef82d65ad89ea68b2204a0d6478347a2bda5814d9ab40",
+    "regression_698c6c5_20261113/run/progress.log": "c38582396c96cfc231c5244301e1fafe507723c7c499ea5085936018835f4a69",
+    "regression_698c6c5_20261113/run/queue.txt": "23deb41fc99f69c424252bce98e68c20e860e7c675d53038a71337eb4de1b961",
+    "regression_698c6c5_20261113/run/summarize.py": "23365a009029c799466eadadd31aae489d3070f8b12684014d1515ca8dca30d3",
+    "regression_698c6c5_20261113/run/summary_all.txt": "49c4e97a1b7055bce321ea69a67f9a022ddd7a8b1a5b0aa7e457ac8f155c446d",
+    "regression_698c6c5_20261113/summary.tsv": "b516bf9c55bb179a05a36fcd41ba6020e924baa0055d95d91c9eb6cdf266c203"
+  },
+  "outside": []
+}

@@ -53,11 +53,6 @@ QUANT = 20.0 / 3       # the clock grid's bound: 10 ns steps, edges 0 to 6.67 ns
 SDF_CORNER = os.environ.get("SDF_CORNER", "none")
 SDF = SDF_CORNER != "none"
 TFST_PS = 14000        # width of SE0 during a differential transition, full speed
-# With SDF the delays from the clock to D+ and D- also differ between the rising-edge and
-# the falling-edge flip-flops and between rise and fall of the pad path (pin P0: 0.06 ns
-# between rise and fall in the slow corner of the final netlist d5e01a4c, test_sdf.py), so the bounds of
-# the zero-delay grid (QUANT, SE0 of 170 ns) get 0.2 ns more; report_tx prints the excess.
-SDF_SPREAD = 0.2 if SDF else 0.0
 # Host SPI commands (docs/architecture.md)
 FRAME_W, FRAME_TX, LINE_CFG, RX_ARM, RX_STATUS, CAP_R = 0x40, 0x41, 0x42, 0x43, 0x44, 0x32
 

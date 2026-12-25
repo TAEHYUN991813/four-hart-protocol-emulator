@@ -1,0 +1,28 @@
+R1 CONFIG_CAN_DEV=y
+R1 CONFIG_CAN_XILINXCAN=y
+R1 CONFIG_OF_OVERLAY=y
+R1 CONFIG_OF_CONFIGFS=y
+R1 CONFIG_EEPROM_AT24=y
+R1 CONFIG_I2C_CADENCE=y
+R1 CONFIG_SPI_CADENCE=y
+R1 CONFIG_SPI_SPIDEV=y
+R2 symbols: can0 i2c0 spi0 
+R2 overlays dir: /sys/kernel/config/device-tree/overlays
+R3 spi@ff040000 status disabled
+R3 i2c@ff020000 status disabled
+R3 can@ff060000 status disabled
+R3 platform devices: 
+R4 PS_REG SPI0_REF_CTRL 0xFF5E007C = 0x01001800 clkact 1 divisor0 24 srcsel 0
+R4 PS_REG CAN0_REF_CTRL 0xFF5E0084 = 0x01012000 clkact 1 divisor0 32 srcsel 0
+R4 PS_REG I2C0_REF_CTRL 0xFF5E0120 = 0x01000500 clkact 1 divisor0 5 srcsel 0
+R4 PS_REG RST_LPD_IOU2 0xFF5E0238 = 0x00010280 spi0_reset 0 can0_reset 1 i2c0_reset 1
+CURRENT before_load: VCCINT/3.3V/PLtemp/regtemp 4375 750 42010 45000 (mA, mA, raw, mC)
+CURRENT after_load: VCCINT/3.3V/PLtemp/regtemp 4625 750 42103 45000 (mA, mA, raw, mC)
+RESET SPI0 already released (0x00010280), nothing written
+PS_STOP no spidev after the overlay (overlay.txt)
+CLK before overlay -> after removal: CLK_SAME | spi0: spi0_ref 62500000->62500000 spi0_ref_div1 62500000->62500000 spi0_ref_div2 62500000->62500000 spi0_ref_mux 1499999985->1499999985 | lines 197 197
+PS_REG SPI0_REF_CTRL 0xFF5E007C = 0x01001800 clkact 1 divisor0 24 srcsel 0
+PS_OVL dmesg [63918.645834] zynqmp_clk_divider_set_rate() set divider failed for spi0_ref_div1, ret = -13
+PS_OVL dmesg [63918.645968] zynqmp_gpd_attach_dev() domain14 request failed for node 35: -13
+PS_OVL dmesg [63918.653047] cdns-spi ff040000.spi: failed to add to PM domain domain14: -13
+PS_OVL dmesg [63918.660017] cdns-spi: probe of ff040000.spi failed with error -13

@@ -1,0 +1,11 @@
+<!-- v4 claims A 의 네 번째 등록 ADD5: test_tmp102 의 Timer 고침 커밋에서, 네 줄로 (sub2, 2026-12-24 08:42:09 KST, 이 커밋의 A 결과가 하나도 없을 때) -->
+# PREREG ADD5: claims A 를 다음 묶음의 커밋 042dc35171080525e515d21f223cc09a0ad38156 에서
+
+- ADD4 와 바뀐 것: 커밋(5da4cfa1 → 042dc351, test/test_tmp102.py 의 Timer 네 곳을 정수 ps 로; A3 의 tmp102 통짜가 실수 ns 의 차로 ValueError 를 낸 결함), 지문(test 하나), 줄 수(둘 → 넷). ADD4 의 실행(07:45:59 시작)은 지휘 결정으로 PID 로 멈췄고 끝난 행이 없었습니다(outA_5da4cfa1_stopped/).
+- 바꾼 것: 커밋과 지문. PREREG_claims_A_v4.md 의 여덟 행(equiv_gl 포함), 기대 rc, 기대 끝 줄, 판정은 그대로입니다. 줄은 넷으로 나눕니다(run_claims_A_v4_4l.sh: 줄 1 equiv_gl, 줄 2 shard_usb_fs·shard_su, 줄 3 shard_dly·test_py, 줄 4 shard_mbist·shard_pel·fw_controls; 줄마다 트리 사본; 행의 명령과 기대는 같음).
+- 이유: 다음 묶음(가지 v4/r4-bundle-sub2, 바탕 117f1a96: A3 의 I2C target 송신 중 START/STOP 고침 12 개, R4 ci_shards.judge, R1 formal/replay_mutants.sh 와 run_equiv_gl.sh 의 AIG_BUILD_ONLY, 새 시험 셋, ds1302 count_1000 이 펌웨어를 스스로 고름)은 claims 지문의 test/, formal/, tools/ 를 바꿉니다. ADD3 의 결과(93de874c, 04:54:21 끝, 여덟 행 모두 기대대로, outA_93de874c/)는 기록으로 남고, 최종 문서에는 이 커밋의 결과를 씁니다.
+- 예상되는 차이: src, macro, gl 은 바뀌지 않으므로 equiv_gl 은 같은 PASS 문구, shard 다섯과 test_py 는 같은 시험 수가 예상입니다. formal/run_equiv_gl.sh 에는 AIG_BUILD_ONLY(기본 0, 켜지 않음)와 write_aiger 의 -map 이 더해졌습니다. 증명에 들어가는 miter.aig 와 lemma.aig 가 앞 결과와 같은지 md5 로 견줍니다(-map 은 이름표 파일을 따로 쓸 뿐 AIG 를 바꾸지 않는다는 예측). fw_controls 는 펌웨어 표본이 바뀌지 않았으면 3 of 3.
+- 지문: fp_A_ADD5.txt(ADD4 와의 차이: fp_A_ADD4_vs_ADD5.diff: test 하나; ADD3 와의 차이는 ADD4 의 넷과 같음: firmware, formal_without_README.md, test, tools/ci_shards.py, src, macro, gl 은 같음).
+- 자원: linux-mini 의 네 줄(지휘 배정), 코어 8-23, nice 10(qrun_v4.sh 그대로). 사본의 room() 은 vvp, z3, bitwuzla, yosys-abc 와 run_equiv_gl.sh 를 세어 12 이하일 때 시작합니다(시작 뒤 16 이하). 다음 묶음 (가)의 vvp 는 linux-mini 에 올리지 않습니다.
+- (가)(PREREG_r4_rerun_A.md)와 나란히 돕니다. (가)에서 실패가 나와 지문 안의 파일을 고치게 되면 이 결과는 기록으로 남고 새 커밋에서 다시 돌립니다.
+- 판정: 여덟 행 모두 PREREG_claims_A_v4.md 의 기대와 같으면 PASS. 판정 줄에 equiv_gl 의 miter.aig·lemma.aig md5 를 이 실행과 ADD3 실행(93de874c) 둘 다 적습니다. ADD3 의 값(linux-mini ~/jane_claims_v4/runA_93de874c/tree/formal/equiv_gl_build): miter.aig b7f7435d1fd186f2fe961ac1ccb95d21, lemma.aig 7556b3d7aedaa763e65ee29e35190c14. 다르면 equiv_gl 이 PASS 여도 그 차이를 적고 원인을 봅니다. 다른 행이 있으면 다시 돌려 덮지 않고 원인을 적습니다.

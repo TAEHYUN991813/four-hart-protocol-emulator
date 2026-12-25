@@ -1,0 +1,106 @@
+diff -ru edit/test/test_modbus256.py fixed/test/test_modbus256.py
+--- edit/test/test_modbus256.py
++++ fixed/test/test_modbus256.py
+@@ -269,10 +269,10 @@
+     n.append(len(f))
+     s.ask("write 123", f)
+     assert s.registers() == s.regs and s.regs[2:] == vals, "registers after the 255-byte write"
+-    f = adu([A, 0x2B] + [random.Random(3).randrange(256) for _ in range(252)])
++    f = adu([A, 0x2B] + list(random.Random(3).randbytes(252)))
+     n.append(len(f))
+     s.ask("256-byte frame", f)
+-    f = adu([A, 0x2B] + [random.Random(4).randrange(256) for _ in range(253)])
++    f = adu([A, 0x2B] + list(random.Random(4).randbytes(253)))
+     n.append(len(f))
+     s.send(f)
+     s.response("257-byte frame", None)
+@@ -285,7 +285,7 @@
+ def long_frame(src, baud, n, consts=None):
+     """A frame of n bytes with an unsupported function: exception 01 when all of it was taken."""
+     s = IssSlave(src, baud, some_regs(), consts)
+-    s.ask(f"{n}-byte frame", adu([A, 0x2B] + [random.Random(n).randrange(256) for _ in range(n - 4)]))
++    s.ask(f"{n}-byte frame", adu([A, 0x2B] + list(random.Random(n).randbytes(n - 4))))
+ 
+ 
+ def boundary(src, baud, kind, x, consts=None):
+@@ -832,7 +832,7 @@
+ async def test_m256_rtl_256_bytes(dut):
+     """A frame of 256 bytes on the RTL, taken (exception 01)."""
+     s = IssSlave(text(S_FW), FAST, some_regs())
+-    f = adu([A, 0x2B] + [random.Random(3).randrange(256) for _ in range(252)])
++    f = adu([A, 0x2B] + list(random.Random(3).randbytes(252)))
+     s.ask("256 bytes", f)
+     _, c = await rtl_slave(dut, f"{len(f)} bytes on RX", s)
+     assert len(f) == 256 and c == (1, 0, 1, 1, 0), c
+@@ -843,7 +843,7 @@
+ async def test_m256_rtl_257_bytes(dut):
+     """A frame of 257 bytes on the RTL, dropped."""
+     s = IssSlave(text(S_FW), FAST, some_regs())
+-    f = adu([A, 0x2B] + [random.Random(4).randrange(256) for _ in range(253)])
++    f = adu([A, 0x2B] + list(random.Random(4).randbytes(253)))
+     s.send(f)
+     s.response("257 bytes", None)
+     _, c = await rtl_slave(dut, f"{len(f)} bytes on RX", s)
+@@ -900,7 +900,7 @@
+ @no_late_at_end
+ async def test_m256_rtl_master_request_256(dut):
+     """A request of 254 bytes and the CRC on the RTL."""
+-    req = [A, 16] + [random.Random(7).randrange(256) for _ in range(252)]
++    req = [A, 16] + list(random.Random(7).randbytes(252))
+     await rtl_master(dut, "longest request", FAST, req, None, (1, []), tmo=10)
+ 
+ 
+@@ -908,7 +908,7 @@
+ @no_late_at_end
+ async def test_m256_rtl_master_reply_256(dut):
+     """A reply of 256 bytes on the RTL."""
+-    rep = [A, 3] + [random.Random(9).randrange(256) for _ in range(252)]
++    rep = [A, 3] + list(random.Random(9).randbytes(252))
+     await rtl_master(dut, "longest reply", FAST, [A, 3, 0, 0, 0, 1], adu(rep), (0, rep))
+ 
+ 
+diff -ru edit/test/test_sdnative.py fixed/test/test_sdnative.py
+--- edit/test/test_sdnative.py
++++ fixed/test/test_sdnative.py
+@@ -172,7 +172,7 @@
+ async def test_sdn_identify_read(dut):
+     """400 kHz: 74 clocks, CMD0, CMD8, ACMD41 until ready, CMD2, CMD3, CMD7, CMD13, CMD17
+     of block 0 (the window) and block 5; NID, Z bits, CMD and DAT0 changed after falls."""
+-    win = [random.Random(4).randrange(256) for _ in range(64)]
++    win = list(random.Random(4).randbytes(64))
+     b, words = await boot(dut, {INIT: 3})
+     for i in range(0, 64, 32):
+         await b.xfer([0x40, i // 2] + win[i:i + 32])
+diff -ru edit/test/test_sdspi.py fixed/test/test_sdspi.py
+--- edit/test/test_sdspi.py
++++ fixed/test/test_sdspi.py
+@@ -280,7 +280,7 @@
+     """400 kHz: power up, CMD0, CMD8, CMD58, CMD59, ACMD41 until ready, CMD58 with CCS;
+     read block 0 and block 5; write block 0 and read it back; write block 3 (not
+     stored); programming busy timed; mode 0 DO timing on every bit."""
+-    win0 = [random.Random(1).randrange(256) for _ in range(WIN)]
++    win0 = list(random.Random(1).randbytes(WIN))
+     b, words = await boot(dut, {S_INIT: [3], S_BT: [50]})
+     for i in range(0, WIN, 32):
+         await b.xfer([0x40, i // 2] + win0[i:i + 32])        # FRAME_W: the window in the frame buffer
+@@ -293,7 +293,7 @@
+     assert r1 == 0 and data == win0 + [0] * (512 - WIN), "block 0"
+     r1, data5, _ = await h.read(5)
+     assert data5 == [0] * 512
+-    new = [random.Random(2).randrange(256) for _ in range(512)]
++    new = list(random.Random(2).randbytes(512))
+     r1, resp, busy_us, nbusy = await h.write(0, new)
+     assert r1 == 0 and resp & 0x1F == 0x05, f"write: R1 {r1} response {resp:#x}"
+     assert 1900 <= busy_us <= 2200, f"busy {busy_us:.1f} us for 2.0 ms"
+diff -ru edit/test/test_su_lmod.py fixed/test/test_su_lmod.py
+--- edit/test/test_su_lmod.py
++++ fixed/test/test_su_lmod.py
+@@ -294,7 +294,7 @@
+     """Send a 128-byte frame with the chip's FCS while fb_hit is held 0 for `hold` clocks at the
+     given buffer word reads of the feeder (u_pblock.fb_raddr steps). Returns (frames, idle_bad, body)."""
+     su = dut.user_project.u_pblock
+-    body = bytes(random.Random(hold).randrange(256) for _ in range(128))
++    body = random.Random(hold).randbytes(128)
+     since = phy.cycle
+ 
+     async def lag():

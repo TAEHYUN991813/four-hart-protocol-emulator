@@ -1,0 +1,43 @@
+Tests and runs in this folder that are not counted as SDF results.
+
+1. The same six tests as in v1 (gl_sdf_rest_d5e01a4c_20261210/not_counted.txt) and v2
+   (gl_sdf_rest_a00336ae_20261223/not_counted.txt), each in all three corners:
+
+Named with COCOTB_TESTCASE although the test is marked skip=GL; cocotb 2.0.1 runs a skipped
+test when it is named (regression.py line 339, TESTCASE mode), and the test fails at once on
+"tb.user_project contains no child object named u_core" (it reads the RTL hierarchy):
+  test_core1.test_four_harts_wired_and
+  test_reset_sync.test_release_sweep_internal_reset_on_clock_edge
+  test_reset_sync.test_short_and_repeated_reset
+These are the FAIL counts of the rc=2 lines in summary.txt (test_core1 1, test_reset_sync 2).
+PREREG_sdf_v4.md section 4 predicted these FAIL counts (G3 FAIL 1, G5 FAIL 2) in every corner.
+
+Return at once on the gate-level netlist (skip_gl(), they read the RTL hierarchy; run.log:
+"gate level: the hierarchy is not read, test skipped") and so report PASS without a measurement:
+  test_reset_release.test_release_time_sweep_state
+  test_reset_release.test_first_clock_exposure
+  test_reset_release.test_staggered_release
+
+2. The nine runs in old_rule_not_counted/ (G6, G7 and G8 with the USB tests of the v4 tree 9cae4381,
+   before the fix registered in PREREG_sdf_v4_ADD3.md). Their judgement was the old rule of
+   turn_judge ("OE after SOP": the D+ output enable must not come after the first edge of the
+   SOP). They are kept with their logs and are neither PASS nor FAIL results of v4:
+  - G7 fast, typ, slow: ran to the end, TESTS=1 PASS=0 FAIL=1 in each corner ("OE after SOP" by
+    tens of ps). Registered prediction was PASS: the prediction was wrong. This is the first
+    v4 result for these tests; the USB rule decision (registration/usb_oe_rule/) says it stays
+    the v4 result if the counting conditions of the rerun are not met.
+  - G6 typ: ran to the end, TESTS=4 PASS=0 FAIL=4 (old rule). Prediction PASS: wrong.
+  - G6 fast: stopped at 15:19:47 on 2026-12-23 after two of its four tests had failed under the
+    old rule (test_usb_fs_turn_pb at 3938908.66 ns, test_usb_fs_other_ep_pb at 7938350.51 ns),
+    to free the cores of linux-mini; the FAIL of the last two tests in its summary line comes
+    from the stop, not from a measurement.
+  - G6 slow, G8 fast, G8 typ, G8 slow: stopped at 14:15:46 on 2026-12-23 (the G8 runs had been
+    paused with SIGSTOP from 13:49:32) after the ADD3 reruns started; the FAIL in their summary
+    lines is the line cocotb printed when the run was ended, not a measurement.
+   The counted G6, G7, G8 runs are the ADD3 reruns at the top level of this folder (fixed test
+   files sha256 3825d7db... test_usb_fs.py and 4ae99db8... test_usb_pb_fw.py, see each run's
+   fixed_test.sha256 and fixed_test_usb/SHA256SUMS_fixed_test.txt).
+
+Every run printed "SDF WARNING" lines for TIMINGCHECK entries that Icarus does not support; the
+delays (IOPATH, INTERCONNECT) are annotated and no run reported an SDF error (sdf_errors=0 in
+summary.txt and old_rule_not_counted/summary.txt).

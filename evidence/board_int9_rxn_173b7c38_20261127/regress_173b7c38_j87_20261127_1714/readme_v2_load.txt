@@ -1,0 +1,2 @@
+BIT_LOADED
+chip id 0x50 (want 0x50)

@@ -1,0 +1,3 @@
+Gate-level simulation without delays of `test/test_shm.py` (three tests) on the `swap_shmwe` copy of the final netlist (md5 `2de226fd`, made by the same code as `formal/run_equiv_gl_mutants.sh`) and on the unmodified netlist (md5 `d5e01a4c`), 2026-12-09, Icarus 13 and cocotb 2.0.1 on a second machine, the runner of `test/run_sdf_gl.sh none`.
+`run.log` has the Icarus lines "sorry: multi-bit module path delays", "using the LSB delay" and "Timing checks are not supported" left out; `results.xml` is as written.
+Result: unmodified 3 of 3 pass; `swap_shmwe` 0 of 3, the first host read after reset returning X at 5,180 ns.

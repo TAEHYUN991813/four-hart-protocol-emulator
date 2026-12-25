@@ -1094,6 +1094,7 @@ async def test_i2c_target_speed_and_stretch(dut):
     dut._log.info(f"I2C target max SCL: no stretch half {best0} ns, stretch half {best1} ns; "
                   f"SCL fall to the target's own SCL pull max {react} ns; stretch bus {fmt_mins(mins)} {errs}")
     assert best0 is not None and best0 <= 1300               # Fast-mode tLOW
+    assert best0 == 900, best0                               # docs/i2c.md: 556 kHz (900 ns pass, 800 ns fail)
     assert best1 is not None and best1 <= 500                # Fast-mode Plus tLOW
     # Skew N = 31 at 400 kHz: data comes too late without stretching, in time with it.
     gpi(b, 31)

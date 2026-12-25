@@ -1,0 +1,51 @@
+{
+  "run": "mutation_mut6_c74b3267",
+  "claims": [
+    "C2"
+  ],
+  "proves": "Third mutation campaign, on src/ c74b3267 (the area-reduced RTL before the shift unit): of 1,126 scored source-level mutants, 877 killed, 2 invalid, 11 equivalent, 236 survived (54 gap, 32 unreached, 150 undecided); raw score 78.0 % and adjusted 78.8 %, both lower bounds.",
+  "date": "2026-11-19T08:37+09:00 to 2026-11-21T04:34+09:00",
+  "commit": {
+    "id": "d2b7a18",
+    "branch": "sub3/mut6",
+    "note": "src/ c74b3267 (tree d2b7a18), tools/mutation of ec7652a (in this tree as 7d7ef73 and the three commits before it). The shift unit (src/pe_su.v) and the lines it added to pe_core.v, pe_host_spi.v and project.v (src/ 333edc3a of this tree) are not in the sample. Run by a second agent session (sub3); folder brought in by e0b3f14 (cherry-pick of d7342af)."
+  },
+  "artifact": {
+    "kind": "RTL mutation testing",
+    "simulator": "Icarus Verilog 11.0, cocotb 2.0.1 (07_WT/static_k/.venv3p); Yosys for mutequiv",
+    "command": "tools/mutation: mutgen.py --lines (three tiers), mutrun.py quick, first, verify-timeouts, equiv, weak, rest and shadow stages, mutreport.py; final_tables.py, make_classes.py, open_cases.py and fill_result.py of this folder"
+  },
+  "result": {
+    "summary": "1,136 mutants: 10 controls (10 of 10 killed in a separate work folder) and 1,126 scored: killed 877 (45 by timeout), invalid 2, equivalent 11 (8 formal, 3 by reading: pe_ffmem has no instance), gap 54, unreached 32, undecided 150; raw 877/1,124 = 78.0 %, adjusted 877/1,113 = 78.8 %; by tier adjusted 75.0 %, 85.5 %, 88.3 %; pe_shm 39.9 % (31 unreached); baseline 748 of 766 cases pass, 42.0 CPU-h",
+    "scored": 1126,
+    "killed": 877,
+    "invalid": 2,
+    "equivalent": 11,
+    "gap": 54,
+    "unreached": 32,
+    "undecided": 150
+  },
+  "reproduce": "unpack data/records.jsonl.xz to work/records.jsonl, copy data/baseline.json to work/baseline.json and data/mutants.json beside final_tables.py and classes.json; python3 final_tables.py <repo>/tools/mutation writes final_tables.md and report_final.md (checked byte-equal with the committed files on 2026-11-21)",
+  "notes": "RESULT.md and the comments of the scripts are in Korean (the result page of the session that ran it); report_final.md and docs/mutation.md give the numbers in English. report_final.md counts the 10 controls as pending, so its totals are 1,136 mutants and 77.3 % / 78.1 %; the scores of record leave the controls out. The undecided mutants have 219 to 542 cases (median 507) neither run nor shown uninfected, about 6,166 serial hours, not run. data/: records.jsonl.xz (every record of the campaign), mutants.json (the sample), baseline.json, controls.json, lines_t1..t3.json (the lines of each tier), open_cases.json.xz (the open cases of each survivor), logs.tar.xz (922 logs of failing or timed-out runs, of the 877 killed mutants). Not imported: the Yosys folders of mutequiv (235 MB) and the control work folder ctrl2, in the author's work folder 32_MUT6_20261119.",
+  "files": {
+    "mutation_mut6_c74b3267/RESULT.md": "91336a8c5e469349a95c6f03ca46de352b7ba66eb7606fb60d8aea091689e51c",
+    "mutation_mut6_c74b3267/RESULT.tmpl.md": "a8ac48dcc4d855be047abba5aaa86ff18246fc7354f24ddb4746f1f96d6fb413",
+    "mutation_mut6_c74b3267/classes.json": "e9a5239b27f46fd8e21d5482452cb4507a791909f94ea9e77c784a3f223dc5fb",
+    "mutation_mut6_c74b3267/data/baseline.json": "245f76ac033de31ac6fe449ec64c67afc156523a0bd8512db807d77699d55beb",
+    "mutation_mut6_c74b3267/data/controls.json": "4fe54037743a42363b339e688321fe9440eca2463d1b89cce592cf955e0f3493",
+    "mutation_mut6_c74b3267/data/lines_t1.json": "dd73b71c511b4a6ad86ee866ba0d983d05bc70bf640e6c49485078c96440360a",
+    "mutation_mut6_c74b3267/data/lines_t2.json": "42013a6650f064641983d51d51ec3df71cfa0fdf0e3522e140ab6f0245b152f9",
+    "mutation_mut6_c74b3267/data/lines_t3.json": "9e58911468ad9cd6df9ebe053ceea4f0074eb6cf905b0652aba8018fbe9f0454",
+    "mutation_mut6_c74b3267/data/logs.tar.xz": "a6d6767541dfc0b8df3e253437bdc8116751eca6c4e77219c3ec84e9ebd48720",
+    "mutation_mut6_c74b3267/data/mutants.json": "282bc102025144cf4c122714c0d955e8e88af457a4cf584413e7b09a9f7a035c",
+    "mutation_mut6_c74b3267/data/open_cases.json.xz": "cc23c2f435b8219f3ac2736c70f693f2a77c9458b2ebcddb972e601a0504affb",
+    "mutation_mut6_c74b3267/data/records.jsonl.xz": "a2468d99144703648ca70119d8319733c648309d6e32ed94dcb8317ef1cd326a",
+    "mutation_mut6_c74b3267/fill_result.py": "f3badbd41e83a79e6de0d3ba24eed2295101d99777bacd7a10f34b7d4c7919db",
+    "mutation_mut6_c74b3267/final_tables.md": "c5b869bfbf398e9f2ac2b85c3e8ce604ffca7d2c3560fda2142cd3e74ebe7dec",
+    "mutation_mut6_c74b3267/final_tables.py": "cfe2e1ff484cbd19dbac681974487606e88713a618d5b7d49a955b2f2cb7294c",
+    "mutation_mut6_c74b3267/make_classes.py": "cc4ccbf5b27e48864628aaaad3c323d99370c2da1248a6b4118716543405b45d",
+    "mutation_mut6_c74b3267/open_cases.py": "914f60ba59bc695d704dd005bd85ca97b18742ee722b6824ea6c16fb85f5285a",
+    "mutation_mut6_c74b3267/report_final.md": "93dd2267ec653c911e1b1c9a5a5ca71a34ff08dcd9df364fd62e10a71367c18b"
+  },
+  "outside": []
+}

@@ -1,0 +1,59 @@
+{
+  "run": "physical_int8su_tdr_20261120",
+  "claims": [
+    "C6"
+  ],
+  "proves": "The local hardening of int8_su with PL_TIMING_DRIVEN (src/ 333edc3a) has no setup or hold violation in three corners (setup 2.020 ns slow, hold 0.037 ns fast), passes the gate-level test 19 of 19 and the local precheck 10 of 10; its netlist (MD5 6110106c) is proved equivalent to the RTL in two modes while a netlist with two delay-tap inputs swapped is disproved, passes the XSim hold check with the 0.10 ns margin (3,602 checks, no violation) and test/test.py with the SDF of three corners (19 of 19) and the fine USB edges test (1 of 1 each). tools/hard_gate.py gives 6 of 9: the slow-corner max slew at two SRAM BIST data pins and Metal3 use above the project's 60 % bound.",
+  "date": "2026-11-19T23:08+09:00 to 2026-11-20T04:24+09:00",
+  "commit": {
+    "id": "1c261669ba7084a84c985849d413a9aa49a2e7c0",
+    "branch": "hardening worktree int8_su_tdr (sub3); netlist checks in int8_su_tdr_simv at f9e3f8a",
+    "note": "src/ 333edc3a (gate_stamp: 0 uncommitted paths); f9e3f8a of ci/int8-su-tdr has the same src. Run by sub3; files copied unchanged, the SDF run logs (470 MB in all) as excerpts with each full log's size and MD5 in its first line."
+  },
+  "artifact": {
+    "kind": "LibreLane 3.1.0.dev4 local run, local precheck, netlist checks",
+    "netlist_md5": "6110106c95207eef23124f25465fbce2",
+    "gds_md5": "5d6db1f4"
+  },
+  "result": {
+    "summary": "hard_gate 6 of 9 ([3] and [8]: slow max slew u_capmem A_BIST_DIN[7] 0.716 ns and u_prog1 A_BIST_DIN[7] 0.597 ns, limit 0.595 ns; [6]: Metal3 61.16 % and 60.13 % in two repair steps against 60 %, overflow 1); setup and hold violations 0; GL 19/19; precheck 10/10; equivalence default and cutdly PASS, control DISPROVED (frame 83); XSim hold +0.10 ns PASS (0 violations of 3,602 checks); SDF test.py 19/19 in fast, typ, slow, fine USB 1/1 in each; every SDF run has one annotation error: the 0.004 ns INTERCONNECT from wire11833.X to uo_out[1] that Icarus cannot place across an assign",
+    "gate_items": 9,
+    "gate_pass": 6,
+    "gl_tests": 19,
+    "gl_pass": 19,
+    "precheck_checks": 10,
+    "precheck_pass": 10
+  },
+  "reproduce": "chain/chain_nl.sh <runs/wokwi> tdr <verification worktree at f9e3f8a> f9e3f8a; tools/hard_gate.py check runs/wokwi",
+  "notes": "The two pins over the slew limit are read by the SRAM macro only in self test: the behavioural model of the macro selects A_BIST_DIN when A_BIST_EN is 1 and A_DIN otherwise (RM_IHPSG13_1P_core_behavioral_bm_bist.v, line 79). The SDF annotation error, per sub3: annot.sdf line 70487 (INTERCONNECT wire11833.X uo_out[1] 0.004 ns), netlist line 181907 buffer wire11833 driving net11832, line 187587 assign uo_out[1] = net11832; the buffer's own IOPATH delay is annotated.",
+  "files": {
+    "physical_int8su_tdr_20261120/chain/chain_nl.sh": "842d59794fb4bcb2afa87d7e9c24cbfd4e9870ce86a6f5addc5f4437ec8af63a",
+    "physical_int8su_tdr_20261120/chain/chain_tdr_progress.log": "4c16e1c5f76506a8880ac17c34a99b826c6ca7cc49b04f6ba526c2f34983afa1",
+    "physical_int8su_tdr_20261120/chain/equiv_ctrl_cutdly.out": "e0f4a2db6d7313ec24469bfe4d8e53924049890d64ca5e34ac0a4c4f286d4edc",
+    "physical_int8su_tdr_20261120/chain/equiv_ctrl_cutdly_dprove.log": "57143c0cbc16e11216df19f22c699669057eef2d12d79870a4f024b7c1bfdfe5",
+    "physical_int8su_tdr_20261120/chain/equiv_cutdly.out": "c003160152a81e06db70baf0a6143b888dac2de08feeb8cceb2304f6bc2fd7a6",
+    "physical_int8su_tdr_20261120/chain/equiv_default.out": "8aaf3b9567b8ab73a971f322002ff754d80784b08fe0b660231a5db5b4c9d90e",
+    "physical_int8su_tdr_20261120/chain/netlist_md5.txt": "4fa69dd1964b52df40ff88378cb10b52585c3fd0c18a6fa8d7747510487996cd",
+    "physical_int8su_tdr_20261120/chain/sdf/fast_test_20000_excerpt.log": "60ce88f76f2cfdf6db9153b24b34c4f11f9c1ddf92ecedeccc45299a2b9b86ce",
+    "physical_int8su_tdr_20261120/chain/sdf/fast_test_usb_fs_20000_test_usb_fs_fine_sdf_excerpt.log": "b5012b88089480a84231d87d052e362d1c2a2f7a2fad3bc10ef99c3c9232fa3f",
+    "physical_int8su_tdr_20261120/chain/sdf/slow_test_20000_excerpt.log": "2260a67d86a458b2722bafde5ca791cfe5d44a3a9885eaad9bec718c4a402f3e",
+    "physical_int8su_tdr_20261120/chain/sdf/slow_test_usb_fs_20000_test_usb_fs_fine_sdf_excerpt.log": "253de9433fc24b01762c0ad2203b589768e0449900fe3701e96ca056afd3b942",
+    "physical_int8su_tdr_20261120/chain/sdf/summary.txt": "764588f0b1f0a3a2ef2049c0f19bd451edfdecabb0291cf769014cdbceeb1157",
+    "physical_int8su_tdr_20261120/chain/sdf/typ_test_20000_excerpt.log": "c2aebcac6166962501c7eb27046f388d4a1c8f42bb8e8bcaaf5f81adca011a85",
+    "physical_int8su_tdr_20261120/chain/sdf/typ_test_usb_fs_20000_test_usb_fs_fine_sdf_excerpt.log": "0a85e71fc3707bd9c748dff1b24f40f1dca0346cbec847d38a07930e536771f6",
+    "physical_int8su_tdr_20261120/chain/xsim_hold_summary.txt": "ec8357819e1c82fa20dbfce6a1d4421f688ae91adcbfbe5f9b583bb070376c46",
+    "physical_int8su_tdr_20261120/chain/xsimhold_tdr.out": "4c3e7691c7658e097f2c47d181aab9c59dd23ac215d7e6b53ed27a1fbb068d05",
+    "physical_int8su_tdr_20261120/local/config.log": "2868cca5982bb471fd265103f2e2ad25511345d49a62a08edf654e366bdd4cfd",
+    "physical_int8su_tdr_20261120/local/final_drc_lvs.txt": "034814d557865ba3ffc5791a5077edbab12ee070a784e4501f21a40b719347e4",
+    "physical_int8su_tdr_20261120/local/gate.json": "af4baefbeebcb5ff3ee09e2e668a50e63fbe6f925c180993231815c6c3ac0925",
+    "physical_int8su_tdr_20261120/local/gate.txt": "7bf0e93f968884faee7c94449067c1336da10c8fe7ff31569002d65aaac8aab7",
+    "physical_int8su_tdr_20261120/local/gate_stamp.txt": "2a125c86a939b553a7651415b30b8b2521aac656134e07d18e7409c470f1b74d",
+    "physical_int8su_tdr_20261120/local/gl.log": "616061e6b985adf295d2c8a37a9d9759af085cac88cdb846b1a946020cc3a0d2",
+    "physical_int8su_tdr_20261120/local/macro_clk.txt": "3d6642bb5fa2cc4254ca933a4dd69a17e784b548f9cd5a486109fe05a2aa3c23",
+    "physical_int8su_tdr_20261120/local/precheck.log": "f9ee07ff50536d75e4a81581cba968979d6d2692bda7ee84f99afc8e7863b828",
+    "physical_int8su_tdr_20261120/local/precheck_summary.txt": "503d7707befc98974bfd89ab175a9b526ceee34723700e70df3d95c095f66577",
+    "physical_int8su_tdr_20261120/local/submission.log": "a15cd462e0ca00f760d9254f8c59a9828f50d1a4d50a15498d54e9d36ab6f3ad",
+    "physical_int8su_tdr_20261120/local/summary.txt": "163801b71f42335eb8b498adbdd572e2eb01cebbd786c8f075ffeb4b3579da01"
+  },
+  "outside": []
+}

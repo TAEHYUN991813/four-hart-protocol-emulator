@@ -1,0 +1,60 @@
+diff --git a/test/test_ds18b20.py b/test/test_ds18b20.py
+index 653059be..9cc25dd9 100644
+--- a/test/test_ds18b20.py
++++ b/test/test_ds18b20.py
+@@ -210,6 +210,55 @@ def masked(t16, bits):
+     return t16 & (0xFFFF ^ ((1 << (12 - bits)) - 1))
+ 
+ 
++@cocotb.test(timeout_time=400, timeout_unit="ms")
++@no_late_at_end
++async def test_ds18b20_read_scratchpad_across_conversion_end(dut):
++    """The limit of docs/ds18b20.md (a Read Scratchpad during a conversion can see the result
++    being copied in), measured: 12 bits, the input alternating between 07D0h and FC90h, Convert T
++    without polling, then Reset and Read Scratchpad started 0.5 to 6.0 ms (9 steps, scaled time)
++    after Convert T, so the conversion end falls before, inside and after the 9 bytes. Each read
++    is classed old, new, or mixed (bytes 0 and 1 not one result, or the CRC byte of another
++    result); a mixed read must fail its CRC, so the controller sees it: a mixed read with a good
++    CRC fails the test. The classes are printed as 'DS18B20 midread' lines."""
++    b = Bench(dut)
++    await b.start()
++    bus = Bus(b)
++    await load(b)
++    m = Master(bus)
++    await Timer(50, unit="us")
++    assert await m.reset()
++    await m.write([0xCC, 0x4E, 0x19, 0x0A, 0x7F])          # config: 12 bits
++    vals = (0x07D0, 0xFC90)
++    for t in vals[::-1]:
++        _, sp = await convert(m, b, t, 12)
++        assert (sp[1] << 8 | sp[0]) == masked(t, 12), (hex(t), sp)
++    cur, rows, silent = vals[0], [], []
++    for k in range(9):
++        d_us = round(500 + k * 5500 / 8)
++        new = vals[1] if cur == vals[0] else vals[0]
++        await b.send([(new >> 8) & 0xFF, new & 0xFF])
++        await Timer(round(5000 / SCALE) + 50, unit="us")    # hart 1 takes the input within a base period
++        assert await m.reset()
++        await m.write([0xCC, 0x44])
++        await Timer(d_us, unit="us")
++        assert await m.reset()
++        await m.write([0xCC, 0xBE])
++        sp = await m.read(9)
++        t16, good = sp[1] << 8 | sp[0], crc8(sp[:8]) == sp[8]
++        kind = ("old" if t16 == cur else "new" if t16 == new else "mixed bytes 0, 1") + ("" if good else ", CRC fails")
++        rows.append(f"{d_us / 1000:.2f} ms {t16:04X} {kind}")
++        if good and t16 not in (cur, new):
++            silent.append((d_us, [hex(x) for x in sp]))
++        await Timer(round(TCONV_MAX_MS[12] / SCALE * 1000) + 200, unit="us")   # the conversion is over
++        assert await m.reset()
++        await m.write([0xCC, 0xBE])
++        sp2 = scratch_ok(await m.read(9))
++        assert (sp2[1] << 8 | sp2[0]) == masked(new, 12), (d_us, sp2)
++        cur = new
++    dut._log.info("DS18B20 midread " + "; ".join(rows))
++    assert not silent, f"mixed reads with a good CRC: {silent}"
++
++
+ @cocotb.test(timeout_time=300, timeout_unit="ms")
+ @no_late_at_end
+ async def test_ds18b20_rom_scratchpad(dut):

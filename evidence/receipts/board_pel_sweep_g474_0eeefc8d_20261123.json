@@ -1,0 +1,56 @@
+{
+  "run": "board_pel_sweep_g474_0eeefc8d_20261123",
+  "claims": [
+    "C7"
+  ],
+  "proves": "The predictive launcher of the submitted RTL (src/ 333edc3a), in a device's place, finds both ends of the sampling window of an STM32G474's SPI1 peripheral as master at 1.125 MHz and 562.5 kHz where the simulation committed and time-stamped before the run put them (second run); the first run, with a host firmware that let SCK float between reads, differs, and its cause is reproduced on the RTL from the board's ILA capture.",
+  "date": "2026-11-23T08:37+09:00 to 2026-11-23T08:59:46+09:00",
+  "commit": {
+    "id": "5b9c66d",
+    "branch": "int8_su_tests",
+    "note": "bit 0eeefc8d built from a worktree of e28ae09 (src/ 333edc3a; PADS bit 18). Prediction committed in a011a9c and stamped 2026-11-23 00:39 KST. First run with G474 firmware g474_spi_sweep.bin MD5 3f2cb75a (main_sweep.c of a011a9c); second run with MD5 4ebd17b8 (main_sweep.c of 5b9c66d), registered in registration_run2_20261123.md and stamped 08:58 KST before the run at 08:59. Run by the director's session."
+  },
+  "artifact": {
+    "kind": "FPGA bitstream",
+    "file": "02_FPGA_BUILD/zcu104_demo_int8su_spis_e28ae09/zcu104_demo.bit",
+    "md5": "0eeefc8d7c914201bb3085b476621719",
+    "sha256": "e722247ddf42f37734acbc5419a428047743c3790c87b49c6b4304283a3df235"
+  },
+  "result": {
+    "summary": "First run: SWEEP_JUDGE DIFFERS, 0 of 880 reads right, every read 00 ff 00 ff with only the last byte launched; the ILA capture replayed on the RTL gives the same bytes, and with SCK held low between the pulses gives 00 a5 5a c3 3c. Second run: SWEEP_JUDGE AGREES, BR 6 window -22 to +20 clocks (predicted -22 to +21, +-1), BR 7 -44 to +40 (predicted -44 to +40, +-4), 10 of 10 reads at each passing offset, early below and late above.",
+    "pass": 652,
+    "fail": 1108
+  },
+  "reproduce": "python3 fpga/zcu104_demo/pel_sweep/judge_sweep.py evidence/board_pel_sweep_g474_0eeefc8d_20261123/run<N>/run/sweep.tsv (prints the judge lines of logs/judge.txt). Board: fpga/zcu104_demo/pel_sweep/README.md, Board run. Replay: from test/, REPLAY_CASE=fresh|board|low ILA_CSV=<the unpacked csv> PYTHONPATH=../fpga/zcu104_demo/pel_sweep make NODUMP=1 COCOTB_TEST_MODULES=test_g6_replay.",
+  "notes": "pass counts the reads of 00 a5 5a c3 3c over both runs (0 in the first, 652 in the second: 432 at BR 6 and 220 at BR 7, the edge offsets +21 at BR 6 with 2 of 10 among them); fail the other reads (880 in the first run, 228 in the second, at the offsets outside the window and at its edges). A pass of the second run is not a pass of the first host firmware: the first run's DIFFERS is the registered outcome for that firmware. The ILA capture is of a judged read (its two MISO changes before CS appear only in the replay's second read). Board times are PC times (KST).",
+  "files": {
+    "board_pel_sweep_g474_0eeefc8d_20261123/bitstream.sha256": "2322aba27c4a21f07475c2065f5ed7caaf298d715dcdf1150de45ea1b95eaae4",
+    "board_pel_sweep_g474_0eeefc8d_20261123/built_from.txt": "c5b30b125460e9568eea181eea666acb95ac07e0c4b0eed16fd3ed122a30835c",
+    "board_pel_sweep_g474_0eeefc8d_20261123/run1/cause.md": "fc58120d27632784403a5dff4de6b29f3239dbb461a9a3c37f171912b5ebf277",
+    "board_pel_sweep_g474_0eeefc8d_20261123/run1/ila/board_pel6_during_gui_ila.txt": "539ec703cb65211e92e19ca8efebe19edacc443e6197ca588daebc345a6c384d",
+    "board_pel_sweep_g474_0eeefc8d_20261123/run1/ila/gui_vivado_hw_ila_pel6_first.png": "5a82302e34a6f3dfe13b0fe7f590e2f6e0b71bea4d7217cfd9adfe8a247103ee",
+    "board_pel_sweep_g474_0eeefc8d_20261123/run1/ila/ila_pel6_gui.csv.xz": "8ac1d4b598b41ee8895490f2245a1e1f31a987bfb0b6856071f98cec59a1cbc7",
+    "board_pel_sweep_g474_0eeefc8d_20261123/run1/logs/drive_br6.out": "097a16c55bdbf9845d89b7c21ec7cb27726e4b613f3ce393307510ef5e954dad",
+    "board_pel_sweep_g474_0eeefc8d_20261123/run1/logs/drive_br7.out": "72bb9da385166bbba1f30cf7ce4808baf5c5c7a1d7ff231383a78f1810444ac8",
+    "board_pel_sweep_g474_0eeefc8d_20261123/run1/logs/flash_backup.log": "b6820f38618ef580293bd91235964d8fd3a145832d265b78f8582e172bcd4c3c",
+    "board_pel_sweep_g474_0eeefc8d_20261123/run1/logs/flash_g474_sweep.log": "5434e5d226dfdf60bbbe75a1b905a6cf171e46a9eadd9909c4db545691b14330",
+    "board_pel_sweep_g474_0eeefc8d_20261123/run1/logs/g474_flash_before_g6.bin": "e87361845b8c146c22d4e11596dd75d1db324f10f04e6b0ba8f1a9a2dc620060",
+    "board_pel_sweep_g474_0eeefc8d_20261123/run1/logs/g474_spi_sweep_run1.bin": "d4dd9c0298e272cff1a04b26b872a39e8ec1a9e1aa22690890230664b027b18c",
+    "board_pel_sweep_g474_0eeefc8d_20261123/run1/logs/judge.txt": "163720da1ff2403f0d7039a32d3d90f6df9ffe1ed16006626972f6b05d055f98",
+    "board_pel_sweep_g474_0eeefc8d_20261123/run1/run/drive.log": "1721faa37929d91920d8982e00c3a6a9100590fefae935b27a0f2f3f23afa84c",
+    "board_pel_sweep_g474_0eeefc8d_20261123/run1/run/sweep.tsv": "50d0129291ec2a333d9fe0f9ee5fd75adf26eb14c868b97dad482628cb950940",
+    "board_pel_sweep_g474_0eeefc8d_20261123/run1/sim/replay_board.txt": "78fd49379432a1a6fb14d1a4425f7a03ea1de52dd75fe93f0e2d399357022a8a",
+    "board_pel_sweep_g474_0eeefc8d_20261123/run1/sim/replay_fresh.txt": "04bc7d11d5ca034585986abe94281cff56ef12e7d72b63a002196ef7678a418a",
+    "board_pel_sweep_g474_0eeefc8d_20261123/run1/sim/replay_low.txt": "a60165cba23b0f800b70638149d73dc22364071c536103a3ec8afa18a0499b0d",
+    "board_pel_sweep_g474_0eeefc8d_20261123/run2/logs/drive_br6.out": "d4d02377c7c84507a2f7bc2aa9d35b3cb81fc0941af4c10b76825a129d0811eb",
+    "board_pel_sweep_g474_0eeefc8d_20261123/run2/logs/drive_br7.out": "1f852819ce7efe99128c9e9223a58424839816bcc82693e7d4ff0c9dd31dc494",
+    "board_pel_sweep_g474_0eeefc8d_20261123/run2/logs/flash_backup.log": "6030d652c4818f8af4fb08d0594d5801e00354f22479a8cdb0633365491ffa1a",
+    "board_pel_sweep_g474_0eeefc8d_20261123/run2/logs/flash_run2.log": "e9efabb0bd4dd46d6b2d9c30c5f08d2f291a601fb57ff583b2fe7318ec236633",
+    "board_pel_sweep_g474_0eeefc8d_20261123/run2/logs/g474_flash_before_run2.bin": "bba62d32c0104f5f275177af405085971d4239754b279fd2749ced0f3f514f0a",
+    "board_pel_sweep_g474_0eeefc8d_20261123/run2/logs/g474_spi_sweep_run2.bin": "42d5d0e144bbafba1cf787922c108ff56e521c0c7a48b3135aea6cb11729b5a7",
+    "board_pel_sweep_g474_0eeefc8d_20261123/run2/logs/judge.txt": "653e2464b084eebb74a4f0d54a93b3fc2c77c39434a565ab9b4672696cae3bc8",
+    "board_pel_sweep_g474_0eeefc8d_20261123/run2/run/drive.log": "8721845db1246a2a4eca3ecc87186ae05282a166a438925f2d07a558b594eed8",
+    "board_pel_sweep_g474_0eeefc8d_20261123/run2/run/sweep.tsv": "ebcd8db66908796ccf3c3d5710859e00825aa484ede3d453f732a79d671bf282"
+  },
+  "outside": []
+}

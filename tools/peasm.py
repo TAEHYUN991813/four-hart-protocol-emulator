@@ -315,8 +315,57 @@ def encode(line, syms, pc=0):
     raise AsmError(f"unknown instruction {m!r}")
 
 
+_FW_TEXTS = None
+
+
+def _fw_texts():
+    """firmware/*.pe and test/fw_controls/*.pe of this tree: {text: relative path}."""
+    global _FW_TEXTS
+    if _FW_TEXTS is None:
+        import glob, os
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        _FW_TEXTS = {}
+        for f in sorted(glob.glob(os.path.join(root, "firmware", "*.pe")) + glob.glob(os.path.join(root, "test", "fw_controls", "*.pe"))):
+            with open(f, encoding="utf8") as fh:
+                _FW_TEXTS.setdefault(fh.read(), os.path.relpath(f, root))
+    return _FW_TEXTS
+
+
+_FW_LOGGED = set()
+
+
+def _log_load(text, defines, words):
+    """In a cocotb simulation only, one INFO line (logger cocotb.peasm) for each firmware text and
+    define set the first time it is assembled in the process, so a run log names the firmware it
+    ran: FWLOAD name=<file, files+test text, or test text> sha256=<first 16 hex of the text>
+    words=<n> defines=<n>. Board scripts and other callers print nothing."""
+    import hashlib, logging
+    cocotb = sys.modules.get("cocotb")
+    if cocotb is None or getattr(cocotb, "top", None) is None:
+        return
+    key = (text, tuple(sorted((defines or {}).items())))
+    if key in _FW_LOGGED:
+        return
+    _FW_LOGGED.add(key)
+    lg = logging.getLogger("cocotb.peasm")
+    fw = _fw_texts()
+    if text in fw:
+        name = fw[text]
+    else:
+        parts = [n for t, n in fw.items() if len(t) > 200 and t in text]
+        name = "+".join(parts) + "+test text" if parts else "test text"
+    lg.info("FWLOAD name=%s sha256=%s words=%d defines=%d", name,
+            hashlib.sha256(text.encode("utf8")).hexdigest()[:16], len(words), len(defines or {}))
+
+
 def assemble(text, defines=None):
     """Return (words, labels). defines overrides .equ values."""
+    words, labels = _assemble(text, defines)
+    _log_load(text, defines, words)
+    return words, labels
+
+
+def _assemble(text, defines=None):
     syms, items = dict(defines or {}), []  # items: ("org", n, N) | ("label", name) | (n, line)
     equ_line, seen = {}, set()
     for n, raw in enumerate(text.splitlines(), 1):

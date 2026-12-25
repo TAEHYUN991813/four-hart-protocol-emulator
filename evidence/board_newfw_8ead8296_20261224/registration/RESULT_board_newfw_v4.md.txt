@@ -1,0 +1,35 @@
+<!-- 새 펌웨어 네 종류(여덟 행)를 v4 재생 비트(8ead8296)로 두 번 재생한 보드 시험 결과 (지휘, 2026-12-24 01:58:13 KST, board_newfw_result.py 가 씀) -->
+# RESULT: 새 펌웨어의 보드 재생, v4 비트
+
+- 등록: board_newfw_v4/PREREG_board_newfw_v4.md. 증거: 40_BOARD_EVIDENCE_20261119/board_newfw_v4_8ead8296_20261224_0129
+- 실행기의 마지막 줄: `BOARD_NEWFW_END PASS 2 of 2 runs max_vccint_mA 4875 <board evidence>/board_newfw_v4_8ead8296_20261224_0129`
+- 판정: PASS 2 of 2
+- 등록된 판정기로 다시 판정한 값: 실행 1 PASS, 실행 2 PASS (실행 때의 판정 파일과 글자까지 같을 때만 PASS 로 셈)
+- 등록 파일의 sha256: 147 개 일치, 어긋남 0
+- 보드 읽기 146 줄: VCCINT 최대 4875 mA(예측 5,000 이하), PS 최대 47.2 C, PL 최대 50.3 C, 경보가 있는 줄 0
+
+| 행 | 실행 1 | 실행 2 | 기대값 음성 1 (FAIL 이어야 함) | 기대값 음성 2 |
+|---|---|---|---|---|
+| 055_jtag_idcode | PASS | PASS | - | - |
+| 000_abz | PASS | PASS | - | - |
+| nf_spi_mode | PASS | PASS | FAIL | FAIL |
+| nf_can_gap125 | PASS | PASS | FAIL | FAIL |
+| nf_mb_slave256 | PASS | PASS | FAIL | FAIL |
+| nf_dmx_univ | PASS | PASS | FAIL | FAIL |
+| nf_mb_master256 | PASS | PASS | FAIL | FAIL |
+| nf_mb_slave14700 | PASS | PASS | FAIL | FAIL |
+| nf_dmx_tx250 | PASS | PASS | FAIL | FAIL |
+| nf_dmx_rx250 | PASS | PASS | FAIL | FAIL |
+
+입력 음성(CONTROL_OK 이고 첫 불일치 clock 이 시뮬레이션과 같아야 함):
+
+- 실행 1: nf_spi_mode__in OWN_IN nf_spi_mode__in CONTROL_OK judge BOARD_OWN_JUDGE:FAIL first mismatch at clock 241804, simulation 241804
+- 실행 1: nf_can_gap125__in OWN_IN nf_can_gap125__in CONTROL_OK judge BOARD_OWN_JUDGE:FAIL first mismatch at clock 133248, simulation 133248 at heartbeat phase 5519 (capture phases [(5519, 6)])
+- 실행 1: nf_mb_slave256__in OWN_IN nf_mb_slave256__in CONTROL_OK judge BOARD_OWN_JUDGE:FAIL first mismatch at clock 555364, simulation 555364 at heartbeat phase 7041 (capture phases [(7041, 8)])
+- 실행 1: nf_dmx_univ__in OWN_IN nf_dmx_univ__in CONTROL_OK judge BOARD_OWN_JUDGE:FAIL first mismatch at clock 280454, simulation 280454 at heartbeat phase 3336 (capture phases [(3336, 7)])
+- 실행 2: nf_spi_mode__in OWN_IN nf_spi_mode__in CONTROL_OK judge BOARD_OWN_JUDGE:FAIL first mismatch at clock 241804, simulation 241804
+- 실행 2: nf_can_gap125__in OWN_IN nf_can_gap125__in CONTROL_OK judge BOARD_OWN_JUDGE:FAIL first mismatch at clock 133248, simulation 133248 at heartbeat phase 2382 (capture phases [(2382, 6)])
+- 실행 2: nf_mb_slave256__in OWN_IN nf_mb_slave256__in CONTROL_OK judge BOARD_OWN_JUDGE:FAIL first mismatch at clock 553645, simulation 553645 at heartbeat phase 4781 (capture phases [(4781, 9)])
+- 실행 2: nf_dmx_univ__in OWN_IN nf_dmx_univ__in CONTROL_OK judge BOARD_OWN_JUDGE:FAIL first mismatch at clock 280454, simulation 280454 at heartbeat phase 4665 (capture phases [(4665, 6)])
+
+볼 수 없는 것: FPGA 에뮬레이션이라 실리콘의 타이밍과 전원은 보지 못합니다. 기대값은 v2 RTL 에서 나온 것이며, v4 에서 같다는 근거는 등록문 2 절에 있습니다.

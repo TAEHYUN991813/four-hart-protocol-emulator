@@ -1,0 +1,9 @@
+<!-- v4 claims A 의 다섯 번째 등록 ADD6: r5 커밋 e80d7aa8 에서, linux-mini 코어 14 한 줄로 (sub2, 2026-12-24 17:54:26 KST, 이 커밋의 A 결과가 하나도 없을 때) -->
+# PREREG ADD6: claims A 를 r5 커밋 e80d7aa82fe7c38f5c1cce26757a0d8b7b0cc5ca 에서
+
+- ADD5 와 바뀐 것: 커밋(042dc351 → e80d7aa8, r5 묶음; src tree 8c316b21 그대로), 지문(fp_A_ADD6.txt, 25 항목; ADD5 와의 차이 fp_A_ADD5_vs_ADD6.diff: firmware, test, tools/ci_shards.py 가 바뀌고 tools/ctl_apply.sh 가 지문에 새로 들어옴; src, macro, gl, formal_without_README.md 는 같음), 줄 수(넷 → 코어 14 하나에 한 줄).
+- 바꾸지 않는 것: PREREG_claims_A_v4.md 의 여덟 행(equiv_gl 포함), 기대 rc, 기대 끝 줄, 판정. e80d7aa8 의 docs/claims.md 에서 이 여덟 행의 명령과 기대 끝 줄은 042dc351 과 글자까지 같음(sub2 대조, 지휘도 대조함).
+- 기대 시험 수(r5_full 의 expected_tests_r5.tsv, e80d7aa8 에서 센 값): 각 shard 의 마지막 모듈 test_su 27 pass, test_pel_model 9 pass, test_dly 13(11 pass, 2 skipped), test_mbist_chip 7 pass, test_usb_fs 8(7 pass, 1 skipped) — 기대 끝 줄의 수와 같아 바뀌지 않음. test_py 와 fw_controls 의 끝 줄도 그대로.
+- 실행: run_claims_A_v4_c14.sh(run_claims_A_v4_4l.sh 사본): 단일 커밋 사본(git archive, 사본의 트리 해시를 커밋과 맞춤), qrun_v4_c14.sh(qrun_v4.sh 사본, taskset 8-23 → 14 한 줄만 바꿈), nice 10, 짧은 행부터: shard_su, fw_controls, test_py, shard_mbist, shard_dly, shard_pel, shard_usb_fs, equiv_gl(ADD5 의 행 시간 순). room() 과 앞 단계 기다림 없음(지휘: 8, 10, 12, 16-23 은 변이 시험, 15 는 지휘 대조군, 14 가 빔). ADD5 의 행 시간 합은 21,441 s(네 줄 병렬, 코어 8-23)라 한 코어 한 줄로는 약 6 시간 넘게 걸릴 수 있음.
+- 판정: 여덟 행 모두 PREREG_claims_A_v4.md 의 기대와 같으면 PASS. 판정 줄에 equiv_gl 의 miter.aig·lemma.aig md5 를 적고 ADD3(93de874c)·ADD5(042dc351)의 값(miter b7f7435d1fd186f2fe961ac1ccb95d21, lemma 7556b3d7aedaa763e65ee29e35190c14)과 견줌(src·gl 이 같으니 같을 것으로 예상).
+- 예측: 여덟 행 모두 기대와 같음.

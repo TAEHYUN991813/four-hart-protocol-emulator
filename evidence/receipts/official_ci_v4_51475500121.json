@@ -1,0 +1,56 @@
+{
+  "run": "official_ci_v4_51475500121",
+  "claims": [
+    "C6"
+  ],
+  "proves": "The official Tiny Tapeout GDS action, run on GitHub-hosted runners for a public copy of the submitted source (commit 37d62929, with the src/ tree 8c316b21, macro/ tree 76c290df and info.yaml blob 82190b69 of commit 8c79fb4a), built the GDS, passed the precheck (10 of 10) and the gate-level test (19 of 19); its placed and routed netlist and LEF are byte for byte those of the local v4 run (the gl/ and lef/ of this repository), while its GDS, OAS and SPEF differ from the local ones: it ran LibreLane 3.1.0, the local run 3.1.0rc1, and the same netlist was routed differently (46 of 260 metrics differ besides 10 run times; no violation count differs)",
+  "date": "2026-12-24T00:42:34Z to 2026-12-24T04:47:52Z (gds job)",
+  "commit": {
+    "id": "37d62929",
+    "branch": "v4 (of the public copy)",
+    "note": "the public copy of the v4 source; its src/, macro/ and info.yaml are those of 8c79fb4a of this repository (src/ 8c316b21). Compared with the local LibreLane 3.1.0rc1 run of 9cae4381 (07_WT/v4_harden_20261223/tt_submission, the run of physical_v4_9cae4381_20261223 and layout_v4_local_9cae4381_20261223). Not a run of the final submission commit"
+  },
+  "artifact": {
+    "kind": "GitHub Actions artifacts of the gds workflow",
+    "workflow_run": "51475500121 (workflow_dispatch)",
+    "jobs": {
+      "gds": "success, 2026-12-24T00:42:34Z to 04:47:52Z",
+      "precheck": "success, 2026-12-24T04:47:54Z to 04:55:32Z, 10 of 10 (precheck_results.md, precheck_results.xml)",
+      "gl_test": "success, 2026-12-24T04:47:55Z to 05:28:35Z, 19 test cases, 0 failures, the same tests and simulated time per test as the local gate-level run gl_test_4ea9936d_20261223 (gl_test_results.xml)",
+      "viewer": "failure, 2026-12-24T04:47:55Z to 04:48:17Z: GitHub Pages is off for the public copy (log: Creating Pages deployment failed, status 404, Ensure GitHub Pages has been enabled), so GitHub shows the run as failed"
+    },
+    "downloads": "tt_submission (sha256 30334cc4...), precheck_reports (aaa752d0...) and gatelevel_test_results (49aa6c19...), each the digest GitHub shows, downloaded 2026-12-24T17:48:12Z to 17:48:27Z through the GitHub API (GET); artifacts.sha256. GDS_logs (617 MB), gds_render and github-pages-1 not downloaded",
+    "ci_gds_md5": "0cf1a2bd434294eb09018d1fa6ece2bd",
+    "local_gds_md5": "54fab8aa5a30fa917389cb63d05ba1e5",
+    "netlist_md5": "4ea9936daf2a317227903dccd9ae67ff",
+    "lef_md5": "af1f4757169be67026952f5db8c82c49"
+  },
+  "result": {
+    "summary": "CMP_CI FAIL 3: v SAME, lef SAME, gds DIFF (345 time fields blanked on each side), oas DIFF, nom.spef DIFF (one DATE line left out on each side); metrics 260 and 260 with the same keys, 56 values differ (10 run times, 46 routing, timing, power and IR-drop values; setup worst slack 1.634 ns against 1.674 ns, hold 0.078 ns against 0.079 ns; violation counts equal). Flow versions differ: LibreLane 3.1.0 (Tiny Tapeout tool main 18d83711) against 3.1.0rc1 (79afbe46), PDK e73adb40 on both. gds, precheck (10 of 10) and gl_test (19 of 19) passed; viewer failed because GitHub Pages is off",
+    "gds": "DIFF",
+    "oas": "DIFF",
+    "netlist": "SAME",
+    "lef": "SAME",
+    "spef": "DIFF",
+    "metrics": 260,
+    "metrics_different": 46,
+    "metrics_time": 10,
+    "precheck_pass": 10,
+    "precheck_checks": 10,
+    "gl_tests": 19,
+    "gl_pass": 19
+  },
+  "reproduce": "gh run download 51475500121 -n tt_submission -n precheck_reports -n gatelevel_test_results (in the public copy), then python3 cmp_ci.py <tt_submission of the download> <local tt_submission> <top module of info.yaml>",
+  "notes": "cmp_ci.py is the unchanged copy of official_ci_v2_51045212783/cmp_ci.py. Unlike the v2 run, the action and the local run used different LibreLane versions, so the layout files are not expected to be equal; the GDS of gds/ is the local one. Run of the gds workflow on the final submission commit: still to come.",
+  "outside": [],
+  "files": {
+    "official_ci_v4_51475500121/README.md": "1698338831bb57e826617ba296282b38921206d51ab5e84f6f8a11fb55af7fe4",
+    "official_ci_v4_51475500121/artifacts.sha256": "aea35aa0766cd860302becb330abe4101e915ff7fca704074dc623b669dfe898",
+    "official_ci_v4_51475500121/cmp_ci.py": "0277b0ea3fcced43622f956e09ef62095b40263fcc7f9f421927a24d85911a92",
+    "official_ci_v4_51475500121/cmp_ci.txt": "b6ad8b8e702486fe4ad27f1ecf7350a4f3d6afd959427ae312ff6028930bc5d7",
+    "official_ci_v4_51475500121/gl_test_results.xml": "c4c053bfc017f3e11f05540fa85f7c66f936749e77154325ec3288ac6b8527ab",
+    "official_ci_v4_51475500121/jobs.tsv": "caf650ee0ce2947aab813a0ffbe8a1c4471dd818cfee59fa150afb456c8dd4fb",
+    "official_ci_v4_51475500121/precheck_results.md": "9e7d59447bbdb965b8dc26916347996f52aba83101cf9e5e3ce46065c4cda20a",
+    "official_ci_v4_51475500121/precheck_results.xml": "74491595f147549ded9bbd1138b8baf3910f74e15c2d3c38c88dec4dd0e68533"
+  }
+}

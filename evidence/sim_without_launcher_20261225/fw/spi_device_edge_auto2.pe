@@ -1,0 +1,820 @@
+; 예측 발사기를 쓰지 않고 두 하트에서 같은 프로그램을 돌려 앞선 SCK 하강 edge 에서 clock 을 세어 응답을 놓으며 통과 창의 두 끝을 찾는 SPI device 펌웨어
+; The search of fpga/zcu104_demo/pel_auto/spi_device_pel_auto2.pe (K3b) without any instruction of the
+; predictive launcher. Same pins, commands, 48 rounds, offsets and result bytes, so the same
+; host and judge read it. Bit 7 of every byte goes out by reaction to its SCK fall, as in K3b; bits 6..0
+; are placed at their fall + off by counting clocks (tick generator of the hart) from an earlier edge:
+;   off <= -3        the fall one period before, D = floor(T) + off - 1 clocks (T = the bit length); below
+;                    D = 6 bit 6 cannot follow bit 7, which leaves on the same fall: the round sends nothing
+;   -2 <= off <= 9   too close to an edge the program must also watch: the seven bits of a byte are counted
+;                    from the fall of its bit 7 with the fractional tick generator, on a 2-clock grid
+;   off >= 10        the fall of the bit itself, D = off - 2; above floor(T) - 4 the round sends nothing
+; T comes from the host (TOLD = 1: data memory 0x10 = fraction / 256, 0x11 = clocks) or is measured over 32
+; bits of the first read after a restart (TOLD = 0).
+; With two harts (START1 = 0, both run): both run this same program one clock apart and see an edge in
+; different clocks, so the pair resolves one clock although each hart moves in steps of two.
+;
+; Data memory: 0x01 k, 0x02..0x07 bitmap, 0x08 lo, 0x09 hi, 0x0A offset (the nine result bytes in a row),
+; 0x0B lo_k, 0x0C hi_k, 0x0D LOFF, 0x0E HOFF, 0x0F phase, 0x10 0x11 T, 0x12 T valid, 0x14..0x17 pattern.
+.equ SCK, 2
+.equ MOSI, 0
+.equ MISO, 1
+.equ CS, 3
+.equ K, 0x01
+.equ BM, 0x02
+.equ LO1, 0x08
+.equ HI1, 0x09
+.equ OFF1, 0x0A
+.equ LOK, 0x0B
+.equ HIK, 0x0C
+.equ LOFF, 0x0D
+.equ HOFF, 0x0E
+.equ PHASE, 0x0F
+.equ TF, 0x10
+.equ TI, 0x11
+.equ TOK, 0x12
+.equ PAT, 0x14
+.equ TOLD, 1                    ; 1: the host writes T before the run; 0: the chip measures it
+
+        rel MISO
+        call clear
+idle:   rel MISO
+        waitp CS, 1
+        call prep               ; r2 = address of the bytes, r4..r7 = delays and loop of the next read
+        ldi r3, 0               ; r3 = full timer periods with CS high (to 3)
+il:     tset 4095
+        waitp.to CS, 0
+        jnz fell
+        cmpi r3, 3
+        jz il
+        addi r3, 1
+        cmpi r3, 3
+        jnz il
+        call clear              ; a long pause: a new run
+        call prep
+        jmp il
+fell:   low MISO
+        waitp2 SCK, 1, CS, 1    ; command bit 7
+        jc  idle
+        shin r0, MOSI
+        jz  wcmd
+        ld  r0, [r2]            ; read: the first byte
+        addi r2, 1
+        ldi r3, 0x40
+        ldi r1, 7
+rc:     waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        jc  idle
+        djnz r1, rc
+        jtab r7
+        jmp pae
+        jmp pao
+        jmp pbe
+        jmp pbo
+        jmp oae
+        jmp oao
+        jmp obe
+        jmp obo
+        jmp grid
+        jmp meas
+        jmp none
+        jmp pd6
+        jmp pd7
+        jmp pd8
+        jmp pd9
+
+; Write. Sample MOSI after each SCK rise; the four data bytes go to r4..r7.
+wcmd:   ldi r1, 7
+wc:     waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        jc  idle
+        djnz r1, wc
+        ldi r1, 8
+wb4:    waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        jc  idle
+        shin r0, MOSI
+        djnz r1, wb4
+        mov r4, r0
+        ldi r1, 8
+wb5:    waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        jc  idle
+        shin r0, MOSI
+        djnz r1, wb5
+        mov r5, r0
+        ldi r1, 8
+wb6:    waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        jc  idle
+        shin r0, MOSI
+        djnz r1, wb6
+        mov r6, r0
+        ldi r1, 8
+wb7:    waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        jc  idle
+        shin r0, MOSI
+        djnz r1, wb7
+        mov r7, r0
+; Compare (sweep only): bit k of the bitmap = 1 when the four bytes came back unchanged.
+        ld  r3, PHASE
+        test r3, r3
+        jnz idle
+        cmpi r4, 0xA5
+        jnz next
+        cmpi r5, 0x5A
+        jnz next
+        cmpi r6, 0xC3
+        jnz next
+        cmpi r7, 0x3C
+        jnz next
+        ld r3, K                ; r0 = address of byte k / 8, r2 = 1 << (k % 8)
+        mov r0, r3
+        shr r0
+        shr r0
+        shr r0
+        addi r0, BM
+        ldi r2, 7
+        and r3, r2
+        ldi r2, 1
+bsh:    test r3, r3
+        jz bset
+        shl r2
+        addi r3, 0xFF
+        jmp bsh
+bset:   ld r1, [r0]
+        or r1, r2
+        st r1, [r0]
+next:   ld r3, K
+        addi r3, 1
+        st r3, K
+        cmpi r3, 32
+        jnz nx48
+        call coarse
+        jmp idle
+nx48:   cmpi r3, 48
+        jnz idle
+        call fine
+        jmp idle
+
+; The next read. First its offset, as K3b derives it (r2 = off), and the address of its bytes (r3); then the
+; way to place it: r7 = entry of the table above, r5 = N of the tick generator (r4 = 0), r6 = N - 2.
+prep:   ld  r0, TOK
+        test r0, r0
+        jnz pknow
+        ldi r7, 9               ; T not known yet: measure it in this read
+        ret
+pknow:  ld  r0, PHASE
+        test r0, r0
+        jnz pres
+        ldi r3, PAT
+        ld  r2, K
+        cmpi r2, 32             ; C = 1 when k < 32
+        jc  pco
+        cmpi r2, 40
+        jc  plo
+        addi r2, 0xD8           ; k - 40
+        ld  r0, HOFF
+        add r2, r0
+        jmp pzone
+plo:    addi r2, 0xE0           ; k - 32
+        ld  r0, LOFF
+        add r2, r0
+        jmp pzone
+pco:    addi r2, 0xF0           ; (k - 16) * 4
+        shl r2
+        shl r2
+        jmp pzone
+pres:   ld  r2, OFF1
+        ldi r3, BM
+pzone:  ldi r4, 0
+        tfk r4, r4              ; no fraction for the single delays
+        ld  r6, TI
+        mov r0, r2
+        addi r0, 0x80           ; off + 128, for unsigned compares
+        cmpi r0, 126            ; C = 1 when off < -2
+        jc  pprev
+        cmpi r0, 138            ; C = 1 when off < 10
+        jc  pgrid
+        mov r5, r2              ; own fall: D = off - 2
+        addi r5, 0xFE
+        ldi r7, 4
+        jmp pclip
+pprev:  mov r5, r6              ; the fall before: D = floor(T) + off - 1
+        add r5, r2
+        addi r5, 0xFF
+        ldi r7, 0
+        mov r0, r5
+        addi r0, 0x80
+        cmpi r0, 134            ; C = 1 when D < 6
+        jc  pnone
+        cmpi r0, 138            ; C = 1 when D < 10: no time for the tick generator, loops pd6 .. pd9
+        jnc pclip
+        mov r7, r5
+        addi r7, 5
+        mov r2, r3
+        ret
+pnone:  ldi r7, 10
+        ret
+pclip:  mov r1, r6              ; D no more than floor(T) - 4: the program must be back for the next fall
+        addi r1, 0xFC
+        cmp r1, r5              ; C = 1 when floor(T) - 4 < D
+        jc  pnone
+pab:    mov r1, r6              ; late launch when D >= T/2 + 3, 3/4 T - 8 and 18 (SCK is seen high by then)
+        shr r1
+        mov r0, r1
+        shr r0
+        add r0, r1
+        addi r0, 0xF8
+        cmp r5, r0
+        jc  podd
+        addi r1, 3
+        cmp r5, r1
+        jc  podd
+        cmpi r5, 18
+        jc  podd
+        addi r7, 2
+podd:   mov r0, r5
+        shr r0                  ; C = D odd
+        jnc pev
+        addi r7, 1
+pev:    shl r0
+        addi r0, 0xF9           ; N = 2 * floor(D / 2) - 7
+        mov r5, r0
+        mov r6, r0
+        addi r6, 0xFE
+        mov r2, r3
+        ret
+pgrid:  add r2, r6              ; near the edge: first bit after (T + off - 10) / 2 loops, then every T
+        addi r2, 0xF6
+        shr r2
+        mov r5, r6              ; N = floor(T), k = fraction, M = 256
+        mov r6, r2
+        ldi r1, 1
+        tfm r1, r4
+        ld  r1, TF
+        tfk r4, r1
+        ldi r7, 8
+        mov r2, r3
+        ret
+
+; After round 31: the longest run of ones in bitmap bytes 0 to 3 -> lo_k, hi_k, LOFF, HOFF.
+; r0 byte, r1 bits left, r2 address, r3 k, r4 run length, r5 run start, r6 best length,
+; r7 best start.
+coarse: ldi r2, BM
+        ldi r3, 0
+        ldi r4, 0
+        ldi r5, 0
+        ldi r6, 0
+        ldi r7, 0
+cby:    ld r0, [r2]
+        ldi r1, 8
+cbi:    shr r0                  ; C = bit k
+        jnc czero
+        test r4, r4
+        jnz cinc
+        mov r5, r3
+cinc:   addi r4, 1
+        cmp r6, r4              ; C = 1 when best < run
+        jnc cnext
+        mov r6, r4
+        mov r7, r5
+        jmp cnext
+czero:  ldi r4, 0
+cnext:  addi r3, 1
+        djnz r1, cbi
+        addi r2, 1
+        cmpi r2, BM + 4
+        jnz cby
+        test r6, r6
+        jnz chave
+        ldi r7, 16
+        ldi r6, 1
+chave:  st r7, LOK
+        add r6, r7
+        addi r6, 0xFF           ; hi_k = start + length - 1
+        st r6, HIK
+        addi r7, 0xF0           ; LOFF = (lo_k - 16) * 4 - 4
+        shl r7
+        shl r7
+        addi r7, 0xFC
+        st r7, LOFF
+        addi r6, 0xF0           ; HOFF = (hi_k - 16) * 4 - 3
+        shl r6
+        shl r6
+        addi r6, 0xFD
+        st r6, HOFF
+        ret
+
+; After round 47: lo, hi and the offset from bitmap bytes 4 (rounds 32..39) and 5 (40..47).
+fine:   ld r0, BM + 4           ; passing rounds counted down from round 39 -> r4
+        ldi r4, 0
+        ldi r1, 8
+flo:    shl r0                  ; C = bit 7, then 6, ...
+        jnc flod
+        addi r4, 1
+        djnz r1, flo
+flod:   ld r6, LOFF             ; lo = LOFF + 8 - r4
+        addi r6, 8
+        sub r6, r4
+        st r6, LO1
+        ld r0, BM + 5           ; passing rounds counted up from round 40 -> r5
+        ldi r5, 0
+        ldi r1, 8
+fhi:    shr r0                  ; C = bit 0, then 1, ...
+        jnc fhid
+        addi r5, 1
+        djnz r1, fhi
+fhid:   ld r7, HOFF             ; hi = HOFF - 1 + r5
+        addi r7, 0xFF
+        add r7, r5
+        st r7, HI1
+        add r6, r7              ; offset = (lo + hi) / 2, arithmetic shift
+        mov r1, r6
+        shl r1                  ; C = sign
+        rrc r6
+        st r6, OFF1
+        ldi r0, 1
+        st r0, PHASE
+        ret
+
+; Everything to 0 but T, then the pattern; T stays valid only when the host tells it.
+clear:  ldi r0, 0
+        ldi r1, 15
+        ldi r2, K
+cl:     st r0, [r2]
+        addi r2, 1
+        djnz r1, cl
+        ldi r0, 0xA5
+        st r0, PAT
+        ldi r0, 0x5A
+        st r0, PAT + 1
+        ldi r0, 0xC3
+        st r0, PAT + 2
+        ldi r0, 0x3C
+        st r0, PAT + 3
+        ldi r0, TOLD
+        st r0, TOK
+        ret
+
+.org 512
+outx:   jmp idle
+none:   waitp CS, 1             ; an offset that cannot be placed: MISO stays low, the round fails
+        jmp idle
+
+; ---- T over the 32 data bits of this read (MISO stays low): n ticks of two clocks, T = n / 16 clocks
+meas:   waitp SCK, 0            ; fall 8
+        tset 4095
+        ldi r1, 31
+ms:     waitp2 SCK, 1, CS, 1
+        jc  outx
+        waitp SCK, 0
+        djnz r1, ms
+        waitp2 SCK, 1, CS, 1
+        jc  outx
+        waitp.frz SCK, 0        ; fall 40: the count stops here
+        tgetl r1
+        tgeth r2
+        ldi r3, 0               ; n = 4096 - count
+        ldi r0, 0x10
+        sub r3, r1
+        sbc r0, r2
+        shl r3
+        rlc r0
+        shl r3
+        rlc r0
+        shl r3
+        rlc r0
+        shl r3
+        rlc r0
+        st  r3, TF              ; low four bits of n = sixteenths
+        st  r0, TI
+        ldi r0, 1
+        st  r0, TOK
+        jmp idle
+
+; ---- off from -2 to 9: seven bits counted from the fall of bit 7
+grid:   mov r7, r6
+gr:     waitp SCK, 0
+        shout r0, MISO
+grd:    djnz r6, grd
+        tfn r4, r5
+        ldi r1, 6
+        shout r0, MISO          ; bit 6
+grb:    twait.f
+        shout r0, MISO          ; bits 5 .. 0
+        djnz r1, grb
+        ld  r0, [r2]
+        addi r2, 1
+        mov r6, r7
+        waitp2 SCK, 1, CS, 1
+        jc  outx
+        jmp gr
+; ---- pae: reference = the fall one period before, launch before about 3/4 of the period
+pae:      ldi r1, 6
+        par r0, r3              ; C = bit 6 (r3 = 0x40)
+        jc  pae5
+        waitp SCK, 0            ; fall 8j: bit 7 by reaction, and the reference of bit 6
+        shout r0, MISO
+        tfn r4, r6
+        twait.f
+        low.h MISO
+        jmp pae6
+pae5:     waitp SCK, 0
+        shout r0, MISO
+        tfn r4, r6
+        twait.f
+        high MISO
+pae6:     shl r0
+pae1:     waitp2 SCK, 1, CS, 1
+        jc  outx
+        shl r0                  ; C = the next bit
+        jc  pae3
+        waitp SCK, 0            ; falls 8j+1 .. 8j+6: references of bits 5 .. 0
+        tfn r4, r5
+        twait.f
+        low.h MISO
+        djnz r1, pae1
+        jmp pae4
+pae3:     waitp SCK, 0
+        tfn r4, r5
+        twait.f
+        high MISO
+        djnz r1, pae1
+pae4:     waitp2 SCK, 1, CS, 1
+        jc  outx
+        waitp SCK, 0            ; fall 8j+7: nothing to launch from it
+        ld  r0, [r2]
+        addi r2, 1
+        waitp2 SCK, 1, CS, 1
+        jc  outx
+        jmp pae
+; ---- pao: reference = the fall one period before, launch before about 3/4 of the period
+pao:      ldi r1, 6
+        par r0, r3              ; C = bit 6 (r3 = 0x40)
+        jc  pao5
+        waitp SCK, 0            ; fall 8j: bit 7 by reaction, and the reference of bit 6
+        shout r0, MISO
+        tfn r4, r6
+        twait.f
+        nop
+        low MISO
+        jmp pao6
+pao5:     waitp SCK, 0
+        shout r0, MISO
+        tfn r4, r6
+        twait.f
+        high.h MISO
+pao6:     shl r0
+pao1:     waitp2 SCK, 1, CS, 1
+        jc  outx
+        shl r0                  ; C = the next bit
+        jc  pao3
+        waitp SCK, 0            ; falls 8j+1 .. 8j+6: references of bits 5 .. 0
+        tfn r4, r5
+        twait.f
+        nop
+        low MISO
+        djnz r1, pao1
+        jmp pao4
+pao3:     waitp SCK, 0
+        tfn r4, r5
+        twait.f
+        high.h MISO
+        djnz r1, pao1
+pao4:     waitp2 SCK, 1, CS, 1
+        jc  outx
+        waitp SCK, 0            ; fall 8j+7: nothing to launch from it
+        ld  r0, [r2]
+        addi r2, 1
+        waitp2 SCK, 1, CS, 1
+        jc  outx
+        jmp pao
+; ---- pbe: reference = the fall one period before, launch late in the period (SCK is high again)
+pbe:      waitp SCK, 0            ; fall 8j
+        shout r0, MISO
+        tfn r4, r6
+        ldi r1, 6
+        shl r0                  ; C = bit 6
+        jc  pbe5
+        twait.f
+        low.h MISO
+        jmp pbe1
+pbe5:     twait.f
+        high MISO
+pbe1:     waitp SCK, 0            ; falls 8j+1 .. 8j+6
+        tfn r4, r5
+        shl r0
+        jc  pbe3
+        djnz r1, pbe2
+        twait.f
+        low.h MISO
+        jmp pbe4
+pbe2:     twait.f
+        low.h MISO
+        jmp pbe1
+pbe3:     djnz r1, pbe7
+        twait.f
+        high MISO
+        jmp pbe4
+pbe7:     twait.f
+        high MISO
+        jmp pbe1
+pbe4:     waitp SCK, 0            ; fall 8j+7
+        ld  r0, [r2]
+        addi r2, 1
+        waitp2 SCK, 1, CS, 1
+        jc  outx
+        jmp pbe
+; ---- pbo: reference = the fall one period before, launch late in the period (SCK is high again)
+pbo:      waitp SCK, 0            ; fall 8j
+        shout r0, MISO
+        tfn r4, r6
+        ldi r1, 6
+        shl r0                  ; C = bit 6
+        jc  pbo5
+        twait.f
+        nop
+        low MISO
+        jmp pbo1
+pbo5:     twait.f
+        high.h MISO
+pbo1:     waitp SCK, 0            ; falls 8j+1 .. 8j+6
+        tfn r4, r5
+        shl r0
+        jc  pbo3
+        djnz r1, pbo2
+        twait.f
+        nop
+        low MISO
+        jmp pbo4
+pbo2:     twait.f
+        nop
+        low MISO
+        jmp pbo1
+pbo3:     djnz r1, pbo7
+        twait.f
+        high.h MISO
+        jmp pbo4
+pbo7:     twait.f
+        high.h MISO
+        jmp pbo1
+pbo4:     waitp SCK, 0            ; fall 8j+7
+        ld  r0, [r2]
+        addi r2, 1
+        waitp2 SCK, 1, CS, 1
+        jc  outx
+        jmp pbo
+; ---- oae: reference = the fall of the bit itself, launch before about 3/4 of the period
+oae:      waitp SCK, 0            ; fall 8j: bit 7 by reaction
+        shout r0, MISO
+        ldi r1, 7
+        ld  r7, [r2]
+        addi r2, 1
+oae1:     waitp2 SCK, 1, CS, 1
+        jc  outx
+        shl r0
+        jc  oae3
+        waitp SCK, 0            ; falls 8j+1 .. 8j+7
+        tfn r4, r5
+        twait.f
+        low.h MISO
+        djnz r1, oae1
+        jmp oae4
+oae3:     waitp SCK, 0
+        tfn r4, r5
+        twait.f
+        high MISO
+        djnz r1, oae1
+oae4:     waitp2 SCK, 1, CS, 1
+        jc  outx
+        mov r0, r7
+        jmp oae
+; ---- oao: reference = the fall of the bit itself, launch before about 3/4 of the period
+oao:      waitp SCK, 0            ; fall 8j: bit 7 by reaction
+        shout r0, MISO
+        ldi r1, 7
+        ld  r7, [r2]
+        addi r2, 1
+oao1:     waitp2 SCK, 1, CS, 1
+        jc  outx
+        shl r0
+        jc  oao3
+        waitp SCK, 0            ; falls 8j+1 .. 8j+7
+        tfn r4, r5
+        twait.f
+        nop
+        low MISO
+        djnz r1, oao1
+        jmp oao4
+oao3:     waitp SCK, 0
+        tfn r4, r5
+        twait.f
+        high.h MISO
+        djnz r1, oao1
+oao4:     waitp2 SCK, 1, CS, 1
+        jc  outx
+        mov r0, r7
+        jmp oao
+; ---- obe: reference = the fall of the bit itself, launch late in the period
+obe:      waitp SCK, 0            ; fall 8j
+        shout r0, MISO
+        ldi r1, 7
+        ld  r7, [r2]
+        addi r2, 1
+        waitp2 SCK, 1, CS, 1
+        jc  outx
+obe1:     waitp SCK, 0            ; falls 8j+1 .. 8j+7
+        tfn r4, r5
+        shl r0
+        jc  obe3
+        djnz r1, obe2
+        mov r0, r7
+        twait.f
+        low.h MISO
+        jmp obe
+obe2:     twait.f
+        low.h MISO
+        jmp obe1
+obe3:     djnz r1, obe4
+        mov r0, r7
+        twait.f
+        high MISO
+        jmp obe
+obe4:     twait.f
+        high MISO
+        jmp obe1
+; ---- obo: reference = the fall of the bit itself, launch late in the period
+obo:      waitp SCK, 0            ; fall 8j
+        shout r0, MISO
+        ldi r1, 7
+        ld  r7, [r2]
+        addi r2, 1
+        waitp2 SCK, 1, CS, 1
+        jc  outx
+obo1:     waitp SCK, 0            ; falls 8j+1 .. 8j+7
+        tfn r4, r5
+        shl r0
+        jc  obo3
+        djnz r1, obo2
+        mov r0, r7
+        twait.f
+        nop
+        low MISO
+        jmp obo
+obo2:     twait.f
+        nop
+        low MISO
+        jmp obo1
+obo3:     djnz r1, obo4
+        mov r0, r7
+        twait.f
+        high.h MISO
+        jmp obo
+obo4:     twait.f
+        high.h MISO
+        jmp obo1
+; ---- pd6: reference = the fall one period before, D = 6 counted in instructions
+pd6:      ldi r1, 6
+        par r0, r3              ; C = bit 6 (r3 = 0x40)
+        jc  pd65
+        waitp SCK, 0            ; fall 8j: bit 7 by reaction, and the reference of bit 6
+        shout r0, MISO
+        low.h MISO
+        jmp pd66
+pd65:     waitp SCK, 0
+        shout r0, MISO
+        high MISO
+pd66:     shl r0
+pd61:     waitp2 SCK, 1, CS, 1
+        jc  outx
+        shl r0                  ; C = the next bit
+        jc  pd63
+        waitp SCK, 0            ; falls 8j+1 .. 8j+6: references of bits 5 .. 0
+        nop
+        low.h MISO
+        djnz r1, pd61
+        jmp pd64
+pd63:     waitp SCK, 0
+        nop
+        high MISO
+        djnz r1, pd61
+pd64:     waitp2 SCK, 1, CS, 1
+        jc  outx
+        waitp SCK, 0            ; fall 8j+7: nothing to launch from it
+        ld  r0, [r2]
+        addi r2, 1
+        waitp2 SCK, 1, CS, 1
+        jc  outx
+        jmp pd6
+; ---- pd7: reference = the fall one period before, D = 7 counted in instructions
+pd7:      ldi r1, 6
+        par r0, r3              ; C = bit 6 (r3 = 0x40)
+        jc  pd75
+        waitp SCK, 0            ; fall 8j: bit 7 by reaction, and the reference of bit 6
+        shout r0, MISO
+        nop
+        low MISO
+        jmp pd76
+pd75:     waitp SCK, 0
+        shout r0, MISO
+        high.h MISO
+pd76:     shl r0
+pd71:     waitp2 SCK, 1, CS, 1
+        jc  outx
+        shl r0                  ; C = the next bit
+        jc  pd73
+        waitp SCK, 0            ; falls 8j+1 .. 8j+6: references of bits 5 .. 0
+        nop
+        nop
+        low MISO
+        djnz r1, pd71
+        jmp pd74
+pd73:     waitp SCK, 0
+        nop
+        high.h MISO
+        djnz r1, pd71
+pd74:     waitp2 SCK, 1, CS, 1
+        jc  outx
+        waitp SCK, 0            ; fall 8j+7: nothing to launch from it
+        ld  r0, [r2]
+        addi r2, 1
+        waitp2 SCK, 1, CS, 1
+        jc  outx
+        jmp pd7
+; ---- pd8: reference = the fall one period before, D = 8 counted in instructions
+pd8:      ldi r1, 6
+        par r0, r3              ; C = bit 6 (r3 = 0x40)
+        jc  pd85
+        waitp SCK, 0            ; fall 8j: bit 7 by reaction, and the reference of bit 6
+        shout r0, MISO
+        nop
+        low.h MISO
+        jmp pd86
+pd85:     waitp SCK, 0
+        shout r0, MISO
+        nop
+        high MISO
+pd86:     shl r0
+pd81:     waitp2 SCK, 1, CS, 1
+        jc  outx
+        shl r0                  ; C = the next bit
+        jc  pd83
+        waitp SCK, 0            ; falls 8j+1 .. 8j+6: references of bits 5 .. 0
+        nop
+        nop
+        low.h MISO
+        djnz r1, pd81
+        jmp pd84
+pd83:     waitp SCK, 0
+        nop
+        nop
+        high MISO
+        djnz r1, pd81
+pd84:     waitp2 SCK, 1, CS, 1
+        jc  outx
+        waitp SCK, 0            ; fall 8j+7: nothing to launch from it
+        ld  r0, [r2]
+        addi r2, 1
+        waitp2 SCK, 1, CS, 1
+        jc  outx
+        jmp pd8
+; ---- pd9: reference = the fall one period before, D = 9 counted in instructions
+pd9:      ldi r1, 6
+        par r0, r3              ; C = bit 6 (r3 = 0x40)
+        jc  pd95
+        waitp SCK, 0            ; fall 8j: bit 7 by reaction, and the reference of bit 6
+        shout r0, MISO
+        nop
+        nop
+        low MISO
+        jmp pd96
+pd95:     waitp SCK, 0
+        shout r0, MISO
+        nop
+        high.h MISO
+pd96:     shl r0
+pd91:     waitp2 SCK, 1, CS, 1
+        jc  outx
+        shl r0                  ; C = the next bit
+        jc  pd93
+        waitp SCK, 0            ; falls 8j+1 .. 8j+6: references of bits 5 .. 0
+        nop
+        nop
+        nop
+        low MISO
+        djnz r1, pd91
+        jmp pd94
+pd93:     waitp SCK, 0
+        nop
+        nop
+        high.h MISO
+        djnz r1, pd91
+pd94:     waitp2 SCK, 1, CS, 1
+        jc  outx
+        waitp SCK, 0            ; fall 8j+7: nothing to launch from it
+        ld  r0, [r2]
+        addi r2, 1
+        waitp2 SCK, 1, CS, 1
+        jc  outx
+        jmp pd9

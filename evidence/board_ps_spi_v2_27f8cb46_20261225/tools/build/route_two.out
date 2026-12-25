@@ -1,0 +1,164 @@
+
+****** Vivado v2023.1.1 (64-bit)
+  **** SW Build 3900603 on Fri Jun 16 19:30:25 MDT 2023
+  **** IP Build 3900379 on Sat Jun 17 05:28:05 MDT 2023
+  **** SharedData Build 3899622 on Fri Jun 16 03:34:24 MDT 2023
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2023 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source route_two.tcl
+# set N [lindex $argv 0];
+# cd $N
+# open_checkpoint y03e2_routed.dcp
+Command: open_checkpoint y03e2_routed.dcp
+
+Starting open_checkpoint Task
+
+Time (s): cpu = 00:00:00.02 ; elapsed = 00:00:00.02 . Memory (MB): peak = 1341.129 ; gain = 0.000 ; free physical = 17531 ; free virtual = 68595
+INFO: [Device 21-403] Loading part xczu7ev-ffvc1156-2-e
+Netlist sorting complete. Time (s): cpu = 00:00:00.15 ; elapsed = 00:00:00.15 . Memory (MB): peak = 2424.129 ; gain = 0.000 ; free physical = 15430 ; free virtual = 66584
+INFO: [Netlist 29-17] Analyzing 583 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2023.1.1
+INFO: [Project 1-570] Preparing netlist for logic optimization
+INFO: [Timing 38-478] Restoring timing data from binary archive.
+INFO: [Timing 38-479] Binary timing data restore complete.
+INFO: [Project 1-856] Restoring constraints from binary archive.
+INFO: [Constraints 18-5170] The checkpoint was created with non-default parameter values which do not match the current Vivado settings.  Mismatching parameters are:
+  general.maxThreads
+INFO: [Project 1-853] Binary constraint restore complete.
+Reading XDEF placement.
+Reading placer database...
+Reading XDEF routing.
+Read XDEF Files: Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 2981.059 ; gain = 50.648 ; free physical = 16480 ; free virtual = 67821
+Restored from archive | CPU: 1.590000 secs | Memory: 25.382675 MB |
+Finished XDEF File Restore: Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 2981.059 ; gain = 50.648 ; free physical = 16475 ; free virtual = 67817
+Netlist sorting complete. Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00.01 . Memory (MB): peak = 3348.637 ; gain = 0.000 ; free physical = 16688 ; free virtual = 68095
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 178 instances were transformed.
+  CFGLUT5 => CFGLUT5 (SRL16E, SRLC32E): 44 instances
+  IBUF => IBUF (IBUFCTRL, INBUF): 3 instances
+  IBUFDS => IBUFDS (DIFFINBUF, IBUFCTRL): 1 instance 
+  IOBUF => IOBUF (IBUFCTRL, INBUF, OBUFT): 12 instances
+  RAM32M16 => RAM32M16 (RAMD32(x14), RAMS32(x2)): 2 instances
+  RAM32X1D => RAM32X1D (RAMD32(x2)): 4 instances
+  RAM512X1S => RAM512X1S (MUXF7(x4), MUXF8(x2), MUXF9, RAMS64E1(x8)): 112 instances
+
+INFO: [Project 1-604] Checkpoint was created with Vivado v2023.1.1 (64-bit) build 3900603
+open_checkpoint: Time (s): cpu = 00:00:24 ; elapsed = 00:00:27 . Memory (MB): peak = 3348.637 ; gain = 2007.508 ; free physical = 16643 ; free virtual = 68050
+# set_param general.maxThreads 2
+# set ns [get_nets -hier -filter {ROUTE_STATUS == UNROUTED || ROUTE_STATUS == CONFLICTS}]
+# puts "UNROUTED_NETS [llength $ns] $ns"
+UNROUTED_NETS 14 pad_in[4] pad_in[7] g_pad[4].g_s3.u_iobuf/O g_pad[7].g_j55.u_iobuf/O u_ila/probe0[4] u_ila/probe0[7] u_ila/inst/probe0[4] u_ila/inst/probe0[7] u_ila/inst/ila_core_inst/TRIGGER_I[4] u_ila/inst/ila_core_inst/TRIGGER_I[7] u_ila/inst/ila_core_inst/u_trig/TRIGGER_I[4] u_ila/inst/ila_core_inst/u_trig/TRIGGER_I[7] u_ila/inst/ila_core_inst/u_trig/U_TM/TRIGGER_I[4] u_ila/inst/ila_core_inst/u_trig/U_TM/TRIGGER_I[7]
+# foreach n $ns { puts "NETINFO $n loads [llength [get_pins -leaf -of $n -filter {DIRECTION==IN}]] pblocks [lsort -unique [get_property PBLOCK [get_cells -of [get_pins -leaf -of $n]]]] locs [lsort -unique [get_property LOC [get_cells -of [get_pins -leaf -of $n]]]]" }
+NETINFO pad_in[4] loads 5 pblocks edge locs IOB_X3Y218 SLICE_X105Y181 SLICE_X105Y186 SLICE_X105Y187 SLICE_X106Y184
+NETINFO pad_in[7] loads 5 pblocks edge locs IOB_X3Y238 SLICE_X105Y181 SLICE_X105Y185 SLICE_X105Y186 SLICE_X106Y185
+NETINFO g_pad[4].g_s3.u_iobuf/O loads 5 pblocks edge locs IOB_X3Y218 SLICE_X105Y181 SLICE_X105Y186 SLICE_X105Y187 SLICE_X106Y184
+NETINFO g_pad[7].g_j55.u_iobuf/O loads 5 pblocks edge locs IOB_X3Y238 SLICE_X105Y181 SLICE_X105Y185 SLICE_X105Y186 SLICE_X106Y185
+NETINFO u_ila/probe0[4] loads 5 pblocks edge locs IOB_X3Y218 SLICE_X105Y181 SLICE_X105Y186 SLICE_X105Y187 SLICE_X106Y184
+NETINFO u_ila/probe0[7] loads 5 pblocks edge locs IOB_X3Y238 SLICE_X105Y181 SLICE_X105Y185 SLICE_X105Y186 SLICE_X106Y185
+NETINFO u_ila/inst/probe0[4] loads 5 pblocks edge locs IOB_X3Y218 SLICE_X105Y181 SLICE_X105Y186 SLICE_X105Y187 SLICE_X106Y184
+NETINFO u_ila/inst/probe0[7] loads 5 pblocks edge locs IOB_X3Y238 SLICE_X105Y181 SLICE_X105Y185 SLICE_X105Y186 SLICE_X106Y185
+NETINFO u_ila/inst/ila_core_inst/TRIGGER_I[4] loads 5 pblocks edge locs IOB_X3Y218 SLICE_X105Y181 SLICE_X105Y186 SLICE_X105Y187 SLICE_X106Y184
+NETINFO u_ila/inst/ila_core_inst/TRIGGER_I[7] loads 5 pblocks edge locs IOB_X3Y238 SLICE_X105Y181 SLICE_X105Y185 SLICE_X105Y186 SLICE_X106Y185
+NETINFO u_ila/inst/ila_core_inst/u_trig/TRIGGER_I[4] loads 5 pblocks edge locs IOB_X3Y218 SLICE_X105Y181 SLICE_X105Y186 SLICE_X105Y187 SLICE_X106Y184
+NETINFO u_ila/inst/ila_core_inst/u_trig/TRIGGER_I[7] loads 5 pblocks edge locs IOB_X3Y238 SLICE_X105Y181 SLICE_X105Y185 SLICE_X105Y186 SLICE_X106Y185
+NETINFO u_ila/inst/ila_core_inst/u_trig/U_TM/TRIGGER_I[4] loads 5 pblocks edge locs IOB_X3Y218 SLICE_X105Y181 SLICE_X105Y186 SLICE_X105Y187 SLICE_X106Y184
+NETINFO u_ila/inst/ila_core_inst/u_trig/U_TM/TRIGGER_I[7] loads 5 pblocks edge locs IOB_X3Y238 SLICE_X105Y181 SLICE_X105Y185 SLICE_X105Y186 SLICE_X106Y185
+# set_property CONTAIN_ROUTING false [get_pblocks edge]
+# route_design -nets $ns
+Command: route_design -nets [get_nets -hier -filter {ROUTE_STATUS == UNROUTED || ROUTE_STATUS == CONFLICTS}]
+Attempting to get a license for feature 'Implementation' and/or device 'xczu7ev'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xczu7ev'
+Running DRC as a precondition to command route_design
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+
+Starting Interactive Router Task
+
+Phase 1 Build RT Design
+Nodegraph reading from file.  Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.61 . Memory (MB): peak = 3609.355 ; gain = 139.188 ; free physical = 15604 ; free virtual = 67367
+Phase 1 Build RT Design | Checksum: d0d8df2d
+
+Time (s): cpu = 00:00:07 ; elapsed = 00:00:05 . Memory (MB): peak = 3630.152 ; gain = 161.992 ; free physical = 15516 ; free virtual = 67316
+INFO: [Route 35-47] Routing for 2 nets will be attempted.
+Post Restoration Checksum: NetGraph: 544666ab | NumContArr: bf6f40f3 | Constraints: 855069ad | Timing: 0
+
+Phase 2 Router Initialization
+Phase 2 Router Initialization | Checksum: 19906114b
+
+Time (s): cpu = 00:00:07 ; elapsed = 00:00:06 . Memory (MB): peak = 3655.934 ; gain = 187.773 ; free physical = 15904 ; free virtual = 67705
+ Number of Nodes with overlaps = 5
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 0
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-58] 2 nets were successfully routed.
+Ending Interactive Router Task | Checksum: 119ed0637
+
+Time (s): cpu = 00:00:08 ; elapsed = 00:00:06 . Memory (MB): peak = 3657.934 ; gain = 189.773 ; free physical = 15931 ; free virtual = 67734
+INFO: [Common 17-83] Releasing license: Implementation
+7 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+route_design completed successfully
+route_design: Time (s): cpu = 00:00:11 ; elapsed = 00:00:08 . Memory (MB): peak = 3657.934 ; gain = 281.449 ; free physical = 15931 ; free virtual = 67734
+INFO: [Common 17-600] The following parameters have non-default value.
+general.maxThreads
+# set_property CONTAIN_ROUTING true [get_pblocks edge]
+# set_property BITSTREAM.GENERAL.COMPRESS FALSE [current_design]
+# set_property BITSTREAM.CONFIG.UNUSEDPIN Pullnone [current_design]
+# puts "ROUTE [regexp -inline {routing errors[^\n]*} [report_route_status -return_string]]"
+ROUTE {routing errors.......... :           0 :}
+# write_checkpoint -force y03e3_routed.dcp
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Write XDEF Complete: Time (s): cpu = 00:00:03 ; elapsed = 00:00:01 . Memory (MB): peak = 3753.355 ; gain = 68.441 ; free physical = 16979 ; free virtual = 68846
+INFO: [Common 17-1381] The checkpoint '<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/y03e3_routed.dcp' has been generated.
+# write_bitstream -force zcu104_demo_e3.bit
+Command: write_bitstream -force zcu104_demo_e3.bit
+Attempting to get a license for feature 'Implementation' and/or device 'xczu7ev'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xczu7ev'
+Running DRC as a precondition to command write_bitstream
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1704] No user IP repositories specified
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository '/tools/Xilinx/Vivado/2023.1/data/ip'.
+INFO: [DRC 23-27] Running DRC with 2 threads
+WARNING: [DRC BUFC-1] Input Buffer Connections: Input buffer g_pad[2].g_s0.u_iobuf_j55_5/IBUFCTRL_INST has no loads. It is recommended to have an input buffer drive an internal load.
+WARNING: [DRC BUFC-1] Input Buffer Connections: Input buffer g_pad[3].g_s1.u_iobuf_j55_7/IBUFCTRL_INST has no loads. It is recommended to have an input buffer drive an internal load.
+WARNING: [DRC BUFC-1] Input Buffer Connections: Input buffer g_pad[5].g_dp.u_iobuf_j55_4/IBUFCTRL_INST has no loads. It is recommended to have an input buffer drive an internal load.
+WARNING: [DRC BUFC-1] Input Buffer Connections: Input buffer u_ibuf_j55_2/IBUFCTRL_INST has no loads. It is recommended to have an input buffer drive an internal load.
+WARNING: [DRC FLBO-1] Pblock overlap: edge overlaps with pb_board1:45.81%.
+WARNING: [DRC FLBO-1] Pblock overlap: pb_board1 overlaps with edge: 1.04%.
+WARNING: [DRC LOCE-1] Pblock ranges contradict LOC constraints on logic assigned to the Pblock: Pblock edge's ranges fail to contain LOC constraints on assigned instance u_ibuf/IBUFCTRL_INST
+WARNING: [DRC PDCN-1569] LUT equation term check: Used physical LUT pin 'A2' of cell dbg_hub/inst/BSCANID.u_xsdbm_id/SWITCH_N_EXT_BSCAN.bscan_switch/temp_curid[31]_i_1 (pin dbg_hub/inst/BSCANID.u_xsdbm_id/SWITCH_N_EXT_BSCAN.bscan_switch/temp_curid[31]_i_1/I0) is not included in the LUT equation: 'O5=(A3*A1)+(A3*(~A1)*(~A4))+((~A3))'. If this cell is a user instantiated LUT in the design, please remove connectivity to the pin or change the equation and/or INIT string of the LUT to prevent this issue. If the cell is inferred or IP created LUT, please regenerate the IP and/or resynthesize the design to attempt to correct the issue.
+WARNING: [DRC PDCN-1569] LUT equation term check: Used physical LUT pin 'A5' of cell dbg_hub/inst/BSCANID.u_xsdbm_id/SWITCH_N_EXT_BSCAN.bscan_switch/temp_curid[31]_i_1 (pin dbg_hub/inst/BSCANID.u_xsdbm_id/SWITCH_N_EXT_BSCAN.bscan_switch/temp_curid[31]_i_1/I1) is not included in the LUT equation: 'O5=(A3*A1)+(A3*(~A1)*(~A4))+((~A3))'. If this cell is a user instantiated LUT in the design, please remove connectivity to the pin or change the equation and/or INIT string of the LUT to prevent this issue. If the cell is inferred or IP created LUT, please regenerate the IP and/or resynthesize the design to attempt to correct the issue.
+WARNING: [DRC PDCN-1569] LUT equation term check: Used physical LUT pin 'A5' of cell dbg_hub/inst/BSCANID.u_xsdbm_id/SWITCH_N_EXT_BSCAN.id_state[0]_i_1 (pin dbg_hub/inst/BSCANID.u_xsdbm_id/SWITCH_N_EXT_BSCAN.id_state[0]_i_1/I0) is not included in the LUT equation: 'O6=(A6+~A6)*((A2))'. If this cell is a user instantiated LUT in the design, please remove connectivity to the pin or change the equation and/or INIT string of the LUT to prevent this issue. If the cell is inferred or IP created LUT, please regenerate the IP and/or resynthesize the design to attempt to correct the issue.
+WARNING: [DRC RTSTAT-10] No routable loads: 25 net(s) have no routable loads. The problem bus(es) and/or net(s) are dbg_hub/inst/BSCANID.u_xsdbm_id/SWITCH_N_EXT_BSCAN.bscan_inst/TMS, dbg_hub/inst/BSCANID.u_xsdbm_id/CORE_XSDB.UUT_MASTER/U_ICON_INTERFACE/U_CMD6_RD/U_RD_FIFO/SUBCORE_FIFO.xsdbm_v3_0_0_rdfifo_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.rd/gr1.gr1_int.rfwft/aempty_fwft_i, dbg_hub/inst/BSCANID.u_xsdbm_id/CORE_XSDB.UUT_MASTER/U_ICON_INTERFACE/U_CMD7_CTL/ctl_reg[2:0], dbg_hub/inst/BSCANID.u_xsdbm_id/CORE_XSDB.UUT_MASTER/U_ICON_INTERFACE/U_CMD7_CTL/ctl_reg_en_2[1], dbg_hub/inst/BSCANID.u_xsdbm_id/CORE_XSDB.UUT_MASTER/U_ICON_INTERFACE/U_CMD1/ctl_reg_en_2[1], dbg_hub/inst/BSCANID.u_xsdbm_id/SWITCH_N_EXT_BSCAN.bscan_switch/m_bscan_capture[0], dbg_hub/inst/BSCANID.u_xsdbm_id/SWITCH_N_EXT_BSCAN.bscan_switch/m_bscan_drck[0], dbg_hub/inst/BSCANID.u_xsdbm_id/SWITCH_N_EXT_BSCAN.bscan_switch/m_bscan_runtest[0], dbg_hub/inst/BSCANID.u_xsdbm_id/CORE_XSDB.UUT_MASTER/U_ICON_INTERFACE/U_CMD6_WR/U_WR_FIFO/SUBCORE_FIFO.xsdbm_v3_0_0_wrfifo_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/ngwrdrst.grst.rd_rst_reg[0], dbg_hub/inst/BSCANID.u_xsdbm_id/CORE_XSDB.UUT_MASTER/U_ICON_INTERFACE/U_CMD6_WR/U_WR_FIFO/SUBCORE_FIFO.xsdbm_v3_0_0_wrfifo_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/ngwrdrst.grst.wr_rst_reg[2], dbg_hub/inst/BSCANID.u_xsdbm_id/CORE_XSDB.UUT_MASTER/U_ICON_INTERFACE/U_CMD6_RD/U_RD_FIFO/SUBCORE_FIFO.xsdbm_v3_0_0_rdfifo_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/ngwrdrst.grst.wr_rst_reg[2], dbg_hub/inst/BSCANID.u_xsdbm_id/CORE_XSDB.UUT_MASTER/U_ICON_INTERFACE/U_CMD6_WR/U_WR_FIFO/SUBCORE_FIFO.xsdbm_v3_0_0_wrfifo_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.wr/gwhf.whf/overflow, dbg_hub/inst/BSCANID.u_xsdbm_id/CORE_XSDB.UUT_MASTER/U_ICON_INTERFACE/U_CMD6_RD/U_RD_FIFO/SUBCORE_FIFO.xsdbm_v3_0_0_rdfifo_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.wr/gwhf.whf/overflow, dbg_hub/inst/BSCANID.u_xsdbm_id/CORE_XSDB.UUT_MASTER/U_ICON_INTERFACE/U_CMD6_RD/U_RD_FIFO/SUBCORE_FIFO.xsdbm_v3_0_0_rdfifo_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.rd/gras.rsts/ram_empty_i, dbg_hub/inst/BSCANID.u_xsdbm_id/CORE_XSDB.UUT_MASTER/U_ICON_INTERFACE/U_CMD6_WR/U_WR_FIFO/SUBCORE_FIFO.xsdbm_v3_0_0_wrfifo_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.wr/gwas.wsts/ram_full_i... and (the first 15 of 23 listed).
+INFO: [Vivado 12-3199] DRC finished with 0 Errors, 11 Warnings
+INFO: [Vivado 12-3200] Please refer to the DRC report (report_drc) for more information.
+INFO: [Designutils 20-2272] Running write_bitstream with 2 threads.
+Loading data files...
+Loading site data...
+Loading route data...
+Processing options...
+Creating bitmap...
+Creating bitstream...
+Writing bitstream ./zcu104_demo_e3.bit...
+INFO: [Vivado 12-1842] Bitgen Completed Successfully.
+INFO: [Project 1-1876] WebTalk data collection is mandatory when using a ULT device. To see the specific WebTalk data collected for your design, open the usage_statistics_webtalk.html or usage_statistics_webtalk.xml file in the implementation directory.
+INFO: [Common 17-83] Releasing license: Implementation
+11 Infos, 11 Warnings, 0 Critical Warnings and 0 Errors encountered.
+write_bitstream completed successfully
+write_bitstream: Time (s): cpu = 00:00:18 ; elapsed = 00:00:22 . Memory (MB): peak = 4239.418 ; gain = 486.062 ; free physical = 16066 ; free virtual = 68086
+# write_debug_probes -force zcu104_demo_e3.ltx
+# report_timing_summary -file timing_summary_e3.rpt
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -2, Temperature grade: E, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 2 CPUs
+WARNING: [Timing 38-436] There are set_bus_skew constraint(s) in this design. Please run report_bus_skew to ensure that bus skew requirements are met.
+report_timing_summary: Time (s): cpu = 00:00:07 ; elapsed = 00:00:07 . Memory (MB): peak = 4239.418 ; gain = 0.000 ; free physical = 15451 ; free virtual = 67518
+# puts "TIMING WNS=[get_property SLACK [get_timing_paths -max_paths 1 -setup]] WHS=[get_property SLACK [get_timing_paths -max_paths 1 -hold]]"
+TIMING WNS=3.976 WHS=0.014
+# puts ROUTE_TWO_DONE
+ROUTE_TWO_DONE
+INFO: [Common 17-206] Exiting Vivado at Fri Dec 25 05:56:24 2026...

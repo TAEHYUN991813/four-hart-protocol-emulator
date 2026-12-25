@@ -624,6 +624,9 @@ async def test_mdio_phy_speed(dut):
         hold[hold_ns] = ok
         dut._log.info(f"MDIO PHY hold: MDIO changed {hold_ns} ns after the rising edge: {'pass' if ok else 'FAIL'}")
     assert res[(200, 200)] and res[(160, 240)] and res[(240, 160)]
+    # the bounds docs/mdio.md states: fastest MDC 3.57 MHz (140/140 ns), 4.17 MHz fails; hold 80 ns needed, 70 ns fails
+    assert res[(140, 140)] and not res[(120, 120)], res
+    assert hold[80] and not hold[70], hold
     assert not bus.conflicts
 
 

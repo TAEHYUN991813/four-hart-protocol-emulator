@@ -1,0 +1,60 @@
+B BOARD_READY
+B 1617262177.398 READY w25q
+V SPIDEV w25q 0 jedec_id T n 4: ff ef 40 18
+V SPIDEV w25q 1 status T n 2: ff 00
+V SPIDEV w25q 2 wren T n 1: ff
+V SPIDEV w25q 3 status_wel T n 2: ff 02
+V SPIDEV w25q 4 sector_erase_0 T n 4: ff ff ff ff
+V SPIDEV w25q 5 busy_erase P polls 1 done 1: ff 00
+V SPIDEV w25q 6 read_erased T n 12: ff ff ff ff ff ff ff ff ff ff ff ff
+V SPIDEV w25q 7 wren2 T n 1: ff
+V SPIDEV w25q 8 page_program T n 12: ff ff ff ff ff ff ff ff ff ff ff ff
+V SPIDEV w25q 9 busy_program P polls 1 done 1: ff 00
+V SPIDEV w25q 10 read_programmed T n 12: ff ff ff ff a5 a8 bf 82 91 e4 eb fe
+V SPIDEV w25q 11 read_preset T n 12: ff ff ff ff ff ff ff ff ff ff ff ff
+V SPIDEV w25q 12 wrdi T n 1: ff
+V SPIDEV w25q 13 status_end T n 2: ff 00
+V SPIDEV w25q END
+B 1617262177.622 READY fram
+V SPIDEV fram 0 rdid T n 5: ff 04 7f 03 02
+V SPIDEV fram 1 rdsr T n 2: ff 00
+V SPIDEV fram 2 wren T n 1: ff
+V SPIDEV fram 3 rdsr_wel T n 2: ff 02
+V SPIDEV fram 4 write_0010 T n 11: ff ff ff ff ff ff ff ff ff ff ff
+V SPIDEV fram 5 rdsr_after_write T n 2: ff 00
+V SPIDEV fram 6 read_0010 T n 11: ff ff ff 11 22 33 44 55 66 77 88
+V SPIDEV fram 7 wren2 T n 1: ff
+V SPIDEV fram 8 write_rollover_1ffc T n 11: ff ff ff ff ff ff ff ff ff ff ff
+V SPIDEV fram 9 read_rollover_1ffc T n 11: ff ff ff 11 22 33 44 55 66 77 88
+V SPIDEV fram 10 read_0000 T n 7: ff ff ff 55 66 77 88
+V SPIDEV fram 11 wren3 T n 1: ff
+V SPIDEV fram 12 wrsr_bp11 T n 2: ff ff
+V SPIDEV fram 13 rdsr_bp T n 2: ff 0c
+V SPIDEV fram 14 wren4 T n 1: ff
+V SPIDEV fram 15 write_protected T n 11: ff ff ff ff ff ff ff ff ff ff ff
+V SPIDEV fram 16 read_after_protected T n 11: ff ff ff 11 22 33 44 55 66 77 88
+V SPIDEV fram 17 wren5 T n 1: ff
+V SPIDEV fram 18 wrsr_clear T n 2: ff ff
+V SPIDEV fram 19 rdsr_end T n 2: ff 00
+V SPIDEV fram END
+B 1617262177.879 READY sd
+V SPIDEV sd 0 clocks_cs_high T n 10: ff ff ff ff ff ff ff ff ff ff
+V SPIDEV sd 1 cmd0 T n 9: ff ff ff ff ff ff ff 01 ff
+V SPIDEV sd 2 cmd8 T n 13: ff ff ff ff ff ff ff 01 00 00 01 aa ff
+V SPIDEV sd 3 cmd58_idle T n 13: ff ff ff ff ff ff ff 01 00 ff 80 00 ff
+V SPIDEV sd 4 cmd55_1 T n 9: ff ff ff ff ff ff ff 01 ff
+V SPIDEV sd 5 acmd41_1 T n 9: ff ff ff ff ff ff ff 01 ff
+V SPIDEV sd 6 cmd55_2 T n 9: ff ff ff ff ff ff ff 01 ff
+V SPIDEV sd 7 acmd41_2 T n 9: ff ff ff ff ff ff ff 01 ff
+V SPIDEV sd 8 cmd55_3 T n 9: ff ff ff ff ff ff ff 01 ff
+V SPIDEV sd 9 acmd41_3 T n 9: ff ff ff ff ff ff ff 00 ff
+V SPIDEV sd 10 cmd58_ready T n 13: ff ff ff ff ff ff ff 00 c0 ff 80 00 ff
+V SPIDEV sd 11 cmd17_block0 T n 524: ff ff ff ff ff ff ff 00 ff fe 03 0a 11 18 1f 26 2d 34 3b 42 49 50 57 5e 65 6c 73 7a 81 88 8f 96 9d a4 ab b2 b9 c0 c7 ce d5 dc e3 ea f1 f8 ff 06 0d 14 1b 22 29 30 37 3e 45 4c 53 5a 61 68 6f 76 7d 84 8b 92 99 a0 a7 ae b5 bc 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 8e bd
+V SPIDEV sd 11 CRC16 unit 8ebd card 8ebd
+V SPIDEV sd 12 cmd24_block0 T n 525: ff ff ff ff ff ff ff 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff 05
+V SPIDEV sd 13 busy_write P polls 2 done 1: ff
+V SPIDEV sd 14 cmd17_block0_after_write T n 524: ff ff ff ff ff ff ff 00 ff fe a5 a8 bf 82 91 e4 eb fe cd d0 27 2a 39 0c 13 66 75 78 4f 52 a1 b4 bb 8e 9d e0 f7 fa c9 dc 23 36 05 08 1f 62 71 44 4b 5e ad b0 87 8a 99 ec f3 c6 d5 d8 2f 32 01 14 1b 6e 7d 40 57 5a a9 bc 83 96 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 35 c3
+V SPIDEV sd 14 CRC16 unit 35c3 card 35c3
+V SPIDEV sd 15 cmd13 T n 9: ff ff ff ff ff ff ff 04 ff
+V SPIDEV sd END
+B BOARD_END

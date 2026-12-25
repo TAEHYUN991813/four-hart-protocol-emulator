@@ -1,0 +1,53 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -I/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src -s edge_log -f sim_build/rtl/cmds.f  /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/project.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_core.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_hart_regs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_ffmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_progmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_fifo.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_capture.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_host_spi.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_eth_tx.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_eth_rx.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_pel.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/tb.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/edge_log.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_jtag COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_jtag_single_tap COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /home/th/.local/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -none +edgelog=/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif2/sim/jtag/edges.log 
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1794394449
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/.local/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/dash/testing/plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+                                                        Please use the pytest.hookimpl(tryfirst=True) decorator instead
+                                                         to configure the hooks.
+                                                         See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+                                                          @pytest.mark.tryfirst
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_jtag.test_jtag_single_tap (1/1)
+                                                            IDCODE after reset, IR capture, BYPASS, the 77-bit USER register written and read
+   180.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/test_jtag.py:139: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await First(Edge(b.line(TMS)), Edge(b.line(TDI)))
+618780.00ns INFO     cocotb.tb                          JTAG IDCODE after reset: 0x4ba00477
+832780.00ns INFO     cocotb.tb                          JTAG USER DR scan 1 bits: ok
+939780.00ns INFO     cocotb.tb                          JTAG USER DR scan 7 bits: ok
+1046780.00ns INFO     cocotb.tb                          JTAG USER DR scan 8 bits: ok
+1158580.00ns INFO     cocotb.tb                          JTAG USER DR scan 9 bits: ok
+1287980.00ns INFO     cocotb.tb                          JTAG USER DR scan 15 bits: ok
+1417380.00ns INFO     cocotb.tb                          JTAG USER DR scan 16 bits: ok
+1551580.00ns INFO     cocotb.tb                          JTAG USER DR scan 17 bits: ok
+1695180.00ns INFO     cocotb.tb                          JTAG USER DR scan 31 bits: ok
+1843580.00ns INFO     cocotb.tb                          JTAG USER DR scan 33 bits: ok
+2028580.00ns INFO     cocotb.tb                          JTAG USER DR scan 64 bits: ok
+2240780.00ns INFO     cocotb.tb                          JTAG USER DR scan 76 bits: ok
+2452980.00ns INFO     cocotb.tb                          JTAG USER DR scan 77 bits: ok
+2665180.00ns INFO     cocotb.tb                          JTAG USER DR scan 78 bits: ok
+2913980.00ns INFO     cocotb.tb                          JTAG USER DR scan 100 bits: ok
+3369580.00ns INFO     cocotb.tb                          JTAG USER DR scan 255 bits: ok
+3825180.00ns INFO     cocotb.tb                          JTAG USER DR scan 256 bits: ok
+4349380.00ns INFO     cocotb.tb                          JTAG USER DR scan 300 bits: ok
+6145780.00ns INFO     cocotb.tb                          JTAG BYPASS (0b1111, 0b0000, 0b0110): ok
+6435780.00ns INFO     cocotb.regression                  test_jtag.test_jtag_single_tap passed
+6435780.00ns INFO     cocotb.regression                  ****************************************************************************************
+                                                         ** TEST                            STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         ****************************************************************************************
+                                                         ** test_jtag.test_jtag_single_tap   PASS     6435780.00          44.45     144801.03  **
+                                                         ****************************************************************************************
+                                                         ** TESTS=1 PASS=1 FAIL=0 SKIP=0              6435780.00          44.45     144773.07  **
+                                                         ****************************************************************************************
+VCD info: dumping is suppressed.
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test' 나감

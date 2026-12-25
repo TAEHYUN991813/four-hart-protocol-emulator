@@ -1,0 +1,38 @@
+{
+  "run": "regression_area_1ace5f4",
+  "claims": [
+    "C2"
+  ],
+  "proves": "Every cocotb module of the area-reduced RTL (the Verilog of 2ad37f2: src e400b30e of a4861cf, whose files differ from 2ad37f2's src 7ba97c50 only in src/config.json) was run whole in one regression on the tree of 1ace5f4: 141 runs (140 modules, test_mbist twice), 804 tests, 789 pass, 0 fail, 15 skipped.",
+  "date": "2026-11-18T18:33+09:00 to 2026-11-18T23:50+09:00",
+  "commit": {
+    "id": "1ace5f4",
+    "branch": "sub2/d66area_prep",
+    "note": "src/ stayed at e400b30e throughout and no commit was made on the tree during the run (summary.tsv: changed_during_run empty). The tests are those of 1ace5f4; test_can_b500, the CAN firmware of the SOF fix (can_gen.pe 1ce65447) and host/pehost with ff405ac came into this tree after it, and the modules that read them were run again on the area-reduced RTL (regression_area_changed_ab7b7a0)."
+  },
+  "artifact": {
+    "kind": "RTL simulation",
+    "simulator": "Icarus Verilog 11.0, cocotb 2.0.1",
+    "command": "make -B NODUMP=1 <make arguments of run/jobs.txt>, each run in its own copy of test/, at most eight at a time (run/progress.log)"
+  },
+  "result": {
+    "summary": "141 runs, 804 tests, 789 pass, 0 fail, 15 skipped (5 need a netlist with SDF; 10 are the halves of the two test_mbist model runs), make return code 0 for every run",
+    "modules": 141,
+    "tests": 804,
+    "pass": 789,
+    "fail": 0,
+    "skip": 15
+  },
+  "reproduce": "git checkout 1ace5f4; cd test && make -B NODUMP=1 <arguments of run/jobs.txt> for each line; python3 tools/regress_summary.py <run folder> <worktree> 2026-11-18 <out> remakes summary.tsv; python3 tools/evidence_check.py check recomputes it from the archived results.xml.",
+  "notes": "summary.tsv made by tools/regress_summary.py: one row per run with the SHA-256 of its log and results.xml inside logs.tar.xz and results_xml.tar.xz, its start and end, the tree it copied and the skip conditions of its skipped tests.",
+  "files": {
+    "regression_area_1ace5f4/logs.tar.xz": "009edbd27764cff7681bbad2150bb5f9825eef84d1f922f47f679811737bfd78",
+    "regression_area_1ace5f4/results_xml.tar.xz": "9d0e24b96b680b25668e5638ec053e872a53f68d920859f2eac25a17566fe190",
+    "regression_area_1ace5f4/summary.tsv": "b35f85722bb399d14f55d9519c46dd15618b79250e02bae03b9a317d2547c43d",
+    "regression_area_1ace5f4/run/commit.txt": "4cc861fe655bde5660e2d28de352de1af5a6da7c0b73d619db131e7c71499c3b",
+    "regression_area_1ace5f4/run/jobs.txt": "f1631fbd36292b23031fbe2a8fd278308ea5bfec0210e227c5075910bf6b2f8f",
+    "regression_area_1ace5f4/run/notes.txt": "f42073fc6b5b87bcf9b1a35e0a35ede3fd4b47c777019311977a6fb2dd3457f6",
+    "regression_area_1ace5f4/run/progress.log": "7dd9d3f53c201ced2993d0284efac1a00bc93c769ebe3593359ef120a8aec5ac",
+    "regression_area_1ace5f4/run/start.txt": "1189ba37da77cd2d20fc4895dacba9caa2adde856c5fd3ccbb5849a001490e0b"
+  }
+}

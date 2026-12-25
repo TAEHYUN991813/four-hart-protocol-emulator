@@ -51,15 +51,25 @@ async def _hand_clock(sig, period_ps, high_ps):
         await Timer(period_ps - high_ps, unit="ps")
 
 
+_clocks = {}  # the generator start_clock started last on each clock
+
+
 def start_clock(dut, period_ps=None, duty=None):
-    """Start dut.clk. duty is the high time in percent (default CLK_DUTY)."""
+    """Start dut.clk. duty is the high time in percent (default CLK_DUTY). The generator of
+    an earlier call is stopped first: two on one clock add their edges, and three with
+    different phases give the chip more than one rising edge a period."""
     period_ps = CLK_PS if period_ps is None else period_ps
     duty = CLK_DUTY if duty is None else duty
+    if dut.clk._path in _clocks:
+        _clocks.pop(dut.clk._path).cancel()
     if duty == 50 and not CLK_HAND:
-        return cocotb.start_soon(Clock(dut.clk, period_ps, unit="ps").start())
-    high_ps = round(period_ps * duty / 100)
-    assert 0 < high_ps < period_ps, f"clock duty {duty} %"
-    return cocotb.start_soon(_hand_clock(dut.clk, period_ps, high_ps))
+        task = cocotb.start_soon(Clock(dut.clk, period_ps, unit="ps").start())
+    else:
+        high_ps = round(period_ps * duty / 100)
+        assert 0 < high_ps < period_ps, f"clock duty {duty} %"
+        task = cocotb.start_soon(_hand_clock(dut.clk, period_ps, high_ps))
+    _clocks[dut.clk._path] = task
+    return task
 
 
 class Bench:

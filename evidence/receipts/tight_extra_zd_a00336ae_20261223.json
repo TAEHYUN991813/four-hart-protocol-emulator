@@ -1,0 +1,30 @@
+{
+  "run": "tight_extra_zd_a00336ae_20261223",
+  "claims": [
+    "C5"
+  ],
+  "proves": "With _tight_extra (test/tight_extra.py, the stimulus test_sdf_tight_hold adds after _tight_run and _tight_more), the D inputs of all nine flip-flops of the hold_ffs table of the v2 netlist a00336ae (the six with the smallest STA hold slack, ranks 1 to 6 of the fast corner's hold paths, and three picked by category, ranks 24, 50 and 56) change between 0 and 1 in a zero-delay gate-level simulation, counted without zero-width pulses",
+  "date": "gate-level 2026-12-23T01:16+09:00 to 2026-12-23T03:39+09:00 (end from the log's file time, start from its wall time of 8,594 s); RTL run ended 2026-12-22T22:37+09:00",
+  "commit": {
+    "id": "4c3c5595",
+    "branch": "v2/submit-20261222",
+    "note": "test/tight_extra.py of 4c3c5595 (sha256 3d75a42a...), the file the gate-level SDF runs G2 add2 copy; netlist runs/wokwi/final/nl of the local LibreLane 3.1.0rc1 run of 6b7d6b93, MD5 a00336ae; hold_ffs table of fb0b0655"
+  },
+  "artifact": {
+    "kind": "gate-level netlist, no SDF (zero delay)",
+    "netlist_md5": "a00336ae061ab4566d7dc7bce7495855"
+  },
+  "result": {
+    "summary": "test_zd_probe4 TESTS=1 PASS=1; simulated 8,317,360 ns, wall 8,594 s. D changes at the end, raw / (1) without zero-width pulses / (2) one per time step: u_sym.nx[0] 36/4/4, u_sym.tsr[8] 126/40/40, u_sym.tq1[6] 38/8/8, u_shm.qd2[15] 1083/95/95, u_sym.tq1[0] 42/8/8, u_sym.nx[9] 24/4/4, u_shm.xq[11] 152/40/40, u_core.polyB[14] 33724/33716/33716, u_in_fifo.mem1[1] 16/4/4: all nine change by (1). After _tight_run and _tight_more only (line 25) only xq[11] changes by (1). RTL (rtl_run3.log, same stimulus): the same counts except qd2[15] 97 (gate 95) and polyB[14] 33,718 (gate 33,716). _tight_extra adds 1,350,520 ns of simulated time (about 19 % of 6,966,840 ns) and about 1,500 s of gate-level wall time."
+  },
+  "reproduce": "on a gate-level copy of the tree made as for remote_gl.sh (test/gate_level_netlist.v from the a00336ae netlist), copy tight_extra.py and test_zd_probe4.py into test/ and run make -B GATES=yes NODUMP=1 COCOTB_TEST_MODULES=test_zd_probe4 COCOTB_TESTCASE=test_zd_probe4 with SDF_CORNER=none, CLK_PS=20000, NETLIST=<netlist> (run_zd_probe4.sh); RTL: test_tight_extra_rtl.py with make -B",
+  "notes": "Run on the second PC (linux-mini), CPUs 8-23, nice 19. The RTL run counts Q changes for eight flip-flops (no separate D net in RTL; a lower bound of the D changes) and the D net poly_d for polyB[14]. A zero-delay copy counted raw (test_zd_probe3, not kept here) gives the raw column; raw counts include zero-width pulses and are not used for the verdict. Pre-registration: GATE/v2_20261220/sdf_v2/PREREG_sdf_v2_ADD4.md, outside this repository.",
+  "outside": [],
+  "files": {
+    "tight_extra_zd_a00336ae_20261223/rtl_run3.log": "4adf528f12ecb97736538e271c673959950761e06393c50ebdb6ed18be15f8e9",
+    "tight_extra_zd_a00336ae_20261223/run_test_zd_probe4.log": "cc13fbe9d4fb2dc6ef033d752dc8c12bc056bac8e6309e61fa9a37e0beb2ffd9",
+    "tight_extra_zd_a00336ae_20261223/run_zd_probe4.sh": "ff0b2a45b0b0f6cddc5c82bb48379a45d4c38fc1c5945fe7a1e5e6e744a0f1c0",
+    "tight_extra_zd_a00336ae_20261223/test_tight_extra_rtl.py": "19a39a1fd8c308c11c62d9006b6fbff78cfcdab018cecf8f0dc021c163f1c4c9",
+    "tight_extra_zd_a00336ae_20261223/test_zd_probe4.py": "7813a579744c2454e03d750b87dd6a051be8a18caf24f4a3c9ca169b5b4883a5"
+  }
+}

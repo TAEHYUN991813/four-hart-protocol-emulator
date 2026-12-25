@@ -1,0 +1,66 @@
+{
+  "run": "physical_h4d_2401643",
+  "claims": [
+    "C5",
+    "C6",
+    "C2"
+  ],
+  "proves": "Hardening run H4d: the layout of the two-core RTL with the delay lines of P0 to P3 (44 taps per line, 1,144 delay cells) meets setup and hold in three corners with a user SDC, passes LVS, routing DRC, the antenna check and the Tiny Tapeout precheck, and passes test/test.py at gate level without delays; 6 max slew violations remain in the slow corner.",
+  "date": "2026-11-13T21:17+09:00 to 2026-11-13T23:21+09:00 (flow, submission, gate level); precheck ended 2026-11-14T10:58+09:00",
+  "commit": {
+    "id": "24016434bcb724a384663d78e8b1ce0fb09ef48a",
+    "branch": "int5d_h4",
+    "note": "commit_id.json names a86483cda0ee0c4e3d5a939f17f99dab111ed34b, the parent of 2401643: the run was made on that tree with the two setup margin lines of src/config.json not yet committed, and 2401643 commits them (resolved.json of the run has both margins at 3.5). src/*.v of 2401643 are those of dbf86bc (git diff dbf86bc 2401643 -- 'src/*.v' is empty). The RTL has 44 taps per delay line; the RTL in src/ now has 46 (commit 9f0336f), which this layout does not hold."
+  },
+  "artifact": {
+    "kind": "hardened layout",
+    "gds_md5": "c78e5bdd35698981db7dddb410b99926",
+    "netlist_md5": "d5b3ea52741a0e731a1b1a2092a7ff26",
+    "powered_netlist_md5": "481d30696749b831c643780a633d2706"
+  },
+  "result": {
+    "summary": "setup worst slack 0.737 ns (slow), 3.632 ns (typ), 4.311 ns (fast); hold 0.066 ns (fast), 0.238 ns (typ), 0.538 ns (slow); no setup or hold violation; max slew violations 6 (slow), 5 (typ), 0 (fast); max capacitance violations 0; LVS 0; routing DRC 0; antenna 0; instance utilization 62.2 % (standard cells 50.0 %); Magic DRC 426,564 items and 36 illegal overlaps (waived in the flow setup, not broken down by location for this run); precheck passed (6,697 s); GL test.py 19/19 (669 s); GDS 6,735 s",
+    "setup_ws_ns": 0.7372,
+    "hold_ws_ns": 0.0658,
+    "utilization": 0.622087
+  },
+  "reproduce": "on the tree of 2401643 (its src/config.json names src/pe_dly.sdc as PNR_SDC_FILE and SIGNOFF_SDC_FILE): python tt/tt_tool.py --create-user-config --ihp; --harden --ihp; --create-tt-submission --ihp; precheck and make -B GATES=yes in the Tiny Tapeout container",
+  "notes": "Local run of the Tiny Tapeout flow, not the GitHub workflow. The flow setup is not the one of src/config.json in this tree: it reads src/pe_dly.sdc as a user SDC (false paths through input A1 of every bypass multiplexer and through the calibration chain), which Tiny Tapeout has not accepted yet, and has a setup slack margin of 3.5 ns in the two repair steps; resolved.json is the flow's resolved configuration (machine paths). STA with the flow default 4 ns input and output delays and one RC corner. The logs come from three invocations: summary_1113_2117.txt (config, flow, submission; config.log, gds.log.xz), summary_1113_2310.txt (submission and gate level; submission.log, gl.log) and summary_1114_0910.txt (precheck; precheck.log). precheck_1113_2310_unfinished.log is a first precheck started with the gate-level run; it ends in the DRC derivations without a verdict and has no line in its summary, why it stopped is not recorded. The precheck log does not print a hash of the GDS; tt_submission/ of the work tree held the GDS of artifacts.md5 with a file time of 2026-11-13 23:10, before the precheck of 2026-11-14. metrics_key.txt holds the keys of physical_422ec10/metrics_key.txt and seven more, taken from metrics.csv by a script, not by hand. gds.log is xz-compressed (3.6 MB raw; its SHA-256 before compression is in artifacts.md5, with the MD5 of the powered netlist, the three SDF files and the SPEF). The full STA path reports, the GDS, the netlist, the SDF and SPEF files are outside the repository.",
+  "files": {
+    "physical_h4d_2401643/artifacts.md5": "d102e137742bd9a3ebb8d884e42ebad69b34a5a604f4706df6e5fdfd54e72c81",
+    "physical_h4d_2401643/commit_id.json": "149d86c67a9adfbf624ca5ee0a8a9b8141d71ff2cac56958b7890687adf4d525",
+    "physical_h4d_2401643/config.log": "a46e164710e913426f660366b14d47de0cb5c976f9fb47f8897fb1938073da5e",
+    "physical_h4d_2401643/gds.log.xz": "4f6d81d9b43f984d3e48624cc3edfb026009789ac7d953180ee0eb6ac0cdf120",
+    "physical_h4d_2401643/gl.log": "7bf9b15ce1cb72fa8c48308cdbaa91f54ff6ed5406824c369e1ffabc702eabad",
+    "physical_h4d_2401643/metrics.csv": "ac1c030533e3fc3cff6c18c6776efc252d96f4245865d473d2354b76fcc6beb3",
+    "physical_h4d_2401643/metrics_key.txt": "f9eaa86bea197ec0f15af237bf6ae7f546089fe71fb2aafc6d3cd48f8c92f973",
+    "physical_h4d_2401643/precheck.log": "306aba0055e8d10c7f8aabe53ba7f29ebdb4ecad30bf335e602e87267c5d6f4e",
+    "physical_h4d_2401643/precheck_1113_2310_unfinished.log": "977a5b376decefeef91de931143acf64b7c389c5faf9aede994ef796f01d21e6",
+    "physical_h4d_2401643/resolved.json": "36a7f99b2a8d13fbacc5c1c37501a3e378a05db61d90acac9aebc438b94e5be7",
+    "physical_h4d_2401643/sta_checks_nom_fast_1p32V_m40C.rpt": "5a9aa80e4fe2996029a5c568f66604384c7768ba994cc3d6b997470b21b72e44",
+    "physical_h4d_2401643/sta_checks_nom_slow_1p08V_125C.rpt": "4174ee25640f23ff960903ae2d178234a82c2a805caebc9a1bf72ae2d3e6abdc",
+    "physical_h4d_2401643/sta_checks_nom_typ_1p20V_25C.rpt": "282fd031c67a9bdf150d6287f5e007277c7807056107b19a8d6a4343d218e021",
+    "physical_h4d_2401643/sta_summary.rpt": "71962c48d86eddb3d791ab686cfaef4c6a0e5c237c99a839a919f66e487b3dbf",
+    "physical_h4d_2401643/submission.log": "01cc2dd00320bff434fd3c96bd1eeb15aed34fb459bcf5cb1ef44c72165ac5a8",
+    "physical_h4d_2401643/summary_1113_2117.txt": "7c9b93618ca988ffab91b7751c38499c32cc84452f4781aef4e0d3ef0626a7a6",
+    "physical_h4d_2401643/summary_1113_2310.txt": "41230f10be7f8db5f484c4130d8852af2608a66576db67b1fa4271f34f2c1bb9",
+    "physical_h4d_2401643/summary_1114_0910.txt": "ee0de42998f182b78a4b7d11af502599015e2eb78a7573417c3db3bdfcc7632e",
+    "physical_h4d_2401643/synthesis-stats.txt": "7bea402b22a44b2161fa6900d700eb7b8fa195033f7eae5055762996cf35f2e3"
+  },
+  "outside": [
+    {
+      "path": "04_LOCAL_FLOW/h4d_2401643/final/nl/tt_um_taehyun9999_protocol_emulator.nl.v",
+      "size": 5329750,
+      "sha256": "e11be44ab706c97e1703c67a21ebf8130c46d82a604719b22bd7d2893386dcb4"
+    },
+    {
+      "path": "04_LOCAL_FLOW/h4d_2401643/final/gds/tt_um_taehyun9999_protocol_emulator.gds",
+      "size": 27974118,
+      "sha256": "70af95b3b6916e008198fbabc76f3249fa806d28f3dccd4893e84d98bb0da2ab"
+    },
+    {
+      "path": "04_LOCAL_FLOW/h4d_2401643/57-openroad-stapostpnr/*/max.rpt, min.rpt",
+      "note": "full STA path reports, 12 to 24 MB per corner, not hashed here"
+    }
+  ]
+}

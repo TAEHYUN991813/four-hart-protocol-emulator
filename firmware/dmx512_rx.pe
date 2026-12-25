@@ -1,0 +1,181 @@
+; DMX512 fixture, slot 512개까지 수신: hart 1 이 P1 에서 받아 공유 SRAM page 2, 3 에 저장하고, hart 0 은 호스트가 FIFO 로 요청한 채널을 돌려줌
+; Hart 1 (label hart1): fixture, as in dmx.pe, with 1 to 512 channels from any start
+; address. Hart 0: reader, answers the host's requests for channels through the FIFO; hart 1
+; never touches the FIFO, so the host's speed cannot hold the line's. Run both (CTRL 3), or
+; the fixture alone (CTRL 2). The controller is dmx512_tx.pe, on the other core or another
+; chip. 250 kbit/s: one bit is 100 ticks (4 us). P1 is an input (from the RO pin of an RS-485
+; transceiver).
+;
+; Channel k (1..512, k = 1 at the start address) is byte 0x1FF + k of the shared SRAM: pages
+; 2 and 3. Channels 1..128 are the frame buffer, which the host also reads with CAP_R (core 0).
+; Data memory (host DATA_W before the run, DATA_R at any time):
+;   0x04 FADRH, 0x05 FADRL  start address 1..512 (0: 1)
+;   0x06 FCNT, 0x0C FCNTH   channels 1..512; 0 or more than 512: 512
+;   0x07 FPKT   counts packets with start code 0 (mod 256), at their start code
+;   0x08 FALT   counts packets with another start code (ignored)
+;   0x09 FERR   counts framing errors (first stop bit low, not a break)
+;   0x0A, 0x0B  slots to skip (start address - 1)
+;   0x10..0x1E  a copy of channels 1..15. Channel 1, bits 7..2, also goes to gpo (uo[7:2])
+; Host FIFO requests: kh kl len: the chip sends channels k = {kh, kl} to k + len - 1 (len 0:
+;   256 bytes), 0 for a channel outside 1..512.
+.equ RX, 1
+.equ BIT, 100             ; ticks per bit (4 us)
+.equ HALF, 50
+.equ FADRH, 0x04
+.equ FADRL, 0x05
+.equ FCNT, 0x06
+.equ FPKT, 0x07
+.equ FALT, 0x08
+.equ FERR, 0x09
+.equ FSKH, 0x0A
+.equ FSKL, 0x0B
+.equ FCNTH, 0x0C
+.equ FOUT, 0x10
+.equ BRKDET, 2000         ; 80 us of low is a break (a receiver must take 88 us)
+.equ BRKREST, 1050        ; the rest of BRKDET after a slot of zeros (9.5 bits seen)
+
+; ================= hart 0: reader
+; r0 value, r3:r2 address in the shared SRAM, r4 bytes left
+; All channels to 0 first (41 us, less than the break before the first slot).
+        ldi r0, 0
+        ldi r2, 0
+s_clr:  stx r0, 2:[r2]
+        stx r0, 3:[r2]
+        addi r2, 1
+        jnz s_clr
+s_req:  rxb r3
+        rxb r2
+        rxb r4
+        cmpi r3, 3
+        jc s_n1
+        ldi r3, 0x10          ; far beyond 512
+s_n1:   addi r2, -1           ; address 0x1FF + k
+        jc s_n2
+        addi r3, -1
+s_n2:   addi r3, 2
+s_byte: ldi r0, 0
+        cmpi r3, 2
+        jnz s_p3
+        ldx r0, 2:[r2]
+s_p3:   cmpi r3, 3
+        jnz s_out
+        ldx r0, 3:[r2]
+s_out:  txb r0
+        addi r2, 1
+        jnc s_n3
+        addi r3, 1
+s_n3:   djnz r4, s_byte
+        jmp s_req
+
+; ================= hart 1: fixture
+; r0 slot byte, r1 bit count, r6:r3 address of the channel, r4:r5 slots to skip, then
+; channels left, r7 temp
+hart1:  ld r4, FADRH
+        ld r5, FADRL
+        mov r6, r4
+        or r6, r5
+        jz f_a0               ; address 0: as 1
+        addi r5, -1           ; skip = address - 1
+        jc f_a0
+        addi r4, -1
+f_a0:   st r4, FSKH
+        st r5, FSKL
+        ld r4, FCNTH
+        ld r5, FCNT
+        cmpi r4, 2
+        jc f_c0               ; below 512
+        ldi r4, 2             ; 512, or more: 512
+        ldi r5, 0
+f_c0:   mov r6, r4
+        or r6, r5
+        jnz f_c1
+        ldi r4, 2             ; 0: 512
+f_c1:   st r4, FCNTH
+        st r5, FCNT
+; find a break: a low of at least BRKDET ticks
+f_hunt: waitp RX, 1
+f_h1:   waitp RX, 0
+        tset BRKDET
+        waitp.to RX, 1        ; Z = 1: still low when the timer ran out
+        jnz f_h1
+f_brk:  waitp RX, 1           ; end of the break, mark after break
+        call f_rx             ; start code
+        jz f_bad
+        test r0, r0
+        jnz f_alt
+        ld r7, FPKT
+        addi r7, 1
+        st r7, FPKT
+        ld r4, FSKH
+        ld r5, FSKL
+f_skip: mov r6, r4
+        or r6, r5
+        jz f_t0
+        call f_rx
+        jz f_bad
+        addi r5, -1           ; not yet at the start address
+        jc f_skip
+        addi r4, -1
+        jmp f_skip
+f_t0:   ld r4, FCNTH
+        ld r5, FCNT
+        ldi r3, 0
+        ldi r6, 2
+f_take: call f_rx
+        jz f_bad
+        cmpi r6, 2
+        jnz f_p3
+        stx r0, 2:[r3]
+        cmpi r3, 15
+        jnc f_next
+        mov r7, r3            ; channels 1..15 also in the data memory
+        addi r7, FOUT
+        st r0, [r7]
+        test r3, r3
+        jnz f_next
+        shr r0
+        shr r0
+        gpo r0                ; first channel, bits 7..2
+        jmp f_next
+f_p3:   stx r0, 3:[r3]
+f_next: addi r3, 1
+        jnc f_n1
+        addi r6, 1
+f_n1:   addi r5, -1
+        jc f_n2
+        addi r4, -1
+f_n2:   mov r7, r4
+        or r7, r5
+        jnz f_take
+        jmp f_hunt            ; all channels taken: wait for the next break
+f_alt:  ld r7, FALT           ; another start code: the packet is not for dimmers
+        addi r7, 1
+        st r7, FALT
+        jmp f_hunt
+; first stop bit low: a break when the slot read as 0 and the line stays low
+f_bad:  test r0, r0
+        jnz f_ferr
+        tset BRKREST
+        waitp.to RX, 1
+        jz f_brk
+f_ferr: ld r7, FERR
+        addi r7, 1
+        st r7, FERR
+        jmp f_hunt
+
+; One slot into r0, sampled in the middle of each bit from the falling edge of the start
+; bit. Z = 1 when the first stop bit is low. A start bit that is high again in its middle
+; is a glitch and is skipped.
+f_rx:   waitp RX, 0
+        tset HALF
+        twait
+        tset BIT
+        shin r7, RX
+        jnz f_rx
+        ldi r1, 8
+f_rb:   twait
+        shin.lsb r0, RX
+        djnz r1, f_rb
+        twait
+        shin r7, RX
+        ret

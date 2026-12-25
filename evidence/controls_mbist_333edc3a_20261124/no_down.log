@@ -1,0 +1,45 @@
+rm -f results.xml
+"make" -f Makefile.mbist results.xml
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/no_down.Jt6y/test' 들어감
+mkdir -p sim_build/mbist_fault
+/usr/bin/iverilog -o sim_build/mbist_fault/sim.vvp -s tb_mbist -g2012 -DNODUMP -f sim_build/mbist_fault/cmds.f  /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/no_down.Jt6y/test/../src/pe_mbist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/no_down.Jt6y/test/../src/pe_mbist_col.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/no_down.Jt6y/test/tb_mbist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/no_down.Jt6y/test/sram_fault_bm_bist.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_mbist COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_step_down_order COCOTB_TOPLEVEL=tb_mbist TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /home/th/.local/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/mbist_fault/sim.vvp   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1795443048
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/.local/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/dash/testing/plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+                                                        Please use the pytest.hookimpl(tryfirst=True) decorator instead
+                                                         to configure the hooks.
+                                                         See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+                                                          @pytest.mark.tryfirst
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_mbist.test_step_down_order (1/1)
+                                                            CFid with the aggressor above the victim: only a down element sees it with one background.
+102602.00ns INFO     cocotb.tb_mbist                    ROW down order | macro 1 (512) | C- 1bg | pass | - | 5124 clocks | model FAIL | CFid(a=10,b=10,a2=5,b2=1,v=0)
+102602.00ns WARNING  .._down_order.test_step_down_order down order CFid(a=10,b=10,a2=5,b2=1,v=0): RTL differs from tools/march_model.py (RTL, model): {'fail': (False, True), 'count': (0, 1), 'el': (0, 4), 'addr': (0, 5), 'syn': (0, 2), 'bit': (0, 1)}
+                                                        assert not {'fail': (False, True), 'count': (0, 1), 'el': (0, 4), 'addr': (0, 5), ...}
+                                                        Traceback (most recent call last):
+                                                          File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/no_down.Jt6y/test/test_mbist.py", line 250, in test_step_down_order
+                                                            got = await fault_case(dut, "down order", 1, F(mm.CFID, 10, 10, 5, 1, v=0), 0, False)
+                                                          File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/no_down.Jt6y/test/test_mbist.py", line 127, in fault_case
+                                                            compare(got, exp, f"{name} {f}")
+                                                          File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/no_down.Jt6y/test/test_mbist.py", line 111, in compare
+                                                            assert not bad, f"{what}: RTL differs from tools/march_model.py (RTL, model): {bad}"
+                                                        AssertionError: down order CFid(a=10,b=10,a2=5,b2=1,v=0): RTL differs from tools/march_model.py (RTL, model): {'fail': (False, True), 'count': (0, 1), 'el': (0, 4), 'addr': (0, 5), 'syn': (0, 2), 'bit': (0, 1)}
+                                                        assert not {'fail': (False, True), 'count': (0, 1), 'el': (0, 4), 'addr': (0, 5), ...}
+102602.00ns WARNING  cocotb.regression                  test_mbist.test_step_down_order failed
+102602.00ns INFO     cocotb.regression                  *****************************************************************************************
+                                                        ** TEST                             STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        *****************************************************************************************
+                                                        ** test_mbist.test_step_down_order   FAIL      102602.00           0.52     198900.44  **
+                                                        *****************************************************************************************
+                                                        ** TESTS=1 PASS=0 FAIL=1 SKIP=0                102602.00           0.53     194571.01  **
+                                                        *****************************************************************************************
+make[1]: *** [/home/th/.local/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: results.xml] 오류 1
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/99_KEPT_20261122/ctl_mbist_rerun/no_down.Jt6y/test' 나감
+make: *** [/home/th/.local/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] 오류 2

@@ -1,0 +1,111 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_eth/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_eth/test/../src -f sim_build/rtl/cmds.f  /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_eth/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_eth/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_eth/test/../src/project.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_eth/test/../src/pe_core.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_eth/test/../src/pe_hart_regs.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_eth/test/../src/pe_ffmem.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_eth/test/../src/pe_progmem.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_eth/test/../src/pe_fifo.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_eth/test/../src/pe_capture.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_eth/test/../src/pe_host_spi.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_eth/test/../src/pe_eth_tx.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_eth/test/../src/pe_eth_rx.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_eth/test/../src/pe_usb_fs.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_eth/test/../src/pe_pel.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_eth/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_eth COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /home/th/.local/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1794495105
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/.local/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/dash/testing/plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+                                                        Please use the pytest.hookimpl(tryfirst=True) decorator instead
+                                                         to configure the hooks.
+                                                         See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+                                                          @pytest.mark.tryfirst
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_eth.test_eth_frame_and_link_pulses (1/9)
+   180.00ns WARNING  py.warnings                        /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_eth/test/test_eth.py:41: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(sig)
+257720.00ns INFO     cocotb.tb                          decoded 576 bits, 72 bytes
+257720.00ns INFO     cocotb.tb                          edge deviation from 50 ns grid: min 0.0 ps, max 0.0 ps
+257720.00ns INFO     cocotb.tb                          edge gaps: min 50000.0 ps, max 100000.0 ps
+257720.00ns INFO     cocotb.tb                          TP_IDL: 300000.0 ps after the last cell, 300000.0 ps after the last rising edge
+33257720.00ns INFO     cocotb.tb                          link pulses (start ms, width ns): [(16.0, 100.0), (32.0, 100.0)]
+33257720.00ns INFO     cocotb.tb                          TP_IDL start to first pulse 16.0 ms, pulse period 16.0 ms
+33337280.00ns INFO     cocotb.tb                          decoded 168 bits, 21 bytes
+33337280.00ns INFO     cocotb.tb                          edge deviation from 50 ns grid: min 0.0 ps, max 0.0 ps
+33337280.00ns INFO     cocotb.tb                          edge gaps: min 50000.0 ps, max 100000.0 ps
+33337280.00ns INFO     cocotb.tb                          TP_IDL: 300000.0 ps after the last cell, 350000.0 ps after the last rising edge
+33337280.00ns INFO     cocotb.regression                  test_eth.test_eth_frame_and_link_pulses passed
+33337280.00ns INFO     cocotb.regression                  running test_eth.test_eth_disabled_drives_nothing (2/9)
+53693900.00ns INFO     cocotb.tb                          decoded 576 bits, 72 bytes
+53693900.00ns INFO     cocotb.tb                          edge deviation from 50 ns grid: min 0.0 ps, max 0.0 ps
+53693900.00ns INFO     cocotb.tb                          edge gaps: min 50000.0 ps, max 100000.0 ps
+53693900.00ns INFO     cocotb.tb                          TP_IDL: 300000.0 ps after the last cell, 300000.0 ps after the last rising edge
+78731080.00ns INFO     cocotb.regression                  test_eth.test_eth_disabled_drives_nothing passed
+78731080.00ns INFO     cocotb.regression                  running test_eth.test_eth_busy_blocks_buffer_writes (3/9)
+                                                              Neither ETH_W nor a capture entry may change the frame while it is being sent.
+78990880.00ns INFO     cocotb.tb                          decoded 576 bits, 72 bytes
+78990880.00ns INFO     cocotb.tb                          edge deviation from 50 ns grid: min 0.0 ps, max 0.0 ps
+78990880.00ns INFO     cocotb.tb                          edge gaps: min 50000.0 ps, max 100000.0 ps
+78990880.00ns INFO     cocotb.tb                          TP_IDL: 300000.0 ps after the last cell, 300000.0 ps after the last rising edge
+79077840.00ns INFO     cocotb.tb                          decoded 136 bits, 17 bytes
+79077840.00ns INFO     cocotb.tb                          edge deviation from 50 ns grid: min 0.0 ps, max 0.0 ps
+79077840.00ns INFO     cocotb.tb                          edge gaps: min 50000.0 ps, max 100000.0 ps
+79077840.00ns INFO     cocotb.tb                          TP_IDL: 300000.0 ps after the last cell, 300000.0 ps after the last rising edge
+79077840.00ns INFO     cocotb.regression                  test_eth.test_eth_busy_blocks_buffer_writes passed
+79077840.00ns INFO     cocotb.regression                  running test_eth.test_eth_tx_length_over_128_is_ignored (4/9)
+                                                              ETH_TX with a length above the 128-byte buffer sends nothing.
+79494520.00ns INFO     cocotb.tb                          decoded 576 bits, 72 bytes
+79494520.00ns INFO     cocotb.tb                          edge deviation from 50 ns grid: min 0.0 ps, max 0.0 ps
+79494520.00ns INFO     cocotb.tb                          edge gaps: min 50000.0 ps, max 100000.0 ps
+79494520.00ns INFO     cocotb.tb                          TP_IDL: 300000.0 ps after the last cell, 350000.0 ps after the last rising edge
+79494520.00ns INFO     cocotb.regression                  test_eth.test_eth_tx_length_over_128_is_ignored passed
+79494520.00ns INFO     cocotb.regression                  running test_eth.test_eth_tx_appends_fcs (5/9)
+                                                              ETH_CFG bit 2: the buffer holds the frame without its FCS, the chip computes the
+79743620.00ns INFO     cocotb.tb                          decoded 576 bits, 72 bytes
+79743620.00ns INFO     cocotb.tb                          edge deviation from 50 ns grid: min 0.0 ps, max 0.0 ps
+79743620.00ns INFO     cocotb.tb                          edge gaps: min 50000.0 ps, max 100000.0 ps
+79743620.00ns INFO     cocotb.tb                          TP_IDL: 300000.0 ps after the last cell, 300000.0 ps after the last rising edge
+79828180.00ns INFO     cocotb.tb                          decoded 200 bits, 25 bytes
+79828180.00ns INFO     cocotb.tb                          edge deviation from 50 ns grid: min 0.0 ps, max 0.0 ps
+79828180.00ns INFO     cocotb.tb                          edge gaps: min 50000.0 ps, max 100000.0 ps
+79828180.00ns INFO     cocotb.tb                          TP_IDL: 300000.0 ps after the last cell, 350000.0 ps after the last rising edge
+80059100.00ns INFO     cocotb.regression                  test_eth.test_eth_tx_appends_fcs passed
+80059100.00ns INFO     cocotb.regression                  running test_eth.test_eth_tx_full_128_byte_buffer (6/9)
+                                                              The whole 128-byte buffer goes out: a 128-byte frame with its own FCS, and a
+80507360.00ns INFO     cocotb.tb                          decoded 1088 bits, 136 bytes
+80507360.00ns INFO     cocotb.tb                          edge deviation from 50 ns grid: min 0.0 ps, max 0.0 ps
+80507360.00ns INFO     cocotb.tb                          edge gaps: min 50000.0 ps, max 100000.0 ps
+80507360.00ns INFO     cocotb.tb                          TP_IDL: 300000.0 ps after the last cell, 350000.0 ps after the last rising edge
+80865440.00ns INFO     cocotb.tb                          decoded 880 bits, 110 bytes
+80865440.00ns INFO     cocotb.tb                          edge deviation from 50 ns grid: min 0.0 ps, max 0.0 ps
+80865440.00ns INFO     cocotb.tb                          edge gaps: min 50000.0 ps, max 100000.0 ps
+80865440.00ns INFO     cocotb.tb                          TP_IDL: 300000.0 ps after the last cell, 350000.0 ps after the last rising edge
+80865440.00ns INFO     cocotb.regression                  test_eth.test_eth_tx_full_128_byte_buffer passed
+80865440.00ns INFO     cocotb.regression                  running test_eth.test_eth_soft_reset_stops_frame (7/9)
+                                                              A soft reset in the middle of a frame ends it at once: TD+ and TD- are both low
+81389800.01ns INFO     cocotb.tb                          soft reset 200 ns after the last line edge, 133 edges during the CTRL transfer, 0 after it
+81849860.01ns INFO     cocotb.tb                          decoded 1088 bits, 136 bytes
+81849860.01ns INFO     cocotb.tb                          edge deviation from 50 ns grid: min 0.0 ps, max 0.0 ps
+81849860.01ns INFO     cocotb.tb                          edge gaps: min 50000.0 ps, max 100000.0 ps
+81849860.01ns INFO     cocotb.tb                          TP_IDL: 300000.0 ps after the last cell, 350000.0 ps after the last rising edge
+81849860.01ns INFO     cocotb.regression                  test_eth.test_eth_soft_reset_stops_frame passed
+81849860.01ns INFO     cocotb.regression                  running test_eth.test_eth_link_pulse_timing_exact (8/9)
+                                                              Link pulses with no frame since power-on, to the clock. The first pulse starts on
+114854940.01ns INFO     cocotb.tb                          link pulses after reset (clocks from the first edge, width ns): [(799999.0, 100.0), (1599999.0, 100.0)]
+114854940.01ns INFO     cocotb.regression                  test_eth.test_eth_link_pulse_timing_exact passed
+114854940.01ns INFO     cocotb.regression                  running test_eth.test_eth_soft_reset_idle_at_any_phase (9/9)
+                                                               A soft reset leaves TD+ and TD- low from the next clock wherever it falls: in a
+132686080.01ns INFO     cocotb.regression                  test_eth.test_eth_soft_reset_idle_at_any_phase passed
+132686080.01ns INFO     cocotb.regression                  *********************************************************************************************************
+                                                           ** TEST                                             STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                           *********************************************************************************************************
+                                                           ** test_eth.test_eth_frame_and_link_pulses           PASS    33337280.00         101.37     328865.27  **
+                                                           ** test_eth.test_eth_disabled_drives_nothing         PASS    45393800.00         137.52     330094.10  **
+                                                           ** test_eth.test_eth_busy_blocks_buffer_writes       PASS      346760.00           1.27     272514.73  **
+                                                           ** test_eth.test_eth_tx_length_over_128_is_ignored   PASS      416680.00           1.47     282698.69  **
+                                                           ** test_eth.test_eth_tx_appends_fcs                  PASS      564580.00           2.07     273245.92  **
+                                                           ** test_eth.test_eth_tx_full_128_byte_buffer         PASS      806340.00           3.02     266682.85  **
+                                                           ** test_eth.test_eth_soft_reset_stops_frame          PASS      984420.00           3.42     287546.10  **
+                                                           ** test_eth.test_eth_link_pulse_timing_exact         PASS    33005080.00         105.69     312274.31  **
+                                                           ** test_eth.test_eth_soft_reset_idle_at_any_phase    PASS    17831140.00          64.08     278260.20  **
+                                                           *********************************************************************************************************
+                                                           ** TESTS=9 PASS=9 FAIL=0 SKIP=0                             132686080.01         419.93     315971.48  **
+                                                           *********************************************************************************************************
+make[1]: 디렉터리 '/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_eth/test' 나감

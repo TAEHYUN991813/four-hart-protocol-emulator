@@ -1,0 +1,55 @@
+2026-12-23 14:57:48 waiting until at most 7 vvp run (the regression frees one place)
+2026-12-23 15:37:00 start, PGID 95091, first tie_rsts_d alone
+2026-12-23 15:37:00 first done 0 s, maxrss 41292 kB (time -v of the whole first run), JOBS 7 for the other 7: mutant         lemma            main             bmc          seconds  verdict tie_rsts_d     missing          missing          -                  0  ERROR  <-- unexpected 1 unexpected 
+2026-12-23 15:37:00 waiting for GO_REST (the director: the regression is over)
+2026-12-23 16:20:35 wm runner stopped (it waited for GO_REST); first try of tie_rsts_d was a source-gate ERROR in 0 s, moved to attempt1_srcgate/; wm2 starts
+2026-12-23 16:20:35 wm2 start, PGID 103118, one at a time: tie_rsts_d nor_nand_uo6 swap_txsr0 swap_gpo swap_paddr0 swap_p1addr0 swap_shmwe and_or_shm1we
+2026-12-23 16:20:35 start tie_rsts_d (vvp 7, mine 0, MemAvailable 52068 MB)
+2026-12-23 17:10:25 window-mini back; WSL uptime under 2 min, no runner or proof process left; tie_rsts_d log stops at start (no result); the share moved to linux-mini lm5, nothing more runs here
+2026-12-23 17:40:19 wm3 start, PGID 2848: identity tie_rsts_d nor_nand_uo6 swap_txsr0 swap_gpo swap_paddr0 swap_p1addr0 swap_shmwe, then and_or_shm1we
+2026-12-23 17:40:19 start identity (vvp 0, mine 0, rss 11 MB)
+2026-12-23 17:40:41 start tie_rsts_d (vvp 0, mine 2, rss 373 MB)
+2026-12-23 17:41:01 start nor_nand_uo6 (vvp 0, mine 4, rss 994 MB)
+2026-12-23 17:41:23 start swap_txsr0 (vvp 0, mine 6, rss 1603 MB)
+2026-12-23 17:41:34 wm3 stopped after 1 min (it counted two processes per run, so it would hold 4 runs, not 8); its first two starts moved to attempt_wm3_count/; wm4 starts
+2026-12-23 17:41:34 wm4 start, PGID 3427: identity tie_rsts_d nor_nand_uo6 swap_txsr0 swap_gpo swap_paddr0 swap_p1addr0 swap_shmwe, then and_or_shm1we
+2026-12-23 17:41:34 start identity (vvp 0, mine 0, rss 11 MB)
+2026-12-23 17:41:56 start tie_rsts_d (vvp 0, mine 1, rss 250 MB)
+2026-12-23 17:42:16 start nor_nand_uo6 (vvp 0, mine 2, rss 757 MB)
+2026-12-23 17:42:37 start swap_txsr0 (vvp 0, mine 3, rss 1686 MB)
+2026-12-23 17:42:59 start swap_gpo (vvp 0, mine 4, rss 1966 MB)
+2026-12-23 17:43:19 start swap_paddr0 (vvp 0, mine 5, rss 3135 MB)
+2026-12-23 17:43:41 start swap_p1addr0 (vvp 0, mine 6, rss 3623 MB)
+2026-12-23 17:44:01 start swap_shmwe (vvp 0, mine 7, rss 4001 MB)
+2026-12-23 17:46:18 wm4 stopped after 7 min: the leftover processes of wm3 (session 2848, own timeout groups) ran until 17:47 into the same mutants_wm3 folders; all moved to attempt_wm4_mixed/, no result counted; wm5 starts with mutants_wm5
+2026-12-23 17:46:18 wm5 start, PGID 5072: identity tie_rsts_d nor_nand_uo6 swap_txsr0 swap_gpo swap_paddr0 swap_p1addr0 swap_shmwe, then and_or_shm1we
+2026-12-23 17:46:18 start identity (vvp 0, mine 0, rss 11 MB)
+2026-12-23 17:46:40 start tie_rsts_d (vvp 0, mine 1, rss 266 MB)
+2026-12-23 17:47:01 start nor_nand_uo6 (vvp 0, mine 2, rss 724 MB)
+2026-12-23 17:47:21 start swap_txsr0 (vvp 0, mine 3, rss 1501 MB)
+2026-12-23 17:47:43 start swap_gpo (vvp 0, mine 4, rss 2157 MB)
+2026-12-23 17:48:04 start swap_paddr0 (vvp 0, mine 5, rss 3168 MB)
+2026-12-23 17:48:24 start swap_p1addr0 (vvp 0, mine 6, rss 3460 MB)
+2026-12-23 17:48:46 start swap_shmwe (vvp 0, mine 7, rss 4355 MB)
+2026-12-23 18:20:15 end identity maxrss 854360 kB: identity       proved           proved           -               2037  PASS
+2026-12-23 18:20:42 start and_or_shm1we (vvp 0, mine 7, rss 1047 MB)
+2026-12-23 18:24:00 end swap_p1addr0 maxrss 856036 kB: swap_p1addr0   proved           cex@0            -               2136  KILLED-CEX
+2026-12-23 18:24:49 end tie_rsts_d maxrss 854472 kB: tie_rsts_d     cex@43           cex@7            -               2289  KILLED-CEX
+2026-12-23 18:47:31 end swap_paddr0 maxrss 1540776 kB: swap_paddr0    proved           cex@77           -               3567  KILLED-CEX
+2026-12-23 18:58:21 end swap_txsr0 maxrss 1964836 kB: swap_txsr0     proved           cex@71           -               4260  KILLED-CEX
+2026-12-23 18:58:50 end swap_gpo maxrss 2005904 kB: swap_gpo       proved           cex@81           -               4267  KILLED-CEX
+2026-12-23 19:29:07 end nor_nand_uo6 maxrss 1707188 kB: nor_nand_uo6   proved           cex@83           -               6126  KILLED-CEX
+2026-12-23 21:48:05 end swap_shmwe maxrss 2785968 kB: swap_shmwe     proved           undecided        no trace       13458  KILLED-UNDECIDED
+2026-12-23 22:39:15 end and_or_shm1we maxrss 2911812 kB: and_or_shm1we  proved           undecided        no trace       14593  KILLED-UNDECIDED
+2026-12-23 22:39:15 MUT_WM_DONE
+mutant         lemma            main             bmc          seconds  verdict
+identity       proved           proved           -               2037  PASS
+tie_rsts_d     cex@43           cex@7            -               2289  KILLED-CEX
+nor_nand_uo6   proved           cex@83           -               6126  KILLED-CEX
+swap_txsr0     proved           cex@71           -               4260  KILLED-CEX
+swap_gpo       proved           cex@81           -               4267  KILLED-CEX
+swap_paddr0    proved           cex@77           -               3567  KILLED-CEX
+swap_p1addr0   proved           cex@0            -               2136  KILLED-CEX
+swap_shmwe     proved           undecided        no trace       13458  KILLED-UNDECIDED
+and_or_shm1we  proved           undecided        no trace       14593  KILLED-UNDECIDED
+all as expected

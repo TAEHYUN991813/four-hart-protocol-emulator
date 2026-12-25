@@ -1,0 +1,85 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/../src/project.v /home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/../src/pe_core.v /home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/../src/pe_pad.v /home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/../src/pe_tickgen.v /home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/../src/pe_hart_regs.v /home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/../src/pe_ffmem.v /home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/../src/pe_rf.v /home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/../src/pe_shm.v /home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/../src/pe_progmem.v /home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/../src/pe_progmem1k.v /home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/../src/pe_fifo.v /home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/../src/pe_capture.v /home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/../src/pe_hostif.v /home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/../src/pe_pel.v /home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/../src/pe_dly.v /home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/../src/pe_dbg.v /home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/../src/pe_mbist.v /home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/../src/pe_mbist_col.v /home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/../src/pe_pblock.v /home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/../src/pe_pulse.v /home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/../src/pe_frule.v /home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/../src/pe_sym.v /home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_hdq_ext COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798164184
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_hdq_ext.test_hdq_ext_host_cross (1/10)
+                                                            Eight reads, the half of the 16 combinations of the ends of t(RSPS), t(DW1), t(DW0) and
+  5180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/hdq_host.pe sha256=eac979a3a907ab0c words=62 defines=0
+  5180.00ns WARNING  py.warnings                        /home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/test_hdq.py:76: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await First(Edge(self.dut.uio_oe), Edge(self.dut.uio_out))
+456960.00ns INFO     cocotb.tb                          HDQ hdq_host.pe: 62 words
+31944820.00ns INFO     cocotb.tb                          HDQ ext host cross: PASS, times (min, max) in us {'B': (250.16, 250.16), 'BR': (60.2, 60.2), 'HW1': (41.12, 41.12), 'HW0': (122.0, 122.12), 'CYCH': (200.32, 200.48)}
+31969440.00ns INFO     cocotb.regression                  test_hdq_ext.test_hdq_ext_host_cross passed
+31969440.00ns INFO     cocotb.regression                  running test_hdq_ext.test_hdq_ext_host_queue (2/10)
+                                                              A read, a write, a read and a write put into the FIFO without waiting, with the slowest
+32426420.00ns INFO     cocotb.tb                          HDQ hdq_host.pe: 62 words
+47660460.00ns INFO     cocotb.tb                          HDQ ext host queue: last data fall to break [280.6, 280.6] us
+47660460.00ns INFO     cocotb.tb                          HDQ ext host queue: PASS, times (min, max) in us {'B': (250.16, 250.16), 'BR': (60.2, 60.2), 'HW1': (41.12, 41.12), 'HW0': (122.0, 122.12), 'CYCH': (200.32, 200.56)}
+47685060.00ns INFO     cocotb.regression                  test_hdq_ext.test_hdq_ext_host_queue passed
+47685060.00ns INFO     cocotb.regression                  running test_hdq_ext.test_hdq_ext_host_stops (3/10)
+                                                              The device stops after 7, 1, 6, 2, 5 and 4 data bits (0 and 3 are in test_hdq.py).
+48142040.00ns INFO     cocotb.tb                          HDQ hdq_host.pe: 62 words
+70225100.00ns INFO     cocotb.tb                          HDQ ext host stops: PASS, times (min, max) in us {'B': (250.16, 250.16), 'BR': (60.2, 60.2), 'HW1': (41.12, 41.12), 'HW0': (122.0, 122.12), 'CYCH': (200.32, 200.48)}
+70249720.00ns INFO     cocotb.regression                  test_hdq_ext.test_hdq_ext_host_stops passed
+70249720.00ns INFO     cocotb.regression                  running test_hdq_ext.test_hdq_ext_host_line_low (4/10)
+                                                              The line is held low from outside before a read, then from 150 us after the third data
+70706700.00ns INFO     cocotb.tb                          HDQ hdq_host.pe: 62 words
+84243060.00ns INFO     cocotb.tb                          HDQ ext host line low: PASS, times (min, max) in us {'B': (250.16, 2152.02), 'BR': (60.2, 60.2), 'HW1': (41.12, 41.12), 'HW0': (122.0, 122.12), 'CYCH': (200.32, 200.48)}
+84267680.00ns INFO     cocotb.regression                  test_hdq_ext.test_hdq_ext_host_line_low passed
+84267680.00ns INFO     cocotb.regression                  running test_hdq_ext.test_hdq_ext_host_late_rise (5/10)
+                                                              The line rises 4 us after its release: the chip's lows get 4 us longer on the line, the
+84272880.00ns WARNING  py.warnings                        /home/th/jane_sim/runs/r7_full/mods/test_hdq_ext/test/test_hdq_ext.py:51: DeprecationWarning: Use `signal.value_change` instead.
+                                                            await Edge(dut.uio_oe)
+84724660.00ns INFO     cocotb.tb                          HDQ hdq_host.pe: 62 words
+92184780.00ns INFO     cocotb.tb                          HDQ ext host late rise: PASS, times (min, max) in us {'B': (254.16, 254.16), 'BR': (56.2, 56.2), 'HW1': (45.12, 45.12), 'HW0': (126.0, 126.12), 'CYCH': (200.32, 200.56)}
+92209400.00ns INFO     cocotb.regression                  test_hdq_ext.test_hdq_ext_host_late_rise passed
+92209400.00ns INFO     cocotb.regression                  running test_hdq_ext.test_hdq_ext_device_no_break (6/10)
+                                                              Write, read, write, read after one break at the start, at the fastest bit rate.
+92848980.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/hdq_device.pe sha256=440a984a1b62045a words=44 defines=0
+93214380.00ns INFO     cocotb.tb                          HDQ hdq_device.pe: 44 words
+107390740.00ns INFO     cocotb.tb                          HDQ ext device no break: PASS, times (min, max) in us {'RSPS': (220.34, 220.36), 'DW1': (41.12, 41.12), 'DW0': (113.16, 113.16), 'CYCD': (220.36, 220.4)}
+107415360.00ns INFO     cocotb.regression                  test_hdq_ext.test_hdq_ext_device_no_break passed
+107415360.00ns INFO     cocotb.regression                  running test_hdq_ext.test_hdq_ext_device_break_bits (7/10)
+                                                               A write cut by a break of 190 us after each of 1 to 15 bits. The break starts at a drawn
+108420340.01ns INFO     cocotb.tb                          HDQ hdq_device.pe: 44 words
+141948140.01ns INFO     cocotb.tb                          HDQ ext device break bits: PASS, times (min, max) in us {'RSPS': (220.33, 220.33), 'DW1': (41.12, 41.12), 'DW0': (113.16, 113.16), 'CYCD': (220.36, 220.4)}
+141972760.01ns INFO     cocotb.regression                  test_hdq_ext.test_hdq_ext_device_break_bits passed
+141972760.01ns INFO     cocotb.regression                  running test_hdq_ext.test_hdq_ext_device_break_sweep (8/10)
+                                                               Reads cut by a break of 190 us that starts 1 to 219 us after the fall of the R/W bit, of
+142977740.01ns INFO     cocotb.tb                          HDQ hdq_device.pe: 44 words
+192083780.01ns INFO     cocotb.tb                          HDQ ext device break sweep: PASS, times (min, max) in us {'RSPS': (220.34, 220.36), 'DW1': (41.12, 41.12), 'DW0': (113.16, 113.16), 'CYCD': (220.36, 220.4)}
+192108400.01ns INFO     cocotb.regression                  test_hdq_ext.test_hdq_ext_device_break_sweep passed
+192108400.01ns INFO     cocotb.regression                  running test_hdq_ext.test_hdq_ext_device_long_gap (9/10)
+                                                               The line stays high for 12 ms inside a command, longer than the 16-bit timer of the hart
+193113380.01ns INFO     cocotb.tb                          HDQ hdq_device.pe: 44 words
+196565590.01ns WARNING  cocotb.regression                  test_hdq_ext.test_hdq_ext_device_long_gap failed
+196565590.01ns WARNING  cocotb.regression                  test_hdq_ext.test_hdq_ext_device_late_rise failed
+196565590.01ns INFO     cocotb.regression                  ******************************************************************************************************
+                                                           ** TEST                                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                           ******************************************************************************************************
+                                                           ** test_hdq_ext.test_hdq_ext_host_cross           PASS    31969440.00         756.26      42272.82  **
+                                                           ** test_hdq_ext.test_hdq_ext_host_queue           PASS    15715620.00         373.61      42064.33  **
+                                                           ** test_hdq_ext.test_hdq_ext_host_stops           PASS    22564660.00         534.25      42236.14  **
+                                                           ** test_hdq_ext.test_hdq_ext_host_line_low        PASS    14017960.00         315.62      44414.50  **
+                                                           ** test_hdq_ext.test_hdq_ext_host_late_rise       PASS     7941720.00         171.97      46180.92  **
+                                                           ** test_hdq_ext.test_hdq_ext_device_no_break      PASS    15205960.00         310.17      49024.11  **
+                                                           ** test_hdq_ext.test_hdq_ext_device_break_bits    PASS    34557400.00         696.26      49632.62  **
+                                                           ** test_hdq_ext.test_hdq_ext_device_break_sweep   PASS    50135640.00        1193.32      42013.63  **
+                                                           ** test_hdq_ext.test_hdq_ext_device_long_gap      FAIL     4457190.00          94.75      47043.96  **
+                                                           ** test_hdq_ext.test_hdq_ext_device_late_rise     FAIL           0.00           0.00           nan  **
+                                                           ******************************************************************************************************
+                                                           ** TESTS=10 PASS=8 FAIL=2 SKIP=0                         196565590.01        4446.24      44209.39  **
+                                                           ******************************************************************************************************
+make: *** [/home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Terminated

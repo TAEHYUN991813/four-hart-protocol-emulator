@@ -1,0 +1,97 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/runs/r7_full/mods/test_can_b500/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/../src/project.v /home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/../src/pe_core.v /home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/../src/pe_pad.v /home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/../src/pe_tickgen.v /home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/../src/pe_hart_regs.v /home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/../src/pe_ffmem.v /home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/../src/pe_rf.v /home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/../src/pe_shm.v /home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/../src/pe_progmem.v /home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/../src/pe_progmem1k.v /home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/../src/pe_fifo.v /home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/../src/pe_capture.v /home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/../src/pe_hostif.v /home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/../src/pe_pel.v /home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/../src/pe_dly.v /home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/../src/pe_dbg.v /home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/../src/pe_mbist.v /home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/../src/pe_mbist_col.v /home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/../src/pe_pblock.v /home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/../src/pe_pulse.v /home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/../src/pe_frule.v /home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/../src/pe_sym.v /home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_can_b500 COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798167333
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_can_b500.test_b500_rx_kd_rate (1/9)
+                                                            50 frames from the node at the KD240's rate and sample point: each recorded, each ACKed.
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/can_gen.pe sha256=69646096aa6438d9 words=520 defines=0
+   180.00ns WARNING  py.warnings                        /home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/test_can_gen.py:229: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(self.dut.p0)
+15747548.00ns INFO     cocotb.tb                          B500 rx at -0.79 %, SP 0.714: 50 frames recorded, 50 ACKed
+15762780.00ns INFO     cocotb.regression                  test_can_b500.test_b500_rx_kd_rate passed
+15762780.00ns INFO     cocotb.regression                  running test_can_b500.test_b500_host_during_rx (2/9)
+                                                              The board sequence: 20 frames out, then node frames with a host request pushed at a
+27486400.00ns INFO     cocotb.tb                          B500 20 frames out, all acknowledged
+28000480.00ns INFO     cocotb.tb                          B500 request at 0.5 node bits: node ACKed True, host bytes drained True, chip frame crc ok True, records ['0x1', '0x81'], own frame done by record
+28566840.00ns INFO     cocotb.tb                          B500 request at 1 node bits: node ACKed True, host bytes drained True, chip frame crc ok True, records ['0x1', '0x81'], own frame done by record
+29087280.00ns INFO     cocotb.tb                          B500 request at 2 node bits: node ACKed True, host bytes drained True, chip frame crc ok True, records ['0x1', '0x81'], own frame done by record
+29637680.00ns INFO     cocotb.tb                          B500 request at 5 node bits: node ACKed True, host bytes drained True, chip frame crc ok True, records ['0x1', '0x81'], own frame done by record
+30135680.00ns INFO     cocotb.tb                          B500 request at 10 node bits: node ACKed True, host bytes drained True, chip frame crc ok True, records ['0x1', '0x81'], own frame done by record
+30677640.00ns INFO     cocotb.tb                          B500 request at 20 node bits: node ACKed True, host bytes drained True, chip frame crc ok True, records ['0x1', '0x81'], own frame done by record
+31191640.00ns INFO     cocotb.tb                          B500 request at 30 node bits: node ACKed True, host bytes drained True, chip frame crc ok True, records ['0x1', '0x81'], own frame done by record
+32322380.00ns INFO     cocotb.tb                          B500 request at 40 node bits: node ACKed True, host bytes drained True, chip frame crc ok True, records ['0x1'], own frame done by TXREQ 0, OVR 0 -> 1
+33413380.00ns INFO     cocotb.tb                          B500 request at 50 node bits: node ACKed True, host bytes drained True, chip frame crc ok True, records ['0x1'], own frame done by TXREQ 0, OVR 1 -> 2
+34572780.00ns INFO     cocotb.tb                          B500 request at 60 node bits: node ACKed True, host bytes drained True, chip frame crc ok True, records ['0x1'], own frame done by TXREQ 0, OVR 2 -> 3
+35232520.00ns INFO     cocotb.tb                          B500 request at 70 node bits: node ACKed True, host bytes drained True, chip frame crc ok True, records ['0x1', '0x81'], own frame done by record
+35968440.00ns INFO     cocotb.tb                          B500 request at 80 node bits: node ACKed True, host bytes drained True, chip frame crc ok True, records ['0x1', '0x81'], own frame done by record
+35976440.00ns INFO     cocotb.tb                          B500 own frames acknowledged with the record dropped (host rule): at [40, 50, 60] node bits
+35990980.00ns INFO     cocotb.regression                  test_can_b500.test_b500_host_during_rx passed
+35990980.00ns INFO     cocotb.regression                  running test_can_b500.test_b500_error_then_host (3/9)
+                                                              After an error frame at 500 kbit/s (a stuff error in a node frame, then a bit error
+38827812.00ns INFO     cocotb.tb                          B500 stuff error: record 0x02
+39308000.00ns INFO     cocotb.tb                          B500 after stuff error: host bytes drained True, chip frame crc ok True, record 0x81
+39422180.00ns WARNING  py.warnings                        /home/th/jane_sim/runs/r7_full/mods/test_can_b500/test/test_can_gen.py:317: DeprecationWarning: Use `signal.value_change` instead.
+                                                            await Edge(b.dut.p1)
+39707280.00ns INFO     cocotb.tb                          B500 bit error: records ['0x85', '0x81'], retry crc ok True
+40139160.00ns INFO     cocotb.tb                          B500 after bit error: host bytes drained True, record 0x81
+40153180.00ns INFO     cocotb.tb                          B500 late flag 0
+40153180.00ns INFO     cocotb.regression                  test_can_b500.test_b500_error_then_host passed
+40153180.00ns INFO     cocotb.regression                  running test_can_b500.test_b500_ack_grid (4/9)
+                                                              The chip's ACK on the bus against the node's bit grid: start and end in node bits from
+43100172.00ns INFO     cocotb.tb                          B500 ACK node rate -0.79 % frame 0: bus low 0.095 .. 1.187 node bits from the slot start (4.8 .. 59.8 chip ticks), model saw ACK True
+43351148.00ns INFO     cocotb.tb                          B500 ACK node rate -0.79 % frame 1: bus low 0.087 .. 1.179 node bits from the slot start (4.4 .. 59.4 chip ticks), model saw ACK True
+43604140.00ns INFO     cocotb.tb                          B500 ACK node rate -0.79 % frame 2: bus low 0.091 .. 1.183 node bits from the slot start (4.6 .. 59.6 chip ticks), model saw ACK True
+43877132.00ns INFO     cocotb.tb                          B500 ACK node rate -0.79 % frame 3: bus low 0.095 .. 1.187 node bits from the slot start (4.8 .. 59.8 chip ticks), model saw ACK True
+44130124.00ns INFO     cocotb.tb                          B500 ACK node rate -0.79 % frame 4: bus low 0.099 .. 1.190 node bits from the slot start (5.0 .. 60.0 chip ticks), model saw ACK True
+44381100.00ns INFO     cocotb.tb                          B500 ACK node rate -0.79 % frame 5: bus low 0.091 .. 1.183 node bits from the slot start (4.6 .. 59.6 chip ticks), model saw ACK True
+44633100.00ns INFO     cocotb.tb                          B500 ACK node rate +0.00 % frame 0: bus low 0.120 .. 1.220 node bits from the slot start (6.0 .. 61.0 chip ticks), model saw ACK True
+44883100.00ns INFO     cocotb.tb                          B500 ACK node rate +0.00 % frame 1: bus low 0.120 .. 1.220 node bits from the slot start (6.0 .. 61.0 chip ticks), model saw ACK True
+45135100.00ns INFO     cocotb.tb                          B500 ACK node rate +0.00 % frame 2: bus low 0.120 .. 1.220 node bits from the slot start (6.0 .. 61.0 chip ticks), model saw ACK True
+45387100.00ns INFO     cocotb.tb                          B500 ACK node rate +0.00 % frame 3: bus low 0.120 .. 1.220 node bits from the slot start (6.0 .. 61.0 chip ticks), model saw ACK True
+45639100.00ns INFO     cocotb.tb                          B500 ACK node rate +0.00 % frame 4: bus low 0.120 .. 1.220 node bits from the slot start (6.0 .. 61.0 chip ticks), model saw ACK True
+45889100.00ns INFO     cocotb.tb                          B500 ACK node rate +0.00 % frame 5: bus low 0.120 .. 1.220 node bits from the slot start (6.0 .. 61.0 chip ticks), model saw ACK True
+46140123.62ns INFO     cocotb.tb                          B500 ACK node rate +0.79 % frame 0: bus low 0.118 .. 1.227 node bits from the slot start (5.9 .. 60.9 chip ticks), model saw ACK True
+46409162.99ns INFO     cocotb.tb                          B500 ACK node rate +0.79 % frame 1: bus low 0.139 .. 1.247 node bits from the slot start (6.9 .. 61.9 chip ticks), model saw ACK True
+46680186.62ns INFO     cocotb.tb                          B500 ACK node rate +0.79 % frame 2: bus low 0.127 .. 1.236 node bits from the slot start (6.3 .. 61.3 chip ticks), model saw ACK True
+46931210.24ns INFO     cocotb.tb                          B500 ACK node rate +0.79 % frame 3: bus low 0.135 .. 1.244 node bits from the slot start (6.7 .. 61.7 chip ticks), model saw ACK True
+47182233.86ns INFO     cocotb.tb                          B500 ACK node rate +0.79 % frame 4: bus low 0.123 .. 1.232 node bits from the slot start (6.1 .. 61.1 chip ticks), model saw ACK True
+47451273.23ns INFO     cocotb.tb                          B500 ACK node rate +0.79 % frame 5: bus low 0.144 .. 1.252 node bits from the slot start (7.1 .. 62.1 chip ticks), model saw ACK True
+47459273.23ns INFO     cocotb.tb                          B500 ACK RXD delay 0 ns, node rate -0.79 %: start 0.087 .. 0.099, end 1.179 .. 1.190 node bits; covers SP 0.714 True, SP 0.75 True
+47459273.23ns INFO     cocotb.tb                          B500 ACK RXD delay 0 ns, node rate +0.00 %: start 0.120 .. 0.120, end 1.220 .. 1.220 node bits; covers SP 0.714 True, SP 0.75 True
+47459273.23ns INFO     cocotb.tb                          B500 ACK RXD delay 0 ns, node rate +0.79 %: start 0.118 .. 0.144, end 1.227 .. 1.252 node bits; covers SP 0.714 True, SP 0.75 True
+47459273.23ns INFO     cocotb.regression                  test_can_b500.test_b500_ack_grid passed
+47459273.23ns INFO     cocotb.regression                  running test_can_b500.test_b500_hang_probe (5/9)
+                                                              Debug probe of the stall seen in test_b500_host_during_rx at 20 node bits: same
+54848453.23ns WARNING  cocotb.regression                  test_can_b500.test_b500_hang_probe failed
+54848453.23ns WARNING  cocotb.regression                  test_can_b500.test_b500_arb_loss failed
+54848453.23ns WARNING  cocotb.regression                  test_can_b500.test_b500_host_deadlock failed
+54848453.23ns WARNING  cocotb.regression                  test_can_b500.test_b500_sof_race failed
+54848453.23ns WARNING  cocotb.regression                  test_can_b500.test_b500_sof_latency failed
+54848453.23ns INFO     cocotb.regression                  *************************************************************************************************
+                                                          ** TEST                                     STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          *************************************************************************************************
+                                                          ** test_can_b500.test_b500_rx_kd_rate        PASS    15762780.00         374.33      42108.98  **
+                                                          ** test_can_b500.test_b500_host_during_rx    PASS    20228200.00         509.83      39676.57  **
+                                                          ** test_can_b500.test_b500_error_then_host   PASS     4162200.00          85.85      48480.02  **
+                                                          ** test_can_b500.test_b500_ack_grid          PASS     7306093.23         164.40      44439.66  **
+                                                          ** test_can_b500.test_b500_hang_probe        FAIL     7389180.00         162.12      45577.27  **
+                                                          ** test_can_b500.test_b500_arb_loss          FAIL           0.00           0.00           nan  **
+                                                          ** test_can_b500.test_b500_host_deadlock     FAIL           0.00           0.00           nan  **
+                                                          ** test_can_b500.test_b500_sof_race          FAIL           0.00           0.00           nan  **
+                                                          ** test_can_b500.test_b500_sof_latency       FAIL           0.00           0.00           nan  **
+                                                          *************************************************************************************************
+                                                          ** TESTS=9 PASS=4 FAIL=5 SKIP=0                      54848453.23        1296.59      42302.14  **
+                                                          *************************************************************************************************
+make: *** [/home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Terminated

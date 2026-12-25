@@ -1,0 +1,28 @@
+How to run everything of the correction again
+=============================================
+All paths inside the scripts are those of the author's machine; they use core 7 only and write big files to /dev/shm.
+E = evidence/sim_without_launcher_20261225 of the repository, P = the folder raw/ of its raw.tar.xz, unpacked.
+B = bench_short_bits/, F = fw/ of this folder, R = raw_short_bits/ from raw_short_bits.tar.xz, unpacked.
+
+1. Firmwares (each generator needs edge_main.txt beside it)
+     python3 -B F/make_edge_fast6.py spi_device_edge_fast6.pe              the program without the launcher, one file for one hart or two
+     python3 -B F/make_pel_fast_cs.py E/fw/spi_device_pel_fast.pe spi_device_pel_fast_cs.pe     the published launcher program with its waits repaired
+     python3 -B F/make_pel_fast2.py spi_device_pel_fast2.pe                the launcher program of the table accuracy_board_delays.txt
+     python3 -B B/count_words.py F/*.pe; python3 -B B/check_no_launcher.py F/spi_device_edge_fast6.pe E/fw/spi_device_pel_fast.pe
+2. Simulator (Verilator)
+     bash B/build_fast.sh nl_sim2; export NL_SIM=/dev/shm/jane_fastbits/nl_sim2
+     nl_main.cpp is the published one with uneven_clock.patch, plus the options mf, mr, mosi (wire delays), t2, s2, at (the host changes its bit
+     from round "at" on, without a restart) and use (so many more reads after the search). Checked against the published output: with an even clock all 43 lines of
+     the launcher in P/fast_1.txt came out the same (R/regress_even.txt), with an uneven clock 10 of 10 lines (R/regress_uneven.txt).
+3. Runs (O = an empty folder for the output)
+     bash B/run_all.sh F O                                                 shortest bit, changed bit length, uneven clock, read moments; about 13 minutes
+     bash B/run_short_new.sh F E/fw/spi_device_pel_fast.pe O                shortest bit, three new phases
+     bash B/run_uneven_new.sh fpga/zcu104_demo/pel_auto/spi_device_pel_auto2.pe F/spi_device_edge_fast6.pe O     uneven clock, new random seeds
+     bash B/run_accuracy.sh F O                                            64 open and 400 hidden settings with the wire delays of the board (here stopped after 64 + 100)
+     python3 -B B/clock_change.py run O/change_launcher.txt launcher=E/fw/spi_device_pel_fast.pe:1 1
+     bash B/run_launcher_cs.sh F O                                         the repaired launcher program; its change_cs.txt is change_launcher_cs.txt here
+     python3 -B B/run_fw.py O/pred_launcher.txt launcher=F/spi_device_pel_fast2.pe:1 @B/sets_464.txt \
+             jit=21 rep=1 restart=1000 pause=2000 gap=100 mf=28.5 mr=100.3 mosi=20
+4. Tables (no simulation)
+     bash B/make_tables.sh E P R tables; python3 -B B/numbers.py tables B/numbers.tsv > where_each_number_is.txt
+   The files *_expected*.txt were written before the runs they speak of; no script makes them again.

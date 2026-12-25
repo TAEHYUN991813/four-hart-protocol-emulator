@@ -1,0 +1,47 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src -f sim_build/rtl/cmds.f  /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/project.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_core.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_pad.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_tickgen.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_hart_regs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_ffmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_rf.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_shm.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_progmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_progmem1k.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_fifo.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_capture.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_hostif.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_pel.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_dly.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_dbg.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_mbist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_mbist_col.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_pblock.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_pulse.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_frule.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_sym.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_hx711_bound COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /home/th/.local/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797178853
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/.local/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/dash/testing/plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+                                                        Please use the pytest.hookimpl(tryfirst=True) decorator instead
+                                                         to configure the hooks.
+                                                         See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+                                                          @pytest.mark.tryfirst
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_hx711_bound.test_hx711_bound_fast_in (1/4)
+                                                            HALF 8, the shortest without a late twait: PD_SCK low 280 ns between pulses, high
+1352780.00ns INFO     cocotb.tb                          HX711 bound fast in: high 360..360 ns, low >= 280 ns, reads [(1193046, 'A', 128, 25), (1258839, 'A', 128, 26), (16205092, 'B', 32, 27)]
+1377400.00ns INFO     cocotb.regression                  test_hx711_bound.test_hx711_bound_fast_in passed
+1377400.00ns INFO     cocotb.regression                  running test_hx711_bound.test_hx711_bound_fast_out (2/4)
+                                                             The twait before each rising edge removed: PD_SCK low only for the code between
+1878800.00ns INFO     cocotb.tb                          HX711 bound fast out: high 160..360 ns, low >= 160 ns, errors ['1831.780 us: PD_SCK low 160 ns between pulses, under T4 0.2 us', '1832.180 us: PD_SCK low 160 ns between pulses, under T4 0.2 us']
+1903420.00ns INFO     cocotb.regression                  test_hx711_bound.test_hx711_bound_fast_out passed
+1903420.00ns INFO     cocotb.regression                  running test_hx711_bound.test_hx711_bound_slow_in (3/4)
+                                                             HALF 1249: PD_SCK high 50.00 us (T3 maximum); conversion period 4 ms so 27 pulses of
+13842020.00ns INFO     cocotb.tb                          HX711 bound slow in: high 50000..50000 ns, low >= 49920 ns, reads [(1193046, 'A', 128, 27), (4013373, 'A', 64, 25)]
+13866640.00ns INFO     cocotb.regression                  test_hx711_bound.test_hx711_bound_slow_in passed
+13866640.00ns INFO     cocotb.regression                  running test_hx711_bound.test_hx711_bound_slow_out (4/4)
+                                                              HALF 1250: PD_SCK high 50.04 us, over T3: the model reports it.
+17811840.00ns INFO     cocotb.tb                          HX711 bound slow out: high 50040..50040 ns, low >= 49960 ns, errors ['15380.700 us: PD_SCK high 50.0 us, over T3 50 us', '15480.700 us: PD_SCK high 50.0 us, over T3 50 us']
+17836460.00ns INFO     cocotb.regression                  test_hx711_bound.test_hx711_bound_slow_out passed
+17836460.00ns INFO     cocotb.regression                  ****************************************************************************************************
+                                                          ** TEST                                        STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ****************************************************************************************************
+                                                          ** test_hx711_bound.test_hx711_bound_fast_in    PASS     1377400.00          26.57      51849.52  **
+                                                          ** test_hx711_bound.test_hx711_bound_fast_out   PASS      526020.00           9.58      54914.93  **
+                                                          ** test_hx711_bound.test_hx711_bound_slow_in    PASS    11963220.00         246.99      48435.30  **
+                                                          ** test_hx711_bound.test_hx711_bound_slow_out   PASS     3969820.00          69.71      56945.12  **
+                                                          ****************************************************************************************************
+                                                          ** TESTS=4 PASS=4 FAIL=0 SKIP=0                         17836460.00         352.86      50548.28  **
+                                                          ****************************************************************************************************
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test' 나감

@@ -1,0 +1,61 @@
+{
+  "run": "board_su_spi_nss_f6e7c3de_20261121",
+  "claims": [
+    "C7"
+  ],
+  "proves": "The submitted RTL with its shift unit (bit f6e7c3de) as SPI master, mode 3, 12.5 MHz, with its CS on PA4 as the hardware NSS of the SPI1 slave of an STM32G474: the G474 takes the transfers with CS low and none with CS held high, and the chip reads the G474's MISO bytes right whenever CS is low.",
+  "date": "2026-11-21T23:45+09:00 to 2026-11-21T23:58+09:00",
+  "commit": {
+    "id": "63329d93fa2590194ffc875683986160e39eeb39",
+    "branch": "int8_su_tests",
+    "note": "bit f6e7c3de built from 63329d9 (src/ 333edc3a, plus the SPI pad mode of the FPGA wrapper), the bit of board_su_spi_f6e7c3de_20261120. G474 firmware: fpga/zcu104_demo/g474_spi_slave/main_nss.c (main.c with PA4 as SPI1_NSS AF5, SSM = 0, and the banner), bin MD5 42f7eb60, rebuilt in this tree byte for byte. Run by the director's session."
+  },
+  "artifact": {
+    "kind": "FPGA bitstream",
+    "file": "02_FPGA_BUILD/zcu104_demo_int8su_spi_63329d9/zcu104_demo.bit",
+    "md5": "f6e7c3de5dc76b2bd3c84f6d03fec4cd",
+    "sha256": "40e72e8c7d08c03cb54d4035e1c33739627be62656bb7ebafb9c5d967065c2a4"
+  },
+  "result": {
+    "summary": "run2, 50 ms between transfers: with CS 20 of 20 MISO 00..1f and 20 G474 VCP lines; control with CS held high 10 of 10 MISO ff (the G474 did not drive MISO) and no G474 line; with CS at 0.05 to 0.5 s between transfers (measured 54 to 75 ms at the shortest settings) 104 of 104 right; all 130 G474 lines equal to the 32 bytes sent (SU SPI 12.5 MHz from the PE chip). run1 with the board's older su_spi_run.py (MD5 e020560b, no 50 ms wait): 6 of 20 with CS right, the rest the G474 FIFO's repeated last value, the known back-to-back effect of this firmware; the control 10 of 10 ff. ILA: CS low 1,050 samples (21.0 us) with 256 of 256 SCK rises inside; control capture CS high throughout, MISO all ones.",
+    "pass": 124,
+    "fail": 0
+  },
+  "reproduce": "flash fpga/zcu104_demo/g474_spi_slave/g474_spi_slave_nss.bin; wire J55-2 to PA4 (A2) besides the wiring of board_su_spi_f6e7c3de_20261120; python3 scripts/asm_nss.py <repo> images_su_spi_nss.json; on the ZCU104 PS with bit f6e7c3de: sudo python3 su_spi_run_nss.py images_su_spi_nss.json 1cs 1nocs 1cs --repeat 10 --gap 0.05; on the PC: python3 vcp_logger2.py vcp_nss.txt <hours>. Counts: python3 scripts/count_nss.py <this folder> (prints counts.txt).",
+  "notes": "pass counts the 20 transfers with CS of run2 and the 104 of the gap runs; the 10 control transfers of run2 are the expected ff, and run1 is left out (older board script). Two Vivado ILA captures (ila/, 23:50 and 23:58, ila_demo of the bit at 50 MHz, 16,384 samples; decoded by scripts/decode_nss_ila.py into ila/decode.txt): image 1cs with trigger pad_in[4] = 0, CS low for 1,050 samples (21.0 us) and all 256 SCK rises inside it, MOSI at the rises the 32 bytes sent and MISO 00..1f, one G474 VCP line (23:50:41); image 1nocs with trigger pad_in[7] = 0, CS high over the whole capture, 256 SCK rises, MOSI the same bytes, MISO all ones, no G474 line. logs/vcp_nss.txt holds 131 lines: 130 of the runs and the one of the capture with CS. CS raised in the middle of a transfer was not tried. The G474 flash was read before the load (logs/g474_flash_before_nss.bin, 2 KB from 0x08000000): its first 1,001 bytes have MD5 9d844cd8, equal to g474_spi_slave.bin, the firmware of board_su_spi_f6e7c3de_20261120 and of the 24-hour run. The .elf built in this tree differs from the one loaded only in the source file name it records (main_nss.c for main.c); the .bin and .hex are equal. Board times are those of the board clock (2021-03-29, UTC); VCP times are PC times.",
+  "files": {
+    "board_su_spi_nss_f6e7c3de_20261121/bitstream.sha256": "db638f17c2895925484109010879d8bc057f8e15a7f95a08b0404087215ea900",
+    "board_su_spi_nss_f6e7c3de_20261121/built_from.txt": "aebc71c29893d32ec4cf16993e298e322261f0f7203c9edea7ae69298a396907",
+    "board_su_spi_nss_f6e7c3de_20261121/counts.txt": "99de1a5fed70349b11bce483448b4a231778b871c6bc8fcb9a36c93f24c5be4d",
+    "board_su_spi_nss_f6e7c3de_20261121/g474_firmware.txt": "d5179678a4e8bfaedc0a4c28183a7e1b92e02695923039197661b6627d6aff0e",
+    "board_su_spi_nss_f6e7c3de_20261121/ila/board_nss_cs_during_gui_ila.txt": "b959d2c000989108b0b0c8cdc31521dce23ae383fb294803a8fbbd4fd1dc92e6",
+    "board_su_spi_nss_f6e7c3de_20261121/ila/board_nss_nocs_during_gui_ila.txt": "005f034fe3b3a47c5373fec2c86d0e0f795b76eae41c6289170e1430d656997b",
+    "board_su_spi_nss_f6e7c3de_20261121/ila/decode.txt": "ef639c3829906bc89ddcf5c3c10974095f0f0ef6b2aa5a74d2937500578f12b6",
+    "board_su_spi_nss_f6e7c3de_20261121/ila/gui_nocs_run.log": "3dc7bc040e224d212b08d34d0d6fc57f75bd19f91ff6c9cf019310ee9a45e3d9",
+    "board_su_spi_nss_f6e7c3de_20261121/ila/gui_vivado_hw_ila_nss_cs_first.png": "684d23e29d7d5f1af7f588b4a4a9de77b9c8ba43d5be7fe20b6aa257bf20daf8",
+    "board_su_spi_nss_f6e7c3de_20261121/ila/gui_vivado_hw_ila_nss_nocs_first.png": "15897050ac8188b50abb11138d81606ad71c3364522ca2ff74459d6799ea6dff",
+    "board_su_spi_nss_f6e7c3de_20261121/ila/ila_nss_cs_gui.csv.xz": "66f9c2b0f6c20c00cbcb24bb29a897ca4f0fb318bd6dbd6195e632e3b790467d",
+    "board_su_spi_nss_f6e7c3de_20261121/ila/ila_nss_nocs_gui.csv.xz": "48099e97cd86b2edd4adcbb1a614e82df8304c1b697c7bf19690e099722c1b0d",
+    "board_su_spi_nss_f6e7c3de_20261121/images_su_spi_nss.json": "93502e003784ccb228d54e5870b7e022771558cb1fed1407ca2c201c6e76c520",
+    "board_su_spi_nss_f6e7c3de_20261121/logs/board_nss_gap.txt": "0296535d550b99d82cda746d0a3275b2c59ee6d9c6ec21d4a4377b32110b871b",
+    "board_su_spi_nss_f6e7c3de_20261121/logs/board_nss_gap2.txt": "5e76c54e9256341e7dd4fe93bdd020a6b5042ab2555e103e94b39da2b5843259",
+    "board_su_spi_nss_f6e7c3de_20261121/logs/board_nss_gap3.txt": "6dacb14655a815dafb8ff4fd69fbb2db6e71463eb0fbdde0d270e7839fadb4c7",
+    "board_su_spi_nss_f6e7c3de_20261121/logs/board_nss_run1.txt": "5491d6ced115daaad2b35eb526986b3e71b34eac920d561713193b97035783b6",
+    "board_su_spi_nss_f6e7c3de_20261121/logs/board_nss_run2.txt": "ffe09d6f99bfdffa6c3446b9b9f73d8b6f856217ae91ae0573cd4897be237020",
+    "board_su_spi_nss_f6e7c3de_20261121/logs/flash_nss.log": "f8b97dce235e5d4c89b2f5255ade4d66b52ae6da0458cbec3ad92dcca8ea571c",
+    "board_su_spi_nss_f6e7c3de_20261121/logs/g474_flash_before_nss.bin": "75b9e080ae4714923997c3c83df894f496d6f759649e8faa429fdaab0da9594d",
+    "board_su_spi_nss_f6e7c3de_20261121/logs/read_before.log": "89b46ea4a9eb2ddadd26ae7a4a71c10c999c44c93e5114315fc239f855e9526b",
+    "board_su_spi_nss_f6e7c3de_20261121/logs/vcp_nss.txt": "8c717f6fdf673dd8ea3cc44da896f0d06e0bcb84039f2fda7f52f2dab205e9d3",
+    "board_su_spi_nss_f6e7c3de_20261121/scripts/asm_nss.py": "4911419372e3298de423d81e4516c42a4f6117385e4c16b9e704424dd0ae5825",
+    "board_su_spi_nss_f6e7c3de_20261121/scripts/count_nss.py": "ee84cb1cce3b893a73a4aa759886aec4edcfb4709c13de04cb7e5b255ca2c676",
+    "board_su_spi_nss_f6e7c3de_20261121/scripts/decode_nss_ila.py": "3ac5c6e81db6b124c8bfcbc50835bda91168e3367b9934239784badcdcd3727a",
+    "board_su_spi_nss_f6e7c3de_20261121/scripts/su_spi_run_nss.py": "3bf522884b693f48ed62263584dad50387a0cc4b11a9d35932e43aa8a39c62fd",
+    "board_su_spi_nss_f6e7c3de_20261121/scripts/vcp_logger2.py": "bb5a60942f59448cd45c421ae7a357f02af07c7187cfbc58a13f4bd1b6281a29"
+  },
+  "outside": [
+    {
+      "path": "40_BOARD_EVIDENCE_20261119/su_spi_nss/",
+      "note": "the run folder of the director's session: README.md (Korean), fw/ (the firmware as built there)"
+    }
+  ]
+}

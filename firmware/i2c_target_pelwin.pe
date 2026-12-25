@@ -1,0 +1,193 @@
+; I2C target(발사기 창): 읽기에서 보내는 바이트의 2~8번째 비트를 예측 발사기로 예측 SCL fall + (N - 16) * 4 클록에 내어 호스트가 SDA 를 읽는 순간을 찾게 하는 펌웨어. 시뮬레이션 전용
+; Pins: P6=SCL, P7=SDA, open drain. One hart.
+;
+; What it is for: the host finds the instant at which it reads SDA. In every byte the
+; target sends, bit 7 (the first bit) is put by shout.od right after the SCL fall, as in
+; i2c_target_gen.pe; bits 6..0 are put by the launcher in open-drain mode (pelsel.oe SCL, 0:
+; reference = SCL fall, a launch writes the SDA enable bit, 1 pulls, 0 releases) at the
+; predicted SCL fall before the bit plus off = (N - 16) * 4 clocks, N = GPI (ui_in[7:3],
+; 0 to 31), read at the start of every byte sent. N = 16 puts the change on the predicted
+; fall, N = 0 64 clocks before it, N = 31 60 clocks after it. The N for which the host reads
+; the byte right are bounded by the host's read instants (test/pelwin_expect.py).
+;
+; The launcher must be locked first: 32 consistent SCL fall intervals (within -8..+7 clocks
+; of the integer period) at a steady SCL period, about 4 bytes of a transfer. Before that
+; the launches are refused (err, STATUS byte 4 bit 7) and only bit 7 of each byte is put.
+;
+; Settings in the data memory, the layout of i2c_target_gen.pe (0x01 to 0x04 are not used):
+;   0x00 ADDR   own 7-bit address (default 0x42; the firmware writes the default back)
+;   0x05 PTR    register pointer; the host may preset it, the firmware keeps it current
+;   0x06        own address byte, write form (firmware work byte)
+;   0x10..0x1F  registers 0 to 15 (register index = pointer mod 16)
+; Write: S A+W ack ptr ack d0 ack d1 ... P  -> reg[ptr], reg[ptr+1], ...
+; Read : S A+R ack d ack d ... d nack P     -> reg[ptr], reg[ptr+1], ...
+; A wrong address gets no ACK. A START or STOP inside a byte received ends it. The pointer
+; goes up when a register is loaded to be sent, as in i2c_target_gen.pe.
+; Not in this file (i2c_target_gen.pe has them): general call, clock stretching, the GPI
+; skew of the ACK and data changes (here N is the launch offset). The ACK, its release, the
+; release for the host ACK and bit 7 change right after the SCL fall.
+;
+; START and STOP while sending. The firmware knows the bit on the bus (cur) and the next bit
+; (nxt), which it arms after the SCL fall that starts cur. In the SCL high time of cur:
+;   cur = 0: the target holds SDA low, so no START or STOP can be on the bus; only the SCL
+;            fall is awaited (the release of nxt may come in this high time when off < 0).
+;   cur = 1, SDA low at the rise: the host pulls SDA; SDA rising before the fall is a STOP.
+;   cur = 1, SDA high at the rise: SDA falling before the fall is a repeated START, except
+;            when nxt = 0 and N < SAFE_N (off < 8 clocks): the launch can then pull SDA in
+;            this high time and the firmware cannot tell its own pull from the host's, so it
+;            only waits for the SCL fall.
+; Compared with i2c_target_gen.pe this loses:
+;   (1) a repeated START made in the high time of a 1 bit followed by a 0 bit, for N < SAFE_N;
+;   (2) for the same bits and N, a STOP when the own pull comes before the host lets SDA
+;       rise: no STOP reaches the bus, and the host has to clock on as for a 0 bit (bus clear);
+;   (3) a launch cannot be cancelled. After a STOP or repeated START in a sent byte the armed
+;       bit still fires at its predicted time; the firmware waits for it (plaunch SDA, 0, 0)
+;       and then releases SDA. If that bit is 0, SDA is pulled for about two ticks there: on
+;       the idle bus after a STOP that is a short START and STOP; after a repeated START it
+;       falls in the low time of the first address bit (at N = 31 and Fm it ends about one
+;       clock before the rise). The waiting plaunch can set err (lock gone, time passed).
+; The ACK clock, the clock of the last bit and the STOP check before bit 7 are as in
+; i2c_target_gen.pe: nothing is armed there.
+; off must stay below the SCL low time so that a launch never lands in the next high time:
+; 60 clocks plus one of prediction error, below 65 clocks = 1.3 us, the Fast-mode tLOW
+; minimum. Standard and Fast mode only, not Fast-mode Plus.
+.equ SCL, 6
+.equ SDA, 7
+.equ S_ADDR, 0
+.equ S_PTR, 5
+.equ S_AW, 6
+.equ REG, 16
+.equ ADDR, 0x42
+.equ SAFE_N, 18
+
+; r0 byte (shout rotates it), r1 bit count, r2 register pointer, r3 scratch, r4 off,
+; r5 mode, r6 bits of the byte from cur on (bit 7 cur, bit 6 nxt), r7 = 1: own SDA change
+; may come while SCL is high.
+        pelsel.oe SCL, 0        ; reference: SCL fall; launches write the SDA enable bit
+        rel SCL
+        rel SDA                 ; output bit 0: a launch of 1 pulls SDA, of 0 releases it
+        ld r3, S_ADDR
+        cmpi r3, 0
+        jnz i_a
+        ldi r3, ADDR
+        st r3, S_ADDR
+i_a:    shl r3
+        st r3, S_AW
+        ld r2, S_PTR
+idle:   rel SDA
+        waitp SDA, 1
+        waitp SDA, 0
+        shin r3, SCL            ; SDA fell: a START if SCL is high (Z = SCL low)
+        jz idle
+got_s:  waitp SCL, 0
+        call rxbyte             ; returns after the 8th SCL fall
+        ld r3, S_AW
+        xor r3, r0
+        shr r3                  ; Z: own address, C: read
+        jnz idle
+        jc read
+        ldi r5, 0               ; mode 0: address; register address byte next
+
+; ACK the byte in r0, then use it during the 9th clock.
+; Modes: 0 address, 1 register address, 2 data.
+ack:    low SDA
+        cmpi r5, 1
+        jc a_nx                 ; 0
+        jnz a_dat               ; 2
+        mov r2, r0              ; 1: register address
+        st r2, S_PTR
+a_nx:   addi r5, 1
+        jmp a_end
+a_dat:  ldi r3, 15
+        and r3, r2
+        addi r3, REG
+        st r0, [r3]
+        addi r2, 1
+        st r2, S_PTR
+a_end:  waitp SCL, 1
+        waitp SCL, 0
+        rel SDA
+        call rxbyte
+        jmp ack
+
+; Read: ACK the address, then send registers while the host ACKs.
+read:   low SDA
+        waitp SCL, 1
+r_byte: ldi r3, 15
+        and r3, r2
+        addi r3, REG
+        ld r0, [r3]
+        addi r2, 1
+        st r2, S_PTR
+        mov r6, r0
+        gpi r4                  ; N
+        ldi r7, 0
+        cmpi r4, SAFE_N
+        jnc r_o
+        ldi r7, 1               ; N < SAFE_N: off < 8 clocks
+r_o:    addi r4, -16
+        shl r4
+        shl r4                  ; r4 = off = (N - 16) * 4 clocks
+        ldi r1, 8
+        waitp2 SDA, 1, SCL, 0   ; C = 1: SCL fell. SDA is low: own ACK or host ACK
+        jnc idle                ; SDA rose while SCL high: STOP
+        shout.od r0, SDA        ; bit 7 now
+        jmp r_bit
+r_fall:                         ; SCL fall before bits 6..0: the bit is on its way by the launch
+r_bit:  cmpi r1, 1
+        jz r_last
+        mov r3, r6
+        shl r3
+        shl r3                  ; C = nxt
+        jc r_a1
+        plaunchr SDA, 1, r4     ; nxt = 0: pull at the predicted next SCL fall + off
+        jmp r_w
+r_a1:   plaunchr SDA, 0, r4     ; nxt = 1: release there
+        jmp r_w
+r_last: ldi r7, 0               ; bit 0: nothing armed; the release for the host ACK follows the fall
+r_w:    waitp SCL, 1
+        cmpi r6, 0x80           ; C = 1: cur = 0
+        jc r_lo
+        shin r3, SDA            ; Z = SDA low: the host pulls it
+        jz r_hp
+        cmpi r6, 0xC0           ; C = 1: nxt = 0
+        jnc r_sr
+        cmpi r7, 0
+        jz r_sr
+r_lo:   waitp SCL, 0            ; cur = 0, or the own pull of nxt may come with SCL high
+        jmp r_nx
+r_sr:   waitp2 SDA, 0, SCL, 0   ; C = 0: SDA fell while SCL high: repeated START
+        jnc s_sr
+        jmp r_nx
+r_hp:   waitp2 SDA, 1, SCL, 0   ; C = 0: SDA rose while SCL high: STOP
+        jnc s_p
+r_nx:   shl r6
+        djnz r1, r_fall
+        rel SDA                 ; release for the host ACK
+        waitp SCL, 1
+        shin r3, SDA            ; Z = host ACK
+        jz r_byte
+        waitp2 SDA, 0, SCL, 0   ; NACK: a START can still come in this clock
+        jnc got_s
+        jmp idle
+; START or STOP inside a sent byte: let the armed launch fire, then release SDA.
+s_sr:   plaunch SDA, 0, 0
+        rel SDA
+        jmp got_s
+s_p:    plaunch SDA, 0, 0
+        jmp idle                ; idle releases SDA
+
+; Receive one byte into r0; returns after its 8th SCL fall. A START or STOP inside the
+; byte leaves the call.
+rxbyte: ldi r1, 8
+rb:     waitp SCL, 1
+        shin r0, SDA
+        jz rb0
+        waitp2 SDA, 0, SCL, 0   ; C = 0: SDA fell while SCL high: repeated START
+        jnc got_s
+        djnz r1, rb
+        ret
+rb0:    waitp2 SDA, 1, SCL, 0   ; C = 0: SDA rose while SCL high: STOP
+        jnc idle
+        djnz r1, rb
+        ret

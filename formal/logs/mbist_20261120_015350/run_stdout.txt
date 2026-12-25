@@ -1,0 +1,57 @@
+src_tree: cd2dce2503ad020f043b728e36ecb34191e150f4
+src_head: c6222f58e8fca9fb141994ab5a74078bb6feb099
+src_dirty: n
+md5 ../src/RM_IHPSG13_1P_1024x16_c2_bm_bist.v: d13f6a6df012ff13335c8156779c1bf8
+md5 ../src/RM_IHPSG13_1P_512x16_c2_bm_bist.v: 18cf1c7fe2b4bd3b475b4d97575ebd3a
+md5 ../src/config.json: 2933b848d45bec25c126bb85499be269
+md5 ../src/pdn_cfg.tcl: c1651b38281621e4eaf8b13e2bcf79c4
+md5 ../src/pe_capture.v: 9d5ba24ab0bc3f749c6ef1aeba4844a2
+md5 ../src/pe_core.v: c92345c230c110f325b685fc6606dd2c
+md5 ../src/pe_dbg.v: 4b63644c7d9028d03eb4fab0c1ed1c43
+md5 ../src/pe_dly.sdc: c75433b385adf93a7f6d2673661f30d6
+md5 ../src/pe_dly.v: aa4668f88ffcb8a3118972aa015d58d0
+md5 ../src/pe_dly_pnr.sdc: 1dd4dea48801188c36bffe1a9b865c44
+md5 ../src/pe_eth_rx.v: 2e8a062c20de7839705dc3a6ac2c34b2
+md5 ../src/pe_eth_tx.v: f5f6b48aecddd14aca6b08433cfa15d3
+md5 ../src/pe_ffmem.v: 0b5e7dd5cac2d4f29be0a6f558d4b773
+md5 ../src/pe_fifo.v: b52a78d13a1c2147a2b9b8f8751a49bc
+md5 ../src/pe_hart_regs.v: a74c15109bd7e95dac3bc66d5f399ea5
+md5 ../src/pe_host_spi.v: a71c53e3fdf58821bc2f1a844ab5ae19
+md5 ../src/pe_mbist.v: 0b921522b970f447a06dd4b7daa6f3aa
+md5 ../src/pe_mbist_col.v: 917c021e8a180be81c9b6a417bb27b36
+md5 ../src/pe_pel.v: 7b664a4d0e9876f5d31cf1c46057458d
+md5 ../src/pe_progmem.v: 8c790bdd8710cf62f2aae519cce96bae
+md5 ../src/pe_progmem1k.v: 41a5bc048eeade507caa01a5579a719e
+md5 ../src/pe_rf.v: d1109537b8c6e8e2206076d21fef5a2c
+md5 ../src/pe_rmii.v: 528a772a80ac164886de8e4fa7d0f356
+md5 ../src/pe_shm.v: 9e0984858a6850b3692c6387c9345cdd
+md5 ../src/pe_spw.v: 1eaead1a9449450beb649977879e5845
+md5 ../src/pe_su.v: 5a7fcaac922a6267c39ad53e338b2c7b
+md5 ../src/pe_tickgen.v: 8aaa561ea575389dae7ea8acc75152bb
+md5 ../src/pe_usb_fs.v: 1c2041308c396b7654cfe9df695a666a
+md5 ../src/project.v: 5d1b345bed572a1982c096f0f9375a7b
+md5 pe_mbist_props.sv: 77526e75e59d8065e5052028aea133e3
+md5 run_formal_mbist.sh: 961ab204c6d3eedfb2c8a24b1d9f199f
+collar: 7633460:src/pe_mbist_col.v md5 b9f87349
+MBIST_KIND PASS (k-induction depth 4, induction in step 3)
+MBIST_BMC PASS depth=20
+MUTANT 1 caught (m, bmc, Checking assertions in step 2; Assert failed in pe_mbist_props: pe_mbist_props.sv:218.17-218.52): func_hold\[cfg\[2:0\]\] <= 1'b1;
+MUTANT 2 caught (m, bmc, Checking assertions in step 3; Assert failed in pe_mbist_props: pe_mbist_props.sv:193.36-193.94): st <= S_ENTER;
+MUTANT 3 caught (b, bmc, Checking assertions in step 5; Assert failed in pe_mbist_props: pe_mbist_props.sv:187.27-187.49): addr <= down ? addr - 10'd1 : addr + 10'd1;
+MUTANT 4 caught (m, bmc, Checking assertions in step 2; Assert failed in pe_mbist_props: pe_mbist_props.sv:215.17-215.84): big <= BIG\[cfg\[2:0\]\];
+MUTANT 5 caught (m, bmc, Checking assertions in step 3; Assert failed in pe_mbist_props: pe_mbist_props.sv:193.36-193.94): bist_en\[mac\] <= 1'b1;
+MUTANT 6 caught (m, kind, induction; Assert failed in pe_mbist_props: pe_mbist_props.sv:207.7-207.39): fail <= 1'b1; f_syn <= syn;
+MUTANT 7 caught (m, kind, induction; Assert failed in pe_mbist_props: pe_mbist_props.sv:208.42-208.85): if (!fail) begin
+MUTANT 8 caught (b, kind, induction; Assert failed in pe_mbist_props: pe_mbist_props.sv:216.17-216.57): wire       lastbg = !allbg || (bg == 3'd4);
+MUTANT 9 caught (b, kind, induction; Assert failed in pe_mbist_props: pe_mbist_props.sv:187.27-187.49): if (!lastbg) bg <= bg + 3'd1;
+MUTANT 10 caught (m, kind, induction; Assert failed in pe_mbist_props: pe_mbist_props.sv:219.17-219.109): else st <= S_LEAVE;
+MUTANT 11 caught (c, bmc, Checking assertions in step 4; Assert failed in pe_mbist_props: pe_mbist_props.sv:200.21-200.82): assign bist_men  = act;
+MUTANT 12 caught (c, bmc, Checking assertions in step 5; Assert failed in pe_mbist_props: pe_mbist_props.sv:234.11-235.45): if (!en) begin
+MUTANT 13 caught (c, bmc, Checking assertions in step 5; Assert failed in pe_mbist_props: pe_mbist_props.sv:236.9-236.45): c_rd <= act \&\& !w_now;
+MUTANT 14 caught (c, kind, induction; Assert failed in pe_mbist_props: pe_mbist_props.sv:213.7-213.68): (dout ^ pattern(c_bg) ^ {16{c_x}})
+MUTANT 15 caught (c, kind, induction; Assert failed in pe_mbist_props: pe_mbist_props.sv:213.7-213.68): assign syn_out = syn_in | 
+MUTANT 16 caught (c, kind, induction; Assert failed in pe_mbist_props: pe_mbist_props.sv:237.22-237.71): c_bg <= bg;
+MUTANT 17 caught (c, kind, induction; Assert failed in pe_mbist_props: pe_mbist_props.sv:210.17-211.55): assign bist_din  = pattern(bg) ^ {16{x_now}};
+MUTANT 18 caught (c, kind, induction; Assert failed in pe_mbist_props: pe_mbist_props.sv:210.17-211.55): addr <= down ? addr - 10'd1 : addr + 10'd1;
+logs: logs/mbist_20261120_015350
+MBIST_ALL PASS

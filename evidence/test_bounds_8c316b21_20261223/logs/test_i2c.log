@@ -1,0 +1,43 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/../src/project.v /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/../src/pe_core.v /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/../src/pe_pad.v /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/../src/pe_tickgen.v /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/../src/pe_hart_regs.v /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/../src/pe_ffmem.v /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/../src/pe_rf.v /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/../src/pe_shm.v /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/../src/pe_progmem.v /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/../src/pe_progmem1k.v /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/../src/pe_fifo.v /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/../src/pe_capture.v /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/../src/pe_hostif.v /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/../src/pe_pel.v /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/../src/pe_dly.v /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/../src/pe_dbg.v /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/../src/pe_mbist.v /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/../src/pe_mbist_col.v /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/../src/pe_pblock.v /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/../src/pe_pulse.v /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/../src/pe_frule.v /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/../src/pe_sym.v /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_i2c COCOTB_TESTCASE= COCOTB_TEST_FILTER=\.test_i2c_target_speed_and_stretch$ COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798022910
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_i2c.test_i2c_target_speed_and_stretch (1/1)
+                                                            Fastest symmetric SCL (N = 0) that still writes and reads, without and with
+   180.00ns WARNING  py.warnings                        /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/test_i2c.py:139: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await First(Edge(scl), Edge(sda))
+   180.00ns WARNING  py.warnings                        /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/test_i2c.py:148: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await First(Edge(dut.uio_out), Edge(dut.uio_oe))
+1393990.00ns INFO     cocotb.tb                          I2C target no stretch half=1300 ns (385 kHz) pass
+1884010.00ns INFO     cocotb.tb                          I2C target no stretch half=1000 ns (500 kHz) pass
+2325030.00ns INFO     cocotb.tb                          I2C target no stretch half=900 ns (556 kHz) pass
+2449030.00ns INFO     cocotb.tb                          I2C target no stretch half=800 ns (625 kHz) FAIL
+3205820.00ns WARNING  py.warnings                        /home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test/test_i2c.py:881: DeprecationWarning: Use `signal.value_change` instead.
+                                                           await Edge(dut.uio_oe)
+3660200.00ns INFO     cocotb.tb                          I2C target stretch half=600 ns (833 kHz) pass
+4072600.00ns INFO     cocotb.tb                          I2C target stretch half=500 ns (1000 kHz) pass
+4244160.00ns INFO     cocotb.tb                          I2C target stretch half=450 ns (1111 kHz) FAIL
+5000940.00ns INFO     cocotb.tb                          I2C target max SCL: no stretch half 900 ns, stretch half 500 ns; SCL fall to the target's own SCL pull max 400.0 ns; stretch bus low=450 high=450 hd_sta=450 su_sta=450 su_sto=450 buf=450 su_dat=410 period=900 hd_dat=40 ['low 450.0 ns < 500 ns', 'buf 450.0 ns < 500 ns']
+5392880.00ns INFO     cocotb.tb                          I2C target N=31 400k stretch: pass low=1300 high=1200 hd_sta=600 su_sta=600 su_sto=600 buf=1300 su_dat=1260 period=2500 hd_dat=40 []
+6191060.00ns INFO     cocotb.tb                          I2C target N=31 400k no stretch: FAIL acks [False, None, None, None] got []
+6215660.00ns INFO     cocotb.regression                  test_i2c.test_i2c_target_speed_and_stretch passed
+6215660.00ns INFO     cocotb.regression                  ****************************************************************************************************
+                                                         ** TEST                                        STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         ****************************************************************************************************
+                                                         ** test_i2c.test_i2c_target_speed_and_stretch   PASS     6215660.00         618.30      10052.89  **
+                                                         ****************************************************************************************************
+                                                         ** TESTS=1 PASS=1 FAIL=0 SKIP=0                          6215660.00         618.34      10052.20  **
+                                                         ****************************************************************************************************
+make[1]: Leaving directory '/home/th/jane_sim/runs/asrt_sub2/mods/test_i2c/test'

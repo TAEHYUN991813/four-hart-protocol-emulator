@@ -1,0 +1,107 @@
+rm -f /tmp/claude-1000/-home-th/7d1422a9-06ba-44f1-bb3f-5c2a4700d902/scratchpad/simv/gapclean/test_mbist.fault.xml
+"make" -f Makefile.mbist /tmp/claude-1000/-home-th/7d1422a9-06ba-44f1-bb3f-5c2a4700d902/scratchpad/simv/gapclean/test_mbist.fault.xml
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int8_su_tests/test' 들어감
+mkdir -p sim_build/mbist_fault
+/usr/bin/iverilog -o sim_build/mbist_fault/sim.vvp -s tb_mbist -g2012 -DNODUMP -f sim_build/mbist_fault/cmds.f  /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int8_su_tests/test/../src/pe_mbist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int8_su_tests/test/../src/pe_mbist_col.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int8_su_tests/test/tb_mbist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int8_su_tests/test/sram_fault_bm_bist.v
+rm -f /tmp/claude-1000/-home-th/7d1422a9-06ba-44f1-bb3f-5c2a4700d902/scratchpad/simv/gapclean/test_mbist.fault.xml
+COCOTB_TEST_MODULES=test_mbist COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb_mbist TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/mbist_fault/sim.vvp   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1795206821
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  skipping test_mbist.test_pdk_pass_all (1/12)
+                                                            Both algorithms with five backgrounds pass on every macro of the PDK model, in
+     0.00ns INFO     cocotb.regression                  skipping test_mbist.test_pdk_single_background (2/12)
+                                                            The solid background alone: 4 + 10 x 512 clocks for March C- on a 512-word macro.
+     0.00ns INFO     cocotb.regression                  skipping test_mbist.test_start_rules (3/12)
+                                                            A start with a macro number of 5 to 7 does nothing, a start while busy is ignored,
+     0.00ns INFO     cocotb.regression                  running test_mbist.test_fault_table (4/12)
+                                                            Every row: the RTL's result bytes equal the model's prediction (pass, or first
+2253002.00ns INFO     cocotb.tb_mbist                    ROW none | macro 0 (1024) | SS 5bg | pass | - | 112644 clocks | model pass | none(a=0,b=0,a2=0,b2=0,v=0)
+2457922.00ns INFO     cocotb.tb_mbist                    ROW SAF0 last word bit 15 | macro 0 (1024) | C- 1bg | FAIL | element 2 op 0 bg 0 addr 1023 syn 0x8000 bit 15 count 2 | 10244 clocks | model FAIL | SAF(a=1023,b=15,a2=0,b2=0,v=0)
+2560442.00ns INFO     cocotb.tb_mbist                    ROW SAF1 word 0 bit 0 | macro 2 (512) | C- 1bg | FAIL | element 1 op 0 bg 0 addr 0 syn 0x0001 bit 0 count 3 | 5124 clocks | model FAIL | SAF(a=0,b=0,a2=0,b2=0,v=1)
+2662962.00ns INFO     cocotb.tb_mbist                    ROW TF cannot rise | macro 1 (512) | C- 1bg | FAIL | element 2 op 0 bg 0 addr 200 syn 0x0080 bit 7 count 2 | 5124 clocks | model FAIL | TF(a=200,b=7,a2=0,b2=0,v=1)
+2867882.00ns INFO     cocotb.tb_mbist                    ROW TF cannot fall | macro 3 (1024) | C- 1bg | FAIL | element 3 op 0 bg 0 addr 777 syn 0x0008 bit 3 count 2 | 10244 clocks | model FAIL | TF(a=777,b=3,a2=0,b2=0,v=0)
+2970402.00ns INFO     cocotb.tb_mbist                    ROW AF no cell | macro 4 (512) | C- 1bg | FAIL | element 2 op 0 bg 0 addr 300 syn 0xffff bit 0 count 2 | 5124 clocks | model FAIL | AF_NA(a=300,b=0,a2=0,b2=0,v=0)
+3175322.00ns INFO     cocotb.tb_mbist                    ROW AF word 5 -> cell 1000 | macro 0 (1024) | C- 1bg | FAIL | element 1 op 0 bg 0 addr 1000 syn 0xffff bit 0 count 4 | 10244 clocks | model FAIL | AF_MAP(a=5,b=0,a2=1000,b2=0,v=0)
+3277842.00ns INFO     cocotb.tb_mbist                    ROW AF word 100 also cell 101 | macro 1 (512) | C- 1bg | FAIL | element 1 op 0 bg 0 addr 101 syn 0xffff bit 0 count 3 | 5124 clocks | model FAIL | AF_MULTI(a=100,b=0,a2=101,b2=0,v=0)
+3482762.00ns INFO     cocotb.tb_mbist                    ROW AF address bit 9 at 0 | macro 3 (1024) | C- 1bg | FAIL | element 1 op 0 bg 0 addr 512 syn 0xffff bit 0 count 2048 | 10244 clocks | model FAIL | AF_BIT(a=0,b=9,a2=0,b2=0,v=0)
+3585282.00ns INFO     cocotb.tb_mbist                    ROW AF address bit 0 at 1 | macro 2 (512) | C- 1bg | FAIL | element 1 op 0 bg 0 addr 1 syn 0xffff bit 0 count 1024 | 5124 clocks | model FAIL | AF_BIT(a=0,b=0,a2=0,b2=0,v=1)
+3790202.00ns INFO     cocotb.tb_mbist                    ROW CFin inter | macro 0 (1024) | C- 1bg | FAIL | element 1 op 0 bg 0 addr 500 syn 0x0008 bit 3 count 2 | 10244 clocks | model FAIL | CFin(a=10,b=3,a2=500,b2=3,v=1)
+3892722.00ns INFO     cocotb.tb_mbist                    ROW CFid inter, aggressor above | macro 1 (512) | C- 1bg | FAIL | element 4 op 0 bg 0 addr 5 syn 0x0002 bit 1 count 1 | 5124 clocks | model FAIL | CFid(a=10,b=10,a2=5,b2=1,v=0)
+3995242.00ns INFO     cocotb.tb_mbist                    ROW CFid inter, aggressor below | macro 2 (512) | C- 1bg | FAIL | element 5 op 0 bg 0 addr 10 syn 0x0800 bit 11 count 1 | 5124 clocks | model FAIL | CFid(a=0,b=9,a2=10,b2=11,v=1)
+4097762.00ns INFO     cocotb.tb_mbist                    ROW CFst inter | macro 4 (512) | C- 1bg | FAIL | element 2 op 0 bg 0 addr 60 syn 0x0200 bit 9 count 2 | 5124 clocks | model FAIL | CFst(a=50,b=2,a2=60,b2=9,v=2)
+4200282.00ns INFO     cocotb.tb_mbist                    ROW CFid intra, 1 bg | macro 4 (512) | C- 1bg | pass | - | 5124 clocks | model pass | CFid(a=261,b=11,a2=261,b2=13,v=0)
+4712402.00ns INFO     cocotb.tb_mbist                    ROW CFid intra, 5 bg | macro 4 (512) | C- 5bg | FAIL | element 3 op 0 bg 2 addr 261 syn 0x2000 bit 13 count 4 | 25604 clocks | model FAIL | CFid(a=261,b=11,a2=261,b2=13,v=0)
+4814922.00ns INFO     cocotb.tb_mbist                    ROW CFst intra, 1 bg | macro 1 (512) | C- 1bg | pass | - | 5124 clocks | model pass | CFst(a=476,b=7,a2=476,b2=11,v=0)
+5327042.00ns INFO     cocotb.tb_mbist                    ROW CFst intra, 5 bg | macro 1 (512) | C- 5bg | FAIL | element 1 op 0 bg 3 addr 476 syn 0x0800 bit 11 count 5 | 25604 clocks | model FAIL | CFst(a=476,b=7,a2=476,b2=11,v=0)
+6351162.00ns INFO     cocotb.tb_mbist                    ROW DRDF, March C- | macro 0 (1024) | C- 5bg | pass | - | 51204 clocks | model pass | DRDF(a=512,b=8,a2=0,b2=0,v=0)
+6801842.00ns INFO     cocotb.tb_mbist                    ROW DRDF, March SS | macro 0 (1024) | SS 1bg | FAIL | element 1 op 1 bg 0 addr 512 syn 0x0100 bit 8 count 4 | 22532 clocks | model FAIL | DRDF(a=512,b=8,a2=0,b2=0,v=0)
+7006762.00ns INFO     cocotb.tb_mbist                    ROW RDF | macro 3 (1024) | C- 1bg | FAIL | element 1 op 0 bg 0 addr 3 syn 0x1000 bit 12 count 5 | 10244 clocks | model FAIL | RDF(a=3,b=12,a2=0,b2=0,v=0)
+7109282.00ns INFO     cocotb.tb_mbist                    ROW WDF, March C- | macro 2 (512) | C- 1bg | pass | - | 5124 clocks | model pass | WDF(a=41,b=0,a2=0,b2=0,v=0)
+7334682.00ns INFO     cocotb.tb_mbist                    ROW WDF, March SS | macro 2 (512) | SS 1bg | FAIL | element 1 op 3 bg 0 addr 41 syn 0x0001 bit 0 count 6 | 11268 clocks | model FAIL | WDF(a=41,b=0,a2=0,b2=0,v=0)
+7437202.00ns INFO     cocotb.tb_mbist                    ROW IRF | macro 1 (512) | C- 1bg | FAIL | element 1 op 0 bg 0 addr 511 syn 0x8000 bit 15 count 5 | 5124 clocks | model FAIL | IRF(a=511,b=15,a2=0,b2=0,v=0)
+7539722.00ns INFO     cocotb.tb_mbist                    ROW IO bit 6 stuck 1 | macro 4 (512) | C- 1bg | FAIL | element 1 op 0 bg 0 addr 0 syn 0x0040 bit 6 count 1536 | 5124 clocks | model FAIL | IO(a=0,b=6,a2=0,b2=0,v=1)
+7539722.00ns INFO     cocotb.regression                  test_mbist.test_fault_table passed
+7539722.00ns INFO     cocotb.regression                  running test_mbist.test_step_down_order (5/12)
+                                                             CFid with the aggressor above the victim: only a down element sees it with one background.
+7642344.00ns INFO     cocotb.tb_mbist                    ROW down order | macro 1 (512) | C- 1bg | FAIL | element 4 op 0 bg 0 addr 5 syn 0x0002 bit 1 count 1 | 5124 clocks | model FAIL | CFid(a=10,b=10,a2=5,b2=1,v=0)
+7642344.00ns INFO     cocotb.regression                  test_mbist.test_step_down_order passed
+7642344.00ns INFO     cocotb.regression                  running test_mbist.test_step_final_read (6/12)
+                                                             CFid set by a falling aggressor below the victim during down(r1,w0): only the last up(r0) reads it.
+7744966.00ns INFO     cocotb.tb_mbist                    ROW final read | macro 2 (512) | C- 1bg | FAIL | element 5 op 0 bg 0 addr 10 syn 0x0800 bit 11 count 1 | 5124 clocks | model FAIL | CFid(a=0,b=9,a2=10,b2=11,v=1)
+7744966.00ns INFO     cocotb.regression                  test_mbist.test_step_final_read passed
+7744966.00ns INFO     cocotb.regression                  running test_mbist.test_step_double_read (7/12)
+                                                             DRDF: March SS's second read sees the cell the first read flipped; March C- cannot.
+8195748.00ns INFO     cocotb.tb_mbist                    ROW double read | macro 0 (1024) | SS 1bg | FAIL | element 1 op 1 bg 0 addr 512 syn 0x0100 bit 8 count 4 | 22532 clocks | model FAIL | DRDF(a=512,b=8,a2=0,b2=0,v=0)
+8400668.00ns INFO     cocotb.tb_mbist                    ROW double read, March C- | macro 0 (1024) | C- 1bg | pass | - | 10244 clocks | model pass | DRDF(a=512,b=8,a2=0,b2=0,v=0)
+8400668.00ns INFO     cocotb.regression                  test_mbist.test_step_double_read passed
+8400668.00ns INFO     cocotb.regression                  running test_mbist.test_step_backgrounds (8/12)
+                                                             CFid between two bits of one word: found with five backgrounds, not with the solid one.
+8912890.00ns INFO     cocotb.tb_mbist                    ROW backgrounds | macro 4 (512) | C- 5bg | FAIL | element 3 op 0 bg 2 addr 261 syn 0x2000 bit 13 count 4 | 25604 clocks | model FAIL | CFid(a=261,b=11,a2=261,b2=13,v=0)
+8912890.00ns INFO     cocotb.regression                  test_mbist.test_step_backgrounds passed
+8912890.00ns INFO     cocotb.regression                  running test_mbist.test_step_final_read_top_word (9/12)
+                                                             The same coupling one word below the top word of a 512-word macro: only the last
+9015512.01ns INFO     cocotb.tb_mbist                    ROW final read, top word | macro 2 (512) | C- 1bg | FAIL | element 5 op 0 bg 0 addr 511 syn 0x0800 bit 11 count 1 | 5124 clocks | model FAIL | CFid(a=510,b=9,a2=511,b2=11,v=1)
+9527632.01ns INFO     cocotb.tb_mbist                    ROW final read, top word | macro 2 (512) | C- 5bg | FAIL | element 5 op 0 bg 0 addr 511 syn 0x0800 bit 11 count 5 | 25604 clocks | model FAIL | CFid(a=510,b=9,a2=511,b2=11,v=1)
+9527632.01ns INFO     cocotb.regression                  test_mbist.test_step_final_read_top_word passed
+9527632.01ns INFO     cocotb.regression                  running test_mbist.test_step_background_0f0f (10/12)
+                                                             CFid from bit 3 to bit 7 of one word: of the five backgrounds only 0x0F0F gives the two
+9630254.01ns INFO     cocotb.tb_mbist                    ROW bits 3 and 7, 1 bg | macro 1 (512) | C- 1bg | pass | - | 5124 clocks | model pass | CFid(a=261,b=3,a2=261,b2=7,v=0)
+10142374.01ns INFO     cocotb.tb_mbist                    ROW bits 3 and 7, 5 bg | macro 1 (512) | C- 5bg | FAIL | element 2 op 0 bg 3 addr 261 syn 0x0080 bit 7 count 2 | 25604 clocks | model FAIL | CFid(a=261,b=3,a2=261,b2=7,v=0)
+10142374.01ns INFO     cocotb.regression                  test_mbist.test_step_background_0f0f passed
+10142374.01ns INFO     cocotb.regression                  running test_mbist.test_step_upper_half (11/12)
+                                                              SAF at word 900 of a 1024-word macro: the address range follows the macro size.
+10347396.01ns INFO     cocotb.tb_mbist                    ROW upper half | macro 3 (1024) | C- 1bg | FAIL | element 1 op 0 bg 0 addr 900 syn 0x0020 bit 5 count 3 | 10244 clocks | model FAIL | SAF(a=900,b=5,a2=0,b2=0,v=1)
+10347396.01ns INFO     cocotb.regression                  test_mbist.test_step_upper_half passed
+10347396.01ns INFO     cocotb.regression                  running test_mbist.test_fault_free_all (12/12)
+                                                              The fault model without a fault passes on every macro (March C-, one background).
+10552418.01ns INFO     cocotb.tb_mbist                    ROW fault free | macro 0 (1024) | C- 1bg | pass | - | 10244 clocks | model pass | none(a=0,b=0,a2=0,b2=0,v=0)
+10654938.01ns INFO     cocotb.tb_mbist                    ROW fault free | macro 1 (512) | C- 1bg | pass | - | 5124 clocks | model pass | none(a=0,b=0,a2=0,b2=0,v=0)
+10757458.01ns INFO     cocotb.tb_mbist                    ROW fault free | macro 2 (512) | C- 1bg | pass | - | 5124 clocks | model pass | none(a=0,b=0,a2=0,b2=0,v=0)
+10962378.01ns INFO     cocotb.tb_mbist                    ROW fault free | macro 3 (1024) | C- 1bg | pass | - | 10244 clocks | model pass | none(a=0,b=0,a2=0,b2=0,v=0)
+11064898.01ns INFO     cocotb.tb_mbist                    ROW fault free | macro 4 (512) | C- 1bg | pass | - | 5124 clocks | model pass | none(a=0,b=0,a2=0,b2=0,v=0)
+11064898.01ns INFO     cocotb.regression                  test_mbist.test_fault_free_all passed
+11064898.01ns INFO     cocotb.regression                  **************************************************************************************************
+                                                          ** TEST                                      STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **************************************************************************************************
+                                                          ** test_mbist.test_pdk_pass_all               SKIP           0.00           0.00          -.--  **
+                                                          ** test_mbist.test_pdk_single_background      SKIP           0.00           0.00          -.--  **
+                                                          ** test_mbist.test_start_rules                SKIP           0.00           0.00          -.--  **
+                                                          ** test_mbist.test_fault_table                PASS     7539722.00          26.01     289845.92  **
+                                                          ** test_mbist.test_step_down_order            PASS      102622.00           0.45     229359.81  **
+                                                          ** test_mbist.test_step_final_read            PASS      102622.00           0.46     224498.63  **
+                                                          ** test_mbist.test_step_double_read           PASS      655702.00           2.19     298923.19  **
+                                                          ** test_mbist.test_step_backgrounds           PASS      512222.00           1.91     267548.47  **
+                                                          ** test_mbist.test_step_final_read_top_word   PASS      614742.00           1.84     333972.52  **
+                                                          ** test_mbist.test_step_background_0f0f       PASS      614742.00           2.23     275139.33  **
+                                                          ** test_mbist.test_step_upper_half            PASS      205022.00           0.77     265743.47  **
+                                                          ** test_mbist.test_fault_free_all             PASS      717502.00           2.67     269122.26  **
+                                                          **************************************************************************************************
+                                                          ** TESTS=12 PASS=9 FAIL=0 SKIP=3                      11064898.01          38.55     287013.37  **
+                                                          **************************************************************************************************
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int8_su_tests/test' 나감

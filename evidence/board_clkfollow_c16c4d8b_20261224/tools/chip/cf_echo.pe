@@ -1,0 +1,16 @@
+; 보드 배선 확인용: P2(G474 PA5)의 수준을 P1(G474 PA6)으로 그대로 되돌려 보내는 메아리 펌웨어. 보드 시험 전용
+; Pins: P2 = input (the G474 reference, PA5 TIM2_CH1 through J55-8), P1 = push-pull output
+; (J87-8 to PA6 TIM3_CH1 while PADS bit 18 is on), idle low. One hart (hart 0).
+; Every change of P2 is copied to P1 after the input synchronizer and one or two hart ticks,
+; so the G474 sees each reference edge come back about 5 to 7 clocks later (both edges).
+; Used once before the measurement: it proves PA5 -> P2 and P1 -> PA6 and measures the
+; latency of the two wires plus the capture (judge_board_clkfollow.py, ECHO lines).
+.equ REF, 2
+.equ OUT, 1
+
+start:  low OUT
+e:      waitp REF, 1
+        high OUT
+        waitp REF, 0
+        low OUT
+        jmp e

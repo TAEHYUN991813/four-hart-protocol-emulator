@@ -1,0 +1,89 @@
+{
+  "run": "sdf_h4d_d5b3ea52",
+  "claims": [
+    "C5",
+    "C2"
+  ],
+  "proves": "The netlist of hardening run H4d, annotated with the SDF of each of its three signoff corners, passes test/test.py at 50 MHz, the delay and margin measurements of test/test_sdf.py and the two SDF-only delay line tests of test/test_dly.py; with the clock shortened it fails at 11 ns (slow), 7 ns (typ) and 4.5 ns (fast).",
+  "date": "2026-11-14T09:11+09:00 to 2026-11-14T12:22+09:00",
+  "commit": {
+    "id": "5b975890418c197709f7e6b1a4a5eb748b806075",
+    "branch": "sdfgl_h4d",
+    "note": "The tools and test files of 5b97589 were written during these runs and committed after them. Compared with the commit, by the copies kept in the run folders: test.py is the committed file in the three test runs; the three test_dly runs used the committed test_dly.py, and the fast one an earlier dly_sdf.py that rounded the wire delays to 10 ps as well, which changes the expected values it compared with, not the measured ones; fast_test_sdf_20000 used an earlier test_sdf.py whose hold test had one assertion more (three DATA_R reads must differ), which failed (TESTS=5 PASS=4); fast_test_sdf_20000_test_sdf_hold_margin is that test alone with the committed file. src/ and macro/ are those of bea5db6 (Verilog as dbf86bc, 44 taps per delay line)."
+  },
+  "artifact": {
+    "kind": "hardened netlist with SDF",
+    "netlist_md5": "d5b3ea52741a0e731a1b1a2092a7ff26",
+    "sdf_md5": {
+      "nom_fast_1p32V_m40C": "ba2aa372a035de77e7abef2aaa427f9d",
+      "nom_typ_1p20V_25C": "13b3e9a1df551a4c325652a8f81ba80e",
+      "nom_slow_1p08V_125C": "fd26157af8838d16f81522c6abbbecc6"
+    },
+    "simulator": "Icarus Verilog 13.0, cocotb 2.0.1 (Tiny Tapeout local-check container)"
+  },
+  "result": {
+    "summary": "test.py 19/19 in slow (8,695 s), typ (8,268 s) and fast (8,700 s); test_sdf 5/5 slow, 5/5 typ, fast 4/5 and the hold test again alone 1/1; test_dly SDF tests 2/2 in each corner; every run SDF ERROR 0, SDF WARNING 2,716. dlyr.cal read eight times: fast 38 or 39, typ 25 or 26, slow 16. First failing clock period of the overclock sweep: slow 11 ns, typ 7 ns, fast 4.5 ns",
+    "runs": 10,
+    "fail": 1
+  },
+  "reproduce": "FLOW=<hardening folder of run H4d> PDK_DIR=<IHP PDK> test/run_sdf_gl.sh <slow|typ|fast> <module> [filter]: modules test, test_sdf, and test_dly with the filter test_dly_sdf",
+  "notes": "Icarus Verilog does not evaluate the timing checks of the cells, so late data shows only as a wrong value. Each folder is one invocation: run.log.xz (the whole log; nearly all of its lines are the two-line Icarus notice about multi-bit module path delays of the SRAM model), results.xml and convert.txt (what test/sdf_for_icarus.py changed in the SDF). run_logs_before_xz.sha256 has the SHA-256 and size of each log before compression. summary.txt is the line run_sdf_gl.sh writes per invocation. The layout is of the 44-tap RTL; the fine USB edges of part D2 are not in this netlist and were not run with layout delays. The annotated netlist copy and the converted SDF of each run (17 MB) are outside the repository. measured_lines.txt is an extract of the ten logs (the lines with the measured values and the TESTS= line of each, by the grep command given in evidence/README.md), and sdf_tap_summary.txt is the output of test/dly_sdf.py of 5b97589 on the converted SDF of each corner; both were made on 2026-11-14 after the runs and add nothing the logs and the SDF files do not hold.",
+  "files": {
+    "sdf_h4d_d5b3ea52/fast_test_20000/convert.txt": "0aa1f05aeecb28776fde2577e1f4bea4bc047f39eceb3ff871ddd1055fd85895",
+    "sdf_h4d_d5b3ea52/fast_test_20000/results.xml": "2a12f6e893e14ed3b2cc69cdc201164cd791c18eb71426c3b29ea3c10487a0dc",
+    "sdf_h4d_d5b3ea52/fast_test_20000/run.log.xz": "39d0e80c67d7b4d77aae7e3d3dd1410e22b28bcdabf61c7ef5b24c9cd8a417c2",
+    "sdf_h4d_d5b3ea52/fast_test_dly_20000_test_dly_sdf/convert.txt": "0aa1f05aeecb28776fde2577e1f4bea4bc047f39eceb3ff871ddd1055fd85895",
+    "sdf_h4d_d5b3ea52/fast_test_dly_20000_test_dly_sdf/results.xml": "a1612c20b7537c912918fdf3c6889eaa446c00419346e91559426b6e15801370",
+    "sdf_h4d_d5b3ea52/fast_test_dly_20000_test_dly_sdf/run.log.xz": "d852a1645d6e699124e39c0108aad53fecd54f38ca27d137b386bb2b92793b62",
+    "sdf_h4d_d5b3ea52/fast_test_sdf_20000/convert.txt": "0aa1f05aeecb28776fde2577e1f4bea4bc047f39eceb3ff871ddd1055fd85895",
+    "sdf_h4d_d5b3ea52/fast_test_sdf_20000/results.xml": "1f2a5baf0482409fe523a4a4af8c8393a927b2a00d156bd496e6ae084bda79ec",
+    "sdf_h4d_d5b3ea52/fast_test_sdf_20000/run.log.xz": "f02116aac6f78bc567dcfa101e02695481c2639378f2692b7d77541c45db6a6d",
+    "sdf_h4d_d5b3ea52/fast_test_sdf_20000_test_sdf_hold_margin/convert.txt": "0aa1f05aeecb28776fde2577e1f4bea4bc047f39eceb3ff871ddd1055fd85895",
+    "sdf_h4d_d5b3ea52/fast_test_sdf_20000_test_sdf_hold_margin/results.xml": "e406a1d200a29001b9d4cf0c70fee5bd296f7ededcaf6dd67188c7eb5bdd8335",
+    "sdf_h4d_d5b3ea52/fast_test_sdf_20000_test_sdf_hold_margin/run.log.xz": "7eb805aec4a853138f59a128e1ad639027be629f38d9db2ea87c7a7575319e1b",
+    "sdf_h4d_d5b3ea52/measured_lines.txt": "acf9a0d1ed08f4404d0eec2e74e62bf40ad172c02367b45c53193975f001423a",
+    "sdf_h4d_d5b3ea52/run_logs_before_xz.sha256": "73ef266f5b518a628f8987fdc9128988cbda56bff0d932d297430e6f2959b831",
+    "sdf_h4d_d5b3ea52/sdf_tap_summary.txt": "e53541f2e5cd4b1a501ea82e69863180fff64bbb34f91cb225dced8266a9fd82",
+    "sdf_h4d_d5b3ea52/slow_test_20000/convert.txt": "87a71dd84147f88317e3bab9038347abf8c675134df2cfdd30d398f62eab2121",
+    "sdf_h4d_d5b3ea52/slow_test_20000/results.xml": "097b1b92af5b5959aa7e234074413b46b74b41ab1fdd3c61bc082f3888824346",
+    "sdf_h4d_d5b3ea52/slow_test_20000/run.log.xz": "0afd3fb16fc9f7a1926025a9b7cc35ece2e5c4750666a873448b0685e0edc3b3",
+    "sdf_h4d_d5b3ea52/slow_test_dly_20000_test_dly_sdf/convert.txt": "87a71dd84147f88317e3bab9038347abf8c675134df2cfdd30d398f62eab2121",
+    "sdf_h4d_d5b3ea52/slow_test_dly_20000_test_dly_sdf/results.xml": "c1106bc7cb2c845e2df11c242ded71f83bfd962fca9ecca55fadf2475aba68f2",
+    "sdf_h4d_d5b3ea52/slow_test_dly_20000_test_dly_sdf/run.log.xz": "ee45ea2eca21fb2d2a3707d2446eef4e7939b763c98becda3568bbbed1966f71",
+    "sdf_h4d_d5b3ea52/slow_test_sdf_20000/convert.txt": "87a71dd84147f88317e3bab9038347abf8c675134df2cfdd30d398f62eab2121",
+    "sdf_h4d_d5b3ea52/slow_test_sdf_20000/results.xml": "168cb81ce0bbdef49e2ad7ea2f66acf534a0bafd0f4b118fd0fdebcb97586729",
+    "sdf_h4d_d5b3ea52/slow_test_sdf_20000/run.log.xz": "5ee4a862ec363104db3aec7c085884e7d38dac65a3ef5a77ca4b2dc4568917fa",
+    "sdf_h4d_d5b3ea52/summary.txt": "280822ae729fe353413c878319c0ea447a269669595340de338d80ccc7f026e3",
+    "sdf_h4d_d5b3ea52/typ_test_20000/convert.txt": "0826b8dbeffe6870ee35e7af59bf3d94b5e30764c8c8041de6f3a9982ee2a01c",
+    "sdf_h4d_d5b3ea52/typ_test_20000/results.xml": "10a0baa9a1cbeef61a4ffd46be151d65fdfb4a1855fa3e93c69fff008250f60d",
+    "sdf_h4d_d5b3ea52/typ_test_20000/run.log.xz": "48b4f502430939fe6ab0a3f3b00ee42d1acf87d9e2541128bc44ed5757faa6d9",
+    "sdf_h4d_d5b3ea52/typ_test_dly_20000_test_dly_sdf/convert.txt": "0826b8dbeffe6870ee35e7af59bf3d94b5e30764c8c8041de6f3a9982ee2a01c",
+    "sdf_h4d_d5b3ea52/typ_test_dly_20000_test_dly_sdf/results.xml": "49670580cd5cbd5abbac28c66d3a917c8433a2eced709e90f06a288332dc42f3",
+    "sdf_h4d_d5b3ea52/typ_test_dly_20000_test_dly_sdf/run.log.xz": "fc0792521e7a302b34e2baca48de35d4f10260dacdf745beacd1e22ad8b4320d",
+    "sdf_h4d_d5b3ea52/typ_test_sdf_20000/convert.txt": "0826b8dbeffe6870ee35e7af59bf3d94b5e30764c8c8041de6f3a9982ee2a01c",
+    "sdf_h4d_d5b3ea52/typ_test_sdf_20000/results.xml": "ec44439f00881f86054a5eeff8e610d6ca442c3d1ec979705e5c367d0279927d",
+    "sdf_h4d_d5b3ea52/typ_test_sdf_20000/run.log.xz": "cafff93483f743207017c77dbd42fc931ccc646825ae58c171f216deaaabca09"
+  },
+  "outside": [
+    {
+      "path": "04_LOCAL_FLOW/h4d_2401643/final/nl/tt_um_taehyun9999_protocol_emulator.nl.v",
+      "size": 5329750,
+      "sha256": "e11be44ab706c97e1703c67a21ebf8130c46d82a604719b22bd7d2893386dcb4"
+    },
+    {
+      "path": "04_LOCAL_FLOW/h4d_2401643/final/sdf/nom_fast_1p32V_m40C/tt_um_taehyun9999_protocol_emulator__nom_fast_1p32V_m40C.sdf",
+      "size": 17595112,
+      "sha256": "af032feb48d8417f567724104e4cc90594f0812d4c57bc2758d9af984aaffa55"
+    },
+    {
+      "path": "04_LOCAL_FLOW/h4d_2401643/final/sdf/nom_typ_1p20V_25C/tt_um_taehyun9999_protocol_emulator__nom_typ_1p20V_25C.sdf",
+      "size": 17595122,
+      "sha256": "f209b10175cb820c6b378c720056d42c7d050d8e7e0b4d9cfe4299e5891bcd58"
+    },
+    {
+      "path": "04_LOCAL_FLOW/h4d_2401643/final/sdf/nom_slow_1p08V_125C/tt_um_taehyun9999_protocol_emulator__nom_slow_1p08V_125C.sdf",
+      "size": 17595109,
+      "sha256": "1bf6908c921e35dec9b46e8ad0a66467655f4a2744d5e1fb6d835ca53f7fe827"
+    }
+  ]
+}

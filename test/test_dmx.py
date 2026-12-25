@@ -538,6 +538,7 @@ async def test_dmx_fixture_errors(dut):
         await Timer(20 * US, unit="ps")
     dut._log.info(f"DMX fixture break threshold, low (us): taken {taken}")
     assert taken[88] and not taken[76], taken
+    assert taken[82] and not taken[79], taken  # measured: 81 us and more taken, 80 us and less not; 1 us of room
     assert await late_flags(b) == (0, 0)
 
 

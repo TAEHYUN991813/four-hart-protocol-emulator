@@ -20,9 +20,11 @@ one() {
   cp "$ROOT"/test/test_pe_sym.py "$ROOT"/test/tb_pe_sym.v "$ROOT"/test/Makefile.sym "$T/test/"
   ( cd "$T/test" && timeout 1200 make -f Makefile.sym -B NODUMP=1 SYM_SRC="$T/src" COCOTB_TEST_FILTER="$filter" \
       > "$LOG/$name.log" 2>&1 )
+  local rc=$?
   local x="$T/test/results.xml" n=0 f=0
   [ -f "$x" ] && { n=$(( $(grep -c "<testcase" "$x") - $(grep -c "<skipped" "$x") )); f=$(grep -c "<failure" "$x"); }
-  if ! compgen -G "$T/test/sim_build/*/sim.vvp" > /dev/null; then echo "CONTROL $name BUILD_ERROR (no sim.vvp; see $LOG/$name.log)"
+  if [ "$rc" -eq 124 ]; then echo "CONTROL $name TIME_LIMIT (stopped by timeout, no verdict; see $LOG/$name.log)"
+  elif ! compgen -G "$T/test/sim_build/*/sim.vvp" > /dev/null; then echo "CONTROL $name BUILD_ERROR (no sim.vvp; see $LOG/$name.log)"
   elif [ "$n" -eq 0 ]; then echo "CONTROL $name NO_TESTS (no selected test ran: $filter; see $LOG/$name.log)"
   elif [ "$f" -gt 0 ]; then echo "CONTROL $name caught ($f of $n tests FAIL: $filter)"
   else echo "CONTROL $name SURVIVED ($f of $n tests FAIL: $filter)"; fi

@@ -1,0 +1,57 @@
+hard_gate: run /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int6_d66_area_f_lrc_pinb_drti_decl/runs/wokwi
+hard_gate: tree /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int6_d66_area_f_lrc_pinb_drti_decl, STA /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int6_d66_area_f_lrc_pinb_drti_decl/runs/wokwi/57-openroad-stapostpnr, corners nom_fast_1p32V_m40C, nom_slow_1p08V_125C, nom_typ_1p20V_25C
+[1] config    PASS    65 keys and meta compared with /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int6_d66_area_f_lrc_pinb_drti_decl/src/config.json (HEAD), 0 differ, 1 margin below flow default
+    same PNR_SDC_FILE: run /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int6_d66_area_f_lrc_pinb_drti_decl/src/pe_dly_pnr.sdc (sha256 8020a353ef06), config dir::pe_dly_pnr.sdc -> src/pe_dly_pnr.sdc (sha256 8020a353ef06)
+    same SIGNOFF_SDC_FILE: run /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int6_d66_area_f_lrc_pinb_drti_decl/src/pe_dly.sdc (sha256 9263f6143fde), config dir::pe_dly.sdc -> src/pe_dly.sdc (sha256 9263f6143fde)
+    below flow default: PL_RESIZER_HOLD_SLACK_MARGIN 0.05 (default 0.1)
+[2] source    PASS    run src c74b3267ad83 vs HEAD:src c74b3267ad83
+    stamp /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int6_d66_area_f_lrc_pinb_drti_decl/runs/wokwi/src_tree.txt: commit f0973b1ce797, src c74b3267ad83, 0 uncommitted paths under src, 2026-11-19T08:01:13
+    tree /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int6_d66_area_f_lrc_pinb_drti_decl: HEAD f0973b1ce797, src c74b3267ad83, 0 uncommitted paths under src
+[3] sram_pins PASS    0 macro pin violations in 3 corners (5 macros)
+    nom_fast_1p32V_m40C: max slew 0 rows (count line 0), max cap 0 rows (count line 0)
+    nom_slow_1p08V_125C: max slew 0 rows (count line 0), max cap 0 rows (count line 0)
+    nom_typ_1p20V_25C: max slew 0 rows (count line 0), max cap 0 rows (count line 0)
+[4] fanout    PASS    clock leaf buffers 257/257/257, other 0 (nom_fast_1p32V_m40C, nom_slow_1p08V_125C, nom_typ_1p20V_25C)
+    corner                  leaf other  limit  fanout x count
+    nom_fast_1p32V_m40C      257     0      8  10x17 11x27 12x45 13x74 14x62 15x30 16x2
+    nom_slow_1p08V_125C      257     0      8  10x17 11x27 12x45 13x74 14x62 15x30 16x2
+    nom_typ_1p20V_25C        257     0      8  10x17 11x27 12x45 13x74 14x62 15x30 16x2
+[5] clock     PASS    10 macro clock pins, worst slew 0.0385 ns, slow setup WS 2.0176, 0 GRT-0273
+    no GRT-0273 in any step log
+    10 macro clock pins; tied, not checked: none
+    direct macro clock pin slew from macro_clk.rpt, OpenROAD warnings per corner: nom_fast_1p32V_m40C 0, nom_slow_1p08V_125C 0, nom_typ_1p20V_25C 0
+    nom_fast_1p32V_m40C macro clock pin slew (ns): u_capmem CLK 0.0161, u_capmem BIST_CLK 0.0163, u_prog CLK 0.0164, u_prog BIST_CLK 0.0155, u_prog1 CLK 0.0161, u_prog1 BIST_CLK 0.0157, u_shm CLK 0.0166, u_shm BIST_CLK 0.0158, u_shm1 CLK 0.0161, u_shm1 BIST_CLK 0.0162
+    nom_fast_1p32V_m40C latency: macro clock pins 0.763214..0.803236 ns, latest register _38796_/CLK 0.934951, minus earliest macro u_shm1.u_sram.u_sram/A_CLK 0.763214 = 0.171737 ns; clock.rpt rise->rise earliest _38376_/CLK 0.737993, latest _37575_/CLK 0.933285, skew 0.195292
+    nom_fast_1p32V_m40C u_prog.u_sram A_ADDR: setup 14.625047 (A_ADDR[7] from _39560_), hold above 0.972645 (not among the 2000 reported paths)
+    nom_fast_1p32V_m40C u_prog1.u_sram A_ADDR: setup 14.750317 (A_ADDR[0] from _39302_), hold above 0.972645 (not among the 2000 reported paths)
+    nom_slow_1p08V_125C macro clock pin slew (ns): u_capmem CLK 0.0372, u_capmem BIST_CLK 0.0376, u_prog CLK 0.0380, u_prog BIST_CLK 0.0360, u_prog1 CLK 0.0374, u_prog1 BIST_CLK 0.0365, u_shm CLK 0.0385, u_shm BIST_CLK 0.0366, u_shm1 CLK 0.0374, u_shm1 BIST_CLK 0.0376
+    nom_slow_1p08V_125C latency: macro clock pins 1.736717..1.790302 ns, latest register _38796_/CLK 2.054569, minus earliest macro u_shm1.u_sram.u_sram/A_CLK 1.736717 = 0.317852 ns; clock.rpt rise->rise earliest _38376_/CLK 1.669507, latest _37575_/CLK 2.053774, skew 0.384267
+    nom_slow_1p08V_125C u_prog.u_sram A_ADDR: setup 7.387617 (A_ADDR[7] from _38588_), hold above 2.589054 (not among the 2000 reported paths)
+    nom_slow_1p08V_125C u_prog1.u_sram A_ADDR: setup 7.827857 (A_ADDR[0] from _38588_), hold above 2.589054 (not among the 2000 reported paths)
+    nom_slow_1p08V_125C worst setup slack 2.017640 ns (gate 0.2 ns)
+    nom_typ_1p20V_25C macro clock pin slew (ns): u_capmem CLK 0.0241, u_capmem BIST_CLK 0.0243, u_prog CLK 0.0245, u_prog BIST_CLK 0.0233, u_prog1 CLK 0.0241, u_prog1 BIST_CLK 0.0236, u_shm CLK 0.0248, u_shm BIST_CLK 0.0237, u_shm1 CLK 0.0241, u_shm1 BIST_CLK 0.0243
+    nom_typ_1p20V_25C latency: macro clock pins 1.112520..1.149961 ns, latest register _38797_/CLK 1.344954, minus earliest macro u_shm1.u_sram.u_sram/A_CLK 1.112520 = 0.232434 ns; clock.rpt rise->rise earliest _38376_/CLK 1.072586, latest _37575_/CLK 1.339286, skew 0.266700
+    nom_typ_1p20V_25C u_prog.u_sram A_ADDR: setup 11.945437 (A_ADDR[8] from _39023_), hold above 1.567775 (not among the 2000 reported paths)
+    nom_typ_1p20V_25C u_prog1.u_sram A_ADDR: setup 12.235417 (A_ADDR[0] from _39302_), hold above 1.567775 (not among the 2000 reported paths)
+[6] routing   PASS    39: ovf 0 M3 50.92%, 41: ovf 0 M3 51.25%, 44: ovf 0 M3 51.26%
+    39-openroad-globalrouting (last of 1 reports): overflow 0, Metal3 50.92 %
+    41-openroad-repairdesignpostgrt (last of 2 reports): overflow 0, Metal3 51.25 %
+    44-openroad-resizertimingpostgrt (last of 2 reports): overflow 0, Metal3 51.26 %
+[7] pair_skew PASS    worst pair skew 0.068301 ns over 3 corners
+    nom_fast_1p32V_m40C uo_out[6] 11.617314 (launch edge 10) vs uo_out[7] 11.601601 (launch edge 10): 0.015713 ns
+    nom_fast_1p32V_m40C uio_out[0] 11.581296 (launch edge 10) vs uio_out[1] 11.555014 (launch edge 10): 0.026282 ns
+    nom_slow_1p08V_125C uo_out[6] 13.732361 (launch edge 10) vs uo_out[7] 13.664060 (launch edge 10): 0.068301 ns
+    nom_slow_1p08V_125C uio_out[0] 13.635228 (launch edge 10) vs uio_out[1] 13.597927 (launch edge 10): 0.037301 ns
+    nom_typ_1p20V_25C uo_out[6] 12.400908 (launch edge 10) vs uo_out[7] 12.363940 (launch edge 10): 0.036968 ns
+    nom_typ_1p20V_25C uio_out[0] 12.338757 (launch edge 10) vs uio_out[1] 12.311521 (launch edge 10): 0.027236 ns
+[8] signoff   PASS    setup violations 0, hold violations 0 (flow checkers)
+    nom_fast_1p32V_m40C: worst setup slack 4.132686, worst hold slack 0.046996 ns
+    nom_slow_1p08V_125C: worst setup slack 2.017640, worst hold slack 0.249507 ns
+    nom_typ_1p20V_25C: worst setup slack 3.349093, worst hold slack 0.119324 ns
+    70-checker-setupviolations (finished): nom_fast_1p32V_m40C 0, nom_slow_1p08V_125C 0, nom_typ_1p20V_25C 0
+    71-checker-holdviolations (finished): nom_fast_1p32V_m40C 0, nom_slow_1p08V_125C 0, nom_typ_1p20V_25C 0
+    72-checker-maxslewviolations (finished): nom_fast_1p32V_m40C 0, nom_slow_1p08V_125C 0, nom_typ_1p20V_25C 0
+    73-checker-maxcapviolations (finished): nom_fast_1p32V_m40C 0, nom_slow_1p08V_125C 0, nom_typ_1p20V_25C 0
+[9] antenna   PASS    post-route antenna violating nets 0, pins 0
+    48-openroad-checkantennas-1: violating nets 0, pins 0
+HARD_GATE PASS

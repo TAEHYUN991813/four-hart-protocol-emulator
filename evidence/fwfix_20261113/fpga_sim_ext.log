@@ -1,0 +1,64 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext' 들어감
+mkdir -p sim_build
+/usr/bin/iverilog -o sim_build/sim.vvp -s tb_ext -g2012 -I/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../src -f sim_build/cmds.f  /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../src/pe_capture.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../src/pe_core.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../src/pe_eth_rx.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../src/pe_eth_tx.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../src/pe_ffmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../src/pe_fifo.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../src/pe_hart_regs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../src/pe_host_spi.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../src/pe_pel.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../src/pe_progmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../src/pe_usb_fs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../src/project.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../fpga/common/RM_IHPSG13_1P_512x16_c2_bm_bist_fpga.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../fpga/zcu104/zcu104_pe_ext_top.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/xilinx_stubs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/tb_ext.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_ext_top COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb_ext TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /home/th/.local/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/sim.vvp   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1794500462
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/.local/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/dash/testing/plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+                                                        Please use the pytest.hookimpl(tryfirst=True) decorator instead
+                                                         to configure the hooks.
+                                                         See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+                                                          @pytest.mark.tryfirst
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_ext_top.test_ext_top_bringup_j55 (1/3)
+   786.82ns INFO     cocotb.tb_ext                      BRINGUP [SKIP] board     not available on this pin layer
+ 82143.09ns INFO     cocotb.tb_ext                      BRINGUP [PASS] id        chip ID 0x50, reset state, STATUS 00 00 00 00 00 50 00 00 00 00 00 (this RTL has no revision byte)
+2485643.70ns INFO     cocotb.tb_ext                      BRINGUP [PASS] ctrl      both harts ran and halted (pc0=2, pc1=343), stop and soft reset read back
+18026751.30ns INFO     cocotb.tb_ext                      BRINGUP [PASS] progmem   512 words, 4 patterns (address, inverse, checkerboard, inverse) read back
+20222790.42ns INFO     cocotb.tb_ext                      BRINGUP [PASS] datamem   128 bytes at 0x00..0x1F and 0xA0..0xFF, 4 patterns read back; 0x20..0x9F reads 0
+22177881.36ns INFO     cocotb.tb_ext                      BRINGUP [PASS] framebuf  128 bytes, 4 patterns read back
+22523390.44ns INFO     cocotb.tb_ext                      BRINGUP [PASS] fifo      4 deep, a 5th byte dropped, 12 bytes echoed in order, data-ready pin follows, a byte arriving during FIFO_R is delivered once
+22876581.07ns INFO     cocotb.tb_ext                      BRINGUP [PASS] gpio      wired lines only: gpi 0 and gpo 0, 12 patterns
+22876581.07ns INFO     cocotb.tb_ext                      BRINGUP        skip: gpi 1,2,3,4 (ui[3+n]) not wired
+22876581.07ns INFO     cocotb.tb_ext                      BRINGUP        skip: gpo 1,2,3,4,5 (uo[2+n]) not wired
+23523330.39ns INFO     cocotb.tb_ext                      BRINGUP [PASS] uio_out   8 pins, 20 patterns, read back by the chip
+23523330.39ns INFO     cocotb.tb_ext                      BRINGUP        skip: the host's own read of P0,P1,P2,P3,P4,P5,P6,P7 (not wired)
+23523330.39ns INFO     cocotb.tb_ext                      BRINGUP [SKIP] uio_in    the protocol lines are not wired to the host on this pin layer
+23822910.30ns INFO     cocotb.tb_ext                      BRINGUP [PASS] capture   32 entries, pins and dt as driven
+27675920.74ns INFO     cocotb.tb_ext                      BRINGUP [PASS] capmem    512 entries twice (pins counting up, then down), every entry as driven, also read from entry 504 over the end
+28295164.57ns INFO     cocotb.tb_ext                      BRINGUP [PASS] uart      6 bytes looped back; captured frame decodes to a3 with every edge on the 100-clock bit grid
+28645654.65ns INFO     cocotb.tb_ext                      BRINGUP [PASS] spi       3 bytes looped back; captured byte has 8 SCK rises 40 clocks apart inside CS low
+34421029.50ns INFO     cocotb.tb_ext                      BRINGUP [PASS] i2c       write, repeated-START read and an address NACK between the two harts, SCL phases of 250 ticks
+34430651.42ns INFO     cocotb.tb_ext                      BRINGUP bring-up: 13 PASS, 0 FAIL, 2 SKIP; 3 check(s) inside other steps skipped (lines not wired)
+34430651.42ns INFO     cocotb.regression                  test_ext_top.test_ext_top_bringup_j55 passed
+34430651.42ns INFO     cocotb.regression                  running test_ext_top.test_ext_top_bringup_uio (2/3)
+34512807.85ns INFO     cocotb.tb_ext                      BRINGUP [PASS] id        chip ID 0x50, reset state, STATUS 00 00 00 00 00 50 00 00 00 00 00 (this RTL has no revision byte)
+34865998.47ns INFO     cocotb.tb_ext                      BRINGUP [PASS] gpio      wired lines only: gpi 0 and gpo 0, 12 patterns
+34865998.47ns INFO     cocotb.tb_ext                      BRINGUP        skip: gpi 1,2,3,4 (ui[3+n]) not wired
+34865998.47ns INFO     cocotb.tb_ext                      BRINGUP        skip: gpo 1,2,3,4,5 (uo[2+n]) not wired
+35512747.80ns INFO     cocotb.tb_ext                      BRINGUP [PASS] uio_out   8 pins, 20 patterns, seen by the host and read back by the chip
+36157716.77ns INFO     cocotb.tb_ext                      BRINGUP [PASS] uio_in    8 pins, 20 patterns
+41933131.62ns INFO     cocotb.tb_ext                      BRINGUP [PASS] i2c       write, repeated-START read and an address NACK between the two harts, SCL phases of 250 ticks
+41942753.54ns INFO     cocotb.tb_ext                      BRINGUP bring-up: 5 PASS, 0 FAIL, 0 SKIP; 2 check(s) inside other steps skipped (lines not wired)
+41942753.54ns INFO     cocotb.regression                  test_ext_top.test_ext_top_bringup_uio passed
+41942753.54ns INFO     cocotb.regression                  running test_ext_top.test_ext_top_reset (3/3)
+42116888.36ns INFO     cocotb.tb_ext                      RESET [('running', 1), ('after a 30 ns glitch', 1), ('after hard_reset', 0, 80), ('VIO hold', [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), ('VIO released', 0, 80)]
+42116888.36ns INFO     cocotb.regression                  test_ext_top.test_ext_top_reset passed
+42116888.36ns INFO     cocotb.regression                  ***********************************************************************************************
+                                                          ** TEST                                   STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ***********************************************************************************************
+                                                          ** test_ext_top.test_ext_top_bringup_j55   PASS    34430651.42         563.44      61108.16  **
+                                                          ** test_ext_top.test_ext_top_bringup_uio   PASS     7512102.12         105.41      71264.79  **
+                                                          ** test_ext_top.test_ext_top_reset         PASS      174134.82           2.25      77402.15  **
+                                                          ***********************************************************************************************
+                                                          ** TESTS=3 PASS=3 FAIL=0 SKIP=0                    42116888.36         671.10      62757.79  **
+                                                          ***********************************************************************************************
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext' 나감

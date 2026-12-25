@@ -1,0 +1,27 @@
+{
+ "run": "private_history_20261210",
+ "claims": [
+  "C1",
+  "C3"
+ ],
+ "proves": "The answers of the git commands that evidence_check.py, ledger_check.py, doclinks.py and test/check_asm_compat.py ask about commits of the private development repository, so that a clone of the public repository, which has the final tree as one commit, gives the same verdicts.",
+ "date": "2026-12-10",
+ "commit": {
+  "id": "b856735f",
+  "branch": "pub/final-tree-20261210",
+  "note": "recorded in the development repository at b856735f with the checkers of this branch; source_commit in the file names it in full."
+ },
+ "artifact": {
+  "kind": "git answers (JSON, xz)",
+  "answers": 257
+ },
+ "result": {
+  "summary": "257 answers: 148 git show, 62 git log, 14 src folder md5 lists, 12 git ls-tree, 8 git cat-file, 6 git diff, 6 git grep, 1 git rev-parse; tools/git_record.py verify in the development repository: 257 of 257 equal to git"
+ },
+ "reproduce": "in the development repository: python3 tools/git_record.py record, then python3 tools/git_record.py verify",
+ "notes": "The record holds answers to questions about older commits (which files a commit had, the md5 of its src files, the text of its firmware), never a verdict: the checkers still compute every number and compare it with the documents. In the development repository each recorded answer is compared with git on every run, and a difference stops the checker. A clone without those commits takes the recorded answer; a command the record does not hold runs in git as before.",
+ "files": {
+  "private_history_20261210/git_record.json.xz": "3bb2502ebe31dcf9684ab8e0625cf6e87a0d189d5adc31cacfd00b237b586426"
+ },
+ "outside": {}
+}

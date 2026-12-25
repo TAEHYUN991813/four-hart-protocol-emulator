@@ -1,0 +1,113 @@
+rm -f /tmp/claude-1000/-home-th/7d1422a9-06ba-44f1-bb3f-5c2a4700d902/scratchpad/simv/gapclean/test_eth_rx_unit.xml
+"make" -f Makefile.ethrxunit /tmp/claude-1000/-home-th/7d1422a9-06ba-44f1-bb3f-5c2a4700d902/scratchpad/simv/gapclean/test_eth_rx_unit.xml
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int8_su_tests/test' 들어감
+mkdir -p sim_build/ethrxunit
+/usr/bin/iverilog -o sim_build/ethrxunit/sim.vvp -s pe_eth_rx -g2012 -f sim_build/ethrxunit/cmds.f  /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int8_su_tests/test/../src/pe_eth_rx.v
+rm -f /tmp/claude-1000/-home-th/7d1422a9-06ba-44f1-bb3f-5c2a4700d902/scratchpad/simv/gapclean/test_eth_rx_unit.xml
+COCOTB_TEST_MODULES=test_eth_rx_unit COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=pe_eth_rx TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/ethrxunit/sim.vvp   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1795206779
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_eth_rx_unit.test_eth_rx_unit_count_restarts (1/4)
+                                                            The alternation count starts again after a break ("00") and after a glitch, and
+ 28070.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT break, then 15 alternating bits: expected not taken, {'own': 1, 'done': 0, 'fcs_ok': 0, 'len': 0}
+ 56210.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT break, then 17 alternating bits: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+ 84180.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT glitch at bit 20, then 15 alternating bits: expected not taken, {'own': 1, 'done': 0, 'fcs_ok': 0, 'len': 0}
+112160.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT glitch at bit 19, then 16 alternating bits: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+112160.00ns INFO     cocotb.regression                  test_eth_rx_unit.test_eth_rx_unit_count_restarts passed
+112160.00ns INFO     cocotb.regression                  running test_eth_rx_unit.test_eth_rx_unit_arm_in_preamble (2/4)
+                                                            Armed while a preamble is already on the line (no gap), the receiver counts from 0
+139620.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT fresh, armed with 15 alternating bits left: expected not taken, {'own': 1, 'done': 0, 'fcs_ok': 0, 'len': 0}
+167130.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT fresh, armed with 17 alternating bits left: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+196350.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT the first frame: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+223700.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT after a frame, armed with 1 then 14 alternating bits left: expected not taken, {'own': 1, 'done': 0, 'fcs_ok': 0, 'len': 0}
+252920.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT the first frame: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+280370.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT after a frame, armed with 1 then 16 alternating bits left: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+280370.00ns INFO     cocotb.regression                  test_eth_rx_unit.test_eth_rx_unit_arm_in_preamble passed
+280370.00ns INFO     cocotb.regression                  running test_eth_rx_unit.test_eth_rx_unit_after_idle (3/4)
+                                                            A preamble of exactly 16 alternating bits after an idle line of 0 to 31 clocks,
+307520.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 0 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+334710.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 1 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+361910.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 2 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+389120.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 3 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+416340.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 4 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+443570.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 5 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+470810.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 6 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+498060.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 7 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+525320.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 8 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+552590.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 9 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+579870.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 10 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+607160.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 11 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+634460.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 12 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+661770.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 13 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+689090.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 14 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+716420.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 15 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+743760.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 16 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+771110.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 17 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+798470.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 18 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+825840.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 19 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+853220.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 20 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+880610.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 21 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+908010.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 22 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+935420.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 23 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+962840.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 24 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+990270.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 25 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1017710.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 26 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1045160.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 27 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1072620.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 28 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1100090.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 29 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1127570.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 30 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1155060.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 0, idle 31 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1182240.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 0 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1209430.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 1 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1236630.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 2 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1263840.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 3 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1291060.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 4 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1318290.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 5 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1345530.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 6 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1372780.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 7 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1400040.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 8 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1427310.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 9 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1454590.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 10 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1481880.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 11 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1509180.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 12 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1536490.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 13 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1563810.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 14 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1591140.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 15 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1618480.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 16 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1645830.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 17 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1673190.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 18 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1700560.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 19 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1727940.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 20 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1755330.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 21 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1782730.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 22 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1810140.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 23 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1837560.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 24 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1864990.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 25 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1892430.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 26 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1919880.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 27 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1947340.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 28 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+1974810.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 29 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+2002290.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 30 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+2029780.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT last middle edge on sample 1, idle 31 clocks: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+2029860.00ns INFO     cocotb.regression                  test_eth_rx_unit.test_eth_rx_unit_after_idle passed
+2029860.00ns INFO     cocotb.regression                  running test_eth_rx_unit.test_eth_rx_unit_end_time (4/4)
+                                                             done rises in the clock after the first clock whose rx_a sample is END_GAP = 18
+4313360.00ns INFO     cocotb.pe_eth_rx                   ETHRX_UNIT end time: 78 of 78 frames on time
+4313360.00ns INFO     cocotb.regression                  test_eth_rx_unit.test_eth_rx_unit_end_time passed
+4313360.00ns INFO     cocotb.regression                  ***********************************************************************************************************
+                                                         ** TEST                                               STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         ***********************************************************************************************************
+                                                         ** test_eth_rx_unit.test_eth_rx_unit_count_restarts    PASS      112160.00           1.13      99603.84  **
+                                                         ** test_eth_rx_unit.test_eth_rx_unit_arm_in_preamble   PASS      168210.00           1.90      88372.21  **
+                                                         ** test_eth_rx_unit.test_eth_rx_unit_after_idle        PASS     1749490.00          14.92     117245.64  **
+                                                         ** test_eth_rx_unit.test_eth_rx_unit_end_time          PASS     2283500.00          19.68     116002.21  **
+                                                         ***********************************************************************************************************
+                                                         ** TESTS=4 PASS=4 FAIL=0 SKIP=0                                 4313360.00          37.66     114540.86  **
+                                                         ***********************************************************************************************************
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int8_su_tests/test' 나감

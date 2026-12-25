@@ -1,0 +1,60 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/11_GOLD_INT3_REG_20261112/final/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/11_GOLD_INT3_REG_20261112/final/test/../src -f sim_build/rtl/cmds.f  /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/11_GOLD_INT3_REG_20261112/final/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/11_GOLD_INT3_REG_20261112/final/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/11_GOLD_INT3_REG_20261112/final/test/../src/project.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/11_GOLD_INT3_REG_20261112/final/test/../src/pe_core.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/11_GOLD_INT3_REG_20261112/final/test/../src/pe_hart_regs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/11_GOLD_INT3_REG_20261112/final/test/../src/pe_ffmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/11_GOLD_INT3_REG_20261112/final/test/../src/pe_progmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/11_GOLD_INT3_REG_20261112/final/test/../src/pe_fifo.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/11_GOLD_INT3_REG_20261112/final/test/../src/pe_capture.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/11_GOLD_INT3_REG_20261112/final/test/../src/pe_host_spi.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/11_GOLD_INT3_REG_20261112/final/test/../src/pe_eth_tx.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/11_GOLD_INT3_REG_20261112/final/test/../src/pe_eth_rx.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/11_GOLD_INT3_REG_20261112/final/test/../src/pe_usb_fs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/11_GOLD_INT3_REG_20261112/final/test/../src/pe_pel.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/11_GOLD_INT3_REG_20261112/final/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_can_dist COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /home/th/.local/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1794478347
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/.local/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/dash/testing/plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+                                                        Please use the pytest.hookimpl(tryfirst=True) decorator instead
+                                                         to configure the hooks.
+                                                         See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+                                                          @pytest.mark.tryfirst
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_can_dist.test_can_dist_sample_point (1/4)
+                                                            250 kbit/s (100 ticks), node SP 2990 ns (74.75 %), SJW 400 ns: lengths 136 .. 159
+   180.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/11_GOLD_INT3_REG_20261112/final/test/test_can_gen.py:200: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(self.dut.p0)
+5409280.00ns INFO     cocotb.tb                          CDIST firmware 157 words; bit 100 ticks, node SP 2990 ns, SJW 400 ns, bus bit 21 of 52, D0 136, 18 lengths, threshold 150
+5409280.00ns INFO     cocotb.tb                          CDIST map [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1]; pulse edge vs node bit start [180, 200] ns
+5409280.00ns INFO     cocotb.tb                          CDIST 250k SP 2990 ns: threshold 150 clocks = model 150; node TEC 32
+5409280.00ns INFO     cocotb.regression                  test_can_dist.test_can_dist_sample_point passed
+5409280.00ns INFO     cocotb.regression                  running test_can_dist.test_can_dist_sample_point_moved (2/4)
+                                                             Same bus, node SP moved to 2510 ns (62.75 %): the threshold moves to 126 clocks.
+10008700.00ns INFO     cocotb.tb                          CDIST firmware 157 words; bit 100 ticks, node SP 2510 ns, SJW 400 ns, bus bit 21 of 52, D0 115, 15 lengths, threshold 126
+10008700.00ns INFO     cocotb.tb                          CDIST map [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1]; pulse edge vs node bit start [180, 200] ns
+10008700.00ns INFO     cocotb.tb                          CDIST 250k SP 2510 ns: threshold 126 clocks = model 126
+10008700.00ns INFO     cocotb.regression                  test_can_dist.test_can_dist_sample_point_moved passed
+10008700.00ns INFO     cocotb.regression                  running test_can_dist.test_can_dist_sample_point_125k (3/4)
+                                                              125 kbit/s (200 ticks), node SP 7010 ns (87.6 %), SJW 1000 ns: lengths above 255
+17292200.00ns INFO     cocotb.tb                          CDIST firmware 157 words; bit 200 ticks, node SP 7010 ns, SJW 1000 ns, bus bit 21 of 52, D0 341, 13 lengths, threshold 351
+17292200.00ns INFO     cocotb.tb                          CDIST map [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1]; pulse edge vs node bit start [180, 200] ns
+17292200.00ns INFO     cocotb.tb                          CDIST 125k SP 7010 ns: threshold 351 clocks = model 351
+17292200.00ns INFO     cocotb.regression                  test_can_dist.test_can_dist_sample_point_125k passed
+17292200.00ns INFO     cocotb.regression                  running test_can_dist.test_can_dist_bit_position (4/4)
+                                                              A dominant pulse of 180 clocks (90 % of a bit) on a chosen recessive bit: the node
+18444180.00ns INFO     cocotb.tb                          CDIST firmware 157 words; bit 100 ticks, node SP 2990 ns, SJW 400 ns, bus bit 26 of 52, D0 180, 1 lengths, threshold 180
+18444180.00ns INFO     cocotb.tb                          CDIST position data: bus bit 26, pulse [(18342680003.0, 180.0)], node bit at bit 26, chip map [1]
+19699960.00ns INFO     cocotb.tb                          CDIST firmware 157 words; bit 100 ticks, node SP 2990 ns, SJW 400 ns, bus bit 52 of 52, D0 180, 1 lengths, threshold 180
+19699960.00ns INFO     cocotb.tb                          CDIST position CRC delimiter: bus bit 52, pulse [(19598460003.0, 180.0)], node bit at bit 52, chip map [1]
+20935740.00ns INFO     cocotb.tb                          CDIST firmware 157 words; bit 100 ticks, node SP 2990 ns, SJW 400 ns, bus bit 26 of 52, D0 40, 1 lengths, threshold None
+20935740.00ns INFO     cocotb.tb                          CDIST position data, short pulse: bus bit 26, pulse [(20750240003.0, 40.0)], node ok at bit None, chip map [0]
+20935740.00ns INFO     cocotb.regression                  test_can_dist.test_can_dist_bit_position passed
+20935740.00ns INFO     cocotb.regression                  ********************************************************************************************************
+                                                          ** TEST                                            STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ********************************************************************************************************
+                                                          ** test_can_dist.test_can_dist_sample_point         PASS     5409280.00          21.95     246426.78  **
+                                                          ** test_can_dist.test_can_dist_sample_point_moved   PASS     4599420.00          18.57     247695.04  **
+                                                          ** test_can_dist.test_can_dist_sample_point_125k    PASS     7283500.00          29.39     247790.94  **
+                                                          ** test_can_dist.test_can_dist_bit_position         PASS     3643540.00          14.34     254044.36  **
+                                                          ********************************************************************************************************
+                                                          ** TESTS=4 PASS=4 FAIL=0 SKIP=0                             20935740.00          84.26     248466.94  **
+                                                          ********************************************************************************************************
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/11_GOLD_INT3_REG_20261112/final/test' 나감

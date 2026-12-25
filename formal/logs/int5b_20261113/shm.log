@@ -1,0 +1,19 @@
+SHM_BMC_FILL PASS (134 clocks from reset, the 128-clock zero fill in the reference, 38 s)
+SHM_BMC PASS (12 clocks from reset, short fill, 4 s)
+SHM_BMC_DEEP PASS (17 clocks from reset, short fill, 1802 s)
+SHM_STR_BMC PASS (claims and invariants, 16 clocks from reset, 6 s)
+SHM_IND UNDECIDED (no inductive proof up to depth 16, 1 s)
+SHM_PDR UNDECIDED (no proof in 1800 s; the BMC results above stand)
+SHM_REACH PASS (a load forwarded from the write queue: trace of 6 clocks, 0 s)
+MUTANT 1 caught (BMC trace of 7 clocks, 1 s):       if (n > 3'd0 && w0 == wd) qfind = {1'b1, d0};
+MUTANT 2 caught (BMC trace of 7 clocks, 1 s):           if (s_wr && s_off[8:2] == 7'd0) vn[s_off[1:0]] = 1'b0;
+MUTANT 3 caught (BMC trace of 8 clocks, 1 s):       if ((s_wr && s_addr == (rd_p ? rd_pw : pw)) || (push && w_word == (rd_p ? rd_pw : pw)))
+MUTANT 4 UNDECIDED (no trace within the bounds, pdr gave no answer):   wire        wq_urg = w_full || (w_pend && qage == QAGE);
+MUTANT 5 caught (BMC_FILL trace of 130 clocks, 8 s):       s_addr = {ic[6], 2'b00, ic[5:0]};
+MUTANT 6 caught (BMC trace of 7 clocks, 1 s):       s_bm   = h_addr[0] ? 16'h00FF : 16'hFF00;
+MUTANT 7 caught (BMC trace of 8 clocks, 1 s):   wire [15:0] md0  = (mw && qn > 3'd0 && qw0 == s_addr) ? (qd0 & ~s_bm) | (s_din & s_bm) : qd0;
+MUTANT 8 caught (BMC trace of 1 clocks, 0 s):   assign h_gnt = sel_h;
+MUTANT 9 caught (BMC trace of 10 clocks, 1 s):   wire busy_u = init || sel_x || wq_urg || lr_urg;
+MUTANT 10 caught (BMC trace of 8 clocks, 1 s):           if (rd_l && f_off[8:2] == 7'd0) begin
+logs: logs/shm_20261113_011212
+SHM_ALL PASS

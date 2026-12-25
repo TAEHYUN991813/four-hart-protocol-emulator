@@ -1,0 +1,1045 @@
+; 예측 발사기 없이 한 하트가 byte 마다 하강 edge 하나에서 일곱 비트를 clock 단위로 세어 놓는, 짧은 비트용으로 풀어 쓴 SPI device 탐색 펌웨어
+; Bits 6..0 of a byte are counted from the fall of its bit 7: a sled of nops to bit 6, then the tick generator
+; (N = floor(T), k / 256 its fraction). Bit j of the parity mask r3 says whether the tick is odd: .h then.
+; Only for bit lengths up to about 32 clocks (the length of the sled).
+.equ SCK, 2
+.equ MOSI, 0
+.equ MISO, 1
+.equ CS, 3
+.equ K, 0x01
+.equ BM, 0x02
+.equ LO1, 0x08
+.equ HI1, 0x09
+.equ OFF1, 0x0A
+.equ LOK, 0x0B
+.equ HIK, 0x0C
+.equ LOFF, 0x0D
+.equ HOFF, 0x0E
+.equ PHASE, 0x0F
+.equ TF, 0x10
+.equ TI, 0x11
+.equ TOK, 0x12
+.equ PAT, 0x14
+.equ TOLD, 1                    ; 1: the host writes T before the run; 0: the chip measures it
+
+.equ SAVE, 0x18
+.equ LATE, 0x19
+.equ SLED, 16
+
+        rel MISO
+        call clear
+idle:   rel MISO
+        waitp CS, 1
+        call prep
+        ldi r1, 0               ; r1 = full timer periods with CS high (to 3)
+il:     tset 4095
+        waitp.to CS, 0
+        jnz fell
+        cmpi r1, 3
+        jz il
+        addi r1, 1
+        cmpi r1, 3
+        jnz il
+        call clear              ; a long pause: a new run
+        call prep
+        ldi r1, 3
+        jmp il
+fell:   low MISO
+        ldi r1, 5
+        waitp2 SCK, 1, CS, 1    ; command bit 7
+        jc  idle
+        shin r4, MOSI
+        jz  wcmd
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1    ; command bit 6
+        jc  idle
+rc:     waitp SCK, 0
+        waitp2 SCK, 1, CS, 1    ; command bits 5 .. 1
+        jc  idle
+        djnz r1, rc             ; r1 = 0 at the end
+        waitp SCK, 0            ; fall 7: one more rise (command bit 0) before the first data bit
+        jtab r7
+        jmp mPe
+        jmp mHe
+        jmp zPe
+        jmp zHe
+        jmp sPe
+        jmp sHe
+        jmp lPe
+        jmp lHe
+        jmp none
+        jmp emeas
+; Write. Sample MOSI after each SCK rise; the four data bytes go to r4..r7.
+wcmd:   addi r1, 2
+wc:     waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        jc  idle
+        djnz r1, wc
+        ldi r1, 8
+wb4:    waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        jc  idle
+        shin r4, MOSI
+        djnz r1, wb4
+        ldi r1, 8
+wb5:    waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        jc  idle
+        shin r5, MOSI
+        djnz r1, wb5
+        ldi r1, 8
+wb6:    waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        jc  idle
+        shin r6, MOSI
+        djnz r1, wb6
+        ldi r1, 8
+wb7:    waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        jc  idle
+        shin r7, MOSI
+        djnz r1, wb7
+; Compare (sweep only): bit k of the bitmap = 1 when the four bytes came back unchanged.
+        ld  r3, PHASE
+        test r3, r3
+        jnz idle
+        cmpi r4, 0xA5
+        jnz next
+        cmpi r5, 0x5A
+        jnz next
+        cmpi r6, 0xC3
+        jnz next
+        cmpi r7, 0x3C
+        jnz next
+        ld r3, K                ; r0 = address of byte k / 8, r2 = 1 << (k % 8)
+        mov r0, r3
+        shr r0
+        shr r0
+        shr r0
+        addi r0, BM
+        ldi r2, 7
+        and r3, r2
+        ldi r2, 1
+bsh:    test r3, r3
+        jz bset
+        shl r2
+        addi r3, 0xFF
+        jmp bsh
+bset:   ld r1, [r0]
+        or r1, r2
+        st r1, [r0]
+next:   ld r3, K
+        addi r3, 1
+        st r3, K
+        cmpi r3, 32
+        jnz nx48
+        call coarse
+        jmp idle
+nx48:   cmpi r3, 48
+        jnz idle
+        call fine
+        jmp idle
+
+; The next read: r2 = address of the second byte, r0 = first byte, r5 = N, r6 = entry of the sled, r3 = parity
+; mask of ticks 1 .. 6 (from bit 7 down), r7 = loop: q = floor(T) + off - 10 clocks tells the first placed bit.
+prep:   ld  r0, TOK
+        test r0, r0
+        jnz pknow
+        ldi r7, 9
+        ret
+pknow:  ld  r0, PHASE
+        test r0, r0
+        jnz pres
+        ldi r3, PAT
+        ld  r2, K
+        cmpi r2, 32             ; C = 1 when k < 32
+        jc  pco
+        cmpi r2, 40
+        jc  plo
+        addi r2, 0xD8           ; k - 40
+        ld  r0, HOFF
+        add r2, r0
+        jmp pzone
+plo:    addi r2, 0xE0           ; k - 32
+        ld  r0, LOFF
+        add r2, r0
+        jmp pzone
+pco:    addi r2, 0xF0           ; (k - 16) * 4
+        shl r2
+        shl r2
+        jmp pzone
+pres:   ld  r2, OFF1
+        ldi r3, BM
+pzone:  ld  r6, TI
+        add r6, r2
+        addi r6, 0xF6           ; q
+        mov r1, r2
+        addi r1, 0x80
+        cmpi r1, 132            ; C = 1 when off < 4: the last bit goes out before or near its fall
+        ldi r1, 0
+        jc  pearly
+        ldi r1, 2
+pearly: st  r1, LATE
+        mov r2, r3
+        mov r0, r6
+        addi r0, 0x80
+        ldi r7, 8
+        cmpi r0, 126            ; C = 1 when q < -2: too early
+        jc  pdone
+        cmpi r0, 164             ; C = 0: past the end of the sled
+        jnc pdone
+        ldi r1, 1
+        mov r7, r6
+        and r7, r1
+        cmpi r0, 128
+        jc  pmask
+        addi r7, 2
+        cmpi r0, 130
+        jc  pmask
+        addi r7, 2
+        ld  r1, LATE
+        add r7, r1
+        addi r6, 0xFE
+        shr r6
+        ldi r1, SLED
+        sub r1, r6
+        mov r6, r1
+pmask:  st  r7, SAVE
+        ldi r7, 1
+        ld  r5, TI
+        ld  r4, TF
+        ldi r0, 0
+        ldi r1, 0
+        ldi r3, 0
+        add r0, r4              ; j * T: its lowest whole bit goes into the mask
+        adc r1, r5
+        par r1, r7
+        rlc r3
+        add r0, r4              ; j * T: its lowest whole bit goes into the mask
+        adc r1, r5
+        par r1, r7
+        rlc r3
+        add r0, r4              ; j * T: its lowest whole bit goes into the mask
+        adc r1, r5
+        par r1, r7
+        rlc r3
+        add r0, r4              ; j * T: its lowest whole bit goes into the mask
+        adc r1, r5
+        par r1, r7
+        rlc r3
+        add r0, r4              ; j * T: its lowest whole bit goes into the mask
+        adc r1, r5
+        par r1, r7
+        rlc r3
+        add r0, r4              ; j * T: its lowest whole bit goes into the mask
+        adc r1, r5
+        par r1, r7
+        rlc r3
+        shl r3
+        shl r3
+        ldi r0, 0
+        tfm r7, r0              ; M = 256
+        tfk r0, r4              ; k = fraction
+        ld  r7, SAVE
+        ld  r0, [r2]
+        addi r2, 1
+pdone:  ret
+; After round 31: the longest run of ones in bitmap bytes 0 to 3 -> lo_k, hi_k, LOFF, HOFF.
+; r0 byte, r1 bits left, r2 address, r3 k, r4 run length, r5 run start, r6 best length,
+; r7 best start.
+coarse: ldi r2, BM
+        ldi r3, 0
+        ldi r4, 0
+        ldi r5, 0
+        ldi r6, 0
+        ldi r7, 0
+cby:    ld r0, [r2]
+        ldi r1, 8
+cbi:    shr r0                  ; C = bit k
+        jnc czero
+        test r4, r4
+        jnz cinc
+        mov r5, r3
+cinc:   addi r4, 1
+        cmp r6, r4              ; C = 1 when best < run
+        jnc cnext
+        mov r6, r4
+        mov r7, r5
+        jmp cnext
+czero:  ldi r4, 0
+cnext:  addi r3, 1
+        djnz r1, cbi
+        addi r2, 1
+        cmpi r2, BM + 4
+        jnz cby
+        test r6, r6
+        jnz chave
+        ldi r7, 16
+        ldi r6, 1
+chave:  st r7, LOK
+        add r6, r7
+        addi r6, 0xFF           ; hi_k = start + length - 1
+        st r6, HIK
+        addi r7, 0xF0           ; LOFF = (lo_k - 16) * 4 - 4
+        shl r7
+        shl r7
+        addi r7, 0xFC
+        st r7, LOFF
+        addi r6, 0xF0           ; HOFF = (hi_k - 16) * 4 - 3
+        shl r6
+        shl r6
+        addi r6, 0xFD
+        st r6, HOFF
+        ret
+
+; After round 47: lo, hi and the offset from bitmap bytes 4 (rounds 32..39) and 5 (40..47).
+fine:   ld r0, BM + 4           ; passing rounds counted down from round 39 -> r4
+        ldi r4, 0
+        ldi r1, 8
+flo:    shl r0                  ; C = bit 7, then 6, ...
+        jnc flod
+        addi r4, 1
+        djnz r1, flo
+flod:   ld r6, LOFF             ; lo = LOFF + 8 - r4
+        addi r6, 8
+        sub r6, r4
+        st r6, LO1
+        ld r0, BM + 5           ; passing rounds counted up from round 40 -> r5
+        ldi r5, 0
+        ldi r1, 8
+fhi:    shr r0                  ; C = bit 0, then 1, ...
+        jnc fhid
+        addi r5, 1
+        djnz r1, fhi
+fhid:   ld r7, HOFF             ; hi = HOFF - 1 + r5
+        addi r7, 0xFF
+        add r7, r5
+        st r7, HI1
+        add r6, r7              ; offset = (lo + hi) / 2, arithmetic shift
+        mov r1, r6
+        shl r1                  ; C = sign
+        rrc r6
+        st r6, OFF1
+        ldi r0, 1
+        st r0, PHASE
+        ret
+
+; Everything to 0 but T, then the pattern; T stays valid only when the host tells it.
+clear:  ldi r0, 0
+        ldi r1, 15
+        ldi r2, K
+cl:     st r0, [r2]
+        addi r2, 1
+        djnz r1, cl
+        ldi r0, 0xA5
+        st r0, PAT
+        ldi r0, 0x5A
+        st r0, PAT + 1
+        ldi r0, 0xC3
+        st r0, PAT + 2
+        ldi r0, 0x3C
+        st r0, PAT + 3
+        ldi r0, TOLD
+        st r0, TOK
+        ret
+
+
+; ---- lP: first placed bit after the sled, off >= 4, even
+lP:     waitp SCK, 0
+        shout r0, MISO
+        jtab r6
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        tfn r1, r5
+        nop
+        shout r0, MISO
+        ld  r7, [r2]
+        addi r2, 1
+        mov r1, r3
+        shl r1
+        jc  lPh1
+        twait.f
+        shout r0, MISO
+        jmp lPn1
+lPh1:
+        twait.f
+        shout.h r0, MISO
+lPn1:
+        shl r1
+        jc  lPh2
+        twait.f
+        shout r0, MISO
+        jmp lPn2
+lPh2:
+        twait.f
+        shout.h r0, MISO
+lPn2:
+        shl r1
+        jc  lPh3
+        twait.f
+        shout r0, MISO
+        jmp lPn3
+lPh3:
+        twait.f
+        shout.h r0, MISO
+lPn3:
+        shl r1
+        jc  lPh4
+        twait.f
+        shout r0, MISO
+        jmp lPn4
+lPh4:
+        twait.f
+        shout.h r0, MISO
+lPn4:
+        shl r1
+        jc  lPh5
+        twait.f
+        shout r0, MISO
+        jmp lPn5
+lPh5:
+        twait.f
+        shout.h r0, MISO
+lPn5:
+        shl r1
+        mov r4, r0
+        mov r0, r7
+        jc  lPh6
+        twait.f
+        shout r4, MISO
+lPe:    waitp2 SCK, 1, CS, 1
+        jnc lP
+        jmp idle
+lPh6:
+        twait.f
+        shout.h r4, MISO
+        waitp2 SCK, 1, CS, 1
+        jnc lP
+        jmp idle
+
+; ---- lH: first placed bit after the sled, off >= 4, odd
+lH:     waitp SCK, 0
+        shout r0, MISO
+        jtab r6
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        tfn r1, r5
+        nop
+        shout.h r0, MISO
+        ld  r7, [r2]
+        addi r2, 1
+        mov r1, r3
+        shl r1
+        jc  lHh1
+        twait.f
+        shout.h r0, MISO
+        jmp lHn1
+lHh1:
+        twait.f
+        nop
+        shout r0, MISO
+lHn1:
+        shl r1
+        jc  lHh2
+        twait.f
+        shout.h r0, MISO
+        jmp lHn2
+lHh2:
+        twait.f
+        nop
+        shout r0, MISO
+lHn2:
+        shl r1
+        jc  lHh3
+        twait.f
+        shout.h r0, MISO
+        jmp lHn3
+lHh3:
+        twait.f
+        nop
+        shout r0, MISO
+lHn3:
+        shl r1
+        jc  lHh4
+        twait.f
+        shout.h r0, MISO
+        jmp lHn4
+lHh4:
+        twait.f
+        nop
+        shout r0, MISO
+lHn4:
+        shl r1
+        jc  lHh5
+        twait.f
+        shout.h r0, MISO
+        jmp lHn5
+lHh5:
+        twait.f
+        nop
+        shout r0, MISO
+lHn5:
+        shl r1
+        mov r4, r0
+        mov r0, r7
+        jc  lHh6
+        twait.f
+        shout.h r4, MISO
+lHe:    waitp2 SCK, 1, CS, 1
+        jnc lH
+        jmp idle
+lHh6:
+        twait.f
+        nop
+        shout r4, MISO
+        waitp2 SCK, 1, CS, 1
+        jnc lH
+        jmp idle
+.org 512
+none:   waitp CS, 1             ; cannot be placed: MISO stays low, the round fails
+        jmp idle
+emeas:  waitp2 SCK, 1, CS, 1
+        jnc meas
+        jmp idle
+; ---- T over the 32 data bits of this read (MISO stays low): n ticks of two clocks, T = n / 16 clocks
+meas:   waitp SCK, 0            ; fall 8
+        tset 4095
+        ldi r1, 31
+ms:     waitp2 SCK, 1, CS, 1
+        jc  mout
+        waitp SCK, 0
+        djnz r1, ms
+        waitp2 SCK, 1, CS, 1
+        jc  mout
+        waitp.frz SCK, 0        ; fall 40: the count stops here
+        tgetl r1
+        tgeth r2
+        ldi r3, 0               ; n = 4096 - count
+        ldi r0, 0x10
+        sub r3, r1
+        sbc r0, r2
+        shl r3
+        rlc r0
+        shl r3
+        rlc r0
+        shl r3
+        rlc r0
+        shl r3
+        rlc r0
+        st  r3, TF              ; low four bits of n = sixteenths
+        st  r0, TI
+        ldi r0, 1
+        st  r0, TOK
+        jmp idle
+
+mout:   jmp idle
+
+; ---- mP: first placed bit three slots after the fall, even
+mP:     waitp SCK, 0
+        tfn r1, r5
+        shout r0, MISO
+        shout r0, MISO
+        ld  r7, [r2]
+        addi r2, 1
+        mov r1, r3
+        shl r1
+        jc  mPh1
+        twait.f
+        shout r0, MISO
+        jmp mPn1
+mPh1:
+        twait.f
+        shout.h r0, MISO
+mPn1:
+        shl r1
+        jc  mPh2
+        twait.f
+        shout r0, MISO
+        jmp mPn2
+mPh2:
+        twait.f
+        shout.h r0, MISO
+mPn2:
+        shl r1
+        jc  mPh3
+        twait.f
+        shout r0, MISO
+        jmp mPn3
+mPh3:
+        twait.f
+        shout.h r0, MISO
+mPn3:
+        shl r1
+        jc  mPh4
+        twait.f
+        shout r0, MISO
+        jmp mPn4
+mPh4:
+        twait.f
+        shout.h r0, MISO
+mPn4:
+        shl r1
+        jc  mPh5
+        twait.f
+        shout r0, MISO
+        jmp mPn5
+mPh5:
+        twait.f
+        shout.h r0, MISO
+mPn5:
+        shl r1
+        mov r4, r0
+        mov r0, r7
+        jc  mPh6
+        twait.f
+        shout r4, MISO
+        waitp SCK, 0
+mPe:    waitp2 SCK, 1, CS, 1
+        jnc mP
+        jmp idle
+mPh6:
+        twait.f
+        shout.h r4, MISO
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        jnc mP
+        jmp idle
+
+; ---- mH: first placed bit three slots after the fall, odd
+mH:     waitp SCK, 0
+        tfn r1, r5
+        shout r0, MISO
+        shout.h r0, MISO
+        ld  r7, [r2]
+        addi r2, 1
+        mov r1, r3
+        shl r1
+        jc  mHh1
+        twait.f
+        shout.h r0, MISO
+        jmp mHn1
+mHh1:
+        twait.f
+        nop
+        shout r0, MISO
+mHn1:
+        shl r1
+        jc  mHh2
+        twait.f
+        shout.h r0, MISO
+        jmp mHn2
+mHh2:
+        twait.f
+        nop
+        shout r0, MISO
+mHn2:
+        shl r1
+        jc  mHh3
+        twait.f
+        shout.h r0, MISO
+        jmp mHn3
+mHh3:
+        twait.f
+        nop
+        shout r0, MISO
+mHn3:
+        shl r1
+        jc  mHh4
+        twait.f
+        shout.h r0, MISO
+        jmp mHn4
+mHh4:
+        twait.f
+        nop
+        shout r0, MISO
+mHn4:
+        shl r1
+        jc  mHh5
+        twait.f
+        shout.h r0, MISO
+        jmp mHn5
+mHh5:
+        twait.f
+        nop
+        shout r0, MISO
+mHn5:
+        shl r1
+        mov r4, r0
+        mov r0, r7
+        jc  mHh6
+        twait.f
+        shout.h r4, MISO
+        waitp SCK, 0
+mHe:    waitp2 SCK, 1, CS, 1
+        jnc mH
+        jmp idle
+mHh6:
+        twait.f
+        nop
+        shout r4, MISO
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        jnc mH
+        jmp idle
+
+; ---- zP: first placed bit four slots after the fall, even
+zP:     waitp SCK, 0
+        shout r0, MISO
+        tfn r1, r5
+        nop
+        shout r0, MISO
+        ld  r7, [r2]
+        addi r2, 1
+        mov r1, r3
+        shl r1
+        jc  zPh1
+        twait.f
+        shout r0, MISO
+        jmp zPn1
+zPh1:
+        twait.f
+        shout.h r0, MISO
+zPn1:
+        shl r1
+        jc  zPh2
+        twait.f
+        shout r0, MISO
+        jmp zPn2
+zPh2:
+        twait.f
+        shout.h r0, MISO
+zPn2:
+        shl r1
+        jc  zPh3
+        twait.f
+        shout r0, MISO
+        jmp zPn3
+zPh3:
+        twait.f
+        shout.h r0, MISO
+zPn3:
+        shl r1
+        jc  zPh4
+        twait.f
+        shout r0, MISO
+        jmp zPn4
+zPh4:
+        twait.f
+        shout.h r0, MISO
+zPn4:
+        shl r1
+        jc  zPh5
+        twait.f
+        shout r0, MISO
+        jmp zPn5
+zPh5:
+        twait.f
+        shout.h r0, MISO
+zPn5:
+        shl r1
+        mov r4, r0
+        mov r0, r7
+        jc  zPh6
+        twait.f
+        shout r4, MISO
+        waitp SCK, 0
+zPe:    waitp2 SCK, 1, CS, 1
+        jnc zP
+        jmp idle
+zPh6:
+        twait.f
+        shout.h r4, MISO
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        jnc zP
+        jmp idle
+
+; ---- zH: first placed bit four slots after the fall, odd
+zH:     waitp SCK, 0
+        shout r0, MISO
+        tfn r1, r5
+        nop
+        shout.h r0, MISO
+        ld  r7, [r2]
+        addi r2, 1
+        mov r1, r3
+        shl r1
+        jc  zHh1
+        twait.f
+        shout.h r0, MISO
+        jmp zHn1
+zHh1:
+        twait.f
+        nop
+        shout r0, MISO
+zHn1:
+        shl r1
+        jc  zHh2
+        twait.f
+        shout.h r0, MISO
+        jmp zHn2
+zHh2:
+        twait.f
+        nop
+        shout r0, MISO
+zHn2:
+        shl r1
+        jc  zHh3
+        twait.f
+        shout.h r0, MISO
+        jmp zHn3
+zHh3:
+        twait.f
+        nop
+        shout r0, MISO
+zHn3:
+        shl r1
+        jc  zHh4
+        twait.f
+        shout.h r0, MISO
+        jmp zHn4
+zHh4:
+        twait.f
+        nop
+        shout r0, MISO
+zHn4:
+        shl r1
+        jc  zHh5
+        twait.f
+        shout.h r0, MISO
+        jmp zHn5
+zHh5:
+        twait.f
+        nop
+        shout r0, MISO
+zHn5:
+        shl r1
+        mov r4, r0
+        mov r0, r7
+        jc  zHh6
+        twait.f
+        shout.h r4, MISO
+        waitp SCK, 0
+zHe:    waitp2 SCK, 1, CS, 1
+        jnc zH
+        jmp idle
+zHh6:
+        twait.f
+        nop
+        shout r4, MISO
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        jnc zH
+        jmp idle
+
+; ---- sP: first placed bit after the sled, off < 4, even
+sP:     waitp SCK, 0
+        shout r0, MISO
+        jtab r6
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        tfn r1, r5
+        nop
+        shout r0, MISO
+        ld  r7, [r2]
+        addi r2, 1
+        mov r1, r3
+        shl r1
+        jc  sPh1
+        twait.f
+        shout r0, MISO
+        jmp sPn1
+sPh1:
+        twait.f
+        shout.h r0, MISO
+sPn1:
+        shl r1
+        jc  sPh2
+        twait.f
+        shout r0, MISO
+        jmp sPn2
+sPh2:
+        twait.f
+        shout.h r0, MISO
+sPn2:
+        shl r1
+        jc  sPh3
+        twait.f
+        shout r0, MISO
+        jmp sPn3
+sPh3:
+        twait.f
+        shout.h r0, MISO
+sPn3:
+        shl r1
+        jc  sPh4
+        twait.f
+        shout r0, MISO
+        jmp sPn4
+sPh4:
+        twait.f
+        shout.h r0, MISO
+sPn4:
+        shl r1
+        jc  sPh5
+        twait.f
+        shout r0, MISO
+        jmp sPn5
+sPh5:
+        twait.f
+        shout.h r0, MISO
+sPn5:
+        shl r1
+        mov r4, r0
+        mov r0, r7
+        jc  sPh6
+        twait.f
+        shout r4, MISO
+        waitp SCK, 0
+sPe:    waitp2 SCK, 1, CS, 1
+        jnc sP
+        jmp idle
+sPh6:
+        twait.f
+        shout.h r4, MISO
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        jnc sP
+        jmp idle
+
+; ---- sH: first placed bit after the sled, off < 4, odd
+sH:     waitp SCK, 0
+        shout r0, MISO
+        jtab r6
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        tfn r1, r5
+        nop
+        shout.h r0, MISO
+        ld  r7, [r2]
+        addi r2, 1
+        mov r1, r3
+        shl r1
+        jc  sHh1
+        twait.f
+        shout.h r0, MISO
+        jmp sHn1
+sHh1:
+        twait.f
+        nop
+        shout r0, MISO
+sHn1:
+        shl r1
+        jc  sHh2
+        twait.f
+        shout.h r0, MISO
+        jmp sHn2
+sHh2:
+        twait.f
+        nop
+        shout r0, MISO
+sHn2:
+        shl r1
+        jc  sHh3
+        twait.f
+        shout.h r0, MISO
+        jmp sHn3
+sHh3:
+        twait.f
+        nop
+        shout r0, MISO
+sHn3:
+        shl r1
+        jc  sHh4
+        twait.f
+        shout.h r0, MISO
+        jmp sHn4
+sHh4:
+        twait.f
+        nop
+        shout r0, MISO
+sHn4:
+        shl r1
+        jc  sHh5
+        twait.f
+        shout.h r0, MISO
+        jmp sHn5
+sHh5:
+        twait.f
+        nop
+        shout r0, MISO
+sHn5:
+        shl r1
+        mov r4, r0
+        mov r0, r7
+        jc  sHh6
+        twait.f
+        shout.h r4, MISO
+        waitp SCK, 0
+sHe:    waitp2 SCK, 1, CS, 1
+        jnc sH
+        jmp idle
+sHh6:
+        twait.f
+        nop
+        shout r4, MISO
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        jnc sH
+        jmp idle

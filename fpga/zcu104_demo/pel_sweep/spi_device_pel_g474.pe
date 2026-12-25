@@ -1,0 +1,114 @@
+; firmware/spi_device_pel.pe 를 G474 SPI1 master 배선(P0 MOSI, P1 MISO, P2 SCK, P3 CS)과 데이터 메모리의 발사 오프셋에 맞춘 sweep 용 SPI device 펌웨어
+; The same code as firmware/spi_device_pel.pe with two changes only:
+; - pins: P0 = MOSI, P1 = MISO, P2 = SCK, P3 = CS_N, as the ZCU104 demo wrapper gives them
+;   with PADS bit 18 (fpga/zcu104_demo/su_spi_slave/README.md, Wiring);
+; - the launch offset off (signed clocks, -128 to 127) is read from data memory 0x00 at
+;   every CS fall instead of (N - 16) * 4 from the GPI pins (the host writes it before the
+;   run; ui_in[7] is a J55 pad on the demo board, not a host bit).
+; MISO bits 6..0 of each read byte change at the predicted next SCK fall + off clocks; bit 7
+; follows the SCK fall that ends the previous byte (shout). Command 0x80 reads reg0..reg3
+; (reset values A5 5A C3 3C), 0x00 writes them; MISO is low during the command byte.
+.equ SCK, 2
+.equ MOSI, 0
+.equ MISO, 1
+.equ CS, 3
+.equ TMO, 64
+
+        pelsel SCK, 0           ; reference edge: SCK fall
+        rel MISO
+        ldi r4, 0xA5            ; reg0 to reg3 reset values
+        ldi r5, 0x5A
+        ldi r6, 0xC3
+        ldi r7, 0x3C
+idle:   rel MISO
+        waitp CS, 1
+        waitp CS, 0
+        ld r2, 0                ; r2 = off, signed clocks, from data memory 0x00
+        low MISO
+        call wrise              ; command bit 7
+        shin r0, MOSI
+        jz wcmd
+
+; Read. Wait out the command byte, then send the registers in turn.
+        ldi r1, 7
+rc:     waitp SCK, 0
+        call wrise
+        djnz r1, rc
+rd:     mov r0, r4
+        call sendb
+        mov r0, r5
+        call sendb
+        mov r0, r6
+        call sendb
+        mov r0, r7
+        call sendb
+        jmp rd
+
+; Write. Sample MOSI after each SCK rise.
+wcmd:   ldi r1, 7
+wc:     waitp SCK, 0
+        call wrise
+        djnz r1, wc
+wr4:    ldi r1, 8
+wb4:    waitp SCK, 0
+        call wrise
+        shin r0, MOSI
+        djnz r1, wb4
+        mov r4, r0
+        ldi r1, 8
+wb5:    waitp SCK, 0
+        call wrise
+        shin r0, MOSI
+        djnz r1, wb5
+        mov r5, r0
+        ldi r1, 8
+wb6:    waitp SCK, 0
+        call wrise
+        shin r0, MOSI
+        djnz r1, wb6
+        mov r6, r0
+        ldi r1, 8
+wb7:    waitp SCK, 0
+        call wrise
+        shin r0, MOSI
+        djnz r1, wb7
+        mov r7, r0
+        jmp wr4
+
+; Send r0 (MSB first). Entry with SCK high or at any time before the next fall: that
+; fall places bit 7 by shout, then each of the 7 further bits is reserved for the next
+; predicted fall plus r2 while the bit before it is still on its way (plaunchr stalls
+; until it fires). Returns after the fall that ends the byte. No nested call: the SCK
+; rise waits carry their own CS timeout (same rule as wrise).
+sendb:  ldi r1, 7
+sf:     tset TMO
+        waitp.to SCK, 1
+        jz sfto
+        waitp SCK, 0            ; fall that ends the previous byte
+        shout r0, MISO          ; bit 7 now, r0 rotated left
+sarm:   shl r0                  ; C = next bit
+        jc sone
+        plaunchr MISO, 0, r2
+        jmp sw
+sone:   plaunchr MISO, 1, r2
+sw:     tset TMO
+        waitp.to SCK, 1
+        jz swto
+        waitp SCK, 0
+        djnz r1, sarm
+        ret
+sfto:   waitp.to CS, 1
+        jz sf
+        jmp idle
+swto:   waitp.to CS, 1
+        jz sw
+        jmp idle
+
+; Wait for an SCK rise. Every TMO ticks without one, check CS; CS high ends the transfer.
+wrise:  tset TMO
+        waitp.to SCK, 1
+        jz wto
+        ret
+wto:    waitp.to CS, 1
+        jz wrise
+        jmp idle

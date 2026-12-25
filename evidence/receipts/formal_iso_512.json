@@ -1,0 +1,36 @@
+{
+  "run": "formal_iso_512",
+  "claims": [
+    "C1"
+  ],
+  "proves": "Hart 1 cannot change hart 0's state, fetches or requests (k-induction and PDR, unbounded), on the 512-word core.",
+  "date": "2026-11-10T23:57+09:00",
+  "commit": {
+    "id": "9feda715b514e05d6cccdff14b75095dab0df20d",
+    "branch": "mem512",
+    "note": "src/pe_core.v unchanged since f08b33c"
+  },
+  "artifact": {
+    "kind": "RTL",
+    "file": "src/pe_core.v"
+  },
+  "result": {
+    "summary": "k-induction PASSED in step 3 (3 min 23 s), PDR Property proved (5.35 s), BMC to depth 12 PASSED (25 min 33 s), reachability control FAILED as intended, planted bugs m1 and m2 FAILED as intended"
+  },
+  "reproduce": "cd formal && ./run_formal_iso.sh 12",
+  "notes": "The BMC status line follows the progress spinner on the same line of main.bmc.log.",
+  "files": {
+    "formal_iso_512/m1.kind.log": "c2dc36c0790a751c6778141414a744ee057e06a9cdc5760ceb832b132ea49a16",
+    "formal_iso_512/m1.yosys.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "formal_iso_512/m2.kind.log": "d2b795b80a29244c52bca22a6dd9db8326d2b4e7629a44ada955822e976671c5",
+    "formal_iso_512/m2.yosys.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "formal_iso_512/main.aig.yosys.log": "f9468bf77a9e844c02ad9a7bbdf2c11c7c4dd4bc7ba28f5a531275c459796f41",
+    "formal_iso_512/main.bmc.log": "87aa01052bf46b42e2590a11540dcfdcc3414acceea50ca26abad250c72021c3",
+    "formal_iso_512/main.kind.log": "776cac185c5baf4436dd0f0b0018b2b811cabda5a53a65fe0a949dab3ad2a5d8",
+    "formal_iso_512/main.pdr.log": "46defc9dcdec6a2584903ff57a5f1c1189dcecbba56d8d844005c5f013e45972",
+    "formal_iso_512/main.yosys.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "formal_iso_512/reach.bmc.log": "b281436fd8af46971a6aa5c9a52ca96703c63438cf8983c0e26349d7f54c3ed9",
+    "formal_iso_512/reach.yosys.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "outside": []
+}

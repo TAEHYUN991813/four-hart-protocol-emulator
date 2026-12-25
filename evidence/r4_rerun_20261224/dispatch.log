@@ -1,0 +1,53 @@
+2026-12-24 07:29:25 begin: 28 runs
+2026-12-24 07:29:26 START fpga-work test_tmp102 (mine 0, busy 5, load 35.12)
+2026-12-24 07:29:46 START fpga-work test_ds1302_edge (mine 2, busy 6, load 35.93)
+2026-12-24 07:30:51 dispatch_A.sh (pid 229076) stopped after two fpga-work starts: its taehyun count turned 0 into 99 (grep -c exit 1) so taehyun was never used, and it counted each fpga-work run twice. dispatch_A2.sh takes over (same order, same limits, claimed jobs skipped)
+2026-12-24 07:31:02 begin (dispatch_A2): 28 runs, already claimed 2
+2026-12-24 07:31:02 START taehyun test_can_b500 (mine there 0)
+2026-12-24 07:31:22 START taehyun test_i2c_maps (mine there 2)
+2026-12-24 07:31:43 START taehyun test_spi (mine there 4)
+2026-12-24 07:32:03 START fpga-work test_spi_device_mode (mine 2, busy 7, load 27.33)
+2026-12-24 07:33:53 dispatch_A2.sh (pid 244345) stopped: it counted each taehyun run twice (runner and its subshell), so taehyun got 3 of its 5 lines; dispatch_A3.sh counts both machines from the claim records
+2026-12-24 07:33:53 begin (dispatch_A3): 28 runs, already claimed 6
+2026-12-24 07:33:53 START taehyun test_device (mine there 3)
+2026-12-24 07:34:14 START taehyun test_four_board (mine there 4)
+2026-12-24 07:42:22 dispatch_A3.sh (pid 270755) stopped; dispatch_A4.sh: taehyun up to 8 of mine when its free memory is 4 GB or more, fpga-work up to 4 of mine (director)
+2026-12-24 07:42:22 begin (dispatch_A4): 28 runs, already claimed 8
+2026-12-24 07:42:23 START taehyun test_eeprom256_fram (mine there 5, mem avail 18 GB)
+2026-12-24 07:42:43 START taehyun test_host_bringup (mine there 6, mem avail 17 GB)
+2026-12-24 07:43:03 START taehyun test_smbus (mine there 7, mem avail 17 GB)
+2026-12-24 07:43:24 START fpga-work test_host_partial (mine 2, busy 3, load 22.39)
+2026-12-24 07:43:44 START fpga-work test_eeprom24 (mine 3, busy 4, load 23.18)
+2026-12-24 07:47:09 whole test_tmp102 on fpga-work (started 07:29:26, no test finished) stopped by PID (229112 229183
+229184
+229186
+229253
+229659) under ADD1: tmp102 runs as three pieces a/b/c on the same tree; b takes its place now, a and c go first on the next free lines
+2026-12-24 07:47:09 START fpga-work test_tmp102.b (COCOTB_TEST_MODULES=test_tmp102 COCOTB_TESTCASE=test_tmp102_realtime_conversion_and_rates)
+2026-12-24 07:47:59 begin (dispatch_A5): 29 runs, already claimed 14
+2026-12-24 07:49:00 START taehyun test_tmp102.a (mine there 7, mem avail 16 GB)
+2026-12-24 07:51:21 START fpga-work test_tmp102.c (mine 3, busy 4, load 34.40)
+2026-12-24 07:54:43 START taehyun test_i2c_sniff (mine there 6, mem avail 20 GB)
+2026-12-24 07:55:04 START taehyun test_witness (mine there 7, mem avail 19 GB)
+2026-12-24 07:56:25 START taehyun test_dual_role (mine there 7, mem avail 19 GB)
+2026-12-24 08:00:48 START taehyun test_i2c (mine there 7, mem avail 18 GB)
+2026-12-24 08:02:10 START taehyun test_four_board_v2 (mine there 7, mem avail 17 GB)
+2026-12-24 08:02:30 START taehyun test_pmbus (mine there 7, mem avail 17 GB)
+2026-12-24 08:04:52 START taehyun test_spi_master_mcs (mine there 7, mem avail 17 GB)
+2026-12-24 08:09:14 START taehyun test_i2c_midread (mine there 7, mem avail 16 GB)
+2026-12-24 08:12:36 START taehyun test_inject (mine there 7, mem avail 21 GB)
+2026-12-24 08:17:59 START taehyun test_thirdparty (mine there 7, mem avail 16 GB)
+2026-12-24 08:18:20 START taehyun test_i2c_midsend_b (mine there 7, mem avail 19 GB)
+2026-12-24 08:20:42 START fpga-work test_i2c_midsend_a (mine 3, busy 4, load 36.29)
+2026-12-24 08:28:07 START fpga-work test_bridge (mine 3, busy 4, load 32.41)
+2026-12-24 08:28:28 START taehyun test_hdq_model (mine there 7, mem avail 16 GB)
+2026-12-24 08:28:49 START taehyun test_pca9555 (mine there 7, mem avail 16 GB)
+2026-12-24 08:29:09 all started; waiting
+2026-12-24 08:40:39 ADD2: dispatch_A5.sh (pid 441159) and pieces a (taehyun), b, c (fpga-work) of test_tmp102 stopped by PID, no result; the whole test_tmp102 on tree_042dc351 starts on fpga-work
+2026-12-24 08:40:39 START fpga-work test_tmp102 on tree_042dc351 (whole, ADD2)
+2026-12-24 08:41:10 begin (dispatch_A6): 27 runs, already claimed 32
+2026-12-24 08:41:10 all started; waiting
+2026-12-24 08:49:33 ADD3: START taehyun test_tmp102 on ~/jane_sim/trees/r4_042dc351 (whole, second copy; results in ~/jane_sim/runs/r4_rerun_A_add3_sub2)
+2026-12-24 09:20:26 ADD4: START fpga-work test_thirdparty.fw (cocotbext present, taskset -c 0-9)
+2026-12-24 09:39:15 ALL_DONE
+2026-12-24 09:39:35 note: dispatch_A6 printed ALL_DONE early (its count of 28 included the ADD4 line test_thirdparty.fw); the two whole test_tmp102 runs (fpga-work ADD2, taehyun ADD3) are still running and are watched separately

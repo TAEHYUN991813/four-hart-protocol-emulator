@@ -1,0 +1,58 @@
+{
+ "run": "x64_add3_8c316b21_20261224",
+ "claims": [
+  "C2"
+ ],
+ "proves": "The last three x64 jobs (test_mbus_edge_longest_answer on the v4 RTL, commit eb4ff994, src/ 8c316b21; test_mbus_edge_every_fault and test_mbus_edge_600 on the v2 RTL, bb5418bd, src/ a3aca5e2) pass in the registered run on linux-mini and in a second run on taehyun (ADD3, for speed only), with the same simulated end time in both.",
+ "date": "2026-12-24",
+ "commit": {
+  "id": "eb4ff994",
+  "branch": "v4/r3-blind-20261224",
+  "note": "v4 job on eb4ff994; v2 jobs on bb5418bd (tests_by_file)"
+ },
+ "artifact": {
+  "kind": "RTL simulation",
+  "simulator": "Icarus Verilog, cocotb 2.0.1"
+ },
+ "result": {
+  "summary": "PASS: all three jobs as expected in both runs (6 results)"
+ },
+ "reproduce": "make with the arguments of jobs_result.tsv in test/ of the commit",
+ "notes": "results/<job>.xml is the registered run (linux-mini), results/<job>.add3.xml the second run (taehyun). v2 results are not counted for the v4 tree by tools/sim_gap_check.py (their commit has another src/).",
+ "outside": [],
+ "files": {
+  "x64_add3_8c316b21_20261224/README.md": "f2e78457c0aa0a168664f11ea18c8bdd6d58a75402f858f9a3ad8f245ee7bc1d",
+  "x64_add3_8c316b21_20261224/jobs_result.tsv": "53d2d88cdae6547882e7e19281f37a7afcd3387c8e366a10961618987617b81d",
+  "x64_add3_8c316b21_20261224/logs/test_mbus_edge_600@v2.add3.log.xz": "0ccd49ed49e995f93e668596d81c68c6e8f6d4deed302ce1bf4e21d28690eff2",
+  "x64_add3_8c316b21_20261224/logs/test_mbus_edge_600@v2.log.xz": "6752e88840ba479ea32d6c1f3d28669fa4cc430509b5317732b45ae03dd60ea0",
+  "x64_add3_8c316b21_20261224/logs/test_mbus_edge_every_fault@v2.add3.log.xz": "e002de0e8a74487a38ab5b3ce0f629b23c5f72e9a538fab3cbfc41932c415448",
+  "x64_add3_8c316b21_20261224/logs/test_mbus_edge_every_fault@v2.log.xz": "673cd0807eeebc857d2838fea1ba8e44588d162230dbc707a3b44a653a4ec6c0",
+  "x64_add3_8c316b21_20261224/logs/test_mbus_edge_longest_answer@v4.add3.log.xz": "308366f084846b1020346135bbb70d8c24ba95667db876b70c313da0e0db007d",
+  "x64_add3_8c316b21_20261224/logs/test_mbus_edge_longest_answer@v4.log.xz": "1b69d8d347356483624acbe1f06596908cc940ce55cfd133e9f0246593742742",
+  "x64_add3_8c316b21_20261224/registration/PREREG_x64_ADD3.md.txt": "f5d7b908a1d1f65ce87821c64b95d4224f154d896e79524536d206799fe57025",
+  "x64_add3_8c316b21_20261224/registration/SHA256SUMS_x64_ADD3.txt": "3e40b7e2b690fa722d330fb1c88cd98afedd6d128fc7f794812f4c1cb6a2688c",
+  "x64_add3_8c316b21_20261224/registration/SHA256SUMS_x64_ADD3.txt.ots": "11c338b6db0a5f49590be0235713051f9b6535d69bb69e41a00dd7609167bd0d",
+  "x64_add3_8c316b21_20261224/results/test_mbus_edge_600@v2.add3.xml": "abcff21c37bbdf31ce9d9965448ba3c5b973d87c8a4f8c90eb9c752cb31f8d36",
+  "x64_add3_8c316b21_20261224/results/test_mbus_edge_600@v2.xml": "0de65db6bacd9352337c32c262bc4b84bd008253d0e9590214553c09d91b8f37",
+  "x64_add3_8c316b21_20261224/results/test_mbus_edge_every_fault@v2.add3.xml": "e87341b0a0c2da73ff1b2ba125ffddf510af90eac4aebdbba5986c1875b87d99",
+  "x64_add3_8c316b21_20261224/results/test_mbus_edge_every_fault@v2.xml": "fd8e30cab7ebac1bbf1467af7f77f8619dae9e67a517d7bab7795ca29e28f81d",
+  "x64_add3_8c316b21_20261224/results/test_mbus_edge_longest_answer@v4.add3.xml": "c6b9756eb244e40771f2e18c2de9cb0530c5bf6fcf6399e27b95d944f45c29ee",
+  "x64_add3_8c316b21_20261224/results/test_mbus_edge_longest_answer@v4.xml": "fd2d739816b86558dca0c6f5c8ef2b02a61166f068b47f69c404d9de45aceb84"
+ },
+ "make_args": {
+  "test_mbus_edge_longest_answer@v4": "COCOTB_TEST_MODULES=test_mbus_edge COCOTB_TESTCASE=test_mbus_edge_longest_answer",
+  "test_mbus_edge_longest_answer@v4.add3": "COCOTB_TEST_MODULES=test_mbus_edge COCOTB_TESTCASE=test_mbus_edge_longest_answer",
+  "test_mbus_edge_every_fault@v2": "COCOTB_TEST_MODULES=test_mbus_edge COCOTB_TESTCASE=test_mbus_edge_every_fault",
+  "test_mbus_edge_every_fault@v2.add3": "COCOTB_TEST_MODULES=test_mbus_edge COCOTB_TESTCASE=test_mbus_edge_every_fault",
+  "test_mbus_edge_600@v2": "COCOTB_TEST_MODULES=test_mbus_edge COCOTB_TESTCASE=test_mbus_edge_600",
+  "test_mbus_edge_600@v2.add3": "COCOTB_TEST_MODULES=test_mbus_edge COCOTB_TESTCASE=test_mbus_edge_600"
+ },
+ "tests_by_file": {
+  "test_mbus_edge_longest_answer@v4": "eb4ff994",
+  "test_mbus_edge_longest_answer@v4.add3": "eb4ff994",
+  "test_mbus_edge_every_fault@v2": "bb5418bd",
+  "test_mbus_edge_every_fault@v2.add3": "bb5418bd",
+  "test_mbus_edge_600@v2": "bb5418bd",
+  "test_mbus_edge_600@v2.add3": "bb5418bd"
+ }
+}

@@ -1,0 +1,55 @@
+#!/bin/bash
+# spwloop 비트(preset 7)로 칩 spw_pb.pe 와 SpaceWire Light 상대 사이의 L1/C1/F1/E1/E1b 를 보드에서 돌리고, 앞뒤 pin gate 와 온도·감시기 검사, 칩 비트일 때만 MMIO 하는 restore 를 갖춘 실행기
+# usage: run_spwloop.sh <spwloop bit build dir> <image .mem> [tests, default "0 1 2 3"]   (the bit needs BIT_ACCEPTED_<md5>)
+set -u
+R=/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102
+S=$R/SPWLOOP_TB_20261127/board
+PH=$R/PMOD_HEALTH_20261125
+GU=$R/ZCU_GUARD_20261127
+BIT=$(cd "${1:?bit build dir}" && pwd)
+MEM=$(readlink -f "${2:?image .mem}")
+TESTS=${3:-"0 1 2 3"}
+BITMD5=$(md5sum < $BIT/zcu104_demo.bit | cut -c1-8)
+source $R/BOARD_STAGE_PIPELINE/require_accepted.sh $BIT
+grep -q "map1c_f446_b1pb_s1m9u_spwloop" $BIT/built_from.txt || { echo "STOP: not a spwloop bit"; exit 2; }
+Z=${ZCU_HOST:-xilinx@<private address>}
+export PIN_GATE_KEY=${PIN_GATE_KEY:-board1_usbfs_s1m9u}
+export PIN_GATE_MASK=${PIN_GATE_MASK-"J87-6 J55-6 J87-1 J87-3 J55-4"}
+O=$R/40_BOARD_EVIDENCE_20261119/spwloop_${BITMD5}_$(date +%Y%m%d_%H%M); mkdir -p $O/03_logs $O/05_scripts
+cp $0 $S/spwloop_board.py $MEM $O/05_scripts/
+{ echo "bit $BITMD5 $(head -1 $BIT/built_from.txt)"; echo "image $(basename $MEM) sha256 $(sha256sum < $MEM | cut -c1-64)"; date '+start %F %T'; } | tee $O/03_logs/run_info.txt
+GL0=$(wc -l < $GU/guard.log)
+check() {   # PL temperature and new DOWN/TYPE_B lines of the board guard
+  local t g; t=$(tail -1 $GU/telemetry.csv | cut -d, -f5)
+  g=$(tail -n +$((GL0 + 1)) $GU/guard.log | grep -E "DOWN|TYPE_B" | tail -1)
+  echo "$(date '+%T') CHECK $1: pl_temp $t C${g:+, guard: $g}" | tee -a $O/03_logs/checks.txt
+  awk -v t="$t" 'BEGIN{exit !(t+0 > 80)}' && { echo "STOP pl_temp $t above 80 C"; exit 7; }
+  [ -n "$g" ] && { echo "STOP guard: $g"; exit 7; }
+  return 0
+}
+# restore: the chip registers (and the peer's) only while the PL holds this bit (CHIP_ON); else only idle_board
+CHIP_ON=0
+restore() { if [ $CHIP_ON = 1 ]; then timeout 60 ssh $Z "cd ~/pe_spwloop && sudo env PE_PRESET=0 python3 -B -c \"from pe_demo import open_chip; c = open_chip(); c.p.io.wr(0x20, 8); c.stop(); print('PEER_RESET_CHIP_STOPPED')\"" >> $O/03_logs/restore.txt 2>&1
+            else echo "RESTORE_NO_MMIO (the PL does not hold the chip bit)" >> $O/03_logs/restore.txt; fi
+            bash $PH/idle_board.sh >> $O/03_logs/restore.txt 2>&1; tail -2 $O/03_logs/restore.txt; }
+trap restore EXIT
+check start
+bash $R/REGRESS_b1pb_20261126/g474_state.sh hold || { echo "STOP: G474 did not take HOLD"; exit 6; }
+gate() { CHIP_ON=0; bash $PH/pin_gate.sh gate $PIN_GATE_KEY "$1 run_spwloop $BITMD5 (preset 7, G474 HOLD)" || { echo "STOP: PIN_CHANGED or gate error ($1)"; exit 9; }; }
+timeout 120 ssh $Z "mkdir -p ~/pe_spwloop/pehost && cp ~/pe_map1c/pe_demo.py ~/pe_spwloop/ && cp ~/pe_map1c/pehost/*.py ~/pe_spwloop/pehost/" || exit 4
+scp -q $BIT/zcu104_demo.bit $S/spwloop_board.py $MEM $Z:pe_spwloop/ || exit 4
+gate before
+check "after gate before"
+timeout 120 ssh $Z "cd ~/pe_spwloop && md5sum zcu104_demo.bit && sudo python3 -B -c \"from pynq import Bitstream; Bitstream('zcu104_demo.bit').download(); print('BIT_LOADED')\" 2>&1 | tail -1" > $O/03_logs/load.txt 2>&1
+grep -q $BITMD5 $O/03_logs/load.txt && grep -q BIT_LOADED $O/03_logs/load.txt || { echo "STOP: bit not loaded"; exit 4; }
+CHIP_ON=1
+for t in $TESTS; do
+  check "before test $t"
+  echo "== TEST $t $(date '+%T')" | tee -a $O/03_logs/results.txt
+  timeout 120 ssh $Z "cd ~/pe_spwloop && sudo env PE_PRESET=7 python3 -B spwloop_board.py $(basename $MEM) 644 512 $t" 2>&1 | tee -a $O/03_logs/results.txt
+done
+check "after tests"
+gate after
+check end
+grep -E "TBRESULT" $O/03_logs/results.txt | tee $O/03_logs/summary.txt
+echo "RUN_SPWLOOP_END $O"

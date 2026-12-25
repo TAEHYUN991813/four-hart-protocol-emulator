@@ -1,0 +1,36 @@
+rm -f results_d2m.xml
+"make" -f Makefile.su results_d2m.xml
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test' 들어감
+mkdir -p sim_build/d2m
+/usr/bin/iverilog -o sim_build/d2m/sim.vvp -s tb_su -g2012 -DNODUMP -f sim_build/d2m/cmds.f  /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../src/pe_su.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/tb_su.v
+rm -f results_d2m.xml
+COCOTB_TEST_MODULES=test_su COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_device_to_master_in_word COCOTB_TOPLEVEL=tb_su TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /home/th/.local/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/d2m/sim.vvp   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1795560670
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/.local/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/dash/testing/plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+                                                        Please use the pytest.hookimpl(tryfirst=True) decorator instead
+                                                         to configure the hooks.
+                                                         See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+                                                          @pytest.mark.tryfirst
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_su.test_device_to_master_in_word (1/1)
+                                                            t_ini (G4 follow-up, plan 22.1): a word loaded in device mode (external clock), then
+   900.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/test_su.py:1587: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(dut.clk)
+  1360.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/test_su.py:1600: DeprecationWarning: `task.kill()` is deprecated in favor of `task.cancel()`
+                                                          t.kill()
+ 13640.00ns INFO     cocotb.tb_su                       SU device to master in a word (hm, DIVI, previous frame bits, word loaded, clock-pin (out, oe) changes after the switch in half clocks): [(0, 3, 1, 1, [(2, (0, 1))]), (0, 3, 2, 1, [(2, (0, 1))]), (0, 3, 3, 1, [(2, (0, 1))]), (0, 3, 5, 1, [(2, (0, 1))]), (1, 5, 1, 1, [(2, (0, 1))]), (1, 5, 2, 1, [(2, (0, 1))]), (1, 5, 3, 1, [(2, (0, 1))]), (1, 5, 5, 1, [(2, (0, 1))])]
+ 13640.00ns INFO     cocotb.regression                  test_su.test_device_to_master_in_word passed
+ 13640.00ns INFO     cocotb.regression                  ***********************************************************************************************
+                                                        ** TEST                                   STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ***********************************************************************************************
+                                                        ** test_su.test_device_to_master_in_word   PASS       13640.00           0.09     156142.09  **
+                                                        ***********************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                       13640.00           0.12     118540.12  **
+                                                        ***********************************************************************************************
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test' 나감

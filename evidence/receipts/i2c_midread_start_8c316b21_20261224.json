@@ -1,0 +1,33 @@
+{
+ "run": "i2c_midread_start_8c316b21_20261224",
+ "claims": [
+  "C2"
+ ],
+ "proves": "A limit: the I2C target firmware i2c_target_gen.pe does not see a START or STOP from the controller while it sends (0 of 26 and 0 of 26 cases), with a false ACK or a collision on the next address, also for an address not on the bus; a read ended with NACK and STOP and a 9-clock bus clear pass.",
+ "date": "2026-12-24",
+ "commit": {
+  "id": "88ddbe43",
+  "branch": "fw/midread-20261224",
+  "note": "src/ 8c316b21 and firmware/i2c_target_gen.pe of 88ddbe43; the test file as registered"
+ },
+ "artifact": {
+  "kind": "RTL simulation",
+  "simulator": "Icarus Verilog 11, cocotb 2.0.1"
+ },
+ "result": {
+  "summary": "cases passing: start 0 of 26, stop 0 of 26, ack_slot 3 of 10, normal (control) 15 of 15, held_low 2 of 12, other_address 6 of 16, fmp_setup 18 of 80"
+ },
+ "reproduce": "registration/test_i2c_midread.registered.py as test/test_i2c_midread.py, then make -B COCOTB_TEST_MODULES=test_i2c_midread in test/ of 88ddbe43",
+ "notes": "The ten other I2C target firmware files and i2c_target_gen_m were classified by reading the code, not simulated. The fix is for the next revision.",
+ "outside": [],
+ "files": {
+  "i2c_midread_start_8c316b21_20261224/README.md": "21c0f6fb2da215e55b2dd03af7ac489f04f28164ea34d1a5a3239d1a314ed741",
+  "i2c_midread_start_8c316b21_20261224/registration/PREREG_repro.md": "27c48d8c17f07662351b6b12eb8ba7e9c5a70276bcb6e4312cf1d9989078ad5f",
+  "i2c_midread_start_8c316b21_20261224/registration/SHA256_prereg_repro.txt": "f00a2ba01ce9e5699562aea1e9df26b78c995d8809010063e0f171acf2578738",
+  "i2c_midread_start_8c316b21_20261224/registration/test_change_after_registration.diff": "4b6186a22440bd0e574ffa59e6dad115bb5e972b345ab9238dd119232bf8d075",
+  "i2c_midread_start_8c316b21_20261224/registration/test_i2c_midread.registered.py": "db295e95751aa93b9bd1faa3756a7a891488cbb80332c6b420dfd51d113c722d",
+  "i2c_midread_start_8c316b21_20261224/repro_orig/log.txt.xz": "5b9922a466ee5f58104d818a4f75e4d6bdeb84fee622798f3d02bd3d5c1965b6",
+  "i2c_midread_start_8c316b21_20261224/repro_orig/results.xml": "690d268162d943e00c65e53095b8ae505adffdd430acb66704bb2a15a6bec2b6",
+  "i2c_midread_start_8c316b21_20261224/repro_orig/run.txt": "9997bfb11e9e4514be7012fa3244713635692f21423ae5572ba671e77d7d223f"
+ }
+}

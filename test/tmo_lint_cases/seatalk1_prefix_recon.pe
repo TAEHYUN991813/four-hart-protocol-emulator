@@ -1,0 +1,171 @@
+; 사전 수정(blind3 1회차) seatalk1 의 재구성: 대기 수의 waitp.to 마다 tset 이 없던 판 (tmo_lint 양성 대조)
+; Reconstruction, not a git version: every commit of seatalk1.pe in blind3_integrate (f9415c4c,
+; 3cdeacb5, 802b7001, 3dc83fb8) already has the fix. Made from 3cdeacb5 by removing the four
+; 'tset IHALF' of id_a/id_b and putting one before the count, as failures_seatalk1.md row 1 describes
+; ("the idle count of 20 waitp.to half periods ended after the first one").
+; SeaTalk 1 talker와 listener: P0 한 선(open drain, wired OR), 4800 baud 11 bit 문자, 충돌 시 포기·재송신
+; Blind round 3, pick 3. Written from Thomas Knauf, SeaTalk Technical Reference Rev. 3.23,
+; Part 1 (docs/sources.tsv) and the host contract of test/test_seatalk1_tx.py and _rx.py.
+;
+; Host commands (hart 0 only, no Protocol Block, no settings):
+;   02 W L D1..DL  SEND: wait for 10 + W idle bit times, send the datagram, read each 1 back;
+;                  a 1 read low = collision: stop, wait for idle again, send it all again.
+;                  Answer A0 R (R collisions), or E1 when L is not 3..18 or not 3 + (D2 & 0x0F).
+;   03 C           LISTEN: report A1 L D1..DL for each whole datagram, A0 after C reports.
+;   other          E0.
+;
+; Character (Part 1): start 0, 8 data bits LSB first, command bit (first character of a
+; datagram only), stop 1. Line: released = 1 (pull-up), pulled low = 0.
+; Timing: 4800 baud = 10,416.67 clocks = 5,208.33 ticks of 40 ns; a half bit is 2604 ticks.
+
+.equ LINE, 0
+.equ HALF, 2604         ; half bit, ticks (2604.17)
+.equ IHALF, 2604        ; half bit of the idle count; the loop adds 3 ticks a half, so 10 bits are never short
+.equ LEN, 0x00          ; data memory: L of the datagram to send
+.equ WAIT, 0x01         ; data memory: W
+.equ BUF, 0xA0          ; data memory 0xA0..0xB1: the datagram to send (18 bytes at most)
+.equ RBUF, 0xC0         ; data memory 0xC0..0xD1: the datagram being received
+.equ MAXL, 18
+
+start:  rel LINE
+cmd:    rxb r0
+        cmpi r0, 2
+        jz send
+        cmpi r0, 3
+        jz listen
+        ldi r0, 0xE0
+        txb r0
+        jmp cmd
+
+; ---------------------------------------------------------------- SEND 02 W L D1..DL
+send:   rxb r0
+        st r0, WAIT
+        rxb r5                  ; L
+        st r5, LEN
+        ldi r4, BUF
+        mov r3, r5              ; Z = 1 when L = 0
+        jz chk
+rd:     rxb r0                  ; read all L bytes, keep the first 18
+        cmpi r4, BUF+MAXL
+        jnc rd_skip
+        st r0, [r4]
+        addi r4, 1
+rd_skip: djnz r3, rd
+chk:    cmpi r5, 3
+        jc bad                  ; L < 3
+        cmpi r5, MAXL+1
+        jnc bad                 ; L > 18
+        ldi r1, BUF+1
+        ld r0, [r1]
+        ldi r1, 0x0F
+        and r0, r1
+        addi r0, 3
+        cmp r0, r5
+        jnz bad                 ; L != 3 + (attribute & 0x0F)
+        ldi r6, 0               ; collisions
+again:  call idle
+        tset HALF               ; bit boundaries every second half period from here
+        ldi r4, BUF
+        ld r5, LEN
+        ldi r2, 3               ; {stop 1, command bit 1} of the first character
+ch:     ld r1, [r4]
+        low LINE                ; start bit
+        twait                   ; middle (a 0 of ours: nothing to read back)
+        ldi r3, 10              ; d0..d7, command bit, stop bit
+        twait                   ; boundary
+bt:     shr r2
+        rrc r1                  ; C = next bit, LSB first; r2 feeds the command and stop bits
+        jc one
+        low LINE
+        twait                   ; middle
+        jmp nxt
+one:    rel LINE
+        twait                   ; middle: read our 1 back
+        shin r0, LINE           ; Z = 1: the line is low, another talker sends a 0
+        jz coll
+nxt:    twait                   ; boundary
+        djnz r3, bt
+        ldi r2, 2               ; {stop 1, command bit 0} of the next characters
+        addi r4, 1
+        djnz r5, ch
+        ldi r0, 0xA0
+        txb r0
+        txb r6
+        jmp cmd
+coll:   addi r6, 1              ; line already released (we sent a 1): give up this try
+        jmp again
+bad:    ldi r0, 0xE1
+        txb r0
+        jmp cmd
+
+; Wait until the line has been high for 10 + W bit times in one piece (Part 1, collision
+; management); a low restarts the count. Leaf routine (one call level).
+idle:   waitp LINE, 1
+        ldi r3, 10
+        tset IHALF              ; reconstruction: one period for the whole count
+id_a:   waitp.to LINE, 0        ; Z = 0: low
+        jnz idle
+        waitp.to LINE, 0
+        jnz idle
+        djnz r3, id_a
+        ld r3, WAIT
+        cmpi r3, 0
+        jz id_end
+id_b:   waitp.to LINE, 0
+        jnz idle
+        waitp.to LINE, 0
+        jnz idle
+        djnz r3, id_b
+id_end: ret
+
+; ---------------------------------------------------------------- LISTEN 03 C
+; r7 reports left, r5 characters of the datagram so far (0: none), r6 its length.
+listen: rxb r7
+        ldi r5, 0
+lw:     waitp LINE, 1
+        waitp LINE, 0           ; falling edge: a start bit
+        tset HALF
+        twait                   ; middle of the start bit
+        shin r0, LINE
+        jnz lw                  ; high again: not a start bit
+        ldi r3, 8
+lb:     twait
+        twait
+        shin.lsb r1, LINE       ; d0 first
+        djnz r3, lb
+        twait
+        twait
+        shin r0, LINE           ; command bit: Z = 1 when 0
+        jz data
+        ldi r4, RBUF            ; command character: a new datagram, an unfinished one is cancelled
+        st r1, [r4]
+        ldi r5, 1
+        jmp lw
+data:   cmpi r5, 0
+        jz lw                   ; no datagram open: ignore the character
+        ldi r4, RBUF
+        add r4, r5
+        st r1, [r4]
+        addi r5, 1
+        cmpi r5, 2
+        jnz dchk
+        ldi r6, 0x0F            ; attribute: length 3 + (low 4 bits)
+        and r6, r1
+        addi r6, 3
+        jmp lw
+dchk:   cmp r5, r6
+        jnz lw
+        ldi r0, 0xA1            ; whole: report it
+        txb r0
+        txb r5
+        ldi r4, RBUF
+        mov r3, r5
+rp:     ld r0, [r4]
+        txb r0
+        addi r4, 1
+        djnz r3, rp
+        ldi r5, 0
+        djnz r7, lw
+        ldi r0, 0xA0
+        txb r0
+        jmp cmd

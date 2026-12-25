@@ -1,0 +1,6 @@
+ILA capture ila_usb_gui.csv (bit 0eeefc8d, low speed 1.5 Mbit/s = 33.3 ILA samples per bit at 50 MHz, trigger pad_oe[2] = 1 and usb_detach = 0 at sample 12000)
+decoded from the CSV (D+ = pad_in[2], D- = pad_in[3], NRZI, bit stuffing removed, J = D- high):
+samples 7293..8326  host  SETUP  2d 00 10        (address 0, endpoint 0)
+samples 8605..11805 host  DATA0  c3 00 05 32 00 00 00 00 00 ee e6   (SET_ADDRESS to address 0x32 = 50, CRC16 ee e6)
+samples 12028..12562 chip ACK    d2               (the chip drives D+ / D- from sample 12000 to 12662)
+host record of the same run: configuration 1: CONFIGURED, RESULT configured=True

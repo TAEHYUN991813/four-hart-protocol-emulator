@@ -1,0 +1,42 @@
+{
+  "run": "physical_rc1_6b7d6b93_20261221",
+  "claims": [
+    "C5",
+    "C6"
+  ],
+  "proves": "The final layout of the RTL in src/ (tree a3aca5e2): the local Tiny Tapeout flow with LibreLane 3.1.0rc1 and PDK e73adb40 meets setup and hold in three corners with no violation, has no max slew, max capacitance or max fanout violation, passes LVS, routing DRC and the antenna check, and has no illegal overlap; its static IR drop in the typical corner is 1.43 mV on VPWR and 1.14 mV on VGND at 26.9 mW.",
+  "date": "2026-12-21 (flow started 19:53 +09:00, harden 7,044 s)",
+  "commit": {
+    "id": "6b7d6b93763b7355b23f2f5e98d8b9b0a2c0983a",
+    "branch": "v2 hardening commit",
+    "note": "the run's src_tree.txt stamp names 6b7d6b93 with src/ tree a3aca5e2 and no uncommitted path under src/"
+  },
+  "artifact": {
+    "kind": "hardened layout",
+    "gds_md5": "be376e0b",
+    "netlist_md5": "a00336ae061ab4566d7dc7bce7495855"
+  },
+  "result": {
+    "summary": "setup worst slack 1.813 ns (slow), 3.191 ns (typ), 3.988 ns (fast); hold 0.069 ns (fast), 0.166 ns (typ), 0.326 ns (slow); no setup, hold, max slew, max capacitance or max fanout violation; LVS 0; routing DRC 0 (first detailed routing reached 0 at iteration 12); antenna 0; illegal overlaps 0; Magic DRC 426,612 items; instance utilization 80.6 % (standard cells 74.3 %); die 1,724.16 by 710.64 um; static IR drop in the typical corner 1.43 mV on VPWR and 1.14 mV on VGND at 26.9 mW (vectorless, the block's own grid only); recovery worst slack 6.905 ns (fast), 5.388 ns (typ), 2.903 ns (slow), removal worst slack 0.276 ns (fast), 0.492 ns (typ), 0.861 ns (slow); all 426,612 Magic DRC boxes (426,495 lyrdb items) inside the SRAM macro boxes"
+  },
+  "reproduce": "on a checkout with the src/ tree a3aca5e2: python tt/tt_tool.py --create-user-config --ihp; --harden --ihp in the Tiny Tapeout container with LibreLane 3.1.0rc1 and the PDK commit e73adb40",
+  "notes": "Local run of the Tiny Tapeout flow, not the GitHub workflow. Values from metrics.csv of runs/wokwi/final and irdrop.rpt of step 58. magic_drc_in_macros.py and recovery_removal.py are the scripts of the v1 record physical_rc1_02469ed2_20261209, run unchanged on this run's reports (2026-12-22); the control rpt gives the same result as for v1. The GDS, the netlists, DEF, ODB, SPEF and SDF files are outside the repository; artifacts.md5 holds their MD5s.",
+  "files": {
+    "physical_rc1_6b7d6b93_20261221/README.md": "14c48ab2ffe96fa49a8a58b305febbaf85bb641dabf049037b6443c8436ca049",
+    "physical_rc1_6b7d6b93_20261221/artifacts.md5": "821a0924a86db272703ee9564c785a77eb0cb17fa18df1e9086482afd7a96929",
+    "physical_rc1_6b7d6b93_20261221/commit_id.json": "16edc27d22d0bb36af537db353ec77c7d88bc02d13ef04605bc6389e09bea03e",
+    "physical_rc1_6b7d6b93_20261221/irdrop.rpt": "754b41f0a46959049bdce14e47c6fbafd9a72d1d6f8d708b5335c2709d762e4e",
+    "physical_rc1_6b7d6b93_20261221/magic_drc_in_macros.py": "6fa5bc44d11d9f814c27322dc679bda780862a790eb371fc88cecdbd37bc2f35",
+    "physical_rc1_6b7d6b93_20261221/magic_drc_in_macros.txt": "0376246caf8a08ee35f3f3845182add5df2748319db01ab81bdc6050e10a6fb9",
+    "physical_rc1_6b7d6b93_20261221/magic_drc_in_macros_control.rpt": "7c30f5cd4acd06ffcb3014073318a51c0a438ac1ab62539dd8321e1030e1aa07",
+    "physical_rc1_6b7d6b93_20261221/magic_drc_in_macros_control.txt": "62849abd35348bd414a1d7466997b292820751c7cc99f1230256d38b47e4f48f",
+    "physical_rc1_6b7d6b93_20261221/magic_drc_inputs.md5": "8c5462608bd0c6c6fabf9c0a25037aa7e5d66ae234b34fa959f882a2af3c8a96",
+    "physical_rc1_6b7d6b93_20261221/metrics.csv": "4201cb1bdc6c702a563c4991dff96fddcb1c5d7f1bc9ee4d3ff150f986a51cd9",
+    "physical_rc1_6b7d6b93_20261221/recovery_removal.py": "4099220bc63d2d91dd6d5ecfb78b5edda72a5c1eac24aa07af2b53c08f8fab51",
+    "physical_rc1_6b7d6b93_20261221/recovery_removal.txt": "a57c992d448ae7f7948de25ef0272bf1abb22401026e558ffe3e3320bb98036d",
+    "physical_rc1_6b7d6b93_20261221/recovery_removal_inputs.md5": "885affd12b2c05b04e6d867448be14e833cfaa9ddbf0f38056ec5f53f51f2ed0",
+    "physical_rc1_6b7d6b93_20261221/recovery_removal_paths.txt": "e56093f1313a73145a9e774200db8709bc1cbdc2381c75e1b1e3cd0a031d7c82",
+    "physical_rc1_6b7d6b93_20261221/resolved.json": "099b5c667c9ed2f43c9ab9e38eb38e8a579c8dbeeeb06ffb3d69f202cfd98db6",
+    "physical_rc1_6b7d6b93_20261221/sta_summary.rpt": "b73ac08af2d941c1a30629468b63b6c3fa87d63f237fe3ec0f8a2d883f8ff585"
+  }
+}

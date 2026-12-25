@@ -1,0 +1,38 @@
+{
+ "run": "regression_src_8c316b21",
+ "claims": [
+  "C2"
+ ],
+ "proves": "Every cocotb run of the tree on the RTL of src/ 8c316b21 (commit 9cae4381), the v4 design: 189 runs, 1188 tests, 1150 pass, 0 fail, 38 skipped",
+ "date": "2026-12-23",
+ "commit": {
+  "id": "9cae4381",
+  "branch": "v4",
+  "note": "run on copies of the work tree of a637e2c4 (src/ 8c316b21) on four machines (run/commit.txt)"
+ },
+ "artifact": {
+  "kind": "RTL simulation",
+  "simulator": "Icarus Verilog 11.0, cocotb 2.0.1",
+  "command": "make -B NODUMP=1 per run in its own copy of test/, on fpga-work, linux-mini, window-mini (WSL) and taehyun"
+ },
+ "result": {
+  "summary": "189 runs, 1188 tests, 1150 pass, 0 fail, 38 skipped; no run ended with a non-zero make status where the machine's summary has it",
+  "runs": 189,
+  "tests": 1188,
+  "pass": 1150,
+  "fail": 0,
+  "skip": 38
+ },
+ "reproduce": "on a checkout of this branch, in test/, make -B NODUMP=1 <make arguments> for each run; run/build_reg_evidence_v4.py made summary.tsv and the two archives from the results.xml and logs of the four machines; run/regress_final.py is the final judgement",
+ "notes": "compare_v2_v4.md is the run-by-run comparison with the v2 regression (regression_src_a3aca5e2, kept): the same 189 runs; test_pel and test_shm have 3 more tests each (the tests v4 added), every other run has the same counts. Six modules ran on two machines with the same result. test_can_j7 was run again on taehyun because window-mini's shutdown at 16:21:40 cut the log of its first run: 2 of 2 PASS, whole log, kept here. test_usb_fs has no make_rc and wall_s (its window-mini run ended just before that shutdown).",
+ "outside": [],
+ "files": {
+  "regression_src_8c316b21/logs.tar.xz": "dc542c39a5be42ff3b2111bdfde13fa4d9c1ce2ec88f95f6c45faddc7c6c4299",
+  "regression_src_8c316b21/results_xml.tar.xz": "8824183fef2409c68e784f71d1ef15306ddae053f246d4f23781cb2b9c4c3daf",
+  "regression_src_8c316b21/run/build_reg_evidence_v4.py": "4f406b6a1b59fbc419a72526e3c14a10c0b97fe17288aaf6ecbdf9c4d4a69889",
+  "regression_src_8c316b21/run/commit.txt": "809ddb3ade5133b7b8b4747973f24ddbdd008269b9591a6f782438976296529f",
+  "regression_src_8c316b21/run/compare_v2_v4.md": "e6a48ca003a4cee1a39e843700bd34104662b6ea93bd33f68116f9cae0638c83",
+  "regression_src_8c316b21/run/regress_final.py": "30014fd41f945483dd355b97a555cbddab86193982b7e415f97aa2fa872d8b8a",
+  "regression_src_8c316b21/summary.tsv": "5ee99e390173f8de7182ea29973a1a4cb76d25942a1894b11875b034fddf9ba9"
+ }
+}

@@ -55,3 +55,6 @@ jobs:
 
       - name: Every firmware file assembles to the same words with the old and the new assembler
         run: python3 test/check_asm_compat.py
+
+      - name: No .to wait reaches another .to wait after a timeout without tset, tsetr or twait (allow list tools/tmo_lint_allow.txt)
+        run: python3 tools/tmo_lint.py firmware/*.pe firmware/gen/*.pe

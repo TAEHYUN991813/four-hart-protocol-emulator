@@ -1,0 +1,39 @@
+TRIG_OK 055_jtag_idcode w0 ui_in_w eq8'h00
+TRIG_OK 000_abz w0 ui_in_w eq8'h00
+TRIG_OK b4_mb_nke w0 ui_in_w eq8'h00
+TRIG_OK b4_mb_foreign w0 ui_in_w eq8'h00
+TRIG_OK b4_mb_fixed w0 ui_in_w eq8'h00
+TRIG_OK b4_mb_nke__in w0 ui_in_w eq8'h00
+ROWS_OK 055_jtag_idcode 1837 of 262144
+ROWS_OK 000_abz 24901 of 262144
+ROWS_OK b4_mb_nke 5947 of 262144
+ROWS_OK b4_mb_foreign 6029 of 262144
+ROWS_OK b4_mb_fixed 7071 of 262144
+ROWS_OK b4_mb_nke__in 5947 of 262144
+ALLOW_OK local 278a2d1c994ea6c3463ab6af754ea967 <work>/02_FPGA_BUILD/zcu104_allproto_play256k_rep_noY72_v2c1c2_886ffd37_y03_20261222/zcu104_demo_y03_strip.bit
+02:42:47 REPLAY_RUN ADD9b bit 278a2d1c (<work>/02_FPGA_BUILD/zcu104_allproto_play256k_rep_noY72_v2c1c2_886ffd37_y03_20261222) md5 278a2d1c994ea6c3463ab6af754ea967 ila depth 65536 mock 0 chg 1 watch ffff out <board evidence>/board_blind4_mbus_278a2d1c_20261224_0242/run1
+G474_STATE hold: H: HOLD PA4-PA10 analog MODER abffffaf / Jz: PB5 z idr 0
+2026-12-24 02:42:48 GATE_RECORD_ONLY board1_usbfs_s1m9u all-pin diff J87-1(pu) J87-1(pd) (judged pins exclude J55-1 J55-2 J55-3 J55-4 J55-5 J55-7 J87-3 J87-7) action: before run_board_replay 278a2d1c (G474 HOLD, preset 0)
+2026-12-24 02:42:48 GATE_MASKED_CHANGE board1_usbfs_s1m9u MASKED: J87-1(pu) J87-1(pd) (mask: J87-6 J55-6 J87-1 J87-3 J55-4 J55-1 J55-2 J55-3 J55-4 J55-5 J55-7 J87-3 J87-7) action: before run_board_replay 278a2d1c (G474 HOLD, preset 0)
+2026-12-24 02:42:48 GATE_OK board1_usbfs_s1m9u pu=ff9f,ff9f,ff9f pd=db9f,db9f,db9f action: before run_board_replay 278a2d1c (G474 HOLD, preset 0)
+02:44:02 ROW 055_jtag_idcode jtag_idcode.pe windows 1 sq chg eq1'b1 ila_ts eq32'bXXXXXXXXXXXXXXXXXXXRXXXXXXXXXXXX kind sigrok pos 1024 play 1f2ba0bf ref abd4e809 plan c6801ae4
+ALLPROTO jtag_idcode.pe PASS run=055_jtag_idcode evidence=<board evidence>/board_blind4_mbus_278a2d1c_20261224_0242/run1 sigrok=PASS own=- expected=40 got=40 replay=t0 10000004 t_in 10000001 period chg  run=055_jtag_idcode evidence=<board evidence>/board_blind4_mbus_278a2d1c_20261224_0242/run1
+02:44:39 ROW 000_abz abz.pe windows 1 sq chg eq1'b1 ila_ts eq32'bXXXXXXXXXXXXXXXXXXXRXXXXXXXXXXXX kind sigrok pos 1024 play 23f74496 ref 8a7afd17 plan 8654fdc3
+ALLPROTO abz.pe PASS run=000_abz evidence=<board evidence>/board_blind4_mbus_278a2d1c_20261224_0242/run1 sigrok=PASS own=- expected=1476 got=1477 replay=t0 10000004 t_in 10000001 period chg  run=000_abz evidence=<board evidence>/board_blind4_mbus_278a2d1c_20261224_0242/run1
+02:45:13 ROW b4_mb_nke mbus.pe windows 1 sq chg eq1'b1 ila_ts eq32'bXXXXXXXXXXXXXXXXXXXRXXXXXXXXXXXX kind b4none pos 1024 play db6fa7f3 ref 4292a419 plan 977e97b0
+EDGES b4_mb_nke states=65/65 samples=6103 mismatch=0 first=- (comparison of the output edges, no verdict) run=b4_mb_nke evidence=<board evidence>/board_blind4_mbus_278a2d1c_20261224_0242/run1
+EDGES_NEG b4_mb_nke states=65/66 samples=6103 mismatch=1 first=1025268 (one expected edge 3 clocks later, the comparison must find a mismatch) run=b4_mb_nke evidence=<board evidence>/board_blind4_mbus_278a2d1c_20261224_0242/run1
+ALLPROTO mbus.pe NOJUDGE run=b4_mb_nke evidence=<board evidence>/board_blind4_mbus_278a2d1c_20261224_0242/run1 reason=no decoder for the protocol, the edges are compared without a verdict
+02:45:49 ROW b4_mb_foreign mbus.pe windows 1 sq chg eq1'b1 ila_ts eq32'bXXXXXXXXXXXXXXXXXXXRXXXXXXXXXXXX kind b4none pos 1024 play a1df1f0f ref c83f1b04 plan 2133c846
+EDGES b4_mb_foreign states=144/147 samples=6270 mismatch=0 first=- (comparison of the output edges, no verdict) run=b4_mb_foreign evidence=<board evidence>/board_blind4_mbus_278a2d1c_20261224_0242/run1
+EDGES_NEG b4_mb_foreign states=144/148 samples=6270 mismatch=1 first=1720482 (one expected edge 3 clocks later, the comparison must find a mismatch) run=b4_mb_foreign evidence=<board evidence>/board_blind4_mbus_278a2d1c_20261224_0242/run1
+ALLPROTO mbus.pe NOJUDGE run=b4_mb_foreign evidence=<board evidence>/board_blind4_mbus_278a2d1c_20261224_0242/run1 reason=no decoder for the protocol, the edges are compared without a verdict
+02:46:24 ROW b4_mb_fixed mbus.pe windows 1 sq chg eq1'b1 ila_ts eq32'bXXXXXXXXXXXXXXXXXXXRXXXXXXXXXXXX kind b4none pos 1024 play 318acb35 ref 8c53d596 plan e49ead6c
+EDGES b4_mb_fixed states=181/181 samples=7396 mismatch=0 first=- (comparison of the output edges, no verdict) run=b4_mb_fixed evidence=<board evidence>/board_blind4_mbus_278a2d1c_20261224_0242/run1
+EDGES_NEG b4_mb_fixed states=181/182 samples=7396 mismatch=1 first=1583242 (one expected edge 3 clocks later, the comparison must find a mismatch) run=b4_mb_fixed evidence=<board evidence>/board_blind4_mbus_278a2d1c_20261224_0242/run1
+ALLPROTO mbus.pe NOJUDGE run=b4_mb_fixed evidence=<board evidence>/board_blind4_mbus_278a2d1c_20261224_0242/run1 reason=no decoder for the protocol, the edges are compared without a verdict
+02:47:00 ROW b4_mb_nke__in mbus.pe windows 1 sq chg eq1'b1 ila_ts eq32'bXXXXXXXXXXXXXXXXXXXRXXXXXXXXXXXX kind b4in pos 1024 play a1891660 ref 4292a419 plan dc5afa26
+EDGES_IN b4_mb_nke__in CONTROL_OK judge BOARD_OWN_JUDGE:FAIL first mismatch at clock 428800, simulation 428800 at heartbeat phase 6400 (capture phases [(6400, 8)]) run=b4_mb_nke__in evidence=<board evidence>/board_blind4_mbus_278a2d1c_20261224_0242/run1
+02:47:36 SUMMARY       3 NOJUDGE       2 PASS 
+IDLE_BIT TARGET localhost:3121/xilinx_tcf/Xilinx/<cable serial> oe 0000 in db9f (y03 idle via PYNQ)
+02:48:12 REPLAY_END

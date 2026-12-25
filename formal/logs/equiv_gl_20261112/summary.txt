@@ -1,0 +1,14 @@
+formal/run_equiv_gl.sh with the SRAM macros cut out, 2026-11-12 (branch equiv2). One proof at a time.
+Tools: YoWASP Yosys 0.55, /usr/bin/yosys-abc (ABC 1.01), IHP sg13cmos5l typ liberty. Times are wall clock.
+
+cause.txt                    flip-flop bits of the old int3 run (functional SRAM model): 16,416 memory bits per side
+golden_06966f3f/             netlist of 7c40aac, RTL of mem: lemma PROVED 1.1 s, main PROVED, 219 s (committed script, 6f05cc6)
+int3_0a081fd1/               netlist of int3 422ec10, RTL of int3: lemma PROVED 1.7 s, main PROVED, 289 s
+                             (script one comment edit before 6f05cc6; the committed script: 286 s, mutants_int3/identity)
+int3_hostlemma_only/         int3 with the macros cut and the lemma on u_host only (script of 4574530): signal
+                             correspondence -5.5 % latches, dprove stopped by hand after 25 min, 1,888 s in all
+int3_eq_lemma/               int3, lemma also equating the one-hot bits of u_eth and u_usb: main PROVED,
+                             lemma PDR UNDECIDED at 1,800 s, 2,106 s in all
+mutants_int3/                run_equiv_gl_mutants.sh, IDENTITY=1 MUT_TIMEOUT=1200 BMC_TIME=600: identity PASS,
+                             10 of 10 KILLED-CEX (summary.txt)
+control_no_macro_compare/    the capture address mutant with the macro pin comparison removed: PASS (NOTE.txt)

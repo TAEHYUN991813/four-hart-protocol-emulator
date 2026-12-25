@@ -1,0 +1,37 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test/../src/project.v /home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test/../src/pe_core.v /home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test/../src/pe_pad.v /home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test/../src/pe_tickgen.v /home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test/../src/pe_hart_regs.v /home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test/../src/pe_ffmem.v /home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test/../src/pe_rf.v /home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test/../src/pe_shm.v /home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test/../src/pe_progmem.v /home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test/../src/pe_progmem1k.v /home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test/../src/pe_fifo.v /home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test/../src/pe_capture.v /home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test/../src/pe_hostif.v /home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test/../src/pe_pel.v /home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test/../src/pe_dly.v /home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test/../src/pe_dbg.v /home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test/../src/pe_mbist.v /home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test/../src/pe_mbist_col.v /home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test/../src/pe_pblock.v /home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test/../src/pe_pulse.v /home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test/../src/pe_frule.v /home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test/../src/pe_sym.v /home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=clkmon,test_pdm COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_pdm.test_pdm_mic_external COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798153246
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns WARNING  py.warnings                        /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/_init.py:283: UserWarning: No tests were discovered in module: clkmon
+                                                          cocotb._regression_manager.discover_tests(*modules)
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_pdm.test_pdm_mic_external (1/1)
+                                                            Hart 1 alone as a left microphone (SEL 0, level 6Dh) clocked by a codec model at
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/pdm.pe sha256=a3e3e8233d99cfbe words=85 defines=0
+   840.00ns INFO     test                               CLKMON test_pdm.test_pdm_mic_external tb.clk generator 1 phases [0] of 20000 measured 20000.0 OK
+840260.00ns INFO     test                               CLKMON test_pdm.test_pdm_mic_external tb.clk generator 2 phases [0, 5000] of 20000 measured 20000.0 OK
+1589040.00ns INFO     test                               CLKMON test_pdm.test_pdm_mic_external tb.clk generator 3 phases [0, 5000] of 20000 measured 20000.0 OK
+2232572.50ns INFO     test                               CLKMON test_pdm.test_pdm_mic_external tb.clk generator 4 phases [0, 5000, 12500] of 20000 measured 6687.5 WRONG
+2532165.00ns INFO     test                               CLKMON test_pdm.test_pdm_mic_external tb.clk generator 5 phases [0, 5000, 12500] of 20000 measured 6625.0 WRONG
+2806760.00ns INFO     test                               CLKMON test_pdm.test_pdm_mic_external tb.clk generator 6 phases [0, 5000, 12500] of 20000 measured 6687.5 WRONG
+3053728.75ns INFO     cocotb.tb                          PDM microphone hart (kHz, bits right, drive after rise max ns, release after fall max ns): [(768, True, 240, 140), (1000, True, 220, 140), (1536, True, 240, 140), (2000, True, 72, 52), (2400, True, 85, 52), (3072, True, 85, 52)]; IM69D130 tDD 40-80 ns, tHZ 5-30 ns
+3061932.50ns INFO     cocotb.regression                  test_pdm.test_pdm_mic_external passed
+3061932.50ns INFO     cocotb.regression                  ****************************************************************************************
+                                                         ** TEST                            STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         ****************************************************************************************
+                                                         ** test_pdm.test_pdm_mic_external   PASS     3061932.50         215.37      14216.79  **
+                                                         ****************************************************************************************
+                                                         ** TESTS=1 PASS=1 FAIL=0 SKIP=0              3061932.50         215.39      14215.96  **
+                                                         ****************************************************************************************
+make[1]: Leaving directory '/home/th/jane_sim/clkscan_director/v11/t.6ZQLlq/test'

@@ -1,0 +1,60 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src -f sim_build/rtl/cmds.f  /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/project.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_core.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_pad.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_tickgen.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_hart_regs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_ffmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_rf.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_shm.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_progmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_progmem1k.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_fifo.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_capture.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_hostif.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_pel.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_dly.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_dbg.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_mbist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_mbist_col.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_pblock.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_pulse.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_frule.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_sym.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_hx711 COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_hx711_errors COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /home/th/.local/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797179298
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/.local/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/dash/testing/plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+                                                        Please use the pytest.hookimpl(tryfirst=True) decorator instead
+                                                         to configure the hooks.
+                                                         See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+                                                          @pytest.mark.tryfirst
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_hx711.test_hx711_errors (1/1)
+                                                            READ with 24 or 28 pulses and READ with 0 answer E1 and give no pulse; an unknown
+1068380.00ns WARNING  ..t_hx711_errors.test_hx711_errors ('0x123450', [(1193046, 'A', 128, 21), (1258839, 'A', 128, 4)])
+                                                         assert (21 == 25)
+                                                         Traceback (most recent call last):
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/regression.py", line 378, in func
+                                                             await with_timeout(f(*args, **kwargs), timeout, self._test.timeout_unit)
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 411, in with_timeout
+                                                             res = await First(timeout_timer, trigger)
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 203, in _wait
+                                                             return completed[0].result()
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                             return cast("Outcome[ResultType]", self._outcome).get()
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                             raise self.error
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 73, in _wait_callback
+                                                             return await trigger
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/task.py", line 493, in __await__
+                                                             return self.result()
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                             return cast("Outcome[ResultType]", self._outcome).get()
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                             raise self.error
+                                                           File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/late_check.py", line 77, in run
+                                                             await fn(dut, *args, **kwargs)
+                                                           File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/test_hx711.py", line 171, in test_hx711_errors
+                                                             assert d.reads[0][3] == 25 and v == d.reads[0][0], (hex(v), d.reads)
+                                                         AssertionError: ('0x123450', [(1193046, 'A', 128, 21), (1258839, 'A', 128, 4)])
+                                                         assert (21 == 25)
+1068380.00ns WARNING  cocotb.regression                  test_hx711.test_hx711_errors failed
+1068380.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                         ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         **************************************************************************************
+                                                         ** test_hx711.test_hx711_errors   FAIL     1068380.00          15.77      67735.59  **
+                                                         **************************************************************************************
+                                                         ** TESTS=1 PASS=0 FAIL=1 SKIP=0            1068380.00          15.78      67694.82  **
+                                                         **************************************************************************************
+make[1]: *** [/home/th/.local/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: results.xml] 오류 1
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test' 나감
+make: *** [/home/th/.local/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] 오류 2

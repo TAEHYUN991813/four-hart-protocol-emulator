@@ -1,0 +1,61 @@
+{
+ "run": "tight_extra_zd_4ea9936d_20261224",
+ "claims": [
+  "C5"
+ ],
+ "proves": "_tight_v4, the stimulus PREREG_sdf_v4_ADD4 added to test/tight_extra.py for the four v4 hold_ffs that the existing stimulus left still (u_dly on_q[4], u_pblock1.tq0[3], u_pblock1.smpr[3], start3[9]), changes those flip-flops in RTL and their D pins on the 4ea9936d netlist with the SDF of each corner; on the zero-delay netlist on_q[4] stays still, as the registration predicted",
+ "date": "2026-12-23 (RTL and zero delay before 17:48; SDF runs ended 17:53 to 17:54, +09:00)",
+ "commit": {
+  "id": "9cae4381",
+  "branch": "v4 hardening commit",
+  "note": "test/tight_extra.py of 9cae4381 (sha256 3d75a42a...) replaced by g2_add4/fixed_test/tight_extra.py (sha256 e438c928...); netlist MD5 4ea9936d"
+ },
+ "artifact": {
+  "kind": "gate-level netlist, zero delay and SDF",
+  "netlist_md5": "4ea9936daf2a317227903dccd9ae67ff"
+ },
+ "result": {
+  "summary": "D changes of on_q[4], tq0[3], smpr[3], start3[9]: RTL 5, 5, 5, 6 (register Q); zero delay 0, 11, 11, 11; SDF fast 5, 11, 11, 11; typ 5, 5, 11, 11; slow 5, 11, 11, 11; all runs PASS, no SDF error. ADD4's stop condition (on_q[4] still in SDF) did not occur."
+ },
+ "reproduce": "on a gate-level copy of the v4 tree with tight_extra.py replaced, copy test_g2v4_zd.py into test/ and run it with SDF_CORNER=none, fast, typ or slow and CLK_PS=20000; RTL: test_g2v4_probe.py",
+ "notes": "Run on fpga-work in GATE/_scratch_sub3_20261223 (outside sdf_v4). Only _tight_v4 was run, not the whole _tight_extra; unlike v2's tight_extra_zd_a00336ae_20261223 there is no zero-delay run of the full stimulus here. The probe4 run (existing stimulus, 8 of 12, linux-mini) is not included. The counted hold verdict is G2 in gl_sdf_rest_4ea9936d_20261224 (hold_ff_lines.txt). convert.txt of the scratch folders left out (staging copy older than the converted SDF).",
+ "outside": [],
+ "files": {
+  "tight_extra_zd_4ea9936d_20261224/README.md": "780bd332d9ca5dd428d271b2e8c62276d9456efedd6f28f1e44bf16c6f5503ac",
+  "tight_extra_zd_4ea9936d_20261224/RESULT_short_check.md": "1aa9f76b4e3c8d3fd89bf64289dcfe632699cd2f3d4410bd1c325853d2915f8c",
+  "tight_extra_zd_4ea9936d_20261224/g2v4_rtl/probe_rtl.log": "fc7f4a5aa3a858af747d4d65a25d49f73249072111e897e52795ed1d0a5e53a6",
+  "tight_extra_zd_4ea9936d_20261224/g2v4_rtl/results.xml": "def94334965f6e042c62dcab91f74ffa11814038edcd5f4862cbb26dd532e65a",
+  "tight_extra_zd_4ea9936d_20261224/g2v4_rtl/test_g2v4_probe.py": "10f01c2fcfb899e0a239de0173bb541297590d532a684693824a52b00e93bb8d",
+  "tight_extra_zd_4ea9936d_20261224/g2v4_sdf_fast/netlist.md5": "8b94a003d32226ed6b4ca4f2af1737d12fc301cacb7fb50973cfa3895704ecea",
+  "tight_extra_zd_4ea9936d_20261224/g2v4_sdf_fast/netlist_rename.txt": "2800edd71ed5631c76ce6e62c1d2861dacdd8744803710aa35495f2b583201d8",
+  "tight_extra_zd_4ea9936d_20261224/g2v4_sdf_fast/portfix.txt": "d610db05f625957c47062680ba01e587256cf9d3ea247babbd5ba6f44cf51e6e",
+  "tight_extra_zd_4ea9936d_20261224/g2v4_sdf_fast/results.xml": "c0c658b3166d85201abd7ac2e188a05132a3f6f1750c4e7883b2b09b5b56b7e4",
+  "tight_extra_zd_4ea9936d_20261224/g2v4_sdf_fast/run.log.xz": "0c19f2d4026726994c3ea1995eb9d140b6d38e91fa643be3d0bff06db9a89278",
+  "tight_extra_zd_4ea9936d_20261224/g2v4_sdf_fast/test_g2v4_zd.py": "42f5310b12cf114cb9451fcba26a026e6ee0211514df759997d218edb07a93fe",
+  "tight_extra_zd_4ea9936d_20261224/g2v4_sdf_slow/netlist.md5": "8b94a003d32226ed6b4ca4f2af1737d12fc301cacb7fb50973cfa3895704ecea",
+  "tight_extra_zd_4ea9936d_20261224/g2v4_sdf_slow/netlist_rename.txt": "2800edd71ed5631c76ce6e62c1d2861dacdd8744803710aa35495f2b583201d8",
+  "tight_extra_zd_4ea9936d_20261224/g2v4_sdf_slow/portfix.txt": "d610db05f625957c47062680ba01e587256cf9d3ea247babbd5ba6f44cf51e6e",
+  "tight_extra_zd_4ea9936d_20261224/g2v4_sdf_slow/results.xml": "feef1478112b181374ef2e2378fe56b35d880f9a2a7361e2fc1591937b0ddb4c",
+  "tight_extra_zd_4ea9936d_20261224/g2v4_sdf_slow/run.log.xz": "2c0b5255c787194d3d48a31d21117a372876f530a3cdaac6fba712d547307863",
+  "tight_extra_zd_4ea9936d_20261224/g2v4_sdf_slow/test_g2v4_zd.py": "42f5310b12cf114cb9451fcba26a026e6ee0211514df759997d218edb07a93fe",
+  "tight_extra_zd_4ea9936d_20261224/g2v4_sdf_typ/netlist.md5": "8b94a003d32226ed6b4ca4f2af1737d12fc301cacb7fb50973cfa3895704ecea",
+  "tight_extra_zd_4ea9936d_20261224/g2v4_sdf_typ/netlist_rename.txt": "2800edd71ed5631c76ce6e62c1d2861dacdd8744803710aa35495f2b583201d8",
+  "tight_extra_zd_4ea9936d_20261224/g2v4_sdf_typ/portfix.txt": "d610db05f625957c47062680ba01e587256cf9d3ea247babbd5ba6f44cf51e6e",
+  "tight_extra_zd_4ea9936d_20261224/g2v4_sdf_typ/results.xml": "d633f24543d549076c04d4a85898d2706453c4bb6217473ef82641cecfed1746",
+  "tight_extra_zd_4ea9936d_20261224/g2v4_sdf_typ/run.log.xz": "111393de2ab1e9833d1cee6dc018d35a9992f31f67cb2a7755ce3ea086db6198",
+  "tight_extra_zd_4ea9936d_20261224/g2v4_sdf_typ/test_g2v4_zd.py": "42f5310b12cf114cb9451fcba26a026e6ee0211514df759997d218edb07a93fe",
+  "tight_extra_zd_4ea9936d_20261224/g2v4_zd/netlist.md5": "8b94a003d32226ed6b4ca4f2af1737d12fc301cacb7fb50973cfa3895704ecea",
+  "tight_extra_zd_4ea9936d_20261224/g2v4_zd/netlist_rename.txt": "2800edd71ed5631c76ce6e62c1d2861dacdd8744803710aa35495f2b583201d8",
+  "tight_extra_zd_4ea9936d_20261224/g2v4_zd/portfix.txt": "d610db05f625957c47062680ba01e587256cf9d3ea247babbd5ba6f44cf51e6e",
+  "tight_extra_zd_4ea9936d_20261224/g2v4_zd/results.xml": "e12089217183bbba938f41ba9d36ea6e356b69f427ea9545d767aa9ed060a402",
+  "tight_extra_zd_4ea9936d_20261224/g2v4_zd/run.log.xz": "2d3205349c7a4b57fc066b9565d926096b3de6c3c8a4fb51b9e561fd67704ee9",
+  "tight_extra_zd_4ea9936d_20261224/g2v4_zd/test_g2v4_zd.py": "42f5310b12cf114cb9451fcba26a026e6ee0211514df759997d218edb07a93fe",
+  "tight_extra_zd_4ea9936d_20261224/log_facts.txt": "63915421275836d8f42a39e14fd7b70c00a95b3412eafa5d2baf5fdf4711d9ca",
+  "tight_extra_zd_4ea9936d_20261224/registration/PREREG_sdf_v4_ADD4.md": "ecb9d7cbcee2f6be38068e31fa69e7640bcba3fe5aebc492f75a8fb95d694f54",
+  "tight_extra_zd_4ea9936d_20261224/registration/PREREG_sdf_v4_ADD4.md.ots": "a06adb95f2d5ee0ca82a158d7ef57534e72d2383368f78b22115d365f9b6e694",
+  "tight_extra_zd_4ea9936d_20261224/registration/PREREG_sdf_v4_ADD4.sha256": "b6fdf1b3e62e669a2aa02e4f77a33f6a018b46097a599980aeea486fe5128166",
+  "tight_extra_zd_4ea9936d_20261224/registration/PREREG_sdf_v4_ADD4.sha256.ots": "ae6ea796960f0c1a3c079160b35b3bb96a967da9b6c1c6f3f154bc30b2857f73",
+  "tight_extra_zd_4ea9936d_20261224/tight_extra.orig.py": "3d75a42a2b77a30b6eac9ce0b6654befcea1a871c52fe420df8029ca3bbef373",
+  "tight_extra_zd_4ea9936d_20261224/tight_extra.py": "e438c928728ddca303897cd9507d437c570cc60c463b86f14ca40f2efe7c53db"
+ }
+}

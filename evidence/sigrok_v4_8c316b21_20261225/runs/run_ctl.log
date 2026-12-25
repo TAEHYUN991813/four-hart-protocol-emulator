@@ -1,0 +1,58 @@
+2026-12-25 08:01:44 start python3 tools/sigrok_judge.py all uart modbus usb can --ila evidence/board_1110e_selftest/ila --work /home/th/jane_sim/sigrok_v4/work_ctl
+sigrok-cli 0.7.2, libsigrokdecode 0.5.3/6:1:2
+
+case     item                                           sigrok    model  verdict   (bytes compared)
+uart     8N1 500000 Bd P0 chip TX                            4        4  PASS
+uart     8N1 500000 Bd P1 chip RX                            3        3  PASS
+uart     8E1 1250000 Bd P0 chip TX                           4        4  PASS
+uart     8E1 1250000 Bd P1 chip RX                           3        3  PASS
+uart     8O2 675676 Bd P0 chip TX                            4        4  PASS
+uart     8O2 675676 Bd P1 chip RX                            3        3  PASS
+uart     7E1 1250000 Bd P0 chip TX                           4        4  PASS
+uart     7E1 1250000 Bd P1 chip RX                           3        3  PASS
+uart     7O2 862069 Bd P0 chip TX                            4        4  PASS
+uart     7O2 862069 Bd P1 chip RX                            3        3  PASS
+uart     6N2 1250000 Bd P0 chip TX                           4        4  PASS
+uart     6N2 1250000 Bd P1 chip RX                           3        3  PASS
+uart     6E1 555556 Bd P0 chip TX                            4        4  PASS
+uart     6E1 555556 Bd P1 chip RX                            3        3  PASS
+uart     5O1 1250000 Bd P0 chip TX                           4        4  PASS
+uart     5O1 1250000 Bd P1 chip RX                           3        3  PASS
+uart     5N2 83333 Bd P0 chip TX                             4        4  PASS
+uart     5N2 83333 Bd P1 chip RX                             3        3  PASS
+uart     cocotb test test_uart_formats                                   1/1 passed
+modbus   P1 requests (model)                                24       24  PASS
+modbus   P0 responses (chip)                                17       17  PASS
+modbus   modbus decoder CRC verdicts                         5        -  info
+modbus   cocotb test test_modbus_19200                                   1/1 passed
+usb      packet SETUP 15/e                                   3        3  PASS
+usb      packet ACK                                          1        1  PASS
+usb      packet DATA1 23..89                                 7        7  PASS
+usb      packet DATA0 8xFF                                  11       11  PASS
+usb      packet DATA0 7E..                                  11       11  PASS
+usb      cocotb test test_usb_tx                                         1/1 passed
+can      frame 0x123 DEADBEEF                                -        -  PASS
+can      frame 0x000 8x00                                    -        -  PASS
+can      frame 0x7EF 8xFF                                    -        -  PASS
+can      frame 0x555 DLC0                                    -        -  PASS
+can      frame 0x0F0 0F..                                    -        -  PASS
+can      frame 0x321 no ACK                                  -        -  PASS
+can      cocotb test test_can_tx                                         1/1 passed
+
+ILA                      item       sigrok                 house decoder          same  expected  verdict
+board_1110e_selftest     uart_chip  00                     00                     yes   yes       PASS
+board_1110e_selftest     uart_peer  01                     01                     yes   yes       PASS
+board_1110e_selftest     spi_mosi   12 FE 70               12 FE 70               yes   yes       PASS
+board_1110e_selftest     spi_miso   A5 ED 01               A5 ED 01               yes   yes       PASS
+board_1110e_selftest     i2c        S 84a 5aa c3a P        S 84a 5aa c3a P        yes   yes       PASS
+
+control                broken                                                     clean decode -> broken decode
+uart_stop_low_sim      first TX stop bit held low                                 no error -> Frame error  FLAGGED
+uart_stop_low_board    first TX stop bit held low                                 no error -> Frame error  FLAGGED
+uart_parity_8e1        one data bit of the first TX frame inverted                no error -> Parity error  FLAGGED
+modbus_data_bit        one data bit of the first response data byte inverted      no error -> CRC should be 96 232  FLAGGED
+can_data_bit           one bit of the first data byte inverted (decoder has no CR no error -> no error  info
+usb_data_bit           one bit of DATA1's first data byte as K instead of J (both no error -> CRC16 ERROR: 0x1C0E  FLAGGED
+
+SIGROK_JUDGE PASS
+2026-12-25 08:01:48 end rc 0

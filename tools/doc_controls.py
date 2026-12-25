@@ -4,6 +4,12 @@
 
     doc_controls.py            run every control, exit 1 if one is not caught
 
+The two controls in NEED_HISTORY plant errors that tools/doclinks.py can only see with the
+development history (doclinks.history_complete). Before any control runs, that function is
+called on this repository: without the history (a single-commit clone, as the public
+repository is) the two are not run and are named as such; with it they run like the others,
+and a miss is a FAIL.
+
 Each control copies the tree (the files git tracks or would track), changes one thing in one
 document (a number, a link, an anchor) and runs the checker named for it on the copy with
 --root. The control passes when that checker reports FAIL on the copy; the clean copy must
@@ -18,41 +24,59 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import doclinks  # noqa: E402  (history_complete, the same test doclinks.historical uses)
+
+NEED_HISTORY = ("historical list: a commit without the path", "historical list: a commit the repository does not have")
 
 # Firmware files of the tree (the ledger's fw_files recipe), so that registering a protocol
 # (tools/register_protocol.py) needs no edit here.
-N_FW = len(glob.glob(os.path.join(ROOT, "firmware", "*.pe")) + glob.glob(os.path.join(ROOT, "firmware", "gen", "*.pe")))
+def _fw_files():
+    """The count of the ledger entry fw_files: its globs less its exclude list (the planted-bug copies)."""
+    import ledger_check  # its own parser: the tools run without PyYAML
+    ent = next(e for e in ledger_check.load_ledger(os.path.join(ROOT, "docs", "ledger.yaml"))["entries"] if e["id"] == "fw_files")
+    d = ent["derive"]
+    names = {os.path.relpath(f, ROOT) for g in d["glob"] for f in glob.glob(os.path.join(ROOT, g))}
+    return len(names - set(d.get("exclude", [])))
+
+
+N_FW = _fw_files()
 
 # (name, file, text in the file, planted text, checker)
 CONTROLS = [
-    ("README: RTL test count", "README.md", "<!-- num:sub_reg_tests -->1178<!-- /num --> tests, none fail, <!-- num:sub_reg_skip -->38<!-- /num --> skipped |", "<!-- num:sub_reg_tests -->1179<!-- /num --> tests, none fail, <!-- num:sub_reg_skip -->38<!-- /num --> skipped |", "ledger"),
-    ("README: run count", "README.md", "| RTL tests | <!-- num:sub_reg_runs -->187<!-- /num --> runs,", "| RTL tests | <!-- num:sub_reg_runs -->188<!-- /num --> runs,", "ledger"),
-    ("README: planted bugs", "README.md", "all <!-- num:sub_formal_mutants -->83<!-- /num --> bugs planted in them caught.", "all <!-- num:sub_formal_mutants -->82<!-- /num --> bugs planted in them caught.", "numbers"),
-    ("README: soak minutes", "README.md", "failed after <!-- num:sub_soak_fail_min -->31<!-- /num --> minutes", "failed after <!-- num:sub_soak_fail_min -->32<!-- /num --> minutes", "numbers"),
-    ("README: repeat share", "README.md", "fail in <!-- num:sub_rep_diff_pct -->60<!-- /num --> % of runs", "fail in <!-- num:sub_rep_diff_pct -->50<!-- /num --> % of runs", "numbers"),
-    ("README: CAN steps", "README.md", "(<!-- num:sub_caninj_steps -->28<!-- /num --> steps)", "(<!-- num:sub_caninj_steps -->27<!-- /num --> steps)", "numbers"),
-    ("README: firmware files", "README.md", f"| Firmware | {N_FW} files,", f"| Firmware | {N_FW + 8} files,", "ledger"),
-    ("README: hart clock", "README.md", "one instruction per hart every 40 ns", "one instruction per hart every 20 ns", "ledger"),
+    ("README: RTL test count", "docs/submission_details.md", "<!-- num:sub_reg_tests -->1473<!-- /num --> tests, none fail, <!-- num:sub_reg_skip -->38<!-- /num --> skipped |", "<!-- num:sub_reg_tests -->1474<!-- /num --> tests, none fail, <!-- num:sub_reg_skip -->38<!-- /num --> skipped |", "ledger"),
+    ("README: run count", "docs/submission_details.md", "| RTL tests | <!-- num:sub_reg_runs -->239<!-- /num --> runs,", "| RTL tests | <!-- num:sub_reg_runs -->240<!-- /num --> runs,", "ledger"),
+    ("README: planted bugs", "docs/submission_details.md", "eight scripts, <!-- num:sub_formal_mutants -->77<!-- /num --> of", "eight scripts, <!-- num:sub_formal_mutants -->76<!-- /num --> of", "numbers"),
+    ("README: soak minutes", "README.md", "stopped after <!-- num:sub_soak_fail_min -->31<!-- /num --> minutes", "stopped after <!-- num:sub_soak_fail_min -->32<!-- /num --> minutes", "numbers"),
+    ("README: repeat share", "docs/submission_details.md", "fail in <!-- num:sub_rep_diff_pct -->60<!-- /num --> % of runs", "fail in <!-- num:sub_rep_diff_pct -->50<!-- /num --> % of runs", "numbers"),
+    ("README: CAN steps", "docs/submission_details.md", "(<!-- num:sub_caninj_steps -->28<!-- /num --> steps)", "(<!-- num:sub_caninj_steps -->27<!-- /num --> steps)", "numbers"),
+    ("README: firmware files", "docs/submission_details.md", f"| Firmware | <!-- num:fw_files -->{N_FW}<!-- /num --> files,", f"| Firmware | <!-- num:fw_files -->{N_FW + 8}<!-- /num --> files,", "ledger"),
+    ("README: hart clock", "docs/submission_details.md", "| Harts | 4, in 2 cores; one instruction per hart every 40 ns", "| Harts | 4, in 2 cores; one instruction per hart every 20 ns", "ledger"),
     ("README: main test count", "README.md", "# the chip's main test, 19 tests", "# the chip's main test, 18 tests", "ledger"),
-    ("README: SPI demo clock", "README.md", "the shift unit as SPI master at 12.5 MHz against", "the shift unit as SPI master at 25 MHz against", "ledger"),
-    ("README: broken link", "README.md", "(docs/overview.md#12-limits-and-known-issues)", "(docs/overview.md#12-limits)", "doclinks"),
-    ("README: missing file", "README.md", "(evidence/regression_src_a5e5cff8)", "(evidence/regression_src_a5e5cff)", "doclinks"),
-    ("overview: hart isolation bugs", "docs/overview.md", "with 13, 36, 13 and 9 planted bugs caught", "with 14, 36, 13 and 9 planted bugs caught", "ledger"),
-    ("overview: core isolation depth", "docs/overview.md", "Bounded only: core isolation (43 clocks from reset)", "Bounded only: core isolation (64 clocks from reset)", "ledger"),
+    ("README: SPI demo clock", "docs/submission_details.md", "the shift unit as SPI master at 12.5 MHz against", "the shift unit as SPI master at 25 MHz against", "ledger"),
+    ("README: broken link", "docs/revisions.md", "[section 12 of the overview](overview.md#12-limits-and-known-issues)", "[section 12 of the overview](overview.md#12-limits)", "doclinks"),
+    ("README: missing file", "docs/submission_details.md", "[189 runs](../evidence/regression_src_8c316b21)", "[189 runs](../evidence/regression_src_8c316b2)", "doclinks"),
+    ("overview: hart isolation bugs", "docs/revisions.md", "with 13, 36, 13 and 9 planted bugs caught", "with 14, 36, 13 and 9 planted bugs caught", "ledger"),
+    ("overview: core isolation depth", "docs/revisions.md", "Bounded only: core isolation (43 clocks from reset)", "Bounded only: core isolation (64 clocks from reset)", "ledger"),
     ("formal README: bugs with a reset trace", "formal/README.md", "In all, 153 of the 169 caught", "In all, 152 of the 169 caught", "ledger"),
-    ("verification: line coverage", "docs/verification.md", "line 834 of 1,118 points (74.6 %)", "line 834 of 1,118 points (76.4 %)", "ledger"),
-    ("overview: shift unit board run", "docs/overview.md", "<br>The RTL of `333edc3a`, with the shift unit, has run on the board in the SPI roles (bit", "<br>Bits of int8_su, with the shift unit, are built and not yet run on the board. The RTL of `333edc3a`, with the shift unit, has run on the board in the SPI roles (bit", "ledger"),
+    ("verification: line coverage", "docs/verification.md", "line 909 of 1,004 points (90.5 %)", "line 909 of 1,004 points (92.3 %)", "ledger"),
+    ("overview: shift unit board run", "docs/revisions.md", "<br>The RTL of `333edc3a`, with the shift unit, has run on the board in the SPI roles (bit", "<br>Bits of int8_su, with the shift unit, are built and not yet run on the board. The RTL of `333edc3a`, with the shift unit, has run on the board in the SPI roles (bit", "ledger"),
     ("mutation: third campaign score", "docs/mutation.md", "| **adjusted score** = killed / (scored - invalid - equivalent) | **78.8 %** |", "| **adjusted score** = killed / (scored - invalid - equivalent) | **79.8 %** |", "ledger"),
     ("docs index: missing page", "docs/README.md", "[pblock.md](pblock.md)", "[pblock.md](su2.md)", "doclinks"),
-    ("README marker: skip count", "README.md", "none fail, <!-- num:sub_reg_skip -->38<!-- /num --> skipped |", "none fail, <!-- num:sub_reg_skip -->39<!-- /num --> skipped |", "numbers"),
-    ("submission marker: mutation score", "docs/submission.md", "<!-- num:mut6su_adjusted_pct -->93.9<!-- /num -->", "<!-- num:mut6su_adjusted_pct -->93.8<!-- /num -->", "numbers"),
+    # MD5SUMS at the root: a list that no longer matches the files fails `md5sum -c` for the reader
+    ("MD5SUMS: one character of the GDS line", "MD5SUMS", "54fab8aa5a30fa917389cb63d05ba1e5  gds/", "54fab8aa5a30fa917389cb63d05ba1e6  gds/", "doclinks"),
+    ("draft placeholder left in a document", "docs/faq.md", "# Questions a reviewer may ask\n", "# Questions a reviewer may ask\n" + "\u27e6TBD:planted\u27e7\n", "doclinks"),
+    ("README marker: skip count", "docs/submission_details.md", "none fail, <!-- num:sub_reg_skip -->38<!-- /num --> skipped |", "none fail, <!-- num:sub_reg_skip -->39<!-- /num --> skipped |", "numbers"),
+    ("submission marker: mutation score", "docs/submission_details.md", "<!-- num:mut6su_adjusted_pct -->93.9<!-- /num -->", "<!-- num:mut6su_adjusted_pct -->93.8<!-- /num -->", "numbers"),
     ("raw file behind a marker: 10BASE-T frames", "evidence/board_retest_submitted_0eeefc8d_20261123/eth/tcpdump_run2.out", "20 packets captured", "19 packets captured", "numbers"),
     ("first-screen inventory: unmarked number", "docs/overview.md", "UART 3.125 Mbaud full duplex", "UART 3.126 Mbaud full duplex", "numbers"),
+    ("revisions marker: deep core isolation clocks", "docs/revisions.md", "no counterexample at <!-- num:int8_coreiso_deep_clocks -->46<!-- /num --> clocks", "no counterexample at <!-- num:int8_coreiso_deep_clocks -->47<!-- /num --> clocks", "numbers"),
     # tools/doclinks_historical.txt: a path of an earlier revision that the list does not name is
     # a broken link, and the list cannot name a path the tree has or one its commit does not have
     ("historical list: a removed path left out", "tools/doclinks_historical.txt", "firmware/usb_fs.pe, 047a2da8, evidence/README.md:96\n", "", "doclinks"),
     ("historical list: a path the tree has", "tools/doclinks_historical.txt", "# path, last commit that has it, file:line that names it\n", "# path, last commit that has it, file:line that names it\nfirmware/usb_fs_pb.pe, 047a2da8, docs/usb_fs.md:1\n", "doclinks"),
     ("historical list: a commit without the path", "tools/doclinks_historical.txt", "src/pe_usb_fs.v, 047a2da8,", "src/pe_usb_fs.v, 9ff59e6b,", "doclinks"),
+    ("historical list: a commit the repository does not have", "tools/doclinks_historical.txt", "firmware/usb_fs.pe, 047a2da8, evidence/README.md:96\n", "firmware/usb_fs.pe, 0badc0de, evidence/README.md:96\n", "doclinks"),
 ]
 
 
@@ -118,7 +142,12 @@ def main():
             print("DOC_CONTROLS FAIL (the clean copy does not pass)")
             return 1
         missed = 0
+        history = doclinks.history_complete(ROOT)          # decided before any control runs
+        not_run = [] if history else list(NEED_HISTORY)
         for name, rel, old, new, checker in CONTROLS:
+            if name in not_run:
+                print(f"NOT RUN  {name}: needs the development history (doclinks.history_complete is False here)")
+                continue
             path = os.path.join(clean, rel)
             text = open(path, encoding="utf8").read()
             planted = plant(text, old, new)
@@ -131,7 +160,9 @@ def main():
             open(path, "w", encoding="utf8").write(text)
             print(f"{'caught' if not passed else 'MISSED'}  {name} ({checker}: {last})")
             missed += passed
-        print(f"DOC_CONTROLS {'PASS' if missed == 0 else 'FAIL'} ({len(CONTROLS) - missed} of {len(CONTROLS)} planted errors caught)")
+        n = len(CONTROLS) - len(not_run)
+        tail = f"; {len(not_run)} need the development history, not run" if not_run else ""
+        print(f"DOC_CONTROLS {'PASS' if missed == 0 else 'FAIL'} ({n - missed} of {n} planted errors caught{tail})")
         return 1 if missed else 0
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

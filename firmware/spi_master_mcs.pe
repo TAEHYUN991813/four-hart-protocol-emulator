@@ -1,0 +1,122 @@
+; SPI 마스터(모드 0~3, MSB/LSB)에 CS 다섯 줄(P3~P7)을 더해, 전송마다 FLAGS 의 CS 번호로 고르는 펌웨어(spi_master_gen.pe 와 같은 전송, wrp 로 CS 를 씀)
+; Pins: P0=SCK, P1=MOSI, P2=MISO, P3..P7 = CS0_N..CS4_N. One hart.
+; Everything is spi_master_gen.pe (settings in data memory 0x00..0x03, host FIFO FLAGS,
+; LEN, data, KEEP, FILL, NORX, timing), plus:
+;   FLAGS bits 2..0: CS number 0 to 4 (5 to 7: no CS line goes low). The CS of a
+;   transfer is taken at its CS fall; with KEEP the next transfer continues the frame on
+;   the same line whatever its CS number.
+; The CS lines are written together with wrp: the out register gets the five CS bits,
+; SCK at its idle level and MOSI low, so the one-pin writes (shout) of SCK and MOSI find
+; their bits where the transfer left them. woe makes P0, P1, P3..P7 outputs at the start.
+; The CS number costs about 6 + 2 x number instructions before the CS fall and 6 before
+; the CS rise, outside the bit grid (between FIFO reads and tsetr), so the half periods
+; inside a byte are exactly HALF ticks as in spi_master_gen.pe.
+; Registers as spi_master_gen.pe; r1, r3 and r7 are scratch where the CS lines are set.
+.equ SCK, 0
+.equ MOSI, 1
+.equ MISO, 2
+.equ MODE, 0
+.equ HALFH, 1
+.equ HALFL, 2
+.equ FILL, 3
+.equ HALF, 10
+
+        ldi r7, 0xFB            ; outputs: all but MISO (P2)
+        woe r7
+        ldi r7, 0xF8            ; every CS high, SCK and MOSI low
+        wrp r7
+        ld r1, HALFH
+        ld r3, HALFL
+        mov r0, r1
+        or r0, r3
+        jnz s1
+        ldi r3, HALF            ; 0x0000: default half period
+        st r3, HALFL
+s1:     ld r0, MODE
+        ldi r7, 0xFF
+        ldi r4, 0x55            ; A = CPOL xor CPHA, r5 = CPOL
+        ldi r5, 0
+        shr r0                  ; C = CPHA
+        jnc s2
+        xor r4, r7
+s2:     shr r0                  ; C = CPOL
+        jnc s3
+        xor r4, r7
+        mov r5, r7
+s3:     shout r5, SCK           ; SCK to the idle level
+
+next:   rxb r6                  ; FLAGS
+        rxb r2                  ; LEN
+        mov r1, r6              ; CS number = FLAGS bits 2..0
+        ldi r3, 0x07
+        and r1, r3
+        ldi r7, 0x08            ; CS0 bit
+        cmpi r1, 0
+        jz cs1
+cs0:    shl r7
+        djnz r1, cs0
+cs1:    ldi r3, 0xF8
+        xor r7, r3              ; the selected CS bit low, the other four high
+        and r7, r3              ; (CS 5 to 7: the bit left P7, all stay high)
+        mov r3, r5
+        ldi r1, 0x01
+        and r3, r1              ; SCK idle level
+        or r7, r3
+        wrp r7                  ; CS fall
+byte:   mov r7, r6
+        shl r7                  ; C = FILL
+        jc bf
+        rxb r0
+        jmp bg
+bf:     ld r0, FILL
+bg:     ld r7, MODE
+        shr r7
+        shr r7
+        shr r7                  ; C = LSB first
+        ld r1, HALFH
+        ld r3, HALFL
+        tsetr r1, r3            ; bit grid of this byte starts here
+        ldi r1, 8
+        jc lb
+mb:     twait
+        shout r4, SCK           ; edge A
+        shout r0, MOSI
+        twait
+        shout r4, SCK           ; edge B
+        shin r3, MISO
+        djnz r1, mb
+        twait
+        shout r5, SCK           ; idle level: trailing edge of the last bit for CPHA 0
+        jmp bend
+lb:     twait
+        shout r4, SCK
+        shout.lsb r0, MOSI
+        twait
+        shout r4, SCK
+        shin.lsb r3, MISO
+        djnz r1, lb
+        twait
+        shout r5, SCK
+bend:   mov r7, r6
+        shl r7
+        shl r7                  ; C = NORX
+        jc bn
+        txb r3
+bn:     djnz r2, byte
+        mov r7, r6
+        shl r7
+        shl r7
+        shl r7                  ; C = KEEP
+        jc next
+        mov r7, r5
+        ldi r3, 0x01
+        and r7, r3              ; SCK idle level
+        ldi r3, 0xF8
+        or r7, r3               ; every CS high
+        ld r1, HALFH
+        ld r3, HALFL
+        tsetr r1, r3
+        twait                   ; CS rises a half period after the end of the last byte
+        wrp r7
+        twait                   ; and stays high at least a half period
+        jmp next

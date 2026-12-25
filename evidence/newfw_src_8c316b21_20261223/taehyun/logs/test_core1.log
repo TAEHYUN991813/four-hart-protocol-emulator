@@ -1,0 +1,42 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test/../src/project.v /home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test/../src/pe_core.v /home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test/../src/pe_pad.v /home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test/../src/pe_tickgen.v /home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test/../src/pe_hart_regs.v /home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test/../src/pe_ffmem.v /home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test/../src/pe_rf.v /home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test/../src/pe_shm.v /home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test/../src/pe_progmem.v /home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test/../src/pe_progmem1k.v /home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test/../src/pe_fifo.v /home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test/../src/pe_capture.v /home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test/../src/pe_hostif.v /home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test/../src/pe_pel.v /home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test/../src/pe_dly.v /home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test/../src/pe_dbg.v /home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test/../src/pe_mbist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test/../src/pe_mbist_col.v /home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test/../src/pe_pblock.v /home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test/../src/pe_pulse.v /home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test/../src/pe_frule.v /home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test/../src/pe_sym.v /home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_core1 COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798031989
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_core1.test_core1_host_commands (1/5)
+3534380.00ns INFO     cocotb.tb                          STATUS2 ['0xf0', '0x7', '0xbd', '0x0', '0x0', '0x51', '0x8', '0x0'] STATUS ['0x0', '0x0', '0x0', '0x0', '0x0', '0x50', '0x0', '0x0']
+3578600.00ns INFO     cocotb.regression                  test_core1.test_core1_host_commands passed
+3578600.00ns INFO     cocotb.regression                  running test_core1.test_peer_fifo (2/5)
+3790420.00ns INFO     cocotb.regression                  test_core1.test_peer_fifo passed
+3790420.00ns INFO     cocotb.regression                  running test_core1.test_four_harts_wired_and (3/5)
+                                                             Random drive patterns on P0..P7 from four harts (wrp/woe), applied in lockstep;
+7437930.00ns INFO     cocotb.tb                          376 clocks checked, 85 pad bit changes
+7462540.00ns INFO     cocotb.regression                  test_core1.test_four_harts_wired_and passed
+7462540.00ns INFO     cocotb.regression                  running test_core1.test_shared_regs_core0_wins (4/5)
+7592360.00ns INFO     cocotb.regression                  test_core1.test_shared_regs_core0_wins passed
+7592360.00ns INFO     cocotb.regression                  running test_core1.test_two_uart_bridges (5/5)
+                                                             firmware/uart.pe on both cores at once: core 0 on P0 (TX) / P1 (RX), core 1 on
+8043140.00ns INFO     cocotb.regression                  test_core1.test_two_uart_bridges passed
+8043140.00ns INFO     cocotb.regression                  ************************************************************************************************
+                                                         ** TEST                                    STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         ************************************************************************************************
+                                                         ** test_core1.test_core1_host_commands      PASS     3578600.00          62.94      56856.29  **
+                                                         ** test_core1.test_peer_fifo                PASS      211820.00           3.97      53324.40  **
+                                                         ** test_core1.test_four_harts_wired_and     PASS     3672120.00          61.50      59709.98  **
+                                                         ** test_core1.test_shared_regs_core0_wins   PASS      129820.00           2.40      54157.76  **
+                                                         ** test_core1.test_two_uart_bridges         PASS      450780.00           9.71      46414.25  **
+                                                         ************************************************************************************************
+                                                         ** TESTS=5 PASS=5 FAIL=0 SKIP=0                      8043140.00         140.53      57232.67  **
+                                                         ************************************************************************************************
+make[1]: Leaving directory '/home/th/jane_sim/runs/newfw_sub2/mods/test_core1/test'

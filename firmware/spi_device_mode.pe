@@ -1,0 +1,141 @@
+; SPI device, 네 모드 모두(모드를 데이터 메모리 0xFF 의 level 값으로 실행 중에 고름): spi_device_gen.pe 와 같은 레지스터 읽기·쓰기를 waitm 으로 하는 펌웨어
+; Pins: P2=SCK, P3=MOSI, P4=MISO, P5=CS_N (as spi_device_gen.pe). One hart. MSB first.
+; Mode: the host writes one byte at data memory 0xFF (DATA_W, while the core is stopped)
+; before the start: 0x00 for modes 0 and 3, 0x04 (the SCK bit) for modes 1 and 2. It is
+; the SCK level at which MISO changes; MOSI is sampled at the other level. Every wait of
+; spi_device_gen.pe on SCK is a waitm on the SCK bit (r6 = 0x04) against that level (r5):
+; "waitp SCK, 0" is "waitm r6, r5" and "waitp SCK, 1" is "waitm.ne r6, r5", with the same
+; timeout and freeze bits, the same instruction count and so the same tick budget. The
+; waits are on levels, so the SCK idle level at the CS fall needs no special case: with
+; 0x00, mode 0 idles low and mode 3 high; with 0x04, mode 1 idles low and mode 2 high.
+; Everything else is spi_device_gen.pe: first byte {R/W, A6..A0}, 128 registers at
+; load/store addresses 0x00 to 0x7F with auto increment and wrap, MISO skew N = GPI,
+; framing error 0xE0 + k to the host FIFO, CS must stay high > TMO ticks.
+; r0 data, r1 bits left, r2 = N + 1, r3 delay count, r4 address, r5 SCK level (mode),
+; r6 SCK mask 0x04, r7 address mask. The framing error code is built in r0 (free once
+; CS is high) instead of r5.
+.equ SCK, 2
+.equ MOSI, 3
+.equ MISO, 4
+.equ CS, 5
+.equ TMO, 64
+
+        ldi r7, 0x7F
+        ldi r6, 0x04            ; SCK bit (P2)
+        ldi r5, 0xFF
+        ld r5, [r5]             ; mode level from data memory 0xFF
+        and r5, r6
+idle:   rel MISO
+        waitp CS, 1
+        waitp CS, 0
+        tset TMO
+        gpi r2
+        addi r2, 1
+        mov r3, r2
+        ldi r1, 8
+        low MISO
+c0:     waitm.to r6, r5
+        jz tc0
+        tset TMO
+c1:     waitm.ne.to r6, r5
+        jz tc1
+        shin r0, MOSI           ; R/W, Z = 1 for a write
+        ldi r4, 0
+        ldi r1, 7
+        jz w0
+
+; Read: address bits 6..0, then the registers.
+a0:     waitm.to r6, r5
+        jz ta0
+        tset TMO
+a1:     waitm.ne.to r6, r5
+        jz ta1
+        shin r4, MOSI
+        djnz r1, a0
+        ld r0, [r4]
+s7:     waitm.to r6, r5         ; bit 7
+        jz ts7
+d7:     djnz r3, d7
+        shout r0, MISO
+        mov r3, r2
+        tset TMO
+        addi r4, 1              ; address of the next byte
+        and r4, r7
+        ldi r1, 7
+h7:     waitm.ne.to r6, r5
+        jz th7
+s6:     waitm.to r6, r5         ; bits 6..0
+        jz ts6
+d6:     djnz r3, d6
+        shout r0, MISO
+        mov r3, r2
+        tset TMO
+h6:     waitm.ne.to r6, r5
+        jz th6
+        djnz r1, s6
+        ld r0, [r4]
+        jmp s7
+
+; Write: address bits 6..0, then the data bytes.
+w0:     waitm.to r6, r5
+        jz tw0
+        tset TMO
+w1:     waitm.ne.to r6, r5
+        jz tw1
+        shin r4, MOSI
+        djnz r1, w0
+        ldi r1, 8
+b0:     waitm.to r6, r5
+        jz tb0
+        tset TMO
+b1:     waitm.ne.to r6, r5
+        jz tb1
+        shin r0, MOSI
+        djnz r1, b0
+        st r0, [r4]
+        addi r4, 1
+        and r4, r7
+        ldi r1, 8
+        jmp b0
+
+; Timeouts: back to the same wait, so an edge that comes during the check is not lost.
+tc0:    call cs
+        jmp c0
+tc1:    call cs
+        jmp c1
+ta0:    call cs
+        jmp a0
+ta1:    call cs
+        jmp a1
+ts7:    call cs0
+        jmp s7
+th7:    call cs0
+        jmp h7
+ts6:    call cs
+        jmp s6
+th6:    call cs
+        jmp h6
+tw0:    call cs
+        jmp w0
+tw1:    call cs
+        jmp w1
+tb0:    call cs
+        jmp b0
+tb1:    call cs
+        jmp b1
+cs:     waitp.to CS, 1          ; the timer has run out: a one-tick look at CS
+        jnz end
+        tset TMO
+        ret
+; The same for the waits before the first rise of a read byte: CS high there is a clean end.
+cs0:    waitp.to CS, 1
+        jnz idle
+        tset TMO
+        ret
+; CS is high. r1 = 8: the transfer ended on a byte boundary.
+end:    ldi r0, 0xE8
+        sub r0, r1              ; 0xE0 + rises seen in the cut byte
+        cmpi r0, 0xE0
+        jz idle
+        txb.nb r0
+        jmp idle

@@ -1,0 +1,115 @@
+<!-- 새 펌웨어 네 종류를 v2 재생기 비트로 재생하는 보드 시험의 사전 등록: 행, 줄인 범위, 음성 대조, 판정, 횟수, 정지 조건, 예측을 보드 실행 전에 고정 (하위 에이전트, 2026-12-23) -->
+# PREREG board_newfw: 새 펌웨어 네 종류의 ZCU104 재생 시험
+
+작성 2026-12-23, 보드 실행 전입니다. 이 문서와 `SHA256SUMS_board_newfw.txt` 의 파일은 고정 뒤에 바꾸지 않습니다. 보드 실행은 지휘가 합니다. 아래에서 J 는 `<work>` 입니다.
+
+## 1. 비트와 펌웨어
+
+- 비트는 v2 재생 때와 같은 파일이며 바꾸지 않았습니다. `J/02_FPGA_BUILD/zcu104_allproto_play256k_rep_noY72_v2c1c2_886ffd37_y03_20261222/zcu104_demo_y03_strip.bit`, md5 278a2d1c994ea6c3463ab6af754ea967. 허용 목록에 이미 있습니다.
+- 비트의 칩 소스는 커밋 886ffd37 의 src(tree 6e63a908)입니다. 벡터를 만든 시뮬의 src 는 tree a3aca5e2 이고, 둘의 차이는 FPGA 빌드가 쓰지 않는 `config.json` 한 줄입니다.
+- 펌웨어는 재생표 안의 host SPI 가 싣습니다. 비트는 바뀌지 않습니다.
+
+| 펌웨어 | 커밋 | cocotb 시험 |
+|---|---|---|
+| `spi_device_mode.pe` | 947b508b | `test_spi_device_mode_all` |
+| `can_gen.pe` | 71753d4e (시험은 5367d4cc) | `test_can_gen_sof_gap`, `CAN_GAP_RATES=125` |
+| `modbus256.pe`, `modbus_master256.pe` | 947b508b | `test_m256_rtl_256_bytes`, `test_m256_rtl_master_reply_256`, `test_m256_rtl_14700` |
+| `dmx512_tx.pe`, `dmx512_rx.pe` | 947b508b | `test_d512_rtl_universe`, `test_d512_rtl_tx_250k`, `test_d512_rtl_rx_250k` |
+
+## 2. 행 (`replay/newfw_rows.tsv`)
+
+| 행 | 재생표 행 수 | clock 수 | ms | 창 | RTL 재생 확인 | mock 판정 | 기대값 음성 | 입력 음성(첫 불일치 clock) |
+|---|---|---|---|---|---|---|---|---|
+| `nf_spi_mode` | 49479 | 780841 | 15.62 | 1 | SAME | PASS, 상태 13060/13061, 표본 52273, 불일치 0 | FAIL, 불일치 1 | FAIL, 불일치 2825(241804) |
+| `nf_can_gap125` | 57875 | 394205 | 7.88 | 2 | SAME | PASS, 상태 4534/4534, 표본 61605, 불일치 0 | FAIL, 불일치 1 | FAIL, 불일치 34930(133248) |
+| `nf_mb_slave256` | 16539 | 557090 | 11.14 | 1 | SAME | PASS, 상태 1586/1586, 표본 16650, 불일치 0 | FAIL, 불일치 1 | FAIL, 불일치 12(552796) |
+| `nf_dmx_univ` | 69563 | 488744 | 9.77 | 2 | SAME | PASS, 상태 10128/10128, 표본 75416, 불일치 0 | FAIL, 불일치 1 | FAIL, 불일치 21014(280454) |
+| `nf_mb_master256` | 28121 | 563931 | 11.28 | 1 | SAME | PASS, 상태 4236/4236, 표본 30335, 불일치 0 | FAIL, 불일치 1 | - |
+| `nf_mb_slave14700` | 15019 | 703532 | 14.07 | 1 | SAME | PASS, 상태 68/68, 표본 15144, 불일치 0 | FAIL, 불일치 1 | - |
+| `nf_dmx_tx250` | 6077 | 214495 | 4.29 | 1 | SAME | PASS, 상태 69/69, 표본 6170, 불일치 0 | FAIL, 불일치 1 | - |
+| `nf_dmx_rx250` | 7045 | 106455 | 2.13 | 1 | SAME | PASS, 상태 380/380, 표본 7271, 불일치 0 | FAIL, 불일치 1 | - |
+
+- kind own: 칩의 uo_out 8 bit 와 버스 8 bit 를 캡처한 모든 표본에서 시뮬 값과 비교합니다. 판정기는 v2 재생과 같은 `own_replay_judge_d.py --watch ffff --pre-start 1` 입니다. 표본 값은 앞뒤 1 clock 안의 시뮬 상태와 같아야 하고, 변화 시각은 0~2 clock 늦은 범위여야 합니다.
+- 벡터를 만든 VCD 는 linux-mini 의 `~/jane_sim/runs/board_1223/sim/<행>/test/tb.vcd.gz` 에 있고, sha256 은 `rexp/<행>.json` 에 있습니다.
+- mock 은 같은 재생표를 v2 RTL 시뮬에 넣어 만든 가짜 ILA 캡처입니다. 실행기와 같은 이어붙임, 시작 시각, 판정 도구로 읽었습니다. 보드 결과가 아닙니다.
+
+## 3. 줄인 범위와 말할 수 있는 것
+
+재생기 용량(재생표 262,144 행)을 넘은 행은 없습니다. 아래에서 줄인 것은 RTL 시뮬 시간과 기존 cocotb 시험의 범위 때문입니다. 새 시험은 만들지 않았습니다.
+
+| 펌웨어 | 보드에서 재생하는 것 | 재생하지 않는 것과 이유 |
+|---|---|---|
+| `spi_device_mode.pe` | mode 0, 1, 2, 3 전부. SCK 반주기 50 clock(500 kHz)의 읽기, 쓰기, 주소 되돌이, host 확인과 반주기 150 clock 의 느린 상대 | 최고 SCK 와 MOSI hold 를 찾는 시험. 여러 속도를 훑는 시험이라 행으로 만들지 않았습니다 |
+| `can_gen.pe` | 125 kbit/s 의 SOF 간격 네 가지: 수신 프레임 뒤, 자기 프레임 뒤, error flag 뒤, error passive 에서 자기 프레임 뒤 | 250, 500 kbit/s 의 간격과 intermission 세 번째 bit 시험. 125 kbit/s 를 먼저 하라는 지시에 따랐습니다 |
+| `modbus256.pe`, `modbus_master256.pe` | 256 byte 요청(slave, 응답은 exception 01), 256 byte 응답(master). 둘 다 500 kbit/s 입니다. 느린 속도는 14,700 bit/s 의 짧은 frame 한 쌍입니다 | 9,600 bit/s 의 256 byte frame. 한 frame 이 약 293 ms(1,470 만 clock)라서 RTL 시뮬이 몇 시간 걸리고, 기존 시험도 500 kbit/s 로 돌립니다 |
+| `dmx512_tx.pe`, `dmx512_rx.pe` | 512 slot 한 packet 을 1 Mbit/s(표준의 4 배 속도, BIT 25)로 송신하고 수신. 표준 속도 250 kbit/s 는 송신 3 slot, 수신 24 slot 입니다 | 표준 속도 250 kbit/s 의 512 slot packet(약 22.7 ms). RTL 에서 도는 기존 시험이 없습니다 |
+
+따라서 이 시험이 PASS 여도 다음과 같이 적어야 합니다.
+
+- "Modbus 256 byte frame 을 보드에서 확인" 에는 "500 kbit/s 에서" 를 붙입니다. 9,600 bit/s 의 256 byte frame 은 보드에서 확인하지 않았습니다.
+- "DMX512 512 slot 을 보드에서 확인" 에는 "표준의 4 배 속도(1 Mbit/s)에서" 를 붙입니다. 250 kbit/s 에서는 송신 3 slot, 수신 24 slot 까지만 확인합니다.
+- CAN 의 SOF 간격은 125 kbit/s 에서만 확인합니다.
+
+## 4. 음성 대조
+
+| 행 | 기대값에서 바꾼 곳 | 입력에서 바꾼 곳 |
+|---|---|---|
+| `nf_spi_mode` | change #41 of pin P4 at clock 60294 comes 3 clocks later | level byte 0x04 -> 0x00 for mode 1 |
+| `nf_can_gap125` | change #61 of pin P0 at clock 248775 comes 3 clocks later | can_gen.pe of 854752a2 in place of 71753d4e |
+| `nf_mb_slave256` | change #21 of pin P0 at clock 553260 comes 3 clocks later | CRC polynomial 0xA001 -> 0xA003 |
+| `nf_dmx_univ` | change #1501 of pin P0 at clock 287904 comes 3 clocks later | dmx512_tx.pe sends 256 slots for NSLOT 0 |
+| `nf_mb_master256` | change #13 of pin P3 at clock 66151 comes 3 clocks later | 없음(기대값 음성만) |
+| `nf_mb_slave14700` | change #21 of pin P0 at clock 658950 comes 3 clocks later | 없음(기대값 음성만) |
+| `nf_dmx_tx250` | change #13 of pin P0 at clock 91976 comes 3 clocks later | 없음(기대값 음성만) |
+| `nf_dmx_rx250` | change #61 of pin MISO at clock 97802 comes 3 clocks later | 없음(기대값 음성만) |
+
+- 기대값 음성은 own 행과 같은 캡처를, 핀 하나의 변화 하나를 3 clock 늦춘 기대값으로 다시 판정한 것이며 FAIL 이어야 합니다.
+- 입력 음성은 따로 재생하는 행입니다. 바꾸지 않은 기대값으로 판정해 FAIL 이어야 하고, 첫 불일치 clock 이 시뮬 예측(`rexp/<행>__in.predict`)과 4 clock 안에서 같아야 합니다.
+- 양성 대조는 v2 비트에서 PASS 한 055_jtag_idcode 와 000_abz 입니다.
+
+## 5. 시작 조건과 실행
+
+1. 8시간 시험(soak_v2r4)이 끝나 있어야 합니다. 실행기는 `/tmp/jane_zcu104.owner` 와 잠금 `/tmp/jane_zcu104_soak.lock` 을 보고, 하나라도 남아 있으면 비트를 올리기 전에 멈춥니다.
+2. 배선은 278a2d1c 재생 때와 같습니다(bench_state.env 의 핀 관문 기준).
+
+```
+cd J/GATE/v2_20261220/board_newfw
+PRECHECK_ONLY=1 bash run_board_newfw.sh      # 보드에 닿지 않음
+bash run_board_newfw.sh
+```
+
+순서는 쉼 비트와 전류 기준 읽기, 행 표 재생 두 번, 쉼 비트입니다. 증거는 `J/40_BOARD_EVIDENCE_20261119/board_newfw_278a2d1c_<시각>/` 에 남습니다. 한 실행은 행 14 개, 창 18 개입니다. v2 재생 때 창 하나에 33~36 초가 걸렸으므로 한 실행에 약 12 분, 두 실행과 쉼 비트 읽기까지 약 27 분으로 예상합니다.
+
+## 6. 판정 (`tools/judge_board_newfw.py`)
+
+- PASS: 한 실행에서 055, 000 이 PASS, own 행이 모두 BOARD_OWN_JUDGE:PASS(불일치 0, 시뮬 상태의 98 % 이상을 캡처에서 봄), 기대값 음성이 모두 FAIL, 입력 음성이 모두 CONTROL_OK, *_INVALID 줄 0 입니다.
+- 전체 PASS: 서로 이어진 두 실행이 모두 PASS 입니다(횟수 2 회). 첫 실행이 PASS 가 아니면 두 번째 실행을 하지 않고 멈춥니다.
+- FAIL: own 행 하나라도 FAIL 입니다. 다시 돌려 PASS 가 나와도 첫 FAIL 을 결과에 남깁니다.
+- INVALID: 대조가 제 역할을 하지 않은 경우입니다. 칩 결과로 쓰지 않고 원인을 찾습니다.
+- INCOMPLETE: NOTRUN, NOJUDGE 가 있는 경우입니다. 이유가 ILA 무장, 케이블, cs_server 같은 도구 오류일 때만 전체를 한 번 더 돌리고, 재시도 횟수를 결과와 함께 적습니다. 두 번째도 INCOMPLETE 이면 멈춥니다.
+- 행마다 결과를 따로 적습니다. 한 펌웨어가 FAIL 이어도 다른 펌웨어의 행 결과는 그대로 남기되, 전체 판정은 FAIL 입니다.
+- 기대값, 허용 clock, 판정기는 결과를 본 뒤 바꾸지 않습니다.
+
+## 7. 정지 조건
+
+10 초마다 보드 한 줄을 읽습니다. 규칙과 판정 프로그램은 8시간 시험과 같습니다(`soak_v2/mon_eval.py`, `soak_v2r4_lib.sh`, 읽기만 함).
+
+- VCCINT 8,000 mA 초과, hwmon 경보, PS 또는 PL 85.0 C 이상, PL 상태가 operating 이 아님(적재 중 상태는 다시 읽음), 보드가 3 번 연속 답하지 않음: 돌던 단계를 끝내고 쉼 비트를 올립니다.
+- 핀 관문이 어긋나면 기존 실행기 규칙대로 멈춥니다.
+- 정지 조건에 걸리면 자동으로 다시 시작하지 않습니다.
+
+## 8. 예측
+
+- 두 실행 모두 PASS 로 예측합니다. 입력 음성의 첫 불일치 clock 은 2 절 표의 값과 4 clock 안에서 같을 것으로 예측합니다.
+- `nf_can_gap125`: 시뮬에서 잰 SOF 간격은 수신 프레임 뒤 3.670, 자기 프레임 뒤 3.545, error flag 뒤 11.630, error passive 11.765 bit 입니다(최소 3, 3, 11, 11). 보드의 P0 변화 시각이 시뮬과 0~2 clock 안에서 같으면(1 bit 는 400 clock) 보드의 간격도 같습니다.
+- `nf_can_gap125__in`: 고치기 전 펌웨어(854752a2)를 같은 입력으로 돌린 것입니다. 첫 불일치는 clock 133,248 의 MISO(host 가 읽는 값)입니다. 칩의 첫 SOF 는 두 펌웨어 모두 clock 178,801 이고, 두 번째 SOF 는 고친 펌웨어가 183,857, 고치기 전 펌웨어가 183,055 로 802 clock(2.0 bit) 이릅니다. bus 의 마지막 dominant 가 끝난 때부터 재면 11.5 bit 와 9.5 bit 이고, ACK delimiter 와 EOF 8 bit 를 빼면 3.5 bit 와 1.5 bit 입니다(최소 3). 그 뒤로는 입력이 고정된 재생이라 두 펌웨어의 bus 상태가 갈라지므로, 뒤쪽 SOF 간격은 비교하지 않습니다.
+- `nf_dmx_univ`: 512 slot 한 packet 이 1 Mbit/s 로 나가고, core 1 이 받은 512 channel 을 host 가 읽습니다. 수신 입력 P1 은 시뮬의 P0 를 옮겨 적은 재생표가 냅니다. 보드의 P0 가 P1 로 이어지는 배선은 없습니다.
+- VCCINT 는 278a2d1c 의 실측 4.25 A 근처로 예측합니다.
+
+## 9. 볼 수 없는 것
+
+- FPGA 에뮬레이션입니다. 실리콘의 타이밍, 전원, 온도 변동은 보지 못합니다.
+- 상대 장치(SPI host, CAN 노드, Modbus 상대, DMX 수신기)는 cocotb 모형이고, 보드에서는 모형이 낸 입력을 시각대로 재생합니다. 칩 출력에 따라 상대가 다르게 반응하는 경로는 시험하지 않습니다. 실제 장치와의 상호 운용 시험이 아닙니다.
+- 기대값은 v2 RTL 시뮬에서 나왔습니다. 이 시험이 보이는 것은 FPGA 의 칩 출력이 시뮬과 같다는 것이고, 규격과의 비교는 cocotb 시험의 assert 가 맡습니다.
+- 재생기는 50 MHz clock 경계에서만 입력을 바꿉니다. clock 경계 사이의 위상은 시험하지 않습니다.
+- PL 행 Y4·Y5 는 쓰지 않으므로 그 구역은 시험하지 않습니다.

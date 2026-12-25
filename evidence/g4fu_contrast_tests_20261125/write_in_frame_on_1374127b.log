@@ -1,0 +1,68 @@
+rm -f results_midw.xml
+"make" -f Makefile results_midw.xml
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test' 들어감
+mkdir -p sim_build/midw
+/usr/bin/iverilog -o sim_build/midw/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../src -f sim_build/midw/cmds.f  /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../src/project.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../src/pe_core.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../src/pe_pad.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../src/pe_tickgen.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../src/pe_hart_regs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../src/pe_ffmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../src/pe_rf.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../src/pe_shm.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../src/pe_progmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../src/pe_progmem1k.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../src/pe_fifo.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../src/pe_capture.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../src/pe_host_spi.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../src/pe_eth_tx.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../src/pe_eth_rx.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../src/pe_usb_fs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../src/pe_rmii.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../src/pe_spw.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../src/pe_pel.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../src/pe_dly.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../src/pe_dbg.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../src/pe_mbist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../src/pe_mbist_col.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/../src/pe_su.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/tb.v
+rm -f results_midw.xml
+COCOTB_TEST_MODULES=test_su_chip COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_su_chip_half_clock_write_in_frame COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /home/th/.local/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/midw/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1795560244
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/.local/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/dash/testing/plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+                                                        Please use the pytest.hookimpl(tryfirst=True) decorator instead
+                                                         to configure the hooks.
+                                                         See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+                                                          @pytest.mark.tryfirst
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_su_chip.test_su_chip_half_clock_write_in_frame (1/1)
+                                                            CLKC bit 1 written while a frame is active (Hermes G4 review of ba4a7119), at the pads
+   180.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/test_su_chip.py:961: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(b.line(4))
+624780.00ns WARNING  ..u_chip_half_clock_write_in_frame (0, 'same', [0, 5, 10, 15, 20, 25], [0, 10, 20, 30, 40, 50])
+                                                        assert [0, 5, 10, 15, 20, 25, ...] == [0, 10, 20, 30, 40, 50, ...]
+                                                        Traceback (most recent call last):
+                                                          File "/home/th/.local/lib/python3.10/site-packages/cocotb/regression.py", line 378, in func
+                                                            await with_timeout(f(*args, **kwargs), timeout, self._test.timeout_unit)
+                                                          File "/home/th/.local/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 411, in with_timeout
+                                                            res = await First(timeout_timer, trigger)
+                                                          File "/home/th/.local/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 203, in _wait
+                                                            return completed[0].result()
+                                                          File "/home/th/.local/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                            return cast("Outcome[ResultType]", self._outcome).get()
+                                                          File "/home/th/.local/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                            raise self.error
+                                                          File "/home/th/.local/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 73, in _wait_callback
+                                                            return await trigger
+                                                          File "/home/th/.local/lib/python3.10/site-packages/cocotb/task.py", line 493, in __await__
+                                                            return self.result()
+                                                          File "/home/th/.local/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                            return cast("Outcome[ResultType]", self._outcome).get()
+                                                          File "/home/th/.local/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                            raise self.error
+                                                          File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/late_check.py", line 77, in run
+                                                            await fn(dut, *args, **kwargs)
+                                                          File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test/test_su_chip.py", line 1006, in test_su_chip_half_clock_write_in_frame
+                                                            assert f1 == base1, (k, case, f1[:6], base1[:6])                # unchanged first frame
+                                                        AssertionError: (0, 'same', [0, 5, 10, 15, 20, 25], [0, 10, 20, 30, 40, 50])
+                                                        assert [0, 5, 10, 15, 20, 25, ...] == [0, 10, 20, 30, 40, 50, ...]
+624780.00ns WARNING  cocotb.regression                  test_su_chip.test_su_chip_half_clock_write_in_frame failed
+624780.00ns INFO     cocotb.regression                  *************************************************************************************************************
+                                                        ** TEST                                                 STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        *************************************************************************************************************
+                                                        ** test_su_chip.test_su_chip_half_clock_write_in_frame   FAIL      624780.00           9.22      67797.33  **
+                                                        *************************************************************************************************************
+                                                        ** TESTS=1 PASS=0 FAIL=1 SKIP=0                                    624780.00           9.23      67687.62  **
+                                                        *************************************************************************************************************
+PE_SU_W0_LONG tb.user_project.u_su t=184900000 W01=00 W11=00 DIVI=05 hm=0
+PE_SU_W0_LONG tb.user_project.u_su t=186700000 W01=00 W11=00 DIVI=05 hm=1
+PE_SU_W0_LONG tb.user_project.u_su t=407180000 W01=00 W11=00 DIVI=05 hm=1
+PE_SU_W0_LONG tb.user_project.u_su t=408100000 W01=00 W11=00 DIVI=05 hm=1
+PE_SU_W0_LONG tb.user_project.u_su t=608340000 W01=00 W11=00 DIVI=05 hm=1
+PE_SU_W0_LONG tb.user_project.u_su t=609260000 W01=00 W11=00 DIVI=05 hm=1
+make[1]: *** [/home/th/.local/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: results_midw.xml] 오류 1
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_merge/test' 나감
+make: *** [/home/th/.local/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] 오류 2

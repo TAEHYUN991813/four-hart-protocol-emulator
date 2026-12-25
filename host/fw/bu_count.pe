@@ -1,0 +1,14 @@
+; bring-up 의 캡처 단계에서 P0~P7 을 push-pull 로 몰고 한 바퀴마다 값을 STEP 씩 바꿔 캡처 메모리의 모든 entry 를 아는 값으로 채우는 펌웨어
+; The pins change once per loop (3 instructions = 3 ticks = 6 clocks), so every capture
+; entry after the first has the same dt and its pins are START + (k + 1) x STEP.
+; The host arms the capture while the firmware waits in rxb, then sends one byte.
+.equ START, 0
+.equ STEP, 1
+        ldi r0, START
+        wrp r0
+        ldi r1, 0xFF
+        woe r1
+        rxb r1
+loop:   addi r0, STEP
+        wrp r0
+        jmp loop

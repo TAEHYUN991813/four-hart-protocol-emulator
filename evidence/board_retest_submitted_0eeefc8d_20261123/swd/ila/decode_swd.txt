@@ -1,0 +1,9 @@
+ILA capture ila_swd_gui.csv (bit 0eeefc8d, firmware swd_host, SWCLK 1.25 MHz = 40 ILA samples per clock at 50 MHz, trigger pad_in[3] = 0 and pad_oe = 07 at sample 1000)
+SWCLK = pad_in[2] (chip P0, J55-5 -> NUCLEO CN7-15 PA14), SWDIO = pad_in[3] (chip P1, J55-7 -> CN7-13 PA13); 63 SWCLK rises 39..2519, period 40 samples
+bits at the SWCLK rises: 1111111111111 00 10100101 ...
+request (SWCLK rise at 639): 1 0 1 0 0 1 0 1 = start, DP, read, A[2:3] 00 (DPIDR), parity 1, stop, park
+the chip releases SWDIO at sample 941 (turnaround) and drives it again at 2461
+ACK (rises from 999): 1 0 0 = OK
+data (rises 1119..2359): 0x2BA01477, parity bit 0 = even parity of the data (matches)
+the zoom Z1 starts at sample 666, 27 samples after the SWCLK rise of the start bit
+board runs in the same session: swd_host_run.py 20 rounds DPIDR 0x2BA01477 20/20 (swd_dpidr20.txt); swd_mem_read.py CPUID 0x410FC241, DBGMCU_IDCODE 0x20036469 (swd_mem_read.txt)

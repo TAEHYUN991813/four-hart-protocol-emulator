@@ -1,0 +1,32 @@
+name: first_protocol
+
+# The example of docs/first_protocol, run as its README says: the firmware passes, the planted
+# bug fails test_bytes and HALF = 4 fails test_timing, each with the message the page quotes.
+# tools/ci_shards.py sees only test/test_*.py, so no other workflow runs it. Three short
+# simulations; it runs on every push because a change of src/, tools/ or test/test.py can break it.
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  example:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v6
+
+      - name: Install iverilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+
+      - name: Setup python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install Python packages
+        run: pip install -r test/requirements.txt
+
+      - name: Firmware passes, planted bug and too fast a clock fail for the stated reason
+        run: docs/first_protocol/check.sh

@@ -1,0 +1,37 @@
+{
+ "run": "fw_tap_rule_4ea9936d_20261224",
+ "claims": [
+  "C6"
+ ],
+ "proves": "Model M1 of PREREG_fw_tap_rule_20261209 run again with the v4 netlist's tap values matches the v4 SDF results: the current rule's M2 is at or below 1.0 ns in fast and typ, where test_usb_fs_fw_fine_sdf_pb passes, and above it in slow, where it fails. This is about the model matching the v4 delays, not about the 1.0 ns limit being met: slow exceeds it (1.220 ns).",
+ "date": "2026-12-23",
+ "commit": {
+  "id": "9cae4381",
+  "branch": "v4 hardening commit",
+  "note": "tap values of sdf_tap_4ea9936d_20261224"
+ },
+ "artifact": {
+  "kind": "tree",
+  "file": "src/",
+  "md5": "-",
+  "sha256": "-"
+ },
+ "result": {
+  "summary": "registered verdict PASS (model matches: M2 fast 0.401, typ 0.539, slow 1.124 ns against T2 PASS, PASS, FAIL; control 333edc3a 0.692 ns); the 1.0 ns limit is not met in slow. Best integer tap pair per cal: worst error 0.992 to 1.684 ns over cal 12 to 45 (v2: 1.186 to 1.765 ns); family F rules with worst M1 at or below 1.0 ns: 0"
+ },
+ "reproduce": "python3 model_m1.py (prints model_m1_out.txt); python3 best_per_cal.py model_m1.py (prints best_per_cal.txt)",
+ "notes": "Only the header and the three netlist rows of pts differ from v2's model_m1.py. Registration PREREG_fw_tap_rule_v4.md was written after the v4 T2 results were seen and before slow_T1fix ended.",
+ "outside": [],
+ "files": {
+  "fw_tap_rule_4ea9936d_20261224/README.md": "97176874b0b9b14e08e40b9082e5a6d2cdd0fb88732c3f8b96f89e757970ece8",
+  "fw_tap_rule_4ea9936d_20261224/RESULT_fw_tap_rule_v4.md": "f14740ebc3183bfa49024f2902b93344a378902a0432ba1457eb2c8c8b281852",
+  "fw_tap_rule_4ea9936d_20261224/best_per_cal.py": "d5ccd4e9edc6484039a5a104ead053af1c4a76df55834fa2787857a17495fc73",
+  "fw_tap_rule_4ea9936d_20261224/best_per_cal.txt": "e02238ac7fa59f59a19715a4780d8021e3f328b9ed1d7762cfbe794f90758449",
+  "fw_tap_rule_4ea9936d_20261224/model_m1.py": "b21fe854cf9828eb3724d9fafaf9150749627c3247963fe0cbbedd660f36faf4",
+  "fw_tap_rule_4ea9936d_20261224/model_m1_out.txt": "4665351e8482dfa7dd7a6198e1e1fe8adc331a7556ba020a71c4823c2dd8f6cd",
+  "fw_tap_rule_4ea9936d_20261224/registration/PREREG_fw_tap_rule_v4.md": "73f0edaa4fa3d107037ea8aa8829c0e5d3c25f8b95a3396b75aa891ad5e6006a",
+  "fw_tap_rule_4ea9936d_20261224/registration/PREREG_fw_tap_rule_v4.md.ots": "261cd129abbc050be5dde255f6318d477df2cafac4fbd0732fda10b48c0ab655",
+  "fw_tap_rule_4ea9936d_20261224/registration/PREREG_fw_tap_rule_v4.sha256": "a9667da7545c154e8a0dae6225840946c34834d4f570a4a11780d48180e45319",
+  "fw_tap_rule_4ea9936d_20261224/registration/PREREG_fw_tap_rule_v4.sha256.ots": "c2a7358673345ec1c63048bb77c6d03b2b440a1af567a5ec161075711826b6a7"
+ }
+}

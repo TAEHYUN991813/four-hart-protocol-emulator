@@ -1,0 +1,40 @@
+{
+  "run": "blind15_v2_0dd65f7d_20261220",
+  "claims": [
+    "C2"
+  ],
+  "proves": "The 15 cocotb modules of the third blind round not in the 189-run regression pass on the RTL of the v2 design: 15 runs, 66 tests, 66 pass, 0 fail, 0 skipped",
+  "date": "2026-12-20",
+  "commit": {
+    "id": "0dd65f7d",
+    "branch": "v2",
+    "note": "src tree 6e63a908, which differs from the submitted src a3aca5e2 only in src/config.json: GRT_LAYER_ADJUSTMENTS [0.3, 0.3, 0.11, 0.3, 0.3] there, [0.3, 0.45, 0.11, 0.3, 0.3] in a3aca5e2 (a setting of the layout flow's global router, read by neither the RTL nor these 15 tests)"
+  },
+  "artifact": {
+    "kind": "RTL simulation",
+    "simulator": "Icarus Verilog, cocotb 2.0.1",
+    "command": "make -B NODUMP=1 COCOTB_TEST_MODULES=<module> per run in its own copy of test/, on the second PC (CPUs 8-15, five at a time)"
+  },
+  "result": {
+    "summary": "15 runs, 66 tests, 66 pass, 0 fail, 0 skipped; no run ended with a non-zero make status",
+    "runs": 15,
+    "tests": 66,
+    "pass": 66,
+    "fail": 0,
+    "skip": 0
+  },
+  "reproduce": "on a checkout of this branch, in test/, make -B NODUMP=1 COCOTB_TEST_MODULES=<module> for each module of summary.tsv; run/build_blind_evidence.py <run folder> <out> <tree note> made summary.tsv and the two archives",
+  "notes": "Tree linux-mini:jane_sim/trees/v2blind_0dd65f7d: a copy of 13499f61 with src/ and tools/peasm.py of 0dd65f7d put over it. This run is separate from regression_src_a3aca5e2 (189 runs, another day and tree); together with test_dmx512, test_modbus256, test_spi_device_mode and test_spi_master_mcs these are the 19 modules of tools/ci_shards.py beyond that regression.",
+  "outside": [],
+  "files": {
+    "blind15_v2_0dd65f7d_20261220/README.md": "676a8d0dc795369048b2aaafb33555b69f976ba141b8425cb49371d8ef20c04b",
+    "blind15_v2_0dd65f7d_20261220/logs.tar.xz": "18ffd23853a73b024053ee6bfb8b382732f87163af0a071d1eb26d426eee45f8",
+    "blind15_v2_0dd65f7d_20261220/results_xml.tar.xz": "e32342d07d9c470bbdd599015ad2da087232000e3eb4997ea130950e973bf16e",
+    "blind15_v2_0dd65f7d_20261220/run/build_blind_evidence.py": "2c87514828e2068cdf2996d5a4e397408c9abd8fc64f1143474e7635ed98f32f",
+    "blind15_v2_0dd65f7d_20261220/run/order.txt": "a5399c63ce04149442d5003a43368cb4a38adbfc7eee5a26722aa2b853960667",
+    "blind15_v2_0dd65f7d_20261220/run/scope.txt": "d4f66667ecd929cbc5f7916e616c52f268c3a8a074fe77182ee7fdc2d9d50986",
+    "blind15_v2_0dd65f7d_20261220/run/src.md5": "214f4f3e83ee191942563621286938373f6a88e5be7755c178227e2a5eb0c292",
+    "blind15_v2_0dd65f7d_20261220/run/test.md5": "5abf6da283130c36dbd89a6fd61be6175fd7233090cb88285260f37c76ee978b",
+    "blind15_v2_0dd65f7d_20261220/summary.tsv": "ad9aa262bc81209c0ba126c02ecaf072371908d52f5dcc626bd2e5a6d7f91b03"
+  }
+}

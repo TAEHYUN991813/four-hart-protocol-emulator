@@ -1,0 +1,45 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/trees/sigrok_v4_d/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -I/home/th/jane_sim/trees/sigrok_v4_d/test/../src -s edge_log -f sim_build/rtl/cmds.f  /home/th/jane_sim/trees/sigrok_v4_d/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/trees/sigrok_v4_d/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/trees/sigrok_v4_d/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/project.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_core.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_pad.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_tickgen.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_hart_regs.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_ffmem.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_rf.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_shm.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_progmem.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_progmem1k.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_fifo.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_capture.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_hostif.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_pel.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_dly.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_dbg.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_mbist.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_mbist_col.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_pblock.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_pulse.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_frule.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_sym.v /home/th/jane_sim/trees/sigrok_v4_d/test/tb.v /home/th/jane_sim/trees/sigrok_v4_d/test/edge_log.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_w25q COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_w25q_linux_order COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -none +edgelog=/home/th/jane_sim/sigrok_v4/work_d2/w25q/edges.log 
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798149891
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_w25q.test_w25q_linux_order (1/1)
+                                                            The access order of Linux spi-nor (drivers/mtd/spi-nor/core.c and winbond.c of
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/w25q.pe sha256=7f21342640be2511 words=349 defines=0
+   180.00ns WARNING  py.warnings                        /home/th/jane_sim/trees/sigrok_v4_d/test/test_w25q.py:207: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(line)
+   180.00ns WARNING  py.warnings                        /home/th/jane_sim/trees/sigrok_v4_d/test/test_w25q.py:214: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(oe)
+2049580.00ns INFO     cocotb.tb                          W25Q firmware 349 words, hart 1 at 311; mode 0, CLK 585.9 kHz
+2107899.98ns INFO     cocotb.tb                          W25Q probe 9Fh: ['0xef', '0x40', '0x18'] ok
+2125259.97ns INFO     cocotb.tb                          W25Q 06h:  ok
+2183579.95ns INFO     cocotb.tb                          W25Q 20h 000000h:  ok
+4335552.46ns INFO     cocotb.tb                          W25Q erase: BUSY read 0 2054.7 us after /CS rose
+4352912.45ns INFO     cocotb.tb                          W25Q 06h:  ok
+5285045.42ns INFO     cocotb.tb                          W25Q 02h 000000h 64 bytes:  ok
+5791391.89ns INFO     cocotb.tb                          W25Q write: BUSY read 0 422.7 us after /CS rose
+6737178.19ns INFO     cocotb.tb                          W25Q 0Bh 000000h 64 bytes: ['0x10', '0x11', '0x12', '0x13', '0x14', '0x15', '0x16', '0x17', '0x18', '0x19', '0x1a', '0x1b', '0x1c', '0x1d', '0x1e', '0x1f', '0x20', '0x21', '0x22', '0x23', '0x24', '0x25', '0x26', '0x27', '0x28', '0x29', '0x2a', '0x2b', '0x2c', '0x2d', '0x2e', '0x2f', '0x30', '0x31', '0x32', '0x33', '0x34', '0x35', '0x36', '0x37', '0x38', '0x39', '0x3a', '0x3b', '0x3c', '0x3d', '0x3e', '0x3f', '0x40', '0x41', '0x42', '0x43', '0x44', '0x45', '0x46', '0x47', '0x48', '0x49', '0x4a', '0x4b', '0x4c', '0x4d', '0x4e', '0x4f'] ok
+7669311.16ns INFO     cocotb.tb                          W25Q 03h 000000h 64 bytes: ['0x10', '0x11', '0x12', '0x13', '0x14', '0x15', '0x16', '0x17', '0x18', '0x19', '0x1a', '0x1b', '0x1c', '0x1d', '0x1e', '0x1f', '0x20', '0x21', '0x22', '0x23', '0x24', '0x25', '0x26', '0x27', '0x28', '0x29', '0x2a', '0x2b', '0x2c', '0x2d', '0x2e', '0x2f', '0x30', '0x31', '0x32', '0x33', '0x34', '0x35', '0x36', '0x37', '0x38', '0x39', '0x3a', '0x3b', '0x3c', '0x3d', '0x3e', '0x3f', '0x40', '0x41', '0x42', '0x43', '0x44', '0x45', '0x46', '0x47', '0x48', '0x49', '0x4a', '0x4b', '0x4c', '0x4d', '0x4e', '0x4f'] ok
+7669311.16ns INFO     cocotb.tb                          W25Q linux order: ID ['0xef', '0x40', '0x18'], read back with 0Bh ok, with 03h ok
+7981500.00ns INFO     cocotb.tb                          W25Q linux order: window (CAP_R) matches the model
+8006120.00ns INFO     cocotb.regression                  test_w25q.test_w25q_linux_order passed
+8006120.00ns INFO     cocotb.regression                  *****************************************************************************************
+                                                         ** TEST                             STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         *****************************************************************************************
+                                                         ** test_w25q.test_w25q_linux_order   PASS     8006120.00         585.82      13666.45  **
+                                                         *****************************************************************************************
+                                                         ** TESTS=1 PASS=1 FAIL=0 SKIP=0               8006120.00         585.85      13665.79  **
+                                                         *****************************************************************************************
+VCD info: dumping is suppressed.
+make[1]: Leaving directory '/home/th/jane_sim/trees/sigrok_v4_d/test'

@@ -13,7 +13,9 @@
 ;   0x10..0x1F  registers 0 to 15 (register index = pointer mod 16)
 ; Write: S A+W ack ptr ack d0 ack d1 ... P  -> reg[ptr], reg[ptr+1], ...
 ; Read : S A+R ack d ack d ... d nack P     -> reg[ptr], reg[ptr+1], ...
-; A wrong address gets no ACK. A START or STOP inside a written byte ends it.
+; A wrong address gets no ACK. A START or STOP inside a byte ends it, in a byte received
+; and in a byte sent (in a bit sent as 1 and in the clock of the host ACK; a bit sent as 0
+; holds SDA low, so neither can be on the bus). A byte sent in part counts as read.
 ; General call (GC nonzero), S 0x00: ACK, then the second byte:
 ;   06h reset (pointer = 0) and 04h are ACKed and given to the host; later bytes NACKed.
 ;   odd (hardware general call, controller address): it and all later bytes are ACKed
@@ -150,20 +152,29 @@ r_byte: ldi r3, 15
         addi r2, 1
         st r2, S_PTR
         ldi r1, 8
-        waitp SCL, 0
+        waitp2 SDA, 1, SCL, 0   ; C = 1: SCL fell. SDA is low: own ACK or host ACK
+        jnc idle                ; SDA rose while SCL high: STOP
 r_bit:  call hold
         shout.od r0, SDA
         call go
         waitp SCL, 1
-        waitp SCL, 0
-        djnz r1, r_bit
+        shin r3, SDA            ; Z = SDA low: a 0 sent, or the host on its way to a STOP
+        jz r_lo
+        waitp2 SDA, 0, SCL, 0
+        jnc got_s               ; SDA fell while SCL high: repeated START
+r_nx:   djnz r1, r_bit
         call hold
         rel SDA                 ; release for the host ACK
         call go
         waitp SCL, 1
         shin r3, SDA            ; Z = host ACK
         jz r_byte
+        waitp2 SDA, 0, SCL, 0   ; NACK: a START can still come in this clock
+        jnc got_s
         jmp idle
+r_lo:   waitp2 SDA, 1, SCL, 0
+        jc r_nx
+        jmp idle                ; SDA rose while SCL high: STOP
 
 ; Receive one byte into r0, then fall into hold at its 8th SCL fall. A START or STOP
 ; inside the byte leaves the call.

@@ -1,0 +1,52 @@
+{
+  "run": "gl_equiv_a00336ae_20261222",
+  "claims": [
+    "C4"
+  ],
+  "proves": "The final placed and routed netlist of the v2 design (MD5 a00336ae) is sequentially equivalent after reset to the RTL of src/ a3aca5e2; against the synthesis netlist it differs only in buffers, inverters, delay cells, drive strengths and fill, decap and antenna cells",
+  "date": "2026-12-22T16:56+09:00 to 2026-12-22T18:54+09:00",
+  "commit": {
+    "id": "6b7d6b93",
+    "branch": "v2",
+    "note": "RTL of src/ a3aca5e2; netlist runs/wokwi/final/nl of the local LibreLane 3.1.0rc1 run of 6b7d6b93 (the gl/ of this branch)"
+  },
+  "artifact": {
+    "kind": "gate-level netlist",
+    "netlist_md5": "a00336ae061ab4566d7dc7bce7495855"
+  },
+  "result": {
+    "summary": "VERIFY_SRC PASS; lemma (u_host state machine) PROVED, main PROVED; 2,246 s. CUT_DLY=1 (1,196 delay cells cut on each side): lemma PROVED, main PROVED; 2,680 s. Control (copy md5 543b44d8, inputs A1 and A2 of the first tap multiplexer of P0's output line swapped) with CUT_DLY=1: bmc3 on reduced.aig asserted the miter output in frame 83 (108 s): NOT EQUIVALENT; control 2 (copy md5 0daca4d5, connections of g_t[10].dlyc1 and g_t[11].dlyc0 of P0's output chain exchanged) with CUT_DLY=1: bmc3 on the unreduced miter asserted it in frame 0 (0.18 s): NOT EQUIVALENT; the same bmc3 on the unmodified CUT_DLY=1 miter found nothing in 63 frames (1,800 s limit). The proofs of both controls were stopped by PID after their BMC (STOPPED_BY_PID), before their lemma ended. Same frames as the v1 record gl_equiv_d5e01a4c_20261209."
+  },
+  "reproduce": "YOSYS=yowasp-yosys ABC=yosys-abc PDK_ROOT=<IHP PDK e73adb40> SRC_REV=HEAD formal/run_equiv_gl.sh <netlist> on a checkout with src/ a3aca5e2; cell_count.py <synthesis netlist> <final netlist> gives cells.txt; the same with CUT_DLY=1 gives cutdly/; controls as control_swap_tap12/netlist.diff and control_swap_chaincells/netlist.diff with CUT_DLY=1, then yosys-abc -c 'read_aiger reduced.aig; print_stats; bmc3 -F 300 -T 1800 -v' and 'read_aiger miter.aig; print_stats; fold; print_stats; bmc3 -F 300 -T 1800 -v'",
+  "notes": "Run on fpga-work, yowasp-yosys 0.55 and /usr/bin/yosys-abc, CPUs 5-9 (22-26 for the first 15 minutes of the default proof). The five SRAM macros are cut out on both sides as in v1. cells.txt: every function of flip-flops and other logic appears as often as in the synthesis netlist; 73 of those cells have another drive strength. The controls were made from the v1 netlist.diff by instance name (the line numbers differ). The CUT_DLY=1 proof was started again after the first launcher opened its log before its folder existed (GATE/v2_20261220/equiv_gl_v2/NOTE_extra_cutdly_restart.md); the sanity BMC here is that of the restarted launcher. Pre-registration: GATE/v2_20261220/equiv_gl_v2/PREREG_equiv_gl_v2_extra.md (OpenTimestamps), outside this repository.",
+  "outside": [],
+  "files": {
+    "gl_equiv_a00336ae_20261222/cell_count.py": "2bb6aba0ab0e4b55656766d251ded59fd883ccb95d41c5b9807db7bdf71395b5",
+    "gl_equiv_a00336ae_20261222/cells.txt": "c66e54badcd4f53f974d5368e2d6e0402a6d46c5c57c1223e77c7cd9b29fd427",
+    "gl_equiv_a00336ae_20261222/control_swap_chaincells/bmc_miter/bmc.log": "5ba767ee48e0047d267143990a752824880172d1876a3e5f8555bd90faa20cb7",
+    "gl_equiv_a00336ae_20261222/control_swap_chaincells/bmc_miter/miter.md5": "598f8a1752d0d4928d7e5b64038d90244c5040ab050461c6fee86ab474bbd8bc",
+    "gl_equiv_a00336ae_20261222/control_swap_chaincells/bmc_miter_sanity_unmodified/bmc.log": "a4ab368abd2a594564b55c67045a1112068f7a5c229df81417265d0cd5785034",
+    "gl_equiv_a00336ae_20261222/control_swap_chaincells/bmc_miter_sanity_unmodified/miter.md5": "fa16addb3a9e29e91e7496d8003e380bba49e9a1ff39397c0f15e09c4d577ef4",
+    "gl_equiv_a00336ae_20261222/control_swap_chaincells/cutdly/STOPPED_BY_PID": "3f6857ec68548fdb56ae3389e672cd5fed3b7d8bb8eaedb3a5c14cb0296ce7d9",
+    "gl_equiv_a00336ae_20261222/control_swap_chaincells/cutdly/run.log": "1611a8ab7d86200769fb7d8970478bdc4af748e8a245318397d2a0d6d177b4d0",
+    "gl_equiv_a00336ae_20261222/control_swap_chaincells/netlist.diff": "cbefc08ba4d0eeb1bdbe7a6618f0b59aea2730e02d9162b3562ac2b81d5d08af",
+    "gl_equiv_a00336ae_20261222/control_swap_chaincells/netlist.md5": "9930d592b5c3aa0ea52672246cb588bfae9e9c2c115b486eff1559a0a8d0947e",
+    "gl_equiv_a00336ae_20261222/control_swap_tap12/bmc_reduced/bmc.log": "555c2595c9d47df3e3058041a4821c82fdaf0bf73074dfe5baa68cfee9ab5d1e",
+    "gl_equiv_a00336ae_20261222/control_swap_tap12/bmc_reduced/reduced.md5": "407a3b1330f5dd4107fdc94881ab82bf8e6761503c74ad57c819ac07cc07a094",
+    "gl_equiv_a00336ae_20261222/control_swap_tap12/cutdly/STOPPED_BY_PID": "727b3c83c5c1abc5b844401586dc8a2b698d90e291840cfc6510e39b24ffb5a2",
+    "gl_equiv_a00336ae_20261222/control_swap_tap12/cutdly/dprove.log": "e125abf899468630e3ff168af2cf6c66711f6806bdfe133a8655f0f5711affa8",
+    "gl_equiv_a00336ae_20261222/control_swap_tap12/cutdly/lemma.log": "d486aebc69540090b41a75b6d8090af3cad263506a54f7015da603a2b40909bf",
+    "gl_equiv_a00336ae_20261222/control_swap_tap12/cutdly/run.log": "332128bde2c62c51052b74c0349bd1b1b72c29e8d9a0564f7af2611cecfc2c4e",
+    "gl_equiv_a00336ae_20261222/control_swap_tap12/netlist.diff": "25ee15fca6be8b1817a98d784b6d7838195b53a299e4e3d21914092e47cc10ac",
+    "gl_equiv_a00336ae_20261222/control_swap_tap12/netlist.md5": "a238104f4ac4fef63c59ae70f3eea5807b8cbb3d1d523cd65c466c4ce7c5fb61",
+    "gl_equiv_a00336ae_20261222/cutdly/dprove.log": "eb679ee9926204f01130869a14f4267b01167041b652499d8e492338eb635081",
+    "gl_equiv_a00336ae_20261222/cutdly/lemma.log": "d1686f2c7beb1b0b229b7da7b7b272809d485db342e77396cce93b6e21efef19",
+    "gl_equiv_a00336ae_20261222/cutdly/netlist.md5": "128e42ea98a181a8362188c669742e7e93b85dd29e41bb97c15467e822838022",
+    "gl_equiv_a00336ae_20261222/cutdly/run.log": "60cd314bc0f00f025e24ccf2910f02b979f774a7fa41ef67b61bbad09b9c938f",
+    "gl_equiv_a00336ae_20261222/dprove.log": "bff84df089b1d9da4170adcdeb9f68ae0db7a3ea2201259629bce75552a521b4",
+    "gl_equiv_a00336ae_20261222/lemma.log": "d3d662bd8a02cb4a081f8487388999f37c8699c3c25a3c6c71a9996da8e2443f",
+    "gl_equiv_a00336ae_20261222/miter.v": "137b7480dbc338d55a49f7b2da998377f0550b403915c230540416e1c79fa451",
+    "gl_equiv_a00336ae_20261222/netlist.md5": "128e42ea98a181a8362188c669742e7e93b85dd29e41bb97c15467e822838022",
+    "gl_equiv_a00336ae_20261222/run.log": "21c43cf40ac6242300ecfe2852c5528dbfc1ed5d7f8a6a71c88411f4787acdc6"
+  }
+}

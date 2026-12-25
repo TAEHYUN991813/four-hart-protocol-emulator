@@ -1,0 +1,7 @@
+<!-- v2 netlist(a00336ae) 의 swap_shmwe 를 재생으로 보는 짧은 등록 (sub2, 2026-12-24 00:37:47 KST, 결과 전) -->
+# PREREG: v2 swap_shmwe 의 재생 (보충)
+
+- 지휘의 결정(12-24 00:3x): v4 와 같은 방법으로 v2 의 swap_shmwe(_41233_ sg13cmos5l_nand2b_1, A_N 과 B 를 바꿈, u_shm 의 쓰기 enable)를 봅니다. 반례가 나와도 v2 의 스크립트 판정(KILLED-UNDECIDED, formal/logs/equiv_gl_20261222/mutants_a00336ae)은 그대로 두고 덧붙입니다. v2 의 src 와 macro 는 바꾸지 않고, 결과는 문서에만 넣습니다.
+- miter: v2 실행이 읽은 저장소 사본(GATE/v2_20261220/gl_mutants_a00336ae/repo, fb0b0655, src a3aca5e2, run_equiv_gl_mutants.sh sha256 24e2de9a)을 이 폴더로 복사하고, formal_replay/ 에 v4 와 같은 AIG 만 만드는 run_equiv_gl.sh 사본(원본 c2a3755a 에 -map 을 더하고 증명 없이 끝냄)을 둡니다. 대상: identity(바꾸지 않은 netlist a00336ae), swap_shmwe, 대조 swap_txsr0(호스트 MISO 시프트, 스크립트에서 KILLED-CEX). 변이 netlist md5 는 v2 실행의 mutation.txt 와 비교합니다.
+- 입력: v2 RTL(src a3aca5e2)로 공유 메모리를 쓰는 test_shm_host_read_ahead(한 hart 또는 두 hart 가 매 tick ld/st, 호스트가 DATA_R 로 읽음)를 돌리고, dump 를 miter 입력(핀과 miter.map 에 있는 SRAM 출력)으로 좁힙니다. 시험 전체 길이를 쓰고, vcd2stim.py 와 aigrun2(v4 재생과 같은 도구)로 재생합니다.
+- 셈: identity 는 bad 와 cons 가 끝까지 0 이어야 합니다. swap_txsr0 은 bad 가 1(그 step 까지 cons 0)이어야 이 입력에서 재생기가 다름을 본다고 봅니다. 이 두 조건이 맞을 때 swap_shmwe 의 bad 첫 1(그 step 까지 cons 0)을 리셋부터의 반례로 적습니다. 대조가 맞지 않으면 swap_shmwe 의 결과를 어느 쪽으로도 세지 않습니다.

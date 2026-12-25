@@ -1,0 +1,59 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/pattern_director/t.bzxEmy/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/pattern_director/t.bzxEmy/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/pattern_director/t.bzxEmy/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/pattern_director/t.bzxEmy/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/pattern_director/t.bzxEmy/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/pattern_director/t.bzxEmy/test/../src/project.v /home/th/jane_sim/pattern_director/t.bzxEmy/test/../src/pe_core.v /home/th/jane_sim/pattern_director/t.bzxEmy/test/../src/pe_pad.v /home/th/jane_sim/pattern_director/t.bzxEmy/test/../src/pe_tickgen.v /home/th/jane_sim/pattern_director/t.bzxEmy/test/../src/pe_hart_regs.v /home/th/jane_sim/pattern_director/t.bzxEmy/test/../src/pe_ffmem.v /home/th/jane_sim/pattern_director/t.bzxEmy/test/../src/pe_rf.v /home/th/jane_sim/pattern_director/t.bzxEmy/test/../src/pe_shm.v /home/th/jane_sim/pattern_director/t.bzxEmy/test/../src/pe_progmem.v /home/th/jane_sim/pattern_director/t.bzxEmy/test/../src/pe_progmem1k.v /home/th/jane_sim/pattern_director/t.bzxEmy/test/../src/pe_fifo.v /home/th/jane_sim/pattern_director/t.bzxEmy/test/../src/pe_capture.v /home/th/jane_sim/pattern_director/t.bzxEmy/test/../src/pe_hostif.v /home/th/jane_sim/pattern_director/t.bzxEmy/test/../src/pe_pel.v /home/th/jane_sim/pattern_director/t.bzxEmy/test/../src/pe_dly.v /home/th/jane_sim/pattern_director/t.bzxEmy/test/../src/pe_dbg.v /home/th/jane_sim/pattern_director/t.bzxEmy/test/../src/pe_mbist.v /home/th/jane_sim/pattern_director/t.bzxEmy/test/../src/pe_mbist_col.v /home/th/jane_sim/pattern_director/t.bzxEmy/test/../src/pe_pblock.v /home/th/jane_sim/pattern_director/t.bzxEmy/test/../src/pe_pulse.v /home/th/jane_sim/pattern_director/t.bzxEmy/test/../src/pe_frule.v /home/th/jane_sim/pattern_director/t.bzxEmy/test/../src/pe_sym.v /home/th/jane_sim/pattern_director/t.bzxEmy/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_modbus256 COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_modbus256.test_m256_controls$ COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798168645
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns WARNING  py.warnings                        /home/th/jane_sim/pattern_director/t.bzxEmy/tools/su_model.py:40: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/th/jane_sim/pattern_director/t.bzxEmy/tools/../src/pe_pblock.v' mode='r' encoding='utf8'>
+                                                          m = re.search(r"`define PE_SU_RXD (\d+)", open(src, encoding="utf8").read())
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_modbus256.test_m256_controls (1/1)
+                                                            Each entry must fail the check named with it: the older files, this firmware at tpre 0
+     0.00ns INFO     cocotb.tb                          M256 control constants at tpre 0, 9600 bit/s: {'TPRE': 0, 'BIT': 2604, 'HBIT': 1302, 'T15H': 172, 'T15L': 236, 'TCWH': 223, 'TCWL': 200, 'T35H': 140, 'T35L': 180, 'TRSH': 130, 'TRSL': 136} (t3.5 + half a bit is 101556 ticks)
+     0.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/modbus.pe sha256=c23abb759309d225 words=240 defines=11
+     0.00ns INFO     cocotb.tb                          M256 control modbus.pe, 9600: caught, 9600 bit/s, broken: a silence of 1.6 characters, the slave answers
+     0.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/modbus.pe sha256=c23abb759309d225 words=240 defines=11
+     0.00ns INFO     cocotb.tb                          M256 control modbus.pe as it stands, 9600: caught, 9600 bit/s, inside: a silence of 1.47 characters, the slave does not answer
+     0.00ns INFO     cocotb.tb                          M256 control modbus.pe, 129 bytes: caught, 129-byte frame: 0 bytes , want 5 11 ab 01 9f 35
+     0.00ns INFO     cocotb.tb                          M256 control modbus.pe, 256 bytes: caught, 256-byte frame: 0 bytes , want 5 11 ab 01 9f 35
+     0.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/modbus256.pe sha256=6074970e1c0bc8ea words=241 defines=11
+     0.00ns INFO     cocotb.tb                          M256 control slave tpre 0: caught, 9600 bit/s, broken: a silence of 1.6 characters, the slave answers
+     0.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/modbus256.pe sha256=6074970e1c0bc8ea words=241 defines=11
+     0.00ns INFO     cocotb.tb                          M256 control slave t1.5 as 1.05 characters: caught, 9600 bit/s, inside: a silence of 1.47 characters, the slave does not answer
+     0.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=60c491246c7f5ea4 words=242 defines=11
+     0.00ns INFO     cocotb.tb                          M256 control slave takes a character after t1.5: caught, 9600 bit/s, inside: a silence of 1.53 characters, the slave answers
+     0.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=3f40d57e68dd31ed words=240 defines=11
+     0.00ns INFO     cocotb.tb                          M256 control slave 257th byte wraps: caught, counters (bus, crc, exceptions, slave, dropped) (4, 1, 1, 4, 0)
+     0.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=c8a3f8b9ecfef602 words=241 defines=11
+     0.00ns INFO     cocotb.tb                          M256 control slave register 48 one byte off: caught, read 125: 255 bytes 11 03 fa 44 cb 20 4f 82 98 3c 5f fd, want 255 11 03 fa 44 cb 20 4f 82 98 3c 5f fd
+     0.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/modbus_master.pe sha256=aff47266a489fd37 words=182 defines=9
+     0.00ns INFO     cocotb.tb                          M256 control modbus_master.pe, 9600: caught, broken reply: reported -1.787 characters after its last character
+     0.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/modbus_master.pe sha256=aff47266a489fd37 words=182 defines=9
+     0.00ns INFO     cocotb.tb                          M256 control modbus_master.pe as it stands, 9600: caught, character 0x22: parity or stop bit
+     0.00ns INFO     cocotb.tb                          M256 control modbus_master.pe, 256 bytes: caught, 256-byte reply: 19 bytes 10 a5 4d ca 18 25 30 bb 1d 6d 13 2c, want 256 11 10 a5 4d ca 18 25 30 bb 1d 6d 13
+     0.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/modbus_master256.pe sha256=fa15f31fa298aca1 words=186 defines=9
+     0.00ns INFO     cocotb.tb                          M256 control master t1.5 as 1.05 characters: caught, silence 0.98 x t1.5: status 3, 0 bytes []; want 0, 9
+     0.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=90b015a45acc566c words=186 defines=9
+     0.00ns INFO     cocotb.tb                          M256 control master late character not marked: caught, silence 1.02 x t1.5: status 2, 0 bytes []; want 3, 0
+     0.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=629ccb7ce1086f15 words=186 defines=9
+     0.00ns INFO     cocotb.tb                          M256 control master time-out in timer units: caught, report [] (0 bytes)
+     0.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/modbus_master256.pe sha256=fa15f31fa298aca1 words=186 defines=9
+     0.00ns INFO     cocotb.tb                          M256 control master tpre 0: caught, broken reply: reported -1.787 characters after its last character
+  1000.00ns INFO     cocotb.regression                  test_modbus256.test_m256_controls passed
+  1000.00ns INFO     cocotb.regression                  *******************************************************************************************
+                                                        ** TEST                               STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        *******************************************************************************************
+                                                        ** test_modbus256.test_m256_controls   PASS        1000.00          16.56         60.40  **
+                                                        *******************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                    1000.00          16.60         60.25  **
+                                                        *******************************************************************************************
+make[1]: Leaving directory '/home/th/jane_sim/pattern_director/t.bzxEmy/test'

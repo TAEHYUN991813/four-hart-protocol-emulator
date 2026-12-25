@@ -1,0 +1,45 @@
+{
+  "run": "physical_rc1_02469ed2_20261209",
+  "claims": [
+    "C5",
+    "C6"
+  ],
+  "proves": "The final layout of the RTL in src/ (tree a5e5cff8): the local Tiny Tapeout flow with LibreLane 3.1.0rc1 and PDK e73adb40 meets setup and hold in three corners with no violation, has no max slew, max capacitance or max fanout violation, passes LVS, routing DRC and the antenna check, and has no illegal overlap; its static IR drop in the typical corner is 1.47 mV on VPWR and 1.23 mV on VGND at 27.2 mW.",
+  "date": "2026-12-09 (flow finished 10:14 +09:00)",
+  "commit": {
+    "id": "02469ed2e778b98ba514600d4338b0409aee13df",
+    "branch": "measurement commit",
+    "note": "commit_id.json names 02469ed2, a measurement commit with the src/ tree a5e5cff8 of the submitted commit 1b250683; it is not in the history of the submission repository."
+  },
+  "artifact": {
+    "kind": "hardened layout",
+    "gds_md5": "5d0c833e10b74ca0bb2c67c2ad01f69c",
+    "netlist_md5": "d5e01a4c140592a61ab519767d3e6b2b",
+    "powered_netlist_md5": "6babb82d56591fbf6a7eb0eedb5621e8"
+  },
+  "result": {
+    "summary": "setup worst slack 2.232 ns (slow), 3.475 ns (typ), 4.204 ns (fast); hold 0.071 ns (fast), 0.168 ns (typ), 0.323 ns (slow); no setup, hold, max slew, max capacitance or max fanout violation; LVS 0; routing DRC 0; antenna 0; illegal overlaps 0; Magic DRC 426,588 items; instance utilization 80.6 % (standard cells 74.3 %); die 1,724.16 by 710.64 um; static IR drop in the typical corner 1.47 mV on VPWR and 1.23 mV on VGND at 27.2 mW (vectorless, the block's own grid only); recovery worst slack 7.025 ns (fast), 5.556 ns (typ), 3.140 ns (slow), removal worst slack 0.209 ns (fast), 0.390 ns (typ), 0.706 ns (slow), all from the reset synchronizer flip-flop rst_s",
+    "setup_ws_ns": 2.2321,
+    "hold_ws_ns": 0.0713,
+    "utilization": 0.805549
+  },
+  "reproduce": "on a checkout with the src/ tree a5e5cff8: python tt/tt_tool.py --create-user-config --ihp; --harden --ihp in the Tiny Tapeout container with LibreLane 3.1.0rc1 and the PDK commit e73adb40",
+  "notes": "Local run of the Tiny Tapeout flow, not the GitHub workflow; the official flow run of the release tag is the run of record. The flow setup is src/config.json of this tree (user SDC src/pe_dly_pnr.sdc for place and route, src/pe_dly.sdc for signoff); resolved.json is the flow's resolved configuration (machine paths). STA with the flow default 4 ns input and output delays and one RC corner. sta_summary.rpt is summary.rpt of the post-route STA step; irdrop.rpt is the report of the IR drop step. The GDS, the netlists, DEF, ODB, SPEF and SDF files are outside the repository; artifacts.md5 holds their MD5s. The precheck and the gate-level test of this layout are those of the official flow run. magic_drc_in_macros.py (2026-12-09) counts the Magic DRC boxes and markers of the final run that lie wholly inside an SRAM macro box: 426,588 of 426,588 boxes of drc.magic.rpt and 426,471 of 426,471 items of drc.magic.lyrdb; the inputs are outside the repository, their MD5s in magic_drc_inputs.md5. recovery_removal.py reads max.rpt and min.rpt of the post-route STA step (57-openroad-stapostpnr; their MD5s in recovery_removal_inputs.md5) and gives the smallest slack of the recovery checks (max.rpt) and of the removal checks (min.rpt) per corner (recovery_removal.txt); the reports list those paths by slack, and recovery_removal_paths.txt copies the first of each.",
+  "files": {
+    "physical_rc1_02469ed2_20261209/artifacts.md5": "6fc7c988d923793d73034310ee0d85888fa0c4bab434deebd1b67ecf9065ea97",
+    "physical_rc1_02469ed2_20261209/commit_id.json": "4c25a6f3871dbd9d29a463bfa8d0c6275ff896e619d95f521d61179f228c298d",
+    "physical_rc1_02469ed2_20261209/irdrop.rpt": "7f1e4d9ad497c5deb9c103168d1a314707d9129196382a0e0d4a12477be77893",
+    "physical_rc1_02469ed2_20261209/magic_drc_in_macros.py": "6fa5bc44d11d9f814c27322dc679bda780862a790eb371fc88cecdbd37bc2f35",
+    "physical_rc1_02469ed2_20261209/magic_drc_in_macros.txt": "014b06bf36f2a7c3f5b3f1d323dd05eaded5494aaea6024fb1caff22b8e56ad7",
+    "physical_rc1_02469ed2_20261209/magic_drc_in_macros_control.rpt": "7c30f5cd4acd06ffcb3014073318a51c0a438ac1ab62539dd8321e1030e1aa07",
+    "physical_rc1_02469ed2_20261209/magic_drc_in_macros_control.txt": "86e70cf21ab2d33aa855aecc923bd0d43ce2553501fc4a766f2bc9f3a167cf91",
+    "physical_rc1_02469ed2_20261209/magic_drc_inputs.md5": "b568751bf1c125618e4837114347a1797e6712b3c50a505eb1c256aed93895ad",
+    "physical_rc1_02469ed2_20261209/metrics.csv": "4257b071b4ab2ee50306d6014b89ac1b8c07ab64dfce22703c71d22c595fb8aa",
+    "physical_rc1_02469ed2_20261209/resolved.json": "c3e1e81ea8bd5a0a3430a122e8f8cc411850486f99692248f9f8068ef333ebed",
+    "physical_rc1_02469ed2_20261209/sta_summary.rpt": "542bbe0ee3d396031cec9c142e28525aa44e39106224838cfe93df20717e6a3c",
+    "physical_rc1_02469ed2_20261209/recovery_removal.py": "4099220bc63d2d91dd6d5ecfb78b5edda72a5c1eac24aa07af2b53c08f8fab51",
+    "physical_rc1_02469ed2_20261209/recovery_removal.txt": "12e4fe672cde101e1d1f006d5ce349131c591617d79c3da521678d2367044d9c",
+    "physical_rc1_02469ed2_20261209/recovery_removal_paths.txt": "71e97dcc9deead1a6e09f5f0da9e24194ce3720961765c5bda2273ef5553a2b4",
+    "physical_rc1_02469ed2_20261209/recovery_removal_inputs.md5": "06b922334ed457e8f0e5b6a7d492fadd5293a8424537b2390334020ce4ebf353"
+  }
+}

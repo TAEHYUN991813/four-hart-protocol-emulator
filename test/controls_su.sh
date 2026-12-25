@@ -16,14 +16,16 @@ one() {
   if ! sed -e "$script" "$ROOT/src/pe_pblock.v" > "$T/src/pe_pblock.v" 2> "$LOG/$name.sed"; then
     echo "CONTROL $name SED_ERROR ($(head -1 "$LOG/$name.sed"))"; return; fi
   if cmp -s "$ROOT/src/pe_pblock.v" "$T/src/pe_pblock.v"; then echo "CONTROL $name NOT_APPLIED"; return; fi
-  cp "$ROOT"/test/test_su.py "$ROOT"/test/test_su_pinchk.py "$ROOT"/test/test_su_rxs.py "$ROOT"/test/test_su_line.py "$ROOT"/test/test_su_pair.py "$ROOT"/test/test_su_usb_ref.py "$ROOT"/test/test_su_fast.py "$ROOT"/test/tb_su.v "$ROOT"/test/Makefile.su "$T/test/"
+  cp "$ROOT"/test/test_su.py "$ROOT"/test/test_su_pinchk.py "$ROOT"/test/test_su_rxs.py "$ROOT"/test/test_su_line.py "$ROOT"/test/test_su_pair.py "$ROOT"/test/test_su_usb_ref.py "$ROOT"/test/test_su_fast.py "$ROOT"/test/test_su_rxs_end_e2.py "$ROOT"/test/tb_su.v "$ROOT"/test/Makefile.su "$T/test/"
   ( cd "$T/test" && timeout 3600 make -f Makefile.su -B NODUMP=1 SU_SRC="$T/src" COCOTB_TEST_FILTER="$filter" \
-      COCOTB_TEST_MODULES=test_su,test_su_pinchk,test_su_rxs,test_su_line,test_su_pair,test_su_usb_ref,test_su_fast \
+      COCOTB_TEST_MODULES=test_su,test_su_pinchk,test_su_rxs,test_su_line,test_su_pair,test_su_usb_ref,test_su_fast,test_su_rxs_end_e2 \
       > "$LOG/$name.log" 2>&1 )
+  local rc=$?
   local x="$T/test/results.xml" n=0 f=0
   [ -f "$x" ] && { n=$(( $(grep -c "<testcase" "$x") - $(grep -c "<skipped" "$x") )); f=$(grep -c "<failure" "$x"); }
   # a planted bug that does not compile proves nothing: no simulator image means BUILD_ERROR
-  if ! compgen -G "$T/test/sim_build/*/sim.vvp" > /dev/null; then echo "CONTROL $name BUILD_ERROR (no sim.vvp; see $LOG/$name.log)"
+  if [ "$rc" -eq 124 ]; then echo "CONTROL $name TIME_LIMIT (stopped by timeout, no verdict; see $LOG/$name.log)"
+  elif ! compgen -G "$T/test/sim_build/*/sim.vvp" > /dev/null; then echo "CONTROL $name BUILD_ERROR (no sim.vvp; see $LOG/$name.log)"
   elif [ "$n" -eq 0 ]; then echo "CONTROL $name NO_TESTS (no selected test ran: $filter; see $LOG/$name.log)"
   elif [ "$f" -gt 0 ]; then echo "CONTROL $name caught ($f of $n tests FAIL: $filter)"
   else echo "CONTROL $name SURVIVED ($f of $n tests FAIL: $filter)"; fi
@@ -82,7 +84,11 @@ stb_short@s/end else if (j < 2) begin/end else if (j < 1) begin/@test_onewire
 clear_keeps_ctrl@/end else if (clear) begin/,/end else if (wr_ok) begin/ s/ctrl <= 8'd0; pins <= 8'd0;/pins <= 8'd0;/@test_reset_and_clear
 # emode 3 boundaries (test_su_rxs, Hermes review of 5cf765ee): DIVI 0 = 256, sample at the frame end
 rxs_divi0_768@s/ : hn_base) + {9'd0, rx_cy};/ : {(divi == 8'd0), hn_base[8:0]}) + {9'd0, rx_cy};/@test_su_rxs_cadence
-rxs_end_sample_data@s/          s_r <= c_data \&\& !c_end;/          s_r <= c_data;/@test_su_rxs_frames
+# r5: rxs_end_sample_data keeps its edit, which lands in the emode 2 branch (e2r) since the emode 3 line
+# gained its v_lo2 terms; test_su_rxs_frames did not catch it there, test_su_rxs_end_e2 (r5, sub2) does.
+# rxs_end_sample_data_e3 is the edit the control first meant: the frame-end sample of emode 3 taken as data.
+rxs_end_sample_data@s/          s_r <= c_data \&\& !c_end;/          s_r <= c_data;/@test_su_rxs_end_e2
+rxs_end_sample_data_e3@s/          s_r <= c_data \&\& !c_end \&\& !v_lo2 \&\& !v_lo2_q;/          s_r <= c_data \&\& !v_lo2 \&\& !v_lo2_q;/@test_su_rxs_frames
 # G12 symbol bits against a line-mode frame (test_su_line, Hermes (2)): no symbol push while a frame is fed
 sym_tx_during_frame@s/  wire        s_push = sym_tx \&\& sl_v \&\& (f_room || (dt \&\& nb_pop)) \&\& !fb_busy;/  wire        s_push = sym_tx \&\& sl_v \&\& (f_room || (dt \&\& nb_pop));/@test_line_frame_and_symbol_bits
 # 4f direct shift (test_su_fast): one stage only (nb is the peek, as before 4f): bits repeat
@@ -138,7 +144,7 @@ rpt_pop_ignores_repeats@s/  wire        rpop_e = (rpop \&\& (rr_h == 4'd0)) || r
 # RXN (4a): RXN takes the entry only without repeats (its repeats are lost)
 rxn_one_copy@s/  wire        rpop_e = (rpop \&\& (rr_h == 4'd0)) || rxn_pop;/  wire        rpop_e = (rpop \&\& (rr_h == 4'd0)) || (rxn_pop \&\& rr_h == 4'd0);/@test_rxn_batch_pop
 # RXN: SNAP set from the entry after the head
-rxn_snap_wrong@s/else if (rxn_pop) begin snap <= {rhead_h, rhead};/else if (rxn_pop) begin snap <= {rrp ? rqh0 : rqh1, rrp ? rq0 : rq1};/@test_rxn_batch_pop
+rxn_snap_wrong@s/else if (rxn_pop) begin snap <= {rhead_h, rhead};/else if (rxn_pop) begin snap <= {rqhv[2*rrp_n +: 2], rqv[8*rrp_n +: 8]};/@test_rxn_batch_pop
 rpt_no_saturation@s/                         (rr_t != 4'd15) \&\& !(rpop_e \&\& rqc == 1);/                         !(rpop_e \&\& rqc == 1);/@test_rx_repeat_compression
 rpt_merges_any_value@s/({rp_h, rp_d} == r_tail)/1'b1/@test_rx_repeat_compression
 # pair double change flag (SLNK bit 4, 11-26)

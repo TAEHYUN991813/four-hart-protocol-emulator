@@ -1,0 +1,102 @@
+rm -f <home>/jane_sim/ps_hosts_sub2/071825/results.xml
+"make" -f Makefile <home>/jane_sim/ps_hosts_sub2/071825/results.xml
+make[1]: Entering directory '<home>/jane_sim/ps_hosts_sub2/071825/test'
+mkdir -p sim_build/ps
+<home>/jane_sim/iverilog13/bin/iverilog -o sim_build/ps/sim.vvp -s tb_ps -g2012 -DFUNCTIONAL -DNODUMP -I<home>/jane_sim/ps_hosts_sub2/071825/test/../src -f sim_build/ps/cmds.f  <home>/jane_sim/ps_hosts_sub2/071825/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v <home>/jane_sim/ps_hosts_sub2/071825/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v <home>/jane_sim/ps_hosts_sub2/071825/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v <home>/jane_sim/ps_hosts_sub2/071825/test/../src/project.v <home>/jane_sim/ps_hosts_sub2/071825/test/../src/pe_core.v <home>/jane_sim/ps_hosts_sub2/071825/test/../src/pe_pad.v <home>/jane_sim/ps_hosts_sub2/071825/test/../src/pe_tickgen.v <home>/jane_sim/ps_hosts_sub2/071825/test/../src/pe_hart_regs.v <home>/jane_sim/ps_hosts_sub2/071825/test/../src/pe_ffmem.v <home>/jane_sim/ps_hosts_sub2/071825/test/../src/pe_rf.v <home>/jane_sim/ps_hosts_sub2/071825/test/../src/pe_shm.v <home>/jane_sim/ps_hosts_sub2/071825/test/../src/pe_progmem.v <home>/jane_sim/ps_hosts_sub2/071825/test/../src/pe_progmem1k.v <home>/jane_sim/ps_hosts_sub2/071825/test/../src/pe_fifo.v <home>/jane_sim/ps_hosts_sub2/071825/test/../src/pe_capture.v <home>/jane_sim/ps_hosts_sub2/071825/test/../src/pe_hostif.v <home>/jane_sim/ps_hosts_sub2/071825/test/../src/pe_pel.v <home>/jane_sim/ps_hosts_sub2/071825/test/../src/pe_dly.v <home>/jane_sim/ps_hosts_sub2/071825/test/../src/pe_dbg.v <home>/jane_sim/ps_hosts_sub2/071825/test/../src/pe_mbist.v <home>/jane_sim/ps_hosts_sub2/071825/test/../src/pe_mbist_col.v <home>/jane_sim/ps_hosts_sub2/071825/test/../src/pe_pblock.v <home>/jane_sim/ps_hosts_sub2/071825/test/../src/pe_pulse.v <home>/jane_sim/ps_hosts_sub2/071825/test/../src/pe_frule.v <home>/jane_sim/ps_hosts_sub2/071825/test/../src/pe_sym.v <home>/jane_sim/ps_hosts_sub2/071825/test/tb_ps.v
+rm -f <home>/jane_sim/ps_hosts_sub2/071825/results.xml
+COCOTB_TEST_MODULES=test_ps_i2c_at24,test_ps_can_gen COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb_ps TOPLEVEL_LANG=verilog \
+         <home>/jane_sim/iverilog13/bin/vvp -M <home>/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/ps/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <home>/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798150833
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <home>/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_ps_i2c_at24.test_ps_i2c_at24_100k (1/4)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/eeprom24.pe sha256=6e5cedada3afc527 words=109 defines=0
+7416430.00ns WARNING  .._at24_100k.test_ps_i2c_at24_100k ('read not ACKed', 160, [False, False, False])
+                                                         Traceback (most recent call last):
+                                                           File "<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb/regression.py", line 378, in func
+                                                             await with_timeout(f(*args, **kwargs), timeout, self._test.timeout_unit)
+                                                           File "<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 411, in with_timeout
+                                                             res = await First(timeout_timer, trigger)
+                                                           File "<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 203, in _wait
+                                                             return completed[0].result()
+                                                           File "<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                             return cast("Outcome[ResultType]", self._outcome).get()
+                                                           File "<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                             raise self.error
+                                                           File "<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 73, in _wait_callback
+                                                             return await trigger
+                                                           File "<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb/task.py", line 493, in __await__
+                                                             return self.result()
+                                                           File "<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                             return cast("Outcome[ResultType]", self._outcome).get()
+                                                           File "<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                             raise self.error
+                                                           File "<home>/jane_sim/ps_hosts_sub2/071825/test/test_ps_i2c_at24.py", line 139, in test_ps_i2c_at24_100k
+                                                             await run(dut, 100, 16)
+                                                           File "<home>/jane_sim/ps_hosts_sub2/071825/test/test_ps_i2c_at24.py", line 128, in run
+                                                             got += await m.read(base + c, min(128, nbytes - c))
+                                                           File "<home>/jane_sim/ps_hosts_sub2/071825/test/test_ps_i2c_at24.py", line 93, in read
+                                                             assert all(acks), ("read not ACKed", off, acks)
+                                                         AssertionError: ('read not ACKed', 160, [False, False, False])
+7416430.00ns WARNING  cocotb.regression                  test_ps_i2c_at24.test_ps_i2c_at24_100k failed
+7416430.00ns INFO     cocotb.regression                  running test_ps_i2c_at24.test_ps_i2c_at24_400k (2/4)
+18662780.00ns WARNING  .._at24_400k.test_ps_i2c_at24_400k ('read not ACKed', 160, [False, False, False])
+                                                          Traceback (most recent call last):
+                                                            File "<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb/regression.py", line 378, in func
+                                                              await with_timeout(f(*args, **kwargs), timeout, self._test.timeout_unit)
+                                                            File "<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 411, in with_timeout
+                                                              res = await First(timeout_timer, trigger)
+                                                            File "<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 203, in _wait
+                                                              return completed[0].result()
+                                                            File "<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                              return cast("Outcome[ResultType]", self._outcome).get()
+                                                            File "<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                              raise self.error
+                                                            File "<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 73, in _wait_callback
+                                                              return await trigger
+                                                            File "<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb/task.py", line 493, in __await__
+                                                              return self.result()
+                                                            File "<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                              return cast("Outcome[ResultType]", self._outcome).get()
+                                                            File "<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                              raise self.error
+                                                            File "<home>/jane_sim/ps_hosts_sub2/071825/test/test_ps_i2c_at24.py", line 144, in test_ps_i2c_at24_400k
+                                                              await run(dut, 400, 32)
+                                                            File "<home>/jane_sim/ps_hosts_sub2/071825/test/test_ps_i2c_at24.py", line 128, in run
+                                                              got += await m.read(base + c, min(128, nbytes - c))
+                                                            File "<home>/jane_sim/ps_hosts_sub2/071825/test/test_ps_i2c_at24.py", line 93, in read
+                                                              assert all(acks), ("read not ACKed", off, acks)
+                                                          AssertionError: ('read not ACKed', 160, [False, False, False])
+18662780.00ns WARNING  cocotb.regression                  test_ps_i2c_at24.test_ps_i2c_at24_400k failed
+18662780.00ns INFO     cocotb.regression                  running test_ps_can_gen.test_ps_can_gen_250k (3/4)
+18662980.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/can_gen.pe sha256=69646096aa6438d9 words=520 defines=0
+18662980.00ns WARNING  py.warnings                        <home>/jane_sim/ps_hosts_sub2/071825/test/test_ps_can_gen.py:41: DeprecationWarning: Use `signal.value_change` instead.
+                                                            await Edge(self.dut.p0)
+22036180.00ns INFO     cocotb.tb_ps                       PS CAN 250 kbit/s chip->PS id 0xf0 ide 0 data 0ff083e07c1f00ff crc ok True record status 0x81
+22806060.00ns INFO     cocotb.tb_ps                       PS CAN 250 kbit/s chip->PS id 0x1abcdef5 ide 1 data 55aa00ff12345678 crc ok True record status 0x81
+23438060.00ns INFO     cocotb.tb_ps                       PS CAN 250 kbit/s PS->chip id 0xf0 ide 0 ACKed True record status 0x01
+24102060.00ns INFO     cocotb.tb_ps                       PS CAN 250 kbit/s PS->chip id 0x1abcdef5 ide 1 ACKed True record status 0x01
+24137380.00ns INFO     cocotb.regression                  test_ps_can_gen.test_ps_can_gen_250k passed
+24137380.00ns INFO     cocotb.regression                  running test_ps_can_gen.test_ps_can_gen_500k (4/4)
+27268880.00ns INFO     cocotb.tb_ps                       PS CAN 500 kbit/s chip->PS id 0xf0 ide 0 data 0ff083e07c1f00ff crc ok True record status 0x81
+27773160.00ns INFO     cocotb.tb_ps                       PS CAN 500 kbit/s chip->PS id 0x1abcdef5 ide 1 data 55aa00ff12345678 crc ok True record status 0x81
+28159160.00ns INFO     cocotb.tb_ps                       PS CAN 500 kbit/s PS->chip id 0xf0 ide 0 ACKed True record status 0x01
+28551160.00ns INFO     cocotb.tb_ps                       PS CAN 500 kbit/s PS->chip id 0x1abcdef5 ide 1 ACKed True record status 0x01
+28574980.00ns INFO     cocotb.regression                  test_ps_can_gen.test_ps_can_gen_500k passed
+28574980.00ns INFO     cocotb.regression                  ************************************************************************************************
+                                                          ** TEST                                    STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ************************************************************************************************
+                                                          ** test_ps_i2c_at24.test_ps_i2c_at24_100k   FAIL     7416430.00         230.12      32228.71  **
+                                                          ** test_ps_i2c_at24.test_ps_i2c_at24_400k   FAIL    11246350.00         291.30      38607.30  **
+                                                          ** test_ps_can_gen.test_ps_can_gen_250k     PASS     5474600.00          91.55      59800.87  **
+                                                          ** test_ps_can_gen.test_ps_can_gen_500k     PASS     4437600.00          71.82      61785.49  **
+                                                          ************************************************************************************************
+                                                          ** TESTS=4 PASS=2 FAIL=2 SKIP=0                     28574980.00         684.80      41727.35  **
+                                                          ************************************************************************************************
+make[1]: *** [<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: <home>/jane_sim/ps_hosts_sub2/071825/results.xml] Error 2
+make[1]: Leaving directory '<home>/jane_sim/ps_hosts_sub2/071825/test'
+make: *** [<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2

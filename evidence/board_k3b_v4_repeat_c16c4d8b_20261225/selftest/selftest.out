@@ -1,0 +1,42 @@
+== 1 정상 두 구간
+REP_LOOP_END 2026-12-24 21:04:17 searches 12255 ok 12255 wrong 0 unreadable 0 in 3 s (time limit) rc 0
+REP_LOOP_END 2026-12-24 21:04:21 searches 12712 ok 12712 wrong 0 unreadable 0 in 3 s (time limit) rc 0
+BR 6: 탐색 12484, 반복 읽기 12484000
+    lo -24, hi +15, offset -5: 12484 (100.00 %)
+BR 7: 탐색 12234, 반복 읽기 12234000
+    lo -46, hi +38, offset -4: 12234 (100.00 %)
+구간 2, 탐색 24967, 틀림 0, 읽지 못함 0, 반복 읽기 24718000 가운데 다른 값 0, 대조 249/249 잡힘, 걸린 시간 0.00 h
+REP_JUDGE AGREES
+  -> rc 0
+== 2 둘째 구간에 결함 넷
+REP_LOOP_END 2026-12-24 21:04:29 searches 12576 ok 12576 wrong 0 unreadable 0 in 3 s (time limit) rc 0
+REP_LOOP_END 2026-12-24 21:04:33 searches 4409 ok 4405 wrong 3 unreadable 1 in 3 s (time limit) rc 0
+BR 6: 탐색 8492, 반복 읽기 8493000
+    lo -24, hi +15, offset -5: 8492 (100.00 %)
+BR 7: 탐색 8323, 반복 읽기 8323000
+    lo -46, hi +38, offset -4: 8322 (99.99 %)
+    lo -48, hi +38, offset -4: 1 (0.01 %)
+구간 2, 탐색 16985, 틀림 3, 읽지 못함 1, 반복 읽기 16816000 가운데 다른 값 1, 대조 169/169 잡힘, 걸린 시간 0.00 h
+   2-3 7 wrong result lo, hi, offset (-48, 38, -4), the rule gives (-46, 38, -4); lo -48, predicted -46 (+-1); 반복 읽기 n=1000 diff=0, 첫 값이 결과와 다름
+   2-6 6 wrong 반복 읽기 n=1000 diff=1, 첫 값이 결과와 같음
+   2-10 6 wrong round 12: chip bit 0, host read right; result lo, hi, offset (-24, 15, -5), the rule gives (-12, 15, 1); 2 passing coarse runs; 반복 읽기 n=1000 diff=0, 첫 값이 결과와 다름
+   2-14 6 unreadable 판정 줄 45/48, 결과 True, 반복 True, 다른 글 0 줄
+REP_JUDGE DIFFERS
+  -> rc 1
+== 3 답 없음 다섯 번 이어짐
+REP_LOOP_END 2026-12-24 21:04:48 searches 9 ok 4 wrong 0 unreadable 5 in 12 s (5 unreadable searches in a row) rc 3
+REP_JUDGE DIFFERS
+  -> rc 1
+== 4 3.3 V 전류 한도
+REP_LOOP_END 2026-12-24 21:04:49 searches 0 ok 0 wrong 0 unreadable 0 in 0 s (3.3 V current above 1100 mA twice) rc 3
+== 5 STOP 파일
+REP_LOOP_END 2026-12-24 21:04:50 searches 0 ok 0 wrong 0 unreadable 0 in 0 s (STOP file) rc 3
+== 6 하한 미달
+REP_JUDGE TOO_FEW 6,7
+  -> rc 1
+== 7 끊긴 원문
+구간 2, 탐색 13444, 틀림 0, 읽지 못함 1, 반복 읽기 13309000 가운데 다른 값 0, 대조 134/134 잡힘, 걸린 시간 -0.00 h
+원문이 도중에 끊겨 있어 읽을 수 있는 데까지만 센 파일: <tmp>/f/vcp.txt.gz
+   2-731 7 unreadable 판정 줄 9/48, 결과 False, 반복 False, 다른 글 0 줄
+REP_JUDGE AGREES
+  -> rc 0

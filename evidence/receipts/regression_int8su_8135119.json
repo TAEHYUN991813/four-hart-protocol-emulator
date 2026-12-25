@@ -1,0 +1,46 @@
+{
+  "run": "regression_int8su_8135119",
+  "claims": [
+    "C2"
+  ],
+  "proves": "Every cocotb run of the tree at 8135119 (151 runs, 864 tests) on the RTL of src/ 333edc3a: 846 pass, 0 fail, 18 skipped; it replaces regression_int8su_e94d209 as the baseline before the 12-05 freeze.",
+  "date": "2026-11-21T23:41+09:00 to 2026-11-22T04:18+09:00",
+  "commit": {
+    "id": "8135119",
+    "branch": "int8_su_tests",
+    "note": "src/ 333edc3a; against e94d209 the runs added are test_eth_rx_unit, test_rmii_unit, test_shm_unit, test_sht1x, test_zacwire (151 runs instead of 146), and test_mbist, test_mbist_chip, test_petime, test_reset_release have changed tests (only test_mbist changed its count); src/ differs from e94d209 only in src/config.json (2 lines)"
+  },
+  "artifact": {
+    "kind": "RTL simulation",
+    "simulator": "Icarus Verilog 11.0, cocotb 2.0.1 (07_WT/static_k/.venv3p)",
+    "command": "make -B NODUMP=1 <make arguments of run/jobs.txt>, each run in its own copy of test/, twelve at a time in a systemd scope with MemoryMax=32G and nice 10, per process a CPU-time limit of 21600 s and a wall-time backstop of 43200 s (run/modrun_cpu.sh)"
+  },
+  "result": {
+    "summary": "151 runs, 864 tests, 846 pass, 0 fail, 18 skipped (6 need a netlist with SDF, 12 are the halves of the two test_mbist model runs: 16 as in e94d209 and the 2 new MUT6 gap cases of test_mbist on the PDK model); against e94d209 the 5 new runs pass (test_eth_rx_unit 4, test_rmii_unit 3, test_shm_unit 4, test_sht1x 6, test_zacwire 3), test_mbist.fault 10/7/0/3 -> 12/9/0/3 and test_mbist.pdk 10/3/0/7 -> 12/3/0/9, the other 140 runs the same counts; every make exit code 0, no job hit the CPU limit; longest test_tmp102 13,469 s",
+    "runs": 151,
+    "tests": 864,
+    "pass": 846,
+    "fail": 0,
+    "skip": 18
+  },
+  "reproduce": "git archive 8135119 | tar -x -C <tree>; run/regjob_cpu.sh <run folder> <tree> <name> for each line of run/jobs.txt (N at once); tools/regress_summary.py --fixed-tree made summary.tsv",
+  "notes": "summary.tsv by tools/regress_summary.py --fixed-tree: one row per run with the SHA-256 of its log and results.xml inside logs.tar.xz and results_xml.tar.xz. jobs.txt is the job list of 8135119 (tools/ci_shards.py modules() and 151), ordered longest first by the wall times of e94d209. The five runs that failed under Verilator coverage (test_int6_cross, test_mil1553, test_reset_release, test_sdf, test_uart) are given here with their Icarus result; test_sdf runs 3 of its 6 tests on the RTL, the other 3 need a netlist with SDF and are skipped. run/start.txt holds the start time as HH:MM:SS (regress_summary.py reads it so); the run folder 30_INT7_20261115/regress_int8su_8135119 keeps the first form in start_full.txt.",
+  "files": {
+    "regression_int8su_8135119/logs.tar.xz": "47ff526982ffcd09c485c83964b592ecec5bda920a349b614221d78bfe48c11d",
+    "regression_int8su_8135119/results_xml.tar.xz": "e2a552b41bfb188a60753b0f201da179680eb32bb8c8be8519537b35e3d3900e",
+    "regression_int8su_8135119/run/commit.txt": "3adfa960ad5cd6ac5914e44715115d632e40fd2eddf2b4b054b64920cb88547d",
+    "regression_int8su_8135119/run/jobs.txt": "a211113d2d2cd3547f661326759a449ad859baf61259c69e0b723b975b8524ed",
+    "regression_int8su_8135119/run/modrun_cpu.sh": "c13c3d4e88a68376513c2e587269973e726e747f041028ce71dc4bbb0eede52b",
+    "regression_int8su_8135119/run/notes.txt": "68da46109b24b5c57fc98e98c0f9acd89788e940592938129ddef354efc26a76",
+    "regression_int8su_8135119/run/progress.log": "0b2a0231cc308c9251833215f09c305403ec93ca4c33e0180562b280c4ba04d6",
+    "regression_int8su_8135119/run/regjob_cpu.sh": "42ed0cbd4fca58dbc20029386907071767a5bae53eee3d59ace4fb606dac20a2",
+    "regression_int8su_8135119/run/start.txt": "5b7ab2b5e62ee5775675ad90cacbf797b8a87e9142f4a7d96a204855f9ff05e2",
+    "regression_int8su_8135119/summary.tsv": "c14fa91a0c74caaf2f7bc440e42cdd217d8f76d85b71f9dda9631b1653e68e07"
+  },
+  "outside": [
+    {
+      "path": "30_INT7_20261115/regress_int8su_8135119/",
+      "note": "the run folder: logs, results, mods (the per-run copies of test/)"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+ "run": "regression_tree_1507748c",
+ "claims": [
+  "C2"
+ ],
+ "proves": "Every cocotb run of this tree (commit 1507748c; src/, test/, firmware/, host/ and macro/ unchanged since) on its RTL: 187 runs, 1178 tests, 1140 pass, 0 fail, 38 skipped",
+ "date": "2026-12-10T13:18:24+09:00 to 2026-12-10T22:07:21+09:00",
+ "commit": {
+  "id": "1507748c",
+  "branch": "-",
+  "note": "each host ran a git-archive copy of 1507748c (single-commit copy 7033bd71); summary.tsv tree_at_start names the host and run of each row"
+ },
+ "artifact": {
+  "kind": "RTL simulation",
+  "simulator": "Icarus Verilog 11.0, cocotb 2.0.1 (the same on all three hosts)",
+  "command": "make -B NODUMP=1 <make arguments of run/jobs.txt>, each run in its own copy of test/, on linux-mini, window-mini (WSL) and fpga-work"
+ },
+ "result": {
+  "summary": "187 runs, 1178 tests, 1140 pass, 0 fail, 38 skipped; no run ended with a non-zero make status",
+  "runs": 187,
+  "tests": 1178,
+  "pass": 1140,
+  "fail": 0,
+  "skip": 38
+ },
+ "reproduce": "git archive 1507748c | tar -x -C <tree>; in <tree>/test, make -B NODUMP=1 <make arguments> for each line of run/jobs.txt (python3 tools/ci_shards.py run <module> runs one)",
+ "notes": "The runs were split over three machines while window-mini was offline for an hour; a module run on two hosts keeps the run that ended first (run/hosts.tsv). test_thirdparty is the linux-mini run: fpga-work has no cocotbext, and its run there skipped all 14 tests for that reason and is not used. tools/regress_summary.py --fixed-tree made summary.tsv and the archives from the copied results.xml and logs; the host was then written into tree_at_start. The logs and results of the remote runs were copied here for this evidence. run/compare_src_a5e5cff8.tsv compares each of the 187 rows with evidence/regression_src_a5e5cff8 (tests, pass, fail, skip, make status): 0 rows differ (run/compare_src_a5e5cff8.py; a copy with one skip count changed gives 1 row differing). run/hosts.tsv has 187 rows, one per module, none repeated; the two duplicate linux-mini runs stopped on 2026-12-10 gave no row that was not a finished run (rc 0 and its results.xml), and claims_reg_lmwm_1507748c gave none.",
+ "files": {
+  "regression_tree_1507748c/logs.tar.xz": "3e291c5f86d22913840f1bec99fa28d7af84f6508786592b426145c4ca68d488",
+  "regression_tree_1507748c/results_xml.tar.xz": "0105118d7ba731218b912db168ff0c46edb1091f00a1b5a0dd6bb0aca32477e3",
+  "regression_tree_1507748c/run/commit.txt": "7713f64938b12c3f8a1be80401f705d041ec35b825f5f77ac0da6784d06cf127",
+  "regression_tree_1507748c/run/compare_src_a5e5cff8.py": "6394201a033277aa3ea4b1cf309c4dc60f7f2e0f55803273167000d460b4b291",
+  "regression_tree_1507748c/run/compare_src_a5e5cff8.tsv": "d5bc80e05175e936cd04647ec92d5d6c67bcb2c24ea59a052ba3c3e7e515256d",
+  "regression_tree_1507748c/run/hosts.tsv": "ce382da660d1fc8fa976839c746f163971803001e027d2737504d51b63547c1d",
+  "regression_tree_1507748c/run/jobs.txt": "9222fdccba2fd37350dd078a6a60858dc78784e951ab3a38f274e23dda833c65",
+  "regression_tree_1507748c/run/progress.log": "8409bc139d7a2e681dc3e759e3ebda7e7050705ca6fa0ff646ca959306c6eaac",
+  "regression_tree_1507748c/run/start.txt": "312b06d338d15487713496bc9e0db6834959718aa8f3d04b2eaf166d449f3869",
+  "regression_tree_1507748c/summary.tsv": "fea0584a77bf31cfd2eae9a9b950e71d1cecf8eae0899042ffbd1c85ed13757d"
+ },
+ "outside": [
+  {
+   "path": "linux-mini:~/jane_sim/runs/claims_reg_1507748c/, claims_reg_lmwm_1507748c/, claims_reg_tp_1507748c/, window-mini (WSL):~/jane_sim/runs/claims_reg_wm_1507748c/",
+   "note": "the remote run folders"
+  },
+  {
+   "path": "GATE/claims_20261210/FW*_reg_1507748c/",
+   "note": "the fpga-work run folders"
+  }
+ ]
+}

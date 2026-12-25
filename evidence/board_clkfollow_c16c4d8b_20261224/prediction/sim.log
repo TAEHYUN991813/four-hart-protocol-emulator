@@ -1,0 +1,52 @@
+SIM_START 2026-12-24 21:40:52 core 9 nice 19
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '<work>/GATE/v3v4_20261222/board_clkfollow_20261225/sim/mod/test' 들어감
+rm -f results.xml
+COCOTB_TEST_MODULES=test_board_clkfollow COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M <work>/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <work>/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798116056
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <work>/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_board_clkfollow.test_board_clkfollow (1/1)
+   180.00ns WARNING  py.warnings                        <work>/GATE/v3v4_20261222/board_clkfollow_20261225/sim/mod/test/test_board_clkfollow.py:87: ResourceWarning: unclosed file <_io.TextIOWrapper name='<work>/GATE/v3v4_20261222/board_clkfollow_20261225/chip/images_board_clkfollow.json' mode='r' encoding='UTF-8'>
+                                                          img = json.load(open(os.path.join(CF, "chip", "images_board_clkfollow.json")))[key]
+   180.00ns WARNING  py.warnings                        <work>/GATE/v3v4_20261222/board_clkfollow_20261225/sim/mod/test/test_board_clkfollow.py:88: ResourceWarning: unclosed file <_io.TextIOWrapper name='<work>/GATE/v3v4_20261222/board_clkfollow_20261225/chip/cf_echo.pe' mode='r' encoding='utf8'>
+                                                          text = open(os.path.join(CF, "chip", TEXTS[key]), encoding="utf8").read()
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=d661c5eb0ea3dc44 words=6 defines=0
+   180.00ns WARNING  py.warnings                        <work>/GATE/v3v4_20261222/board_clkfollow_20261225/sim/mod/test/test_board_clkfollow.py:64: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(line)
+1083801.93ns INFO     cocotb.tb                          ECHO p 300: 130 edges
+2736738.81ns INFO     cocotb.tb                          ECHO p 1000: 130 edges
+2736738.81ns WARNING  py.warnings                        <work>/GATE/v3v4_20261222/board_clkfollow_20261225/sim/mod/test/test_board_clkfollow.py:88: ResourceWarning: unclosed file <_io.TextIOWrapper name='<work>/GATE/v3v4_20261222/board_clkfollow_20261225/chip/cf_cal.pe' mode='r' encoding='utf8'>
+                                                           text = open(os.path.join(CF, "chip", TEXTS[key]), encoding="utf8").read()
+2736738.81ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=615b702d702a2e9a words=14 defines=0
+6062120.00ns WARNING  py.warnings                        <work>/GATE/v3v4_20261222/board_clkfollow_20261225/sim/mod/test/test_board_clkfollow.py:88: ResourceWarning: unclosed file <_io.TextIOWrapper name='<work>/GATE/v3v4_20261222/board_clkfollow_20261225/chip/clkfollow_tx_board.pe' mode='r' encoding='utf8'>
+                                                           text = open(os.path.join(CF, "chip", TEXTS[key]), encoding="utf8").read()
+6062120.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=2d6646b3cf690537 words=45 defines=0
+7151855.45ns INFO     cocotb.tb                          TRUE MAIN p 107 P_clk 37.1542 edges 64 r_2 +0.576 worst_r i 5 -0.886 (bound 2.312) worst_d i 5 -1.462 (bound 2.188) d_65 -0.712
+8939124.02ns INFO     cocotb.tb                          TRUE MAIN p 1144 P_clk 397.2369 edges 64 r_2 +0.859 worst_r i 5 +1.148 (bound 2.312) worst_d i 3 -1.237 (bound 2.062) d_65 -1.926
+9874085.37ns INFO     cocotb.tb                          TRUE MAIN p 235 P_clk 81.6002 edges 64 r_2 -0.139 worst_r i 14 -1.342 (bound 2.875) worst_d i 56 -2.413 (bound 5.375) d_65 -0.815
+12182533.56ns INFO     cocotb.tb                          TRUE MAIN p 1700 P_clk 590.2996 edges 64 r_2 -0.292 worst_r i 6 -1.491 (bound 2.375) worst_d i 6 -1.198 (bound 2.250) d_65 +1.124
+13383663.54ns INFO     cocotb.tb                          TRUE MAIN p 519 P_clk 180.2150 edges 64 r_2 +1.370 worst_r i 2 +1.370 (bound 2.125) worst_d i 9 -1.505 (bound 2.438) d_65 -1.545
+23548131.39ns INFO     cocotb.tb                          TRUE MAIN p 10079 P_clk 3499.7823 edges 64 r_2 +0.119 worst_r i 9 +1.643 (bound 2.562) worst_d i 9 +1.524 (bound 2.438) d_65 -0.283
+23548131.39ns WARNING  py.warnings                        <work>/GATE/v3v4_20261222/board_clkfollow_20261225/sim/mod/test/test_board_clkfollow.py:88: ResourceWarning: unclosed file <_io.TextIOWrapper name='<work>/GATE/v3v4_20261222/board_clkfollow_20261225/chip/clkfollow_tx_board_ctl.pe' mode='r' encoding='utf8'>
+                                                            text = open(os.path.join(CF, "chip", TEXTS[key]), encoding="utf8").read()
+23548131.39ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=03f49ab4ebd31c86 words=45 defines=0
+24757739.58ns INFO     cocotb.tb                          TRUE CTL p 235 P_clk 81.6002 edges 64 r_2 -0.850 worst_r i 65 -39.665 (bound 6.062) worst_d i 65 -38.815 (bound 5.938) d_65 -38.815
+26545170.75ns INFO     cocotb.tb                          TRUE CTL p 1144 P_clk 397.2369 edges 64 r_2 +0.523 worst_r i 65 -15.403 (bound 6.062) worst_d i 65 -15.926 (bound 5.938) d_65 -15.926
+27852952.84ns INFO     cocotb.tb                          TRUE CTL p 632 P_clk 219.4526 edges 64 r_2 +0.297 worst_r i 65 -29.214 (bound 6.062) worst_d i 65 -29.512 (bound 5.938) d_65 -29.512
+27877560.00ns INFO     cocotb.regression                  test_board_clkfollow.test_board_clkfollow passed
+27877560.00ns INFO     cocotb.regression                  ***************************************************************************************************
+                                                          ** TEST                                       STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ***************************************************************************************************
+                                                          ** test_board_clkfollow.test_board_clkfollow   PASS    27877560.00        1356.97      20543.96  **
+                                                          ***************************************************************************************************
+                                                          ** TESTS=1 PASS=1 FAIL=0 SKIP=0                        27877560.00        1356.99      20543.62  **
+                                                          ***************************************************************************************************
+make[1]: 디렉터리 '<work>/GATE/v3v4_20261222/board_clkfollow_20261225/sim/mod/test' 나감
+SIM_END 2026-12-24 22:03:33 rc 0

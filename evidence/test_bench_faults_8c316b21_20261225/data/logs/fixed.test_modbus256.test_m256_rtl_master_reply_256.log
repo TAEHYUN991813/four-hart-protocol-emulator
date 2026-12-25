@@ -1,0 +1,33 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/pattern_director/t.D9YYsj/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/pattern_director/t.D9YYsj/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/pattern_director/t.D9YYsj/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/pattern_director/t.D9YYsj/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/pattern_director/t.D9YYsj/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/pattern_director/t.D9YYsj/test/../src/project.v /home/th/jane_sim/pattern_director/t.D9YYsj/test/../src/pe_core.v /home/th/jane_sim/pattern_director/t.D9YYsj/test/../src/pe_pad.v /home/th/jane_sim/pattern_director/t.D9YYsj/test/../src/pe_tickgen.v /home/th/jane_sim/pattern_director/t.D9YYsj/test/../src/pe_hart_regs.v /home/th/jane_sim/pattern_director/t.D9YYsj/test/../src/pe_ffmem.v /home/th/jane_sim/pattern_director/t.D9YYsj/test/../src/pe_rf.v /home/th/jane_sim/pattern_director/t.D9YYsj/test/../src/pe_shm.v /home/th/jane_sim/pattern_director/t.D9YYsj/test/../src/pe_progmem.v /home/th/jane_sim/pattern_director/t.D9YYsj/test/../src/pe_progmem1k.v /home/th/jane_sim/pattern_director/t.D9YYsj/test/../src/pe_fifo.v /home/th/jane_sim/pattern_director/t.D9YYsj/test/../src/pe_capture.v /home/th/jane_sim/pattern_director/t.D9YYsj/test/../src/pe_hostif.v /home/th/jane_sim/pattern_director/t.D9YYsj/test/../src/pe_pel.v /home/th/jane_sim/pattern_director/t.D9YYsj/test/../src/pe_dly.v /home/th/jane_sim/pattern_director/t.D9YYsj/test/../src/pe_dbg.v /home/th/jane_sim/pattern_director/t.D9YYsj/test/../src/pe_mbist.v /home/th/jane_sim/pattern_director/t.D9YYsj/test/../src/pe_mbist_col.v /home/th/jane_sim/pattern_director/t.D9YYsj/test/../src/pe_pblock.v /home/th/jane_sim/pattern_director/t.D9YYsj/test/../src/pe_pulse.v /home/th/jane_sim/pattern_director/t.D9YYsj/test/../src/pe_frule.v /home/th/jane_sim/pattern_director/t.D9YYsj/test/../src/pe_sym.v /home/th/jane_sim/pattern_director/t.D9YYsj/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_modbus256 COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_modbus256.test_m256_rtl_master_reply_256$ COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798167570
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns WARNING  py.warnings                        /home/th/jane_sim/pattern_director/t.D9YYsj/tools/su_model.py:40: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/th/jane_sim/pattern_director/t.D9YYsj/tools/../src/pe_pblock.v' mode='r' encoding='utf8'>
+                                                          m = re.search(r"`define PE_SU_RXD (\d+)", open(src, encoding="utf8").read())
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_modbus256.test_m256_rtl_master_reply_256 (1/1)
+                                                            A reply of 256 bytes on the RTL.
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/modbus_master256.pe sha256=fa15f31fa298aca1 words=186 defines=9
+1230180.00ns WARNING  py.warnings                        /home/th/jane_sim/pattern_director/t.D9YYsj/test/test_modbus256.py:701: DeprecationWarning: Use `signal.value_change` instead.
+                                                           await Edge(line)
+11254080.00ns INFO     cocotb.tb                          M256 RTL master longest reply: 8 bytes sent on the 100-clock grid, reply 256 bytes, report 0 with 254 bytes, 1766 us after the line's last bit
+11278700.00ns INFO     cocotb.regression                  test_modbus256.test_m256_rtl_master_reply_256 passed
+11278700.00ns INFO     cocotb.regression                  *******************************************************************************************************
+                                                          ** TEST                                           STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          *******************************************************************************************************
+                                                          ** test_modbus256.test_m256_rtl_master_reply_256   PASS    11278700.00         899.89      12533.48  **
+                                                          *******************************************************************************************************
+                                                          ** TESTS=1 PASS=1 FAIL=0 SKIP=0                            11278700.00         899.92      12532.94  **
+                                                          *******************************************************************************************************
+make[1]: Leaving directory '/home/th/jane_sim/pattern_director/t.D9YYsj/test'

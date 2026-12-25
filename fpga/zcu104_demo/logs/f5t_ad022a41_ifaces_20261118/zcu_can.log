@@ -1,0 +1,39 @@
+can_gen loaded, 250 kbit/s, settings ok
+   0.001 TX request std id=0x100 data=01 23 45 67 89 AB CD EF
+   0.004 REC 81 tx acked         std id=0x100 dlc=8 data=01 23 45 67 89 AB CD EF
+   0.005 TX request ext id=0x10000001 data=01 23 45 67 89 AB CD EE
+   0.008 REC 81 tx acked         ext id=0x10000001 dlc=8 data=01 23 45 67 89 AB CD EE
+   0.009 TX request std id=0x102 data=01 23 45 67 89 AB CD ED
+   0.011 REC 81 tx acked         std id=0x102 dlc=8 data=01 23 45 67 89 AB CD ED
+   0.013 TX request ext id=0x10000003 data=01 23 45 67 89 AB CD EC
+   0.016 REC 81 tx acked         ext id=0x10000003 dlc=8 data=01 23 45 67 89 AB CD EC
+   0.017 TX request std id=0x104 data=01 23 45 67 89 AB CD EB
+   0.019 REC 81 tx acked         std id=0x104 dlc=8 data=01 23 45 67 89 AB CD EB
+   0.021 TX request ext id=0x10000005 data=01 23 45 67 89 AB CD EA
+   0.023 REC 81 tx acked         ext id=0x10000005 dlc=8 data=01 23 45 67 89 AB CD EA
+   0.025 TX request std id=0x106 data=01 23 45 67 89 AB CD E9
+   0.027 REC 81 tx acked         std id=0x106 dlc=8 data=01 23 45 67 89 AB CD E9
+   0.028 TX request ext id=0x10000007 data=01 23 45 67 89 AB CD E8
+   0.031 REC 81 tx acked         ext id=0x10000007 dlc=8 data=01 23 45 67 89 AB CD E8
+   0.032 TX request std id=0x108 data=01 23 45 67 89 AB CD E7
+   0.035 REC 81 tx acked         std id=0x108 dlc=8 data=01 23 45 67 89 AB CD E7
+   0.036 TX request ext id=0x10000009 data=01 23 45 67 89 AB CD E6
+   0.039 REC 81 tx acked         ext id=0x10000009 dlc=8 data=01 23 45 67 89 AB CD E6
+   0.040 TX request std id=0x10A data=01 23 45 67 89 AB CD E5
+   0.042 REC 81 tx acked         std id=0x10A dlc=8 data=01 23 45 67 89 AB CD E5
+   0.044 TX request ext id=0x1000000B data=01 23 45 67 89 AB CD E4
+   0.046 REC 81 tx acked         ext id=0x1000000B dlc=8 data=01 23 45 67 89 AB CD E4
+   0.048 TX request std id=0x10C data=01 23 45 67 89 AB CD E3
+   0.050 REC 81 tx acked         std id=0x10C dlc=8 data=01 23 45 67 89 AB CD E3
+   0.052 TX request ext id=0x1000000D data=01 23 45 67 89 AB CD E2
+   0.054 REC 81 tx acked         ext id=0x1000000D dlc=8 data=01 23 45 67 89 AB CD E2
+   0.055 TX request std id=0x10E data=01 23 45 67 89 AB CD E1
+   0.058 REC 81 tx acked         std id=0x10E dlc=8 data=01 23 45 67 89 AB CD E1
+Traceback (most recent call last):
+  File "pe_demo.py", line 594, in <module>
+    cmd_can(a[1], int(a[2]), int(a[3]), [_can_arg(x) for x in a[4:]])
+  File "pe_demo.py", line 410, in cmd_can
+    chip.fifo_write(can_request(ident, data, ide))
+  File "/home/xilinx/pe_demo/pehost/chip.py", line 314, in fifo_write
+    raise HostTimeout("input FIFO stays full (%d of %d bytes sent)" % (i, len(data)))
+pehost.chip.HostTimeout: input FIFO stays full (4 of 14 bytes sent)

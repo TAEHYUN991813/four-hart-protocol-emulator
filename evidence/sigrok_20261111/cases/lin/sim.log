@@ -1,0 +1,43 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -I/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src -s edge_log -f sim_build/rtl/cmds.f  /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/project.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_core.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_hart_regs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_ffmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_progmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_fifo.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_capture.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_host_spi.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_eth_tx.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_eth_rx.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_pel.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/tb.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/edge_log.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_lin COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_lin_loopback COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /home/th/.local/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -none +edgelog=/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif2/sim/lin/edges.log 
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1794396490
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/.local/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/dash/testing/plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+                                                        Please use the pytest.hookimpl(tryfirst=True) decorator instead
+                                                         to configure the hooks.
+                                                         See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+                                                          @pytest.mark.tryfirst
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_lin.test_lin_loopback (1/1)
+                                                            Both harts on the one wire P0: the chip master talks to the chip slave and to a
+   180.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/test_lin.py:122: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(self.line)
+7097740.00ns INFO     cocotb.tb                          LIN master loopback receive 0x10: status [0] data ['0x4a', '0x55', '0x93', '0xe5'] break 13.0022 delimiter 2.0022 bit 0.99994 header 35.003 nominal bits, response space 0.5042 errors []
+12178320.00ns INFO     cocotb.tb                          LIN master loopback publish 0x11: status [0] data [] break 13.0022 delimiter 2.0022 bit 0.99994 header 35.003 nominal bits, response space 0.0000 errors []
+19347340.00ns INFO     cocotb.tb                          LIN master loopback receive 0x3D classic: status [0] data ['0x12', '0x80', '0x81', '0xfe', '0x7f', '0x0', '0xc3', '0x99'] break 13.0022 delimiter 2.0022 bit 0.99994 header 35.003 nominal bits, response space 0.5042 errors []
+26599120.00ns INFO     cocotb.tb                          LIN master loopback publish 0x3C classic: status [0] data [] break 13.0022 delimiter 2.0022 bit 0.99994 header 35.003 nominal bits, response space 0.0000 errors []
+30132140.00ns INFO     cocotb.tb                          LIN master loopback receive 0x05: status [0] data ['0xff'] break 13.0022 delimiter 2.0022 bit 0.99994 header 35.003 nominal bits, response space 0.5042 errors []
+34167066.27ns INFO     cocotb.tb                          LIN master receive 0x22 from the model: status [0] data ['0x5a', '0xa5'] break 13.0022 delimiter 2.0022 bit 0.99994 header 35.003 nominal bits, response space 0.8917 errors []
+38699240.00ns INFO     cocotb.tb                          LIN master no response 0x20: status [1] data [] break 13.0022 delimiter 2.0022 bit 0.99994 header 35.003 nominal bits errors []
+43623600.00ns INFO     cocotb.tb                          LIN master loopback publish 0x11 classic: status [0] data [] break 13.0022 delimiter 2.0022 bit 0.99994 header 35.003 nominal bits, response space 0.0000 errors []
+43650380.00ns INFO     cocotb.tb                          LIN loopback slave counters (headers, ok, errors) (8, 5, 1)
+43667380.00ns INFO     cocotb.regression                  test_lin.test_lin_loopback passed
+43667380.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                          ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **************************************************************************************
+                                                          ** test_lin.test_lin_loopback     PASS    43667380.00         180.97     241291.08  **
+                                                          **************************************************************************************
+                                                          ** TESTS=1 PASS=1 FAIL=0 SKIP=0           43667380.00         180.99     241269.77  **
+                                                          **************************************************************************************
+VCD info: dumping is suppressed.
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test' 나감

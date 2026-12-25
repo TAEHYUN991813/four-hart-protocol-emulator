@@ -1,0 +1,39 @@
+{
+  "run": "blind3_tcp_echo_20261214",
+  "claims": [],
+  "proves": "Blind round 3, pick 2 (TCP echo): firmware/tcp_echo.pe as a TCP echo server on the 10BASE-T frame buffer against the test model written from RFC 9293, 862, 791, 1071 and 6298 before the firmware; every chip frame of the clean captures checked by tshark, and its negative controls.",
+  "date": "2026-12-13T15:29:23Z to 2026-12-13T16:43Z",
+  "commit": {
+    "id": "ba3bf407",
+    "branch": "blind3/integrate",
+    "note": "ba3bf407 of blind3/integrate, originally 07ee49ab on blind3/fw-tcp_echo; firmware of f54c28fc (here 04fb5e7f); test model c8b827a0 of blind3/models-sub3 (here a6df82b4) and its time-unit correction c49385a4 (here e1f62177)"
+  },
+  "artifact": {
+    "kind": "firmware",
+    "file": "firmware/tcp_echo.pe",
+    "md5": "d9e56284760070172a4b34624e6ea99f",
+    "sha256": "101e92edb4550c10f44d3b002f786ef6efaf49b66f941bfe974a5bc075ead70a"
+  },
+  "result": {
+    "summary": "round: test_tcp_echo 5/6 (retransmit fails only on the test's time unit, failures row 1), test_tcp_echo_bounds 3/3, test_tcp_echo_judgecap 1/1, four planted-bug controls fail as named (test_results.txt); tshark judge PASS on the 9 clean pcap files, FAIL on the one-byte flip and on the txsum control's capture (judge_output.txt). After the model correction test_tcp_echo is 6/6 (heldout/result_tcp_echo.md)",
+    "pass": 9,
+    "fail": 1
+  },
+  "reproduce": "cd test && make -B NODUMP=1 ETH_PB=1 COCOTB_TEST_MODULES=eth_pb_mode,test_tcp_echo (and test_tcp_echo_bounds, test_tcp_echo_judgecap); judge: python3 heldout/judge_tcp_echo_tshark.py <pcap> [--flip]",
+  "notes": "pass and fail count the round's tests in test_results.txt (6 + 3 + 1, one fail). tcp_echo_retransmit_unitfixed_copy.pcap is from a copy with the time unit corrected, before the model session committed the correction.",
+  "files": {
+    "blind3_tcp_echo_20261214/judge_output.txt": "c9fe83196c830bb693deae27bbfa6e23f48bd4705ea3a0c020511b682e52ecae",
+    "blind3_tcp_echo_20261214/pcap/tcp_echo_bounds_fin.pcap": "f401ef4709e61725dfec3551ee1e79110e305b1b6c62f7f549fedca462ec7803",
+    "blind3_tcp_echo_20261214/pcap/tcp_echo_bounds_port.pcap": "92420eb80b4b7b5434bf23a7a769972951e999c7069d8aa44f10ea23232335a0",
+    "blind3_tcp_echo_20261214/pcap/tcp_echo_bounds_window64.pcap": "3a48c6a2105756a41f807f0c15800ebfa467dfa4b21260578225aa6effc73988",
+    "blind3_tcp_echo_20261214/pcap/tcp_echo_errors.pcap": "3e0a35ac92444bff37d071239ebbe68827a85ef695c70399a97fd770e1ba4397",
+    "blind3_tcp_echo_20261214/pcap/tcp_echo_judgecap_clean.pcap": "b9e18261a34102ea26124645604d24897864ef8e5ef96c8b01f2d0055fd34e7e",
+    "blind3_tcp_echo_20261214/pcap/tcp_echo_judgecap_ctl_txsum.pcap": "e84efe69841674d94bf3e56c32362ac7a84264f0c94282bc0eb0902cd146ce30",
+    "blind3_tcp_echo_20261214/pcap/tcp_echo_resets.pcap": "93202e06e3254f7d6c1a757f4f5721a863930705b0b6c8afce1acd70145db912",
+    "blind3_tcp_echo_20261214/pcap/tcp_echo_retransmit_unitfixed_copy.pcap": "785ee7c2a7fd663105f4bdfdf9fb7c6b1712ebb08c7530bbfe859164554947f6",
+    "blind3_tcp_echo_20261214/pcap/tcp_echo_session.pcap": "1efd518da161cd1de0b6fc4ae86b2bebb03a9ffc4aa7315ea1120eca0a252366",
+    "blind3_tcp_echo_20261214/pcap/tcp_echo_session_flip1byte.pcap": "eab6fb6538fe54f4131aaaa5138d4e90812a15fb9b3985a7c1410fde04f68532",
+    "blind3_tcp_echo_20261214/pcap/tcp_echo_window.pcap": "1e34865b72abdd7835c771ec301ddd682281c051b5af31527dfeeea8c9765409",
+    "blind3_tcp_echo_20261214/test_results.txt": "0096807264b7edf8590fd15e6d0346020b3df82b9b727c8666bf2d7bc872151b"
+  }
+}

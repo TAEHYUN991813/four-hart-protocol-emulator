@@ -1,0 +1,15 @@
+; bring-up 의 프로토콜 핀 loopback 단계에서 호스트가 준 출력값과 enable 값을 P0~P7 에 걸고 칩이 읽은 핀 값을 돌려주는 펌웨어
+; Host sends two bytes: output bits, enable bits. Reply: the pins as the chip reads them
+; after the pad registers (two clocks for a push-pull high from release) and the
+; two-flip-flop synchronizer have settled.
+loop:   rxb r0
+        rxb r1
+        wrp r0
+        woe r1
+        nop
+        nop
+        nop
+        nop
+        rdp r2
+        txb r2
+        jmp loop

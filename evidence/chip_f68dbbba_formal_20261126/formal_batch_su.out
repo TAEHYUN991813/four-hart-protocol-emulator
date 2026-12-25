@@ -1,0 +1,59 @@
+HEAD f68dbbba22b287dfa1089f5fdf00b490bd5ccef0
+src_tree: 8b881e5c7c9bd3a778af6cd5222f0f1c4535e9ac
+src_head: f68dbbba22b287dfa1089f5fdf00b490bd5ccef0
+src_dirty: n
+md5 ../src/RM_IHPSG13_1P_1024x16_c2_bm_bist.v: d13f6a6df012ff13335c8156779c1bf8
+md5 ../src/RM_IHPSG13_1P_512x16_c2_bm_bist.v: 18cf1c7fe2b4bd3b475b4d97575ebd3a
+md5 ../src/config.json: ac5ce5b091d884f3381fd66f2b55ec24
+md5 ../src/pdn_cfg.tcl: c1651b38281621e4eaf8b13e2bcf79c4
+md5 ../src/pe_capture.v: 9d5ba24ab0bc3f749c6ef1aeba4844a2
+md5 ../src/pe_core.v: 2fe494d0a0e1b3ef153f2a472996e749
+md5 ../src/pe_dbg.v: 4b63644c7d9028d03eb4fab0c1ed1c43
+md5 ../src/pe_dly.sdc: c75433b385adf93a7f6d2673661f30d6
+md5 ../src/pe_dly.v: fe05f72cafd27eca00e40788e41eb6d6
+md5 ../src/pe_dly_pnr.sdc: 1dd4dea48801188c36bffe1a9b865c44
+md5 ../src/pe_eth_rx.v: 2e8a062c20de7839705dc3a6ac2c34b2
+md5 ../src/pe_eth_tx.v: f5f6b48aecddd14aca6b08433cfa15d3
+md5 ../src/pe_ffmem.v: 0b5e7dd5cac2d4f29be0a6f558d4b773
+md5 ../src/pe_fifo.v: b52a78d13a1c2147a2b9b8f8751a49bc
+md5 ../src/pe_frule.v: 669f3f90f21e47d17b5151902acd01be
+md5 ../src/pe_hart_regs.v: a74c15109bd7e95dac3bc66d5f399ea5
+md5 ../src/pe_host_spi.v: 9c4a3d9c9188265bffe30eadddce8d5c
+md5 ../src/pe_mbist.v: 0b921522b970f447a06dd4b7daa6f3aa
+md5 ../src/pe_mbist_col.v: 917c021e8a180be81c9b6a417bb27b36
+md5 ../src/pe_pad.v: 18ebfb895285510d9babe95ec68e4e34
+md5 ../src/pe_pel.v: 7b664a4d0e9876f5d31cf1c46057458d
+md5 ../src/pe_progmem.v: 8c790bdd8710cf62f2aae519cce96bae
+md5 ../src/pe_progmem1k.v: 41a5bc048eeade507caa01a5579a719e
+md5 ../src/pe_pulse.v: 80db7a7bd7f47454f99b83b054b3c589
+md5 ../src/pe_rf.v: d1109537b8c6e8e2206076d21fef5a2c
+md5 ../src/pe_rmii.v: 528a772a80ac164886de8e4fa7d0f356
+md5 ../src/pe_shm.v: 9e0984858a6850b3692c6387c9345cdd
+md5 ../src/pe_spw.v: 1eaead1a9449450beb649977879e5845
+md5 ../src/pe_su.v: 4b8176739a23f47c031095911a12e717
+md5 ../src/pe_sym.v: dfe72d2d5dd2f56545c2bab588bff09a
+md5 ../src/pe_tickgen.v: 8aaa561ea575389dae7ea8acc75152bb
+md5 ../src/pe_usb_fs.v: 1c2041308c396b7654cfe9df695a666a
+md5 ../src/project.v: 51d0d4fd6a9c9313faf94383f459e4a7
+md5 pe_su_props.sv: aa7a047e0c83d6639167e8e0027401c4
+md5 run_formal_su.sh: 9d098797b5e2b4ab404edcf16a6f1ae2
+md5 mutant_lib.sh: ffe11e3b5d6fe3b758fae70130cc671c
+SU_KIND PASS (k-induction depth 4, induction in step 2)
+SU_BMC PASS depth=20 (properties 1 to 4)
+SU_BMC_STUFF PASS depth=20 (with the stuffing property)
+MUTANT 1 caught (kind): wire \[7:0\] up_first   = ~pin_oe
+MUTANT 2 caught (kind): wire \[7:0\] down_first =  pin_oe
+MUTANT 3 caught (kind): wire on  = en \&\& (mode != M_OFF) \&\& !clear;
+MUTANT 4 caught (kind): if (tpop) trp <= trp + 1'b1;
+MUTANT 5 caught (kind): wire        rspace = !rfull
+MUTANT 6 caught (kind): if (rp_v \&\& !rspace \&\& !fb_rx \&\& !fr_drop) over <= 1'b1;
+MUTANT 7 caught (kind): ucnt  <= ucnt - 9'd1;
+MUTANT 8 caught (kind): xc    <= acc_rs ? f0_c : f_c;
+MUTANT 9 caught (bmc):  \& ~rel_first;
+MUTANT 10 caught (kind):  nb_kind <= 2'd0;
+MUTANT 11 caught (bmc): wire unit2    = hm
+MUTANT 12 caught (bmc): wire seg_last = ph
+MUTANT 13 caught (bmc): wire       need_st = st_on \&\& (run_a == stn);
+logs: logs/su_20261126_142814
+SU_ALL PASS
+EXIT 0

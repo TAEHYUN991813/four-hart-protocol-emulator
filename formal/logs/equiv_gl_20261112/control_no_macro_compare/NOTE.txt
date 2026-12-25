@@ -1,0 +1,8 @@
+Control of the control, 2026-11-12: the int3 mutant xor_xnor_capaddr0 (_20419_ xor2_1 -> xnor2_1, capmem_addr[0],
+whose only load is A_ADDR[0] of u_capmem.u_sram) proved with a copy of formal/run_equiv_gl.sh in which the line
+  assign bad = (compare & (<chip pins differ>)) | (<macro pins differ>);
+was changed to
+  assign bad = (compare & (<chip pins differ>));
+(the printed "compared from step 0" lines come from the unchanged print statements). Result: PASS, 195 s.
+With the macro pin comparison (the committed script) the same copy fails at step 0 (mutants_int3/xor_xnor_capaddr0).
+So with the macros cut, a fault on a macro input path is caught by the macro pin comparison and by nothing else.

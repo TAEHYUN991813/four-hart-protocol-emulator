@@ -1,0 +1,64 @@
+{
+  "run": "board_soak_v2_8h_20261222",
+  "claims": [
+    "C7"
+  ],
+  "proves": "Eight hours on the ZCU104 with the v2 bits b9921653 (demo) and 278a2d1c (replayer): 55 cycles in 488 minutes, each the C2 pin-flag test and the replay rows 055_jtag_idcode and 000_abz, all 55 of 55 PASS, on the fifth start; the four earlier starts ended on the judge, the cable server and the monitor rule, not on a chip output",
+  "date": "2026-12-22T19:20+09:00 to 2026-12-23T07:03+09:00 (r4 2026-12-22T22:55+09:00 to 2026-12-23T07:03+09:00)",
+  "commit": {
+    "id": "6b7d6b93",
+    "branch": "v2",
+    "note": "the bits of board_v2_b9921653_20261222 (RTL of src/ a3aca5e2 on the rebuilt Y0 to Y3 placement)"
+  },
+  "artifact": {
+    "kind": "FPGA emulation (ZCU104), not a chip",
+    "bits": [
+      "b9921653",
+      "278a2d1c"
+    ]
+  },
+  "result": {
+    "summary": "r4 SOAK_END PASS 8h cycles_ok 55 infra_retry 0 pl_reread 0 elapsed_min 488 max_vccint_mA 4750; GATE_RETRY 4 (c7, c15, c18, c22, cs_server initialization); VCCINT 4,125 to 4,750 mA; PS 48.3 C, PL 51.2 C at most. Earlier starts: r1 0 cycles (judge defect), r2 8 and 2 cycles (pin read got no value, cs_server), r3 11 cycles (monitor read the PL state write during a bit load as a fault)",
+    "cycles": 55,
+    "minutes": 488,
+    "gate_retry": 4
+  },
+  "reproduce": "the soak scripts are in each start's archive (05_scripts); they need the ZCU104, the second board and the STM32G474 bench of board_v2_b9921653_20261222",
+  "notes": "Each cycle loads both bits again; no SWD, CAN or Ethernet peer takes part, so this covers less than the v1 eight-hour run board_soak_45bdd3f5_20261208 (FAIL), which it does not replace. The raw captures and the per-cycle copies of the scripts stay outside the repository; attempts/<start>_not_packed.sha256.xz lists them. In every cycle the replay clean-up's chip-stop command did not run (quoting error in run_replay_v2_y03.sh, after the verdict); in cycle 11 the idle step of the second board failed once on the cable server. Pre-registration and its additions with OpenTimestamps proofs: prereg/.",
+  "outside": [],
+  "files": {
+    "board_soak_v2_8h_20261222/README.md": "aa5f300e30615a28fae9c030f12502982590b23fad39ee6cf94580abdcff6f28",
+    "board_soak_v2_8h_20261222/prereg/PREREG_SOAK_V2.md": "9bdcf5bfdaee04da80b8b7361f9c8f69c70b776af5909f64ab56defb5a60a946",
+    "board_soak_v2_8h_20261222/prereg/PREREG_SOAK_V2_ADD1.md": "2b1c0930b77845abb9389c34b9e60306dbc9446e2b911b190cc283ce54a523e8",
+    "board_soak_v2_8h_20261222/prereg/PREREG_SOAK_V2_ADD2.md": "a5ffea45fb1f4126ab800fd7c220c7cc10a7f93607e1f2241527b8f30e812158",
+    "board_soak_v2_8h_20261222/prereg/PREREG_SOAK_V2_ADD3.md": "cbf44c9976d7ac8751558787fa4543c7f6be45a48f488b1b163faa522a200751",
+    "board_soak_v2_8h_20261222/prereg/PREREG_SOAK_V2_ADD4.md": "daa230950162993abfd1f9e0bd76169f46e954f4c1c504be0fce6d9298a89f95",
+    "board_soak_v2_8h_20261222/prereg/RESULT_soak_v2.md": "9e286261ce542edbdab5ed2be6ad6e9665c97d5da7ee2216c658b94504f95427",
+    "board_soak_v2_8h_20261222/prereg/RESULT_soak_v2.md.ots": "5341899d9fe742a940ba6dec64a35dc5d782c4442c02d92e0f819f5b42d665e2",
+    "board_soak_v2_8h_20261222/prereg/SHA256SUMS_soak_v2.txt": "7366a0a85f03f88058953473d1778e289fcb1f67c93ae79c9e9ab8cbc2cd6b85",
+    "board_soak_v2_8h_20261222/prereg/SHA256SUMS_soak_v2.txt.ots": "a577a6fc8ae5f23ea72306056ab0e2d06742e7027f9a13ea2fb83621acbc284c",
+    "board_soak_v2_8h_20261222/prereg/SHA256SUMS_soak_v2r1.txt": "51e3518f236c01c0a5f8b4977707000c51be32366b1eee910de1a8ddf309f4c9",
+    "board_soak_v2_8h_20261222/prereg/SHA256SUMS_soak_v2r1.txt.ots": "2863ebf6a9c02f98841a4653969a469678c274660c2db58209a1eaab7d0ead39",
+    "board_soak_v2_8h_20261222/prereg/SHA256SUMS_soak_v2r2.txt": "44b77bcdb43036c072681017828c98584153f52a8c5afafcffba17a0c3b7c8b2",
+    "board_soak_v2_8h_20261222/prereg/SHA256SUMS_soak_v2r2.txt.ots": "993f24f73eac3b3eb55e1919e994f077c5f26e39b34960b5a1bb62018ef58905",
+    "board_soak_v2_8h_20261222/prereg/SHA256SUMS_soak_v2r3.txt": "0c32ddb1b65f666c7b3d136c7bf054502e5044812b361bc35860acd6db65db78",
+    "board_soak_v2_8h_20261222/prereg/SHA256SUMS_soak_v2r3.txt.ots": "fd2144781700f7578739479c20ea851c738778c17fcb7a4ea588bd2ccf505e97",
+    "board_soak_v2_8h_20261222/prereg/SHA256SUMS_soak_v2r4.txt": "9bf649cba7559a070de6151154dea77ecb956f6df223f45df6ecc79d1100e3cb",
+    "board_soak_v2_8h_20261222/prereg/SHA256SUMS_soak_v2r4.txt.ots": "cab1b19d73f7a0ae9583325d85848dbc5cc74165f45ce85ec0a69f435298d236",
+    "board_soak_v2_8h_20261222/attempts/soak_v2r1_20261222_1919.tar.xz": "eae3e5d747d4f21b24d215a0deb11c87ad2643c3b37b9bff6983594cbf9caa1f",
+    "board_soak_v2_8h_20261222/attempts/soak_v2r1_20261222_1919_not_packed.sha256.xz": "652d1edda1464cfdda695b23da964f6e8a692a91ab460a51b49599269cf15cf7",
+    "board_soak_v2_8h_20261222/attempts/soak_v2r1_20261222_1919_steps.log": "107f66c10c3a2c99bc3ce73dc601a9521954201432370bce8408789175c8df79",
+    "board_soak_v2_8h_20261222/attempts/soak_v2r2_20261222_1925.tar.xz": "3d7535eef664515454ce7c9caf6250d29ba22c2e861712cb3daa970dc9a39c17",
+    "board_soak_v2_8h_20261222/attempts/soak_v2r2_20261222_1925_not_packed.sha256.xz": "e82012fc372aee25af366be0b98c9307d84a3cec528b98370c6e32030b0310c6",
+    "board_soak_v2_8h_20261222/attempts/soak_v2r2_20261222_1925_steps.log": "567a1bed2daa498b0df4305d85a996386995a3ef388f46dcc588d2e1abc0efc8",
+    "board_soak_v2_8h_20261222/attempts/soak_v2r2_20261222_2037.tar.xz": "5048abd6bef76424258284958df468b9a113d72f1454956c6c90adc3f88a1cb0",
+    "board_soak_v2_8h_20261222/attempts/soak_v2r2_20261222_2037_not_packed.sha256.xz": "b2cc7d364e5432190dd41e9f3d63448dc660970c1382d41082192867d7468c54",
+    "board_soak_v2_8h_20261222/attempts/soak_v2r2_20261222_2037_steps.log": "14856736dd965dccf68775c54b5d8e97c6d7d63054e4ab384e4df4cd17a11d34",
+    "board_soak_v2_8h_20261222/attempts/soak_v2r3_20261222_2115.tar.xz": "1919d4b6cc6689534cb18d4ac35fdcfe8c528dd1d4fb92d5a1a105e2c0a45a96",
+    "board_soak_v2_8h_20261222/attempts/soak_v2r3_20261222_2115_not_packed.sha256.xz": "d69f0493dd48bfee10ffd856e048e9ebd5186b8d10f05c5e4eb0ef672ceceab8",
+    "board_soak_v2_8h_20261222/attempts/soak_v2r3_20261222_2115_steps.log": "4bfbac7c92e295de89fe14918c052f034572c100104433b43c50076072a0b10d",
+    "board_soak_v2_8h_20261222/attempts/soak_v2r4_20261222_2254.tar.xz": "e1aaa61d4f497b1c5b591d66afaa7f00f2b8381789fdabb9cb3cb2ab19b4e78f",
+    "board_soak_v2_8h_20261222/attempts/soak_v2r4_20261222_2254_not_packed.sha256.xz": "1123f65f575cfba664bc1e5010f84d7c04131fb700e6c770d98c8c320267ad78",
+    "board_soak_v2_8h_20261222/attempts/soak_v2r4_20261222_2254_steps.log": "23cf171536337f6d0981bcddc4e4bd39556e81d12505ffae534a279ff67572d4"
+  }
+}

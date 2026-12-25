@@ -1,0 +1,58 @@
+{
+  "run": "board_spi24h_analysis_0eeefc8d_20261123",
+  "claims": [
+    "C7"
+  ],
+  "proves": "An extra SCK edge between transfers, on the SCK line the chip releases (2.49 V there), is counted as a clock by an STM32G474 SPI slave without NSS and shifts that whole transfer by one bit; a slave with hardware NSS ignores the same event and every byte is right: the shape of the 12 wrong MISO transfers of the 24-hour run. Two 30-minute samples with one event each; the cause of the 24-hour errors is not shown.",
+  "date": "2026-11-23T16:00:23+09:00 to 2026-11-23T17:03:11+09:00",
+  "commit": {
+    "id": "a1f8932",
+    "branch": "int8_su_tests",
+    "note": "bit 0eeefc8d built from a worktree of e28ae09 (src/ 333edc3a), PADS bit 17. G474 firmwares g474_spi_probe.bin (B1), g474_spi_count.bin (B2), g474_spi_nss_count.bin (B4), judges judge_count.py and judge_nss.py and the predictions of fpga/zcu104_demo/g474_spi_slave, committed and time-stamped before the runs (sub3/spi24h 9dbf9c3, 7339cc2 OTS 15:58:40 KST; 4f9262c, cd1e74e OTS 16:04 KST, before B4 at 16:32); the copies run are byte for byte those files. Run by the director's session."
+  },
+  "artifact": {
+    "kind": "FPGA bitstream",
+    "file": "02_FPGA_BUILD/zcu104_demo_int8su_spis_e28ae09/zcu104_demo.bit",
+    "md5": "0eeefc8d7c914201bb3085b476621719",
+    "sha256": "e722247ddf42f37734acbc5419a428047743c3790c87b49c6b4304283a3df235"
+  },
+  "result": {
+    "summary": "B1: released SCK 2,505 mV (2.489 V with VDDA 3.279 V, 0.76 VDD), CS 3,300 mV; neither supports nor contradicts the predicted premise (1.0 to 2.3 V fits, 2.6 V or more contradicts). B2 (slave without NSS): COUNT_JUDGE H1_CONTRADICTED as printed; G474 33,376 of 33,377 right, the one other (first transfer) with extra 1 and delayed one bit; board LONG 33,137 of 33,137; the board's map run 0 DIFF has the same shift k = 1, outside the judge's scope (NOTE_judge_scope.txt). B4 (slave with hardware NSS): NSS_JUDGE AGREES, 33,351 lines wrong 0, one line with extra 1 (first transfer) and right bytes; board LONG 33,111 of 33,111.",
+    "pass": 2,
+    "fail": 1
+  },
+  "reproduce": "In fpga/zcu104_demo/g474_spi_slave: python3 judge_count.py <vcp_b2.txt> evidence/board_spi24h_analysis_0eeefc8d_20261123/b2/board_b2.log and python3 judge_nss.py <vcp_b4.txt> evidence/board_spi24h_analysis_0eeefc8d_20261123/b4/board_b4.log, after unpacking b2/vcp_b2.txt.xz and b4/vcp_b4.txt.xz.",
+  "notes": "pass counts B1 (a measurement against its prediction, which neither supports nor contradicts) and B4 (AGREES); fail counts B2, whose frozen judge printed H1_CONTRADICTED because it compares the G474's extra edges with the board's LONG phase only, while the one event lies in the map phase before it (the director's reading in b2/NOTE_judge_scope.txt, the verdict kept as printed). VCP logs packed with xz (MD5 of the text: vcp_b2.txt 3b66434f, vcp_b4.txt f3600e6a); the G474 flash before B1 packed with xz (597cf565). Times are PC times (KST); the board's own clock in its logs is not set.",
+  "files": {
+    "board_spi24h_analysis_0eeefc8d_20261123/b1/logs/drand_at_start.json": "ad6bfa16de62e387c3db6ce34fb714b12dbb66a9ac95a5527cdfa65b613a78e8",
+    "board_spi24h_analysis_0eeefc8d_20261123/b1/logs/flash_backup.log": "923f52c813fed638d4ba4deb9c425e19c8b5b2e041d00ae9c89290510dc4ec59",
+    "board_spi24h_analysis_0eeefc8d_20261123/b1/logs/flash_probe.log": "b226fb77e75267e165e30e713a04c882fc38f16071b4774dc3b23bc29e5cf824",
+    "board_spi24h_analysis_0eeefc8d_20261123/b1/logs/g474_flash_before_b1.bin.xz": "d1cf08b588f9c6439472ebacf5e3fa27e71fcf79bf9086c3b87088bfe5e4f362",
+    "board_spi24h_analysis_0eeefc8d_20261123/b1/logs/run_time.txt": "9325c0e4b9d20a0c07faefcb9333fb6be28a8ecce0c3dd5c35a63039e3b18902",
+    "board_spi24h_analysis_0eeefc8d_20261123/b1/run/b1_board.py": "c0f7a7c5e05f469f078184206855880289dcb3c12b6a7cb2195b2c83f4d49b1c",
+    "board_spi24h_analysis_0eeefc8d_20261123/b1/run/drive_b1.py": "b62af6472c4256871619c8dfb80ead8c442a4ac3596fca96e5bd38da2cc4ea40",
+    "board_spi24h_analysis_0eeefc8d_20261123/b1/run1/drive.log": "9ac60a274328fe90591557460c0218c7de6666ae4a8d2f4efd7faa849cf94cd5",
+    "board_spi24h_analysis_0eeefc8d_20261123/b1/run1/vcp.txt": "43bb0cf8960648e11bc54e7e682905c60a0bb6ceec93f7223903f73a3641dea9",
+    "board_spi24h_analysis_0eeefc8d_20261123/b1/run1/vdda_note.txt": "8561cfdf2ff98e131c8c4cdbb66efd40d1183a2e2aab99128bc38d1daaf2420e",
+    "board_spi24h_analysis_0eeefc8d_20261123/b2/NOTE_judge_scope.txt": "502efd78527483e399da174ced51236542b69faaf24e64081a244679492e17f9",
+    "board_spi24h_analysis_0eeefc8d_20261123/b2/board_b2.log": "528f83eabdd17bd27f59a730fe98ccd6d22045cbae8604101a843258e1f3b2b1",
+    "board_spi24h_analysis_0eeefc8d_20261123/b2/judge.txt": "f849b97f1c8a41f0c4493781ee301b21917bf2dd703e6446aa95dbee78750132",
+    "board_spi24h_analysis_0eeefc8d_20261123/b2/logs/drand_at_start.json": "3ec64bc3c0d70a21885362c7ea5e00292cf3ce16939c2a69f2349d93b600987b",
+    "board_spi24h_analysis_0eeefc8d_20261123/b2/logs/flash_count.log": "6b47c9bc0dbc6049cd8fbf200d97be4fc9e28f7999a8b249646ef5bfc75fe7d3",
+    "board_spi24h_analysis_0eeefc8d_20261123/b2/logs/run_time.txt": "147151e2fe872fccb8e0c477f8e542c425178e605f8f67caccf2f471eedb4b63",
+    "board_spi24h_analysis_0eeefc8d_20261123/b2/run/su_spi_weekend.py": "a830a48dce1ad19367c1806779b04a3f4be9fb48d79493cf898c5f1077824135",
+    "board_spi24h_analysis_0eeefc8d_20261123/b2/run/vcp_logger2.py": "bb5a60942f59448cd45c421ae7a357f02af07c7187cfbc58a13f4bd1b6281a29",
+    "board_spi24h_analysis_0eeefc8d_20261123/b2/vcp_b2.txt.xz": "0592b773a9ea74d2cff7ff01224142eb77b6684df549e5f0a21133d846c98aca",
+    "board_spi24h_analysis_0eeefc8d_20261123/b4/board_b4.log": "f7defaa9fb4afbfa4332442147bb2a72cbc1a29f4b0d73af50f7531d37e9e5e6",
+    "board_spi24h_analysis_0eeefc8d_20261123/b4/judge.txt": "2e659bcdc6e393e273c95b95eae07b7dcacb11c2272747af4a33ded0074d3020",
+    "board_spi24h_analysis_0eeefc8d_20261123/b4/logs/drand_at_start.json": "8f216b2769ab75a0681c7681c257b5b3f8d6b59a4039ff79be12f33eb949001c",
+    "board_spi24h_analysis_0eeefc8d_20261123/b4/logs/flash_nss.log": "1e30165ea2ada5264a298ea4501b4114ed24969a0d101100b5e66d12e6bc349d",
+    "board_spi24h_analysis_0eeefc8d_20261123/b4/logs/run_time.txt": "61f0ef2474e286269258659fefdfb2c9320839b669b27247e3da88db9bfc7dec",
+    "board_spi24h_analysis_0eeefc8d_20261123/b4/run/vcp_logger2.py": "bb5a60942f59448cd45c421ae7a357f02af07c7187cfbc58a13f4bd1b6281a29",
+    "board_spi24h_analysis_0eeefc8d_20261123/b4/vcp_b4.txt.xz": "d8748f2fb2ca7d0612b66b378412d4a12c1eb296c9fbc09167ca195203b16a7b",
+    "board_spi24h_analysis_0eeefc8d_20261123/bitstream.sha256": "2322aba27c4a21f07475c2065f5ed7caaf298d715dcdf1150de45ea1b95eaae4",
+    "board_spi24h_analysis_0eeefc8d_20261123/built_from.txt": "c5b30b125460e9568eea181eea666acb95ac07e0c4b0eed16fd3ed122a30835c",
+    "board_spi24h_analysis_0eeefc8d_20261123/summary.md": "d9465210834c6ba98e40d53abb23faeac7e78dc23683c83f6b77c354c9beba61"
+  },
+  "outside": []
+}

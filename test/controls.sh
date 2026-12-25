@@ -27,11 +27,13 @@ one() {
   for d in $links; do ln -s "$ROOT/$d" "$T/$d"; done
   mkdir "$T/test"; cp "$ROOT"/test/*.py "$ROOT"/test/tb.v "$ROOT"/test/Makefile "$T/test/"
   ( cd "$T/test" && timeout 7200 make -B COCOTB_TEST_MODULES="$mod" COCOTB_TEST_FILTER="$filter" > "$LOG/$name.log" 2>&1 )
+  local rc=$?
   local x="$T/test/results.xml" n=0 f=0
   [ -f "$x" ] && { n=$(( $(grep -c "<testcase" "$x") - $(grep -c "<skipped" "$x") )); f=$(grep -c "<failure" "$x"); }
   rm -f "$T/test/tb.fst"
   # a planted bug that does not compile proves nothing: no simulator image means BUILD_ERROR
-  if ! compgen -G "$T/test/sim_build/*/sim.vvp" > /dev/null; then echo "CONTROL $name BUILD_ERROR (no sim.vvp; see $LOG/$name.log)"
+  if [ "$rc" -eq 124 ]; then echo "CONTROL $name TIME_LIMIT (stopped by timeout, no verdict; see $LOG/$name.log)"
+  elif ! compgen -G "$T/test/sim_build/*/sim.vvp" > /dev/null; then echo "CONTROL $name BUILD_ERROR (no sim.vvp; see $LOG/$name.log)"
   elif [ "$n" -eq 0 ]; then echo "CONTROL $name NO_TESTS (no selected test ran: $mod $filter; see $LOG/$name.log)"
   elif [ "$f" -gt 0 ]; then echo "CONTROL $name caught ($f of $n tests FAIL: $mod $filter)"
   else echo "CONTROL $name SURVIVED ($f of $n tests FAIL: $mod $filter)"; fi
@@ -98,7 +100,10 @@ shm_no_zero_fill@pe_shm.v@s/      if (init) ic <= ic + 8'd1;/      ic <= 8'd128;
 # Reset synchronizer (project.v): the blocks' reset released by rst_n itself, or one edge early
 reset_no_sync@project.v@s/negedge rst_s)/negedge rst_n)/;s/if (!rst_s)/if (!rst_n)/;s/(rst_s),/(rst_n),/@test_reset_sync@test_release_sweep_internal_reset_on_clock_edge
 reset_one_stage@project.v@s/      rst_s <= rst_m;/      rst_s <= 1'b1;/@test_reset_sync@test_release_sweep_internal_reset_on_clock_edge
-reset_no_sync_state@project.v@s/negedge rst_s)/negedge rst_n)/;s/if (!rst_s)/if (!rst_n)/;s/(rst_s),/(rst_n),/@test_reset_release@test_release_time_sweep_state
+# reset_no_sync_state (the same edit, judged by test_reset_release test_release_time_sweep_state) is out
+# since r5: its test saw the edit through u_usb.ph, the one register whose value depended on the release
+# time, and u_usb left the design on 2026-11-30; on 8c316b21 the state test passes with the edit (rerun of
+# 2026-12-24 on fb566984). The edit itself is still caught, by reset_no_sync above.
 reset_one_stage_exposure@project.v@s/      rst_s <= rst_m;/      rst_s <= 1'b1;/@test_reset_release@test_first_clock_exposure
 # STATUS revision byte and dropped-write flag (pe_hostif.v)
 st_rev_filler@pe_hostif.v@s/4'd11:   tx_next = RTL_REV;/4'd11:   tx_next = 8'h50;/@test_status_ext@test_rtl_revision_byte
@@ -261,7 +266,9 @@ su_other_keeps_rd@pe_core.v@/if (!su_mine) begin/,/end else if (su_stall) begin/
 su_sel_bit4_lost@pe_core.v@s/assign su_sel   = {ins\[5\], ins\[3:0\]};/assign su_sel   = {1'b0, ins[3:0]};/@test_su_chip@test_su_chip_spi_master
 su_wired_and_no_low@project.v@s/\.peer_low (c1_low | pb_low1),/.peer_low (c1_low),/@test_su_chip@test_su_chip_wired_and
 pad_no_half@project.v@s/  wire \[7:0\] core_pad = core_pin_out ^ core_pin_x;/  wire [7:0] core_pad = core_pin_out;/@test_su_chip@test_su_chip_half_clock_pads
-pad_fine_not_su@project.v@s/\.fine_tsel(su_tsel),/.fine_tsel(2'd0),/@test_su_chip@test_su_chip_fine_edges
+# r5: since daf85266 (2026-12-08) .fine_tsel(su_tsel) is on two lines (the Protocol Block's output and the
+# delay lines' input); the edit is limited to the delay lines' instance (an output tied to 2'd0 did not build)
+pad_fine_not_su@project.v@/ u_dly (/,/);/ s/\.fine_tsel(su_tsel),/.fine_tsel(2'd0),/@test_su_chip@test_su_chip_fine_edges
 su_wired_and_no_oe@project.v@s/\.peer_oe  (c1_oe | pb_oe),/.peer_oe  (c1_oe),/@test_su_chip@test_su_chip_uart
 su_pad_direct@project.v@s/wire \[7:0\] pad_oe  = core_pin_oe;/wire [7:0] pad_oe  = (core_pin_oe | su_oe);/;s/wire \[7:0\] pad_out = core_pad;/wire [7:0] pad_out = (core_pad | (su_out \& su_oe));/@test_su_chip@test_su_chip_uart
 su_cmd_wrong_bit@pe_hostif.v@s/S_SU_OWN: su_owner <= rx_byte\[1:0\];/S_SU_OWN: su_owner <= {rx_byte[0], rx_byte[1]};/@test_su_chip@test_su_chip_owner
@@ -295,7 +302,9 @@ frule_lane_rearm_ignored@pe_pblock.v@s/  wire        c_stop = h_late || (c_quiet
 rxs_no_resync@pe_pblock.v@s/      if (ed) rx_step = {1'b0, 10'd0, finit};/      if (1'b0) rx_step = {1'b0, 10'd0, finit};/@test_su_usb_rx@test_su_usb_rx_slow
 rxs_sample_at_edge@pe_pblock.v@s/      else rx_step = {h1 == rx_hf, h1, fr};/      else rx_step = {h1 == 9'd1, h1, fr};/@test_su_usb_rx@test_su_usb_rx_slow
 rxs_no_fraction@pe_pblock.v@s/  wire        rx_cy  = fon \&\& !rx_fs\[12\];/  wire        rx_cy  = 1'b0;/@test_su_usb_rx@test_su_usb_rx_fast
-rxs_sync_bit_data@pe_pblock.v@s/          s_r <= c_data \&\& !c_end;/          s_r <= 1'b1;/@test_su_usb_rx@test_su_usb_rx_nominal
+# r5: the emode 3 line this control meant gained !v_lo2 && !v_lo2_q (5ef6c02e, 2026-12-04), and the edit
+# then landed on the emode 2 line of the same text; it is moved back to the emode 3 line
+rxs_sync_bit_data@pe_pblock.v@s/          s_r <= c_data \&\& !c_end \&\& !v_lo2 \&\& !v_lo2_q;/          s_r <= 1'b1;/@test_su_usb_rx@test_su_usb_rx_nominal
 rxs_keep_partial@pe_pblock.v@s/        if (r_done || r_fl || ((e3 || e2r) \&\& c_end)) begin/        if (r_done || r_fl) begin/@test_su_usb_rx@test_su_usb_rx_nominal
 # G8 in the chip: the pulse never reaches the lanes
 pulse_no_drive@pe_pblock.v@s/  wire       p_on     = p_drv \&\& !act \&\& on;/  wire       p_on     = 1'b0;/@test_su_edge@test_su_edge_pulse_pins
@@ -356,7 +365,10 @@ rate_frame_start_only_spw@pe_pblock.v@s/(act ? (dir_f || (sf \&\& d_cfg)) : /(ac
 # a line-mode arm taken whatever EDGE emode is (4f commit 5 removed): emode 0 and 1 arms are taken
 rx_arm_any_emode@project.v@s/  wire        rx_take_lm = rx_arm \&\& lm_rx \&\& su_rxeok;/  wire        rx_take_lm = rx_arm \&\& lm_rx;/@test_su_linemode@test_su_linemode_rx_arm_needs_edge
 # crc_ok counts the nibble left in the absorber only with eend again (the 4b form): net.pe reads a bad FCS at the done
-lmod100_crc_late@pe_pblock.v@s/  assign crc_ok = (crc_fin == cres)/  assign crc_ok = ((eend ? crc_fin : crc) == cres)/@test_su_lmod@test_su_lmod_net100
+# r5: since 5ef6c02e (2026-12-04, vln ends one clock after v_lo2_q) the done of RMII 100 comes with the absorber
+# empty, crc_fin equals crc there and test_su_lmod_net100 cannot see this edit (rerun of 2026-12-24 on fb566984:
+# SURVIVED); judged by the emode 2 test that asserts a done with the last nibble still in the absorber (cac 1)
+lmod100_crc_late@pe_pblock.v@s/  assign crc_ok = (crc_fin == cres)/  assign crc_ok = ((eend ? crc_fin : crc) == cres)/@test_su_linemode@test_su_linemode_rx_crc_e2_end_fast
 LIST
 caught=$(grep -c " caught " "$LOG/summary.txt"); total=$(wc -l < "$LOG/summary.txt")
 echo "logs: $LOG"

@@ -1,0 +1,39 @@
+{
+  "run": "board_abz_g474_0eeefc8d_20261123",
+  "claims": [
+    "C7"
+  ],
+  "proves": "The submitted RTL (bit 0eeefc8d) running firmware/abz.pe generates quadrature and index signals that the STM32G474's TIM3 encoder interface and TIM2 count exactly as the time-stamped simulation predicted, in six moves up to 806 k states/s, and the chip's own 4x counter on the same pins agrees.",
+  "date": "2026-11-23T17:22:54+09:00 to 2026-11-23T17:22:57+09:00",
+  "commit": {
+    "id": "874a372",
+    "branch": "int8_su_tests",
+    "note": "bit 0eeefc8d built from a worktree of e28ae09 (src/ 333edc3a), PADS bit 17, K3 wiring. fpga/zcu104_demo/g474_abz of sub3's efcfa1b, stamped 9e2a5f0 (17:22:02 KST), here 8e3fc6a and 874a372; the copies run are those files. Run by the director's session."
+  },
+  "artifact": {
+    "kind": "FPGA bitstream",
+    "file": "02_FPGA_BUILD/zcu104_demo_int8su_spis_e28ae09/zcu104_demo.bit",
+    "md5": "0eeefc8d7c914201bb3085b476621719",
+    "sha256": "e722247ddf42f37734acbc5419a428047743c3790c87b49c6b4304283a3df235"
+  },
+  "result": {
+    "summary": "ABZ_JUDGE AGREES: in all six moves TIM3, the Z count and the chip's CNT, CERR 0, CIDX and last count equal the prediction.",
+    "pass": 6,
+    "fail": 0
+  },
+  "reproduce": "cd fpga/zcu104_demo/g474_abz && python3 judge_abz.py ../../../evidence/board_abz_g474_0eeefc8d_20261123/abz/abz.jsonl (prints judge.txt).",
+  "notes": "pass counts the six moves. The G474 flash before the run packed with xz (MD5 of the image 298ba2e7). The G474 runs our firmware. Times are PC times (KST).",
+  "files": {
+    "board_abz_g474_0eeefc8d_20261123/abz/abz.jsonl": "9d9cf4238da84ffb39fc183b9d23710f8377592710d559ea57176f48d14e86d1",
+    "board_abz_g474_0eeefc8d_20261123/abz/drive.log": "11b9e9e4db3edc9f876660526171cf17e8950839739899ed712a18d38c238693",
+    "board_abz_g474_0eeefc8d_20261123/bitstream.sha256": "2322aba27c4a21f07475c2065f5ed7caaf298d715dcdf1150de45ea1b95eaae4",
+    "board_abz_g474_0eeefc8d_20261123/built_from.txt": "c5b30b125460e9568eea181eea666acb95ac07e0c4b0eed16fd3ed122a30835c",
+    "board_abz_g474_0eeefc8d_20261123/judge.txt": "21b8a381b1214e9be1bf7407ad6f2b457035d764681433a69aa7f70fdc77fefd",
+    "board_abz_g474_0eeefc8d_20261123/logs/flash_abz.log": "db531ca5e2a6284b58206d6916beb454d4d71ef101390e6552a35200d44e6293",
+    "board_abz_g474_0eeefc8d_20261123/logs/flash_backup.log": "e6cff2c502eb0d6b3aedf6946c840cd970024a9e2f0a44e4d54c95ca963a3c6c",
+    "board_abz_g474_0eeefc8d_20261123/logs/g474_flash_before_abz.bin.xz": "7a0280afb361ca86978d90455d002ba8220dce74e340c8472cc327f16cc15eeb",
+    "board_abz_g474_0eeefc8d_20261123/logs/run_time.txt": "2a0ef33ca3fd19b96f21f1700f744070181dcdebf54a89ce8086f6346ef376ae",
+    "board_abz_g474_0eeefc8d_20261123/summary.md": "e633e6c103d57b3470864b6cccdbe1d1821b9c6af8b64f54bf052fe87a32886f"
+  },
+  "outside": []
+}

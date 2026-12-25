@@ -1,0 +1,110 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_clock_duty/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_clock_duty/test/../src -f sim_build/rtl/cmds.f  /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_clock_duty/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_clock_duty/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_clock_duty/test/../src/project.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_clock_duty/test/../src/pe_core.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_clock_duty/test/../src/pe_hart_regs.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_clock_duty/test/../src/pe_ffmem.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_clock_duty/test/../src/pe_progmem.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_clock_duty/test/../src/pe_fifo.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_clock_duty/test/../src/pe_capture.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_clock_duty/test/../src/pe_host_spi.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_clock_duty/test/../src/pe_eth_tx.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_clock_duty/test/../src/pe_eth_rx.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_clock_duty/test/../src/pe_usb_fs.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_clock_duty/test/../src/pe_pel.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_clock_duty/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_clock_duty COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /home/th/.local/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1794496377
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/.local/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/dash/testing/plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+                                                        Please use the pytest.hookimpl(tryfirst=True) decorator instead
+                                                         to configure the hooks.
+                                                         See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+                                                          @pytest.mark.tryfirst
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_clock_duty.test_duty_hand_clock_equals_cocotb_clock (1/11)
+                                                            Control of the method: the hand-driven clock at 50 % and cocotb's Clock give the
+   180.00ns WARNING  py.warnings                        /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_clock_duty/test/test_eth.py:41: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(sig)
+776160.00ns INFO     cocotb.tb                          DUTY CONTROL hand clock 50 % == cocotb Clock on 1756 edges; 40 % differs
+776160.00ns INFO     cocotb.regression                  test_clock_duty.test_duty_hand_clock_equals_cocotb_clock passed
+776160.00ns INFO     cocotb.regression                  running test_clock_duty.test_duty_eth_tx/duty=40 (2/11)
+                                                            10BASE-T transmitter: data decodes at every duty; mid-cell edges move by H - 10 ns.
+1034880.00ns INFO     cocotb.tb                          decoded 576 bits, 72 bytes
+1034880.00ns INFO     cocotb.tb                          edge deviation from 50 ns grid: min -2000.0 ps, max 0.0 ps
+1034880.00ns INFO     cocotb.tb                          edge gaps: min 48000.0 ps, max 100000.0 ps
+1034880.00ns INFO     cocotb.tb                          DUTY ETH_TX duty=40 high=8.0ns edges=879 grid_dev=-2.0..+0.0ns crossing_8.0_8.5BT_dev=2.0ns of 1352 (limit 11 ns with TPM, 20 ns without) bytes_ok=72
+1034880.00ns INFO     cocotb.regression                  test_clock_duty.test_duty_eth_tx/duty=40 passed
+1034880.00ns INFO     cocotb.regression                  running test_clock_duty.test_duty_eth_tx/duty=45 (3/11)
+                                                             10BASE-T transmitter: data decodes at every duty; mid-cell edges move by H - 10 ns.
+1293600.00ns INFO     cocotb.tb                          decoded 576 bits, 72 bytes
+1293600.00ns INFO     cocotb.tb                          edge deviation from 50 ns grid: min -1000.0 ps, max 0.0 ps
+1293600.00ns INFO     cocotb.tb                          edge gaps: min 49000.0 ps, max 100000.0 ps
+1293600.00ns INFO     cocotb.tb                          DUTY ETH_TX duty=45 high=9.0ns edges=879 grid_dev=-1.0..+0.0ns crossing_8.0_8.5BT_dev=1.0ns of 1352 (limit 11 ns with TPM, 20 ns without) bytes_ok=72
+1293600.00ns INFO     cocotb.regression                  test_clock_duty.test_duty_eth_tx/duty=45 passed
+1293600.00ns INFO     cocotb.regression                  running test_clock_duty.test_duty_eth_tx/duty=50 (4/11)
+                                                             10BASE-T transmitter: data decodes at every duty; mid-cell edges move by H - 10 ns.
+1552320.00ns INFO     cocotb.tb                          decoded 576 bits, 72 bytes
+1552320.00ns INFO     cocotb.tb                          edge deviation from 50 ns grid: min 0.0 ps, max 0.0 ps
+1552320.00ns INFO     cocotb.tb                          edge gaps: min 50000.0 ps, max 100000.0 ps
+1552320.00ns INFO     cocotb.tb                          TP_IDL: 300000.0 ps after the last cell, 350000.0 ps after the last rising edge
+1552320.00ns INFO     cocotb.tb                          DUTY ETH_TX duty=50 high=10.0ns edges=879 grid_dev=+0.0..+0.0ns crossing_8.0_8.5BT_dev=0.0ns of 1352 (limit 11 ns with TPM, 20 ns without) bytes_ok=72
+1552320.00ns INFO     cocotb.regression                  test_clock_duty.test_duty_eth_tx/duty=50 passed
+1552320.00ns INFO     cocotb.regression                  running test_clock_duty.test_duty_eth_tx/duty=55 (5/11)
+                                                             10BASE-T transmitter: data decodes at every duty; mid-cell edges move by H - 10 ns.
+1811040.00ns INFO     cocotb.tb                          decoded 576 bits, 72 bytes
+1811040.00ns INFO     cocotb.tb                          edge deviation from 50 ns grid: min 0.0 ps, max 1000.0 ps
+1811040.00ns INFO     cocotb.tb                          edge gaps: min 49000.0 ps, max 100000.0 ps
+1811040.00ns INFO     cocotb.tb                          DUTY ETH_TX duty=55 high=11.0ns edges=879 grid_dev=+0.0..+1.0ns crossing_8.0_8.5BT_dev=1.0ns of 1352 (limit 11 ns with TPM, 20 ns without) bytes_ok=72
+1811040.00ns INFO     cocotb.regression                  test_clock_duty.test_duty_eth_tx/duty=55 passed
+1811040.00ns INFO     cocotb.regression                  running test_clock_duty.test_duty_eth_tx/duty=60 (6/11)
+                                                             10BASE-T transmitter: data decodes at every duty; mid-cell edges move by H - 10 ns.
+2069760.00ns INFO     cocotb.tb                          decoded 576 bits, 72 bytes
+2069760.00ns INFO     cocotb.tb                          edge deviation from 50 ns grid: min 0.0 ps, max 2000.0 ps
+2069760.00ns INFO     cocotb.tb                          edge gaps: min 48000.0 ps, max 100000.0 ps
+2069760.00ns INFO     cocotb.tb                          DUTY ETH_TX duty=60 high=12.0ns edges=879 grid_dev=+0.0..+2.0ns crossing_8.0_8.5BT_dev=2.0ns of 1352 (limit 11 ns with TPM, 20 ns without) bytes_ok=72
+2069760.00ns INFO     cocotb.regression                  test_clock_duty.test_duty_eth_tx/duty=60 passed
+2069760.00ns INFO     cocotb.regression                  running test_clock_duty.test_duty_usb_fs_tx/duty=40 (7/11)
+                                                             USB full-speed transmitter: packets decode at every duty; the jitter the duty adds.
+2483260.01ns INFO     test                               DUTY40 TXJIT packets=6 transitions=458 next=8.667 ns paired=8.667 ns grid -2.000..6.667 ns (source TDJ1 3.5, TDJ2 4.0; receiver TJR1 18.5, TJR2 9.0)
+2483260.01ns INFO     test                               DUTY40 TXEOP SE0 168.0..172.0 ns (TFEOPT 160..175), last transition to SE0 -3.33..8.67 ns (TFDEOP -2..5)
+2483260.01ns INFO     test                               DUTY USB_TX duty=40 high=8.0ns consecutive=8.667ns paired=8.667ns (source TDJ1 3.5, TDJ2 4.0; receiver TJR1 18.5, TJR2 9.0) SE0=168.0..172.0ns (160..175) last_edge_to_SE0=-3.33..+8.67ns (-2..+5) within_receiver_limits=True
+2483260.01ns INFO     cocotb.regression                  test_clock_duty.test_duty_usb_fs_tx/duty=40 passed
+2483260.01ns INFO     cocotb.regression                  running test_clock_duty.test_duty_usb_fs_tx/duty=45 (8/11)
+                                                             USB full-speed transmitter: packets decode at every duty; the jitter the duty adds.
+2896780.01ns INFO     test                               DUTY45 TXJIT packets=6 transitions=458 next=7.667 ns paired=7.667 ns grid -1.000..6.667 ns (source TDJ1 3.5, TDJ2 4.0; receiver TJR1 18.5, TJR2 9.0)
+2896780.01ns INFO     test                               DUTY45 TXEOP SE0 169.0..171.0 ns (TFEOPT 160..175), last transition to SE0 -3.33..7.67 ns (TFDEOP -2..5)
+2896780.01ns INFO     test                               DUTY USB_TX duty=45 high=9.0ns consecutive=7.667ns paired=7.667ns (source TDJ1 3.5, TDJ2 4.0; receiver TJR1 18.5, TJR2 9.0) SE0=169.0..171.0ns (160..175) last_edge_to_SE0=-3.33..+7.67ns (-2..+5) within_receiver_limits=True
+2896780.01ns INFO     cocotb.regression                  test_clock_duty.test_duty_usb_fs_tx/duty=45 passed
+2896780.01ns INFO     cocotb.regression                  running test_clock_duty.test_duty_usb_fs_tx/duty=50 (9/11)
+                                                             USB full-speed transmitter: packets decode at every duty; the jitter the duty adds.
+3310300.01ns INFO     test                               DUTY50 TXJIT packets=6 transitions=458 next=6.667 ns paired=6.667 ns grid 0.000..6.667 ns (source TDJ1 3.5, TDJ2 4.0; receiver TJR1 18.5, TJR2 9.0)
+3310300.01ns INFO     test                               DUTY50 TXEOP SE0 170.0..170.0 ns (TFEOPT 160..175), last transition to SE0 -3.33..6.67 ns (TFDEOP -2..5)
+3310300.01ns INFO     test                               DUTY USB_TX duty=50 high=10.0ns consecutive=6.667ns paired=6.667ns (source TDJ1 3.5, TDJ2 4.0; receiver TJR1 18.5, TJR2 9.0) SE0=170.0..170.0ns (160..175) last_edge_to_SE0=-3.33..+6.67ns (-2..+5) within_receiver_limits=True
+3310300.01ns INFO     cocotb.regression                  test_clock_duty.test_duty_usb_fs_tx/duty=50 passed
+3310300.01ns INFO     cocotb.regression                  running test_clock_duty.test_duty_usb_fs_tx/duty=55 (10/11)
+                                                             USB full-speed transmitter: packets decode at every duty; the jitter the duty adds.
+3723820.01ns INFO     test                               DUTY55 TXJIT packets=6 transitions=458 next=7.667 ns paired=7.667 ns grid 0.000..7.667 ns (source TDJ1 3.5, TDJ2 4.0; receiver TJR1 18.5, TJR2 9.0)
+3723820.01ns INFO     test                               DUTY55 TXEOP SE0 169.0..171.0 ns (TFEOPT 160..175), last transition to SE0 -3.33..7.67 ns (TFDEOP -2..5)
+3723820.01ns INFO     test                               DUTY USB_TX duty=55 high=11.0ns consecutive=7.667ns paired=7.667ns (source TDJ1 3.5, TDJ2 4.0; receiver TJR1 18.5, TJR2 9.0) SE0=169.0..171.0ns (160..175) last_edge_to_SE0=-3.33..+7.67ns (-2..+5) within_receiver_limits=True
+3723820.01ns INFO     cocotb.regression                  test_clock_duty.test_duty_usb_fs_tx/duty=55 passed
+3723820.01ns INFO     cocotb.regression                  running test_clock_duty.test_duty_usb_fs_tx/duty=60 (11/11)
+                                                             USB full-speed transmitter: packets decode at every duty; the jitter the duty adds.
+4137340.01ns INFO     test                               DUTY60 TXJIT packets=6 transitions=458 next=8.667 ns paired=8.667 ns grid 0.000..8.667 ns (source TDJ1 3.5, TDJ2 4.0; receiver TJR1 18.5, TJR2 9.0)
+4137340.01ns INFO     test                               DUTY60 TXEOP SE0 168.0..172.0 ns (TFEOPT 160..175), last transition to SE0 -3.33..8.67 ns (TFDEOP -2..5)
+4137340.01ns INFO     test                               DUTY USB_TX duty=60 high=12.0ns consecutive=8.667ns paired=8.667ns (source TDJ1 3.5, TDJ2 4.0; receiver TJR1 18.5, TJR2 9.0) SE0=168.0..172.0ns (160..175) last_edge_to_SE0=-3.33..+8.67ns (-2..+5) within_receiver_limits=True
+4137340.01ns INFO     cocotb.regression                  test_clock_duty.test_duty_usb_fs_tx/duty=60 passed
+4137340.01ns INFO     cocotb.regression                  ******************************************************************************************************************
+                                                         ** TEST                                                      STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         ******************************************************************************************************************
+                                                         ** test_clock_duty.test_duty_hand_clock_equals_cocotb_clock   PASS      776160.00           3.43     226611.80  **
+                                                         ** test_clock_duty.test_duty_eth_tx/duty=40                   PASS      258720.00           1.04     248783.10  **
+                                                         ** test_clock_duty.test_duty_eth_tx/duty=45                   PASS      258720.00           1.06     243699.68  **
+                                                         ** test_clock_duty.test_duty_eth_tx/duty=50                   PASS      258720.00           1.03     250119.07  **
+                                                         ** test_clock_duty.test_duty_eth_tx/duty=55                   PASS      258720.00           1.05     246483.40  **
+                                                         ** test_clock_duty.test_duty_eth_tx/duty=60                   PASS      258720.00           1.06     245164.01  **
+                                                         ** test_clock_duty.test_duty_usb_fs_tx/duty=40                PASS      413500.00           1.63     253861.80  **
+                                                         ** test_clock_duty.test_duty_usb_fs_tx/duty=45                PASS      413520.00           1.60     259143.08  **
+                                                         ** test_clock_duty.test_duty_usb_fs_tx/duty=50                PASS      413520.00           1.70     243601.03  **
+                                                         ** test_clock_duty.test_duty_usb_fs_tx/duty=55                PASS      413520.00           1.73     239316.07  **
+                                                         ** test_clock_duty.test_duty_usb_fs_tx/duty=60                PASS      413520.00           1.70     243796.48  **
+                                                         ******************************************************************************************************************
+                                                         ** TESTS=11 PASS=11 FAIL=0 SKIP=0                                      4137340.01          17.02     243019.79  **
+                                                         ******************************************************************************************************************
+make[1]: 디렉터리 '/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_clock_duty/test' 나감

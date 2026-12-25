@@ -1,0 +1,17 @@
+USB_KIND PASS (depth 24, induction in step 9, 2 s)
+USB_BMC PASS (from reset, depth 24, 23 s)
+USB_BMC3 PASS (100 clocks, 4 s)
+USB_LOOP PASS (135 clocks, 16 s)
+USB_LOOP_CRC PASS (220 clocks, 64 s)
+MUTANT 1 caught (P, frame 57: wire        stuff = (ones == 3'd6) \&\&)
+MUTANT 2 caught (P, frame 79: ph  <= tx ? (bnd \&\& se0_go)
+MUTANT 3 caught (P, frame 7: wire        bnd_b = tx \&\& (ph3 < 5'd3);)
+MUTANT 4 caught (P, frame 35: go    = (state == S_IDLE) \&\& !oe \&\& !we \&\&)
+MUTANT 5 caught (P, frame 31: waddr <= {2'b00, len\[4:1\]};)
+MUTANT 6 caught (P, frame 3: end else if (cancel \&\& !tx) begin)
+MUTANT 7 caught (P, frame 4: ^        oe    <= 1'b0;)
+MUTANT 8 caught (L, frame 112: else ones <= 3'd0;         // the stuffed 0 is dropped)
+MUTANT 9 caught (L, frame 74: wire        rbit  = (jk == line);)
+MUTANT 10 caught (L, frame 5: (dbit ? cur : tog);)
+logs: logs/usb_fs_20261112_005809
+USB_ALL PASS

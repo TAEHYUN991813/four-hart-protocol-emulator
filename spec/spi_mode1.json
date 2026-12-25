@@ -1,0 +1,117 @@
+{
+  "table": "spi_mode1",
+  "protocol": "spi",
+  "title": "SPI mode 1 (CPOL 0, CPHA 1), SCK up to 100 kHz",
+  "source": "NXP MC9S12XDP512 Data Sheet Rev. 2.21, chapter 12, Serial Peripheral Interface (S12SPIV4)",
+  "source_note": "SPI has no standards-body specification (docs/spi.md, Sources). The transfer format is that of the Freescale/NXP S12SPIV4 block: 12.4.3.1 clock phase and polarity, 12.4.3.2 CPHA = 0, 12.4.3.3 CPHA = 1, Figures 12-11 and 12-12 with tL, tT and tI. SS is active low; MOSI and MISO are judged alike.",
+  "frame": {
+    "cs": 0,
+    "sck": 1,
+    "mosi": 2,
+    "miso": 3,
+    "cpol": 0,
+    "cpha": 1,
+    "khz": 100
+  },
+  "rules": [
+    {
+      "id": "t_lead",
+      "code": 1,
+      "kind": "min",
+      "ns": 5000,
+      "from": "CS_FALL",
+      "to": "SCK_EDGE",
+      "after": [
+        "SCK_EDGE"
+      ],
+      "src": "12.4.3.3, Figure 12-12 (tL, minimum 1/2 SCK)",
+      "text": "leading time: SS fall to the first SCK edge"
+    },
+    {
+      "id": "t_trail",
+      "code": 2,
+      "kind": "min",
+      "ns": 5000,
+      "from": "SCK_EDGE",
+      "to": "CS_RISE",
+      "after": [
+        "CS_FALL"
+      ],
+      "src": "12.4.3.3, Figure 12-12 (tT, minimum 1/2 SCK)",
+      "text": "trailing time: the last SCK edge to the SS rise"
+    },
+    {
+      "id": "t_idle",
+      "code": 3,
+      "kind": "min",
+      "ns": 5000,
+      "from": "CS_RISE",
+      "to": "CS_FALL",
+      "src": "12.4.3.3, Figure 12-12 (tI, minimum 1/2 SCK: minimum SS high time)",
+      "text": "idle time between transfers: SS rise to the next SS fall"
+    },
+    {
+      "id": "sck_half",
+      "code": 4,
+      "kind": "min",
+      "ns": 5000,
+      "from": "SCK_EDGE",
+      "to": "SCK_EDGE",
+      "when": "frame",
+      "after": [
+        "CS_FALL"
+      ],
+      "src": "12.4.3.3, Figure 12-12 (one bit per SCK cycle); fSCK up to 100 kHz is this table's device class",
+      "text": "SCK half period: consecutive SCK edges inside a transfer at least 1/2 of 1/fSCK (100 kHz)"
+    },
+    {
+      "id": "t_su",
+      "code": 5,
+      "kind": "min",
+      "ns": 2500,
+      "from": "DATA",
+      "to": "LATCH",
+      "when": "frame",
+      "after": [
+        "SCK_EDGE",
+        "CS_FALL"
+      ],
+      "src": "12.4.3.3 (even edges latch); the 1/4 SCK period is this table's choice (the chapter gives no number)",
+      "text": "data set-up: the last MOSI or MISO change before a latching edge to that edge"
+    },
+    {
+      "id": "data_hold",
+      "code": 6,
+      "kind": "order",
+      "events": [
+        "DATA"
+      ],
+      "forbid": "latch_phase",
+      "src": "12.4.3.3: data is latched on even numbered edges and shifted on odd numbered edges",
+      "text": "MOSI or MISO changes after a latching edge and before the next shifting edge (or the SS rise)"
+    },
+    {
+      "id": "cpol_idle",
+      "code": 7,
+      "kind": "order",
+      "events": [
+        "CS_FALL",
+        "CS_RISE"
+      ],
+      "forbid": "sck_active",
+      "src": "12.4.3.1; Figure 12-12 (SCK at its CPOL level outside a transfer)",
+      "text": "SCK not at its idle level (CPOL = 0) when SS falls or rises"
+    },
+    {
+      "id": "partial_byte",
+      "code": 8,
+      "kind": "order",
+      "events": [
+        "CS_RISE"
+      ],
+      "forbid": "partial",
+      "src": "12.4.3.3: a transfer is 16 SCK edges",
+      "text": "SS rises after a number of SCK edges that is not a multiple of 16 (a byte cut short)"
+    }
+  ]
+}

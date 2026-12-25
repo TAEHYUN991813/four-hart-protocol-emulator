@@ -1,0 +1,22 @@
+CONTROL id_0x51 caught (id=FAIL )
+    [FAIL] id        chip ID byte is 0x51, STATUS 00 00 00 00 00 51 00 00 00 00 00 01 50 50 50 50
+CONTROL prog_write_no_carry caught (id=PASS progmem=FAIL )
+    [FAIL] progmem   pattern 0: 512 of 512 differ, first at 0: wrote 0x5a5a read 0xdb5a, bits in error 0xffff
+CONTROL prog_read_no_lookahead caught (id=PASS progmem=FAIL )
+    [FAIL] progmem   pattern 0: 255 of 512 differ, first at 2: wrote 0x5b58 read 0x5a58, bits in error 0xff00
+CONTROL data_map_b0 caught (id=PASS datamem=FAIL )
+    [FAIL] datamem   pattern 0: 16 of 128 differ, first at 32: wrote 0x2b read 0x00, bits in error 0xff; all wrong values are 0x00 (index 0 to 31 = 0x00.., 32 to 127 = 0xA0..)
+CONTROL frame_write_on_hi caught (id=PASS framebuf=FAIL )
+    [FAIL] framebuf  pattern 0: 128 of 128 differ, first at 0: wrote 0x0b read 0x00, bits in error 0xff
+CONTROL fifo_pop_unsent caught (id=PASS fifo=FAIL )
+    [FAIL] fifo      a byte that arrived during FIFO_R: the transfer read 00 00 00 00 00 00, then the FIFO held nothing; expected 00 00 00 5c 00 00 and nothing
+CONTROL gpi_rotated caught (id=PASS gpio=FAIL )
+    [FAIL] gpio      gpi bits in error: 0,1,2,3,4 (ui[3+n]); gpo bits in error: none (uo[2+n])
+CONTROL shin_lsb_as_msb caught (id=PASS uart=FAIL )
+    [FAIL] uart      sent 55 a3 00 ff 80 01, received aa c5 00 ff 01 80
+CONTROL cap_draddr_no_lookahead caught (id=PASS capmem=FAIL )
+    [FAIL] capmem    count_up: read from entry 504 gave 0105 fa05 fb05 fc05 fd05 fe05 ff05 0005 0100 0205 0305 0405 0505 0605 0705 0805 (entry = pins << 8 | dt)
+CONTROL no_hart1_oe caught (id=PASS i2c=FAIL )
+    [FAIL] i2c       write to 0x42: status 0xa1, expected 0xa0
+CONTROL start1_8bit caught (id=PASS ctrl=FAIL )
+    [FAIL] ctrl      timeout: got 1 of 2 bytes from the core: 5a

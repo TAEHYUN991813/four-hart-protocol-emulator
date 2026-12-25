@@ -1,0 +1,4 @@
+#!/bin/bash
+# git pre-commit hook: 커밋 전 검사 열(tools/precommit.sh)이 PASS 가 아니면 커밋을 막는 훅
+# Enabled for one work tree only: git config extensions.worktreeConfig true; git config --worktree core.hooksPath tools/githooks
+exec bash "$(git rev-parse --show-toplevel)/tools/precommit.sh"

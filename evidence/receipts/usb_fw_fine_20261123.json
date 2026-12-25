@@ -1,0 +1,35 @@
+{
+  "run": "usb_fw_fine_20261123",
+  "claims": [
+    "C5"
+  ],
+  "proves": "firmware/usb_fs.pe with the fine edges on (its first 20 words, the FINE_PRE lines) enumerates against the host model on the post-route netlist of int8_su (src/ 333edc3a) with the SDF of each of three corners, and its 94 transitions keep the paired jitter at 0.344, 0.439 and 0.354 ns (fast, typ, slow); against its time-stamped prediction one quantity (last transition to SE0, 0.751 ns typ and 0.658 ns slow against -0.3 to 0.6 ns) is out of range, inside the specification's TFDEOP.",
+  "date": "2026-11-23T20:43+09:00 to 2026-11-23T21:54+09:00",
+  "commit": {
+    "id": "93c9e55",
+    "branch": "int8_su_tests",
+    "note": "sub3's 71ee00a (firmware and test) and 64fbbd2 (this folder), here 93c9e55 and deeab50; the netlist and SDF of the int8_su hardening run (07_WT/int8_su_tdr, src/ 333edc3a) through test/run_sdf_gl.sh; prediction stamped 11:43:51Z (99_KEPT_20261122/ots_usb_fw_fine_pred_20261123.sha256). The four .txt files were empty in sub3's commit; filled in this branch from the run logs (MD5 41ea41e1 fast, 12ee9159 slow, a296b6c5 typ), which are not kept."
+  },
+  "artifact": {
+    "kind": "firmware",
+    "file": "firmware/usb_fs.pe",
+    "md5": "9e8fea0a7603f740330ca5c3f877c522",
+    "sha256": "2158fff83eb6829de74036e9255a030640b7004ceb8f0197aeb50d6212af22cb"
+  },
+  "result": {
+    "summary": "test_usb_fs_fw_fine_sdf PASS in fast, typ and slow (paired 0.344 / 0.439 / 0.354 ns, next 0.345 / 0.462 / 0.387 ns, SE0 169.53 to 169.99 ns); prediction DIFFERS on the last transition to SE0.",
+    "pass": 3,
+    "fail": 0
+  },
+  "reproduce": "cd test && ./run_sdf_gl.sh <corner> test_usb_fs test_usb_fs_fw_fine_sdf with the int8_su netlist and SDF (see the folder README).",
+  "notes": "pass counts the three corners. The SDF annotation gives 1 error (Could not find intermodpath) and 3,602 warnings in each corner, as in the earlier SDF runs of this netlist. The netlist of the runs (the renamed copy run_sdf_gl.sh makes, MD5 fc461251 in each corner) is what the same renaming gives from the int8_su netlist final/nl (MD5 6110106c, the netlist of evidence/physical_int8su_tdr_20261120); checked in this branch.",
+  "files": {
+    "usb_fw_fine_20261123/README.md": "d8d940ae700177048d791764db792d4f1313bfed0e645ec315a3ae227064d52c",
+    "usb_fw_fine_20261123/prediction.json": "0d62546db92730685e3c900a325d85851805277b889c545928b868e1b424cf73",
+    "usb_fw_fine_20261123/sdf_fast.txt": "719809bc5c68ef6720cd7deafff56a519539c5ae4227af681c21e3d450f7f57b",
+    "usb_fw_fine_20261123/sdf_slow.txt": "85705cc52aa7e692b677f60e4cd99c2022954e3def8b3146bc6455f00f77ac83",
+    "usb_fw_fine_20261123/sdf_typ.txt": "bdd8c10951c007680f1bfec1b488b8de72acc4f2cafd29c54e70daec7c34f193",
+    "usb_fw_fine_20261123/summary.txt": "bb41276c67893bf7781172c8b6f02171c40f302035a20880323a8aeb3c832736"
+  },
+  "outside": []
+}

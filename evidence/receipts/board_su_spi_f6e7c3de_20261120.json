@@ -1,0 +1,72 @@
+{
+  "run": "board_su_spi_f6e7c3de_20261120",
+  "claims": [
+    "C7"
+  ],
+  "proves": "The submitted RTL with its shift unit (int8_su, RTL_REV 0x07 read back), on the ZCU104 at 50 MHz with the SPI pad mode of the FPGA wrapper, runs the shift unit as SPI master at SCK 12.5 MHz, mode 3, against the SPI1 slave of a real MCU (STM32G474RE on a NUCLEO-G474RE): the G474 receives the chip's 32 bytes right 30 of 30 times, and the chip reads the G474's 32 MISO bytes right 10 of 10 times with sample delay SMP 1 and 10 of 10 with SMP 2.",
+  "date": "2026-11-20T10:08+09:00 to 2026-11-20T10:18+09:00",
+  "commit": {
+    "id": "63329d93fa2590194ffc875683986160e39eeb39",
+    "branch": "int8_su_tests",
+    "note": "bit f6e7c3de built from 63329d9 (e94d209, src/ 333edc3a, plus PADS bit 17 of the FPGA wrapper, which brings chip P2 and P3 out); the chip images are fpga/zcu104_demo/g474_spi_slave/images_su_spi.json of this tree (equal to the run's images_su_spi_m3.json), the G474 firmware is g474_spi_slave.bin of this tree (MD5 9d844cd8, the file loaded)"
+  },
+  "artifact": {
+    "kind": "FPGA bitstream",
+    "file": "02_FPGA_BUILD/zcu104_demo_int8su_spi_63329d9/zcu104_demo.bit",
+    "md5": "f6e7c3de5dc76b2bd3c84f6d03fec4cd",
+    "sha256": "40e72e8c7d08c03cb54d4035e1c33739627be62656bb7ebafb9c5d967065c2a4"
+  },
+  "result": {
+    "summary": "mode 3, 50 ms between transfers: MOSI 30 of 30 transfers 'SU SPI 12.5 MHz from the PE chip' (logs/vcp_repeat_m3_gap2.txt); MISO SMP 1 10/10, SMP 2 10/10, SMP 3 0/10 each one bit late (logs/board_su_spi_repeat_m3_gap2.txt); ILA 256 rising and 256 falling SCK edges; first runs in mode 0 shifted by one or two bits (vcp_run1.txt, vcp_run2.txt), cause the FPGA pull-up on SCK (pad 7) during the load",
+    "pass": 50,
+    "fail": 0
+  },
+  "reproduce": "python3 fpga/zcu104_demo/g474_spi_slave/asm_su_spi.py; flash g474_spi_slave.bin at 0x08000000 of the NUCLEO-G474RE; wire J55-5 to D11, J55-7 to D12, J55-8 to D13, GND (R3, R4 and the CAN wire on J55-2 off); on the ZCU104 PS with bit f6e7c3de: sudo python3 su_spi_run.py images_su_spi.json 1 2 3, VCP at 115200",
+  "notes": "pass 50 counts the 30 MOSI transfers and the 20 MISO transfers at SMP 1 and 2; SMP 3 (0 of 10) is a sample point past the window, not counted as a fail of the chip. The run script waited 50 ms between transfers (su_spi_run_gap.py at the board; now in su_spi_run.py) because the G474 demo firmware does not fill its SPI FIFO while it prints a line. One SCK setting (DIVI 2) and one mode in the final run. The scripts import open_chip from the board's copy of pe_demo.py.",
+  "files": {
+    "board_su_spi_f6e7c3de_20261120/bitstream.sha256": "db638f17c2895925484109010879d8bc057f8e15a7f95a08b0404087215ea900",
+    "board_su_spi_f6e7c3de_20261120/built_from.txt": "aebc71c29893d32ec4cf16993e298e322261f0f7203c9edea7ae69298a396907",
+    "board_su_spi_f6e7c3de_20261120/g474_firmware.txt": "8ba028d645f105232e5741d5d13690a164c123b5d5f8b6731d6bcf230d0629f1",
+    "board_su_spi_f6e7c3de_20261120/ila/ila_sck_m3.csv.xz": "2e70a264afdb31b9a7fd383d48dbf5f008dd846c162008d98f0711cdcbaa4cfe",
+    "board_su_spi_f6e7c3de_20261120/ila/ila_sck_start.csv.xz": "67d3b99bc2d7a1eb7f8c8393985cb672413232042d091bd8343e298d70a84c7f",
+    "board_su_spi_f6e7c3de_20261120/ila/ila_spi_gui.csv.xz": "bd9ea491850e398d6f13e162f121e8d9c6f282255db36ab6253f824bac1e8cb9",
+    "board_su_spi_f6e7c3de_20261120/logs/board_spi_during_gui_ila.txt": "295b98cd28cedf53f4fad2ffaf407edee791204549638827fe85f4d9ac127822",
+    "board_su_spi_f6e7c3de_20261120/logs/board_su_spi_repeat_m3.txt": "698d996093fe5a8b2ed5721f91cb4a3d99da1269884c4ff7ec20e40ed4789f4f",
+    "board_su_spi_f6e7c3de_20261120/logs/board_su_spi_repeat_m3_gap.txt": "028a81e21bca3840a1d84925fa03293e9580ce248dc2cade105cb15ebc2dec0c",
+    "board_su_spi_f6e7c3de_20261120/logs/board_su_spi_repeat_m3_gap2.txt": "028a81e21bca3840a1d84925fa03293e9580ce248dc2cade105cb15ebc2dec0c",
+    "board_su_spi_f6e7c3de_20261120/logs/board_su_spi_run1.txt": "5cacaa616ffd389f53be2be2288fc0b9cd45f106c483566c4adcf28680ad55be",
+    "board_su_spi_f6e7c3de_20261120/logs/board_su_spi_run2.txt": "da352da05680ca4c2eb48ae9579a1d32dd778aabfe7b37543b0840696dcc34a9",
+    "board_su_spi_f6e7c3de_20261120/logs/board_su_spi_run_m3.txt": "b591ee1b7d301be9b03c10df8a89b63557483369c8ac6163451cca098a9500cd",
+    "board_su_spi_f6e7c3de_20261120/logs/flash_g474.log": "8d0f1c9a378900754188a4003be5a86d70091d67ece14ba1e74be0198cf4ebb0",
+    "board_su_spi_f6e7c3de_20261120/logs/flash_g474_m3.log": "9989a8976d3b6e6c1f8cc7e2ceb3b1c3aed69807e2bb41228b0b4d157c44cb6a",
+    "board_su_spi_f6e7c3de_20261120/logs/gui_ila_run.log": "36c90c13e25d13dfeea1c2e38f31bf86809c942aa624ad86cd83c6900b4efdae",
+    "board_su_spi_f6e7c3de_20261120/logs/ila1.log": "53eb8fedd81a5bfdaadd37b813310ca999c213f8c5483928b1d7372556bb9efb",
+    "board_su_spi_f6e7c3de_20261120/logs/ila2.log": "1a5adafd255b8c4b65ddfefed4cbeb3fcb0d09451eeb40d43e71a7297627cdb1",
+    "board_su_spi_f6e7c3de_20261120/logs/vcp_boot.txt": "29441414cbb84d20c195fc60c3c55a3041acf7ccfb635ef9379e9c7dc1c5e2df",
+    "board_su_spi_f6e7c3de_20261120/logs/vcp_boot_m3.txt": "377d5282cc4b469f22e4f1a9596b006f7d075b7bd909e5047ff571a1db194baf",
+    "board_su_spi_f6e7c3de_20261120/logs/vcp_gui_ila.txt": "6982de00ffab63d1b5bfb0e5a3091ee2a7a98a41331a8d83b8956acbce826c00",
+    "board_su_spi_f6e7c3de_20261120/logs/vcp_repeat_m3.txt": "9dbd8dd502e8b794d1fbd07f7091280081b7d8c1acb42a7a3704f407e9a3ff83",
+    "board_su_spi_f6e7c3de_20261120/logs/vcp_repeat_m3_gap.txt": "d8d32beed09700087f54c57b870552718a492fef7294549a8925910dfd288576",
+    "board_su_spi_f6e7c3de_20261120/logs/vcp_repeat_m3_gap2.txt": "26b2a5205206d31417d0915f3da803e975ec10c72bb92ee06581723df96cb8fa",
+    "board_su_spi_f6e7c3de_20261120/logs/vcp_run1.txt": "1b670e137dc7298ee3071f2e4d1a481577548867f205a61c7fdea4fb0f69737e",
+    "board_su_spi_f6e7c3de_20261120/logs/vcp_run2.txt": "30d9c2f0e45e6183f7e96a656f99d6c9f48b1026287fce7a4987641a853aa87a",
+    "board_su_spi_f6e7c3de_20261120/logs/vcp_run_m3.txt": "a85f93af90b9f14effb298b85175c0a637678c9663c07090c9bd191ca447b9b5",
+    "board_su_spi_f6e7c3de_20261120/logs/vcp_run_m3b.txt": "6982de00ffab63d1b5bfb0e5a3091ee2a7a98a41331a8d83b8956acbce826c00",
+    "board_su_spi_f6e7c3de_20261120/vivado_png/02_vivado_ila_W_whole_16384.png": "2e94a44326d3fdf19a1bbb38b480b57b754ee05cc42dda09851cf9c5e19c05f4",
+    "board_su_spi_f6e7c3de_20261120/vivado_png/03_vivado_ila_Z1_transfer.png": "9d15e61b4569ef64f186f22719f758280018c6444dc50ca283bc89c1ddc2013a",
+    "board_su_spi_f6e7c3de_20261120/vivado_png/04_vivado_ila_Z2_first_bytes.png": "584fb2f6091449e7f3fe76ac863fcbf0c64e0a6c9050b166b3ce1c1962a596d3",
+    "board_su_spi_f6e7c3de_20261120/vivado_png/05_vivado_ila_live_first.png": "95f657c8efcf1ea27c2b29d647b722578aed07af1f24b11f27099c146586b20e",
+    "board_su_spi_f6e7c3de_20261120/scripts/gui_ila_run2.sh": "18a13840b5d408d3e4e63910caab8261e04e3edd75bc8ada3f1acda86d48ea08",
+    "board_su_spi_f6e7c3de_20261120/scripts/make_overview.py": "b361de14b8a656fb4befeb08bea968e2c861e7a046cbf71c38f99e5e8af6e099"
+  },
+  "outside": [
+    {
+      "path": "40_BOARD_EVIDENCE_20261119/su_spi/flash_backup/g474_flash_before_1120.bin",
+      "note": "the G474 flash before the load, 524,288 bytes, MD5 24b59a4d0b3775b6980f02fed071b63f"
+    },
+    {
+      "path": "40_BOARD_EVIDENCE_20261119/su_spi/ila/",
+      "note": "Vivado ILA working folder of the capture"
+    }
+  ]
+}

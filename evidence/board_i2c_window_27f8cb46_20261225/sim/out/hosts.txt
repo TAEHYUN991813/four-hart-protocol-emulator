@@ -1,0 +1,12 @@
+| Host: SCL Low, High, read after the rise (ns) | True first end | Found | True last end | Found | Limit of the test, 1.5 clocks |
+|---|---:|---:|---:|---:|---|
+| 1440, 1200, 720 | -24.0 | -25 | 108.0 | 106 | **outside** |
+| 1443, 1197, 717 | -24.0 | -24 | 108.0 | 107 | inside |
+| 1437, 1203, 723 | -24.0 | -24 | 108.0 | 107 | inside |
+| 1400, 1167, 200 | -48.4 | -48 | 80.0 | 79 | inside |
+| 1400, 1167, 1000 | -8.3 | -8 | 120.0 | 119 | inside |
+| 1800, 1500, 860 | -32.0 | -33 | 133.0 | 127, the largest offset it tries | inside |
+| 2720, 2267, 1180 | -54.4 | -54 | 195.0 | 127, the largest offset it tries | inside |
+| 2720, 2267, 300 | -98.3 | -98 | 151.0 | 127, the largest offset it tries | inside |
+
+The first host was marked wrong by the test (`sim/out/host0.log`): all its times are whole multiples of the chip's 20 ns clock, so its edges and its reads fall exactly on clock edges. The two hosts below it have the same speed and the same read point with times moved by 3 ns; they were added after that result.

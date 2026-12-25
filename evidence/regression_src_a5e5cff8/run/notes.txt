@@ -1,0 +1,9 @@
+Three remote machines ran the 187 cocotb runs of tools/ci_shards.py (Icarus Verilog 11.0, cocotb 2.0.1), each run in its own copy of test/,
+through regress_tools/remote_sim.sh: linux-mini r52_mbcf_lm (57 runs), window-mini r52_mbcf_wm (92 runs) and linux-mini r52_mbcf_lm2
+(38 runs moved from window-mini when it was slow). start.txt is the first line of each launcher output; scope_*.txt is the systemd scope,
+the CPU list and the parallel job count; order_*.txt is the run list with its make arguments.
+The results and logs stay on the remote machines; only the results.xml and log of each run were packed and copied here, so that
+evidence_check can compare summary.tsv with them. remote_*.sha256 is the SHA-256 list made on each remote machine before the copy,
+and every copied file has the same SHA-256 (384 files).
+summary.tsv was made by build_reg_evidence.py from the copied files: tests, pass, fail, skip and failed_tests from results.xml,
+make_rc and wall_s from the remote summary.tsv; start and end are not recorded per run.

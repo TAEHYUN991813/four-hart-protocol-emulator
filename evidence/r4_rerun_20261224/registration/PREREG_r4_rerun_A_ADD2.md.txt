@@ -1,0 +1,8 @@
+<!-- (가) 등록의 덧붙임 ADD2: test_tmp102 의 Timer 고침(042dc351)과 통짜 한 번 (sub2, 2026-12-24 08:40:19 KST; 조각 a·b·c 와 새 통짜 모두 결과 없음) -->
+# r4_rerun (가) ADD2
+
+- 까닭: A3 의 tmp102 통짜(8a9de183)가 test_tmp102_realtime_linux_driver 에서 "ValueError: Unable to accurately represent 211959999.99999988(ns) with the simulator precision of 1e-12" 로 실패했습니다(A3 결과 글). Timer 에 실수 ns 의 차를 넘기는 네 곳 때문이고, 값이 시뮬레이션의 절대 시각에 달려 있어 조각으로 나누면 가려질 수 있습니다. 작은 시뮬레이션 대조(timer_ctl/): 그 값을 옛 꼴(실수 ns)로 넘기면 같은 ValueError, 새 꼴(round(ns*1000) ps)로는 나지 않음.
+- 커밋: 042dc351 = 5da4cfa1 + test/test_tmp102.py 하나(네 Timer 를 정수 ps 로). 분류 도구를 042dc351 에 다시 돌림(classify_real/bundle_042dc351_*): (가) 28·(나) 200 으로 5da4cfa1 과 같고, test/test_tmp102.py 를 읽는 run 은 test_tmp102 하나. 그래서 다른 27 run 은 5da4cfa1 의 실행을 그대로 근거로 씁니다(입력 md5 같음).
+- test_tmp102: ADD1 의 조각 a·b·c 를 멈추고(결과 없음, 판정에 쓰지 않음), 042dc351 트리(tree_042dc351, git archive)에서 통짜 하나(COCOTB_TEST_MODULES=test_tmp102, 시험을 고르지 않음)를 가장 빠른 PC(fpga-work, Ryzen 9 9950X)에서 돌립니다. 실패가 통짜에서만 나타나므로 이 run 의 판정은 통짜로 합니다.
+- 판정: 그 통짜의 results.xml 에서 9 시험(ADD1 의 이름 목록) 모두 pass, FAIL 0, make 0. (가) 전체는 나머지 27 run 의 judge_A.py 판정과 이 통짜로 합니다.
+- A3 의 tmp102 결과(FAIL)는 A3 등록대로 남고, 이 통짜를 둘째 결과로 함께 적습니다.

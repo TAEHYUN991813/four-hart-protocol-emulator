@@ -17,9 +17,11 @@ one() {
   local B="sim_build/ctl_$name" X="$T/results.xml"
   ( cd "$ROOT/test" && env "$var=$T/$file" timeout 3600 make -B SIM_BUILD="$B" COCOTB_RESULTS_FILE="$X" \
       NODUMP=1 COCOTB_TEST_MODULES=test_inject_can COCOTB_TEST_FILTER="$filter" > "$LOG/$name.log" 2>&1 )
+  local rc=$?
   local n=0 f=0
   [ -f "$X" ] && { n=$(( $(grep -c "<testcase" "$X") - $(grep -c "<skipped" "$X") )); f=$(grep -c "<failure" "$X"); }
-  if [ "$n" -gt 0 ] && [ "$f" -gt 0 ]; then echo "CONTROL $name caught ($f of $n tests FAIL: $filter)"
+  if [ "$rc" -eq 124 ]; then echo "CONTROL $name TIME_LIMIT (stopped by timeout, no verdict; see $LOG/$name.log)"
+  elif [ "$n" -gt 0 ] && [ "$f" -gt 0 ]; then echo "CONTROL $name caught ($f of $n tests FAIL: $filter)"
   else echo "CONTROL $name SURVIVED ($f of $n tests FAIL: $filter)"; fi
 }
 export -f one; export ROOT LOG

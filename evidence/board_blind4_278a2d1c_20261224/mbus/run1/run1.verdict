@@ -1,0 +1,12 @@
+RUN <board evidence>/board_blind4_mbus_278a2d1c_20261224_0242/run1
+CONTROL 055_jtag_idcode PASS
+CONTROL 000_abz PASS
+ROW b4_mb_nke NOJUDGE | edges states=65/65 samples=6103 mismatch=0 first=- | edges negative states=65/66 samples=6103 mismatch=1 first=1025268 | decoder negative -
+ROW b4_mb_foreign NOJUDGE | edges states=144/147 samples=6270 mismatch=0 first=- | edges negative states=144/148 samples=6270 mismatch=1 first=1720482 | decoder negative -
+ROW b4_mb_fixed NOJUDGE | edges states=181/181 samples=7396 mismatch=0 first=- | edges negative states=181/182 samples=7396 mismatch=1 first=1583242 | decoder negative -
+NEG_IN b4_mb_nke__in | CONTROL_OK judge BOARD_OWN_JUDGE:FAIL first mismatch at clock 428800, simulation 428800 at heartbeat phase 6400 (capture phases [(6400, 8)]) | decoder -
+B4_RUN VALID incomplete [] invalid []
+B4_PICK mbus NOJUDGE rows NOJUDGE NOJUDGE NOJUDGE
+  edges, no verdict: b4_mb_nke states=65/65 samples=6103 mismatch=0 first=-
+  edges, no verdict: b4_mb_foreign states=144/147 samples=6270 mismatch=0 first=-
+  edges, no verdict: b4_mb_fixed states=181/181 samples=7396 mismatch=0 first=-

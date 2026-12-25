@@ -1,0 +1,128 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src -f sim_build/rtl/cmds.f  /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/project.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_core.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_pad.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_tickgen.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_hart_regs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_ffmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_rf.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_shm.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_progmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_progmem1k.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_fifo.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_capture.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_hostif.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_pel.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_dly.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_dbg.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_mbist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_mbist_col.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_pblock.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_pulse.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_frule.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/../src/pe_sym.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_hx711_bound COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /home/th/.local/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797178126
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/.local/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/dash/testing/plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+                                                        Please use the pytest.hookimpl(tryfirst=True) decorator instead
+                                                         to configure the hooks.
+                                                         See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+                                                          @pytest.mark.tryfirst
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_hx711_bound.test_hx711_bound_fast_in (1/4)
+                                                            HALF 6: PD_SCK low 200 ns between pulses (T4 limit), high 280 ns; three reads with
+1352780.00ns INFO     cocotb.tb                          HX711 bound fast in: high 280..280 ns, low >= 200 ns, reads [(1193046, 'A', 128, 25), (1258839, 'A', 128, 26), (16205092, 'B', 32, 27)]
+1377400.00ns WARNING  ..fast_in.test_hx711_bound_fast_in test_hx711_bound_fast_in: late flag 0x0008 at the end of the test, 0x0008 in the STATUS reads before it (0x08 hart 0, 0x80 hart 1, 0x0800 hart 2, 0x8000 hart 3; in the reads before, 0x88 is the core the bench runs and 0x8800 the other one)
+                                                         assert (8 == 0)
+                                                         Traceback (most recent call last):
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/regression.py", line 378, in func
+                                                             await with_timeout(f(*args, **kwargs), timeout, self._test.timeout_unit)
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 411, in with_timeout
+                                                             res = await First(timeout_timer, trigger)
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 203, in _wait
+                                                             return completed[0].result()
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                             return cast("Outcome[ResultType]", self._outcome).get()
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                             raise self.error
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 73, in _wait_callback
+                                                             return await trigger
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/task.py", line 493, in __await__
+                                                             return self.result()
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                             return cast("Outcome[ResultType]", self._outcome).get()
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                             raise self.error
+                                                           File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/late_check.py", line 93, in run
+                                                             assert now == 0 and before == 0, (
+                                                         AssertionError: test_hx711_bound_fast_in: late flag 0x0008 at the end of the test, 0x0008 in the STATUS reads before it (0x08 hart 0, 0x80 hart 1, 0x0800 hart 2, 0x8000 hart 3; in the reads before, 0x88 is the core the bench runs and 0x8800 the other one)
+                                                         assert (8 == 0)
+1377400.00ns WARNING  cocotb.regression                  test_hx711_bound.test_hx711_bound_fast_in failed
+1377400.00ns INFO     cocotb.regression                  running test_hx711_bound.test_hx711_bound_fast_out (2/4)
+                                                             HALF 5: PD_SCK low 160 ns between pulses, under T4: the model reports it.
+1883600.00ns WARNING  ..st_out.test_hx711_bound_fast_out ('high 240..240 ns, low >= 200 ns', [])
+                                                         assert False
+                                                          +  where False = any(<generator object test_hx711_bound_fast_out.<locals>.<genexpr> at 0x7881c0c6a9d0>)
+                                                         Traceback (most recent call last):
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/regression.py", line 378, in func
+                                                             await with_timeout(f(*args, **kwargs), timeout, self._test.timeout_unit)
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 411, in with_timeout
+                                                             res = await First(timeout_timer, trigger)
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 203, in _wait
+                                                             return completed[0].result()
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                             return cast("Outcome[ResultType]", self._outcome).get()
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                             raise self.error
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 73, in _wait_callback
+                                                             return await trigger
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/task.py", line 493, in __await__
+                                                             return self.result()
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                             return cast("Outcome[ResultType]", self._outcome).get()
+                                                           File "/home/th/.local/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                             raise self.error
+                                                           File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/late_check.py", line 77, in run
+                                                             await fn(dut, *args, **kwargs)
+                                                           File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/test_hx711_bound.py", line 82, in test_hx711_bound_fast_out
+                                                             assert any("T4" in e for e in d.errors), (times(d), d.errors)
+                                                         AssertionError: ('high 240..240 ns, low >= 200 ns', [])
+                                                         assert False
+                                                          +  where False = any(<generator object test_hx711_bound_fast_out.<locals>.<genexpr> at 0x7881c0c6a9d0>)
+1883600.00ns WARNING  cocotb.regression                  test_hx711_bound.test_hx711_bound_fast_out failed
+1883600.00ns INFO     cocotb.regression                  running test_hx711_bound.test_hx711_bound_slow_in (3/4)
+                                                             HALF 1249: PD_SCK high 50.00 us (T3 maximum); conversion period 4 ms so 27 pulses of
+13119200.00ns WARNING  ..slow_in.test_hx711_bound_slow_in (0, '0x266aa', [(1193046, 'A', 128, 3), (1258839, 'A', 128, 24), (1324632, 'A', 128, 25)])
+                                                          assert (157354 == 1193046)
+                                                          Traceback (most recent call last):
+                                                            File "/home/th/.local/lib/python3.10/site-packages/cocotb/regression.py", line 378, in func
+                                                              await with_timeout(f(*args, **kwargs), timeout, self._test.timeout_unit)
+                                                            File "/home/th/.local/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 411, in with_timeout
+                                                              res = await First(timeout_timer, trigger)
+                                                            File "/home/th/.local/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 203, in _wait
+                                                              return completed[0].result()
+                                                            File "/home/th/.local/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                              return cast("Outcome[ResultType]", self._outcome).get()
+                                                            File "/home/th/.local/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                              raise self.error
+                                                            File "/home/th/.local/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 73, in _wait_callback
+                                                              return await trigger
+                                                            File "/home/th/.local/lib/python3.10/site-packages/cocotb/task.py", line 493, in __await__
+                                                              return self.result()
+                                                            File "/home/th/.local/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                              return cast("Outcome[ResultType]", self._outcome).get()
+                                                            File "/home/th/.local/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                              raise self.error
+                                                            File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/late_check.py", line 77, in run
+                                                              await fn(dut, *args, **kwargs)
+                                                            File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test/test_hx711_bound.py", line 95, in test_hx711_bound_slow_in
+                                                              assert got[i] == d.reads[i][0] and d.reads[i][3] == gs[i], (i, hex(got[i]), d.reads)
+                                                          AssertionError: (0, '0x266aa', [(1193046, 'A', 128, 3), (1258839, 'A', 128, 24), (1324632, 'A', 128, 25)])
+                                                          assert (157354 == 1193046)
+13119200.00ns WARNING  cocotb.regression                  test_hx711_bound.test_hx711_bound_slow_in failed
+13119200.00ns INFO     cocotb.regression                  running test_hx711_bound.test_hx711_bound_slow_out (4/4)
+                                                              HALF 1250: PD_SCK high 50.04 us, over T3: the model reports it.
+16114400.00ns INFO     cocotb.tb                          HX711 bound slow out: high 50040..50040 ns, low >= 49960 ns, errors ['13677.820 us: PD_SCK high 50.0 us, over T3 50 us', '13777.820 us: PD_SCK high 50.0 us, over T3 50 us']
+16139020.00ns INFO     cocotb.regression                  test_hx711_bound.test_hx711_bound_slow_out passed
+16139020.00ns INFO     cocotb.regression                  ****************************************************************************************************
+                                                          ** TEST                                        STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ****************************************************************************************************
+                                                          ** test_hx711_bound.test_hx711_bound_fast_in    FAIL     1377400.00          24.42      56395.47  **
+                                                          ** test_hx711_bound.test_hx711_bound_fast_out   FAIL      506200.00           9.69      52233.41  **
+                                                          ** test_hx711_bound.test_hx711_bound_slow_in    FAIL    11235600.00         215.81      52061.72  **
+                                                          ** test_hx711_bound.test_hx711_bound_slow_out   PASS     3019820.00          49.47      61040.68  **
+                                                          ****************************************************************************************************
+                                                          ** TESTS=4 PASS=1 FAIL=3 SKIP=0                         16139020.00         299.41      53901.97  **
+                                                          ****************************************************************************************************
+make[1]: *** [/home/th/.local/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: results.xml] 오류 3
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/blind3_fw_hx711/test' 나감
+make: *** [/home/th/.local/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] 오류 2

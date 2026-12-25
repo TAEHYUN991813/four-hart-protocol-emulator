@@ -1,0 +1,8 @@
+<!-- x64 등록의 덧붙임 ADD3: 남은 셋을 taehyun 에서 한 벌 더 (sub2, 2026-12-24 05:47:36 KST; 세 job 의 결과는 아무도 보지 않았음: 셋 모두 linux-mini 에서 아직 도는 중) -->
+# x64 ADD3
+
+- 이유는 속도뿐입니다. 남은 셋(test_mbus_edge_longest_answer@v4, test_mbus_edge_every_fault@v2, test_mbus_edge_600@v2)이 linux-mini 에서 다른 PC 의 두 배 넘게 걸리고, 빠른 코어로 옮겨도 빨라지지 않았습니다(지휘가 재 봄, 원인은 재지 못함).
+- taehyun 에서 같은 job 을 한 번씩 더 돌립니다: 같은 트리(v4 = ~/jane_sim/trees/r3_blind_sub2 = eb4ff994, v2 = ~/jane_sim/trees/x64_v2_sub2), 같은 make 인자(jobs.tsv), 같은 실행기(run_mod_remote_v4th.sh), 결과 폴더만 다름(~/jane_sim/runs/x64_dup_sub2). 순서는 longest_answer@v4 먼저.
+- linux-mini 의 원래 셋은 멈추지 않고 끝까지 돌립니다.
+- 두 결과를 모두 적고 둘 다 셉니다. 한 job 의 두 결과 가운데 하나라도 기대와 다르면 그 job 은 FAIL 입니다.
+- 증거 폴더는 먼저 끝난 결과로 만들고, 다른 쪽이 아직이면 README 에 "second result pending" 으로 적은 뒤 끝나면 더합니다.

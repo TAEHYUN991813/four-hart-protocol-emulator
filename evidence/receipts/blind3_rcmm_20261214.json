@@ -1,0 +1,39 @@
+{
+  "run": "blind3_rcmm_20261214",
+  "claims": [],
+  "proves": "Blind round 3, pick 8 (RC-MM): firmware/rcmm.pe sends and receives RC-MM as the SB-Projects description gives it, against the test model written before the firmware, and the three planted-bug controls fail the tests named for them.",
+  "date": "2026-12-13T16:20:19Z to 2026-12-13T17:41Z",
+  "commit": {
+    "id": "3b1b8e3c",
+    "branch": "blind3/integrate",
+    "note": "6b570ee2 (firmware), 7a791497 (controls), 3b1b8e3c (result) of blind3/integrate, originally 89c093c4, bacd3a8c, 93ba7d0a on blind3/fw-rcmm; test model c65265b3 and its byte-count correction 988e087d of blind3/models-sub3 (here 0d7ca304 and 40cdc7b7)"
+  },
+  "artifact": {
+    "kind": "firmware",
+    "file": "firmware/rcmm.pe",
+    "md5": "626f52d7aead5c0e0d2f914b41681a91",
+    "sha256": "54edf130d51d8d6bb91d6e71b7dea9ab9a79cd29a21b588c34c4895fe684c487"
+  },
+  "result": {
+    "summary": "test_rcmm 5/5 (model, tx, tx_args, rx, rx_boundary) in run2; controls 40khz (test_rcmm_tx), swap (test_rcmm_tx and test_rcmm_rx) and nogap (test_rcmm_rx_boundary) fail as named; external judge none: the ir_irmp decoder of libsigrokdecode 71f4514 could not be loaded (judge_clean_irmp.txt)",
+    "pass": 5,
+    "fail": 0
+  },
+  "reproduce": "cd test && make -B NODUMP=1 COCOTB_TEST_MODULES=test_rcmm; controls with RCMM_FW=fw_controls/rcmm_bug_<name>.pe and COCOTB_TEST_FILTER=<test>",
+  "notes": "pass counts the tests of run2 (run2_results.xml). run1 is the first run before the test's request and report byte count was corrected (failures_rcmm.md row 1). After the round a cross-review loaded a libirmp built from the same decoder commit: it reads the IRMP RCMM variant (500 us header) and not this RC-MM, so the judge stays none (heldout/result_rcmm.md).",
+  "files": {
+    "blind3_rcmm_20261214/ctl_40khz.log": "fc813e616bed19081dd5181c4aa5e09a948cd040027f87b790452747998a34e9",
+    "blind3_rcmm_20261214/ctl_40khz_results.xml": "9a0289f854efe2242d41197daaff2eb0eef53d49bdcf077effa583241eb812a7",
+    "blind3_rcmm_20261214/ctl_nogap.log": "969670309911fa0fd1369c04e7b0e2afff20d3ddadf613cc4456b5d4551b33bf",
+    "blind3_rcmm_20261214/ctl_nogap_results.xml": "7938baa947ca0b397c42511875cf5ac28badf24fc32e31c6add2ee0b3de0c153",
+    "blind3_rcmm_20261214/ctl_swap.log": "8caeee5ad4e8278df9915e4de9d34b145abcd5849025356ea3b503193a2a8aad",
+    "blind3_rcmm_20261214/ctl_swap_results.xml": "9907cf43d4882591332c1946aef1baaf5b34d9cf04361e26a1075c85bf9f7d4e",
+    "blind3_rcmm_20261214/judge_clean_irmp.txt": "31c000e1edc0526305d5fdcf33e148451e072835853bb5cf019f51c407418196",
+    "blind3_rcmm_20261214/judge_clean_p0.vcd": "e1e0776a62a4770c937e87f069db9478c9cc9d70b7ed93165d0337c926508743",
+    "blind3_rcmm_20261214/judge_tx_dump.log": "f3457af48817877a4d883b5568b035cab9e76eb97f7a4e36ec33b238ecf76d6f",
+    "blind3_rcmm_20261214/run1.log": "40988df1ff3a0fdd9e72eb4a6d0ddabbce07b1982e3b11de195250f9a362b694",
+    "blind3_rcmm_20261214/run1_results.xml": "5c4b7eb8ef22d2c23581b89a7a905dcbd11391f1f57fda2f647278d0b5416449",
+    "blind3_rcmm_20261214/run2.log": "9b513e69b2c88d3111aae39f058bafaab721e8640fdb6834ef7d12d1a1a49896",
+    "blind3_rcmm_20261214/run2_results.xml": "2c3d43829b60d7f1bfe56e89b5690a6d4e483b373c3e573b0dc98e719323b4e3"
+  }
+}

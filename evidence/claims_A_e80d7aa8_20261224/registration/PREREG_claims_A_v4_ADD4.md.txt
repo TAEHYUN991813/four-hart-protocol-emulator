@@ -1,0 +1,10 @@
+<!-- v4 claims A 의 세 번째 등록 ADD4: 다음 묶음의 커밋에서 (sub2, 2026-12-24 07:45:09 KST, 이 커밋의 A 결과가 하나도 없을 때) -->
+# PREREG ADD4: claims A 를 다음 묶음의 커밋 5da4cfa1d0dc08d05d2d60bc4d48513b90df532a 에서
+
+- 바꾼 것: 커밋과 지문. PREREG_claims_A_v4.md 의 여덟 행(equiv_gl 포함), 기대 rc, 기대 끝 줄, 판정은 그대로입니다. 두 줄로 나누는 것도 같습니다(줄 1: equiv_gl, shard_su, test_py, fw_controls; 줄 2: shard_usb_fs, shard_dly, shard_mbist, shard_pel).
+- 이유: 다음 묶음(가지 v4/r4-bundle-sub2, 바탕 117f1a96: A3 의 I2C target 송신 중 START/STOP 고침 12 개, R4 ci_shards.judge, R1 formal/replay_mutants.sh 와 run_equiv_gl.sh 의 AIG_BUILD_ONLY, 새 시험 셋, ds1302 count_1000 이 펌웨어를 스스로 고름)은 claims 지문의 test/, formal/, tools/ 를 바꿉니다. ADD3 의 결과(93de874c, 04:54:21 끝, 여덟 행 모두 기대대로, outA_93de874c/)는 기록으로 남고, 최종 문서에는 이 커밋의 결과를 씁니다.
+- 예상되는 차이: src, macro, gl 은 바뀌지 않으므로 equiv_gl 은 같은 PASS 문구, shard 다섯과 test_py 는 같은 시험 수가 예상입니다. formal/run_equiv_gl.sh 에는 AIG_BUILD_ONLY(기본 0, 켜지 않음)와 write_aiger 의 -map 이 더해졌습니다. 증명에 들어가는 miter.aig 와 lemma.aig 가 앞 결과와 같은지 md5 로 견줍니다(-map 은 이름표 파일을 따로 쓸 뿐 AIG 를 바꾸지 않는다는 예측). fw_controls 는 펌웨어 표본이 바뀌지 않았으면 3 of 3.
+- 지문: fp_A_ADD4.txt(ADD3 와의 차이: fp_A_ADD3_vs_ADD4.diff: firmware, formal_without_README.md, test, tools/ci_shards.py 넷이 다르고 src, macro, gl 은 같음).
+- 자원: linux-mini 의 두 줄(지휘 배정, 지휘가 증명을 두 자리 줄임), 코어 8-23, nice 10(qrun_v4.sh 그대로). 실행기 run_claims_A_v4.sh 는 그대로 쓰며, 그 room() 은 vvp 와 run_equiv_gl.sh 만 세므로 시작 직전에 linux-mini 의 vvp, z3, bitwuzla, yosys-abc 합이 14 이하인지 따로 보고 그 값을 progress_A.txt 에 적습니다. 다음 묶음 (가)의 vvp 는 linux-mini 에 올리지 않습니다.
+- (가)(PREREG_r4_rerun_A.md)와 나란히 돕니다. (가)에서 실패가 나와 지문 안의 파일을 고치게 되면 이 결과는 기록으로 남고 새 커밋에서 다시 돌립니다.
+- 판정: 여덟 행 모두 PREREG_claims_A_v4.md 의 기대와 같으면 PASS. 판정 줄에 equiv_gl 의 miter.aig·lemma.aig md5 를 이 실행과 ADD3 실행(93de874c) 둘 다 적습니다. ADD3 의 값(linux-mini ~/jane_claims_v4/runA_93de874c/tree/formal/equiv_gl_build): miter.aig b7f7435d1fd186f2fe961ac1ccb95d21, lemma.aig 7556b3d7aedaa763e65ee29e35190c14. 다르면 equiv_gl 이 PASS 여도 그 차이를 적고 원인을 봅니다. 다른 행이 있으면 다시 돌려 덮지 않고 원인을 적습니다.

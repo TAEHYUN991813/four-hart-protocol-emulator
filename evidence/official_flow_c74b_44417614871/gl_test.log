@@ -1,0 +1,991 @@
+﻿2026-11-19T03:28:25.6516356Z Current runner version: '2.338.2'
+2026-11-19T03:28:25.6595407Z ##[group]Runner Image Provisioner
+2026-11-19T03:28:25.6596814Z Hosted Compute Agent
+2026-11-19T03:28:25.6598222Z Version: 20261103.629
+2026-11-19T03:28:25.6599499Z Commit: 15dbd9ccb5dbf34fae002b6ed1a2670f52df37bc
+2026-11-19T03:28:25.6600877Z Build Date: 2026-11-03T17:26:59Z
+2026-11-19T03:28:25.6602061Z Worker ID: {6d49aec5-72fd-45e5-bba0-55b66120848f}
+2026-11-19T03:28:25.6603452Z Region: eastus
+2026-11-19T03:28:25.6604481Z Cloud: Azure
+2026-11-19T03:28:25.6605677Z ##[endgroup]
+2026-11-19T03:28:25.6628759Z ##[group]Operating System
+2026-11-19T03:28:25.6630001Z Ubuntu
+2026-11-19T03:28:25.6630902Z 24.04.5
+2026-11-19T03:28:25.6631720Z LTS
+2026-11-19T03:28:25.6632731Z ##[endgroup]
+2026-11-19T03:28:25.6633749Z ##[group]Runner Image
+2026-11-19T03:28:25.6634838Z Image: ubuntu-24.04
+2026-11-19T03:28:25.6635901Z Version: 20261111.370.1
+2026-11-19T03:28:25.6638503Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261111.370/images/ubuntu/Ubuntu2404-Readme.md
+2026-11-19T03:28:25.6641418Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261111.370
+2026-11-19T03:28:25.6643252Z ##[endgroup]
+2026-11-19T03:28:25.6645497Z ##[group]GITHUB_TOKEN Permissions
+2026-11-19T03:28:25.6668612Z Contents: read
+2026-11-19T03:28:25.6669736Z Metadata: read
+2026-11-19T03:28:25.6670894Z Packages: read
+2026-11-19T03:28:25.6671916Z ##[endgroup]
+2026-11-19T03:28:25.6675367Z Secret source: Actions
+2026-11-19T03:28:25.6677932Z Cache mode: write
+2026-11-19T03:28:25.6679387Z Prepare workflow directory
+2026-11-19T03:28:25.7609427Z Prepare all required actions
+2026-11-19T03:28:25.7750640Z Getting action download info
+2026-11-19T03:28:26.0682607Z Download action repository 'actions/checkout@v6' (SHA:d23441a48e516b6c34aea4fa41551a30e30af803)
+2026-11-19T03:28:26.2227941Z Download action repository 'TinyTapeout/tt-gds-action@ttihp27a' (SHA:e7a50f8f46f9f8df4b2c9935bfeb1cbc6b6ae4f6)
+2026-11-19T03:28:26.4612374Z Getting action download info
+2026-11-19T03:28:26.5966877Z Download action repository 'actions/download-artifact@v7' (SHA:37930b1c2abaa49bbe596cd826c3c89aef350131)
+2026-11-19T03:28:26.7524214Z Download action repository 'TinyTapeout/ciel-action@v1' (SHA:7ac3e42cf2e1a080f1fc6d7b56d732a2ad17d9f6)
+2026-11-19T03:28:26.8518433Z Download action repository 'actions/setup-python@v6' (SHA:ece7cb06caefa5fff74198d8649806c4678c61a1)
+2026-11-19T03:28:26.9364499Z Download action repository 'actions/upload-artifact@v7' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-11-19T03:28:27.0225365Z Download action repository 'test-summary/action@v2.6' (SHA:37b508cfee6d4d080eedd00b5bb240a6a784a6a5)
+2026-11-19T03:28:27.1391276Z Getting action download info
+2026-11-19T03:28:27.2154202Z Download action repository 'actions/cache@v5' (SHA:caa296126883cff596d87d8935842f9db880ef25)
+2026-11-19T03:28:27.4248942Z Complete job name: gl_test
+2026-11-19T03:28:27.5354026Z ##[group]Run actions/checkout@v6
+2026-11-19T03:28:27.5355499Z with:
+2026-11-19T03:28:27.5356387Z   submodules: recursive
+2026-11-19T03:28:27.5358034Z   repository: TAEHYUN9999/protocol-emulator-asic-competition
+2026-11-19T03:28:27.5366953Z   token: ***
+2026-11-19T03:28:27.5368152Z   ssh-strict: true
+2026-11-19T03:28:27.5369069Z   ssh-user: git
+2026-11-19T03:28:27.5370001Z   persist-credentials: true
+2026-11-19T03:28:27.5371031Z   clean: true
+2026-11-19T03:28:27.5371989Z   sparse-checkout-cone-mode: true
+2026-11-19T03:28:27.5373095Z   fetch-depth: 1
+2026-11-19T03:28:27.5374014Z   fetch-tags: false
+2026-11-19T03:28:27.5374953Z   show-progress: true
+2026-11-19T03:28:27.5375886Z   lfs: false
+2026-11-19T03:28:27.5376787Z   set-safe-directory: true
+2026-11-19T03:28:27.5378489Z   allow-unsafe-pr-checkout: false
+2026-11-19T03:28:27.5379974Z ##[endgroup]
+2026-11-19T03:28:27.9045509Z Syncing repository: TAEHYUN9999/protocol-emulator-asic-competition
+2026-11-19T03:28:27.9050104Z ##[group]Getting Git version info
+2026-11-19T03:28:27.9053496Z Working directory is '/home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition'
+2026-11-19T03:28:27.9056641Z [command]/usr/bin/git version
+2026-11-19T03:28:27.9182175Z git version 2.56.1
+2026-11-19T03:28:27.9219595Z ##[endgroup]
+2026-11-19T03:28:27.9231733Z Temporarily overriding HOME='/home/runner/work/_temp/e7fd9ac3-a28e-4592-a0cd-644b1370af2e' before making global git config changes
+2026-11-19T03:28:27.9238028Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-19T03:28:27.9244528Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition
+2026-11-19T03:28:27.9314115Z Deleting the contents of '/home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition'
+2026-11-19T03:28:27.9321048Z ##[group]Determining repository object format
+2026-11-19T03:28:27.9327079Z ##[endgroup]
+2026-11-19T03:28:27.9331329Z ##[group]Initializing the repository
+2026-11-19T03:28:27.9336095Z [command]/usr/bin/git init /home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition
+2026-11-19T03:28:27.9475234Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-19T03:28:27.9478539Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-19T03:28:27.9481571Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-19T03:28:27.9483980Z hint: call:
+2026-11-19T03:28:27.9485865Z hint:
+2026-11-19T03:28:27.9499727Z hint: 	git config --global init.defaultBranch <name>
+2026-11-19T03:28:27.9503333Z hint:
+2026-11-19T03:28:27.9505533Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-19T03:28:27.9510059Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-19T03:28:27.9513016Z hint:
+2026-11-19T03:28:27.9514720Z hint: 	git branch -m <name>
+2026-11-19T03:28:27.9516780Z hint:
+2026-11-19T03:28:27.9520301Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-19T03:28:27.9525774Z Initialized empty Git repository in /home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition/.git/
+2026-11-19T03:28:27.9535231Z [command]/usr/bin/git remote add origin https://github.com/TAEHYUN9999/protocol-emulator-asic-competition
+2026-11-19T03:28:27.9576663Z ##[endgroup]
+2026-11-19T03:28:27.9579604Z ##[group]Disabling automatic garbage collection
+2026-11-19T03:28:27.9582184Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-19T03:28:27.9615141Z ##[endgroup]
+2026-11-19T03:28:27.9618921Z ##[group]Setting up auth
+2026-11-19T03:28:27.9621790Z Removing SSH command configuration
+2026-11-19T03:28:27.9625253Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-19T03:28:27.9673203Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-19T03:28:28.0129137Z Removing HTTP extra header
+2026-11-19T03:28:28.0132749Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-19T03:28:28.0173651Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-19T03:28:28.0422471Z Removing includeIf entries pointing to credentials config files
+2026-11-19T03:28:28.0426351Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-19T03:28:28.0459980Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-19T03:28:28.0715821Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-6318b2f3-aabc-4cd7-8227-c1c3a99e741f.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-19T03:28:28.0771419Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition/.git.path /home/runner/work/_temp/git-credentials-6318b2f3-aabc-4cd7-8227-c1c3a99e741f.config
+2026-11-19T03:28:28.0803640Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-6318b2f3-aabc-4cd7-8227-c1c3a99e741f.config
+2026-11-19T03:28:28.0842668Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-6318b2f3-aabc-4cd7-8227-c1c3a99e741f.config
+2026-11-19T03:28:28.0891496Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-6318b2f3-aabc-4cd7-8227-c1c3a99e741f.config
+2026-11-19T03:28:28.0928065Z ##[endgroup]
+2026-11-19T03:28:28.0931361Z ##[group]Fetching the repository
+2026-11-19T03:28:28.0938831Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +d2b7a18cb5659b42a72591c3cb80be774bc479bf:refs/remotes/origin/ci/area-decl
+2026-11-19T03:28:29.4697892Z From https://github.com/TAEHYUN9999/protocol-emulator-asic-competition
+2026-11-19T03:28:29.4708960Z  * [new ref]         d2b7a18cb5659b42a72591c3cb80be774bc479bf -> origin/ci/area-decl
+2026-11-19T03:28:29.4712712Z [command]/usr/bin/git branch --list --remote origin/ci/area-decl
+2026-11-19T03:28:29.4754397Z   origin/ci/area-decl
+2026-11-19T03:28:29.4767587Z [command]/usr/bin/git rev-parse refs/remotes/origin/ci/area-decl
+2026-11-19T03:28:29.4791779Z d2b7a18cb5659b42a72591c3cb80be774bc479bf
+2026-11-19T03:28:29.4800500Z ##[endgroup]
+2026-11-19T03:28:29.4801716Z ##[group]Determining the checkout info
+2026-11-19T03:28:29.4803010Z ##[endgroup]
+2026-11-19T03:28:29.4806194Z [command]/usr/bin/git sparse-checkout disable
+2026-11-19T03:28:29.4873344Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-19T03:28:29.4905044Z ##[group]Checking out the ref
+2026-11-19T03:28:29.4909253Z [command]/usr/bin/git checkout --progress --force -B ci/area-decl refs/remotes/origin/ci/area-decl
+2026-11-19T03:28:29.7841021Z Switched to a new branch 'ci/area-decl'
+2026-11-19T03:28:29.7868547Z branch 'ci/area-decl' set up to track 'origin/ci/area-decl'.
+2026-11-19T03:28:29.7927706Z ##[endgroup]
+2026-11-19T03:28:29.7928946Z ##[group]Setting up auth for fetching submodules
+2026-11-19T03:28:29.7940529Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-6318b2f3-aabc-4cd7-8227-c1c3a99e741f.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-19T03:28:29.7998392Z [command]/usr/bin/git config --global include.path /home/runner/work/_temp/git-credentials-6318b2f3-aabc-4cd7-8227-c1c3a99e741f.config
+2026-11-19T03:28:29.8031070Z [command]/usr/bin/git config --global --unset-all url.https://github.com/.insteadOf
+2026-11-19T03:28:29.8063103Z [command]/usr/bin/git config --global --add url.https://github.com/.insteadOf git@github.com:
+2026-11-19T03:28:29.8112368Z [command]/usr/bin/git config --global --add url.https://github.com/.insteadOf org-163490603@github.com:
+2026-11-19T03:28:29.8139216Z ##[endgroup]
+2026-11-19T03:28:29.8140511Z ##[group]Fetching submodules
+2026-11-19T03:28:29.8144256Z [command]/usr/bin/git submodule sync --recursive
+2026-11-19T03:28:29.8429324Z [command]/usr/bin/git -c protocol.version=2 submodule update --init --force --depth=1 --recursive
+2026-11-19T03:28:29.8713194Z [command]/usr/bin/git submodule foreach --recursive git config --local gc.auto 0
+2026-11-19T03:28:29.8978892Z ##[endgroup]
+2026-11-19T03:28:29.8979961Z ##[group]Persisting credentials for submodules
+2026-11-19T03:28:29.8981981Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'url\.https\:\/\/github\.com\/\.insteadOf' && git config --local --unset-all 'url.https://github.com/.insteadOf' || :"
+2026-11-19T03:28:29.9305347Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-19T03:28:29.9739786Z [command]/usr/bin/git submodule foreach --recursive git config --local --add 'url.https://github.com/.insteadOf' 'git@github.com:'
+2026-11-19T03:28:30.0104061Z [command]/usr/bin/git submodule foreach --recursive git config --local --add 'url.https://github.com/.insteadOf' 'org-163490603@github.com:'
+2026-11-19T03:28:30.0413412Z ##[endgroup]
+2026-11-19T03:28:30.0452772Z [command]/usr/bin/git log -1 --format=%H
+2026-11-19T03:28:30.0484171Z d2b7a18cb5659b42a72591c3cb80be774bc479bf
+2026-11-19T03:28:30.0842031Z ##[group]Run TinyTapeout/tt-gds-action/gl_test@ttihp27a
+2026-11-19T03:28:30.0842382Z with:
+2026-11-19T03:28:30.0842573Z   test-dir: test
+2026-11-19T03:28:30.0842774Z ##[endgroup]
+2026-11-19T03:28:30.0902870Z ##[start-action display=Download GDS artifact;id=__TinyTapeout_tt-gds-action.__actions_download-artifact]
+2026-11-19T03:28:30.0963982Z ##[group]Run actions/download-artifact@v7
+2026-11-19T03:28:30.0964281Z with:
+2026-11-19T03:28:30.0964463Z   name: tt_submission
+2026-11-19T03:28:30.0964683Z   merge-multiple: false
+2026-11-19T03:28:30.0964982Z   repository: TAEHYUN9999/protocol-emulator-asic-competition
+2026-11-19T03:28:30.0965322Z   run-id: 44417614871
+2026-11-19T03:28:30.0965521Z ##[endgroup]
+2026-11-19T03:28:30.2630368Z Downloading single artifact
+2026-11-19T03:28:30.3798094Z Preparing to download the following artifacts:
+2026-11-19T03:28:30.3799661Z - tt_submission (ID: 14493563365, Size: 18102780, Expected Digest: sha256:1d6c870b54f370f2ec90460fb6e73d4495caf9ff2ee0bef8762a94b84537bf7d)
+2026-11-19T03:28:30.5602014Z Redirecting to blob download url: https://productionresultssa5.blob.core.windows.net/actions-results/15c7beb5-c3b8-45a0-a829-ab145f800c7b/workflow-job-run-8d47ae01-425d-51e6-97df-700e8ca701c3/artifacts/a6af0e44e710fc652ee9cedf71e70f3e4b8573b2544ca1bf1bfd1d234fbf113f.zip
+2026-11-19T03:28:30.5604843Z Starting download of artifact to: /home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition
+2026-11-19T03:28:30.6443873Z (node:2311) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-11-19T03:28:30.6445851Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-19T03:28:31.3955377Z SHA256 digest of downloaded artifact is 1d6c870b54f370f2ec90460fb6e73d4495caf9ff2ee0bef8762a94b84537bf7d
+2026-11-19T03:28:31.3956844Z Artifact download completed successfully.
+2026-11-19T03:28:31.3958228Z Total of 1 artifact(s) downloaded
+2026-11-19T03:28:31.3961363Z Download artifact has finished successfully
+2026-11-19T03:28:31.4132963Z ##[end-action id=__TinyTapeout_tt-gds-action.__actions_download-artifact;outcome=success;conclusion=success;duration_ms=1322]
+2026-11-19T03:28:31.4135937Z ##[start-action display=Set up environment variables;id=__TinyTapeout_tt-gds-action.__run]
+2026-11-19T03:28:31.4168279Z ##[group]Run # Defaults
+2026-11-19T03:28:31.4168613Z [36;1m# Defaults[0m
+2026-11-19T03:28:31.4168886Z [36;1mPDK=$(jq -r '.PDK' pdk.json)[0m
+2026-11-19T03:28:31.4169194Z [36;1mPDK_ROOT=/home/runner/pdk[0m
+2026-11-19T03:28:31.4169514Z [36;1mPDK_SOURCE=$(jq -r '.PDK_SOURCE' pdk.json)[0m
+2026-11-19T03:28:31.4169902Z [36;1mPDK_VERSION=$(jq -r '.PDK_VERSION' pdk.json)[0m
+2026-11-19T03:28:31.4170215Z [36;1m[0m
+2026-11-19T03:28:31.4170431Z [36;1mcat << __EOF >> $GITHUB_ENV[0m
+2026-11-19T03:28:31.4170693Z [36;1mPDK=$PDK[0m
+2026-11-19T03:28:31.4170924Z [36;1mPDK_ROOT=$PDK_ROOT[0m
+2026-11-19T03:28:31.4171212Z [36;1mPDK_SOURCE=$PDK_SOURCE[0m
+2026-11-19T03:28:31.4171479Z [36;1mPDK_VERSION=$PDK_VERSION[0m
+2026-11-19T03:28:31.4171732Z [36;1m__EOF[0m
+2026-11-19T03:28:31.4196094Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-19T03:28:31.4196479Z ##[endgroup]
+2026-11-19T03:28:31.4382360Z ##[end-action id=__TinyTapeout_tt-gds-action.__run;outcome=success;conclusion=success;duration_ms=24]
+2026-11-19T03:28:31.4412554Z ##[start-action display=Install ihp-sg13cmos5l PDK;id=__TinyTapeout_tt-gds-action.__TinyTapeout_ciel-action]
+2026-11-19T03:28:31.4467891Z ##[group]Run TinyTapeout/ciel-action@v1
+2026-11-19T03:28:31.4468189Z with:
+2026-11-19T03:28:31.4468405Z   pdk_name: ihp-sg13cmos5l
+2026-11-19T03:28:31.4468705Z   pdk_version: 89d42ee6d2fd9b50b86a1aada6fee6673c3e6008
+2026-11-19T03:28:31.4469042Z   pdk_root: /home/runner/pdk
+2026-11-19T03:28:31.4469291Z   ciel_version: 3.2.0
+2026-11-19T03:28:31.4469506Z env:
+2026-11-19T03:28:31.4469703Z   PDK: ihp-sg13cmos5l
+2026-11-19T03:28:31.4470158Z   PDK_ROOT: /home/runner/pdk
+2026-11-19T03:28:31.4470437Z   PDK_SOURCE: IHP-Open-PDK
+2026-11-19T03:28:31.4470728Z   PDK_VERSION: 89d42ee6d2fd9b50b86a1aada6fee6673c3e6008
+2026-11-19T03:28:31.4471039Z ##[endgroup]
+2026-11-19T03:28:31.4474575Z ##[start-action display=Cache;id=__TinyTapeout_tt-gds-action.__TinyTapeout_ciel-action.cache-pdk]
+2026-11-19T03:28:31.4543636Z ##[group]Run actions/cache@v5
+2026-11-19T03:28:31.4543889Z with:
+2026-11-19T03:28:31.4544087Z   path: /home/runner/pdk
+2026-11-19T03:28:31.4544446Z   key: Linux-pdk-ihp-sg13cmos5l-89d42ee6d2fd9b50b86a1aada6fee6673c3e6008
+2026-11-19T03:28:31.4544853Z   enableCrossOsArchive: false
+2026-11-19T03:28:31.4545109Z   fail-on-cache-miss: false
+2026-11-19T03:28:31.4545353Z   lookup-only: false
+2026-11-19T03:28:31.4545566Z   save-always: false
+2026-11-19T03:28:31.4545764Z env:
+2026-11-19T03:28:31.4545950Z   PDK: ihp-sg13cmos5l
+2026-11-19T03:28:31.4546167Z   PDK_ROOT: /home/runner/pdk
+2026-11-19T03:28:31.4546420Z   PDK_SOURCE: IHP-Open-PDK
+2026-11-19T03:28:31.4546718Z   PDK_VERSION: 89d42ee6d2fd9b50b86a1aada6fee6673c3e6008
+2026-11-19T03:28:31.4547029Z ##[endgroup]
+2026-11-19T03:28:31.6597912Z Cache not found for input keys: Linux-pdk-ihp-sg13cmos5l-89d42ee6d2fd9b50b86a1aada6fee6673c3e6008
+2026-11-19T03:28:31.6676339Z ##[end-action id=__TinyTapeout_tt-gds-action.__TinyTapeout_ciel-action.cache-pdk;outcome=success;conclusion=success;duration_ms=220]
+2026-11-19T03:28:31.6686074Z ##[start-action display=Install ihp-sg13cmos5l PDK;id=__TinyTapeout_tt-gds-action.__TinyTapeout_ciel-action.__run]
+2026-11-19T03:28:31.6731304Z ##[group]Run pip3 install "ciel==${CIEL_VERSION}"
+2026-11-19T03:28:31.6731699Z [36;1mpip3 install "ciel==${CIEL_VERSION}"[0m
+2026-11-19T03:28:31.6732068Z [36;1mciel enable --pdk "${PDK_NAME}" "${PDK_VERSION}"[0m
+2026-11-19T03:28:31.6752080Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-19T03:28:31.6752438Z env:
+2026-11-19T03:28:31.6752643Z   PDK: ihp-sg13cmos5l
+2026-11-19T03:28:31.6752895Z   PDK_ROOT: /home/runner/pdk
+2026-11-19T03:28:31.6753183Z   PDK_SOURCE: IHP-Open-PDK
+2026-11-19T03:28:31.6753484Z   PDK_VERSION: 89d42ee6d2fd9b50b86a1aada6fee6673c3e6008
+2026-11-19T03:28:31.6753834Z   PDK_NAME: ihp-sg13cmos5l
+2026-11-19T03:28:31.6754074Z   CIEL_VERSION: 3.2.0
+2026-11-19T03:28:31.6754317Z   PIP_BREAK_SYSTEM_PACKAGES: 1
+2026-11-19T03:28:31.6754561Z ##[endgroup]
+2026-11-19T03:28:32.2482114Z Defaulting to user installation because normal site-packages is not writeable
+2026-11-19T03:28:32.8969250Z Collecting ciel==3.2.0
+2026-11-19T03:28:33.1035716Z   Downloading ciel-3.2.0-py3-none-any.whl.metadata (9.8 kB)
+2026-11-19T03:28:33.1260235Z Requirement already satisfied: click<8.5,>=8 in /usr/lib/python3/dist-packages (from ciel==3.2.0) (8.1.6)
+2026-11-19T03:28:33.2345322Z Collecting httpx<0.29,>=0.22.0 (from ciel==3.2.0)
+2026-11-19T03:28:33.3022315Z   Downloading httpx-0.28.1-py3-none-any.whl.metadata (7.1 kB)
+2026-11-19T03:28:33.3869750Z Collecting pcpp<2,>=1.2 (from ciel==3.2.0)
+2026-11-19T03:28:33.4456465Z   Downloading pcpp-1.30-py2.py3-none-any.whl.metadata (23 kB)
+2026-11-19T03:28:33.4650149Z Requirement already satisfied: pyyaml<7,>=5 in /usr/lib/python3/dist-packages (from ciel==3.2.0) (6.0.1)
+2026-11-19T03:28:33.4665066Z Requirement already satisfied: rich<16,>=12 in /usr/lib/python3/dist-packages (from ciel==3.2.0) (13.7.1)
+2026-11-19T03:28:33.4675389Z Requirement already satisfied: zstandard<1,>=0.19.0 in /usr/lib/python3/dist-packages (from ciel==3.2.0) (0.22.0)
+2026-11-19T03:28:33.5831290Z Collecting anyio (from httpx<0.29,>=0.22.0->ciel==3.2.0)
+2026-11-19T03:28:33.6444833Z   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+2026-11-19T03:28:33.6560720Z Requirement already satisfied: certifi in /usr/lib/python3/dist-packages (from httpx<0.29,>=0.22.0->ciel==3.2.0) (2023.11.17)
+2026-11-19T03:28:33.7569187Z Collecting httpcore==1.* (from httpx<0.29,>=0.22.0->ciel==3.2.0)
+2026-11-19T03:28:33.8159159Z   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+2026-11-19T03:28:33.8307925Z Requirement already satisfied: idna in /usr/lib/python3/dist-packages (from httpx<0.29,>=0.22.0->ciel==3.2.0) (3.6)
+2026-11-19T03:28:33.9119296Z Collecting h11>=0.16 (from httpcore==1.*->httpx<0.29,>=0.22.0->ciel==3.2.0)
+2026-11-19T03:28:33.9696812Z   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+2026-11-19T03:28:33.9838656Z Requirement already satisfied: markdown-it-py>=2.2.0 in /usr/lib/python3/dist-packages (from rich<16,>=12->ciel==3.2.0) (3.0.0)
+2026-11-19T03:28:33.9857006Z Requirement already satisfied: pygments<3.0.0,>=2.13.0 in /usr/lib/python3/dist-packages (from rich<16,>=12->ciel==3.2.0) (2.17.2)
+2026-11-19T03:28:34.0017071Z Requirement already satisfied: mdurl~=0.1 in /usr/lib/python3/dist-packages (from markdown-it-py>=2.2.0->rich<16,>=12->ciel==3.2.0) (0.1.2)
+2026-11-19T03:28:34.1068877Z Collecting typing_extensions>=4.16.0 (from anyio->httpx<0.29,>=0.22.0->ciel==3.2.0)
+2026-11-19T03:28:34.1669292Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-11-19T03:28:34.2420816Z Downloading ciel-3.2.0-py3-none-any.whl (42 kB)
+2026-11-19T03:28:34.2690138Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 42.2/42.2 kB 1.7 MB/s eta 0:00:00
+2026-11-19T03:28:34.3280098Z Downloading httpx-0.28.1-py3-none-any.whl (73 kB)
+2026-11-19T03:28:34.3538477Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 73.5/73.5 kB 3.0 MB/s eta 0:00:00
+2026-11-19T03:28:34.4233097Z Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+2026-11-19T03:28:34.4426052Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 78.8/78.8 kB 4.1 MB/s eta 0:00:00
+2026-11-19T03:28:34.5181586Z Downloading pcpp-1.30-py2.py3-none-any.whl (91 kB)
+2026-11-19T03:28:34.5358123Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 91.1/91.1 kB 5.3 MB/s eta 0:00:00
+2026-11-19T03:28:34.6195202Z Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-11-19T03:28:34.6408401Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 134.5/134.5 kB 6.5 MB/s eta 0:00:00
+2026-11-19T03:28:34.6986714Z Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+2026-11-19T03:28:34.7626927Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-11-19T03:28:34.7692983Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 45.6/45.6 kB 8.2 MB/s eta 0:00:00
+2026-11-19T03:28:35.0416404Z Installing collected packages: pcpp, typing_extensions, h11, httpcore, anyio, httpx, ciel
+2026-11-19T03:28:35.4013022Z Successfully installed anyio-4.16.0 ciel-3.2.0 h11-0.16.0 httpcore-1.0.9 httpx-0.28.1 pcpp-1.30 typing_extensions-4.16.0
+2026-11-19T03:28:36.0978585Z no oauth token found for github.com
+2026-11-19T03:28:36.1035356Z Version 89d42ee6d2fd9b50b86a1aada6fee6673c3e6008 not found locally, attempting 
+2026-11-19T03:28:36.1037067Z to download…
+2026-11-19T03:28:40.4590318Z Downloading common.tar.zst… ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00
+2026-11-19T03:28:42.8983767Z Downloading sg13cmos5l_io.tar.zst… ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00
+2026-11-19T03:28:43.1382065Z Downloading sg13cmos5l_sram.tar.zst… ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00
+2026-11-19T03:28:43.3844614Z Downloading sg13cmos5l_stdcell.tar.zst… ━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00
+2026-11-19T03:28:43.5045294Z Version 89d42ee6d2fd9b50b86a1aada6fee6673c3e6008 enabled for the ihp-sg13 PDK.
+2026-11-19T03:28:43.5368009Z ##[end-action id=__TinyTapeout_tt-gds-action.__TinyTapeout_ciel-action.__run;outcome=success;conclusion=success;duration_ms=11868]
+2026-11-19T03:28:43.5381723Z ##[end-action id=__TinyTapeout_tt-gds-action.__TinyTapeout_ciel-action;outcome=success;conclusion=success;duration_ms=12096]
+2026-11-19T03:28:43.5385034Z ##[start-action display=Setup python;id=__TinyTapeout_tt-gds-action.__actions_setup-python]
+2026-11-19T03:28:43.5463625Z ##[group]Run actions/setup-python@v6
+2026-11-19T03:28:43.5464070Z with:
+2026-11-19T03:28:43.5464407Z   python-version: 3.11
+2026-11-19T03:28:43.5464792Z   check-latest: false
+2026-11-19T03:28:43.5469699Z   token: ***
+2026-11-19T03:28:43.5470082Z   update-environment: true
+2026-11-19T03:28:43.5470507Z   allow-prereleases: false
+2026-11-19T03:28:43.5470912Z   freethreaded: false
+2026-11-19T03:28:43.5471515Z env:
+2026-11-19T03:28:43.5471852Z   PDK: ihp-sg13cmos5l
+2026-11-19T03:28:43.5472257Z   PDK_ROOT: /home/runner/pdk
+2026-11-19T03:28:43.5472692Z   PDK_SOURCE: IHP-Open-PDK
+2026-11-19T03:28:43.5473194Z   PDK_VERSION: 89d42ee6d2fd9b50b86a1aada6fee6673c3e6008
+2026-11-19T03:28:43.5473731Z ##[endgroup]
+2026-11-19T03:28:43.6919315Z ##[group]Installed versions
+2026-11-19T03:28:44.5440564Z Successfully set up CPython (3.11.18)
+2026-11-19T03:28:44.5441601Z ##[endgroup]
+2026-11-19T03:28:44.5536692Z ##[end-action id=__TinyTapeout_tt-gds-action.__actions_setup-python;outcome=success;conclusion=success;duration_ms=1015]
+2026-11-19T03:28:44.5539981Z ##[start-action display=Install cocotb (if required);id=__TinyTapeout_tt-gds-action.__run_2]
+2026-11-19T03:28:44.6203313Z ##[end-action id=__TinyTapeout_tt-gds-action.__run_2;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-11-19T03:28:44.6206047Z ##[start-action display=Install Python packages;id=__TinyTapeout_tt-gds-action.__run_3]
+2026-11-19T03:28:44.7439377Z ##[group]Run pip install -r test/requirements.txt
+2026-11-19T03:28:44.7439875Z [36;1mpip install -r test/requirements.txt[0m
+2026-11-19T03:28:44.9028453Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-19T03:28:44.9028853Z env:
+2026-11-19T03:28:44.9029073Z   PDK: ihp-sg13cmos5l
+2026-11-19T03:28:44.9029335Z   PDK_ROOT: /home/runner/pdk
+2026-11-19T03:28:44.9029612Z   PDK_SOURCE: IHP-Open-PDK
+2026-11-19T03:28:44.9029951Z   PDK_VERSION: 89d42ee6d2fd9b50b86a1aada6fee6673c3e6008
+2026-11-19T03:28:44.9030372Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-19T03:28:44.9030844Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-19T03:28:44.9031312Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-19T03:28:44.9031737Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-19T03:28:44.9032154Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-19T03:28:44.9032584Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-19T03:28:44.9032940Z ##[endgroup]
+2026-11-19T03:28:48.0703291Z Collecting pytest==8.4.2 (from -r test/requirements.txt (line 1))
+2026-11-19T03:28:48.2803023Z   Downloading pytest-8.4.2-py3-none-any.whl.metadata (7.7 kB)
+2026-11-19T03:28:48.4051207Z Collecting cocotb==2.0.1 (from -r test/requirements.txt (line 2))
+2026-11-19T03:28:48.4657606Z   Downloading cocotb-2.0.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (2.8 kB)
+2026-11-19T03:28:48.5320206Z Collecting iniconfig>=1 (from pytest==8.4.2->-r test/requirements.txt (line 1))
+2026-11-19T03:28:48.5911912Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-11-19T03:28:48.6651557Z Collecting packaging>=20 (from pytest==8.4.2->-r test/requirements.txt (line 1))
+2026-11-19T03:28:48.7239416Z   Downloading packaging-26.3-py3-none-any.whl.metadata (3.5 kB)
+2026-11-19T03:28:48.7920848Z Collecting pluggy<2,>=1.5 (from pytest==8.4.2->-r test/requirements.txt (line 1))
+2026-11-19T03:28:48.8522618Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-11-19T03:28:48.9311158Z Collecting pygments>=2.7.2 (from pytest==8.4.2->-r test/requirements.txt (line 1))
+2026-11-19T03:28:49.0108586Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-11-19T03:28:49.1088890Z Collecting find_libpython (from cocotb==2.0.1->-r test/requirements.txt (line 2))
+2026-11-19T03:28:49.1668647Z   Downloading find_libpython-0.5.1-py3-none-any.whl.metadata (2.8 kB)
+2026-11-19T03:28:49.2300884Z Downloading pytest-8.4.2-py3-none-any.whl (365 kB)
+2026-11-19T03:28:49.4748269Z Downloading cocotb-2.0.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (4.6 MB)
+2026-11-19T03:28:49.6701776Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.6/4.6 MB 24.5 MB/s  0:00:00
+2026-11-19T03:28:49.7264168Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-11-19T03:28:49.7874001Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-11-19T03:28:49.8496381Z Downloading packaging-26.3-py3-none-any.whl (129 kB)
+2026-11-19T03:28:49.9114772Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-11-19T03:28:49.9217101Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 135.6 MB/s  0:00:00
+2026-11-19T03:28:49.9828588Z Downloading find_libpython-0.5.1-py3-none-any.whl (9.2 kB)
+2026-11-19T03:28:50.1769366Z Installing collected packages: pygments, pluggy, packaging, iniconfig, find_libpython, pytest, cocotb
+2026-11-19T03:28:51.3723794Z 
+2026-11-19T03:28:51.3738836Z Successfully installed cocotb-2.0.1 find_libpython-0.5.1 iniconfig-2.3.1 packaging-26.3 pluggy-1.7.0 pygments-2.21.0 pytest-8.4.2
+2026-11-19T03:28:51.4244843Z ##[end-action id=__TinyTapeout_tt-gds-action.__run_3;outcome=success;conclusion=success;duration_ms=6803]
+2026-11-19T03:28:51.4249151Z ##[start-action display=Install iverilog;id=__TinyTapeout_tt-gds-action.__run_4]
+2026-11-19T03:28:51.4280138Z ##[group]Run wget https://github.com/TinyTapeout/iverilog/releases/download/v13.0/iverilog_13.0-1_amd64.deb
+2026-11-19T03:28:51.4281570Z [36;1mwget https://github.com/TinyTapeout/iverilog/releases/download/v13.0/iverilog_13.0-1_amd64.deb[0m
+2026-11-19T03:28:51.4282514Z [36;1msudo apt-get update -y[0m
+2026-11-19T03:28:51.4283118Z [36;1msudo apt-get install -y ./iverilog_13.0-1_amd64.deb[0m
+2026-11-19T03:28:51.4314213Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-19T03:28:51.4314817Z env:
+2026-11-19T03:28:51.4315168Z   PDK: ihp-sg13cmos5l
+2026-11-19T03:28:51.4315598Z   PDK_ROOT: /home/runner/pdk
+2026-11-19T03:28:51.4316033Z   PDK_SOURCE: IHP-Open-PDK
+2026-11-19T03:28:51.4316557Z   PDK_VERSION: 89d42ee6d2fd9b50b86a1aada6fee6673c3e6008
+2026-11-19T03:28:51.4317547Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-19T03:28:51.4318350Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-19T03:28:51.4319123Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-19T03:28:51.4319843Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-19T03:28:51.4320628Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-19T03:28:51.4321393Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-19T03:28:51.4321971Z ##[endgroup]
+2026-11-19T03:28:51.4441962Z --2026-11-19 03:28:51--  https://github.com/TinyTapeout/iverilog/releases/download/v13.0/iverilog_13.0-1_amd64.deb
+2026-11-19T03:28:51.4770493Z Resolving github.com (github.com)... 140.82.112.3
+2026-11-19T03:28:51.4790996Z Connecting to github.com (github.com)|140.82.112.3|:443... connected.
+2026-11-19T03:28:51.5618766Z HTTP request sent, awaiting response... 302 Found
+2026-11-19T03:28:51.5626897Z Location: https://release-assets.githubusercontent.com/github-production-release-asset/877812351/87263398-f3f7-4f1c-b56b-42639dc1cc65?sp=r&sv=2018-11-09&sr=b&spr=https&se=2026-11-19T04%3A23%3A08Z&rscd=attachment%3B+filename%3Diverilog_13.0-1_amd64.deb&rsct=application%2Foctet-stream&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skt=2026-11-19T03%3A22%3A45Z&ske=2026-11-19T04%3A23%3A08Z&sks=b&skv=2018-11-09&sig=%2FYJ%2F2zhxuB6xljKlfOKNaskItD7Mi4cEDVJ9aY7n%2FiA%3D&jwt=*** [following]
+2026-11-19T03:28:51.5648987Z --2026-11-19 03:28:51--  https://release-assets.githubusercontent.com/github-production-release-asset/877812351/87263398-f3f7-4f1c-b56b-42639dc1cc65?sp=r&sv=2018-11-09&sr=b&spr=https&se=2026-11-19T04%3A23%3A08Z&rscd=attachment%3B+filename%3Diverilog_13.0-1_amd64.deb&rsct=application%2Foctet-stream&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skt=2026-11-19T03%3A22%3A45Z&ske=2026-11-19T04%3A23%3A08Z&sks=b&skv=2018-11-09&sig=%2FYJ%2F2zhxuB6xljKlfOKNaskItD7Mi4cEDVJ9aY7n%2FiA%3D&jwt=***
+2026-11-19T03:28:51.5652919Z Resolving release-assets.githubusercontent.com (release-assets.githubusercontent.com)... 185.199.108.133, 185.199.110.133, 185.199.111.133, ...
+2026-11-19T03:28:51.5662786Z Connecting to release-assets.githubusercontent.com (release-assets.githubusercontent.com)|185.199.108.133|:443... connected.
+2026-11-19T03:28:51.5793235Z HTTP request sent, awaiting response... 200 OK
+2026-11-19T03:28:51.5794543Z Length: 15547752 (15M) [application/octet-stream]
+2026-11-19T03:28:51.5795812Z Saving to: ‘iverilog_13.0-1_amd64.deb’
+2026-11-19T03:28:51.5796530Z 
+2026-11-19T03:28:51.5811391Z      0K .......... .......... .......... .......... ..........  0% 28.7M 1s
+2026-11-19T03:28:51.5816132Z     50K .......... .......... .......... .......... ..........  0% 95.1M 0s
+2026-11-19T03:28:51.5831459Z    100K .......... .......... .......... .......... ..........  0% 34.7M 0s
+2026-11-19T03:28:51.5832425Z    150K .......... .......... .......... .......... ..........  1%  287M 0s
+2026-11-19T03:28:51.5834907Z    200K .......... .......... .......... .......... ..........  1%  247M 0s
+2026-11-19T03:28:51.5848122Z    250K .......... .......... .......... .......... ..........  1% 47.2M 0s
+2026-11-19T03:28:51.5852448Z    300K .......... .......... .......... .......... ..........  2%  143M 0s
+2026-11-19T03:28:51.5854010Z    350K .......... .......... .......... .......... ..........  2%  232M 0s
+2026-11-19T03:28:51.5854950Z    400K .......... .......... .......... .......... ..........  2%  332M 0s
+2026-11-19T03:28:51.5855913Z    450K .......... .......... .......... .......... ..........  3%  300M 0s
+2026-11-19T03:28:51.5856587Z    500K .......... .......... .......... .......... ..........  3%  296M 0s
+2026-11-19T03:28:51.5857476Z    550K .......... .......... .......... .......... ..........  3%  338M 0s
+2026-11-19T03:28:51.5861255Z    600K .......... .......... .......... .......... ..........  4%  109M 0s
+2026-11-19T03:28:51.5864837Z    650K .......... .......... .......... .......... ..........  4%  299M 0s
+2026-11-19T03:28:51.5867749Z    700K .......... .......... .......... .......... ..........  4%  188M 0s
+2026-11-19T03:28:51.5869717Z    750K .......... .......... .......... .......... ..........  5%  248M 0s
+2026-11-19T03:28:51.5871354Z    800K .......... .......... .......... .......... ..........  5%  176M 0s
+2026-11-19T03:28:51.5872305Z    850K .......... .......... .......... .......... ..........  5%  215M 0s
+2026-11-19T03:28:51.5873198Z    900K .......... .......... .......... .......... ..........  6%  301M 0s
+2026-11-19T03:28:51.5874606Z    950K .......... .......... .......... .......... ..........  6%  339M 0s
+2026-11-19T03:28:51.5876844Z   1000K .......... .......... .......... .......... ..........  6%  259M 0s
+2026-11-19T03:28:51.5879915Z   1050K .......... .......... .......... .......... ..........  7%  210M 0s
+2026-11-19T03:28:51.5882279Z   1100K .......... .......... .......... .......... ..........  7%  161M 0s
+2026-11-19T03:28:51.5885349Z   1150K .......... .......... .......... .......... ..........  7%  234M 0s
+2026-11-19T03:28:51.5888421Z   1200K .......... .......... .......... .......... ..........  8%  240M 0s
+2026-11-19T03:28:51.5890571Z   1250K .......... .......... .......... .......... ..........  8%  260M 0s
+2026-11-19T03:28:51.5891532Z   1300K .......... .......... .......... .......... ..........  8%  206M 0s
+2026-11-19T03:28:51.5893310Z   1350K .......... .......... .......... .......... ..........  9%  276M 0s
+2026-11-19T03:28:51.5894227Z   1400K .......... .......... .......... .......... ..........  9%  300M 0s
+2026-11-19T03:28:51.5895472Z   1450K .......... .......... .......... .......... ..........  9%  314M 0s
+2026-11-19T03:28:51.5896909Z   1500K .......... .......... .......... .......... .......... 10%  258M 0s
+2026-11-19T03:28:51.5898736Z   1550K .......... .......... .......... .......... .......... 10%  288M 0s
+2026-11-19T03:28:51.5900261Z   1600K .......... .......... .......... .......... .......... 10%  308M 0s
+2026-11-19T03:28:51.5901768Z   1650K .......... .......... .......... .......... .......... 11%  322M 0s
+2026-11-19T03:28:51.5903356Z   1700K .......... .......... .......... .......... .......... 11%  316M 0s
+2026-11-19T03:28:51.5905914Z   1750K .......... .......... .......... .......... .......... 11%  308M 0s
+2026-11-19T03:28:51.5907149Z   1800K .......... .......... .......... .......... .......... 12%  282M 0s
+2026-11-19T03:28:51.5910370Z   1850K .......... .......... .......... .......... .......... 12%  267M 0s
+2026-11-19T03:28:51.5911323Z   1900K .......... .......... .......... .......... .......... 12%  216M 0s
+2026-11-19T03:28:51.5912194Z   1950K .......... .......... .......... .......... .......... 13%  323M 0s
+2026-11-19T03:28:51.5926300Z   2000K .......... .......... .......... .......... .......... 13% 35.8M 0s
+2026-11-19T03:28:51.5932187Z   2050K .......... .......... .......... .......... .......... 13% 82.3M 0s
+2026-11-19T03:28:51.5938570Z   2100K .......... .......... .......... .......... .......... 14% 87.2M 0s
+2026-11-19T03:28:51.5939430Z   2150K .......... .......... .......... .......... .......... 14%  250M 0s
+2026-11-19T03:28:51.5946822Z   2200K .......... .......... .......... .......... .......... 14% 77.4M 0s
+2026-11-19T03:28:51.5951886Z   2250K .......... .......... .......... .......... .......... 15%  271M 0s
+2026-11-19T03:28:51.5952803Z   2300K .......... .......... .......... .......... .......... 15%  210M 0s
+2026-11-19T03:28:51.5953674Z   2350K .......... .......... .......... .......... .......... 15%  258M 0s
+2026-11-19T03:28:51.5954519Z   2400K .......... .......... .......... .......... .......... 16%  337M 0s
+2026-11-19T03:28:51.5957732Z   2450K .......... .......... .......... .......... .......... 16%  140M 0s
+2026-11-19T03:28:51.5958626Z   2500K .......... .......... .......... .......... .......... 16%  248M 0s
+2026-11-19T03:28:51.5967663Z   2550K .......... .......... .......... .......... .......... 17% 67.7M 0s
+2026-11-19T03:28:51.5968675Z   2600K .......... .......... .......... .......... .......... 17%  247M 0s
+2026-11-19T03:28:51.5975649Z   2650K .......... .......... .......... .......... .......... 17%  275M 0s
+2026-11-19T03:28:51.5978440Z   2700K .......... .......... .......... .......... .......... 18% 69.7M 0s
+2026-11-19T03:28:51.5981052Z   2750K .......... .......... .......... .......... .......... 18%  173M 0s
+2026-11-19T03:28:51.5982339Z   2800K .......... .......... .......... .......... .......... 18%  254M 0s
+2026-11-19T03:28:51.5993869Z   2850K .......... .......... .......... .......... .......... 19% 47.6M 0s
+2026-11-19T03:28:51.5995936Z   2900K .......... .......... .......... .......... .......... 19%  242M 0s
+2026-11-19T03:28:51.5997139Z   2950K .......... .......... .......... .......... .......... 19%  166M 0s
+2026-11-19T03:28:51.5998466Z   3000K .......... .......... .......... .......... .......... 20%  295M 0s
+2026-11-19T03:28:51.6017431Z   3050K .......... .......... .......... .......... .......... 20% 37.9M 0s
+2026-11-19T03:28:51.6018156Z   3100K .......... .......... .......... .......... .......... 20%  163M 0s
+2026-11-19T03:28:51.6018807Z   3150K .......... .......... .......... .......... .......... 21%  355M 0s
+2026-11-19T03:28:51.6019496Z   3200K .......... .......... .......... .......... .......... 21%  484M 0s
+2026-11-19T03:28:51.6022682Z   3250K .......... .......... .......... .......... .......... 21% 79.6M 0s
+2026-11-19T03:28:51.6034528Z   3300K .......... .......... .......... .......... .......... 22% 46.6M 0s
+2026-11-19T03:28:51.6035684Z   3350K .......... .......... .......... .......... .......... 22%  228M 0s
+2026-11-19T03:28:51.6036979Z   3400K .......... .......... .......... .......... .......... 22%  291M 0s
+2026-11-19T03:28:51.6045372Z   3450K .......... .......... .......... .......... .......... 23%  248M 0s
+2026-11-19T03:28:51.6046716Z   3500K .......... .......... .......... .......... .......... 23% 66.3M 0s
+2026-11-19T03:28:51.6048482Z   3550K .......... .......... .......... .......... .......... 23%  248M 0s
+2026-11-19T03:28:51.6054841Z   3600K .......... .......... .......... .......... .......... 24% 78.0M 0s
+2026-11-19T03:28:51.6067406Z   3650K .......... .......... .......... .......... .......... 24% 42.9M 0s
+2026-11-19T03:28:51.6069823Z   3700K .......... .......... .......... .......... .......... 24%  216M 0s
+2026-11-19T03:28:51.6076477Z   3750K .......... .......... .......... .......... .......... 25% 66.7M 0s
+2026-11-19T03:28:51.6079898Z   3800K .......... .......... .......... .......... .......... 25%  222M 0s
+2026-11-19T03:28:51.6083296Z   3850K .......... .......... .......... .......... .......... 25%  130M 0s
+2026-11-19T03:28:51.6083723Z   3900K .......... .......... .......... .......... .......... 26%  260M 0s
+2026-11-19T03:28:51.6090966Z   3950K .......... .......... .......... .......... .......... 26% 71.7M 0s
+2026-11-19T03:28:51.6093406Z   4000K .......... .......... .......... .......... .......... 26%  228M 0s
+2026-11-19T03:28:51.6095960Z   4050K .......... .......... .......... .......... .......... 27%  255M 0s
+2026-11-19T03:28:51.6098007Z   4100K .......... .......... .......... .......... .......... 27%  297M 0s
+2026-11-19T03:28:51.6099544Z   4150K .......... .......... .......... .......... .......... 27%  305M 0s
+2026-11-19T03:28:51.6100512Z   4200K .......... .......... .......... .......... .......... 27%  225M 0s
+2026-11-19T03:28:51.6102902Z   4250K .......... .......... .......... .......... .......... 28%  324M 0s
+2026-11-19T03:28:51.6103870Z   4300K .......... .......... .......... .......... .......... 28%  216M 0s
+2026-11-19T03:28:51.6104796Z   4350K .......... .......... .......... .......... .......... 28%  308M 0s
+2026-11-19T03:28:51.6108334Z   4400K .......... .......... .......... .......... .......... 29%  355M 0s
+2026-11-19T03:28:51.6110571Z   4450K .......... .......... .......... .......... .......... 29%  147M 0s
+2026-11-19T03:28:51.6117941Z   4500K .......... .......... .......... .......... .......... 29% 68.9M 0s
+2026-11-19T03:28:51.6119508Z   4550K .......... .......... .......... .......... .......... 30%  219M 0s
+2026-11-19T03:28:51.6120525Z   4600K .......... .......... .......... .......... .......... 30%  300M 0s
+2026-11-19T03:28:51.6124227Z   4650K .......... .......... .......... .......... .......... 30%  332M 0s
+2026-11-19T03:28:51.6138928Z   4700K .......... .......... .......... .......... .......... 31% 31.1M 0s
+2026-11-19T03:28:51.6139993Z   4750K .......... .......... .......... .......... .......... 31%  225M 0s
+2026-11-19T03:28:51.6142222Z   4800K .......... .......... .......... .......... .......... 31%  323M 0s
+2026-11-19T03:28:51.6149178Z   4850K .......... .......... .......... .......... .......... 32% 76.2M 0s
+2026-11-19T03:28:51.6158436Z   4900K .......... .......... .......... .......... .......... 32% 51.5M 0s
+2026-11-19T03:28:51.6160193Z   4950K .......... .......... .......... .......... .......... 32%  183M 0s
+2026-11-19T03:28:51.6166272Z   5000K .......... .......... .......... .......... .......... 33% 91.4M 0s
+2026-11-19T03:28:51.6169818Z   5050K .......... .......... .......... .......... .......... 33%  207M 0s
+2026-11-19T03:28:51.6181016Z   5100K .......... .......... .......... .......... .......... 33% 38.4M 0s
+2026-11-19T03:28:51.6182353Z   5150K .......... .......... .......... .......... .......... 34%  256M 0s
+2026-11-19T03:28:51.6185195Z   5200K .......... .......... .......... .......... .......... 34%  283M 0s
+2026-11-19T03:28:51.6188927Z   5250K .......... .......... .......... .......... .......... 34%  112M 0s
+2026-11-19T03:28:51.6195942Z   5300K .......... .......... .......... .......... .......... 35% 73.5M 0s
+2026-11-19T03:28:51.6196983Z   5350K .......... .......... .......... .......... .......... 35%  257M 0s
+2026-11-19T03:28:51.6200732Z   5400K .......... .......... .......... .......... .......... 35%  265M 0s
+2026-11-19T03:28:51.6207458Z   5450K .......... .......... .......... .......... .......... 36% 62.1M 0s
+2026-11-19T03:28:51.6210956Z   5500K .......... .......... .......... .......... .......... 36%  117M 0s
+2026-11-19T03:28:51.6212979Z   5550K .......... .......... .......... .......... .......... 36%  278M 0s
+2026-11-19T03:28:51.6214648Z   5600K .......... .......... .......... .......... .......... 37%  247M 0s
+2026-11-19T03:28:51.6216348Z   5650K .......... .......... .......... .......... .......... 37%  255M 0s
+2026-11-19T03:28:51.6226453Z   5700K .......... .......... .......... .......... .......... 37% 56.3M 0s
+2026-11-19T03:28:51.6227708Z   5750K .......... .......... .......... .......... .......... 38%  246M 0s
+2026-11-19T03:28:51.6228840Z   5800K .......... .......... .......... .......... .......... 38%  262M 0s
+2026-11-19T03:28:51.6239845Z   5850K .......... .......... .......... .......... .......... 38%  346M 0s
+2026-11-19T03:28:51.6240892Z   5900K .......... .......... .......... .......... .......... 39% 47.6M 0s
+2026-11-19T03:28:51.6242164Z   5950K .......... .......... .......... .......... .......... 39%  322M 0s
+2026-11-19T03:28:51.6249691Z   6000K .......... .......... .......... .......... .......... 39% 85.9M 0s
+2026-11-19T03:28:51.6267982Z   6050K .......... .......... .......... .......... .......... 40%  151M 0s
+2026-11-19T03:28:51.6268906Z   6100K .......... .......... .......... .......... .......... 40%  294M 0s
+2026-11-19T03:28:51.6269775Z   6150K .......... .......... .......... .......... .......... 40%  297M 0s
+2026-11-19T03:28:51.6270676Z   6200K .......... .......... .......... .......... .......... 41%  370M 0s
+2026-11-19T03:28:51.6271675Z   6250K .......... .......... .......... .......... .......... 41%  258M 0s
+2026-11-19T03:28:51.6272575Z   6300K .......... .......... .......... .......... .......... 41%  184M 0s
+2026-11-19T03:28:51.6273475Z   6350K .......... .......... .......... .......... .......... 42%  458M 0s
+2026-11-19T03:28:51.6274388Z   6400K .......... .......... .......... .......... .......... 42%  474M 0s
+2026-11-19T03:28:51.6275333Z   6450K .......... .......... .......... .......... .......... 42%  165M 0s
+2026-11-19T03:28:51.6276238Z   6500K .......... .......... .......... .......... .......... 43%  154M 0s
+2026-11-19T03:28:51.6277149Z   6550K .......... .......... .......... .......... .......... 43%  306M 0s
+2026-11-19T03:28:51.6278277Z   6600K .......... .......... .......... .......... .......... 43%  340M 0s
+2026-11-19T03:28:51.6279203Z   6650K .......... .......... .......... .......... .......... 44%  128M 0s
+2026-11-19T03:28:51.6281919Z   6700K .......... .......... .......... .......... .......... 44% 82.9M 0s
+2026-11-19T03:28:51.6285743Z   6750K .......... .......... .......... .......... .......... 44%  110M 0s
+2026-11-19T03:28:51.6291851Z   6800K .......... .......... .......... .......... .......... 45%  110M 0s
+2026-11-19T03:28:51.6298261Z   6850K .......... .......... .......... .......... .......... 45% 92.7M 0s
+2026-11-19T03:28:51.6299089Z   6900K .......... .......... .......... .......... .......... 45%  279M 0s
+2026-11-19T03:28:51.6300049Z   6950K .......... .......... .......... .......... .......... 46%  341M 0s
+2026-11-19T03:28:51.6301098Z   7000K .......... .......... .......... .......... .......... 46%  241M 0s
+2026-11-19T03:28:51.6302343Z   7050K .......... .......... .......... .......... .......... 46%  327M 0s
+2026-11-19T03:28:51.6308987Z   7100K .......... .......... .......... .......... .......... 47% 74.5M 0s
+2026-11-19T03:28:51.6310694Z   7150K .......... .......... .......... .......... .......... 47%  300M 0s
+2026-11-19T03:28:51.6316902Z   7200K .......... .......... .......... .......... .......... 47% 81.3M 0s
+2026-11-19T03:28:51.6323361Z   7250K .......... .......... .......... .......... .......... 48% 77.4M 0s
+2026-11-19T03:28:51.6326064Z   7300K .......... .......... .......... .......... .......... 48%  252M 0s
+2026-11-19T03:28:51.6328305Z   7350K .......... .......... .......... .......... .......... 48%  233M 0s
+2026-11-19T03:28:51.6329437Z   7400K .......... .......... .......... .......... .......... 49%  231M 0s
+2026-11-19T03:28:51.6330741Z   7450K .......... .......... .......... .......... .......... 49%  287M 0s
+2026-11-19T03:28:51.6332235Z   7500K .......... .......... .......... .......... .......... 49%  254M 0s
+2026-11-19T03:28:51.6333741Z   7550K .......... .......... .......... .......... .......... 50%  326M 0s
+2026-11-19T03:28:51.6335282Z   7600K .......... .......... .......... .......... .......... 50%  317M 0s
+2026-11-19T03:28:51.6337014Z   7650K .......... .......... .......... .......... .......... 50%  322M 0s
+2026-11-19T03:28:51.6338842Z   7700K .......... .......... .......... .......... .......... 51%  256M 0s
+2026-11-19T03:28:51.6340303Z   7750K .......... .......... .......... .......... .......... 51%  319M 0s
+2026-11-19T03:28:51.6341747Z   7800K .......... .......... .......... .......... .......... 51%  334M 0s
+2026-11-19T03:28:51.6343727Z   7850K .......... .......... .......... .......... .......... 52%  316M 0s
+2026-11-19T03:28:51.6345260Z   7900K .......... .......... .......... .......... .......... 52%  233M 0s
+2026-11-19T03:28:51.6346848Z   7950K .......... .......... .......... .......... .......... 52%  317M 0s
+2026-11-19T03:28:51.6350638Z   8000K .......... .......... .......... .......... .......... 53%  247M 0s
+2026-11-19T03:28:51.6351969Z   8050K .......... .......... .......... .......... .......... 53%  279M 0s
+2026-11-19T03:28:51.6352888Z   8100K .......... .......... .......... .......... .......... 53%  257M 0s
+2026-11-19T03:28:51.6354085Z   8150K .......... .......... .......... .......... .......... 54%  323M 0s
+2026-11-19T03:28:51.6357098Z   8200K .......... .......... .......... .......... .......... 54%  202M 0s
+2026-11-19T03:28:51.6359832Z   8250K .......... .......... .......... .......... .......... 54%  195M 0s
+2026-11-19T03:28:51.6361857Z   8300K .......... .......... .......... .......... .......... 54%  203M 0s
+2026-11-19T03:28:51.6363960Z   8350K .......... .......... .......... .......... .......... 55%  261M 0s
+2026-11-19T03:28:51.6366094Z   8400K .......... .......... .......... .......... .......... 55%  285M 0s
+2026-11-19T03:28:51.6368783Z   8450K .......... .......... .......... .......... .......... 55%  272M 0s
+2026-11-19T03:28:51.6370010Z   8500K .......... .......... .......... .......... .......... 56%  276M 0s
+2026-11-19T03:28:51.6372470Z   8550K .......... .......... .......... .......... .......... 56%  285M 0s
+2026-11-19T03:28:51.6373408Z   8600K .......... .......... .......... .......... .......... 56%  254M 0s
+2026-11-19T03:28:51.6375050Z   8650K .......... .......... .......... .......... .......... 57%  273M 0s
+2026-11-19T03:28:51.6375950Z   8700K .......... .......... .......... .......... .......... 57%  230M 0s
+2026-11-19T03:28:51.6378095Z   8750K .......... .......... .......... .......... .......... 57%  311M 0s
+2026-11-19T03:28:51.6380691Z   8800K .......... .......... .......... .......... .......... 58%  215M 0s
+2026-11-19T03:28:51.6382934Z   8850K .......... .......... .......... .......... .......... 58%  193M 0s
+2026-11-19T03:28:51.6385471Z   8900K .......... .......... .......... .......... .......... 58%  293M 0s
+2026-11-19T03:28:51.6386365Z   8950K .......... .......... .......... .......... .......... 59%  258M 0s
+2026-11-19T03:28:51.6388648Z   9000K .......... .......... .......... .......... .......... 59%  311M 0s
+2026-11-19T03:28:51.6390994Z   9050K .......... .......... .......... .......... .......... 59%  253M 0s
+2026-11-19T03:28:51.6391899Z   9100K .......... .......... .......... .......... .......... 60%  215M 0s
+2026-11-19T03:28:51.6393279Z   9150K .......... .......... .......... .......... .......... 60%  315M 0s
+2026-11-19T03:28:51.6395816Z   9200K .......... .......... .......... .......... .......... 60%  308M 0s
+2026-11-19T03:28:51.6396686Z   9250K .......... .......... .......... .......... .......... 61%  287M 0s
+2026-11-19T03:28:51.6399874Z   9300K .......... .......... .......... .......... .......... 61%  270M 0s
+2026-11-19T03:28:51.6401204Z   9350K .......... .......... .......... .......... .......... 61%  237M 0s
+2026-11-19T03:28:51.6402104Z   9400K .......... .......... .......... .......... .......... 62%  301M 0s
+2026-11-19T03:28:51.6403982Z   9450K .......... .......... .......... .......... .......... 62%  344M 0s
+2026-11-19T03:28:51.6405516Z   9500K .......... .......... .......... .......... .......... 62%  238M 0s
+2026-11-19T03:28:51.6407113Z   9550K .......... .......... .......... .......... .......... 63%  318M 0s
+2026-11-19T03:28:51.6408924Z   9600K .......... .......... .......... .......... .......... 63%  266M 0s
+2026-11-19T03:28:51.6410673Z   9650K .......... .......... .......... .......... .......... 63%  321M 0s
+2026-11-19T03:28:51.6411959Z   9700K .......... .......... .......... .......... .......... 64%  322M 0s
+2026-11-19T03:28:51.6413572Z   9750K .......... .......... .......... .......... .......... 64%  312M 0s
+2026-11-19T03:28:51.6415053Z   9800K .......... .......... .......... .......... .......... 64%  332M 0s
+2026-11-19T03:28:51.6417130Z   9850K .......... .......... .......... .......... .......... 65%  293M 0s
+2026-11-19T03:28:51.6419021Z   9900K .......... .......... .......... .......... .......... 65%  204M 0s
+2026-11-19T03:28:51.6420603Z   9950K .......... .......... .......... .......... .......... 65%  307M 0s
+2026-11-19T03:28:51.6422129Z  10000K .......... .......... .......... .......... .......... 66%  326M 0s
+2026-11-19T03:28:51.6423711Z  10050K .......... .......... .......... .......... .......... 66%  329M 0s
+2026-11-19T03:28:51.6425290Z  10100K .......... .......... .......... .......... .......... 66%  311M 0s
+2026-11-19T03:28:51.6427107Z  10150K .......... .......... .......... .......... .......... 67%  275M 0s
+2026-11-19T03:28:51.6430502Z  10200K .......... .......... .......... .......... .......... 67%  227M 0s
+2026-11-19T03:28:51.6434261Z  10250K .......... .......... .......... .......... .......... 67%  123M 0s
+2026-11-19T03:28:51.6436484Z  10300K .......... .......... .......... .......... .......... 68%  193M 0s
+2026-11-19T03:28:51.6439241Z  10350K .......... .......... .......... .......... .......... 68%  162M 0s
+2026-11-19T03:28:51.6448454Z  10400K .......... .......... .......... .......... .......... 68% 51.5M 0s
+2026-11-19T03:28:51.6453614Z  10450K .......... .......... .......... .......... .......... 69% 94.4M 0s
+2026-11-19T03:28:51.6456232Z  10500K .......... .......... .......... .......... .......... 69%  173M 0s
+2026-11-19T03:28:51.6464146Z  10550K .......... .......... .......... .......... .......... 69% 69.5M 0s
+2026-11-19T03:28:51.6465943Z  10600K .......... .......... .......... .......... .......... 70%  207M 0s
+2026-11-19T03:28:51.6469240Z  10650K .......... .......... .......... .......... .......... 70%  254M 0s
+2026-11-19T03:28:51.6476165Z  10700K .......... .......... .......... .......... .......... 70%  116M 0s
+2026-11-19T03:28:51.6476609Z  10750K .......... .......... .......... .......... .......... 71%  307M 0s
+2026-11-19T03:28:51.6477013Z  10800K .......... .......... .......... .......... .......... 71%  277M 0s
+2026-11-19T03:28:51.6484123Z  10850K .......... .......... .......... .......... .......... 71% 82.9M 0s
+2026-11-19T03:28:51.6488069Z  10900K .......... .......... .......... .......... .......... 72%  119M 0s
+2026-11-19T03:28:51.6489037Z  10950K .......... .......... .......... .......... .......... 72%  182M 0s
+2026-11-19T03:28:51.6492269Z  11000K .......... .......... .......... .......... .......... 72%  125M 0s
+2026-11-19T03:28:51.6494619Z  11050K .......... .......... .......... .......... .......... 73%  223M 0s
+2026-11-19T03:28:51.6505841Z  11100K .......... .......... .......... .......... .......... 73% 42.9M 0s
+2026-11-19T03:28:51.6510294Z  11150K .......... .......... .......... .......... .......... 73%  129M 0s
+2026-11-19T03:28:51.6518046Z  11200K .......... .......... .......... .......... .......... 74%  145M 0s
+2026-11-19T03:28:51.6518918Z  11250K .......... .......... .......... .......... .......... 74%  219M 0s
+2026-11-19T03:28:51.6519966Z  11300K .......... .......... .......... .......... .......... 74%  206M 0s
+2026-11-19T03:28:51.6520842Z  11350K .......... .......... .......... .......... .......... 75%  206M 0s
+2026-11-19T03:28:51.6523730Z  11400K .......... .......... .......... .......... .......... 75%  154M 0s
+2026-11-19T03:28:51.6528619Z  11450K .......... .......... .......... .......... .......... 75%  109M 0s
+2026-11-19T03:28:51.6532661Z  11500K .......... .......... .......... .......... .......... 76% 88.2M 0s
+2026-11-19T03:28:51.6535876Z  11550K .......... .......... .......... .......... .......... 76%  165M 0s
+2026-11-19T03:28:51.6544539Z  11600K .......... .......... .......... .......... .......... 76%  229M 0s
+2026-11-19T03:28:51.6545018Z  11650K .......... .......... .......... .......... .......... 77%  165M 0s
+2026-11-19T03:28:51.6545423Z  11700K .......... .......... .......... .......... .......... 77%  273M 0s
+2026-11-19T03:28:51.6545818Z  11750K .......... .......... .......... .......... .......... 77%  419M 0s
+2026-11-19T03:28:51.6550941Z  11800K .......... .......... .......... .......... .......... 78% 80.8M 0s
+2026-11-19T03:28:51.6556008Z  11850K .......... .......... .......... .......... .......... 78%  133M 0s
+2026-11-19T03:28:51.6560334Z  11900K .......... .......... .......... .......... .......... 78% 91.2M 0s
+2026-11-19T03:28:51.6560798Z  11950K .......... .......... .......... .......... .......... 79%  442M 0s
+2026-11-19T03:28:51.6582700Z  12000K .......... .......... .......... .......... .......... 79% 22.8M 0s
+2026-11-19T03:28:51.6588071Z  12050K .......... .......... .......... .......... .......... 79%  146M 0s
+2026-11-19T03:28:51.6588970Z  12100K .......... .......... .......... .......... .......... 80%  310M 0s
+2026-11-19T03:28:51.6590254Z  12150K .......... .......... .......... .......... .......... 80%  127M 0s
+2026-11-19T03:28:51.6593700Z  12200K .......... .......... .......... .......... .......... 80%  136M 0s
+2026-11-19T03:28:51.6596396Z  12250K .......... .......... .......... .......... .......... 81%  179M 0s
+2026-11-19T03:28:51.6600707Z  12300K .......... .......... .......... .......... .......... 81%  112M 0s
+2026-11-19T03:28:51.6606558Z  12350K .......... .......... .......... .......... .......... 81% 93.5M 0s
+2026-11-19T03:28:51.6609402Z  12400K .......... .......... .......... .......... .......... 81%  139M 0s
+2026-11-19T03:28:51.6611886Z  12450K .......... .......... .......... .......... .......... 82%  193M 0s
+2026-11-19T03:28:51.6614511Z  12500K .......... .......... .......... .......... .......... 82%  194M 0s
+2026-11-19T03:28:51.6619069Z  12550K .......... .......... .......... .......... .......... 82%  119M 0s
+2026-11-19T03:28:51.6623116Z  12600K .......... .......... .......... .......... .......... 83%  134M 0s
+2026-11-19T03:28:51.6626852Z  12650K .......... .......... .......... .......... .......... 83%  107M 0s
+2026-11-19T03:28:51.6631820Z  12700K .......... .......... .......... .......... .......... 83% 99.8M 0s
+2026-11-19T03:28:51.6634377Z  12750K .......... .......... .......... .......... .......... 84%  176M 0s
+2026-11-19T03:28:51.6638247Z  12800K .......... .......... .......... .......... .......... 84%  172M 0s
+2026-11-19T03:28:51.6641665Z  12850K .......... .......... .......... .......... .......... 84%  111M 0s
+2026-11-19T03:28:51.6644459Z  12900K .......... .......... .......... .......... .......... 85%  194M 0s
+2026-11-19T03:28:51.6650838Z  12950K .......... .......... .......... .......... .......... 85% 75.2M 0s
+2026-11-19T03:28:51.6657880Z  13000K .......... .......... .......... .......... .......... 85%  261M 0s
+2026-11-19T03:28:51.6664517Z  13050K .......... .......... .......... .......... .......... 86%  222M 0s
+2026-11-19T03:28:51.6668830Z  13100K .......... .......... .......... .......... .......... 86%  332M 0s
+2026-11-19T03:28:51.6669546Z  13150K .......... .......... .......... .......... .......... 86%  319M 0s
+2026-11-19T03:28:51.6670212Z  13200K .......... .......... .......... .......... .......... 87%  144M 0s
+2026-11-19T03:28:51.6673790Z  13250K .......... .......... .......... .......... .......... 87%  349M 0s
+2026-11-19T03:28:51.6674441Z  13300K .......... .......... .......... .......... .......... 87%  424M 0s
+2026-11-19T03:28:51.6675805Z  13350K .......... .......... .......... .......... .......... 88%  178M 0s
+2026-11-19T03:28:51.6679919Z  13400K .......... .......... .......... .......... .......... 88% 82.3M 0s
+2026-11-19T03:28:51.6680606Z  13450K .......... .......... .......... .......... .......... 88% 94.5M 0s
+2026-11-19T03:28:51.6681225Z  13500K .......... .......... .......... .......... .......... 89%  206M 0s
+2026-11-19T03:28:51.6691974Z  13550K .......... .......... .......... .......... .......... 89% 52.5M 0s
+2026-11-19T03:28:51.6694259Z  13600K .......... .......... .......... .......... .......... 89%  156M 0s
+2026-11-19T03:28:51.6695416Z  13650K .......... .......... .......... .......... .......... 90%  221M 0s
+2026-11-19T03:28:51.6696345Z  13700K .......... .......... .......... .......... .......... 90%  260M 0s
+2026-11-19T03:28:51.6698697Z  13750K .......... .......... .......... .......... .......... 90%  248M 0s
+2026-11-19T03:28:51.6702292Z  13800K .......... .......... .......... .......... .......... 91%  155M 0s
+2026-11-19T03:28:51.6704184Z  13850K .......... .......... .......... .......... .......... 91%  204M 0s
+2026-11-19T03:28:51.6709096Z  13900K .......... .......... .......... .......... .......... 91%  106M 0s
+2026-11-19T03:28:51.6711124Z  13950K .......... .......... .......... .......... .......... 92%  214M 0s
+2026-11-19T03:28:51.6717367Z  14000K .......... .......... .......... .......... .......... 92% 80.6M 0s
+2026-11-19T03:28:51.6721160Z  14050K .......... .......... .......... .......... .......... 92%  150M 0s
+2026-11-19T03:28:51.6722631Z  14100K .......... .......... .......... .......... .......... 93%  228M 0s
+2026-11-19T03:28:51.6724615Z  14150K .......... .......... .......... .......... .......... 93%  264M 0s
+2026-11-19T03:28:51.6731246Z  14200K .......... .......... .......... .......... .......... 93% 71.4M 0s
+2026-11-19T03:28:51.6734332Z  14250K .......... .......... .......... .......... .......... 94%  239M 0s
+2026-11-19T03:28:51.6741265Z  14300K .......... .......... .......... .......... .......... 94% 69.0M 0s
+2026-11-19T03:28:51.6747713Z  14350K .......... .......... .......... .......... .......... 94% 87.0M 0s
+2026-11-19T03:28:51.6748161Z  14400K .......... .......... .......... .......... .......... 95%  255M 0s
+2026-11-19T03:28:51.6759768Z  14450K .......... .......... .......... .......... .......... 95% 40.2M 0s
+2026-11-19T03:28:51.6774251Z  14500K .......... .......... .......... .......... .......... 95% 41.9M 0s
+2026-11-19T03:28:51.6792095Z  14550K .......... .......... .......... .......... .......... 96%  321M 0s
+2026-11-19T03:28:51.6792837Z  14600K .......... .......... .......... .......... .......... 96%  174M 0s
+2026-11-19T03:28:51.6793248Z  14650K .......... .......... .......... .......... .......... 96%  173M 0s
+2026-11-19T03:28:51.6793641Z  14700K .......... .......... .......... .......... .......... 97%  158M 0s
+2026-11-19T03:28:51.6794040Z  14750K .......... .......... .......... .......... .......... 97%  247M 0s
+2026-11-19T03:28:51.6794435Z  14800K .......... .......... .......... .......... .......... 97%  228M 0s
+2026-11-19T03:28:51.6795511Z  14850K .......... .......... .......... .......... .......... 98%  240M 0s
+2026-11-19T03:28:51.6796657Z  14900K .......... .......... .......... .......... .......... 98%  222M 0s
+2026-11-19T03:28:51.6798123Z  14950K .......... .......... .......... .......... .......... 98%  292M 0s
+2026-11-19T03:28:51.6808146Z  15000K .......... .......... .......... .......... .......... 99% 88.3M 0s
+2026-11-19T03:28:51.6808945Z  15050K .......... .......... .......... .......... .......... 99%  186M 0s
+2026-11-19T03:28:51.6809716Z  15100K .......... .......... .......... .......... .......... 99%  265M 0s
+2026-11-19T03:28:51.6810518Z  15150K .......... .......... .......... ...                  100%  457M=0.1s
+2026-11-19T03:28:51.6811272Z 
+2026-11-19T03:28:51.6812050Z 2026-11-19 03:28:51 (147 MB/s) - ‘iverilog_13.0-1_amd64.deb’ saved [15547752/15547752]
+2026-11-19T03:28:51.6812699Z 
+2026-11-19T03:28:51.7689116Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-11-19T03:28:51.8852954Z Hit:2 http://azure.archive.ubuntu.com/ubuntu noble InRelease
+2026-11-19T03:28:51.8866859Z Get:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+2026-11-19T03:28:51.8938390Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+2026-11-19T03:28:51.9117684Z Get:4 http://azure.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+2026-11-19T03:28:51.9148340Z Get:5 http://azure.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+2026-11-19T03:28:52.0784668Z Get:7 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [723 kB]
+2026-11-19T03:28:52.0969275Z Get:8 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [794 kB]
+2026-11-19T03:28:52.1505609Z Get:9 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1456 kB]
+2026-11-19T03:28:52.1698316Z Get:10 http://azure.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [317 kB]
+2026-11-19T03:28:52.1738109Z Get:11 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1715 kB]
+2026-11-19T03:28:52.1933476Z Get:12 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [346 kB]
+2026-11-19T03:28:52.2018096Z Get:13 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [1887 kB]
+2026-11-19T03:28:52.2212990Z Get:14 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [433 kB]
+2026-11-19T03:28:52.2278109Z Get:15 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse Translation-en [14.6 kB]
+2026-11-19T03:28:52.4878628Z Get:16 http://azure.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1198 kB]
+2026-11-19T03:28:52.4941216Z Get:17 http://azure.archive.ubuntu.com/ubuntu noble-security/main Translation-en [239 kB]
+2026-11-19T03:28:52.4968675Z Get:18 http://azure.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1230 kB]
+2026-11-19T03:28:52.5420926Z Get:19 http://azure.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [248 kB]
+2026-11-19T03:28:52.5442874Z Get:20 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1792 kB]
+2026-11-19T03:28:52.5533499Z Get:21 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted Translation-en [414 kB]
+2026-11-19T03:28:52.5561771Z Get:22 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse Translation-en [12.7 kB]
+2026-11-19T03:28:55.9924256Z Fetched 13.2 MB in 2s (8186 kB/s)
+2026-11-19T03:28:57.3160429Z Reading package lists...
+2026-11-19T03:28:57.4088517Z Reading package lists...
+2026-11-19T03:28:57.6771157Z Building dependency tree...
+2026-11-19T03:28:57.6780159Z Reading state information...
+2026-11-19T03:28:57.8500095Z The following NEW packages will be installed:
+2026-11-19T03:28:57.8506879Z   iverilog
+2026-11-19T03:28:57.9381165Z 0 upgraded, 1 newly installed, 0 to remove and 33 not upgraded.
+2026-11-19T03:28:57.9387609Z Need to get 0 B/15.5 MB of archives.
+2026-11-19T03:28:57.9388304Z After this operation, 60.1 MB of additional disk space will be used.
+2026-11-19T03:28:57.9389719Z Get:1 /home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition/iverilog_13.0-1_amd64.deb iverilog amd64 13.0-1 [15.5 MB]
+2026-11-19T03:28:58.2470849Z Selecting previously unselected package iverilog.
+2026-11-19T03:28:58.2809486Z (Reading database ... 
+2026-11-19T03:28:58.2811729Z (Reading database ... 5%
+2026-11-19T03:28:58.2812320Z (Reading database ... 10%
+2026-11-19T03:28:58.2814167Z (Reading database ... 15%
+2026-11-19T03:28:58.2814641Z (Reading database ... 20%
+2026-11-19T03:28:58.2815035Z (Reading database ... 25%
+2026-11-19T03:28:58.2815429Z (Reading database ... 30%
+2026-11-19T03:28:58.2815675Z (Reading database ... 35%
+2026-11-19T03:28:58.2816345Z (Reading database ... 40%
+2026-11-19T03:28:58.2816581Z (Reading database ... 45%
+2026-11-19T03:28:58.2816814Z (Reading database ... 50%
+2026-11-19T03:28:58.2876481Z (Reading database ... 55%
+2026-11-19T03:28:58.4170261Z (Reading database ... 60%
+2026-11-19T03:28:58.6492106Z (Reading database ... 65%
+2026-11-19T03:28:58.7950503Z (Reading database ... 70%
+2026-11-19T03:28:59.0006888Z (Reading database ... 75%
+2026-11-19T03:28:59.0982758Z (Reading database ... 80%
+2026-11-19T03:28:59.2496220Z (Reading database ... 85%
+2026-11-19T03:28:59.3559588Z (Reading database ... 90%
+2026-11-19T03:28:59.4628409Z (Reading database ... 95%
+2026-11-19T03:28:59.4628932Z (Reading database ... 100%
+2026-11-19T03:28:59.4629549Z (Reading database ... 216752 files and directories currently installed.)
+2026-11-19T03:28:59.4655190Z Preparing to unpack .../iverilog_13.0-1_amd64.deb ...
+2026-11-19T03:28:59.4695276Z Unpacking iverilog (13.0-1) ...
+2026-11-19T03:29:00.3408803Z Setting up iverilog (13.0-1) ...
+2026-11-19T03:29:00.3434812Z Processing triggers for man-db (2.12.0-4build2) ...
+2026-11-19T03:29:00.3461334Z Not building database; man-db/auto-update is not 'true'.
+2026-11-19T03:29:01.1299837Z 
+2026-11-19T03:29:01.1300624Z Running kernel seems to be up-to-date.
+2026-11-19T03:29:01.1301151Z 
+2026-11-19T03:29:01.1301464Z No services need to be restarted.
+2026-11-19T03:29:01.1301898Z 
+2026-11-19T03:29:01.1302192Z No containers need to be restarted.
+2026-11-19T03:29:01.1302628Z 
+2026-11-19T03:29:01.1302948Z No user sessions are running outdated binaries.
+2026-11-19T03:29:01.1303434Z 
+2026-11-19T03:29:01.1303949Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-11-19T03:29:02.2070274Z ##[end-action id=__TinyTapeout_tt-gds-action.__run_4;outcome=success;conclusion=success;duration_ms=10781]
+2026-11-19T03:29:02.2072876Z ##[start-action display=Run tests;id=__TinyTapeout_tt-gds-action.__run_5]
+2026-11-19T03:29:02.2102637Z ##[group]Run cp tt_submission/*.v "test/gate_level_netlist.v"
+2026-11-19T03:29:02.2103462Z [36;1mcp tt_submission/*.v "test/gate_level_netlist.v"[0m
+2026-11-19T03:29:02.2104068Z [36;1mcd "test"[0m
+2026-11-19T03:29:02.2104470Z [36;1mrm -f tb.vcd tb.fst results.xml[0m
+2026-11-19T03:29:02.2104991Z [36;1mmake clean[0m
+2026-11-19T03:29:02.2105407Z [36;1mGATES=yes make[0m
+2026-11-19T03:29:02.2105811Z [36;1m[0m
+2026-11-19T03:29:02.2106498Z [36;1m# `make` will return success even if the tests fail, so check results.xml for failed tests.[0m
+2026-11-19T03:29:02.2108314Z [36;1mif python -c 'import cocotb_tools.check_results' 2>/dev/null; then[0m
+2026-11-19T03:29:02.2109217Z [36;1m  python -m cocotb_tools.check_results results.xml[0m
+2026-11-19T03:29:02.2109824Z [36;1melse[0m
+2026-11-19T03:29:02.2110339Z [36;1m  # cocotb < 2.0 does not ship cocotb_tools.check_results[0m
+2026-11-19T03:29:02.2111012Z [36;1m  test -f results.xml[0m
+2026-11-19T03:29:02.2111540Z [36;1m  ! grep -E '<(failure|error)' results.xml[0m
+2026-11-19T03:29:02.2112089Z [36;1mfi[0m
+2026-11-19T03:29:02.2141604Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-19T03:29:02.2142222Z env:
+2026-11-19T03:29:02.2142574Z   PDK: ihp-sg13cmos5l
+2026-11-19T03:29:02.2142989Z   PDK_ROOT: /home/runner/pdk
+2026-11-19T03:29:02.2143429Z   PDK_SOURCE: IHP-Open-PDK
+2026-11-19T03:29:02.2143940Z   PDK_VERSION: 89d42ee6d2fd9b50b86a1aada6fee6673c3e6008
+2026-11-19T03:29:02.2144658Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-19T03:29:02.2145461Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-19T03:29:02.2146254Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-19T03:29:02.2146964Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-19T03:29:02.2148023Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-19T03:29:02.2148754Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-19T03:29:02.2149351Z ##[endgroup]
+2026-11-19T03:29:03.1131325Z rm -f results.xml
+2026-11-19T03:29:03.1173601Z "make" -f Makefile results.xml
+2026-11-19T03:29:03.1196498Z make[1]: Entering directory '/home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition/test'
+2026-11-19T03:29:03.4111590Z mkdir -p sim_build/gl
+2026-11-19T03:29:03.4201415Z /usr/bin/iverilog -o sim_build/gl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DGL_TEST -DSIM -I/home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition/test/../src -f sim_build/gl/cmds.f  /home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/verilog/sg13cmos5l_io.v /home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_udp.v /home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v /home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition/test/gate_level_netlist.v /home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition/test/tb.v
+2026-11-19T03:29:05.5002144Z rm -f results.xml
+2026-11-19T03:29:05.5052647Z COCOTB_TEST_MODULES=test COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+2026-11-19T03:29:05.5068756Z          /usr/bin/vvp -M /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/gl/sim.vvp -fst   
+2026-11-19T03:29:05.5107855Z      -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.11.9 interpreter at /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-11-19T03:29:05.5183970Z      -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+2026-11-19T03:29:07.9712813Z      0.00ns INFO     cocotb                             Running on Icarus Verilog version 13.0 (stable)
+2026-11-19T03:29:07.9714231Z      0.00ns INFO     cocotb                             Seeding Python random module with 1795058947
+2026-11-19T03:29:07.9716102Z      0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/cocotb
+2026-11-19T03:29:08.0837107Z      0.00ns INFO     cocotb                             Running tests
+2026-11-19T03:29:08.0838596Z      0.00ns INFO     cocotb.regression                  running test.test_program_readback (1/19)
+2026-11-19T03:29:15.5802058Z  85400.00ns INFO     cocotb.regression                  test.test_program_readback passed
+2026-11-19T03:29:15.5832226Z  85400.00ns INFO     cocotb.regression                  running test.test_alu_and_branches (2/19)
+2026-11-19T03:29:47.1185784Z 357420.00ns INFO     cocotb.regression                  test.test_alu_and_branches passed
+2026-11-19T03:29:47.1194750Z 357420.00ns INFO     cocotb.regression                  running test.test_soft_reset_ignores_stale_ins (3/19)
+2026-11-19T03:29:47.1199227Z                                                             CTRL with run and soft reset in one byte must not execute the stale instruction.
+2026-11-19T03:29:58.9729661Z 485040.00ns INFO     cocotb.regression                  test.test_soft_reset_ignores_stale_ins passed
+2026-11-19T03:29:58.9739298Z 485040.00ns INFO     cocotb.regression                  running test.test_hart_timing_is_independent (4/19)
+2026-11-19T03:29:58.9740648Z                                                             Hart 0 toggles with a 10 tick period while hart 1 stalls and runs freely.
+2026-11-19T03:30:13.9561494Z 619160.00ns INFO     cocotb.regression                  test.test_hart_timing_is_independent passed
+2026-11-19T03:30:13.9570103Z 619160.00ns INFO     cocotb.regression                  running test.test_uart_full_duplex (5/19)
+2026-11-19T03:30:13.9933458Z 619360.00ns WARNING  py.warnings                        /home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition/test/test.py:228: DeprecationWarning: Use `signal.value_change` instead.
+2026-11-19T03:30:13.9935286Z                                                           await Edge(line)
+2026-11-19T03:30:49.4327970Z 934860.00ns INFO     cocotb.regression                  test.test_uart_full_duplex passed
+2026-11-19T03:30:49.4337591Z 934860.00ns INFO     cocotb.regression                  running test.test_spi_master (6/19)
+2026-11-19T03:31:03.0138990Z 1085260.00ns WARNING  py.warnings                        /home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition/test/test.py:422: DeprecationWarning: Use `signal.value_change` instead.
+2026-11-19T03:31:03.0141060Z                                                            await Edge(b.line(1))
+2026-11-19T03:31:24.4491145Z 1217860.00ns INFO     cocotb.tb                          SPI master: SCK high [20] clocks, low before each rise [20, 800, 1126] clocks (the first from CS low), MOSI to SCK rise [16, 20] clocks, late flags 0
+2026-11-19T03:31:29.6356831Z 1242480.00ns INFO     cocotb.regression                  test.test_spi_master passed
+2026-11-19T03:31:29.6373792Z 1242480.00ns INFO     cocotb.regression                  running test.test_i2c_master (7/19)
+2026-11-19T03:31:29.6864989Z 1242680.01ns WARNING  py.warnings                        /home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition/test/test.py:486: DeprecationWarning: Use `signal.value_change` instead.
+2026-11-19T03:31:29.6867049Z                                                            await Edge(b.line(1))
+2026-11-19T03:33:03.1419003Z 2014280.01ns INFO     cocotb.regression                  test.test_i2c_master passed
+2026-11-19T03:33:03.1427998Z 2014280.01ns INFO     cocotb.regression                  running test.test_jtag_idcode (8/19)
+2026-11-19T03:33:32.0816193Z 2289680.01ns INFO     cocotb.regression                  test.test_jtag_idcode passed
+2026-11-19T03:33:32.0834361Z 2289680.01ns INFO     cocotb.regression                  running test.test_autobaud_fast (9/19)
+2026-11-19T03:34:16.5492032Z 2634860.01ns INFO     cocotb.regression                  test.test_autobaud_fast passed
+2026-11-19T03:34:16.5494611Z 2634860.01ns INFO     cocotb.regression                  running test.test_autobaud_slow (10/19)
+2026-11-19T03:36:31.4287454Z 3354040.01ns INFO     cocotb.regression                  test.test_autobaud_slow passed
+2026-11-19T03:36:31.4298379Z 3354040.01ns INFO     cocotb.regression                  running test.test_event_capture (11/19)
+2026-11-19T03:36:37.7748886Z 3431240.01ns INFO     cocotb.tb                          capture [(254, 0), (248, 20), (248, 255), (249, 44)]
+2026-11-19T03:36:42.4289712Z 3475460.01ns INFO     cocotb.regression                  test.test_event_capture passed
+2026-11-19T03:36:42.4300252Z 3475460.01ns INFO     cocotb.regression                  running test.test_capture_tick_grid_follows_arm (12/19)
+2026-11-19T03:36:42.4301618Z                                                              The prescaler restarts at arm, so the same pin pattern after arm gives the same
+2026-11-19T03:36:50.5129010Z 3557740.01ns INFO     cocotb.tb                          dt per arm phase [10, 10, 10, 10]
+2026-11-19T03:36:52.5901757Z 3582360.01ns INFO     cocotb.regression                  test.test_capture_tick_grid_follows_arm passed
+2026-11-19T03:36:52.5911548Z 3582360.01ns INFO     cocotb.regression                  running test.test_program_memory_256_words (13/19)
+2026-11-19T03:36:52.5912781Z                                                              Code, branch targets, the call return address and the hart 1 start all sit
+2026-11-19T03:38:46.8702932Z 4818180.01ns INFO     cocotb.regression                  test.test_program_memory_256_words passed
+2026-11-19T03:38:46.8713544Z 4818180.01ns INFO     cocotb.regression                  running test.test_twait_late_flag (14/19)
+2026-11-19T03:38:46.8714855Z                                                              A loop of exactly P ticks keeps its period; one more tick makes every twait late.
+2026-11-19T03:39:04.2455167Z 4983400.01ns INFO     cocotb.regression                  test.test_twait_late_flag passed
+2026-11-19T03:39:04.2462553Z 4983400.01ns INFO     cocotb.regression                  running test.test_data_memory_ld_st (15/19)
+2026-11-19T03:39:04.2464451Z                                                              Absolute and register addresses, and the contents survive the soft reset that
+2026-11-19T03:39:37.3329720Z 5242220.01ns INFO     cocotb.regression                  test.test_data_memory_ld_st passed
+2026-11-19T03:39:37.3335788Z 5242220.01ns INFO     cocotb.regression                  running test.test_data_memory_shared_by_harts (16/19)
+2026-11-19T03:39:37.3368289Z                                                              Hart 1 fills eight bytes and raises a flag byte; hart 0 waits for the flag and
+2026-11-19T03:40:01.2032429Z 5475640.01ns INFO     cocotb.regression                  test.test_data_memory_shared_by_harts passed
+2026-11-19T03:40:01.2037580Z 5475640.01ns INFO     cocotb.regression                  running test.test_crc_standard_check_values (17/19)
+2026-11-19T03:40:01.2038906Z                                                              firmware/crc.pe against the catalogue check values (CRC of "123456789").
+2026-11-19T03:41:00.4100409Z 5880040.02ns INFO     cocotb.tb                          CRC-16/CCITT-FALSE: register 0x29b1, CRC 0x29b1
+2026-11-19T03:42:16.3031157Z 6284240.02ns INFO     cocotb.tb                          CRC-15/CAN: register 0x0b3c, CRC 0x59e
+2026-11-19T03:43:25.8418194Z 6688440.02ns INFO     cocotb.tb                          CRC-8/SMBUS: register 0xf400, CRC 0xf4
+2026-11-19T03:44:32.7819031Z 7092640.02ns INFO     cocotb.tb                          CRC-16/USB: register 0x4b37, CRC 0xb4c8
+2026-11-19T03:45:44.5379921Z 7496840.02ns INFO     cocotb.tb                          CRC-16/MODBUS: register 0x4b37, CRC 0x4b37
+2026-11-19T03:46:42.4827831Z 7901040.02ns INFO     cocotb.tb                          CRC-5/USB: register 0x0006, CRC 0x19
+2026-11-19T03:46:45.0077615Z 7925660.02ns INFO     cocotb.regression                  test.test_crc_standard_check_values passed
+2026-11-19T03:46:45.0086047Z 7925660.02ns INFO     cocotb.regression                  running test.test_crc_bit_counts (18/19)
+2026-11-19T03:46:45.0087574Z                                                              Random units of 1, 3, 5 and 8 bits in both directions match the bit model, and a
+2026-11-19T04:00:49.5345962Z 12718480.02ns INFO     cocotb.regression                  test.test_crc_bit_counts passed
+2026-11-19T04:00:49.5355977Z 12718480.02ns INFO     cocotb.regression                  running test.test_host_data_memory (19/19)
+2026-11-19T04:00:49.5357551Z                                                               DATA_W sets bytes the firmware reads (settings without a new assembly); DATA_R
+2026-11-19T04:01:07.1091678Z 12869300.02ns INFO     cocotb.regression                  test.test_host_data_memory passed
+2026-11-19T04:01:07.1104470Z 12869300.02ns INFO     cocotb.regression                  *************************************************************************************************
+2026-11-19T04:01:07.1105808Z                                                           ** TEST                                     STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+2026-11-19T04:01:07.1106981Z                                                           *************************************************************************************************
+2026-11-19T04:01:07.1108404Z                                                           ** test.test_program_readback                PASS       85400.00           7.50      11392.62  **
+2026-11-19T04:01:07.1110085Z                                                           ** test.test_alu_and_branches                PASS      272020.00          31.53       8626.29  **
+2026-11-19T04:01:07.1111319Z                                                           ** test.test_soft_reset_ignores_stale_ins    PASS      127620.00          11.85      10769.12  **
+2026-11-19T04:01:07.1112537Z                                                           ** test.test_hart_timing_is_independent      PASS      134120.00          14.98       8952.77  **
+2026-11-19T04:01:07.1113982Z                                                           ** test.test_uart_full_duplex                PASS      315700.00          35.47       8899.61  **
+2026-11-19T04:01:07.1115098Z                                                           ** test.test_spi_master                      PASS      307620.00          40.20       7652.28  **
+2026-11-19T04:01:07.1116149Z                                                           ** test.test_i2c_master                      PASS      771800.00          93.50       8254.41  **
+2026-11-19T04:01:07.1117468Z                                                           ** test.test_jtag_idcode                     PASS      275400.00          28.94       9517.47  **
+2026-11-19T04:01:07.1118587Z                                                           ** test.test_autobaud_fast                   PASS      345180.00          44.46       7763.35  **
+2026-11-19T04:01:07.1119676Z                                                           ** test.test_autobaud_slow                   PASS      719180.00         134.88       5332.19  **
+2026-11-19T04:01:07.1120743Z                                                           ** test.test_event_capture                   PASS      121420.00          10.99      11045.00  **
+2026-11-19T04:01:07.1121857Z                                                           ** test.test_capture_tick_grid_follows_arm   PASS      106900.00          10.16      10522.95  **
+2026-11-19T04:01:07.1123036Z                                                           ** test.test_program_memory_256_words        PASS     1235820.00         114.28      10814.19  **
+2026-11-19T04:01:07.1124159Z                                                           ** test.test_twait_late_flag                 PASS      165220.00          17.37       9510.36  **
+2026-11-19T04:01:07.1125249Z                                                           ** test.test_data_memory_ld_st               PASS      258820.00          33.09       7822.83  **
+2026-11-19T04:01:07.1126378Z                                                           ** test.test_data_memory_shared_by_harts     PASS      233420.00          23.87       9780.11  **
+2026-11-19T04:01:07.1127709Z                                                           ** test.test_crc_standard_check_values       PASS     2450020.00         403.80       6067.38  **
+2026-11-19T04:01:07.1128848Z                                                           ** test.test_crc_bit_counts                  PASS     4792820.00         844.52       5675.17  **
+2026-11-19T04:01:07.1129958Z                                                           ** test.test_host_data_memory                PASS      150820.00          17.57       8583.28  **
+2026-11-19T04:01:07.1130957Z                                                           *************************************************************************************************
+2026-11-19T04:01:07.1131940Z                                                           ** TESTS=19 PASS=19 FAIL=0 SKIP=0                    12869300.02        1919.03       6706.16  **
+2026-11-19T04:01:07.1132992Z                                                           *************************************************************************************************
+2026-11-19T04:01:07.1434645Z FST info: dumpfile tb.fst opened for output.
+2026-11-19T04:01:08.2783899Z make[1]: Leaving directory '/home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition/test'
+2026-11-19T04:01:08.3471308Z ##[end-action id=__TinyTapeout_tt-gds-action.__run_5;outcome=success;conclusion=success;duration_ms=1926139]
+2026-11-19T04:01:08.3475729Z ##[start-action display=Upload Waveform and Test Results;id=__TinyTapeout_tt-gds-action.__actions_upload-artifact]
+2026-11-19T04:01:08.3516791Z ##[group]Run actions/upload-artifact@v7
+2026-11-19T04:01:08.3517074Z with:
+2026-11-19T04:01:08.3517832Z   name: gatelevel_test_results
+2026-11-19T04:01:08.3518193Z   path: test/tb.vcd
+test/tb.fst
+test/results.xml
+test/output/*
+
+2026-11-19T04:01:08.3518556Z   if-no-files-found: warn
+2026-11-19T04:01:08.3519011Z   compression-level: 6
+2026-11-19T04:01:08.3519245Z   overwrite: false
+2026-11-19T04:01:08.3519472Z   include-hidden-files: false
+2026-11-19T04:01:08.3519716Z   archive: true
+2026-11-19T04:01:08.3519917Z env:
+2026-11-19T04:01:08.3520104Z   PDK: ihp-sg13cmos5l
+2026-11-19T04:01:08.3520342Z   PDK_ROOT: /home/runner/pdk
+2026-11-19T04:01:08.3520596Z   PDK_SOURCE: IHP-Open-PDK
+2026-11-19T04:01:08.3520900Z   PDK_VERSION: 89d42ee6d2fd9b50b86a1aada6fee6673c3e6008
+2026-11-19T04:01:08.3521286Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-19T04:01:08.3521721Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-19T04:01:08.3522148Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-19T04:01:08.3522530Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-19T04:01:08.3522916Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-19T04:01:08.3523316Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-19T04:01:08.3523653Z ##[endgroup]
+2026-11-19T04:01:08.5134301Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-11-19T04:01:08.5138302Z The least common ancestor is /home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition/test. This will be the root directory of the artifact
+2026-11-19T04:01:08.5140073Z With the provided path, there will be 2 files uploaded
+2026-11-19T04:01:08.5143805Z Artifact name is valid!
+2026-11-19T04:01:08.5144978Z Root directory input is valid!
+2026-11-19T04:01:08.7328482Z Uploading artifact: gatelevel_test_results.zip
+2026-11-19T04:01:08.7366350Z Beginning upload of artifact content to blob storage
+2026-11-19T04:01:09.5234390Z Uploaded bytes 8388608
+2026-11-19T04:01:09.7348324Z Uploaded bytes 13079103
+2026-11-19T04:01:09.7511570Z Finished uploading artifact content to blob storage!
+2026-11-19T04:01:09.7514450Z SHA256 digest of uploaded artifact is 808916443f6f24a171173b76325fc4a69e1d20fffdd22469539477488171c655
+2026-11-19T04:01:09.7515649Z Finalizing artifact upload
+2026-11-19T04:01:10.1212954Z Artifact gatelevel_test_results successfully finalized. Artifact ID 14497043972
+2026-11-19T04:01:10.1214367Z Artifact gatelevel_test_results has been successfully uploaded! Final size is 13079103 bytes. Artifact ID is 14497043972
+2026-11-19T04:01:10.1216126Z Artifact download URL: https://github.com/TAEHYUN9999/protocol-emulator-asic-competition/actions/runs/44417614871/artifacts/14497043972
+2026-11-19T04:01:10.1344919Z ##[end-action id=__TinyTapeout_tt-gds-action.__actions_upload-artifact;outcome=success;conclusion=success;duration_ms=1786]
+2026-11-19T04:01:10.1347943Z ##[start-action display=Test Summary;id=__TinyTapeout_tt-gds-action.__test-summary_action]
+2026-11-19T04:01:10.1388263Z ##[group]Run test-summary/action@v2.6
+2026-11-19T04:01:10.1388775Z with:
+2026-11-19T04:01:10.1389122Z   paths: test/results.xml
+2026-11-19T04:01:10.1389535Z env:
+2026-11-19T04:01:10.1389875Z   PDK: ihp-sg13cmos5l
+2026-11-19T04:01:10.1390307Z   PDK_ROOT: /home/runner/pdk
+2026-11-19T04:01:10.1390762Z   PDK_SOURCE: IHP-Open-PDK
+2026-11-19T04:01:10.1391281Z   PDK_VERSION: 89d42ee6d2fd9b50b86a1aada6fee6673c3e6008
+2026-11-19T04:01:10.1391966Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-19T04:01:10.1392738Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-19T04:01:10.1393517Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-19T04:01:10.1394588Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-19T04:01:10.1395294Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-19T04:01:10.1396027Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-19T04:01:10.1396629Z ##[endgroup]
+2026-11-19T04:01:10.2274911Z ##[end-action id=__TinyTapeout_tt-gds-action.__test-summary_action;outcome=success;conclusion=success;duration_ms=92]
+2026-11-19T04:01:10.2389604Z Post job cleanup.
+2026-11-19T04:01:10.2393451Z ##[start-action display=Setup python;id=__a9d7dd6c-c783-46ef-9e05-d0545aa626f6.__actions_setup-python]
+2026-11-19T04:01:10.2434587Z Post job cleanup.
+2026-11-19T04:01:10.4108820Z ##[end-action id=__a9d7dd6c-c783-46ef-9e05-d0545aa626f6.__actions_setup-python;outcome=success;conclusion=success;duration_ms=171]
+2026-11-19T04:01:10.4115093Z ##[start-action display=Install ihp-sg13cmos5l PDK;id=__a9d7dd6c-c783-46ef-9e05-d0545aa626f6.__TinyTapeout_ciel-action]
+2026-11-19T04:01:10.4194950Z Post job cleanup.
+2026-11-19T04:01:10.4200260Z ##[start-action display=Cache;id=__a9d7dd6c-c783-46ef-9e05-d0545aa626f6.__TinyTapeout_ciel-action.cache-pdk]
+2026-11-19T04:01:10.4257917Z Post job cleanup.
+2026-11-19T04:01:10.5936704Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition --files-from manifest.txt --use-compress-program zstdmt
+2026-11-19T04:01:15.7480877Z Failed to save: Unable to reserve cache with key Linux-pdk-ihp-sg13cmos5l-89d42ee6d2fd9b50b86a1aada6fee6673c3e6008, another job may be creating this cache.
+2026-11-19T04:01:15.7951105Z ##[end-action id=__a9d7dd6c-c783-46ef-9e05-d0545aa626f6.__TinyTapeout_ciel-action.cache-pdk;outcome=success;conclusion=success;duration_ms=5374]
+2026-11-19T04:01:15.7959667Z ##[end-action id=__a9d7dd6c-c783-46ef-9e05-d0545aa626f6.__TinyTapeout_ciel-action;outcome=success;conclusion=success;duration_ms=5384]
+2026-11-19T04:01:15.8091571Z Post job cleanup.
+2026-11-19T04:01:15.9026697Z [command]/usr/bin/git version
+2026-11-19T04:01:15.9075096Z git version 2.56.1
+2026-11-19T04:01:15.9121839Z Temporarily overriding HOME='/home/runner/work/_temp/8ba858e0-3f91-4e01-afd2-e86e6954c679' before making global git config changes
+2026-11-19T04:01:15.9123570Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-19T04:01:15.9129839Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition
+2026-11-19T04:01:15.9169757Z Removing SSH command configuration
+2026-11-19T04:01:15.9177639Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-19T04:01:15.9220783Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-19T04:01:15.9523431Z Removing HTTP extra header
+2026-11-19T04:01:15.9529719Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-19T04:01:15.9571482Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-19T04:01:15.9829312Z Removing includeIf entries pointing to credentials config files
+2026-11-19T04:01:15.9836320Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-19T04:01:15.9868592Z includeif.gitdir:/home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition/.git.path
+2026-11-19T04:01:15.9870252Z includeif.gitdir:/home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition/.git/worktrees/*.path
+2026-11-19T04:01:15.9871145Z includeif.gitdir:/github/workspace/.git.path
+2026-11-19T04:01:15.9871779Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-19T04:01:15.9883107Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition/.git.path
+2026-11-19T04:01:15.9908366Z /home/runner/work/_temp/git-credentials-6318b2f3-aabc-4cd7-8227-c1c3a99e741f.config
+2026-11-19T04:01:15.9920720Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition/.git.path /home/runner/work/_temp/git-credentials-6318b2f3-aabc-4cd7-8227-c1c3a99e741f.config
+2026-11-19T04:01:15.9963195Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition/.git/worktrees/*.path
+2026-11-19T04:01:15.9991492Z /home/runner/work/_temp/git-credentials-6318b2f3-aabc-4cd7-8227-c1c3a99e741f.config
+2026-11-19T04:01:16.0001224Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/protocol-emulator-asic-competition/protocol-emulator-asic-competition/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-6318b2f3-aabc-4cd7-8227-c1c3a99e741f.config
+2026-11-19T04:01:16.0039070Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-19T04:01:16.0065220Z /github/runner_temp/git-credentials-6318b2f3-aabc-4cd7-8227-c1c3a99e741f.config
+2026-11-19T04:01:16.0072832Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-6318b2f3-aabc-4cd7-8227-c1c3a99e741f.config
+2026-11-19T04:01:16.0125648Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-19T04:01:16.0160994Z /github/runner_temp/git-credentials-6318b2f3-aabc-4cd7-8227-c1c3a99e741f.config
+2026-11-19T04:01:16.0212907Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-6318b2f3-aabc-4cd7-8227-c1c3a99e741f.config
+2026-11-19T04:01:16.0243370Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-19T04:01:16.0610116Z Removing credentials config '/home/runner/work/_temp/git-credentials-6318b2f3-aabc-4cd7-8227-c1c3a99e741f.config'
+2026-11-19T04:01:16.0827843Z Cleaning up orphan processes

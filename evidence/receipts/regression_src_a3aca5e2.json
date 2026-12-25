@@ -1,0 +1,38 @@
+{
+  "run": "regression_src_a3aca5e2",
+  "claims": [
+    "C2"
+  ],
+  "proves": "Every cocotb run of the tree on the RTL of src/ a3aca5e2 (commit 6b7d6b93), the v2 design: 189 runs, 1182 tests, 1144 pass, 0 fail, 38 skipped",
+  "date": "2026-12-20",
+  "commit": {
+    "id": "6b7d6b93",
+    "branch": "v2",
+    "note": "run on work trees of 0dd65f7d (186 runs) and f244b6b3 plus the test changes of 886ffd37 (3 runs); they differ from b2d4c15e only in src/config.json (and, for the first, in test/test_reset_release.py, whose run is taken from the second) (run/commit.txt)"
+  },
+  "artifact": {
+    "kind": "RTL simulation",
+    "simulator": "Icarus Verilog 11.0, cocotb 2.0.1",
+    "command": "make -B NODUMP=1 per run in its own copy of test/, on fpga-work (CPUs 0-9)"
+  },
+  "result": {
+    "summary": "189 runs, 1182 tests, 1144 pass, 0 fail, 38 skipped; no run ended with a non-zero make status",
+    "runs": 189,
+    "tests": 1182,
+    "pass": 1144,
+    "fail": 0,
+    "skip": 38
+  },
+  "reproduce": "on a checkout of this branch, in test/, make -B NODUMP=1 <make arguments> for each run; run/build_reg_evidence.py made summary.tsv and the two archives from the results.xml and logs",
+  "notes": "compare_v1_v2.md is the run-by-run comparison with the v1 regression (regression_src_a5e5cff8): 187 runs of v1 plus test_v2_c1 and test_v2_c2. The first full pass had 4 failures in test_reset_release (a flip-flop count constant of the test, 5947 -> 5982 for the 35 flip-flops of C1 and C2) and test_v2_c2 (its run missing from the shard plan); both were fixed in the tests (886ffd37) and run again; the RTL did not change.",
+  "files": {
+    "regression_src_a3aca5e2/logs.tar.xz": "ba93fe4c78487774d4b36e0186cbad624305f22a7917d669a5189f72acc25088",
+    "regression_src_a3aca5e2/results_xml.tar.xz": "8fd441a99cb15ba9e9266e7079d6be18da06c9e932c750ffabb101bf0188bdf6",
+    "regression_src_a3aca5e2/run/build_reg_evidence.py": "9ea7629b4f469178b9d71f05dcd2e5302ec3c69d43b5cea34b2bb90f6e332f84",
+    "regression_src_a3aca5e2/run/commit.txt": "fb3429af841dacf1f00f6545d5bef438ae109eb52b4e968d679025fa4e2c5e6a",
+    "regression_src_a3aca5e2/run/compare_v1_v2.md": "8e18078ca611d27e4b923acc6b9b1646925e086ca776a5cf7d885cf36efa2e79",
+    "regression_src_a3aca5e2/run/scope_runs.txt": "042146f19e17cd6d119e0313e3b6b36b65061405148b7d6a0f113a04727e4b40",
+    "regression_src_a3aca5e2/run/scope_runs_fix.txt": "ee91b9a0f56397f5fd80dd56d6b4e5087fbe55e9876efce2cd75a3bb57e58d0f",
+    "regression_src_a3aca5e2/summary.tsv": "455e95e60f448f131408d5571b28fa1e5835941ddbd5c926147ebd0bfafbbf86"
+  }
+}

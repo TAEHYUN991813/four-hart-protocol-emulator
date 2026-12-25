@@ -1,0 +1,53 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test/../src/project.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test/../src/pe_core.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test/../src/pe_pad.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test/../src/pe_tickgen.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test/../src/pe_hart_regs.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test/../src/pe_ffmem.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test/../src/pe_rf.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test/../src/pe_shm.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test/../src/pe_progmem.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test/../src/pe_progmem1k.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test/../src/pe_fifo.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test/../src/pe_capture.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test/../src/pe_hostif.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test/../src/pe_pel.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test/../src/pe_dly.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test/../src/pe_dbg.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test/../src/pe_mbist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test/../src/pe_mbist_col.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test/../src/pe_pblock.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test/../src/pe_pulse.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test/../src/pe_frule.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test/../src/pe_sym.v /home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_pocsag_rx COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798024319
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_pocsag_rx.test_pocsag_rx_calls (1/6)
+                                                            One transmission with five calls: a numeric call to a pager of frame 2, a call without
+21271380.00ns INFO     cocotb.tb                          POCSAG rx: three calls of this pager among five: [(161, 0, [3, 1, 4, 1, 5, 9, 2, 6, 12, 12]), (161, 3, [67, 65, 76, 76, 32, 77, 69, 33, 32, 4, 4]), (161, 2, [])]
+21296000.00ns INFO     cocotb.regression                  test_pocsag_rx.test_pocsag_rx_calls passed
+21296000.00ns INFO     cocotb.regression                  running test_pocsag_rx.test_pocsag_rx_frame_rule (2/6)
+                                                              1.2: an address codeword with this pager's 18 address bits in frame 4 (identity
+48790600.00ns INFO     cocotb.tb                          POCSAG rx frame rule: [[(161, 0, [2, 0, 2, 6, 12])], [(161, 0, [2, 0, 2, 6, 12])]]
+48815220.00ns INFO     cocotb.regression                  test_pocsag_rx.test_pocsag_rx_frame_rule passed
+48815220.00ns INFO     cocotb.regression                  running test_pocsag_rx.test_pocsag_rx_long_message (3/6)
+                                                              An alphanumeric message of 40 characters, 14 message codewords, from frame 5 into the
+64652220.00ns INFO     cocotb.tb                          POCSAG rx long message: b'THE SC IS NOT DISPLACED BY MESSAGES (1.2'
+64676840.00ns INFO     cocotb.regression                  test_pocsag_rx.test_pocsag_rx_long_message passed
+64676840.00ns INFO     cocotb.regression                  running test_pocsag_rx.test_pocsag_rx_errors (4/6)
+                                                              Indecipherable codewords (three bits inverted). A numeric message of 4 codewords with
+93169040.00ns INFO     cocotb.tb                          POCSAG rx errors: [[(229, 0, [1, 2, 3, 4, 5, 4, 7, 10, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0])], [(230, 0, [1, 2, 3, 4, 5])], [(161, 0, [6, 12, 12, 12, 12])]]
+93193660.00ns INFO     cocotb.regression                  test_pocsag_rx.test_pocsag_rx_errors passed
+93193660.00ns INFO     cocotb.regression                  running test_pocsag_rx.test_pocsag_rx_late_start (5/6)
+                                                              2.3: the pager starts listening after the preamble: the line carries the last 300 bits
+105942260.00ns INFO     cocotb.tb                          POCSAG rx without preamble: [(161, 0, [5, 8, 4, 12, 12])]
+105966880.00ns INFO     cocotb.regression                  test_pocsag_rx.test_pocsag_rx_late_start passed
+105966880.00ns INFO     cocotb.regression                  running test_pocsag_rx.test_pocsag_rx_rate (6/6)
+                                                               The sender's bit period 0.5 % longer and 0.5 % shorter than the CONFIG period (the
+122603080.00ns INFO     cocotb.tb                          POCSAG rx rate: [(1.005, [(161, 0, [1, 0, 0, 5, 12])]), (0.995, [(161, 0, [1, 0, 0, 5, 12])])]
+122627700.00ns INFO     cocotb.regression                  test_pocsag_rx.test_pocsag_rx_rate passed
+122627700.00ns INFO     cocotb.regression                  ****************************************************************************************************
+                                                           ** TEST                                        STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                           ****************************************************************************************************
+                                                           ** test_pocsag_rx.test_pocsag_rx_calls          PASS    21296000.00        1507.27      14128.83  **
+                                                           ** test_pocsag_rx.test_pocsag_rx_frame_rule     PASS    27519220.00        2298.58      11972.28  **
+                                                           ** test_pocsag_rx.test_pocsag_rx_long_message   PASS    15861620.00        1303.69      12166.72  **
+                                                           ** test_pocsag_rx.test_pocsag_rx_errors         PASS    28516820.00        2288.27      12462.18  **
+                                                           ** test_pocsag_rx.test_pocsag_rx_late_start     PASS    12773220.00        1084.78      11774.92  **
+                                                           ** test_pocsag_rx.test_pocsag_rx_rate           PASS    16660820.00        1394.97      11943.50  **
+                                                           ****************************************************************************************************
+                                                           ** TESTS=6 PASS=6 FAIL=0 SKIP=0                        122627700.00        9877.59      12414.74  **
+                                                           ****************************************************************************************************
+make[1]: Leaving directory '/home/th/jane_sim/runs/newfw_sub2/mods/test_pocsag_rx/test'

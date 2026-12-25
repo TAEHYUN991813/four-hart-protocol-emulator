@@ -1,0 +1,51 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/jane_coreiso_ub/kit4/t/lock/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src -f sim_build/rtl/cmds.f  /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/project.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_core.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_pad.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_tickgen.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_hart_regs.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_ffmem.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_rf.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_shm.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_progmem.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_progmem1k.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_fifo.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_capture.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_hostif.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_pel.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_dly.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_dbg.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_mbist.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_mbist_col.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_pblock.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_pulse.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_frule.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_sym.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_su_g6 COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798167606
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /dev/shm/jane_coreiso_ub/kit4/t/lock/test/test_su.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_pblock.v' mode='r' encoding='utf8'>
+                                                          RX_DEPTH = int(re.search(r"`define PE_SU_RXD (\d+)", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "pe_pblock.v"), encoding="utf8").read()).group(1))
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_su_g6.test_su_g6_start_pattern (1/4)
+ 10180.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=1212bd892914d1e8 words=32 defines=0
+326460.00ns INFO     cocotb.tb                          SU G6 start pattern: words ['0x3c', '0xa5', '0xf', '0x6e', '0x81']
+351080.00ns INFO     cocotb.regression                  test_su_g6.test_su_g6_start_pattern passed
+351080.00ns INFO     cocotb.regression                  running test_su_g6.test_su_g6_quiet (2/4)
+361280.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=97249d60e75889ac words=22 defines=0
+575880.00ns INFO     cocotb.tb                          SU G6 quiet: flag rose 44 clocks after the last change (QIET 40), FLAG read 0x80, after the clear 0x0
+600500.00ns INFO     cocotb.regression                  test_su_g6.test_su_g6_quiet passed
+600500.00ns INFO     cocotb.regression                  running test_su_g6.test_su_g6_quiet_lowered (3/4)
+                                                            Review of 8b935645 (sub2): the count starts at the QIET write on a quiet line (the flag
+610700.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=0d295959823e3fdb words=24 defines=0
+800060.00ns INFO     cocotb.tb                          SU G6 quiet lowered: events [('qiet', 4, 40, 0), ('flag', 44, 40, 40), ('qiet', 58, 250, 54), ('qiet', 146, 40, 142), ('flag', 147, 40, 143)]
+824680.00ns INFO     cocotb.regression                  test_su_g6.test_su_g6_quiet_lowered passed
+824680.00ns INFO     cocotb.regression                  running test_su_g6.test_su_g6_quiet_pair (4/4)
+                                                            QUIET-PAIR (re-map spw 33): with the pair source the watch counts clocks without a change
+834880.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=ac3a4585b8954e12 words=11 defines=0
+984881.00ns INFO     cocotb.tb                          SU G6 quiet pair: flag before the first change 0; flag rose 44 clocks after the last change
+1009500.00ns INFO     cocotb.regression                  test_su_g6.test_su_g6_quiet_pair passed
+1009500.00ns INFO     cocotb.regression                  *********************************************************************************************
+                                                         ** TEST                                 STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         *********************************************************************************************
+                                                         ** test_su_g6.test_su_g6_start_pattern   PASS      351080.00          40.44       8681.72  **
+                                                         ** test_su_g6.test_su_g6_quiet           PASS      249420.00          24.32      10255.35  **
+                                                         ** test_su_g6.test_su_g6_quiet_lowered   PASS      224180.00          21.27      10539.34  **
+                                                         ** test_su_g6.test_su_g6_quiet_pair      PASS      184820.00          30.15       6130.00  **
+                                                         *********************************************************************************************
+                                                         ** TESTS=4 PASS=4 FAIL=0 SKIP=0                   1009500.00         116.22       8685.79  **
+                                                         *********************************************************************************************
+LOCKSTEP PASS: 947 registers and the outputs at 50476 clock edges, 0 differences; 0 clocks with a pin that changes at the falling edge, 137 with a pin whose two samples differ
+make[1]: 디렉터리 '/dev/shm/jane_coreiso_ub/kit4/t/lock/test' 나감
+
+real	2m1.537s
+user	0m34.651s
+sys	0m0.238s

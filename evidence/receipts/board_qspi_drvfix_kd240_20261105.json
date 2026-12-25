@@ -1,0 +1,26 @@
+{
+  "run": "board_qspi_drvfix_kd240_20261105",
+  "claims": [],
+  "proves": "On the KD240 host, the spi-xilinx module with the RX drain patch (fix 1) limits a transfer timeout to the timed-out pair, where the original module shifts every later reply; the cause of the timeouts is not found.",
+  "date": "2026-11-05T18:09+09:00",
+  "commit": {
+    "id": "",
+    "branch": "",
+    "note": "host-side Linux driver test; the board log names the chip bit and the modules by md5 and srcversion"
+  },
+  "artifact": {
+    "kind": "Linux kernel module",
+    "file": "spi-xilinx.ko (srcversion F33634D3, md5 3e28d7ae); original spi-xilinx.ko.orig (srcversion 5A9EBF20, md5 8dae5c54)"
+  },
+  "result": {
+    "summary": "patched: 91 pairs, 86 pass, 5 timeouts, each followed by recovering pairs; original: 357 pairs, 142 pass, all pairs after the first timeout shifted; 1,500 back-to-back pairs without timeout for both",
+    "pass": 86,
+    "fail": 5
+  },
+  "reproduce": "see board_log.md (fpga/board/pe_xfer.py pairs with the sweep pattern; ftrace, timerlat and register reads as listed)",
+  "notes": "Moved verbatim from cosim/axi_quad_spi/README.md (English lines 26-35, Korean lines 86-175 at commit 92fec84d). The raw logs named in it (06_SKEW_WORK/drvfix_1105_*) are on the author's machine.",
+  "files": {
+    "board_qspi_drvfix_kd240_20261105/board_log.md": "ab83e4be3fa282cffba47d641c32810661d0edbd2bc4b4a92519a729a39ce44e"
+  },
+  "outside": []
+}

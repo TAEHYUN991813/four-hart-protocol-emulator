@@ -1,0 +1,50 @@
+rm -f results_midw.xml
+"make" -f Makefile results_midw.xml
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test' 들어감
+mkdir -p sim_build/midw
+/usr/bin/iverilog -o sim_build/midw/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/../src -f sim_build/midw/cmds.f  /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/../src/project.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/../src/pe_core.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/../src/pe_pad.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/../src/pe_tickgen.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/../src/pe_hart_regs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/../src/pe_ffmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/../src/pe_rf.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/../src/pe_shm.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/../src/pe_progmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/../src/pe_progmem1k.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/../src/pe_fifo.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/../src/pe_capture.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/../src/pe_host_spi.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/../src/pe_eth_tx.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/../src/pe_eth_rx.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/../src/pe_usb_fs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/../src/pe_rmii.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/../src/pe_spw.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/../src/pe_pel.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/../src/pe_dly.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/../src/pe_dbg.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/../src/pe_mbist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/../src/pe_mbist_col.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/../src/pe_su.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/tb.v
+rm -f results_midw.xml
+COCOTB_TEST_MODULES=test_su_chip COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_su_chip_half_clock_write_in_frame COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /home/th/.local/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/midw/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1795560269
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/.local/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/dash/testing/plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+                                                        Please use the pytest.hookimpl(tryfirst=True) decorator instead
+                                                         to configure the hooks.
+                                                         See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+                                                          @pytest.mark.tryfirst
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_su_chip.test_su_chip_half_clock_write_in_frame (1/1)
+                                                            CLKC bit 1 written while a frame is active (Hermes G4 review of ba4a7119), at the pads
+   180.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test/test_su_chip.py:961: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(b.line(4))
+1785580.00ns INFO     cocotb.tb                          SU CHIP CLKC write in a frame: base first-frame gaps [10], base second frame [5]; cases (write position, nops, case, write - start clocks, first-frame gaps, second-frame gaps) [('before', 0, 'before', -4, [5], [5]), ('between_suw', 0, 'same', 0, [10], [5]), ('between', 0, 'inside', 2, [10], [5]), ('after', 0, 'inside', 4, [10], [5]), ('after', 1, 'inside', 6, [10], [5]), ('after', 2, 'inside', 8, [10], [5]), ('after', 3, 'inside', 10, [10], [5])]
+1810200.00ns INFO     cocotb.regression                  test_su_chip.test_su_chip_half_clock_write_in_frame passed
+1810200.00ns INFO     cocotb.regression                  *************************************************************************************************************
+                                                         ** TEST                                                 STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         *************************************************************************************************************
+                                                         ** test_su_chip.test_su_chip_half_clock_write_in_frame   PASS     1810200.00          27.78      65157.86  **
+                                                         *************************************************************************************************************
+                                                         ** TESTS=1 PASS=1 FAIL=0 SKIP=0                                   1810200.00          27.79      65128.54  **
+                                                         *************************************************************************************************************
+PE_SU_W0_LONG tb.user_project.u_su t=184880000 W01=00 W11=00 DIVI=05 hm=0
+PE_SU_W0_LONG tb.user_project.u_su t=186680000 W01=00 W11=00 DIVI=05 hm=1
+PE_SU_W0_LONG tb.user_project.u_su t=407160000 W01=00 W11=00 DIVI=05 hm=1
+PE_SU_W0_LONG tb.user_project.u_su t=408080000 W01=00 W11=00 DIVI=05 hm=1
+PE_SU_W0_LONG tb.user_project.u_su t=608320000 W01=00 W11=00 DIVI=05 hm=0
+PE_SU_W0_LONG tb.user_project.u_su t=610040000 W01=00 W11=00 DIVI=05 hm=1
+PE_SU_W0_LONG tb.user_project.u_su t=830480000 W01=00 W11=00 DIVI=05 hm=0
+PE_SU_W0_LONG tb.user_project.u_su t=832200000 W01=00 W11=00 DIVI=05 hm=1
+PE_SU_W0_LONG tb.user_project.u_su t=1052680000 W01=00 W11=00 DIVI=05 hm=0
+PE_SU_W0_LONG tb.user_project.u_su t=1054400000 W01=00 W11=00 DIVI=05 hm=1
+PE_SU_W0_LONG tb.user_project.u_su t=1279680000 W01=00 W11=00 DIVI=05 hm=0
+PE_SU_W0_LONG tb.user_project.u_su t=1281400000 W01=00 W11=00 DIVI=05 hm=1
+PE_SU_W0_LONG tb.user_project.u_su t=1511480000 W01=00 W11=00 DIVI=05 hm=0
+PE_SU_W0_LONG tb.user_project.u_su t=1513200000 W01=00 W11=00 DIVI=05 hm=1
+PE_SU_W0_LONG tb.user_project.u_su t=1748080000 W01=00 W11=00 DIVI=05 hm=0
+PE_SU_W0_LONG tb.user_project.u_su t=1749800000 W01=00 W11=00 DIVI=05 hm=1
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int9_line/test' 나감

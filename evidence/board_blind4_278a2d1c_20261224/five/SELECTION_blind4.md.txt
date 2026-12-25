@@ -1,0 +1,101 @@
+<!-- 블라인드 4 차 보드 재생에 쓸 고정 시험을 고른 규칙과, 다섯 과제의 고정 시험 61 개 전부의 선택 여부와 이유 (재생 벡터와 보드 결과가 나오기 전에 적음, 하위 에이전트, 2026-12-23) -->
+# 블라인드 4 차 보드 재생: 고정 시험의 선택
+
+2026-12-23, 재생표가 하나도 만들어지지 않은 때에 적었습니다. 보드 결과나 RTL 재생 결과를 보고 고른 것이 아닙니다.
+
+## 고른 규칙
+
+1. 펌웨어 파일마다(역할이 둘이면 역할마다) 칩이 선에 직접 송신하거나 응답하는 시험을 넣습니다.
+2. 경계 시각을 쓰는 시험이 있으면 넣습니다.
+3. 외부 해독기용으로 쓴 시험(`test_ds1302_judge`, `test_cbm_iec_session`)은 넣습니다.
+4. 펌웨어의 원래 시간 상수를 쓰는 시험(true time)은 60 ms 이하이면 넣습니다.
+5. 칩이 없는 모형 시험은 재생할 입력이 없으므로 대상이 아닙니다.
+
+선택하지 않은 시험은 모두 **시뮬 시간** 때문에 뺐습니다. 행 하나는 cocotb 시뮬 한 번과 RTL 재생 한 번(입력 음성이 있으면 두 번)이 필요하고, linux-mini 에서 시뮬 1 ms 에 1 분 안팎이 걸립니다. 재생표 용량(262,144 행)이나 시각 폭(26 bit clock, 약 1.34 s)을 넘는다고 확인된 시험은 없습니다. 고르지 않은 시험의 재생표 크기는 재지 않았습니다.
+
+ms 는 공식 판정 실행의 시뮬 시간입니다.
+
+## hdq (9 개 중 4 개)
+
+| 고정 시험 | ms | 선택 | 이유 |
+|---|---|---|---|
+| `test_hdq_host_read_corners` | 22.52 | 예, `b4_hdq_hcorn` | host 역할. 칩이 break 와 명령을 보내고 표의 끝 시각인 응답을 읽음 |
+| `test_hdq_host_write` | 11.96 | 예, `b4_hdq_hwrite` | host 역할. 칩이 명령과 data 를 모두 송신 |
+| `test_hdq_device_host_corners` | 22.53 | 예, `b4_hdq_dcorn` | device 역할. host 의 끝 시각에서 쓰고 읽음, 칩이 읽기에 응답 |
+| `test_hdq_device_break` | 25.74 | 예, `b4_hdq_dbreak` | device 역할. 명령, data, 응답 중간의 break |
+| `test_hdq_host_read` | 13.70 | 아니오 | 중간 시각의 읽기. `host_read_corners` 가 같은 동작을 끝 시각에서 함 |
+| `test_hdq_host_no_response` | 15.18 | 아니오 | 시뮬 시간. 시간 초과 경로는 이 보드 시험에서 보지 않음 |
+| `test_hdq_device_read` | 16.93 | 아니오 | 시뮬 시간. 읽기 응답은 `device_host_corners` 와 `device_break` 에 있음 |
+| `test_hdq_device_write` | 19.65 | 아니오 | 시뮬 시간. 레지스터 128 개 전체의 확인은 이 보드 시험에서 보지 않음 |
+| `test_hdq_device_gaps` | 14.58 | 아니오 | 시뮬 시간. 3 ms 쉼은 이 보드 시험에서 보지 않음 |
+
+## ds1302 (12 개 중 4 개)
+
+| 고정 시험 | ms | 선택 | 이유 |
+|---|---|---|---|
+| `test_ds1302_judge` | 2.60 | 예, `b4_ds_judge` | 외부 해독기용 시험. 칩이 네 가지 읽기에 응답 |
+| `test_ds1302_ce` | 3.09 | 예, `b4_ds_ce` | 경계. 전송 중간에 CE 가 내려가고 tCWH 뒤 다시 시작 |
+| `test_ds1302_ram_burst` | 3.70 | 예, `b4_ds_ramburst` | 칩이 31 byte 를 이어서 응답 |
+| `test_ds1302_second` | 18.57 | 예, `b4_ds_second` | 시계 hart 의 초 진행과 읽기 버퍼(SECOND_MS = 2) |
+| `test_ds1302_figure4` | 1.89 | 아니오 | 한 byte 쓰기와 읽기. `judge` 와 `ce` 에 같은 전송이 있음 |
+| `test_ds1302_registers` | 3.80 | 아니오 | 시뮬 시간. 레지스터 아홉 개의 가리개는 이 보드 시험에서 보지 않음 |
+| `test_ds1302_ram` | 4.19 | 아니오 | 시뮬 시간. RAM 은 `ram_burst` 에 있음 |
+| `test_ds1302_write_protect` | 3.68 | 아니오 | 시뮬 시간. 쓰기 금지는 이 보드 시험에서 보지 않음 |
+| `test_ds1302_clock_burst` | 6.52 | 아니오 | 시뮬 시간. clock burst 읽기는 `judge` 와 `second` 에 있음 |
+| `test_ds1302_extra_clocks` | 2.89 | 아니오 | 시뮬 시간. 남는 SCLK 는 이 보드 시험에서 보지 않음 |
+| `test_ds1302_slow_clock` | 6.31 | 아니오 | 시뮬 시간. 느린 SCLK 는 이 보드 시험에서 보지 않음 |
+| `test_ds1302_calendar` | 31.72 | 아니오 | 시뮬 시간. 달력 넘김은 이 보드 시험에서 보지 않음 |
+
+## x10_tw523 (12 개 중 3 개)
+
+| 고정 시험 | ms | 선택 | 이유 |
+|---|---|---|---|
+| `test_x10_tx_pair_dim` | 40.20 | 예, `b4_x10_txpair` | 칩이 두 요청을 송신하고 자기 송신을 되읽음(시간 상수는 시험이 줄인 값) |
+| `test_x10_realtime_tx` | 51.63 | 예, `b4_x10_rttx` | 펌웨어의 원래 시간 상수로 칩이 송신 |
+| `test_x10_rx_latest` | 9.17 | 예, `b4_x10_rxlate` | 수신의 경계 시각. 칩은 선에 송신하지 않고 host 에 code 를 보고 |
+| `test_x10_tx_zc_limits` | 16.20 | 아니오 | 시뮬 시간. zero crossing 의 끝 시각 송신은 이 보드 시험에서 보지 않음 |
+| `test_x10_echo_differs` | 16.20 | 아니오 | 시뮬 시간. 충돌은 이 보드 시험에서 보지 않음 |
+| `test_x10_rx_code` | 9.17 | 아니오 | 중간 시각의 수신. `rx_latest` 가 같은 동작을 끝 시각에서 함 |
+| `test_x10_rx_falling_start` | 9.17 | 아니오 | 시뮬 시간. 내려가는 전이의 start code 는 이 보드 시험에서 보지 않음 |
+| `test_x10_rx_earliest` | 9.17 | 아니오 | 수신 경계는 `rx_latest` 하나만 넣음 |
+| `test_x10_realtime_rx` | 193.27 | 아니오 | 규칙 4 의 60 ms 를 넘음. 시뮬과 재생 확인에 몇 시간이 걸림 |
+| `test_x10_model_references`, `test_x10_model_talk`, `test_x10_model_faults` | - | 대상 아님 | 칩이 없는 모형 시험 |
+
+## cbm_iec (14 개 중 3 개)
+
+| 고정 시험 | ms | 선택 | 이유 |
+|---|---|---|---|
+| `test_cbm_iec_session` | 23.33 | 예, `b4_iec_session` | 외부 해독기용 시험. 칩이 listener 와 talker 를 모두 함 |
+| `test_cbm_iec_talk_range` | 21.61 | 예, `b4_iec_talkrng` | 칩이 talker. listener 의 끝 시각 |
+| `test_cbm_iec_listen_range` | 17.16 | 예, `b4_iec_lisrng` | 칩이 listener. talker 의 끝 시각 |
+| `test_cbm_iec_attention` | 21.78 | 아니오 | 시뮬 시간. ATN 응답은 고른 세 시험에 모두 있음 |
+| `test_cbm_iec_listen` | 15.34 | 아니오 | 중간 시각의 수신. `listen_range` 와 `session` 에 있음 |
+| `test_cbm_iec_listen_holdoff` | 11.85 | 아니오 | 시뮬 시간. host 가 읽지 않는 경우는 이 보드 시험에서 보지 않음 |
+| `test_cbm_iec_talk` | 17.24 | 아니오 | 중간 시각의 송신. `talk_range` 와 `session` 에 있음 |
+| `test_cbm_iec_frame_error` | 12.04 | 아니오 | 시뮬 시간. frame error 는 이 보드 시험에서 보지 않음 |
+| `test_cbm_iec_not_addressed` | 16.72 | 아니오 | 칩이 ATN 응답 말고는 선을 쓰지 않는 시험 |
+| `test_cbm_iec_two_listeners` | 11.04 | 아니오 | 시뮬 시간. 다른 장치와 함께 듣는 경우는 이 보드 시험에서 보지 않음 |
+| `test_cbm_iec_listen_to_device` | 15.60 | 아니오 | 시뮬 시간. 다른 장치의 송신을 듣는 경우는 이 보드 시험에서 보지 않음 |
+| `test_cbm_iec_atn_interrupts` | 22.09 | 아니오 | 시뮬 시간. 전송 중간의 ATN 은 이 보드 시험에서 보지 않음 |
+| `test_cbm_iec_model`, `test_cbm_iec_model_controls` | - | 대상 아님 | 칩이 없는 모형 시험 |
+
+## amiga_kbd (14 개 중 4 개)
+
+| 고정 시험 | ms | 선택 | 이유 |
+|---|---|---|---|
+| `test_amiga_kbd_keyboard_handshake` | 10.05 | 예, `b4_ami_khand` | keyboard 역할. 칩이 code 를 송신하고 1 us 와 85 us 경계의 handshake 를 받음 |
+| `test_amiga_kbd_keyboard_resync` | 9.61 | 예, `b4_ami_kresync` | keyboard 역할. 칩이 resync 와 $F9 를 송신 |
+| `test_amiga_kbd_computer_timing` | 5.41 | 예, `b4_ami_ctiming` | computer 역할. 여러 bit 시각의 수신, 칩이 handshake 로 응답 |
+| `test_amiga_kbd_computer_resync` | 8.10 | 예, `b4_ami_cresync` | computer 역할. 끊긴 문자 뒤의 다시 맞춤, 칩이 handshake 로 응답 |
+| `test_amiga_kbd_keyboard_codes` | 8.61 | 아니오 | code 송신은 `keyboard_handshake` 와 `keyboard_resync` 에 있음 |
+| `test_amiga_kbd_keyboard_late_handshake` | 7.99 | 아니오 | 시뮬 시간. 시간 초과 직전의 handshake 는 이 보드 시험에서 보지 않음 |
+| `test_amiga_kbd_keyboard_power_up` | 11.57 | 아니오 | 시뮬 시간. 전원 순서는 이 보드 시험에서 보지 않음 |
+| `test_amiga_kbd_keyboard_real_timeout` | 147.33 | 아니오 | 규칙 4 의 60 ms 를 넘음. 시뮬과 재생 확인에 몇 시간이 걸림 |
+| `test_amiga_kbd_computer_codes` | 7.05 | 아니오 | code 수신은 `computer_timing` 에 있음 |
+| `test_amiga_kbd_computer_power_up` | 15.62 | 아니오 | 시뮬 시간. 전원 순서는 이 보드 시험에서 보지 않음 |
+| `test_amiga_kbd_computer_real_timeout` | 145.76 | 아니오 | 규칙 4 의 60 ms 를 넘음. 시뮬과 재생 확인에 몇 시간이 걸림 |
+| `test_amiga_kbd_model_examples`, `test_amiga_kbd_model_pair`, `test_amiga_kbd_model_faults` | - | 대상 아님 | 칩이 없는 모형 시험 |
+
+## 덧붙임 (2026-12-23, 처음 세 행의 재생표가 나온 뒤)
+
+위의 "1 ms 에 1 분 안팎" 은 적을 때의 어림이었습니다. 그 뒤 잰 값은 cocotb 시뮬 1 ms 에 128~188 초, RTL 재생 1 ms 에 약 45 초입니다. 선택한 시험과 규칙은 바꾸지 않았습니다. 이 줄을 적기 전의 해시는 `log/selection_written.txt` 에 있습니다.

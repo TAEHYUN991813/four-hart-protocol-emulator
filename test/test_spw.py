@@ -1022,10 +1022,21 @@ async def test_spw_pb_rx_rate(dut):
         node = NodePB(b, run_bit_ps=bit_ps)
         await boot_node_pb(b, mode=1)
         await wait_both_run(b, node)
+        fifo = [0]
+
+        async def watch():
+            while True:
+                await RisingEdge(dut.clk)
+                fifo[0] = max(fifo[0], int(su.rqc.value))
+        wt = cocotb.start_soon(watch())
         await echo_packets(b, node, [(data, EOP)], 1000)
+        wt.cancel()
         st = await chip_state(b)
         assert st["nerr"] == 0, (name, st)
-        out[name] = (st["nerr"], st["lerr"])
+        out[name] = (st["nerr"], st["lerr"], f"FIFO max {fifo[0]}")
+        dut._log.info(f"SPW PB rx rate {name}: FIFO max {fifo[0]}")
+        if name == "25 Mbit/s":
+            assert fifo[0] <= 8, fifo[0]   # docs/spacewire.md: the FIFO at most 8 for a node that keeps the credit rules
         node.stop()
     # (3) a node that ignores the receive credit of the chip
     await chip_reset(b)

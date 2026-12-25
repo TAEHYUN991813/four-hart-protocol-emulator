@@ -1,0 +1,636 @@
+; tcp_echo.pe 심은 버그 대조군: 재전송마다 RTO 를 두 배로 하지 않음 (test_tcp_echo_retransmit 실패해야 함)
+; SPDX-License-Identifier: Apache-2.0
+;
+; Blind round 3, task 2 (tcp_echo). Written from RFC 9293, 862, 791, 1071, 6298 and the chip
+; documents (docs/pblock.md, docs/architecture.md, docs/ethernet_pb.md); hart 1 runs eth_pb.pe at 512,
+; so this program has at most 512 words.
+; Settings (DATA_W before the run): 0-5 MAC, 6-9 IPv4, 10-11 port (0 = 7), 12-13 RTO ms (0 = 1000).
+; One connection at a time. Receive window 64, constant (the frame buffer is 128 bytes, so a
+; segment carries at most 64 data bytes; no MSS option is sent); the received data goes at once
+; into the echo (send) buffer, which takes up to 192 unacknowledged bytes. Echo buffer: page 1 of the
+; shared SRAM, index = stream offset mod 256. Retransmission: go-back-N from SND.UNA after
+; RTO + 1 ms ticks, RTO doubled per repeat, back to the setting on a new ACK.
+; Offsets RXO/UNO/SNO count sequence numbers from IRS and ISS (the SYNs are offset 0, data
+; byte j is offset 1 + j on both sides, so the echo of byte j sits at index 1 + j); a FIN we
+; send takes an offset, a FIN we receive does not (nothing is echoed after it).
+; Receive and timer: rxarm, then a loop on rxbytes (a frame is coming) and on the tick
+; generator (1 ms, twait.f.nb). An armed receive is ended for a retransmission with the
+; quiet-watch event of page 3 (SPMH qevt, QIET), docs/pblock.md "Start pattern and quiet watch".
+; The connection's reply header (frame bytes 0 to 45: addresses, IP fields, ports, SND.UNA,
+; RCV.NXT) is kept as an image (CONN) and copied into the buffer for every segment.
+
+.equ F, 0x20            ; frame byte n at F + n
+.equ ST, 14             ; 0 LISTEN, 1 SYN-RECEIVED, 2 ESTABLISHED, 3 CLOSE-WAIT, 4 LAST-ACK
+.equ RXO, 15            ; stream offset (mod 256) of RCV.NXT (data only)
+.equ UNO, 16            ; offset of SND.UNA
+.equ SNO, 17            ; offset of SND.NXT
+.equ WNH, 18            ; SND.WND
+.equ WNL, 19
+.equ OFL, 21            ; flags of the segment to send
+.equ OLN, 22            ; data length of the segment to send
+.equ TMRH, 23           ; retransmission timer, ms ticks left (0 = off)
+.equ TMRL, 24
+.equ RTOH, 25           ; current RTO in ms
+.equ RTOL, 26
+.equ NACK, 27           ; an ACK is owed
+.equ DLEN, 28
+.equ HLEN, 29
+.equ TMPH, 30           ; IP header sum of `sums`
+.equ TMPL, 31
+.equ CONN, 0xA0         ; reply image, frame bytes 0 to 45
+.equ UNA, 0xC6          ; CONN + 38: SND.UNA (seq field)
+.equ RCV, 0xCA          ; CONN + 42: RCV.NXT (ack field)
+.equ KEY, 0xD0          ; frame bytes 26 to 37 of a segment from the peer
+.equ SCR, 0xDC          ; 4 bytes
+.equ ZERO, 0xE0         ; 4 bytes never written: 0 from the reset fill
+
+start:
+    ld r1, 10
+    ld r2, 11
+    or r1, r2
+    jnz port_ok
+    ldi r2, 7
+    st r2, 11
+port_ok:
+    ld r1, 12
+    ld r2, 13
+    or r1, r2
+    jnz rto_ok
+    ldi r1, 0x03
+    st r1, 12
+    ldi r1, 0xE8
+    st r1, 13
+rto_ok:
+    call tmr_stop
+    st r1, ST
+    st r1, NACK
+    pbread r1, LEN          ; page 3 for QIET; the quiet event ends an armed receive
+    ldi r2, 0x88
+    or r1, r2
+    pbwrite LEN, r1
+    pbread r1, 27           ; SPMH
+    ldi r2, 0x40            ; qevt
+    or r1, r2
+    pbwrite 27, r1
+    ldi r1, 0xC3            ; tick every 50000 clocks = 1 ms
+    ldi r2, 0x50
+    tfn r1, r2
+
+main:
+    rxarm
+poll:
+    rxbytes r1
+    cmpi r1, 0
+    jnz rxin
+    twait.f.nb
+    jz poll
+    ld r1, TMRH
+    ld r2, TMRL
+    mov r3, r1
+    or r3, r2
+    jz poll
+    addi r2, -1
+    jc tk1
+    addi r1, -1
+tk1:
+    st r2, TMRL
+    st r1, TMRH
+    or r1, r2
+    jnz poll
+    ldi r1, 100             ; time out: QIET 100 clocks ends the receive
+    pbwrite 28, r1
+    rxwait
+    ldi r1, 0
+    pbwrite 28, r1
+    rxwait                  ; the same status again (done holds), Z = 1: no good frame
+    jz tmo
+    ldi r1, 1               ; a frame came meanwhile: time out at the next tick
+    st r1, TMRL
+    jmp rxproc
+rxin:
+    rxwait
+    jz main
+
+; ---- a good frame is in the buffer ----
+rxproc:
+    ld r2, F+14             ; IPv4, no options (an ARP frame has 0x00 here)
+    cmpi r2, 0x45
+    jnz main
+    ld r2, F+17             ; total length >= 40 (other protocols and cut frames fail the TCP sum)
+    cmpi r2, 40
+    jc main
+    ldi r1, F+30            ; to our address
+    ldi r2, 6
+    call cmpn4
+    jnz main
+    call sums               ; both checksums verify: complemented sums 0
+    or r6, r7
+    ld r1, TMPH
+    or r6, r1
+    ld r1, TMPL
+    or r6, r1
+    jnz main
+    ld r1, F+46             ; header length
+    shr r1
+    shr r1
+    ldi r2, 0x3C
+    and r1, r2
+    st r1, HLEN
+    ld r2, F+17
+    addi r2, -20
+    sub r2, r1
+    jc main
+    st r2, DLEN
+    ld r0, F+47             ; the flags, kept in r0 (cpy, cmpn, ad32 keep it)
+    ldi r1, F+0             ; turn the addresses round for a reply
+    ldi r2, F+6
+    ldi r3, 6
+    call swp
+    ldi r1, F+26
+    ldi r2, F+30
+    ldi r3, 4
+    call swp
+    ldi r1, F+34
+    ldi r2, F+36
+    ldi r3, 2
+    call swp
+    ld r1, ST
+    cmpi r1, 0
+    jz nconn
+    ldi r1, F+26            ; the connection's peer and port?
+    ldi r2, CONN+26
+    ldi r3, 12
+    call cmpn
+    jz conn
+
+; ---- no connection (RFC 9293 3.10.7.1, 3.10.7.2) ----
+nconn:
+    ldi r2, 4
+    test r0, r2
+    jnz main                ; RST: nothing
+    ldi r2, 0x10
+    test r0, r2
+    jnz rst_ack
+    ldi r2, 2
+    test r0, r2
+    jz rst_ra
+    ld r1, ST
+    cmpi r1, 0
+    jnz rst_ra
+    ldi r1, F+34            ; our port?
+    ldi r2, 10
+    ldi r3, 2
+    call cmpn
+    jz accept
+rst_ra:                     ; <SEQ=0><ACK=SEG.SEQ+SEG.LEN><CTL=RST,ACK>
+    ldi r1, F+38
+    ldi r2, F+42
+    call cpy4
+    mov r1, r0
+    ldi r4, 1
+    mov r2, r1
+    and r2, r4
+    ld r3, DLEN
+    add r3, r2
+    shr r1
+    and r1, r4
+    add r3, r1
+    ldi r1, F+45
+    call ad32
+    ldi r1, ZERO
+    ldi r2, F+38
+    call cpy4
+    ldi r1, 0x14
+    jmp tx_raw
+rst_ack:                    ; <SEQ=SEG.ACK><CTL=RST>
+    ldi r1, F+42
+    ldi r2, F+38
+    call cpy4
+    ldi r1, 0x04
+    jmp tx_raw
+
+accept:                     ; SYN in LISTEN
+    ldi r1, F+0
+    ldi r2, CONN
+    ldi r3, 38
+    call cpy
+    ldi r1, F+38            ; RCV.NXT = SEG.SEQ + 1
+    ldi r2, RCV
+    call cpy4
+    ldi r1, RCV+3
+    ldi r3, 1
+    call ad32
+    ldi r1, UNA             ; ISS: the last SND.UNA + 0x41000000
+    ld r2, [r1]
+    addi r2, 0x41
+    st r2, [r1]
+    call rtob
+    st r1, UNO
+    st r1, SNO
+    ldi r1, 1
+    st r1, RXO
+    st r1, ST
+synack:
+    ldi r1, 0x12
+    jmp tx_ctl
+
+; ---- on the connection (3.10.7.4) ----
+conn:
+    ldi r1, F+38
+    ldi r2, RCV
+    call cmpn4
+    jnz c_out
+c_in:
+    ldi r2, 4
+    test r0, r2
+    jnz closeit             ; RST at RCV.NXT: closed, silently
+    ldi r2, 2
+    test r0, r2
+    jnz ackdrop             ; SYN: challenge ACK
+    ldi r2, 0x10
+    test r0, r2
+    jz main
+    ld r7, F+45             ; D = SEG.ACK - SND.UNA, low byte, checked whole below
+    ldi r1, UNA+3
+    ld r2, [r1]
+    sub r7, r2
+    ldi r1, UNA
+    ldi r2, SCR
+    call cpy4
+    ldi r1, SCR+3
+    mov r3, r7
+    call ad32
+    ldi r1, SCR
+    ldi r2, F+42
+    call cmpn4
+    jnz ackdrop
+    ld r1, SNO              ; D =< in flight (SYN and FIN count)
+    ld r2, UNO
+    sub r1, r2
+    cmp r1, r7
+    jc ackdrop
+    ld r2, F+48
+    st r2, WNH
+    ld r2, F+49
+    st r2, WNL
+    cmpi r7, 0
+    jz c_data
+    ld r1, ST
+    cmpi r1, 4
+    jz closeit              ; our FIN acknowledged: closed
+
+    cmpi r1, 1
+    jnz c_est
+    ldi r1, 2               ; SYN acknowledged
+    st r1, ST
+c_est:
+    ld r1, UNO
+    add r1, r7
+    st r1, UNO
+c_ackd:
+    ldi r1, F+42
+    ldi r2, UNA
+    call cpy4
+    call rtob
+    ld r1, SNO
+    ld r2, UNO
+    cmp r1, r2
+    jz c_data
+    call tmr_start
+c_data:
+    ld r1, ST
+    cmpi r1, 2
+    jnz output
+    ld r2, DLEN
+    ld r3, RXO
+    ld r4, UNO
+    sub r3, r4
+    ldi r4, 192
+    sub r4, r3
+    cmp r4, r2
+    jc ackdrop              ; the echo buffer (192 unacknowledged) is full: dropped
+    cmpi r2, 0
+    jz c_fin
+    ld r1, HLEN
+    addi r1, F+34
+    ld r3, RXO
+cd:
+    ld r5, [r1]
+    stx r5, 1:[r3]
+    addi r1, 1
+    addi r3, 1
+    djnz r2, cd
+    st r3, RXO
+    ld r3, DLEN
+    ldi r1, RCV+3
+    call ad32
+    ldi r1, 1
+    st r1, NACK
+c_fin:
+    ldi r2, 1
+    test r0, r2
+    jz output
+    ldi r1, 3
+    st r1, ST
+    ldi r1, RCV+3
+    ldi r3, 1
+    call ad32
+    jmp ackdrop
+c_out:                      ; not at RCV.NXT: ACK (a RST there: nothing)
+    ldi r2, 4
+    test r0, r2
+    jnz main
+ackdrop:
+    ldi r1, 1
+    st r1, NACK
+
+; ---- what to send now ----
+output:
+    ld r1, ST
+    cmpi r1, 2
+    jc o_ack
+    cmpi r1, 4
+    jnc o_ack
+    ld r2, RXO
+    ld r3, SNO
+    sub r2, r3              ; not yet sent
+    jz o_fin
+    ld r4, UNO
+    sub r3, r4              ; in flight
+    ld r5, WNH
+    cmpi r5, 0
+    jnz o_w
+    ld r5, WNL
+    sub r5, r3
+    jc o_ack
+    jz o_ack
+    cmp r5, r2
+    jnc o_w
+    mov r2, r5
+o_w:
+    st r2, OLN
+    ldi r1, 0x18
+    jmp tx_conn
+o_fin:
+    cmpi r1, 3
+    jnz o_ack
+    ld r3, SNO
+    ld r4, UNO
+    cmp r3, r4
+    jnz o_ack
+    ldi r1, 4
+    st r1, ST
+    ldi r1, 0x11
+    jmp tx_ctl
+o_ack:
+    ld r1, NACK
+    cmpi r1, 0
+    jz main
+    ldi r1, 0x10
+tx_ctl:
+    ldi r2, 0
+    st r2, OLN
+
+; ---- a segment of the connection: flags r1, data length OLN ----
+tx_conn:
+    st r1, OFL
+    call txwait
+    ldi r1, CONN
+    ldi r2, F
+    ldi r3, 46
+    call cpy
+    ld r3, SNO              ; SEQ = SND.UNA + (SND.NXT - SND.UNA)
+    ld r2, UNO
+    sub r3, r2
+    ldi r1, F+41
+    call ad32
+    ldi r2, 64              ; window 64: the echo is taken from the receive at once
+    st r2, F+49
+    ldi r2, 0
+    st r2, F+48
+    ld r3, OLN
+    cmpi r3, 0
+    jz txh
+    ld r1, SNO
+    ldi r2, F+54
+txd:
+    ldx r4, 1:[r1]
+    st r4, [r2]
+    addi r1, 1
+    addi r2, 1
+    djnz r3, txd
+    jmp txh
+
+; ---- a reset: flags r1, SEQ/ACK already in the frame ----
+tx_raw:
+    st r1, OFL
+    call txwait
+    ldi r1, 0
+    st r1, OLN
+
+txh:
+    ldi r1, 0
+    st r1, F+24
+    st r1, F+25
+    st r1, F+50
+    st r1, F+51
+    ld r1, OFL
+    st r1, F+47
+    ldi r1, 0x50
+    st r1, F+46
+    ld r3, OLN
+    addi r3, 40
+    st r3, F+17
+    call sums
+    st r6, F+50
+    st r7, F+51
+    ld r6, TMPH
+    st r6, F+24
+    ld r6, TMPL
+    st r6, F+25
+    ld r1, F+17
+    addi r1, 14
+    cmpi r1, 60
+    jnc txs
+    ldi r1, 60              ; the chip does not pad: send 60 bytes
+txs:
+    txframe r1
+    ldi r1, 0
+    st r1, NACK
+    ld r2, OFL
+    ldi r3, 4
+    test r2, r3
+    jnz main                ; a reset: nothing follows
+    ld r1, OLN
+    ldi r3, 3
+    test r2, r3
+    jz tx_n
+    addi r1, 1              ; SYN or FIN takes one
+tx_n:
+    ld r2, SNO
+    add r2, r1
+    st r2, SNO
+    cmpi r1, 0
+    jz output
+tx_t:
+    ld r1, TMRH
+    ld r2, TMRL
+    or r1, r2
+    jnz output
+    call tmr_start
+    jmp output
+
+; ---- retransmission time-out (RFC 6298 5.4 to 5.6) ----
+tmo:
+    ld r1, ST
+    cmpi r1, 0
+    jz main
+    ld r1, RTOH
+    ld r2, RTOL
+    cmpi r1, 0x80
+    jnc tm2
+    st r1, RTOH
+    st r2, RTOL
+tm2:
+    ld r1, UNO              ; go back to SND.UNA
+    st r1, SNO
+    ld r1, ST
+    cmpi r1, 1
+    jz synack
+    cmpi r1, 4
+    jnz output
+    ldi r1, 0x11
+    jmp tx_ctl
+
+; ---- leaf routines (one call level) ----
+txwait:                     ; until a store to the buffer lands (transmitter done)
+    ldi r1, 0
+    st r1, F+12
+    ld r2, F+12
+    cmpi r2, 0
+    jnz txwait
+    ldi r1, 8               ; type 0800 again
+    st r1, F+12
+    ret
+
+rtob:                       ; RTO back to the setting
+    ld r1, 12
+    st r1, RTOH
+    ld r1, 13
+    st r1, RTOL
+tmr_stop:
+    ldi r1, 0
+    st r1, TMRH
+    st r1, TMRL
+    ret
+
+tmr_start:                  ; timer = RTO + 1 ticks
+    ld r1, RTOH
+    ld r2, RTOL
+    addi r2, 1
+    ldi r3, 0
+    adc r1, r3
+    st r1, TMRH
+    st r2, TMRL
+    ret
+
+closeit:
+    call tmr_stop
+    st r1, ST
+    jmp main
+
+cpy4:
+    ldi r3, 4
+cpy:                        ; r3 bytes from [r1] to [r2]
+    ld r4, [r1]
+    st r4, [r2]
+    addi r1, 1
+    addi r2, 1
+    djnz r3, cpy
+    ret
+
+cmpn4:
+    ldi r3, 4
+cmpn:                       ; Z = 1 if r3 bytes at [r1] and [r2] are equal
+    ld r4, [r1]
+    ld r5, [r2]
+    cmp r4, r5
+    jnz cmr
+    addi r1, 1
+    addi r2, 1
+    djnz r3, cmpn
+    cmp r3, r3
+cmr:
+    ret
+
+swp:                        ; exchange r3 bytes at [r1] and [r2]
+    ld r4, [r1]
+    ld r5, [r2]
+    st r5, [r1]
+    st r4, [r2]
+    addi r1, 1
+    addi r2, 1
+    djnz r3, swp
+    ret
+
+ad32:                       ; 4-byte big-endian number with its last byte at r1 += r3
+    ldi r2, 4
+    ldi r5, 0
+    ld r4, [r1]
+    add r4, r3
+a_st:
+    st r4, [r1]
+    djnz r2, a_nx
+    ret
+a_nx:
+    djnz r1, a_ld
+a_ld:
+    ld r4, [r1]
+    adc r4, r5
+    jmp a_st
+
+sums:                       ; RFC 1071 checksums (complemented): IP header -> TMPH/TMPL, TCP (pseudo header) -> r6:r7
+    ldi r0, 0
+    ldi r5, 0xFF
+    ldi r6, 0
+    ldi r7, 0
+    ldi r1, F+14
+    ldi r2, 20
+cs:
+    cmpi r2, 0
+    jz cs_end
+    ld r3, [r1]
+    addi r1, 1
+    ldi r4, 0
+    cmpi r2, 1
+    jz cs_odd
+    ld r4, [r1]
+    addi r1, 1
+    addi r2, -1
+cs_odd:
+    addi r2, -1
+    add r7, r4
+    adc r6, r3
+cs_c:
+    jnc cs
+    addi r7, 1
+    jnc cs
+    addi r6, 1
+    jmp cs_c
+cs_end:
+    xor r6, r5
+    xor r7, r5
+    cmpi r0, 0
+    jnz cs_ret
+    st r6, TMPH
+    st r7, TMPL
+    ldi r0, 1
+    ld r2, F+17             ; addresses + segment: TCP length + 8 bytes
+    addi r2, -12
+    ld r7, F+17             ; + protocol 6 + TCP length
+    addi r7, -14
+    ldi r6, 0
+    ldi r1, F+26
+    jmp cs
+cs_ret:
+    ret

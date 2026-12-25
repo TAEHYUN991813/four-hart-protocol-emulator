@@ -1,0 +1,32 @@
+STAGE1 BR6 offsets 125 (-64..+60), window lo -22 hi +25, passing outside the window 0, files without 48 rounds 0
+STAGE1 BR7 offsets 125 (-64..+60), window lo -48 hi +50, passing outside the window 0, files without 48 rounds 0
+STAGE2 BR6          lo -23 hi +25 offset +1 coarse k 11..22 map 00000000000111111111111000000000 0111111111111000
+STAGE2 BR6          against the host's window -22/+25 (+-1 clock): same
+STAGE2 BR7          lo -49 hi +50 offset +0 coarse k 4..28 map 00001111111111111111111111111000 0001111111111100
+STAGE2 BR7          against the host's window -48/+50 (+-1 clock): same
+STAGE2 BR6 FLIP 37  lo -18 hi +25 offset +3 coarse k 11..22 map 00000000000111111111111000000000 0111101111111000
+STAGE2 FLIP round 37 reads 0 in the chip's map (the host answered wrong on purpose there)
+STAGE2 BR6          lo -23 hi +25 offset +1 coarse k 11..22 map 00000000000111111111111000000000 0111111111111000
+STAGE2 BR6          against the host's window -22/+25 (+-1 clock): same
+STAGE2 BR7          lo -48 hi +50 offset +1 coarse k 4..28 map 00001111111111111111111111111000 0000111111111100
+STAGE2 BR7          against the host's window -48/+50 (+-1 clock): same
+STAGE2 BR6 repeat reads 1000, different 0
+STAGE2 BR7 repeat reads 1000, different 0
+STAGE2 BR6 offset +1 coarse 11..22 against prediction_ps.json (offset +1, coarse 11..22): same
+STAGE2 BR7 offset +0 coarse 4..28 against prediction_ps.json (offset +1, coarse 4..28): same
+STAGE2 BR6 offset +1 coarse 11..22 against prediction_ps.json (offset +1, coarse 11..22): same
+STAGE2 BR7 offset +1 coarse 4..28 against prediction_ps.json (offset +1, coarse 4..28): same
+RECOUNT stage 2 against stage 1: AGREES
+C2 against the G474 prediction (prediction_k3b_v4_stage1.json): 4 of 4 results outside -> DIFFERS
+WIRING rounds 48, right 48/48
+C3 rounds 48, right 0/48, first bad round 0 read ff ff ff ff ff
+SPREAD BR6 n=50 lo -23 x48 -22 x2
+SPREAD BR6 n=50 hi +25 x50
+SPREAD BR6 n=50 off +1 x50
+SPREAD BR7 n=50 lo -49 x26 -48 x24
+SPREAD BR7 n=50 hi +50 x42 +51 x8
+SPREAD BR7 n=50 off +0 x21 +1 x29
+CLK start vs after run: file byte for byte the same; clock rows 197 197, rates same
+CURRENT 3.3 V mA: [750] (5 samples 2026-12-25 08:09:54 to 2026-12-25 08:13:57)
+SCK falls 40 in the first CS-low window of the ILA capture; intervals (samples = clocks) min 51 max 54
+# rc 0

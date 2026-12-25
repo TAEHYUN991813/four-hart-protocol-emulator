@@ -1,0 +1,10 @@
+{"rule": "inject-spi-board-v1",
+ "defines": {"SCK": 2, "MOSI": 0, "MISO": 1, "CS": 3},
+ "H": 25, "payload": [2, 90, 165, 60], "max": 8,
+ "types": {"FLIP": 1, "STOP": 4, "LONG": 6, "SHORT": 7, "GLITCH": 8},
+ "cases": [
+  {"name": "clean", "table": []},
+  {"name": "table", "table": [[2, "STOP", 0, 0, 1], [4, "FLIP", 0, 128, 1], [1, "GLITCH", 3, 5, 1]]},
+  {"name": "flip_twice", "table": [[2, "FLIP", 0, 16, 2]]},
+  {"name": "clock", "table": [[1, "SHORT", 2, 3, 1], [3, "LONG", 6, 7, 1]]}
+ ]}

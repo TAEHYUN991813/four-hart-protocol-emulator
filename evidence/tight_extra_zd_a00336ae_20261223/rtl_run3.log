@@ -1,0 +1,44 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/mnt/data/1214_Jane/gl/sub3_tight_extra/test'
+mkdir -p sim_build/rtl
+/home/linux-mini/jane_sim/iverilog13/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/gl/sub3_tight_extra/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/gl/sub3_tight_extra/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/gl/sub3_tight_extra/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/gl/sub3_tight_extra/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/gl/sub3_tight_extra/test/../src/project.v /home/th/jane_sim/gl/sub3_tight_extra/test/../src/pe_core.v /home/th/jane_sim/gl/sub3_tight_extra/test/../src/pe_pad.v /home/th/jane_sim/gl/sub3_tight_extra/test/../src/pe_tickgen.v /home/th/jane_sim/gl/sub3_tight_extra/test/../src/pe_hart_regs.v /home/th/jane_sim/gl/sub3_tight_extra/test/../src/pe_ffmem.v /home/th/jane_sim/gl/sub3_tight_extra/test/../src/pe_rf.v /home/th/jane_sim/gl/sub3_tight_extra/test/../src/pe_shm.v /home/th/jane_sim/gl/sub3_tight_extra/test/../src/pe_progmem.v /home/th/jane_sim/gl/sub3_tight_extra/test/../src/pe_progmem1k.v /home/th/jane_sim/gl/sub3_tight_extra/test/../src/pe_fifo.v /home/th/jane_sim/gl/sub3_tight_extra/test/../src/pe_capture.v /home/th/jane_sim/gl/sub3_tight_extra/test/../src/pe_hostif.v /home/th/jane_sim/gl/sub3_tight_extra/test/../src/pe_pel.v /home/th/jane_sim/gl/sub3_tight_extra/test/../src/pe_dly.v /home/th/jane_sim/gl/sub3_tight_extra/test/../src/pe_dbg.v /home/th/jane_sim/gl/sub3_tight_extra/test/../src/pe_mbist.v /home/th/jane_sim/gl/sub3_tight_extra/test/../src/pe_mbist_col.v /home/th/jane_sim/gl/sub3_tight_extra/test/../src/pe_pblock.v /home/th/jane_sim/gl/sub3_tight_extra/test/../src/pe_pulse.v /home/th/jane_sim/gl/sub3_tight_extra/test/../src/pe_frule.v /home/th/jane_sim/gl/sub3_tight_extra/test/../src/pe_sym.v /home/th/jane_sim/gl/sub3_tight_extra/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_tight_extra_rtl COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/linux-mini/jane_sim/iverilog13/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797945548
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_tight_extra_rtl.test_tight_extra_rtl (1/1)
+     0.00ns WARNING  py.warnings                        /mnt/data/1214_Jane/gl/sub3_tight_extra/test/test_tight_extra_rtl.py:29: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(sig)
+1618660.00ns INFO     test                               RTLPROBE after _tight_run (1618660 ns, wall 175 s): u_sym.nx[0]=0, u_sym.tsr[8]=0, u_sym.tq1[6]=0, u_shm.qd2[15]=0, u_sym.tq1[0]=0, u_sym.nx[9]=0, u_shm.xq[11]=36, u_core.polyB[14]=0, u_in_fifo.mem1[1]=0
+1618660.00ns WARNING  py.warnings                        /mnt/data/1214_Jane/gl/sub3_tight_extra/test/test_su.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='/mnt/data/1214_Jane/gl/sub3_tight_extra/test/../src/pe_pblock.v' mode='r' encoding='utf8'>
+                                                           RX_DEPTH = int(re.search(r"`define PE_SU_RXD (\d+)", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "pe_pblock.v"), encoding="utf8").read()).group(1))
+6966840.00ns INFO     test                               RTLPROBE after _tight_more (6966840 ns, wall 894 s): u_sym.nx[0]=0, u_sym.tsr[8]=0, u_sym.tq1[6]=0, u_shm.qd2[15]=0, u_sym.tq1[0]=0, u_sym.nx[9]=0, u_shm.xq[11]=38, u_core.polyB[14]=0, u_in_fifo.mem1[1]=0
+6966840.00ns INFO     test                               TIGHT_EXTRA start at 6966840 ns
+7026840.00ns INFO     test                               TIGHT_EXTRA fifo done at 7026840 ns
+7564440.00ns INFO     test                               TIGHT_EXTRA sym done (marker 0x5a) at 7564440 ns
+8317360.00ns INFO     test                               TIGHT_EXTRA rmii rbw done [{'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 134}, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 134}] at 8317360 ns
+8317360.00ns INFO     test                               RTLPROBE after _tight_extra (8317360 ns, wall 1078 s): u_sym.nx[0]=4, u_sym.tsr[8]=40, u_sym.tq1[6]=8, u_shm.qd2[15]=97, u_sym.tq1[0]=8, u_sym.nx[9]=4, u_shm.xq[11]=40, u_core.polyB[14]=33718, u_in_fifo.mem1[1]=4
+8317360.00ns INFO     test                               RTLPROBE _tight_extra took 1350520 ns; sym marker 0x5a; rmii [{'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 134}, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 134}]
+8317360.00ns INFO     test                               RTLPROBE still: []
+8317360.00ns INFO     cocotb.regression                  test_tight_extra_rtl.test_tight_extra_rtl passed
+8317360.00ns INFO     cocotb.regression                  ***************************************************************************************************
+                                                         ** TEST                                       STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         ***************************************************************************************************
+                                                         ** test_tight_extra_rtl.test_tight_extra_rtl   PASS     8317360.00        1078.03       7715.31  **
+                                                         ***************************************************************************************************
+                                                         ** TESTS=1 PASS=1 FAIL=0 SKIP=0                         8317360.00        1078.05       7715.19  **
+                                                         ***************************************************************************************************
+PE_SU_W0_LONG tb.user_project.u_pblock t=3660960000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=3661440000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=3663840000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=3664320000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=7527000000 W01=00 W11=00 DIVI=04 hm=0
+make[1]: Leaving directory '/mnt/data/1214_Jane/gl/sub3_tight_extra/test'
+rc=0 wall=1084s

@@ -38,14 +38,17 @@ import ledger_check as L  # noqa: E402
 
 MARK = re.compile(r"<!-- num:([\w.-]+) -->(.*?)<!-- /num -->")
 LOOSE = re.compile(r"<!-- /?num\b")
-FILES = ["README.md", "docs/overview.md", "docs/submission.md"]
+FILES = ["README.md", "docs/overview.md", "docs/submission.md", "docs/submission_details.md", "docs/revisions.md", "docs/verification.md"]
 INVENTORY = "docs/numbers/first_screen.md"
 
 # The swept regions: (file, start text, end text); end None = end of file.
 REGIONS = [
     ("README.md", None, None),
     ("docs/overview.md", "| Check | The RTL in `src/` |", "| Fastest in firmware |"),
-    ("docs/submission.md", "## Claims and evidence", "## How AI tools were used"),
+    ("docs/submission.md", None, None),
+    ("docs/submission_details.md", "## Claims and evidence", "## How AI tools were used"),
+    # the right column of the status table of docs/overview.md, moved there on 2026-12-24
+    ("docs/revisions.md", "## Evidence of the steps before the submitted RTL", None),
 ]
 NUM = re.compile(r"(?<![\w.#/`-])(\d[\d,]*\d|\d)(\.\d+)?(?![\w`])")
 DATE = re.compile(r"\d{4}-\d\d-\d\d")
@@ -212,7 +215,7 @@ def inventory_text(rows):
         "tool writes now. Do not edit by hand.",
         "",
         "The swept regions: all of `README.md`, the first two tables of `docs/overview.md` (results and the "
-        "chip at a glance) and `docs/submission.md` from *Claims and evidence* to its end of *What is not shown*. "
+        "chip at a glance), all of `docs/submission.md` and `docs/submission_details.md` from *Claims and evidence* to its end of *What is not shown*. "
         "Left out: numbers in code and code blocks, link targets, dates, and section, claim, item and row numbers.",
         "",
         "States:",

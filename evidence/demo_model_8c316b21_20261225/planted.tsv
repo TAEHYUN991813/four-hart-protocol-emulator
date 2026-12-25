@@ -1,0 +1,7 @@
+bug	file	edit	tests_chosen_before_the_run	result
+launcher one clock late	src/pe_pel.v	s/REM_HIT = 17'sd4;/REM_HIT = 17'sd3;/	113_spi_device_pel 062_margin_i2c_s2	noticed by 113_spi_device_pel, first at clock 27378
+carry of a subtraction not inverted	src/pe_core.v	s/is_sub ? !sum\[8\] : sum\[8\]/is_sub ? sum[8] : sum[8]/	055_jtag_idcode 046_inject_spi 062_margin_i2c_s2	noticed by 046_inject_spi, first at clock 58895
+CRC register shifts in a one	src/pe_core.v	s/crc_sh = {crc_sh\[14:0\], 1'b0}/crc_sh = {crc_sh[14:0], 1'b1}/	097_sdnative 098_sdspi	noticed by 097_sdnative, first at clock 1360045
+FIFO read pointer steps backwards	src/pe_fifo.v	s/rptr <= rptr + 2'd1;/rptr <= rptr + 2'd3;/	055_jtag_idcode 115_spi_master_gen	noticed by 055_jtag_idcode, first at clock 12215
+output enable of the second hart lost	src/pe_core.v	s/assign own_oe   = oeA_n | oeB_n;/assign own_oe   = oeA_n;/	062_margin_i2c_s2 046_inject_spi	noticed by 062_margin_i2c_s2, first at clock 43273
+symbol layer sends a wrong first character	src/pe_sym.v	s/ttail <= 1'b0; st_fill/ttail <= 1'b1; st_fill/	116_spw_pb_s2 116_spw_pb_s3	noticed by 116_spw_pb_s2, first at clock 168142

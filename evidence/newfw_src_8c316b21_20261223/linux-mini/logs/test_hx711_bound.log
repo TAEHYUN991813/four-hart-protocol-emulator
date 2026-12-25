@@ -1,0 +1,43 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test/../src/project.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test/../src/pe_core.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test/../src/pe_pad.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test/../src/pe_tickgen.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test/../src/pe_hart_regs.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test/../src/pe_ffmem.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test/../src/pe_rf.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test/../src/pe_shm.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test/../src/pe_progmem.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test/../src/pe_progmem1k.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test/../src/pe_fifo.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test/../src/pe_capture.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test/../src/pe_hostif.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test/../src/pe_pel.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test/../src/pe_dly.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test/../src/pe_dbg.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test/../src/pe_mbist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test/../src/pe_mbist_col.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test/../src/pe_pblock.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test/../src/pe_pulse.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test/../src/pe_frule.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test/../src/pe_sym.v /home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_hx711_bound COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798024947
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_hx711_bound.test_hx711_bound_fast_in (1/4)
+                                                            HALF 8, the shortest without a late twait: PD_SCK low 280 ns between pulses, high
+1656780.00ns INFO     cocotb.tb                          HX711 bound fast in: high 360..360 ns, low >= 280 ns, reads [(1193046, 'A', 128, 25), (1258839, 'A', 128, 26), (16205092, 'B', 32, 27)]
+1681400.00ns INFO     cocotb.regression                  test_hx711_bound.test_hx711_bound_fast_in passed
+1681400.00ns INFO     cocotb.regression                  running test_hx711_bound.test_hx711_bound_fast_out (2/4)
+                                                             The twait before each rising edge removed: PD_SCK low only for the code between
+2429800.00ns INFO     cocotb.tb                          HX711 bound fast out: high 160..360 ns, low >= 160 ns, errors ['2391.220 us: PD_SCK low 160 ns between pulses, under T4 0.2 us', '2391.620 us: PD_SCK low 160 ns between pulses, under T4 0.2 us']
+2454420.00ns INFO     cocotb.regression                  test_hx711_bound.test_hx711_bound_fast_out passed
+2454420.00ns INFO     cocotb.regression                  running test_hx711_bound.test_hx711_bound_slow_in (3/4)
+                                                             HALF 1249: PD_SCK high 50.00 us (T3 maximum); conversion period 4 ms so 27 pulses of
+14393020.00ns INFO     cocotb.tb                          HX711 bound slow in: high 50000..50000 ns, low >= 49920 ns, reads [(1193046, 'A', 128, 27), (4013373, 'A', 64, 25)]
+14417640.00ns INFO     cocotb.regression                  test_hx711_bound.test_hx711_bound_slow_in passed
+14417640.00ns INFO     cocotb.regression                  running test_hx711_bound.test_hx711_bound_slow_out (4/4)
+                                                              HALF 1250: PD_SCK high 50.04 us, over T3: the model reports it.
+18362840.00ns INFO     cocotb.tb                          HX711 bound slow out: high 50040..50040 ns, low >= 49960 ns, errors ['15931.700 us: PD_SCK high 50.0 us, over T3 50 us', '16031.700 us: PD_SCK high 50.0 us, over T3 50 us']
+18387460.00ns INFO     cocotb.regression                  test_hx711_bound.test_hx711_bound_slow_out passed
+18387460.00ns INFO     cocotb.regression                  ****************************************************************************************************
+                                                          ** TEST                                        STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ****************************************************************************************************
+                                                          ** test_hx711_bound.test_hx711_bound_fast_in    PASS     1681400.00         104.05      16158.80  **
+                                                          ** test_hx711_bound.test_hx711_bound_fast_out   PASS      773020.00          39.64      19502.87  **
+                                                          ** test_hx711_bound.test_hx711_bound_slow_in    PASS    11963220.00         775.92      15418.03  **
+                                                          ** test_hx711_bound.test_hx711_bound_slow_out   PASS     3969820.00         168.02      23626.55  **
+                                                          ****************************************************************************************************
+                                                          ** TESTS=4 PASS=4 FAIL=0 SKIP=0                         18387460.00        1087.66      16905.57  **
+                                                          ****************************************************************************************************
+make[1]: Leaving directory '/home/th/jane_sim/runs/newfw_sub2/mods/test_hx711_bound/test'

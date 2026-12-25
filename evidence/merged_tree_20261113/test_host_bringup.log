@@ -1,0 +1,146 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_host_bringup/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_host_bringup/test/../src -f sim_build/rtl/cmds.f  /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_host_bringup/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_host_bringup/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_host_bringup/test/../src/project.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_host_bringup/test/../src/pe_core.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_host_bringup/test/../src/pe_hart_regs.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_host_bringup/test/../src/pe_ffmem.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_host_bringup/test/../src/pe_progmem.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_host_bringup/test/../src/pe_fifo.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_host_bringup/test/../src/pe_capture.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_host_bringup/test/../src/pe_host_spi.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_host_bringup/test/../src/pe_eth_tx.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_host_bringup/test/../src/pe_eth_rx.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_host_bringup/test/../src/pe_usb_fs.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_host_bringup/test/../src/pe_pel.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_host_bringup/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_host_bringup COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /home/th/.local/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1794496396
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/.local/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/dash/testing/plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+                                                        Please use the pytest.hookimpl(tryfirst=True) decorator instead
+                                                         to configure the hooks.
+                                                         See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+                                                          @pytest.mark.tryfirst
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_host_bringup.test_bringup_all (1/6)
+    20.00ns INFO     cocotb.tb                          BRINGUP [SKIP] board     not available on this pin layer
+ 81360.00ns INFO     cocotb.tb                          BRINGUP [PASS] id        chip ID 0x50, reset state, STATUS 00 00 00 00 00 50 00 00 00 00 00 (this RTL has no revision byte)
+2484380.00ns INFO     cocotb.tb                          BRINGUP [PASS] ctrl      both harts ran and halted (pc0=2, pc1=343), stop and soft reset read back
+18022380.00ns INFO     cocotb.tb                          BRINGUP [PASS] progmem   512 words, 4 patterns (address, inverse, checkerboard, inverse) read back
+20217980.00ns INFO     cocotb.tb                          BRINGUP [PASS] datamem   128 bytes at 0x00..0x1F and 0xA0..0xFF, 4 patterns read back; 0x20..0x9F reads 0
+22172680.00ns INFO     cocotb.tb                          BRINGUP [PASS] framebuf  128 bytes, 4 patterns read back
+22518120.00ns INFO     cocotb.tb                          BRINGUP [PASS] fifo      4 deep, a 5th byte dropped, 12 bytes echoed in order, data-ready pin follows, a byte arriving during FIFO_R is delivered once
+22871240.00ns INFO     cocotb.tb                          BRINGUP [PASS] gpio      5 inputs and 6 outputs, 12 patterns
+23517860.00ns INFO     cocotb.tb                          BRINGUP [PASS] uio_out   8 pins, 20 patterns, seen by the host and read back by the chip
+24162700.00ns INFO     cocotb.tb                          BRINGUP [PASS] uio_in    8 pins, 20 patterns
+24462220.00ns INFO     cocotb.tb                          BRINGUP [PASS] capture   32 entries, pins and dt as driven
+28314460.00ns INFO     cocotb.tb                          BRINGUP [PASS] capmem    512 entries twice (pins counting up, then down), every entry as driven, also read from entry 504 over the end
+28933580.00ns INFO     cocotb.tb                          BRINGUP [PASS] uart      6 bytes looped back; captured frame decodes to a3 with every edge on the 100-clock bit grid
+29275500.00ns INFO     cocotb.tb                          BRINGUP [PASS] spi       3 bytes looped back; captured byte has 8 SCK rises 40 clocks apart inside CS low
+35049760.00ns INFO     cocotb.tb                          BRINGUP [PASS] i2c       write, repeated-START read and an address NACK between the two harts, SCL phases of 250 ticks
+35059380.00ns INFO     cocotb.tb                          BRINGUP bring-up: 14 PASS, 0 FAIL, 1 SKIP
+35059380.00ns INFO     cocotb.tb                          BRINGUP pin operations: 493744
+35059380.00ns INFO     cocotb.regression                  test_host_bringup.test_bringup_all passed
+35059380.00ns INFO     cocotb.regression                  running test_host_bringup.test_trace_replay (2/6)
+                                                              Record the pin operations of some steps on the RTL, then apply the recorded
+35140760.00ns INFO     cocotb.tb                          BRINGUP [PASS] id        chip ID 0x50, reset state, STATUS 00 00 00 00 00 50 00 00 00 00 00 (this RTL has no revision byte)
+37543780.00ns INFO     cocotb.tb                          BRINGUP [PASS] ctrl      both harts ran and halted (pc0=2, pc1=343), stop and soft reset read back
+37553400.00ns INFO     cocotb.tb                          BRINGUP bring-up: 2 PASS, 0 FAIL, 0 SKIP
+37553400.00ns INFO     cocotb.tb                          REPLAY recorded 37007 operations, 12065 reads for ('id', 'ctrl')
+40128720.00ns INFO     cocotb.tb                          BRINGUP [PASS] id        chip ID 0x50, reset state, STATUS 00 00 00 00 00 50 00 00 00 00 00 (this RTL has no revision byte)
+40474160.00ns INFO     cocotb.tb                          BRINGUP [PASS] fifo      4 deep, a 5th byte dropped, 12 bytes echoed in order, data-ready pin follows, a byte arriving during FIFO_R is delivered once
+40827280.00ns INFO     cocotb.tb                          BRINGUP [PASS] gpio      5 inputs and 6 outputs, 12 patterns
+41473900.00ns INFO     cocotb.tb                          BRINGUP [PASS] uio_out   8 pins, 20 patterns, seen by the host and read back by the chip
+42118740.00ns INFO     cocotb.tb                          BRINGUP [PASS] uio_in    8 pins, 20 patterns
+42128360.00ns INFO     cocotb.tb                          BRINGUP bring-up: 5 PASS, 0 FAIL, 0 SKIP
+42128360.00ns INFO     cocotb.tb                          REPLAY recorded 30385 operations, 9612 reads for ('id', 'fifo', 'gpio', 'uio_out', 'uio_in')
+44209340.00ns INFO     cocotb.tb                          REPLAY RTL and model agree on 9612 reads; in 42 MISO samples another uo bit (data ready, gpo) was at a different point of its edge
+44209340.00ns INFO     cocotb.regression                  test_host_bringup.test_trace_replay passed
+44209340.00ns INFO     cocotb.regression                  running test_host_bringup.test_host_interface_notes (3/6)
+                                                              1. MISO must be read before SCK rises: the chip loads the next byte into its shift
+44363220.00ns INFO     cocotb.tb                          NOTES PROG_R sampled before the rise ['0x80', '0x80', '0x80', '0x80'], 10 clocks after the rise ['0x180', '0x180', '0x180', '0x180']
+44363220.00ns INFO     cocotb.tb                          NOTES with hart 0 running: PROG_R gave ['0xb000', '0xb000', '0xb000']; after CTRL 0 the memory holds ['0xb000', '0xb001', '0x5000']
+44363220.00ns INFO     cocotb.regression                  test_host_bringup.test_host_interface_notes passed
+44363220.00ns INFO     cocotb.regression                  running test_host_bringup.test_control_pin_faults (4/6)
+                                                              Each stuck pin: the step that uses the pin fails, and a step before it that does
+44417000.00ns INFO     cocotb.tb                          BRINGUP [FAIL] id        STATUS reads 00 in all 32 bytes
+44417000.00ns INFO     cocotb.tb                          BRINGUP        hint: MISO (uo[0]) never high: project not selected by the mux, no clock, rst_n held low, or SCK/CS_N/MOSI not reaching ui[0]/ui[1]/ui[2]
+44426620.00ns INFO     cocotb.tb                          BRINGUP bring-up: 0 PASS, 1 FAIL, 0 SKIP
+44426620.00ns INFO     cocotb.tb                          CONTROL miso_stuck_low: {'id': 'FAIL'}
+44480400.00ns INFO     cocotb.tb                          BRINGUP [FAIL] id        STATUS reads ff in all 32 bytes
+44480400.00ns INFO     cocotb.tb                          BRINGUP        hint: MISO (uo[0]) stuck high or floating
+44490020.00ns INFO     cocotb.tb                          BRINGUP bring-up: 0 PASS, 1 FAIL, 0 SKIP
+44490020.00ns INFO     cocotb.tb                          CONTROL miso_stuck_high: {'id': 'FAIL'}
+44543800.00ns INFO     cocotb.tb                          BRINGUP [FAIL] id        STATUS reads 00 in all 32 bytes
+44543800.00ns INFO     cocotb.tb                          BRINGUP        hint: MISO (uo[0]) never high: project not selected by the mux, no clock, rst_n held low, or SCK/CS_N/MOSI not reaching ui[0]/ui[1]/ui[2]
+44553420.00ns INFO     cocotb.tb                          BRINGUP bring-up: 0 PASS, 1 FAIL, 0 SKIP
+44553420.00ns INFO     cocotb.tb                          CONTROL sck_stuck_low: {'id': 'FAIL'}
+44607200.00ns INFO     cocotb.tb                          BRINGUP [FAIL] id        STATUS reads 00 in all 32 bytes
+44607200.00ns INFO     cocotb.tb                          BRINGUP        hint: MISO (uo[0]) never high: project not selected by the mux, no clock, rst_n held low, or SCK/CS_N/MOSI not reaching ui[0]/ui[1]/ui[2]
+44616820.00ns INFO     cocotb.tb                          BRINGUP bring-up: 0 PASS, 1 FAIL, 0 SKIP
+44616820.00ns INFO     cocotb.tb                          CONTROL mosi_stuck_high: {'id': 'FAIL'}
+44698200.00ns INFO     cocotb.tb                          BRINGUP [PASS] id        chip ID 0x50, reset state, STATUS 00 00 00 00 00 50 00 00 00 00 00 (this RTL has no revision byte)
+44850520.00ns INFO     cocotb.tb                          BRINGUP [FAIL] fifo      uo[1] (data ready) low with 4 bytes waiting
+44850520.00ns INFO     cocotb.tb                          BRINGUP        hint: uo[1] not connected
+44860140.00ns INFO     cocotb.tb                          BRINGUP bring-up: 1 PASS, 1 FAIL, 0 SKIP
+44860140.00ns INFO     cocotb.tb                          CONTROL ready_pin_stuck_low: {'id': 'PASS', 'fifo': 'FAIL'}
+44941520.00ns INFO     cocotb.tb                          BRINGUP [PASS] id        chip ID 0x50, reset state, STATUS 00 00 00 00 00 50 00 00 00 00 00 (this RTL has no revision byte)
+45294640.00ns INFO     cocotb.tb                          BRINGUP [FAIL] gpio      gpi bits in error: 2 (ui[3+n]); gpo bits in error: none (uo[2+n])
+45294640.00ns INFO     cocotb.tb                          BRINGUP        hint: a pin stuck or not connected; uo[6], uo[7] carry TD+/TD- only when ETH_CFG bit 0 is set
+45304260.00ns INFO     cocotb.tb                          BRINGUP bring-up: 1 PASS, 1 FAIL, 0 SKIP
+45304260.00ns INFO     cocotb.tb                          CONTROL gpi2_stuck_high: {'id': 'PASS', 'gpio': 'FAIL'}
+45385640.00ns INFO     cocotb.tb                          BRINGUP [PASS] id        chip ID 0x50, reset state, STATUS 00 00 00 00 00 50 00 00 00 00 00 (this RTL has no revision byte)
+45738760.00ns INFO     cocotb.tb                          BRINGUP [FAIL] gpio      gpi bits in error: none (ui[3+n]); gpo bits in error: 5 (uo[2+n])
+45738760.00ns INFO     cocotb.tb                          BRINGUP        hint: a pin stuck or not connected; uo[6], uo[7] carry TD+/TD- only when ETH_CFG bit 0 is set
+45748380.00ns INFO     cocotb.tb                          BRINGUP bring-up: 1 PASS, 1 FAIL, 0 SKIP
+45748380.00ns INFO     cocotb.tb                          CONTROL gpo5_stuck_low: {'id': 'PASS', 'gpio': 'FAIL'}
+45829760.00ns INFO     cocotb.tb                          BRINGUP [PASS] id        chip ID 0x50, reset state, STATUS 00 00 00 00 00 50 00 00 00 00 00 (this RTL has no revision byte)
+46476380.00ns INFO     cocotb.tb                          BRINGUP [FAIL] uio_out   lines the host reads wrong: P3; pads the chip reads back wrong: none
+46476380.00ns INFO     cocotb.tb                          BRINGUP        hint: host wrong, chip right: board wiring of uio; both wrong: the pad does not drive
+46486000.00ns INFO     cocotb.tb                          BRINGUP bring-up: 1 PASS, 1 FAIL, 0 SKIP
+46486000.00ns INFO     cocotb.tb                          CONTROL uio3_host_reads_low: {'id': 'PASS', 'uio_out': 'FAIL'}
+46486000.00ns INFO     cocotb.regression                  test_host_bringup.test_control_pin_faults passed
+46486000.00ns INFO     cocotb.regression                  running test_host_bringup.test_control_firmware_faults (5/6)
+46567380.00ns INFO     cocotb.tb                          BRINGUP [PASS] id        chip ID 0x50, reset state, STATUS 00 00 00 00 00 50 00 00 00 00 00 (this RTL has no revision byte)
+47178100.00ns INFO     cocotb.tb                          BRINGUP [FAIL] uart      capture of 0xa3 on P0 decodes to a3, 0 framing errors, edges [(0, 0), (102, 1), (306, 0), (612, 1), (714, 0), (816, 1)]
+47178100.00ns INFO     cocotb.tb                          BRINGUP        hint: edges off the 100-clock grid: firmware timing or capture
+47187720.00ns INFO     cocotb.tb                          BRINGUP bring-up: 1 PASS, 1 FAIL, 0 SKIP
+47187720.00ns INFO     cocotb.tb                          CONTROL uart_bit_time_51: {'id': 'PASS', 'uart': 'FAIL'}
+47269100.00ns INFO     cocotb.tb                          BRINGUP [PASS] id        chip ID 0x50, reset state, STATUS 00 00 00 00 00 50 00 00 00 00 00 (this RTL has no revision byte)
+47746720.00ns INFO     cocotb.tb                          BRINGUP [FAIL] uart      sent 55 a3 00 ff 80 01, received ff ff ff ff ff ff
+47746720.00ns INFO     cocotb.tb                          BRINGUP        hint: the pad does not read its own output, or the bit timing is off
+47756340.00ns INFO     cocotb.tb                          BRINGUP bring-up: 1 PASS, 1 FAIL, 0 SKIP
+47756340.00ns INFO     cocotb.tb                          CONTROL uart_short_start_bit: {'id': 'PASS', 'uart': 'FAIL'}
+47837720.00ns INFO     cocotb.tb                          BRINGUP [PASS] id        chip ID 0x50, reset state, STATUS 00 00 00 00 00 50 00 00 00 00 00 (this RTL has no revision byte)
+48198240.00ns INFO     cocotb.tb                          BRINGUP [FAIL] spi       one byte: reply 96, CS edges [(0, 0), (450, 1)], 8 SCK rises, SCK periods [44, 44, 44, 44, 44, 44, 44] clocks (expected 8 rises of 40)
+48207860.00ns INFO     cocotb.tb                          BRINGUP bring-up: 1 PASS, 1 FAIL, 0 SKIP
+48207860.00ns INFO     cocotb.tb                          CONTROL spi_half_11: {'id': 'PASS', 'spi': 'FAIL'}
+48289240.00ns INFO     cocotb.tb                          BRINGUP [PASS] id        chip ID 0x50, reset state, STATUS 00 00 00 00 00 50 00 00 00 00 00 (this RTL has no revision byte)
+48588760.00ns INFO     cocotb.tb                          BRINGUP [FAIL] capture   count_up: 32 of 32 differ, first at 0: wrote 0x0100 read 0x0200, bits in error 0x7f00 (entry = pins << 8 | dt)
+48588760.00ns INFO     cocotb.tb                          BRINGUP        hint: deep: SRAM macro u_capmem; default: the flip-flop memory or the capture timing
+48598380.00ns INFO     cocotb.tb                          BRINGUP bring-up: 1 PASS, 1 FAIL, 0 SKIP
+48598380.00ns INFO     cocotb.tb                          CONTROL count_step_2: {'id': 'PASS', 'capture': 'FAIL'}
+48679760.00ns INFO     cocotb.tb                          BRINGUP [PASS] id        chip ID 0x50, reset state, STATUS 00 00 00 00 00 50 00 00 00 00 00 (this RTL has no revision byte)
+50548880.00ns INFO     cocotb.tb                          BRINGUP [FAIL] capmem    count_up: 510 of 512 differ, first at 0: wrote 0x0100 read 0x0200, bits in error 0xff00 (entry = pins << 8 | dt)
+50548880.00ns INFO     cocotb.tb                          BRINGUP        hint: deep: SRAM macro u_capmem; default: the flip-flop memory or the capture timing
+50558500.00ns INFO     cocotb.tb                          BRINGUP bring-up: 1 PASS, 1 FAIL, 0 SKIP
+50558500.00ns INFO     cocotb.tb                          CONTROL count_step_2_deep: {'id': 'PASS', 'capmem': 'FAIL'}
+50558500.00ns INFO     cocotb.regression                  test_host_bringup.test_control_firmware_faults passed
+50558500.00ns INFO     cocotb.regression                  running test_host_bringup.test_control_no_pullups (6/6)
+                                                              The demo board pulls the protocol lines down. With the pull-up request ignored the
+50639880.01ns INFO     cocotb.tb                          BRINGUP [PASS] id        chip ID 0x50, reset state, STATUS 00 00 00 00 00 50 00 00 00 00 00 (this RTL has no revision byte)
+51259000.01ns INFO     cocotb.tb                          BRINGUP [PASS] uart      6 bytes looped back; captured frame decodes to a3 with every edge on the 100-clock bit grid
+54266820.01ns INFO     cocotb.tb                          BRINGUP [FAIL] i2c       write to 0x42: status 0xa5, expected 0xa0
+54266820.01ns INFO     cocotb.tb                          BRINGUP        hint: open-drain lines need pull-ups on P0 and P1 (this pin layer could not switch them on)
+54276440.01ns INFO     cocotb.tb                          BRINGUP bring-up: 2 PASS, 1 FAIL, 0 SKIP
+54276440.01ns INFO     cocotb.tb                          CONTROL no_pullups: {'id': 'PASS', 'uart': 'PASS', 'i2c': 'FAIL'}
+54276440.01ns INFO     cocotb.regression                  test_host_bringup.test_control_no_pullups passed
+54276440.01ns INFO     cocotb.regression                  ********************************************************************************************************
+                                                          ** TEST                                            STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ********************************************************************************************************
+                                                          ** test_host_bringup.test_bringup_all               PASS    35059380.00         201.88     173662.20  **
+                                                          ** test_host_bringup.test_trace_replay              PASS     9149960.00          47.59     192262.20  **
+                                                          ** test_host_bringup.test_host_interface_notes      PASS      153880.00           0.73     210886.46  **
+                                                          ** test_host_bringup.test_control_pin_faults        PASS     2122780.00          18.96     111969.31  **
+                                                          ** test_host_bringup.test_control_firmware_faults   PASS     4072500.00          29.90     136197.73  **
+                                                          ** test_host_bringup.test_control_no_pullups        PASS     3717940.00          20.08     185193.68  **
+                                                          ********************************************************************************************************
+                                                          ** TESTS=6 PASS=6 FAIL=0 SKIP=0                             54276440.01         319.15     170068.22  **
+                                                          ********************************************************************************************************
+make[1]: 디렉터리 '/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_host_bringup/test' 나감

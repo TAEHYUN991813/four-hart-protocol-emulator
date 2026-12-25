@@ -1,0 +1,41 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/evid_c1050123/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/sdf_env/iverilog13/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/evid_c1050123/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/evid_c1050123/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/evid_c1050123/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/evid_c1050123/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/evid_c1050123/test/../src/project.v /home/th/jane_sim/evid_c1050123/test/../src/pe_core.v /home/th/jane_sim/evid_c1050123/test/../src/pe_pad.v /home/th/jane_sim/evid_c1050123/test/../src/pe_tickgen.v /home/th/jane_sim/evid_c1050123/test/../src/pe_hart_regs.v /home/th/jane_sim/evid_c1050123/test/../src/pe_ffmem.v /home/th/jane_sim/evid_c1050123/test/../src/pe_rf.v /home/th/jane_sim/evid_c1050123/test/../src/pe_shm.v /home/th/jane_sim/evid_c1050123/test/../src/pe_progmem.v /home/th/jane_sim/evid_c1050123/test/../src/pe_progmem1k.v /home/th/jane_sim/evid_c1050123/test/../src/pe_fifo.v /home/th/jane_sim/evid_c1050123/test/../src/pe_capture.v /home/th/jane_sim/evid_c1050123/test/../src/pe_hostif.v /home/th/jane_sim/evid_c1050123/test/../src/pe_pel.v /home/th/jane_sim/evid_c1050123/test/../src/pe_dly.v /home/th/jane_sim/evid_c1050123/test/../src/pe_dbg.v /home/th/jane_sim/evid_c1050123/test/../src/pe_mbist.v /home/th/jane_sim/evid_c1050123/test/../src/pe_mbist_col.v /home/th/jane_sim/evid_c1050123/test/../src/pe_pblock.v /home/th/jane_sim/evid_c1050123/test/../src/pe_pulse.v /home/th/jane_sim/evid_c1050123/test/../src/pe_frule.v /home/th/jane_sim/evid_c1050123/test/../src/pe_sym.v /home/th/jane_sim/evid_c1050123/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_spi_master_mcs COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/sdf_env/iverilog13/bin/vvp -M /home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/sdf_env/py310/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797981799
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_spi_master_mcs.test_spi_master_mcs_lines (1/2)
+                                                            Every CS number 0 to 4 in modes 0 and 3, HALF 10 and HALF 4: the slave on that line
+544380.00ns WARNING  py.warnings                        /home/th/jane_sim/evid_c1050123/test/test_spi.py:161: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(line)
+569160.00ns WARNING  py.warnings                        /home/th/jane_sim/evid_c1050123/test/test_spi.py:184: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await First(Edge(sck), RisingEdge(cs))
+3177180.00ns INFO     cocotb.tb                          SPI master CS0..CS4 mode 0 HALF 10: one line low each, frames and replies PASS
+6349380.00ns INFO     cocotb.tb                          SPI master CS0..CS4 mode 0 HALF 4: one line low each, frames and replies PASS
+9526380.00ns INFO     cocotb.tb                          SPI master CS0..CS4 mode 3 HALF 10: one line low each, frames and replies PASS
+12698580.00ns INFO     cocotb.tb                          SPI master CS0..CS4 mode 3 HALF 4: one line low each, frames and replies PASS
+12698580.00ns INFO     cocotb.tb                          LAT spi master_mcs HALF 4 ticks (3.125 MHz): exact frames, late flag clear, modes 0 and 3, CS0..CS4
+13335380.00ns INFO     cocotb.tb                          SPI master CS2 with KEEP: one frame of two transfers PASS
+13360000.00ns INFO     cocotb.regression                  test_spi_master_mcs.test_spi_master_mcs_lines passed
+13360000.00ns INFO     cocotb.regression                  running test_spi_master_mcs.test_spi_master_mcs_wrong_line (2/2)
+                                                              Negative control: a transfer on CS1 while the slave model listens on CS3.
+17980000.00ns INFO     cocotb.tb                          NEG spi master_mcs CS1 sent, slave on CS3: frames [], lines low [4]
+18004620.00ns INFO     cocotb.regression                  test_spi_master_mcs.test_spi_master_mcs_wrong_line passed
+18004620.00ns INFO     cocotb.regression                  ************************************************************************************************************
+                                                          ** TEST                                                STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ************************************************************************************************************
+                                                          ** test_spi_master_mcs.test_spi_master_mcs_lines        PASS    13360000.00         263.30      50740.92  **
+                                                          ** test_spi_master_mcs.test_spi_master_mcs_wrong_line   PASS     4644620.00         100.90      46032.62  **
+                                                          ************************************************************************************************************
+                                                          ** TESTS=2 PASS=2 FAIL=0 SKIP=0                                 18004620.00         364.20      49435.87  **
+                                                          ************************************************************************************************************
+make[1]: Leaving directory '/home/th/jane_sim/evid_c1050123/test'

@@ -1,0 +1,172 @@
+{
+ "commitment": {
+  "rule": "heldout-v1",
+  "list": "heldout/candidates_r4.tsv",
+  "list_sha256": "424de8c8eac19ef75a9ebda9449f5b87246fb0a36f0ed4d6d5131e0b5b7ded16",
+  "candidates": 20,
+  "k": 6,
+  "tool": "tools/heldout.py",
+  "tool_sha256": "3d233b7bf77311edbddc5590463411448ef1406924b85c4833752e9a8b552787",
+  "beacon": {
+   "name": "drand",
+   "chain_hash": "8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce",
+   "genesis_time": 1595431050,
+   "period": 30,
+   "url": "https://api.drand.sh/8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce/public/6751766"
+  },
+  "draw_utc": "2026-12-23T00:00:00Z",
+  "round": 6751766,
+  "round_utc": "2026-12-23T00:00:00Z"
+ },
+ "beacon_value": {
+  "round": 6751766,
+  "randomness": "fdb381d5a4adedd3b5dff1647e43e0ac851e7acd85d38ae4ea41761a82f604f7",
+  "signature": "a7396b3e4016a66622525ef09bf032b6603846b5985c0e688cb7819e4d16c0e945ce8b3fd05cec72d2c43c6b2377248e12a78d3d15dadde4365cfdbaed5a1c5b5a98bad8fb2f6ff0bef6f022ee5b51f0a62a7bcdc1c8dae2cdaf394e582a88b4",
+  "previous_signature": "91a4a5e659472c0adee8a4e0d98d9a054eed5c2706fe2e99b1f59e919c05354129686d00675c57a7655ffe2686a8bfd9148a21685230d847afae7051c759e88117b3f43a3c9202d58767be5fb10ea094938fd01bb169a8cab4131a4c77b4a3c1"
+ },
+ "picks": [
+  "hdq",
+  "cbm_iec",
+  "x10_tw523",
+  "mbus",
+  "amiga_kbd",
+  "ds1302"
+ ],
+ "freeze": {
+  "tag": "blind4-freeze",
+  "commit": "d247e9a7975aa57beab3a547f32f9c74677cb836",
+  "tag_utc": "2026-12-22T14:26:04Z",
+  "src_digest": "8c553e755444166091748c20dcb8073c30d55dc67a4680cb60330a3eb8aa7803",
+  "anchor": {
+   "kind": "opentimestamps",
+   "record": "heldout/freeze_record_r4.json",
+   "bitcoin_height": 981183,
+   "tag_utc_is": "block_utc"
+  }
+ },
+ "public_anchor": "TODO: where and when the commitment was public before round_utc",
+ "results": [
+  {
+   "id": "hdq",
+   "outcome": "pass",
+   "started_utc": "2026-12-23T00:56:59Z",
+   "first_pass_utc": "2026-12-23T02:03:12Z",
+   "hours": "1 h 48 min",
+   "firmware": [
+    "firmware/hdq_host.pe",
+    "firmware/hdq_device.pe"
+   ],
+   "words": "106 (hdq_host.pe 62, hdq_device.pe 44), one hart, no Protocol Block (the preregistration expected under 150)",
+   "tests": "TESTS=9 PASS=9 FAIL=0 SKIP=0 of the 9 frozen tests, 9 single-test runs",
+   "controls": "8 planted bugs named before the first simulation: 7 caught by the frozen test named for them, 1 missed (D3: a break does not clear the bits of the command; test_hdq_device_break passes on it). The session's own test test_hdq_ext_device_break_bits, committed before the result of D3 was seen but not registered for it, fails on the same copy",
+   "board": "2026-12-24, ZCU104 replay of the v2 RTL (FPGA emulation, bit 278a2d1c, not the chip), 4 of the 9 frozen tests (host_read_corners, host_write, device_host_corners, device_break), two runs: registered word NOJUDGE (the registration has no independent decoder for this task); no captured sample differs from the RTL simulation (edge times within 1 clock). evidence/board_blind4_278a2d1c_20261224",
+   "commits": [
+    "3046c50f",
+    "f89b637f",
+    "89a3f4f9"
+   ],
+   "failures": []
+  },
+  {
+   "id": "cbm_iec",
+   "outcome": "pass",
+   "started_utc": "2026-12-23T00:58:13Z",
+   "first_pass_utc": "2026-12-23T03:07:42Z",
+   "hours": "3 h 22 min",
+   "firmware": [
+    "firmware/cbm_iec.pe"
+   ],
+   "words": "205, one hart, no Protocol Block (the preregistration expected 150 to 200)",
+   "tests": "TESTS=14 PASS=14 FAIL=0 SKIP=0 of the 14 frozen tests, 14 single-test runs",
+   "controls": "6 planted bugs: 5 caught by the tests as they were registered, 1 (gap: no wait for a stable CLK after ATN) missed by the session's boundary test and caught only after that test was changed. The first firmware failed the frozen test talk_range; it was corrected once",
+   "board": "2026-12-24, ZCU104 replay of the v2 RTL (FPGA emulation, bit 278a2d1c, not the chip), 3 of the 14 frozen tests (session, talk_range, listen_range), two runs: the DSView iec decoder gives PASS on every row; no captured sample differs from the RTL simulation (edge times within 1 clock). evidence/board_blind4_278a2d1c_20261224",
+   "commits": [
+    "661e303b",
+    "0db3f032",
+    "50412aad"
+   ],
+   "failures": []
+  },
+  {
+   "id": "x10_tw523",
+   "outcome": "pass",
+   "started_utc": "2026-12-23T00:48:27Z",
+   "first_pass_utc": "2026-12-23T02:30:43Z",
+   "hours": "2 h 28 min",
+   "firmware": [
+    "firmware/x10_tw523.pe"
+   ],
+   "words": "155, one hart, no Protocol Block (the preregistration expected 90 to 130)",
+   "tests": "TESTS=12 PASS=12 FAIL=0 SKIP=0 of the 12 frozen tests, 12 single-test runs",
+   "controls": "5 planted bugs: 4 caught by the frozen test named for them, 1 by the session's own boundary test, which the session had made stricter before that control had a result",
+   "board": "2026-12-24, ZCU104 replay of the v2 RTL (FPGA emulation, bit 278a2d1c, not the chip), 3 of the 12 frozen tests (tx_pair_dim, realtime_tx, rx_latest), two runs: registered word NOJUDGE (the registration has no independent decoder for this task); no captured sample differs from the RTL simulation (edge times within 1 clock). evidence/board_blind4_278a2d1c_20261224",
+   "commits": [
+    "077af289",
+    "68075db8",
+    "01216754"
+   ],
+   "failures": []
+  },
+  {
+   "id": "mbus",
+   "outcome": "pass",
+   "started_utc": "2026-12-23T00:52:25Z",
+   "first_pass_utc": "2026-12-23T04:40:14Z",
+   "hours": "7 h 55 min",
+   "firmware": [
+    "firmware/mbus.pe"
+   ],
+   "words": "138, one hart, no Protocol Block (the preregistration expected about 120)",
+   "tests": "TESTS=12 PASS=12 FAIL=0 SKIP=0 of the 12 frozen tests, 12 single-test runs",
+   "controls": "7 planted bugs named in the preregistration: 5 caught by the frozen test named for them, 2 missed (stopbit: stop bit not checked; nofollow: a long frame not followed by its L field), because the firmware also watches the line before it answers and drops the answer. Both are caught by the session's own boundary tests; those two controls, and a third bug (resync), were added after the preregistration, each with its test written down before its run",
+   "board": "2026-12-24, ZCU104 replay of the v2 RTL (FPGA emulation, bit 278a2d1c, not the chip), 3 of the 12 frozen tests (rsp_fixed, snd_nke, foreign_telegram), two runs: registered word NOJUDGE (the registration has no independent decoder for this task); no captured sample differs from the RTL simulation (edge times within 1 clock); a UART decoder, for reference only, reads the listed characters. evidence/board_blind4_278a2d1c_20261224",
+   "commits": [
+    "57f48a9b",
+    "4adba8f2",
+    "b76ccf4c"
+   ],
+   "failures": []
+  },
+  {
+   "id": "amiga_kbd",
+   "outcome": "pass",
+   "started_utc": "2026-12-23T00:48:26Z",
+   "first_pass_utc": "2026-12-23T02:24:26Z",
+   "hours": "3 h 05 min",
+   "firmware": [
+    "firmware/amiga_kbd_keyboard.pe",
+    "firmware/amiga_kbd_computer.pe"
+   ],
+   "words": "98 (amiga_kbd_keyboard.pe 80, amiga_kbd_computer.pe 18), one hart each, no Protocol Block (the preregistration expected about 65 and about 20)",
+   "tests": "TESTS=14 PASS=14 FAIL=0 SKIP=0 of the 14 frozen tests, 14 single-test runs",
+   "controls": "13 planted bugs, all caught: 7 named in the preregistration by the frozen tests, 6 written after the firmware by the session's own boundary tests. The first firmware failed two frozen tests (late_handshake, resync) with one cause; it was corrected once",
+   "board": "2026-12-24, ZCU104 replay of the v2 RTL (FPGA emulation, bit 278a2d1c, not the chip), 4 of the 14 frozen tests (keyboard_handshake, keyboard_resync, computer_timing, computer_resync), two runs: registered word NOJUDGE (the registration has no independent decoder for this task); no captured sample differs from the RTL simulation (edge times within 1 clock). evidence/board_blind4_278a2d1c_20261224",
+   "commits": [
+    "b986a5b7",
+    "11588978",
+    "e6401c6d"
+   ],
+   "failures": []
+  },
+  {
+   "id": "ds1302",
+   "outcome": "pass",
+   "started_utc": "2026-12-23T01:07:39Z",
+   "first_pass_utc": "2026-12-23T01:44:07Z",
+   "hours": "2 h 25 min",
+   "firmware": [
+    "firmware/ds1302.pe"
+   ],
+   "words": "324, two harts of core 0, no Protocol Block (the preregistration expected 250 to 330)",
+   "tests": "TESTS=12 PASS=12 FAIL=0 SKIP=0 of the 12 frozen tests, 12 single-test runs",
+   "controls": "4 planted bugs: 3 caught by the frozen test named for them; the 4th (a time read while it changes) passes all 12 frozen tests, run by the director after the result, and is caught only by the session's own boundary test: a gap in the frozen tests",
+   "board": "2026-12-24, ZCU104 replay of the v2 RTL (FPGA emulation, bit 278a2d1c, not the chip), 4 of the 12 frozen tests (judge, ce, ram_burst, second), two runs: the sigrok spi decoder gives PASS on every row; no captured sample differs from the RTL simulation (edge times within 1 clock). evidence/board_blind4_278a2d1c_20261224",
+   "commits": [
+    "320a4c16",
+    "2d57c0de",
+    "0641ffca"
+   ],
+   "failures": []
+  }
+ ]
+}

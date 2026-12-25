@@ -1,0 +1,197 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test/../src/project.v /home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test/../src/pe_core.v /home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test/../src/pe_pad.v /home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test/../src/pe_tickgen.v /home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test/../src/pe_hart_regs.v /home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test/../src/pe_ffmem.v /home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test/../src/pe_rf.v /home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test/../src/pe_shm.v /home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test/../src/pe_progmem.v /home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test/../src/pe_progmem1k.v /home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test/../src/pe_fifo.v /home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test/../src/pe_capture.v /home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test/../src/pe_hostif.v /home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test/../src/pe_pel.v /home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test/../src/pe_dly.v /home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test/../src/pe_dbg.v /home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test/../src/pe_mbist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test/../src/pe_mbist_col.v /home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test/../src/pe_pblock.v /home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test/../src/pe_pulse.v /home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test/../src/pe_frule.v /home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test/../src/pe_sym.v /home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_modbus256 COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798024947
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns WARNING  py.warnings                        /home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/tools/su_model.py:40: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/tools/../src/pe_pblock.v' mode='r' encoding='utf8'>
+                                                          m = re.search(r"`define PE_SU_RXD (\d+)", open(src, encoding="utf8").read())
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_modbus256.test_m256_model (1/22)
+                                                            The models alone: spec_slave on the examples of the specification, the defaults of the
+     0.00ns INFO     cocotb.tb                          M256 model: examples of 6.3 and 6.12, defaults of both files = 9600 bit/s
+  1000.00ns INFO     cocotb.regression                  test_modbus256.test_m256_model passed
+  1000.00ns INFO     cocotb.regression                  running test_modbus256.test_m256_iss_equals_steps (2/22)
+                                                            The model with the silences stepped over against the model stepped clock by clock: the
+  1000.00ns INFO     cocotb.tb                          M256 model 9600: 50 TX edges equal, 3624 of 1602290 clocks stepped
+  1000.00ns INFO     cocotb.tb                          M256 model 115200: 50 TX edges equal, 3618 of 356900 clocks stepped
+  2000.00ns INFO     cocotb.regression                  test_modbus256.test_m256_iss_equals_steps passed
+  2000.00ns INFO     cocotb.regression                  running test_modbus256.test_m256_slave_rates (3/22)
+                                                            The slave at every standard rate from 19200 down to 150 bit/s: frames of 255, 256 and
+  2000.00ns INFO     cocotb.tb                          M256 slave 19200 bit/s (TPRE 0, bit 19201.23 bit/s): bytes on the line [255, 255, 256, 257], silence taken up to 1.501 characters, frames apart from 3.501 / after a broken one 3.500 / first 3.500 / after a response 3.454
+  2000.00ns INFO     cocotb.tb                          M256 slave 14700 bit/s (TPRE 1, bit 14705.88 bit/s): bytes on the line [255, 255, 256, 257], silence taken up to 1.500 characters, frames apart from 3.500 / after a broken one 3.499 / first 3.499 / after a response 3.454
+  2000.00ns INFO     cocotb.tb                          M256 slave 14400 bit/s (TPRE 1, bit 14400.92 bit/s): bytes on the line [255, 255, 256, 257], silence taken up to 1.500 characters, frames apart from 3.501 / after a broken one 3.500 / first 3.500 / after a response 3.454
+  2000.00ns INFO     cocotb.tb                          M256 slave 9600 bit/s (TPRE 1, bit 9600.61 bit/s): bytes on the line [255, 255, 256, 257], silence taken up to 1.500 characters, frames apart from 3.500 / after a broken one 3.500 / first 3.500 / after a response 3.454
+  2000.00ns INFO     cocotb.tb                          M256 slave 4800 bit/s (TPRE 2, bit 4800.31 bit/s): bytes on the line [255, 255, 256, 257], silence taken up to 1.500 characters, frames apart from 3.500 / after a broken one 3.500 / first 3.500 / after a response 3.454
+  2000.00ns INFO     cocotb.tb                          M256 slave 2400 bit/s (TPRE 3, bit 2400.15 bit/s): bytes on the line [255, 255, 256, 257], silence taken up to 1.500 characters, frames apart from 3.500 / after a broken one 3.500 / first 3.500 / after a response 3.454
+  2000.00ns INFO     cocotb.tb                          M256 slave 1200 bit/s (TPRE 4, bit 1200.08 bit/s): bytes on the line [255, 255, 256, 257], silence taken up to 1.500 characters, frames apart from 3.500 / after a broken one 3.500 / first 3.500 / after a response 3.454
+  2000.00ns INFO     cocotb.tb                          M256 slave 600 bit/s (TPRE 5, bit 600.04 bit/s): bytes on the line [255, 255, 256, 257], silence taken up to 1.500 characters, frames apart from 3.500 / after a broken one 3.500 / first 3.500 / after a response 3.454
+  2000.00ns INFO     cocotb.tb                          M256 slave 300 bit/s (TPRE 6, bit 300.02 bit/s): bytes on the line [255, 255, 256, 257], silence taken up to 1.500 characters, frames apart from 3.500 / after a broken one 3.500 / first 3.500 / after a response 3.454
+  2000.00ns INFO     cocotb.tb                          M256 slave 150 bit/s (TPRE 7, bit 150.01 bit/s): bytes on the line [255, 255, 256, 257], silence taken up to 1.500 characters, frames apart from 3.500 / after a broken one 3.500 / first 3.500 / after a response 3.454
+  3000.00ns INFO     cocotb.regression                  test_modbus256.test_m256_slave_rates passed
+  3000.00ns INFO     cocotb.regression                  running test_modbus256.test_m256_sampling (4/22)
+                                                            tpre changes the unit of every timer of the hart, the bit samples included. The wait for
+  3000.00ns INFO     cocotb.tb                          M256 sampling 19200 bit/s: TPRE 0, unit 0.077 % of a bit, slave +0.00 to +0.42 %, master +0.00 to +0.86 % of a bit from the middle
+  3000.00ns INFO     cocotb.tb                          M256 sampling 14700 bit/s: TPRE 1, unit 0.118 % of a bit, slave -0.19 to +0.30 %, master -0.15 to +0.65 % of a bit from the middle
+  3000.00ns INFO     cocotb.tb                          M256 sampling 14400 bit/s: TPRE 1, unit 0.115 % of a bit, slave +0.00 to +0.31 %, master +0.00 to +0.63 % of a bit from the middle
+  3000.00ns INFO     cocotb.tb                          M256 sampling 9600 bit/s: TPRE 1, unit 0.077 % of a bit, slave +0.00 to +0.21 %, master +0.00 to +0.44 % of a bit from the middle
+  3000.00ns INFO     cocotb.tb                          M256 sampling 4800 bit/s: TPRE 2, unit 0.077 % of a bit, slave +0.00 to +0.10 %, master +0.00 to +0.21 % of a bit from the middle
+  3000.00ns INFO     cocotb.tb                          M256 sampling 2400 bit/s: TPRE 3, unit 0.077 % of a bit, slave -0.03 to +0.05 %, master -0.02 to +0.10 % of a bit from the middle
+  3000.00ns INFO     cocotb.tb                          M256 sampling 1200 bit/s: TPRE 4, unit 0.077 % of a bit, slave -0.05 to +0.02 %, master -0.04 to +0.05 % of a bit from the middle
+  3000.00ns INFO     cocotb.tb                          M256 sampling 600 bit/s: TPRE 5, unit 0.077 % of a bit, slave -0.06 to +0.01 %, master -0.06 to +0.02 % of a bit from the middle
+  3000.00ns INFO     cocotb.tb                          M256 sampling 300 bit/s: TPRE 6, unit 0.077 % of a bit, slave -0.06 to +0.00 %, master -0.06 to +0.01 % of a bit from the middle
+  3000.00ns INFO     cocotb.tb                          M256 sampling 150 bit/s: TPRE 7, unit 0.077 % of a bit, slave -0.07 to +0.00 %, master -0.06 to +0.00 % of a bit from the middle
+  3000.00ns INFO     cocotb.tb                          M256 sampling 117 bit/s: TPRE 7, unit 0.060 % of a bit, slave -0.24 to +0.00 %, master -0.24 to +0.00 % of a bit from the middle
+  3000.00ns INFO     cocotb.tb                          M256 sampling 115200: slave +0.00 to +2.28 % (modbus.pe +0.00 to +2.28), master +0.00 to +4.88 % (modbus_master.pe +0.00 to +5.80); a tick is 0.46 %
+  3000.00ns INFO     cocotb.tb                          M256 sampling 57600: slave +0.00 to +1.26 % (modbus.pe +0.00 to +1.26), master +0.00 to +2.55 % (modbus_master.pe +0.00 to +3.02); a tick is 0.23 %
+  3000.00ns INFO     cocotb.tb                          M256 sampling 38400: slave +0.00 to +0.76 % (modbus.pe +0.00 to +0.76), master +0.00 to +1.62 % (modbus_master.pe +0.00 to +1.93); a tick is 0.15 %
+  3000.00ns INFO     cocotb.tb                          M256 sampling 19200: slave +0.00 to +0.42 % (modbus.pe +0.00 to +0.42), master +0.00 to +0.86 % (modbus_master.pe +0.00 to +1.02); a tick is 0.08 %
+  3000.00ns INFO     cocotb.tb                          M256 sampling 14881: slave +0.00 to +0.33 % (modbus.pe +0.00 to +0.33), master +0.00 to +0.64 % (modbus_master.pe +0.00 to +0.76); a tick is 0.06 %
+  4000.00ns INFO     cocotb.regression                  test_modbus256.test_m256_sampling passed
+  4000.00ns INFO     cocotb.regression                  running test_modbus256.test_m256_old_rates (5/22)
+                                                            At the rates modbus.pe holds, the new slave is not worse: the same silences around
+  4000.00ns INFO     cocotb.tb                          M256 115200 bit/s, new and modbus.pe: silence taken up to 1.0008 / 1.0008 x t1.5, frames apart from 1.0005 / 1.0005 x t3.5, response after 1763.5 / 1763.0 us, the next request from 18.283 / 18.373 characters (18.327 is t3.5)
+  4000.00ns INFO     cocotb.tb                          M256 57600 bit/s, new and modbus.pe: silence taken up to 1.0009 / 1.0009 x t1.5, frames apart from 1.0004 / 1.0004 x t3.5, response after 1772.2 / 1771.7 us, the next request from 9.118 / 9.210 characters (9.164 is t3.5)
+  4000.00ns INFO     cocotb.tb                          M256 38400 bit/s, new and modbus.pe: silence taken up to 1.0009 / 1.0009 x t1.5, frames apart from 1.0004 / 1.0004 x t3.5, response after 1780.8 / 1780.4 us, the next request from 6.064 / 6.155 characters (6.109 is t3.5)
+  4000.00ns INFO     cocotb.tb                          M256 19200 bit/s, new and modbus.pe: silence taken up to 1.0006 / 1.0006 x t1.5, frames apart from 1.0003 / 1.0003 x t3.5, response after 2061.9 / 2061.5 us, the next request from 3.455 / 3.545 characters (3.500 is t3.5)
+  4000.00ns INFO     cocotb.tb                          M256 14881 bit/s, new and modbus.pe: silence taken up to 1.0006 / 1.0006 x t1.5, frames apart from 1.0003 / 1.0003 x t3.5, response after 2659.2 / 2658.8 us, the next request from 3.455 / 3.545 characters (3.500 is t3.5)
+  5000.00ns INFO     cocotb.regression                  test_modbus256.test_m256_old_rates passed
+  5000.00ns INFO     cocotb.regression                  running test_modbus256.test_m256_slave_functions (6/22)
+                                                            Functions, exceptions, errors and random requests at 9600, 1200 and 115200 bit/s.
+  5000.01ns INFO     cocotb.tb                          M256 slave 9600: 35 requests as the specification answers, +-2 %, broadcasts, 3 broken frames silent; counters (41, 2, 14, 40, 1)
+  5000.01ns INFO     cocotb.tb                          M256 slave 1200: 35 requests as the specification answers, +-2 %, broadcasts, 3 broken frames silent; counters (41, 2, 14, 40, 1)
+  5000.01ns INFO     cocotb.tb                          M256 slave 115200: 35 requests as the specification answers, +-2 %, broadcasts, 3 broken frames silent; counters (41, 2, 14, 40, 1)
+  6000.01ns INFO     cocotb.regression                  test_modbus256.test_m256_slave_functions passed
+  6000.01ns INFO     cocotb.regression                  running test_modbus256.test_m256_lowest_rate (7/22)
+                                                            The lowest rate the constants can hold (t3.5 + half a bit in 65535 units of 2^7
+  6000.01ns INFO     cocotb.tb                          M256 lowest rate: 117 bit/s ({'TPRE': 7, 'BIT': 1669, 'HBIT': 834, 'T15H': 110, 'T15L': 212, 'TCWH': 143, 'TCWL': 110, 'T35H': 254, 'T35L': 66, 'TRSH': 247, 'TRSL': 190}): slave bytes [255, 255, 256, 257], master bytes [256, 256, 257]
+  7000.01ns INFO     cocotb.regression                  test_modbus256.test_m256_lowest_rate passed
+  7000.01ns INFO     cocotb.regression                  running test_modbus256.test_m256_master_rates (8/22)
+                                                            The master at every standard rate: 256-byte request and reply, a reply of 257, and the
+  7000.01ns INFO     cocotb.tb                          M256 master 19200: request 256 bytes, replies 256 (taken) and 257 (status 3); response time-out 30085 us for 30 ms, turnaround 10029 us for 10 ms
+  7000.01ns INFO     cocotb.tb                          M256 master 14700: request 256 bytes, replies 256 (taken) and 257 (status 3); response time-out 30085 us for 30 ms, turnaround 10029 us for 10 ms
+  7000.01ns INFO     cocotb.tb                          M256 master 14400: request 256 bytes, replies 256 (taken) and 257 (status 3); response time-out 30085 us for 30 ms, turnaround 10029 us for 10 ms
+  7000.01ns INFO     cocotb.tb                          M256 master 9600: request 256 bytes, replies 256 (taken) and 257 (status 3); response time-out 30085 us for 30 ms, turnaround 10029 us for 10 ms
+  7000.01ns INFO     cocotb.tb                          M256 master 4800: request 256 bytes, replies 256 (taken) and 257 (status 3); response time-out 30085 us for 30 ms, turnaround 10029 us for 10 ms
+  7000.01ns INFO     cocotb.tb                          M256 master 2400: request 256 bytes, replies 256 (taken) and 257 (status 3); response time-out 30085 us for 30 ms, turnaround 10029 us for 10 ms
+  7000.01ns INFO     cocotb.tb                          M256 master 1200: request 256 bytes, replies 256 (taken) and 257 (status 3); response time-out 55155 us for 55 ms, turnaround 10029 us for 10 ms
+  7000.01ns INFO     cocotb.tb                          M256 master 600: request 256 bytes, replies 256 (taken) and 257 (status 3); response time-out 110309 us for 110 ms, turnaround 10029 us for 10 ms
+  7000.01ns INFO     cocotb.tb                          M256 master 300: request 256 bytes, replies 256 (taken) and 257 (status 3); response time-out 220617 us for 220 ms, turnaround 10029 us for 10 ms
+  7000.01ns INFO     cocotb.tb                          M256 master 150: request 256 bytes, replies 256 (taken) and 257 (status 3); response time-out 441233 us for 440 ms, turnaround 10029 us for 10 ms
+  7000.01ns INFO     cocotb.tb                          M256 master 115200: request 256 bytes, replies 256 (taken) and 257 (status 3); response time-out 30085 us for 30 ms, turnaround 10029 us for 10 ms
+  8000.01ns INFO     cocotb.regression                  test_modbus256.test_m256_master_rates passed
+  8000.01ns INFO     cocotb.regression                  running test_modbus256.test_m256_one_core (9/22)
+                                                            Both files on one core (docs/modbus256.md): the master on hart 1 asks the slave on hart 0
+  8000.01ns INFO     cocotb.tb                          M256 one core: 427 words, master from word 241; write 48, read 48, exception 02 (114 bytes to the host)
+  9000.01ns INFO     cocotb.regression                  test_modbus256.test_m256_one_core passed
+  9000.01ns INFO     cocotb.regression                  running test_modbus256.test_m256_rtl_9600_silence_taken (10/22)
+                                                            9600 bit/s on the RTL: t3.5 before the first frame, a request with a silence of 1.47
+1815380.01ns WARNING  py.warnings                        /home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test/test_modbus256.py:701: DeprecationWarning: Use `signal.value_change` instead.
+                                                           await Edge(line)
+16382320.01ns INFO     cocotb.tb                          M256 RTL 9600, a silence of 1.47 characters: 1 TX edges within 0 to 0 clocks of the model's
+16399300.01ns INFO     cocotb.tb                          M256 RTL 9600: answered 4117.2 us after the request (3.593 characters)
+16423920.01ns INFO     cocotb.regression                  test_modbus256.test_m256_rtl_9600_silence_taken passed
+16423920.01ns INFO     cocotb.regression                  running test_modbus256.test_m256_rtl_9600_silence_breaks (11/22)
+                                                              9600 bit/s on the RTL: a silence of 1.53 characters between two characters; dropped
+30535740.01ns INFO     cocotb.tb                          M256 RTL 9600, a silence of 1.53 characters: 0 TX edges within 0 to 0 clocks of the model's
+30577340.01ns INFO     cocotb.regression                  test_modbus256.test_m256_rtl_9600_silence_breaks passed
+30577340.01ns INFO     cocotb.regression                  running test_modbus256.test_m256_rtl_14700 (12/22)
+                                                              14700 bit/s, under the lowest rate of modbus.pe, on the RTL: a whole request and response.
+44606480.01ns INFO     cocotb.tb                          M256 RTL 14700, request and response: 28 TX edges within 0 to 0 clocks of the model's
+44648080.01ns INFO     cocotb.regression                  test_modbus256.test_m256_rtl_14700 passed
+44648080.01ns INFO     cocotb.regression                  running test_modbus256.test_m256_rtl_read_125 (13/22)
+                                                              A response of 255 bytes on the RTL, the registers preset by the host in both ranges.
+55853380.01ns INFO     cocotb.tb                          M256 RTL read 125, 255 bytes on TX: 1504 TX edges within 0 to 0 clocks of the model's
+55894980.01ns INFO     cocotb.regression                  test_modbus256.test_m256_rtl_read_125 passed
+55894980.01ns INFO     cocotb.regression                  running test_modbus256.test_m256_rtl_write_123 (14/22)
+                                                              A request of 255 bytes on the RTL; the host reads all 125 registers back.
+67099840.01ns INFO     cocotb.tb                          M256 RTL write 123, 255 bytes on RX: 36 TX edges within 0 to 0 clocks of the model's
+67731820.01ns INFO     cocotb.tb                          M256 RTL write 123: the 125 registers read with DATA_R and CAP_R are right
+67756440.01ns INFO     cocotb.regression                  test_modbus256.test_m256_rtl_write_123 passed
+67756440.01ns INFO     cocotb.regression                  running test_modbus256.test_m256_rtl_256_bytes (15/22)
+                                                              A frame of 256 bytes on the RTL, taken (exception 01).
+78856740.01ns INFO     cocotb.tb                          M256 RTL 256 bytes on RX: 32 TX edges within 0 to 0 clocks of the model's
+78898340.01ns INFO     cocotb.regression                  test_modbus256.test_m256_rtl_256_bytes passed
+78898340.01ns INFO     cocotb.regression                  running test_modbus256.test_m256_rtl_257_bytes (16/22)
+                                                              A frame of 257 bytes on the RTL, dropped.
+89977740.02ns INFO     cocotb.tb                          M256 RTL 257 bytes on RX: 0 TX edges within 0 to 0 clocks of the model's
+90019340.02ns INFO     cocotb.regression                  test_modbus256.test_m256_rtl_257_bytes passed
+90019340.02ns INFO     cocotb.regression                  running test_modbus256.test_m256_rtl_master_9600 (17/22)
+                                                              9600 bit/s on the RTL: the request's bits and the response time-out of 3 ms (30 units of
+99004980.02ns INFO     cocotb.tb                          M256 RTL master 9600, no reply: 4 bytes sent on the 5208-clock grid, reply 0 bytes, report 1 with 0 bytes, 3025 us after the line's last bit
+99029600.02ns INFO     cocotb.regression                  test_modbus256.test_m256_rtl_master_9600 passed
+99029600.02ns INFO     cocotb.regression                  running test_modbus256.test_m256_rtl_master_14700 (18/22)
+                                                              14700 bit/s on the RTL: request, reply, report t3.5 after it.
+112418620.02ns INFO     cocotb.tb                          M256 RTL master 14700: 4 bytes sent on the 3400-clock grid, reply 5 bytes, report 0 with 3 bytes, 2635 us after the line's last bit
+112443240.02ns INFO     cocotb.regression                  test_modbus256.test_m256_rtl_master_14700 passed
+112443240.02ns INFO     cocotb.regression                  running test_modbus256.test_m256_rtl_master_request_256 (19/22)
+                                                               A request of 254 bytes and the CRC on the RTL.
+120967420.02ns INFO     cocotb.tb                          M256 RTL master longest request: 256 bytes sent on the 100-clock grid, reply 0 bytes, report 1 with 0 bytes, 1011 us after the line's last bit
+120992040.02ns INFO     cocotb.regression                  test_modbus256.test_m256_rtl_master_request_256 passed
+120992040.02ns INFO     cocotb.regression                  running test_modbus256.test_m256_rtl_master_reply_256 (20/22)
+                                                               A reply of 256 bytes on the RTL.
+132246140.02ns INFO     cocotb.tb                          M256 RTL master longest reply: 8 bytes sent on the 100-clock grid, reply 256 bytes, report 0 with 254 bytes, 1766 us after the line's last bit
+132270760.02ns INFO     cocotb.regression                  test_modbus256.test_m256_rtl_master_reply_256 passed
+132270760.02ns INFO     cocotb.regression                  running test_modbus256.test_m256_rtl_one_core (21/22)
+                                                               Master and slave files on one core of the RTL at 500 kbit/s: write two registers, read
+140514940.02ns INFO     cocotb.tb                          M256 RTL one core: reply 11 10 00 07 00 02 f2 99
+144567140.02ns INFO     cocotb.tb                          M256 RTL one core: reply 11 03 08 2b 9d 01 02 03 04 6b 36 58 c7
+144591760.02ns INFO     cocotb.regression                  test_modbus256.test_m256_rtl_one_core passed
+144591760.02ns INFO     cocotb.regression                  running test_modbus256.test_m256_controls (22/22)
+                                                               Each entry must fail the check named with it: the older files, this firmware at tpre 0
+144591760.02ns INFO     cocotb.tb                          M256 control constants at tpre 0, 9600 bit/s: {'TPRE': 0, 'BIT': 2604, 'HBIT': 1302, 'T15H': 172, 'T15L': 236, 'TCWH': 223, 'TCWL': 200, 'T35H': 140, 'T35L': 180, 'TRSH': 130, 'TRSL': 136} (t3.5 + half a bit is 101556 ticks)
+144591760.02ns INFO     cocotb.tb                          M256 control modbus.pe, 9600: caught, 9600 bit/s, broken: a silence of 1.6 characters, the slave answers
+144591760.02ns INFO     cocotb.tb                          M256 control modbus.pe as it stands, 9600: caught, 9600 bit/s, inside: a silence of 1.47 characters, the slave does not answer
+144591760.02ns INFO     cocotb.tb                          M256 control modbus.pe, 129 bytes: caught, 129-byte frame: 0 bytes , want 5 11 ab 01 9f 35
+144591760.02ns INFO     cocotb.tb                          M256 control modbus.pe, 256 bytes: caught, 256-byte frame: 0 bytes , want 5 11 ab 01 9f 35
+144591760.02ns INFO     cocotb.tb                          M256 control slave tpre 0: caught, 9600 bit/s, broken: a silence of 1.6 characters, the slave answers
+144591760.02ns INFO     cocotb.tb                          M256 control slave t1.5 as 1.05 characters: caught, 9600 bit/s, inside: a silence of 1.47 characters, the slave does not answer
+144591760.02ns INFO     cocotb.tb                          M256 control slave takes a character after t1.5: caught, 9600 bit/s, inside: a silence of 1.53 characters, the slave answers
+144591760.02ns INFO     cocotb.tb                          M256 control slave 257th byte wraps: caught, counters (bus, crc, exceptions, slave, dropped) (4, 1, 1, 4, 0)
+144591760.02ns INFO     cocotb.tb                          M256 control slave register 48 one byte off: caught, read 125: 255 bytes 11 03 fa 44 cb 20 4f 82 98 3c 5f fd, want 255 11 03 fa 44 cb 20 4f 82 98 3c 5f fd
+144591760.02ns INFO     cocotb.tb                          M256 control modbus_master.pe, 9600: caught, broken reply: reported -1.787 characters after its last character
+144591760.02ns INFO     cocotb.tb                          M256 control modbus_master.pe as it stands, 9600: caught, character 0x22: parity or stop bit
+144591760.02ns INFO     cocotb.tb                          M256 control modbus_master.pe, 256 bytes: caught, 256-byte reply: 19 bytes 10 a5 4d ca 18 25 30 bb 1d 6d 13 2c, want 256 11 10 a5 4d ca 18 25 30 bb 1d 6d 13
+144591760.02ns INFO     cocotb.tb                          M256 control master t1.5 as 1.05 characters: caught, silence 0.98 x t1.5: status 3, 0 bytes []; want 0, 9
+144591760.02ns INFO     cocotb.tb                          M256 control master late character not marked: caught, silence 1.02 x t1.5: status 2, 0 bytes []; want 3, 0
+144591760.02ns INFO     cocotb.tb                          M256 control master time-out in timer units: caught, report [] (0 bytes)
+144591760.02ns INFO     cocotb.tb                          M256 control master tpre 0: caught, broken reply: reported -1.787 characters after its last character
+144592760.02ns INFO     cocotb.regression                  test_modbus256.test_m256_controls passed
+144592760.02ns INFO     cocotb.regression                  **********************************************************************************************************
+                                                           ** TEST                                              STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                           **********************************************************************************************************
+                                                           ** test_modbus256.test_m256_model                     PASS        1000.00           0.03      33226.42  **
+                                                           ** test_modbus256.test_m256_iss_equals_steps          PASS        1000.00          37.78         26.47  **
+                                                           ** test_modbus256.test_m256_slave_rates               PASS        1000.00          90.40         11.06  **
+                                                           ** test_modbus256.test_m256_sampling                  PASS        1000.00           7.80        128.17  **
+                                                           ** test_modbus256.test_m256_old_rates                 PASS        1000.00          23.62         42.34  **
+                                                           ** test_modbus256.test_m256_slave_functions           PASS        1000.00          13.56         73.73  **
+                                                           ** test_modbus256.test_m256_lowest_rate               PASS        1000.00          30.24         33.07  **
+                                                           ** test_modbus256.test_m256_master_rates              PASS        1000.00          91.23         10.96  **
+                                                           ** test_modbus256.test_m256_one_core                  PASS        1000.00           1.77        564.03  **
+                                                           ** test_modbus256.test_m256_rtl_9600_silence_taken    PASS    16414920.00        1365.38      12022.21  **
+                                                           ** test_modbus256.test_m256_rtl_9600_silence_breaks   PASS    14153420.00        1380.29      10253.92  **
+                                                           ** test_modbus256.test_m256_rtl_14700                 PASS    14070740.00        1338.29      10513.98  **
+                                                           ** test_modbus256.test_m256_rtl_read_125              PASS    11246900.00         883.16      12734.79  **
+                                                           ** test_modbus256.test_m256_rtl_write_123             PASS    11861460.00        1014.61      11690.69  **
+                                                           ** test_modbus256.test_m256_rtl_256_bytes             PASS    11141900.00         926.76      12022.37  **
+                                                           ** test_modbus256.test_m256_rtl_257_bytes             PASS    11121000.00         963.94      11537.00  **
+                                                           ** test_modbus256.test_m256_rtl_master_9600           PASS     9010260.00         835.13      10789.03  **
+                                                           ** test_modbus256.test_m256_rtl_master_14700          PASS    13413640.00        1234.79      10863.10  **
+                                                           ** test_modbus256.test_m256_rtl_master_request_256    PASS     8548800.00         960.30       8902.18  **
+                                                           ** test_modbus256.test_m256_rtl_master_reply_256      PASS    11278720.00        1155.28       9762.75  **
+                                                           ** test_modbus256.test_m256_rtl_one_core              PASS    12321000.00        1230.84      10010.23  **
+                                                           ** test_modbus256.test_m256_controls                  PASS        1000.00          19.33         51.74  **
+                                                           **********************************************************************************************************
+                                                           ** TESTS=22 PASS=22 FAIL=0 SKIP=0                            144592760.02       13604.63      10628.20  **
+                                                           **********************************************************************************************************
+make[1]: Leaving directory '/home/th/jane_sim/runs/newfw_sub2/mods/test_modbus256/test'

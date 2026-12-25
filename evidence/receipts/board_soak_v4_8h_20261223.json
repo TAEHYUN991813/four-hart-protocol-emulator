@@ -1,0 +1,48 @@
+{
+  "run": "board_soak_v4_8h_20261223",
+  "claims": [
+    "C7"
+  ],
+  "proves": "Eight hours on the ZCU104 with the v4 replayer bit 8ead8296 (src/ 8c316b21, RTL_REV 0x10): 52 cycles in 488 minutes, each the C2 pin-flag test and the replay rows 055_jtag_idcode, 000_abz, v4_pel_host, v4_pel_rate and v4_dummy, all 52 of 52 PASS, on the first start; INFRA_RETRY 2 (v4_dummy ILA not armed in cycles 11 and 33, replayed once as registered), GATE_RETRY 4 lines, PL_REREAD 1",
+  "date": "2026-12-23T17:20+09:00 to 2026-12-24T01:28+09:00 (precheck c2pads 2026-12-23T17:08+09:00)",
+  "commit": {
+    "id": "9cae4381",
+    "branch": "v4",
+    "note": "the replayer bit of board_v4_8ead8296_20261223 (RTL of src/ 8c316b21 on the rebuilt Y0 to Y3 placement); no v4 demo bit exists, so C2 PADS ran on the replayer bit"
+  },
+  "artifact": {
+    "kind": "FPGA emulation (ZCU104), not a chip",
+    "bit_md5": "8ead829630165cd6dbc4a3b185615acc"
+  },
+  "result": {
+    "summary": "SOAK_END PASS 8h cycles_ok 52 infra_retry 2 pl_reread 1 elapsed_min 488 max_vccint_mA 4875, exit code 0; C2 PADS 52, each replay row 52, expected-value controls 156 of 156; GATE_RETRY 4 lines (c8, c18 two, c46); VCCINT 4,125 to 4,875 mA in 933 readings, PS 46.3 C, PL 49.0 C at most, 0 alarms. Predictions P1 to P4 held, P5 wrong on the cycle count (52 against 35 to 50), INFRA_RETRY within 0 to 3",
+    "cycles": 52,
+    "minutes": 488,
+    "gate_retry": 4,
+    "infra_retry": 2
+  },
+  "reproduce": "the soak scripts are in the archive (05_scripts); they need the ZCU104, the second board and the STM32G474 bench of board_v4_8ead8296_20261223",
+  "notes": "Each step loads the bit again; no SWD, CAN or Ethernet peer takes part, so this covers less than the v1 eight-hour run board_soak_45bdd3f5_20261208. The raw captures and the per-step copies of the scripts stay outside the repository; attempts/<start>_not_packed.sha256.xz lists them. Absolute paths, the board's home folder, the cable serials and the board address were replaced with placeholders in the copied text files, also inside the archives (README.md, _subs.txt; original_files.sha256 has the SHA-256 before the change); the stamped prereg/SHA256SUMS_soak_v4.txt is left out (its SHA-256 in _subs.txt, its .ots kept). Pre-registration, ADD1 and result note: prereg/.",
+  "outside": [],
+  "files": {
+    "board_soak_v4_8h_20261223/README.md": "30afdf3f7c880b092a08bb51f5c5d6c2864269787ce6258555033c6b8142919d",
+    "board_soak_v4_8h_20261223/_subs.txt": "cd55072c4cb1a4f98367ef7e37ed7edf076c65d906cd4583358257ec8541a8c0",
+    "board_soak_v4_8h_20261223/attempts/c2pads_8ead8296_20261223_1708.out": "de91e5e273b22fc10a162216d3eefbc10014262eddc23cffdba7938657b82322",
+    "board_soak_v4_8h_20261223/attempts/c2pads_8ead8296_20261223_1708.tar.xz": "d320e93a992f91db485e00a9b9f47a032141c7e24c360570c8f32f8841b0bc0b",
+    "board_soak_v4_8h_20261223/attempts/c2pads_8ead8296_20261223_1708_not_packed.sha256.xz": "729a77172cc63cc50b02ca069f733461122095abc612a4d70150453d97eb4d52",
+    "board_soak_v4_8h_20261223/attempts/soak_v4_20261223_1720.tar.xz": "bf9c0b63f6455c7662856eb4cfd5d6e6b0fa23c0c6659534d05055689de72207",
+    "board_soak_v4_8h_20261223/attempts/soak_v4_20261223_1720_eval.txt": "29e405951373f1c73a17a8e5ac3382343f5d373fa6b5f891ce844a47e443db48",
+    "board_soak_v4_8h_20261223/attempts/soak_v4_20261223_1720_night_soak_v4.out": "cd3a3595204b2359c30b20397e9e883a17642767baed96c915df022d61e457f9",
+    "board_soak_v4_8h_20261223/attempts/soak_v4_20261223_1720_not_packed.sha256.xz": "7507cf75412ffafe47602582f1f0f4a1c4fdd5539c315fdef68d23c21a94514d",
+    "board_soak_v4_8h_20261223/attempts/soak_v4_20261223_1720_steps.log": "cd3a3595204b2359c30b20397e9e883a17642767baed96c915df022d61e457f9",
+    "board_soak_v4_8h_20261223/original_files.sha256": "762bd7edb4eb301e410a0e6417412c2b88b45ac823c11bf054567a404d1f5013",
+    "board_soak_v4_8h_20261223/prereg/DIFF_from_v2r4.md": "b8e2448b365b219afd4fd77d2b3b74d126e589910c8c1f929d76c513efcb3c83",
+    "board_soak_v4_8h_20261223/prereg/DIFF_from_v2r4.txt": "9cd67adc052c7c8891568d98f44d81851e88ab5680ba88ef101015ac8602b076",
+    "board_soak_v4_8h_20261223/prereg/PREREG_soak_v4.md": "5af69298da7f4fd162e097d937ff384126bbcbc7ac2014fdccf543982b262ff5",
+    "board_soak_v4_8h_20261223/prereg/PREREG_soak_v4_ADD1.md": "c23efd52bf57e4437cbe1b8b6d82038b00eacbb4246cf10f134f5ee1bef66ef7",
+    "board_soak_v4_8h_20261223/prereg/PREREG_soak_v4_ADD1.md.ots": "e58b3f7574683531f942786de76598bdf330ccab5c7b79858cc9ee7a4ffbd7d0",
+    "board_soak_v4_8h_20261223/prereg/RESULT_soak_v4.md": "8fafea4fa435ff288be9b1143a9c415f4bc62c13e9e9b8d93f479ef80ab08ef9",
+    "board_soak_v4_8h_20261223/prereg/SHA256SUMS_soak_v4.txt": "1c485e7c0dd366b4e2bc9848eaff2bf3c98e632f85b12d18555f9e8c174243ba",
+    "board_soak_v4_8h_20261223/prereg/SHA256SUMS_soak_v4.txt.ots": "06a13f7d1bbc7e64631e7efaba0e55465f0cab647ecc4b2188fc1dc25a1bf546"
+  }
+}

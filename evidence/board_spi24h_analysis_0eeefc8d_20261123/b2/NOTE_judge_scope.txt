@@ -1,0 +1,9 @@
+B2 (2026-11-23 16:01:20-16:31:40 KST), judge_count.py (frozen, OTS 06:58:40Z): COUNT_JUDGE H1_CONTRADICTED.
+Reading of the log (not a change of the judge):
+- G474: 33,377 transfers, MOSI right 33,376; one transfer with extra 1 and MOSI delayed 1 bit, the first after the firmware start (16:01:27).
+- Board: LONG 33,137 of 33,137 right (LONG_BAD 0). The one event lies in the MAP phase before LONG: "MAP d4 smp0 run 0 ... DIFF"
+  reads 00 02 04 06 ..., the expected 00 01 02 ... shifted by one bit, i.e. k = 1, the same as the G474's extra 1.
+- judge_count.py compares the G474 extras only with the board's LONG_BAD, so the MAP event counts as unmatched and the verdict is
+  H1_CONTRADICTED. Matched against MAP and LONG together the multisets are equal ([1] and [1]).
+- So in 30 minutes one extra SCK fall between transfers was seen, and it shifted that transfer by exactly one bit on both sides;
+  this is the shape of the 24 h errors. 30 minutes are too short to say how often it happens. The verdict stays as the tool printed it.

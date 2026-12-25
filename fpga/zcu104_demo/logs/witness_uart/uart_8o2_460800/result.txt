@@ -1,0 +1,11 @@
+table uart_8o2_460800, bit 108.51 clocks, plan: good; good; good; good; good; good; good; good; good; good; framing; short stop, the fall starts the next frame; good; start glitch 0.3 bit; noise in data bit 4; good; good; good; good; good; good; good; good; good; good
+reference (generated cocotb judge) on the ideal edges: {'frames': 21}
+reference on the edges as actually written (TICK after each write): {'frames': 20}
+chip witness: frames 20, counters {'1': 2, '2': 2, '3': 1, '4': 2}, extra {'dropped': 5}, log [[3, 2], [4, 9], [1, 10], [2, 11], [1, 10], [2, 11], [4, 9]]
+cocotb judge on actual edges: [(3, 'noise', 2), (4, 'parity', 9), (1, 'framing', 10), (2, 'stop', 11), (1, 'framing', 10), (2, 'stop', 11), (4, 'parity', 9)]
+sigrok judge on actual edges: [(3, 'noise', 2), (4, 'parity', 9), (1, 'framing', 10), (2, 'stop', 11), (1, 'framing', 10), (2, 'stop', 11), (4, 'parity', 9)], frames 20
+THREE-WAY PASS (chip log == cocotb == sigrok, frames 20/20/20; counters vs reference {'1': 2, '2': 2, '3': 1, '4': 2})
+capture: 512 entries (status [194, 0, 0, 0]), 158 edges rebuilt, host wrote 158 edges
+host write gap (after - before) max 270 clocks (not used for the reference)
+capture-measured edge time minus planned (first edge aligned), max 4539 ns
+correction: 'counters vs reference' above counted only the last 8 violations (the log length); over the whole run the cocotb judge counts {'1': 2, '2': 2, '3': 1, '4': 2}, chip counters {'1': 2, '2': 2, '3': 1, '4': 2}

@@ -1,0 +1,211 @@
+; X-10 코드를 TW523 인터페이스로 송수신하는 O.E.M. 제품 펌웨어 (hart 0 하나)
+; SPDX-License-Identifier: Apache-2.0
+;
+; Source: X-10 POWERHOUSE technical note PL513 / TW523, printed page numbers [TN p.N].
+; Pins  P0 zero crossing detect (in), P1 transmit envelope (out, high = carrier),
+;       P2 "X-10 received" (in, low = 1).
+; Host  in : house, key, number of blocks (3 bytes per request)
+;       out: house, key (2 bytes per block on P2)
+;       house = H1 + 2 H2 + 4 H4 + 8 H8, key = D1 + 2 D2 + 4 D4 + 8 D8 + 16 D16
+;
+; One half cycle, in units of 10 us after the transition of P0 (either direction):
+;   0 P1 = bit | 55 sample P2 | 100 P1 low | 278 P1 = bit | 378 low | 556 P1 = bit | 656 low |
+;   receiver, next transmit bit, then wait for the next transition (at 833 +- 10) and poll the host.
+; The sample is 550 us after the detect: the detect is 0 to 100 us late [TN p.9], so this is
+; 550 to 650 us after the zero crossing, inside the 500 to 700 us of [TN p.3].
+
+.equ TICKS_10US, 250        ; ticks of 40 ns in 10 us, the only time constant
+.equ U_SAMPLE, 55           ; detect to the receive sample
+.equ U_REST, 45             ; sample to the end of the first envelope (55 + 45 = 1 ms)
+.equ U_GAP, 178             ; end of an envelope to the start of the next (278 = 2.78 ms)
+.equ U_ENV, 100             ; envelope, 1 ms
+.equ BLOCK, 22              ; half cycles of a block
+.equ SILENT, 6              ; 3 cycles of silence, and the half cycle of the last bit
+
+; data memory
+.equ REQ, 0                 ; request from the host: house, key, blocks still to be started
+.equ REQ_KEY, 1
+.equ REQ_BLOCKS, 2
+.equ REQ_N, 3               ; bytes of the request that have arrived
+.equ QUIET, 4               ; half cycles until a request may start
+.equ TSH, 5                 ; transmit shift register, next bit in bit 0
+.equ RXSH, 6                ; receive shift register, last bit in bit 7
+.equ RX_HOUSE, 7            ; house of the block that is being received
+.equ REP_N, 8               ; bytes of the report still to be written
+.equ REP_KEY, 9             ; report to the host: at REP_N + 8
+.equ REP_HOUSE, 10
+
+; r0, r2 scratch
+; r1 half cycles of the block still to be computed (0: none)
+; r3 half cycles of the received block still to come (0: none)
+; r4 last samples of P2, newest in bit 0 (1 = line high = binary 0)
+; r5 bit 0: the level of P0 that starts the next half cycle
+; r6 constant 1
+; r7 P1 of the next half cycle, 0 or 2
+
+        low 1                   ; no carrier [TN p.6]
+        ldi r0, 0
+        st r0, REQ_BLOCKS
+        st r0, REQ_N
+        st r0, QUIET
+        st r0, REP_N
+        ldi r1, 0
+        ldi r3, 0
+        ldi r4, 0xFF
+        ldi r6, 1
+        ldi r7, 0
+        rdp r5
+        addi r5, 1              ; the next transition is to the other level
+
+; ---- wait for the transition of P0; every 10 us one step for the host
+wait:   tset TICKS_10US
+        waitm.to r6, r5
+        jnz edge                ; Z = 0: the level is there
+        ld r2, REQ_N
+        cmpi r2, 3
+        jz start
+        ld r0, REP_N
+        cmpi r0, 0
+        jnz report
+        cmpi r1, 0              ; a request is read only when it may start at once
+        jnz wait
+        ld r0, QUIET
+        cmpi r0, 0
+        jnz wait
+        rxb.nb r0
+        jz wait
+        st r0, [r2]             ; REQ + number of bytes so far
+        addi r2, 1
+        st r2, REQ_N
+        jmp wait
+
+start:  ldi r0, 0               ; the request is complete
+        st r0, REQ_N
+        cmpi r1, 0              ; the end of a half cycle may have started it already
+        jnz wait
+        call txnext
+        jmp wait
+
+report: mov r2, r0              ; never waits for the host: the envelopes go on
+        addi r2, 8
+        ld r2, [r2]
+        txb.nb r2
+        jz wait
+        addi r0, -1
+        st r0, REP_N
+        jmp wait
+
+; ---- a half cycle: three envelopes for a 1, none for a 0
+edge:   tset TICKS_10US
+        wrp r7
+        ldi r0, U_SAMPLE
+        call dly
+        shin r4, 2
+        ldi r0, U_REST
+        call dly
+        low 1
+        ldi r0, U_GAP
+        call dly
+        wrp r7
+        ldi r0, U_ENV
+        call dly
+        low 1
+        ldi r0, U_GAP
+        call dly
+        wrp r7
+        ldi r0, U_ENV
+        call dly
+        low 1
+        addi r5, 1
+
+; ---- receiver: 1110 is in no block's data, so it starts a block at any time
+        ldi r0, 0x0F
+        and r0, r4
+        cmpi r0, 0x01
+        jnz rxbit
+        ldi r3, 18
+        jmp rxend
+rxbit:  cmpi r3, 0
+        jz rxend
+        addi r3, -1
+        test r3, r6
+        jnz rxend               ; odd: the complement comes in the next half cycle
+        ldi r0, 3
+        par r4, r0              ; C = 1: a bit and its complement
+        jc rxpair
+        ldi r3, 0
+        jmp rxend
+rxpair: ld r2, RXSH
+        mov r0, r4
+        shr r0                  ; C = complement half on the line, high = 0: the bit is 1
+        rrc r2
+        st r2, RXSH
+        cmpi r3, 10
+        jz rxhous
+        cmpi r3, 0
+        jnz rxend
+        ld r0, REP_N            ; the host has not taken the report before: this one is lost
+        cmpi r0, 0
+        jnz rxend
+        shr r2
+        shr r2
+        shr r2
+        st r2, REP_KEY
+        ld r0, RX_HOUSE
+        st r0, REP_HOUSE
+        ldi r0, 2
+        st r0, REP_N
+        jmp rxend
+rxhous: shr r2
+        shr r2
+        shr r2
+        shr r2
+        st r2, RX_HOUSE
+rxend:  call txnext
+        jmp wait
+
+; ---- r7 = P1 of the next half cycle
+txnext: cmpi r1, 0
+        jnz txbit
+        ldi r7, 0
+        ld r0, REQ_BLOCKS
+        cmpi r0, 0
+        jz txidle
+        addi r0, -1             ; the next block, without a gap
+        st r0, REQ_BLOCKS
+        ldi r0, SILENT
+        st r0, QUIET
+        ldi r1, BLOCK
+txbit:  cmpi r1, 20
+        jnc txone               ; 22, 21, 20: start code 111
+        test r1, r6
+        jnz txcomp              ; odd: the complement of the bit before (19: the 0 of the start code)
+        cmpi r1, 18
+        jnz txkey
+        ld r0, REQ
+        jmp txsh
+txkey:  cmpi r1, 10
+        jnz txdata
+        ld r0, REQ_KEY
+        jmp txsh
+txdata: ld r0, TSH
+txsh:   shr r0
+        st r0, TSH
+        ldi r7, 0
+        jnc txdone
+txone:  ldi r7, 2
+txdone: addi r1, -1
+        ret
+txcomp: ldi r0, 2
+        xor r7, r0
+        jmp txdone
+txidle: ld r0, QUIET
+        cmpi r0, 0
+        jz txret
+        addi r0, -1
+        st r0, QUIET
+txret:  ret
+
+dly:    twait                   ; r0 units of 10 us
+        djnz r0, dly
+        ret

@@ -1,0 +1,36 @@
+{
+  "run": "earlier_summaries",
+  "claims": [
+    "C2"
+  ],
+  "proves": "Summary lines of runs on earlier RTL versions that docs/verification.md cites as outside the repository; kept as found, without their per-test logs.",
+  "date": "2026-11-10 to 2026-11-12",
+  "commit": {
+    "id": "several",
+    "branch": "int2, int3, mem512",
+    "note": "each file name carries the commit or netlist it ran on"
+  },
+  "artifact": {
+    "kind": "summaries"
+  },
+  "result": {
+    "summary": "int3 e857907: 71 of 71 modules FAIL=0 and its controls; int2 08ed440: controls.sh and iss_mutants outputs; gate level on the 7c40aac netlist (06966f3f): the 20-module run and the reruns of test_i2c, test_device, test_ps2, test_lin; the pad rule edge audit of int3 (script, summary, table); the tail of the xsim run on the 512-word RTL"
+  },
+  "reproduce": "see docs/verification.md sections 1, 2, 6 and 7 for each run",
+  "notes": "Summaries only: the per-module logs of these runs were not imported (several GB of run folders in a session scratch directory). gl_7c40aac_20_modules.txt shows rc=124 for modules whose container hit the time limit after the cocotb summary was printed, and the two modules that failed with the older test files (test_device 2/8, test_i2c 10/12) beside their reruns (8/8, 12/12).",
+  "files": {
+    "earlier_summaries/gl_7c40aac_20_modules.txt": "3ac99e8e8479708714e5a01bee3c87e8f11c2204f4af5b171ff45e7670904eb3",
+    "earlier_summaries/gl_7c40aac_netlist.md5": "1572825ee37115e60f03cf497e3ab2c22e553d334f89d68c6cf402fec1b08dd8",
+    "earlier_summaries/gl_7c40aac_rerun_modules.txt": "dd03b6ec4e07de67300a30985f517d00615316c85c196d36177908eaef266877",
+    "earlier_summaries/int2_08ed440_controls.txt": "8be827f758be660891ac67178cfa63ab423b6c2c470397e93f53ffbe2aa591c8",
+    "earlier_summaries/int2_08ed440_iss_mutants.txt": "2c8adb2523afda83da0641bfa20014a8fb0de596e2b02764995d9ea97f9703d7",
+    "earlier_summaries/int3_e857907_cocotb_71_modules.txt": "3fd65db85fb4a4ada280191c5ebe5d09117289a0d3f9f8b96eeea8c9afbdc8ff",
+    "earlier_summaries/int3_e857907_controls.txt": "3596b8cac04df4535b638d389a0b3ab0a95f08558bc9705193fb2246151ee443",
+    "earlier_summaries/int3_e857907_controls_symmetry.txt": "f7282becfd1df3069e1e3ad2ddb93e71d8007d527fbe436ba75ec3ee7053cf4b",
+    "earlier_summaries/pad_audit_int3_summary.txt": "546011cb54215ed7fcd2a1dbaa47d3593fed706fd7499f4bc82117af66b9f3a6",
+    "earlier_summaries/pad_audit_int3_table.txt": "7c4b5c195d3d4637a8cac5e244c395b4d000b1cd20f29969cf611303779aec6e",
+    "earlier_summaries/pad_audit_staged_audit.py": "33ab6d24550168b0c9376b91f5303f09514e4f0b216f831c67fa32a690536a2f",
+    "earlier_summaries/xsim_512word_tail.txt": "08019fbaecd9849c235321bd959cd1c65a8c6c5c0574752732bd5713cf47ca9e"
+  },
+  "outside": []
+}

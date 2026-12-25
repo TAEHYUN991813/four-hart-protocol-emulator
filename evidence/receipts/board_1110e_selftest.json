@@ -1,0 +1,37 @@
+{
+  "run": "board_1110e_selftest",
+  "claims": [
+    "C7"
+  ],
+  "proves": "The 512-word chip RTL runs the self test sections 1 to 15 on the ZCU104 at 50 MHz against the KD240 peer without a failure.",
+  "date": "2026-11-11T04:53+09:00",
+  "commit": {
+    "id": "9feda715b514e05d6cccdff14b75095dab0df20d",
+    "branch": "mem512",
+    "note": "build tree had only untracked formal logs (repo_state.txt)"
+  },
+  "artifact": {
+    "kind": "FPGA bitstream",
+    "file": "02_FPGA_BUILD/zcu104_mem_1110e/zcu104_pe.bit",
+    "md5": "29e5cb13fae62ffaec170252ece85edc",
+    "sha256": "80e134dd8bd1a91989e148da67bbaaba509fd3d85967c9182be865c50717b80c"
+  },
+  "result": {
+    "summary": "VIO pass_count 271 (0x10f), fail_count 0; ILA UART chip TX 0x00 / peer 0x01, SPI MOSI 12 FE 70 / MISO A5 ED 01, I2C S 42W+A 5A+A C3+A P",
+    "pass": 271,
+    "fail": 0
+  },
+  "reproduce": "fpga/zcu104/build.tcl at 9feda71; bash fpga/board/board_test.sh; python3 fpga/board/decode_ila.py <ila dir>",
+  "notes": "The KD240-side I2C capture was not written in this run (traceback at the end of board_run.log). The test host and peer are same-author logic.",
+  "files": {
+    "board_1110e_selftest/bitstream.sha256": "6d753a6aa73329df7e3426a27aeadd6d427ef269de356e8c594f7b35566c5e48",
+    "board_1110e_selftest/board_run.log": "3e4a68dc8e3b20aa7c94244eb4d2b80694d63532c9ded5d74b2f881089d67895",
+    "board_1110e_selftest/ila/zcu_i2c.csv": "9edc9555481c4ee44c9db71f2f7244ec155d9b01e8a112abfabfb360ac2e207f",
+    "board_1110e_selftest/ila/zcu_spi.csv": "da9d21875d37b3f4a75e7a158176ad54be55ccc0480cf8b349d41c9508b7a2cd",
+    "board_1110e_selftest/ila/zcu_uart.csv": "f8f06711b60326dadab90e0fce7c9f25c94ab87edbdb36ad3aa473dac520a568",
+    "board_1110e_selftest/repo_state.txt": "d7518ee5fe091bc950e3088299c29a607155f835c811ddf993ab03570d6e9175",
+    "board_1110e_selftest/timing_summary.rpt": "a3fcc8c11a7df94cf7e20bed3b0bdc07daa0352183a14d6cf82cb945014da091",
+    "board_1110e_selftest/utilization.rpt": "c09bd8509288ffff1acc2631eb95017a6e223b5b380c0f7899d40f35ef8f943d"
+  },
+  "outside": []
+}

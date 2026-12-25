@@ -1,0 +1,39 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/jane_coreiso_ub/kit4/t/lock/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src -f sim_build/rtl/cmds.f  /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/project.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_core.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_pad.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_tickgen.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_hart_regs.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_ffmem.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_rf.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_shm.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_progmem.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_progmem1k.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_fifo.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_capture.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_hostif.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_pel.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_dly.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_dbg.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_mbist.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_mbist_col.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_pblock.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_pulse.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_frule.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_sym.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_pdm COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798168757
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_pdm.test_pdm_receive (1/3)
+                                                            Hart 0 alone with two microphone models: CLK period and duty against IM69D130 Table 4;
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/pdm.pe sha256=a3e3e8233d99cfbe words=85 defines=0
+6746780.00ns INFO     cocotb.tb                          PDM receive (HALF ticks, R, tDD ns, tHZ ns, MHz, fs kHz, left min/max, right counts): [(11, 64, 60, 20, 1.136, 17.76, 7, 57, [16]), (10, 32, 60, 20, 1.25, 39.06, 3, 29, [8]), (11, 64, 40, 5, 1.136, 17.76, 7, 57, [16]), (11, 64, 80, 30, 1.136, 17.76, 7, 57, [16])]; duty 50 % (Table 4: 40-60 %)
+6771400.00ns INFO     cocotb.regression                  test_pdm.test_pdm_receive passed
+6771400.00ns INFO     cocotb.regression                  running test_pdm.test_pdm_loopback (2/3)
+                                                             Both harts: the receiver's CLK drives the microphone hart. Stereo (SEL 2) with levels
+10339000.00ns INFO     cocotb.tb                          PDM loopback (SEL, left counts, right counts, DATA change after the edge max, before the next edge min, in clocks): [(2, [16], [48], 9, 13), (0, [21, 22], [64], 9, 13), (1, [64], [40], 9, 13)]
+10363620.00ns INFO     cocotb.regression                  test_pdm.test_pdm_loopback passed
+10363620.00ns INFO     cocotb.regression                  running test_pdm.test_pdm_mic_external (3/3)
+                                                              Hart 1 alone as a left microphone (SEL 0, level 6Dh) clocked by a codec model at
+13417368.75ns INFO     cocotb.tb                          PDM microphone hart (kHz, bits right, drive after rise max ns, release after fall max ns): [(768, True, 240, 140), (1000, True, 220, 140), (1536, True, 240, 140), (2000, True, 73, 53), (2400, True, 85, 53), (3072, True, 85, 53)]; IM69D130 tDD 40-80 ns, tHZ 5-30 ns
+13425572.50ns INFO     cocotb.regression                  test_pdm.test_pdm_mic_external passed
+13425572.50ns INFO     cocotb.regression                  ****************************************************************************************
+                                                          ** TEST                            STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ****************************************************************************************
+                                                          ** test_pdm.test_pdm_receive        PASS     6771400.00         976.36       6935.33  **
+                                                          ** test_pdm.test_pdm_loopback       PASS     3592220.00         583.95       6151.57  **
+                                                          ** test_pdm.test_pdm_mic_external   PASS     3061952.50         660.01       4639.22  **
+                                                          ****************************************************************************************
+                                                          ** TESTS=3 PASS=3 FAIL=0 SKIP=0             13425572.50        2220.34       6046.63  **
+                                                          ****************************************************************************************
+LOCKSTEP PASS: 947 registers and the outputs at 754244 clock edges, 0 differences; 0 clocks with a pin that changes at the falling edge, 32884 with a pin whose two samples differ
+make[1]: 디렉터리 '/dev/shm/jane_coreiso_ub/kit4/t/lock/test' 나감

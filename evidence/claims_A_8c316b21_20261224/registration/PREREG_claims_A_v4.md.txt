@@ -1,0 +1,33 @@
+<!-- v4 claims 재실행 A 묶음의 등록: 어느 커밋으로 어떤 행을 돌리는지, 기대 종료 코드와 끝 줄, 시작 조건 (sub2, 2026-12-23). -->
+# PREREG: v4 claims 재실행, A 묶음
+
+## 커밋과 사본
+- 커밋: 0d52a6f3ae41d461d5da880e5e0051fe76151b8d (v4/docs-wip-20261223, src 8c316b21, gl 4ea9936d). 이 커밋의 `docs/claims.md` 의 명령 열을 그대로 씁니다(`<pdk>` 만 linux-mini 의 PDK e73adb40 경로로).
+- 사본: `git archive 0d52a6f3ae41d461d5da880e5e0051fe76151b8d` 을 linux-mini 의 `~/jane_claims_v4/runA_0d52a6f3/tree` 에 풀고 `git init; git add -A -f; git commit` 한 단일 커밋 사본. 두 줄이 서로 다른 사본(tree, tree2)을 씁니다.
+- 지문: `claims_fp.py write` 로 A 가 읽는 것(src, macro, test, firmware, gl, formal(README 제외), info.yaml, 부르는 tools 파일)의 해시를 `fp_A.txt` 에 적습니다. 실행 뒤 문서가 바뀌면 `claims_fp.py compare` 로 같은지 보이고, 다른 것이 있으면 그 행만 다시 돌립니다.
+
+## 행, 기대 종료 코드와 끝 줄
+
+| 줄 | 행 | 기대 rc | 기대 끝 줄 |
+|---|---|---|---|
+| 1 | equiv_gl | 0 | `PASS: tt_um_taehyun9999_protocol_emulator.v is sequentially equivalent to the RTL (after reset)`; 읽은 넷리스트 md5 4ea9936d |
+| 1 | shard_su | 0 | `test_su ok TESTS=27 PASS=27 FAIL=0 SKIP=0 wall_s=…` |
+| 1 | test_py | 0 | `TESTS=19 PASS=19 FAIL=0 SKIP=0` |
+| 1 | fw_controls | 0 | `FW_CONTROLS PASS (3 of 3 planted bugs caught)` |
+| 2 | shard_usb_fs | 0 | `test_usb_fs ok TESTS=8 PASS=7 FAIL=0 SKIP=1 wall_s=…` |
+| 2 | shard_dly | 0 | `test_dly ok TESTS=13 PASS=11 FAIL=0 SKIP=2 wall_s=…` |
+| 2 | shard_mbist | 0 | `test_mbist_chip ok TESTS=7 PASS=7 FAIL=0 SKIP=0 wall_s=…` |
+| 2 | shard_pel | 0 | `test_pel_model ok TESTS=9 PASS=9 FAIL=0 SKIP=0 wall_s=…` (그 앞 줄에 `test_pel ok TESTS=7 PASS=7`, v4 가 시험 셋을 더함) |
+
+B 묶음의 `ots_prereg` 와 `struct_rev` 는 이 등록에 들지 않습니다(둘 다 기대 rc 1, 표에 적힌 이유 그대로).
+
+판정: 여덟 행의 rc 와 끝 줄이 위와 같으면 A 는 PASS 입니다. 다른 행은 결과를 그대로 claims 표에 적고, 원인을 찾기 전에 다시 돌려 덮지 않습니다.
+
+## 시작 조건과 자원
+- linux-mini 의 netlist 변이(lm6)가 자기 몫 여덟을 모두 시작했고, SDF 대기열의 G1, G5 여섯 실행(fast, typ, slow)이 끝났고, linux-mini 의 vvp 와 등가 증명 합이 14 이하일 때 두 줄을 함께 시작합니다(합 16 이하). 새 CPU 를 늘리지 않습니다: 코어 8-23, nice 10.
+- 시작 전 확인: 사본의 `gl/` md5 가 4ea9936d, `yosys-abc`(OSS CAD Suite 20261106, `~/jane_claims_v2/abcbin`)와 liberty(`pdk_e73adb40/.../sg13cmos5l_stdcell_typ_1p20V_25C.lib`)가 있음. 없으면 시작하지 않습니다(v2 의 첫 equiv_gl 이 liberty 경로 때문에 rc 1).
+- 실행기: `run_claims_A_v4.sh`, `qrun_v4.sh` (v2 의 run_claims_A.sh, qrun_v2.sh 에서 커밋, 경로, 조건만 바꿈).
+
+## 고정한 것 (도장 전)
+- 커밋 0d52a6f3ae41d461d5da880e5e0051fe76151b8d 의 src 8c316b21, gl 4ea9936d, test d313e44f. test/ 는 SPI hold 보강(0d52a6f3)을 담았습니다.
+- 지문 fp_A.txt, 실행기 run_claims_A_v4.sh 와 qrun_v4.sh 의 sha256 은 SHA256SUMS_claims_A_v4.txt 에 있습니다.

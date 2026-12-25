@@ -1,0 +1,6 @@
+<!-- (가) 등록의 덧붙임 ADD4: test_thirdparty 를 cocotbext 가 있는 fpga-work 에서 한 번 더 (sub2, 2026-12-24 09:20:14 KST; taehyun 의 결과는 이미 있음: 14 시험 모두 skip) -->
+# r4_rerun (가) ADD4
+
+- 있었던 일: dispatch_A 가 test_thirdparty 를 taehyun 에 걸었습니다(07:3x). taehyun 에는 cocotbext 가 없고(~/jane_sim/venv3p 없음, 기본 venv 에 cocotbext 없음) 이 모듈의 14 시험은 skip=not HAVE 로 스스로 건너뜁니다. 결과는 TESTS=14 PASS=0 SKIP=14 FAIL=0, make 0, 1 s. 등록한 판정(judge_A.py)으로는 BAD(14 시험이 pass 기대인데 skip)이고, 이 결과는 지우지 않고 남깁니다. 시험이나 펌웨어가 아니라 실행 장소의 잘못입니다(r3 에서는 linux-mini, A3 에서는 fpga-work 의 .venv3p 로 14/14 통과).
+- 더 돌리는 것: 같은 트리(r4_rerun_A/tree = 5da4cfa1; test_thirdparty 의 입력은 042dc351 과 같음), 같은 make 인자(COCOTB_TEST_MODULES=test_thirdparty)로 fpga-work 에서 한 번(regress_v4/run_mod.sh, cocotbext 가 있는 static_k/.venv3p, taskset -c 0-9, nice 19). 결과 이름은 test_thirdparty.fw.
+- 판정: 그 실행이 14 시험 모두 pass, FAIL 0, make 0 이면 test_thirdparty 행은 PASS 로 읽고, taehyun 의 skip 14 는 "실행 환경에 cocotbext 가 없어 판정할 수 없음" 으로 함께 적습니다. 그 실행에서 실패가 나오면 그것이 결과입니다.

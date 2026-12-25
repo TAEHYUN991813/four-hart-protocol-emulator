@@ -456,5 +456,6 @@ async def test_fram_mode3_speed(dut):
         else:
             break
     assert best is not None and best <= 500_000, rows
+    assert best == 400_000 and rows[-1] == (1.39, False), rows   # docs/eeprom256_fram.md: 1.25 MHz right, 1.39 MHz wrong
     dut._log.info(f"FRAM mode 3 1 MHz: SO at most {lat:.0f} ns after the fall, {margin:.0f} ns "
                   f"before the rise; speed (MHz, pass): {rows}")

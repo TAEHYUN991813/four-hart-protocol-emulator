@@ -1,0 +1,11 @@
+; bring-up 의 FIFO 단계에서 호스트가 gpi0(ui[3])을 올릴 때까지 기다렸다가 받은 바이트를 보내, FIFO_R 전송 도중에 도착한 바이트가 한 번만 전달되는지 보게 하는 펌웨어
+; The host starts a FIFO_R transfer on an empty output FIFO and raises ui[3] in the middle
+; of it. The byte must then appear in exactly one of the following bytes of that transfer:
+; the chip pops a byte only after it has really shifted it out.
+        rxb r0
+        ldi r2, 1
+wait:   gpi r1
+        test r1, r2
+        jz wait
+        txb r0
+        halt

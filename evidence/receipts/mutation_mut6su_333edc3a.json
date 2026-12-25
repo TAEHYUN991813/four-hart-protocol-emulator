@@ -1,0 +1,60 @@
+{
+  "run": "mutation_mut6su_333edc3a",
+  "claims": [
+    "C2"
+  ],
+  "proves": "Fourth mutation campaign, on src/ 333edc3a (the RTL of this tree, with the shift unit): every candidate of src/pe_su.v (1,508) and of the lines the shift unit changed in pe_core.v, pe_host_spi.v and project.v (67), 1,575 scored mutants: 1,430 killed, 7 invalid, 45 equivalent, 93 survived (1 gap, 4 unreached, 88 undecided); raw score 91.2 % and adjusted 93.9 %, both lower bounds.",
+  "date": "2026-11-21T04:53+09:00 to 2026-11-21T23:11+09:00",
+  "commit": {
+    "id": "aefb30b",
+    "branch": "sub3/mut6su",
+    "note": "src/ 333edc3a (tree aefb30b; a55f166:src is the same tree). tools/mutation of this tree with the fixed test list of 245a9d1 and the two commits of sub3 for the shift unit, 3d8f4b7 (in this tree 3ec393d) and f2d7646 (a91477b); the folder came with a55f166 (in this tree ec072e2). Run by a second agent session (sub3). Its scores are kept apart from the third campaign (mutation_mut6_c74b3267)."
+  },
+  "artifact": {
+    "kind": "RTL mutation testing",
+    "simulator": "Icarus Verilog 11.0, cocotb 2.0.1 (07_WT/static_k/.venv3p); Yosys for mutequiv",
+    "command": "tools/mutation: mutgen.py (seed 6, every candidate of the s1 and s2 lines), mutrun.py quick, run (first groups), verify-timeouts, equiv, weak, weak-check and run --medium 10 --no-rest for the undecided; final_tables.py, make_classes.py, open_cases.py and make_weakcheck.py of this folder"
+  },
+  "result": {
+    "summary": "1,594 mutants: 19 controls (the weakened copies of test/controls_su.sh, 19 of 19 killed by test_su:unit in a separate work folder) and 1,575 scored: killed 1,430 (271 by timeout, all 271 still failing at 20 x baseline + 600 s), invalid 7, equivalent 45 (all proven by Yosys equiv, none by reading), gap 1 (s1_pe_su_793), unreached 4, undecided 88 (pe_su 84, project 3, pe_host_spi 1); raw 1,430/1,568 = 91.2 %, adjusted 1,430/1,523 = 93.9 %; pe_su 91.1 % and 93.9 %, pe_core 46 of 46, project 9 of 12, pe_host_spi 8 of 9; baseline 825 of 841 cases pass, 55.1 h serial",
+    "scored": 1575,
+    "killed": 1430,
+    "invalid": 7,
+    "equivalent": 45,
+    "gap": 1,
+    "unreached": 4,
+    "undecided": 88
+  },
+  "reproduce": "unpack data/records.jsonl.xz to work/records.jsonl, copy data/baseline.json to work/baseline.json and data/mutants.json beside final_tables.py and classes.json; python3 final_tables.py <repo>/tools/mutation writes final_tables.md and report_final.md (checked byte-equal with the committed files on 2026-11-21, from the data/ files and from the author's work folder)",
+  "notes": "RESULT.md and the comments of the scripts are in Korean; docs/mutation.md gives the numbers in English. report_final.md counts the 19 controls as pending mutants of pe_su, so its totals are 1,594 mutants and 90.1 % / 92.7 %; the scores of record (final_tables.md) leave them out. Lower bounds: the 88 undecided mutants were run against their infected cases of 10 s or less only (10,005 runs, 9.7 CPU-h, all passed; counted in data/records.jsonl.xz after the last weak record); the weak run marks 711 to 805 of the 825 cases infected for each, and the cases left (53.8 to 54.8 h per mutant, 4,818 CPU-h in all, 190 CPU-h for those of 60 s or less) were not run. RESULT.md says 89 of the 93 survivors that are not formally equivalent are infected in 711 to 805 cases; by open_cases.json it is the 88 undecided (the gap mutant has 21 infected cases, the 4 unreached none). Six equivalent mutants change only ulen (pe_su.v line 276), which goes only to the output dbg_ulen (lines 71 and 773); no module of src/ and no test reads it, formal/pe_su_props.sv connects it and asserts on it; the RTL is not changed. The controls ran against an earlier baseline (782 passing cases, before the list fix; data/ctrl_baseline.json.xz). Not imported: the Yosys folders of mutequiv and the sandboxes, in the author's work folder 34_MUT6SU_20261121.",
+  "files": {
+    "mutation_mut6su_333edc3a/RESULT.md": "eed6a43d0689c583405cf8feb4e60da9f2db61140210e72c30a188f8f8a23d52",
+    "mutation_mut6su_333edc3a/cheap_ids.txt": "fbf1c42b4b9d13e7a2892005f8fc43cb7e14cf8e871448cbbb1da5fc06a3fdcb",
+    "mutation_mut6su_333edc3a/classes.json": "9930d9bcc721c526fea91946b8ad1b7b12f9b2590938680288982b7f0fb53b63",
+    "mutation_mut6su_333edc3a/data/baseline.json": "f57f797d62e6ea50fe6fdd7651446676a32bf46ee77b9544807a2e481c3a293c",
+    "mutation_mut6su_333edc3a/data/controls.json": "df07e784618ea7f86ce17227b47127f0a4efb48ea635aa2698c2d0f027f249bc",
+    "mutation_mut6su_333edc3a/data/ctrl_baseline.json.xz": "b9f4e0896c131588146e7e5b4fabe34bebbe9e06738c5f2a05d55fcc840726e8",
+    "mutation_mut6su_333edc3a/data/ctrl_records.jsonl.xz": "c8d95020fe11398c72931d1e3d0509ec796e9e84a2cf7a1bb874c31c064a9b4c",
+    "mutation_mut6su_333edc3a/data/lines_s1.json": "c9c89364d1f483381ce68bbd0dc16c3281cef5ad88394bf81ccea2d2adb1e5be",
+    "mutation_mut6su_333edc3a/data/lines_s2.json": "684d873ed2801dd6442b17213168617f6dae34edde634d505af118bb6e01859a",
+    "mutation_mut6su_333edc3a/data/logs.tar.xz": "ed9a3507a87525b656e026b98737a4c6e2db95600b7c3a1a06d33baa0a04f474",
+    "mutation_mut6su_333edc3a/data/mutants.json": "547d53c2c370a816e556d155b18cf617c917cc7b9cc2b632fa661ea3f4446a4b",
+    "mutation_mut6su_333edc3a/data/open_cases.json.xz": "c038a18c9d70929715f44c2008adf028ac506a7f7c4069d06fecf91e571320a1",
+    "mutation_mut6su_333edc3a/data/records.jsonl.xz": "f1ebfe528474e5ed5ee937d8d38a98690d8b7c3e60f5e2dbd75c2d07c7434af5",
+    "mutation_mut6su_333edc3a/equiv_formal_ids.json": "4466f905aec480a37bd7b68cb7c2247a0b79df4c6dd87fba2761523145a371f8",
+    "mutation_mut6su_333edc3a/final_tables.md": "47cabe1cfb8438326fbd869097609d1d6d89e29e24c6ed2a9bb9c34d4d5248c2",
+    "mutation_mut6su_333edc3a/final_tables.py": "eec653227ce0695f42392a688000a3187b967464bc894c1eabede60232ba050e",
+    "mutation_mut6su_333edc3a/make_classes.py": "3beea938cd58fb7c4fd402b90add6b098ab9479b892cd199316568a22fa52f28",
+    "mutation_mut6su_333edc3a/make_weakcheck.py": "8d003a57a3c2af100c1153280b0a83c7972331b3a810b0d8d40849f68a5c6ecf",
+    "mutation_mut6su_333edc3a/open_cases.py": "f01525ebe5eb5763684337963f0c1b6e0703b124949b3aac62cb51bddf79b90f",
+    "mutation_mut6su_333edc3a/report_final.md": "eee636de944f64aca50438b95624eb44e382ed07f8fc043de80fc044252da00e",
+    "mutation_mut6su_333edc3a/weakcheck_cases.txt": "be48acd665553a8d98cfb37826ffc11c02eeaa1d2c17cf64f4951a6de817240f",
+    "mutation_mut6su_333edc3a/weakcheck_ids.txt": "2c3eff7aca96f6537d4f2d3f18fa9004fdfa918be055fbef86909303b3638a62"
+  },
+  "outside": [
+    {
+      "path": "34_MUT6SU_20261121/",
+      "note": "the author's work folder: chain scripts, work/ (records, logs, equiv folders), ctrl/, checklist.md (Korean)"
+    }
+  ]
+}

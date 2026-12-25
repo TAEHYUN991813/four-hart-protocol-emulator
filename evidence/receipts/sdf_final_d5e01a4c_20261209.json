@@ -1,0 +1,33 @@
+{
+ "run": "sdf_final_d5e01a4c_20261209",
+ "claims": [
+  "C5"
+ ],
+ "proves": "The SDF files of the three signoff corners of the final layout of the RTL in src/ (netlist MD5 d5e01a4c), the files read by the SDF runs of that netlist (gl_sdf_test, gl_sdf_rest, sdf_tap), so that those runs can be repeated from a clone.",
+ "date": "2026-12-09",
+ "commit": {
+  "id": "1b250683",
+  "branch": "submission candidate",
+  "note": "src/ tree a5e5cff8; the layout run is that of physical_rc1_02469ed2_20261209 (measurement commit 02469ed2, the same src/ tree)."
+ },
+ "artifact": {
+  "kind": "SDF of the final layout",
+  "netlist_md5": "d5e01a4c140592a61ab519767d3e6b2b",
+  "sdf_md5": {
+   "nom_fast_1p32V_m40C": "4ee9091e5cfd055e23540fd4fe886f72",
+   "nom_typ_1p20V_25C": "09306c88b01c1711e3a2964d96dd81a1",
+   "nom_slow_1p08V_125C": "1bb873cb8843ce4ea5103e50d15a3f88"
+  }
+ },
+ "result": {
+  "summary": "three SDF files, gzip -9n (2.46, 2.63 and 2.81 MB; 28.5 MB each unpacked); unpacked, each has the MD5 that artifacts.md5 of physical_rc1_02469ed2_20261209 gives for runs/wokwi/final/sdf; test/sdf_for_icarus.py turns the unpacked fast corner file into the annot.sdf of the fast runs of gl_sdf_rest and sdf_tap byte for byte (MD5 3a368301)"
+ },
+ "reproduce": "mkdir -p /tmp/sdf_d5e0 && cp -r evidence/sdf_final_d5e01a4c_20261209/nom_* /tmp/sdf_d5e0/ && gunzip -r /tmp/sdf_d5e0; then in test/: SDF_DIR=/tmp/sdf_d5e0 NETLIST=../gl/tt_um_taehyun9999_protocol_emulator.v SRC_REV=1b250683 PDK_DIR=<pdk root> ./run_sdf_gl.sh slow test",
+ "notes": "Copied from runs/wokwi/final/sdf/ of the local layout run (LibreLane 3.1.0rc1) whose metrics are in physical_rc1_02469ed2_20261209; the official flow run of the release tag makes its own SDF. source.md5 lists the MD5 of the three files and of the run's final netlist (nl/), which is the file gl/tt_um_taehyun9999_protocol_emulator.v of this tree. gzip -n leaves the name and time out of the gzip header, so the same file gives the same bytes.",
+ "files": {
+  "sdf_final_d5e01a4c_20261209/nom_fast_1p32V_m40C/tt_um_taehyun9999_protocol_emulator__nom_fast_1p32V_m40C.sdf.gz": "268d85e7f9375361968df5b4b629e2a2c01fac6886aa10ecfc003d06694842c0",
+  "sdf_final_d5e01a4c_20261209/nom_slow_1p08V_125C/tt_um_taehyun9999_protocol_emulator__nom_slow_1p08V_125C.sdf.gz": "baf750beb80774bdf117252ddb25f94358f8b9af8f8fc969ba56b9c867902d39",
+  "sdf_final_d5e01a4c_20261209/nom_typ_1p20V_25C/tt_um_taehyun9999_protocol_emulator__nom_typ_1p20V_25C.sdf.gz": "6a3a485965fe393ac08acc770f045751b9b8d01e2e2c086ad8d685106ca1972d",
+  "sdf_final_d5e01a4c_20261209/source.md5": "84596a94387ea7336115f71d74bb36d53bd69e42b30b5e73c2c66aaf6994838c"
+ }
+}

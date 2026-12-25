@@ -1,0 +1,20 @@
+// 대조군 C1: at24 에 틀린 page 크기 16 을 주는 PS I2C0 overlay(100 kHz, 24LC02B 의 page 는 8)
+/dts-v1/;
+/plugin/;
+
+/ {
+	fragment@0 {
+		target-path = "/amba/i2c@ff020000";
+		__overlay__ {
+			status = "okay";
+			clock-frequency = <100000>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			eeprom@50 {
+				compatible = "atmel,24c02";
+				reg = <0x50>;
+				pagesize = <16>;   // control C1: wrong page size (the device has 8)
+			};
+		};
+	};
+};

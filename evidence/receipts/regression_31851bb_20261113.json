@@ -1,0 +1,41 @@
+{
+  "run": "regression_31851bb_20261113",
+  "claims": [
+    "C2"
+  ],
+  "proves": "Every cocotb module of the tree of 31851bb, the six modules and the tests added after the regression of 0ba7952 among them, was run whole on the RTL of 422ec10 in one regression: 122 modules, 670 tests, 670 pass, 0 fail, 0 skipped.",
+  "date": "2026-11-13T02:17+09:00 to 2026-11-13T06:20+09:00",
+  "commit": {
+    "id": "31851bbee771f88a2262aac5764b378d8a853d53",
+    "branch": "mem512",
+    "note": "run tree = git archive of 31851bb (checked: diff -r against the archive shows only __pycache__ folders); src/ and macro/ are those of 422ec10 (git diff 422ec10 31851bb -- src macro is empty)."
+  },
+  "artifact": {
+    "kind": "RTL simulation",
+    "simulator": "Icarus Verilog 11.0, cocotb 2.0.1; a virtual environment with the packages of test/requirements-thirdparty.txt first in PATH (run/job.sh)",
+    "command": "make -B NODUMP=1 COCOTB_TEST_MODULES=<module>, each module in its own copy of test/ (run/job.sh), at most five at a time (run/progress.log)"
+  },
+  "result": {
+    "summary": "122 modules, 670 tests, 670 pass, 0 fail, 0 skipped, make return code 0 for every module, 64,764 s of test time added up, 4 h 3 min wall clock",
+    "modules": 122,
+    "tests": 670,
+    "pass": 670,
+    "fail": 0,
+    "skip": 0
+  },
+  "reproduce": "cd test && for m in test.py test_*.py; do make -B NODUMP=1 COCOTB_TEST_MODULES=${m%.py}; done; python3 tools/evidence_check.py check recomputes summary.tsv from the archived results.xml files",
+  "notes": "summary.tsv: one row per module with the SHA-256 of its log and results.xml inside logs.tar.xz and results_xml.tar.xz. wall_s includes compile time. Logs contain machine paths and some Korean comments. The control scripts and the formal scripts were not run again with this regression; their last runs are those of regression_0ba7952_20261112, merged_tree_20261113 and fwfix_20261113. The script that started the jobs of queue.txt was not kept; the number of jobs at a time is read from the START and END lines of run/progress.log. run/summarize.py and run/summary_all.txt were written after the run from the kept results.xml files.",
+  "files": {
+    "regression_31851bb_20261113/logs.tar.xz": "6a3e513c5e65534199f585df286edb88027ff1a2d1e82d5ff543b41c67dfa993",
+    "regression_31851bb_20261113/results_xml.tar.xz": "b62ff7c646e92dfc439a5ab7f9716e1fa04b3c2ce9bf37c1ed2a5c7c62b7e1e3",
+    "regression_31851bb_20261113/run/commit.txt": "0d6250ee6fb19bc3825f404dadad6306724113cd8d1a214c9560d8b2e3ae1187",
+    "regression_31851bb_20261113/run/job.sh": "e565eb19cd84a3f1daca4c18f81751402eb2b274fae614a9f22b61d47f39ef4d",
+    "regression_31851bb_20261113/run/mods.tsv": "e3f8af03055e459f682a71780be2e5759d0381ffebe0d903d43200d0ca602de7",
+    "regression_31851bb_20261113/run/progress.log": "1b348ace5628d38aaa5d3955adb028a3ce90851633519354af7f024b0fe1fdbb",
+    "regression_31851bb_20261113/run/queue.txt": "141f67182bac6c58025956233c91c55903694c521ff45bd50414ddfd3e49fd5b",
+    "regression_31851bb_20261113/run/summarize.py": "9dbbe1a21adb0b452167100030c33264b90cf69dd4c6c51cda039750a6cc8710",
+    "regression_31851bb_20261113/run/summary_all.txt": "ce9c1c3502bf845358886f588d39afd73f180072af7dfd709241853ddcc53844",
+    "regression_31851bb_20261113/summary.tsv": "9539df6f30c81fb4eef89baa6e6c7e1bb1c020d4c3b90cfd8bd4acc763b191c4"
+  },
+  "outside": []
+}

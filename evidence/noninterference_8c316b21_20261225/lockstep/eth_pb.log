@@ -1,0 +1,57 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/jane_coreiso_ub/kit4/t/lock/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src -f sim_build/rtl/cmds.f  /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/project.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_core.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_pad.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_tickgen.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_hart_regs.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_ffmem.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_rf.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_shm.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_progmem.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_progmem1k.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_fifo.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_capture.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_hostif.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_pel.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_dly.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_dbg.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_mbist.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_mbist_col.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_pblock.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_pulse.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_frule.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_sym.v /dev/shm/jane_coreiso_ub/kit4/t/lock/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_eth_pb COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798167736
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /dev/shm/jane_coreiso_ub/kit4/t/lock/test/test_su.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/jane_coreiso_ub/kit4/t/lock/test/../src/pe_pblock.v' mode='r' encoding='utf8'>
+                                                          RX_DEPTH = int(re.search(r"`define PE_SU_RXD (\d+)", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "pe_pblock.v"), encoding="utf8").read()).group(1))
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_eth_pb.test_eth4c_tx_frames_pb (1/2)
+   180.00ns WARNING  py.warnings                        /dev/shm/jane_coreiso_ub/kit4/t/lock/test/test_eth_pb.py:74: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await First(Edge(d.uio_out), Edge(d.uio_oe))
+ 31980.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/eth_pb.pe sha256=48cd39ea2cbd7af2 words=601 defines=0
+3289900.00ns INFO     cocotb.tb                          decoded 576 bits, 72 bytes
+3289900.00ns INFO     cocotb.tb                          edge deviation from 50 ns grid: min 0.0 ps, max 0.0 ps
+3289900.00ns INFO     cocotb.tb                          edge gaps: min 50000.0 ps, max 100000.0 ps
+3289900.00ns INFO     cocotb.tb                          TP_IDL: 300000.0 ps after the last cell, 300000.0 ps after the last rising edge
+3369460.00ns INFO     cocotb.tb                          decoded 168 bits, 21 bytes
+3369460.00ns INFO     cocotb.tb                          edge deviation from 50 ns grid: min 0.0 ps, max 0.0 ps
+3369460.00ns INFO     cocotb.tb                          edge gaps: min 50000.0 ps, max 100000.0 ps
+3369460.00ns INFO     cocotb.tb                          TP_IDL: 300000.0 ps after the last cell, 350000.0 ps after the last rising edge
+3812520.00ns INFO     cocotb.tb                          decoded 1088 bits, 136 bytes
+3812520.00ns INFO     cocotb.tb                          edge deviation from 50 ns grid: min 0.0 ps, max 0.0 ps
+3812520.00ns INFO     cocotb.tb                          edge gaps: min 50000.0 ps, max 100000.0 ps
+3812520.00ns INFO     cocotb.tb                          TP_IDL: 300000.0 ps after the last cell, 350000.0 ps after the last rising edge
+4063820.00ns INFO     cocotb.tb                          decoded 576 bits, 72 bytes
+4063820.00ns INFO     cocotb.tb                          edge deviation from 50 ns grid: min 0.0 ps, max 0.0 ps
+4063820.00ns INFO     cocotb.tb                          edge gaps: min 50000.0 ps, max 100000.0 ps
+4063820.00ns INFO     cocotb.tb                          TP_IDL: 300000.0 ps after the last cell, 300000.0 ps after the last rising edge
+4143380.00ns INFO     cocotb.tb                          decoded 200 bits, 25 bytes
+4143380.00ns INFO     cocotb.tb                          edge deviation from 50 ns grid: min 0.0 ps, max 0.0 ps
+4143380.00ns INFO     cocotb.tb                          edge gaps: min 50000.0 ps, max 100000.0 ps
+4143380.00ns INFO     cocotb.tb                          TP_IDL: 300000.0 ps after the last cell, 350000.0 ps after the last rising edge
+4167980.00ns INFO     cocotb.regression                  test_eth_pb.test_eth4c_tx_frames_pb passed
+4167980.00ns INFO     cocotb.regression                  running test_eth_pb.test_eth4c_rx_sfd_00_pb (2/2)
+7280380.00ns INFO     cocotb.tb                          ETH4C pb R10 16 alternating then 00: {'own': 1, 'done': 0, 'fcs_ok': 0, 'len': 0}
+7362180.00ns INFO     cocotb.tb                          ETH4C pb R10 24 alternating then 00: {'own': 1, 'done': 0, 'fcs_ok': 0, 'len': 0}
+7367180.00ns INFO     cocotb.tb                          ETH4C pb R10 result: PASS {}
+7391800.00ns INFO     cocotb.regression                  test_eth_pb.test_eth4c_rx_sfd_00_pb passed
+7391800.00ns INFO     cocotb.regression                  *********************************************************************************************
+                                                         ** TEST                                 STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         *********************************************************************************************
+                                                         ** test_eth_pb.test_eth4c_tx_frames_pb   PASS     4167980.00         477.37       8731.22  **
+                                                         ** test_eth_pb.test_eth4c_rx_sfd_00_pb   PASS     3223820.00         234.59      13742.41  **
+                                                         *********************************************************************************************
+                                                         ** TESTS=2 PASS=2 FAIL=0 SKIP=0                   7391800.00         711.99      10381.95  **
+                                                         *********************************************************************************************
+LOCKSTEP PASS: 947 registers and the outputs at 369591 clock edges, 0 differences; 5216 clocks with a pin that changes at the falling edge, 1985 with a pin whose two samples differ
+make[1]: 디렉터리 '/dev/shm/jane_coreiso_ub/kit4/t/lock/test' 나감

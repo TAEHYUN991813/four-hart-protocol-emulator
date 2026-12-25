@@ -1,0 +1,46 @@
+{
+ "run": "physical_v4_9cae4381_20261223",
+ "claims": [
+  "C5",
+  "C6"
+ ],
+ "proves": "The final layout of the v4 RTL (src/ tree 8c316b21): the local Tiny Tapeout flow with LibreLane 3.1.0rc1 meets setup, hold, recovery and removal in three corners with no violation, has no max slew or max capacitance violation and one max fanout item (a clock tree leaf buffer, 9 for a library default of 8), passes LVS, routing DRC and the antenna check, and has no illegal overlap; beside the v2 record physical_rc1_6b7d6b93_20261221",
+ "date": "2026-12-22 to 2026-12-23 (final metrics 00:05 +09:00)",
+ "commit": {
+  "id": "9cae438186ce4ab22ef44c31264682f7a09be897",
+  "branch": "v4/harden-20261223",
+  "note": "commit_id.json of the run names 9cae4381; src/ tree 8c316b21"
+ },
+ "artifact": {
+  "kind": "hardened layout",
+  "gds_md5": "54fab8aa",
+  "netlist_md5": "4ea9936daf2a317227903dccd9ae67ff"
+ },
+ "result": {
+  "summary": "setup worst slack 1.674 ns (slow), 3.127 ns (typ), 3.975 ns (fast); hold 0.079 ns (fast), 0.171 ns (typ), 0.330 ns (slow); no setup, hold, max slew or max capacitance violation; max fanout 1 in each corner (clkbuf_leaf_525_clk_regs/X drives 9, the library default limit is 8); recovery 6.956, 5.512, 3.152 ns and removal 0.118, 0.244, 0.468 ns (fast, typ, slow); LVS 0; routing DRC 0; antenna 0; illegal overlaps 0; Magic DRC 426,605 boxes, all inside the macro boxes; utilization 80.7 % (standard cells 74.4 %); IR drop 1.43 mV VPWR, 1.04 mV VGND at 27.6 mW"
+ },
+ "reproduce": "on a checkout of 9cae4381 (src/ tree 8c316b21): python tt/tt_tool.py --create-user-config --ihp; --harden --ihp in the Tiny Tapeout container with LibreLane 3.1.0rc1",
+ "notes": "Local run of the Tiny Tapeout flow, not the GitHub workflow. magic_drc_in_macros.py, recovery_removal.py and the control rpt are unchanged copies from the v2 record; the control gives 1 inside, 2 outside as for v1 and v2. The fanout item is published without hardening again (DECISION_fanout.md, in Korean). The GDS, netlists, DEF, ODB, SPEF and SDF files are outside the repository; artifacts.md5 lists them.",
+ "files": {
+  "physical_v4_9cae4381_20261223/DECISION_fanout.md": "0da9fcd88468d910682e447e8200180f9d7a0257dbcdb12196632e0f3c740fa7",
+  "physical_v4_9cae4381_20261223/README.md": "fbac1bc6f7f2eb726e372c28286c42f506a3362e8260a04417d61319251aa85e",
+  "physical_v4_9cae4381_20261223/artifacts.md5": "bc61a9bb4dc306db097653f08325ed4ebf810b030f6f01eb56fd24e41c2696a7",
+  "physical_v4_9cae4381_20261223/checks_nom_fast_1p32V_m40C.rpt": "aac4e76e1b2f9fccaed46c5e8d1aae025b95a3a998b475a51f2311d745dd433d",
+  "physical_v4_9cae4381_20261223/checks_nom_slow_1p08V_125C.rpt": "eb5dd929170bfe151f19a66b95ef7665ac58fc99254ef81946813efe4bdf7f14",
+  "physical_v4_9cae4381_20261223/checks_nom_typ_1p20V_25C.rpt": "4beb7e317d5ed4cd83af0e97c558b5562f2dbc7ec081c52f0e402d97a9abdafc",
+  "physical_v4_9cae4381_20261223/commit_id.json": "649b6c1f110edc73a080f277c06d244d94fbd148f43ef26e82df9176f03d0abc",
+  "physical_v4_9cae4381_20261223/irdrop.rpt": "7492613507302d12c6c5bd5699b301a9cb69862917afa40b4a8a509c1ad20ebc",
+  "physical_v4_9cae4381_20261223/magic_drc_in_macros.py": "6fa5bc44d11d9f814c27322dc679bda780862a790eb371fc88cecdbd37bc2f35",
+  "physical_v4_9cae4381_20261223/magic_drc_in_macros.txt": "09aafd61193d9e9eb988200c4e89b224419edd616960825d57fe05715a9509cd",
+  "physical_v4_9cae4381_20261223/magic_drc_in_macros_control.rpt": "7c30f5cd4acd06ffcb3014073318a51c0a438ac1ab62539dd8321e1030e1aa07",
+  "physical_v4_9cae4381_20261223/magic_drc_in_macros_control.txt": "166ea3d4d9a6b1cab7ff2597d982ee8c9af49eb255f20875428b81113e9e248e",
+  "physical_v4_9cae4381_20261223/magic_drc_inputs.md5": "856141f6684b860492b66e7cf06b916a15c85a8cafe550e57f9e91f095e5a2a1",
+  "physical_v4_9cae4381_20261223/metrics.csv": "05be1602b416a592d0e0599b45fa00cbd05496063e5865e312eb5829dc62fe89",
+  "physical_v4_9cae4381_20261223/recovery_removal.py": "4099220bc63d2d91dd6d5ecfb78b5edda72a5c1eac24aa07af2b53c08f8fab51",
+  "physical_v4_9cae4381_20261223/recovery_removal.txt": "9cca86af7acfc411a85b91a0cb9ab4ab2d489bc86b667eaf486773e411acde70",
+  "physical_v4_9cae4381_20261223/recovery_removal_inputs.md5": "4c47520b1e2c938488973b33609f4b87272d1f9e47a5b00257fe53f897afbf24",
+  "physical_v4_9cae4381_20261223/recovery_removal_paths.txt": "dffb1c3432f84b92d8fdcdf21e2211a562feee8490af3785b6e8ad7ad9d05e78",
+  "physical_v4_9cae4381_20261223/resolved.json": "cda5672e97c9961f1e2a56b0fdd992f1c4dfc768d4f202766d4c030917304861",
+  "physical_v4_9cae4381_20261223/sta_summary.rpt": "9132384697afee023e558c9deb4526e7323c389e2a96ebd451925b7d1cd4df57"
+ }
+}

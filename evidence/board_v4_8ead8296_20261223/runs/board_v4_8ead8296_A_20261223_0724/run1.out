@@ -1,0 +1,46 @@
+TRIG_OK 055_jtag_idcode w0 ui_in_w eq8'h00
+TRIG_OK 000_abz w0 ui_in_w eq8'h00
+TRIG_OK v4_pel_host w0 ui_in_w eq8'h00
+TRIG_OK v4_pel_rate w0 ui_in_w eq8'h00
+TRIG_OK v4_dummy w0 ui_in_w eq8'h00
+TRIG_OK v4_dummy w1 play_t eq24'h00F496
+TRIG_OK v4_pel_host__in w0 ui_in_w eq8'h00
+TRIG_OK v4_pel_rate__in w0 ui_in_w eq8'h00
+TRIG_OK v4_dummy__in w0 ui_in_w eq8'h00
+TRIG_OK v4_dummy__in w1 play_t eq24'h00F496
+ROWS_OK 055_jtag_idcode 1837 of 262144
+ROWS_OK 000_abz 24901 of 262144
+ROWS_OK v4_pel_host 11557 of 262144
+ROWS_OK v4_pel_rate 9459 of 262144
+ROWS_OK v4_dummy 94765 of 262144
+ROWS_OK v4_pel_host__in 11557 of 262144
+ROWS_OK v4_pel_rate__in 9459 of 262144
+ROWS_OK v4_dummy__in 94767 of 262144
+ALLOW_OK local 8ead829630165cd6dbc4a3b185615acc <work>/02_FPGA_BUILD/zcu104_allproto_play256k_rep_v4_8c316b21_y03_20261223/zcu104_demo_y03_strip.bit
+07:29:44 REPLAY_RUN ADD9b bit 8ead8296 (<work>/02_FPGA_BUILD/zcu104_allproto_play256k_rep_v4_8c316b21_y03_20261223) md5 8ead829630165cd6dbc4a3b185615acc ila depth 65536 mock 0 chg 1 watch ffff out <board evidence>/board_v4_8ead8296_A_20261223_0724/run1
+G474_STATE hold: H: HOLD PA4-PA10 analog MODER abffffaf / Jz: PB5 z idr 0
+2026-12-23 07:29:45 GATE_RECORD_ONLY board1_usbfs_s1m9u all-pin diff J87-1(pu) J87-1(pd) (judged pins exclude J55-1 J55-2 J55-3 J55-4 J55-5 J55-7 J87-3 J87-7) action: before run_board_replay 8ead8296 (G474 HOLD, preset 0)
+2026-12-23 07:29:45 GATE_MASKED_CHANGE board1_usbfs_s1m9u MASKED: J87-1(pu) J87-1(pd) (mask: J87-6 J55-6 J87-1 J87-3 J55-4 J55-1 J55-2 J55-3 J55-4 J55-5 J55-7 J87-3 J87-7) action: before run_board_replay 8ead8296 (G474 HOLD, preset 0)
+2026-12-23 07:29:45 GATE_OK board1_usbfs_s1m9u pu=ff9f,ff9f,ff9f pd=db9f,db9f,db9f action: before run_board_replay 8ead8296 (G474 HOLD, preset 0)
+07:31:11 ROW 055_jtag_idcode jtag_idcode.pe windows 1 sq chg eq1'b1 ila_ts eq32'bXXXXXXXXXXXXXXXXXXXRXXXXXXXXXXXX kind sigrok pos 1024 play 1f2ba0bf ref abd4e809 plan c6801ae4
+ALLPROTO jtag_idcode.pe PASS run=055_jtag_idcode evidence=<board evidence>/board_v4_8ead8296_A_20261223_0724/run1 sigrok=PASS own=- expected=40 got=40 replay=t0 10000004 t_in 10000001 period chg  run=055_jtag_idcode evidence=<board evidence>/board_v4_8ead8296_A_20261223_0724/run1
+07:31:58 ROW 000_abz abz.pe windows 1 sq chg eq1'b1 ila_ts eq32'bXXXXXXXXXXXXXXXXXXXRXXXXXXXXXXXX kind sigrok pos 1024 play 23f74496 ref 8a7afd17 plan 8654fdc3
+ALLPROTO abz.pe PASS run=000_abz evidence=<board evidence>/board_v4_8ead8296_A_20261223_0724/run1 sigrok=PASS own=- expected=1476 got=1477 replay=t0 10000004 t_in 10000001 period chg  run=000_abz evidence=<board evidence>/board_v4_8ead8296_A_20261223_0724/run1
+07:32:39 ROW v4_pel_host test_pel_read_as_host windows 1 sq chg eq1'b1 ila_ts eq32'bXXXXXXXXXXXXXXXXXXXRXXXXXXXXXXXX kind own pos 1024 play f9225a24 ref 68cc360f plan a71d0328
+OWN_NEG v4_pel_host BOARD_OWN_JUDGE:FAIL (expected value changed in one place, must be BOARD_OWN_JUDGE:FAIL) run=v4_pel_host evidence=<board evidence>/board_v4_8ead8296_A_20261223_0724/run1
+ALLPROTO test_pel_read_as_host BOARD_OWN_JUDGE:FAIL run=v4_pel_host own=FAIL sigrok=none (no independent judge; BOARD_REPLAY) states=771/780 judged=11759 mismatch=113 replay=t0 10000004 t_in 10000001 period chg  run=v4_pel_host evidence=<board evidence>/board_v4_8ead8296_A_20261223_0724/run1
+07:33:19 ROW v4_pel_rate test_pel_read_tick_rate windows 1 sq chg eq1'b1 ila_ts eq32'bXXXXXXXXXXXXXXXXXXXRXXXXXXXXXXXX kind own pos 1024 play 954753b7 ref 6f469de4 plan 6352f85d
+OWN_NEG v4_pel_rate BOARD_OWN_JUDGE:FAIL (expected value changed in one place, must be BOARD_OWN_JUDGE:FAIL) run=v4_pel_rate evidence=<board evidence>/board_v4_8ead8296_A_20261223_0724/run1
+ALLPROTO test_pel_read_tick_rate BOARD_OWN_JUDGE:PASS run=v4_pel_rate own=PASS sigrok=none (no independent judge; BOARD_REPLAY) states=6421/6421 judged=11106 mismatch=0 replay=t0 10000004 t_in 10000001 period chg  run=v4_pel_rate evidence=<board evidence>/board_v4_8ead8296_A_20261223_0724/run1
+07:33:55 ROW v4_dummy test_shm_dummy_read_no_steal windows 2 sq chg eq1'b1 ila_ts eq32'bXXXXXXXXXXXXXXXXXXXRXXXXXXXXXXXX kind own pos 1024 play 3c2433c9 ref 4ec73f9b plan 1e518601
+OWN_NEG v4_dummy BOARD_OWN_JUDGE:FAIL (expected value changed in one place, must be BOARD_OWN_JUDGE:FAIL) run=v4_dummy evidence=<board evidence>/board_v4_8ead8296_A_20261223_0724/run1
+ALLPROTO test_shm_dummy_read_no_steal BOARD_OWN_JUDGE:PASS run=v4_dummy own=PASS sigrok=none (no independent judge; BOARD_REPLAY) states=9027/9027 judged=103820 mismatch=0 replay=t0 10000004 t_in 10000001 period chg  run=v4_dummy evidence=<board evidence>/board_v4_8ead8296_A_20261223_0724/run1
+07:35:19 ROW v4_pel_host__in test_pel_read_as_host windows 1 sq chg eq1'b1 ila_ts eq32'bXXXXXXXXXXXXXXXXXXXRXXXXXXXXXXXX kind ownin pos 1024 play 69d8607a ref 68cc360f plan a6f0306d
+OWN_IN v4_pel_host__in CONTROL_OK judge BOARD_OWN_JUDGE:FAIL first mismatch at clock 36643, simulation 36643 run=v4_pel_host__in evidence=<board evidence>/board_v4_8ead8296_A_20261223_0724/run1
+07:36:03 ROW v4_pel_rate__in test_pel_read_tick_rate windows 1 sq chg eq1'b1 ila_ts eq32'bXXXXXXXXXXXXXXXXXXXRXXXXXXXXXXXX kind ownin pos 1024 play 27fee903 ref 6f469de4 plan 21f584a1
+OWN_IN v4_pel_rate__in CONTROL_OK judge BOARD_OWN_JUDGE:FAIL first mismatch at clock 43673, simulation 43673 run=v4_pel_rate__in evidence=<board evidence>/board_v4_8ead8296_A_20261223_0724/run1
+07:36:39 ROW v4_dummy__in test_shm_dummy_read_no_steal windows 2 sq chg eq1'b1 ila_ts eq32'bXXXXXXXXXXXXXXXXXXXRXXXXXXXXXXXX kind ownin pos 1024 play 5169dce4 ref 4ec73f9b plan 9bb9a6d6
+OWN_IN v4_dummy__in CONTROL_OK judge BOARD_OWN_JUDGE:FAIL first mismatch at clock 243736, simulation 243736 run=v4_dummy__in evidence=<board evidence>/board_v4_8ead8296_A_20261223_0724/run1
+07:37:56 SUMMARY       1 BOARD_OWN_JUDGE:FAIL       2 BOARD_OWN_JUDGE:PASS       2 PASS 
+IDLE_BIT TARGET localhost:3121/xilinx_tcf/Xilinx/<cable serial> oe 0000 in db9f (y03 idle via PYNQ)
+07:38:38 REPLAY_END

@@ -1,0 +1,26 @@
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <home>/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798181973
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <home>/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_i2c_pel_auto.test_i2c_pel_auto (1/1)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=c56a2f2a01f1b8f1 words=295 defines=0
+34957180.00ns INFO     cocotb.tb                          I2C AUTO 295 words, LOW 1440.0 HIGH 1200.0 t_read 720.0 ns: bitmap 03803fffe000 lo -25 (true -24.0) hi 106 (true 108.0) offset 40 period 132.02 (true 132.00) WRONG
+34987180.00ns WARNING  ..t_i2c_pel_auto.test_i2c_pel_auto 1 of 1 cases wrong
+                                                          Traceback (most recent call last):
+                                                            File "<home>/jane_sim/i2cauto_director/fw295/test_i2c_pel_auto.py", line 90, in test_i2c_pel_auto
+                                                              assert not bad, f"{bad} of {len(CASES)} cases wrong"
+                                                          AssertionError: 1 of 1 cases wrong
+34987180.00ns WARNING  cocotb.regression                  test_i2c_pel_auto.test_i2c_pel_auto failed
+34987180.00ns INFO     cocotb.regression                  *********************************************************************************************
+                                                          ** TEST                                 STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          *********************************************************************************************
+                                                          ** test_i2c_pel_auto.test_i2c_pel_auto   FAIL    34987180.00        1727.78      20249.83  **
+                                                          *********************************************************************************************
+                                                          ** TESTS=1 PASS=0 FAIL=1 SKIP=0                  34987180.00        1727.79      20249.72  **
+                                                          *********************************************************************************************
+make[1]: *** [<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: <home>/jane_sim/i2cauto_director/out295/0/results.xml] Error 1
+make: *** [<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2

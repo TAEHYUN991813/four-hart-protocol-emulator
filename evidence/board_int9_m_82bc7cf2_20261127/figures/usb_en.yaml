@@ -1,0 +1,17 @@
+type: digital
+source: usbfs_first_answer.csv
+unit: sample
+window: [30, 152]
+roles: off
+caption: "The chip answers the host on J87-6 (D+): J, SYNC, PID, EOP"
+rows:
+  - {label: packet, kind: decode, segs: [[38, 46, "EOP", idle], [46, 65, "turnaround", idle], [65, 98, "SYNC", setup], [98, 132, "PID", xfer], [132, 140, "EOP", idle]]}
+  - {sig: pad_in, bit: 5, label: "D+"}
+  - {sig: pad_in, bit: 6, label: "D-"}
+  - {sig: pad_oe, bit: 5, label: "chip drives"}
+notes:
+  - {mark: 1, t: 64, line: true}
+  - {span: [46, 65], text: auto}
+assert:
+  - {sig: pad_oe, t: 63.5, eq: "0x00"}
+  - {sig: pad_oe, t: 64.5, eq: "0x60"}

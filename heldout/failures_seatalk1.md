@@ -1,0 +1,9 @@
+# Failure table, blind round 3, pick 3 (seatalk1)
+
+Each row: what failed, the clause of the original specification, and what was done. The test
+model was not changed.
+
+| # | Time (UTC) | Test | What happened | Clause of the source | Decision |
+|---|---|---|---|---|---|
+| 1 | 2026-12-13T15:37Z | `test_seatalk1_tx_collision` | After abandoning at the garbled bit, the chip sent its datagram again 0.5 bit time after the line went high: the idle count of 20 `waitp.to` half periods ended after the first one. Black-box reading (src/ not read): after one timeout, a following `waitp.to` without a new `tset` ends at once. | Part 1, Collision Management: "waits for the bus to become free again" | Firmware: `tset` before every `waitp.to` of the idle count (commit f9415c4c). Not a model issue. |
+| 2 | 2026-12-13T15:52Z | `test_seatalk1_tx_wait_idle` (W = 0) | The chip started 10.01 bit times after the other device's last rising edge, the start of the stop bit of its 2nd character; the other device's 3rd character came 0.5 bit later: collision, A0 01 instead of A0 00. | Part 1, Collision Management: a device "is allowed to talk as soon as it recognizes the bus to be idle (+12V for at least 10/4800 seconds)". Serial Data Transmission: "1 Stop bit (+12V)". | Observation on the model: its "9.5-bit gap" follows a stop bit, so the line is at +12V for 10.5 bit times, which by the source's level definition is an idle bus (the test's own `check_start` also counts idle from the last rising edge). The test is stricter than the source, but not against it: the source lets a device wait longer ("Low priority messages use a longer ... idle-bus-waiting-time") and the contract says "at least 10 + W". Firmware: count 11 + W high bit times (10 after a stop bit), inside the test's window 10..12 + W. Model not changed. |

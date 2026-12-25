@@ -1,0 +1,52 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/runs/r7_full/mods/test_modbus_master/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/runs/r7_full/mods/test_modbus_master/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/runs/r7_full/mods/test_modbus_master/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/runs/r7_full/mods/test_modbus_master/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/runs/r7_full/mods/test_modbus_master/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/runs/r7_full/mods/test_modbus_master/test/../src/project.v /home/th/jane_sim/runs/r7_full/mods/test_modbus_master/test/../src/pe_core.v /home/th/jane_sim/runs/r7_full/mods/test_modbus_master/test/../src/pe_pad.v /home/th/jane_sim/runs/r7_full/mods/test_modbus_master/test/../src/pe_tickgen.v /home/th/jane_sim/runs/r7_full/mods/test_modbus_master/test/../src/pe_hart_regs.v /home/th/jane_sim/runs/r7_full/mods/test_modbus_master/test/../src/pe_ffmem.v /home/th/jane_sim/runs/r7_full/mods/test_modbus_master/test/../src/pe_rf.v /home/th/jane_sim/runs/r7_full/mods/test_modbus_master/test/../src/pe_shm.v /home/th/jane_sim/runs/r7_full/mods/test_modbus_master/test/../src/pe_progmem.v /home/th/jane_sim/runs/r7_full/mods/test_modbus_master/test/../src/pe_progmem1k.v /home/th/jane_sim/runs/r7_full/mods/test_modbus_master/test/../src/pe_fifo.v /home/th/jane_sim/runs/r7_full/mods/test_modbus_master/test/../src/pe_capture.v /home/th/jane_sim/runs/r7_full/mods/test_modbus_master/test/../src/pe_hostif.v /home/th/jane_sim/runs/r7_full/mods/test_modbus_master/test/../src/pe_pel.v /home/th/jane_sim/runs/r7_full/mods/test_modbus_master/test/../src/pe_dly.v /home/th/jane_sim/runs/r7_full/mods/test_modbus_master/test/../src/pe_dbg.v /home/th/jane_sim/runs/r7_full/mods/test_modbus_master/test/../src/pe_mbist.v /home/th/jane_sim/runs/r7_full/mods/test_modbus_master/test/../src/pe_mbist_col.v /home/th/jane_sim/runs/r7_full/mods/test_modbus_master/test/../src/pe_pblock.v /home/th/jane_sim/runs/r7_full/mods/test_modbus_master/test/../src/pe_pulse.v /home/th/jane_sim/runs/r7_full/mods/test_modbus_master/test/../src/pe_frule.v /home/th/jane_sim/runs/r7_full/mods/test_modbus_master/test/../src/pe_sym.v /home/th/jane_sim/runs/r7_full/mods/test_modbus_master/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_modbus_master COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798167331
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_modbus_master.test_mbm_model (1/7)
+                                                            The model alone: CRC-16/MODBUS check value, the RTU and ASCII examples of a read of
+     0.00ns INFO     cocotb.tb                          MBM model: CRC check value 4B37, example CRC 76 87 and LRC 7E, character slots
+  1000.00ns INFO     cocotb.regression                  test_modbus_master.test_mbm_model passed
+  1000.00ns INFO     cocotb.regression                  running test_modbus_master.test_mbm_rtu (2/7)
+                                                            modbus_master.pe alone at 115200 bit/s 8E1 against the model slave: replies,
+  1180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/modbus_master.pe sha256=aff47266a489fd37 words=182 defines=8
+6571920.00ns INFO     cocotb.tb                          MBM read 3: frame 11 03 00 6b 00 03 76 87 on the bit grid, DE 219 ticks before / 0 after; report 0 11 03 06 02 2b 00 00 00 64
+11589340.00ns INFO     cocotb.tb                          MBM exception: frame 11 05 00 01 ff 00 df 6a on the bit grid, DE 219 ticks before / 0 after; report 0 11 85 02
+17149680.00ns INFO     cocotb.tb                          MBM CRC wrong: frame 11 03 00 6b 00 03 76 87 on the bit grid, DE 219 ticks before / 0 after; report 2 
+22730020.00ns INFO     cocotb.tb                          MBM parity error: frame 11 03 00 6b 00 03 76 87 on the bit grid, DE 219 ticks before / 0 after; report 3 
+29190360.00ns INFO     cocotb.tb                          MBM gap 1.2 x t1.5: frame 11 03 00 6b 00 03 76 87 on the bit grid, DE 219 ticks before / 0 after; report 3 
+35420700.00ns INFO     cocotb.tb                          MBM gap 0.8 x t1.5: frame 11 03 00 6b 00 03 76 87 on the bit grid, DE 219 ticks before / 0 after; report 0 11 03 06 02 2b 00 00 00 64
+41082040.00ns INFO     cocotb.tb                          MBM bit time +2 %: frame 11 03 00 6b 00 03 76 87 on the bit grid, DE 219 ticks before / 0 after; report 0 11 03 06 02 2b 00 00 00 64
+46701380.00ns INFO     cocotb.tb                          MBM bit time -2 %: frame 11 03 00 6b 00 03 76 87 on the bit grid, DE 219 ticks before / 0 after; report 0 11 03 06 02 2b 00 00 00 64
+54382420.00ns INFO     cocotb.tb                          MBM 33-byte reply: frame 11 03 00 00 00 0e c6 9e on the bit grid, DE 219 ticks before / 0 after; report 3 
+55295340.00ns WARNING  cocotb.regression                  test_modbus_master.test_mbm_rtu failed
+55295340.00ns WARNING  cocotb.regression                  test_modbus_master.test_mbm_rtu_noparity failed
+55295340.00ns WARNING  cocotb.regression                  test_modbus_master.test_mbm_rtu_19200 failed
+55295340.00ns WARNING  cocotb.regression                  test_modbus_master.test_mbm_loop failed
+55295340.00ns WARNING  cocotb.regression                  test_modbus_master.test_mba_ascii failed
+55295340.00ns WARNING  cocotb.regression                  test_modbus_master.test_mba_noparity failed
+55295340.00ns INFO     cocotb.regression                  **************************************************************************************************
+                                                          ** TEST                                      STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **************************************************************************************************
+                                                          ** test_modbus_master.test_mbm_model          PASS        1000.00           0.00     487030.19  **
+                                                          ** test_modbus_master.test_mbm_rtu            FAIL    55294340.00        1298.54      42581.95  **
+                                                          ** test_modbus_master.test_mbm_rtu_noparity   FAIL           0.00           0.00           nan  **
+                                                          ** test_modbus_master.test_mbm_rtu_19200      FAIL           0.00           0.00           nan  **
+                                                          ** test_modbus_master.test_mbm_loop           FAIL           0.00           0.00           nan  **
+                                                          ** test_modbus_master.test_mba_ascii          FAIL           0.00           0.00           nan  **
+                                                          ** test_modbus_master.test_mba_noparity       FAIL           0.00           0.00           nan  **
+                                                          **************************************************************************************************
+                                                          ** TESTS=7 PASS=1 FAIL=6 SKIP=0                       55295340.00        1298.56      42581.94  **
+                                                          **************************************************************************************************
+make: *** [/home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Terminated

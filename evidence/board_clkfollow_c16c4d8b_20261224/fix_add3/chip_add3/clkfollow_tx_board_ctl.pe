@@ -1,0 +1,113 @@
+; 호스트 기준 펄스열의 주기를 pelper 로 읽어 tick 생성기(N + k/256)에 넣고, 기준이 멈춘 뒤 그 주기로 응답 프레임을 내는 펌웨어. 시뮬레이션 전용
+; Pins: P4 = REF (input, the host's periodic reference, rising edges), P5 = OUT (push-pull
+; output, idle low). One hart (hart 0).
+;
+; What it does:
+;   1. pelsel REF, 1: the launcher estimates the period of the rising edges on P4. It keeps its
+;      estimate over a pause, and a new period within -8..+7 clocks of the old one is approached
+;      with the gain 1/16 only (after 39 intervals 8 % of the change is left, up to 0.7 clock per
+;      period; found by the board sweep of 2026-12-24). So the firmware makes it start again: AWAY
+;      times it selects OUT (held low, no edges) for one edge of the reference and comes back while
+;      REF is low. The launcher then sees two intervals of two periods and one of one period, and
+;      whatever it held before, one of them is a second long interval or a short one: a new start.
+;   2. Counts EDGES = 40 further rising edges itself. The firmware cannot see the lock flag
+;      (STATUS only, docs/architecture.md "Period estimate in a firmware"); the lock and the 1/16
+;      gain need 32 consistent updates (intervals within -8..+7 clocks of the integer period), and
+;      the new start is at the first of the 40 edges (above 16383 clocks at the second, because two
+;      periods are then past the launcher's counter).
+;   3. Reads the estimate with pelper in the documented order hi, int, frac, int, hi and
+;      starts again until both pairs agree (docs/architecture.md: integer, fraction, integer;
+;      hi, integer, fraction, integer, hi from 256 clocks on; this file always reads five,
+;      hi is 0 below 256 clocks). The value is read once.
+;   4. Tick generator: M = 256, k = the fraction (tfm, tfk before tfn, docs/tickgen.md),
+;      N = {hi, int}. From the next rising edge on, every edge restarts the grid (tfn right
+;      after the edge is seen), so the grid is anchored on the last edge of the reference.
+;   5. The reference has stopped when no rising edge comes within 1.5 periods (hart timer:
+;      tsetr V, V = N/2 + N/4 hart ticks of 2 clocks = 1.5 N clocks, waitp.to). Tick 1 of
+;      the last grid is pending then and is dropped (twait.f.nb); tick 2 is still ahead.
+;   6. Response frame: FBITS = 64 bits, 0xAA repeated (1010...10, MSB first), one bit per
+;      twait.f by shout on P5. Bit j (0..63) goes out on tick j + 2 after the last reference
+;      edge, so every bit changes the line: the start edge is the rising edge of bit 0 on
+;      tick 2, bit 63 (0) leaves the line low (idle). Then the generator is stopped and the
+;      firmware starts again from 1.
+;
+; Timing (per hart instruction one tick = 2 clocks; docs/tickgen.md "Precision seen by a
+; hart"): the last reference edge at t reaches pins_s 1 to 2 clocks later, waitp.to REF, 1
+; passes in the first hart clock c after that (c - t in [1, 3)), jz, then tfn in c + 4,
+; which starts the generator at edge s = c + 5. Tick i is pending at s + i N + floor(i k / 256)
+; (docs/tickgen.md "Definition"), twait.f passes in the first hart clock from there (+0 or
+; +1), shout 2 clocks later, and the pin changes at the edge after shout: + 3. So edge i is at
+; t + i (N + k/256) + 9 + (u + b1) + (b2 - phi_i), u + b1 in [0, 2) (input synchronizer phase
+; and hart slot), b2 - phi_i in (-1, 1] (twait.f, docs/tickgen.md +-1 clock): centre t + i P' + 10,
+; within +-2 clocks. test/clkfollow_expect.py has the derivation and the bounds.
+;
+; Limits: period 32 to 32700 clocks (pelper covers 8..32767; below about 30 clocks the 1.5
+; period timeout and the instructions around it do not fit; above 32750 the two period intervals of
+; step 1 are too close to one period in the launcher's counter). High time of the reference at least
+; 4 clocks, low time at least 8. The reference must run at least 2 periods after the 45th
+; edge (with no edge after the read, the generator is not started and the frame would go
+; out at full speed). One read: the rate keeps that read's error, up to 1/16 clock per
+; period (docs/architecture.md).
+.equ REF, 2
+.equ OUT, 1
+.equ AWAY, 2
+.equ EDGES, 40
+.equ FBITS, 64
+
+; r0 N hi, r1 N int, r2 fraction, r3 r4 check bytes then scratch, r5 r6 timeout V (hi, lo),
+; r6 also the edge and bit counter, r7 = 0.
+start:  pelsel REF, 1           ; reference: rising edges on P4
+        low OUT                 ; P5 driven low: idle
+        ldi r7, 0
+        tfn r7, r7              ; generator stopped (soft reset does it too; for the loop back)
+        ldi r6, AWAY
+        waitp REF, 0
+        waitp REF, 1            ; edge 1
+away:   pelsel OUT, 1           ; look away: P5 is low, the launcher sees no edge
+        waitp REF, 0
+        waitp REF, 1            ; edge 2 (4): not seen by the launcher
+        waitp REF, 0
+        pelsel REF, 1           ; back while REF is low: no false edge
+        waitp REF, 1            ; edge 3 (5): two periods after the last one it saw
+        djnz r6, away
+        ldi r6, EDGES
+cnt:    waitp REF, 0
+        waitp REF, 1
+        djnz r6, cnt
+rd:     pelper r4, hi
+        pelper r1, int
+        pelper r2, frac
+        pelper r3, int
+        pelper r0, hi
+        cmp r1, r3
+        jnz rd
+        cmp r0, r4
+        jnz rd
+        ldi r5, 1
+        tfm r5, r7              ; M = 0x100 = 256
+        tfk r7, r7              ; k = the fraction
+        mov r5, r0
+        mov r6, r1
+        shr r5
+        rrc r6                  ; N / 2
+        mov r3, r5
+        mov r4, r6
+        shr r3
+        rrc r4                  ; N / 4
+        add r6, r4
+        adc r5, r3              ; V = N/2 + N/4 hart ticks = 1.5 periods
+fol:    tsetr r5, r6            ; timeout of this edge wait
+        waitp.to REF, 0
+        jz stop
+        waitp.to REF, 1
+        jz stop
+        tfn r0, r1              ; N = {hi, int}: the grid restarts on this edge
+        jmp fol
+stop:   twait.f.nb              ; tick 1 of the last grid is pending: drop it
+        ldi r6, FBITS
+        ldi r3, 0xAA
+fr:     twait.f                 ; tick 2, 3, ...
+        shout r3, OUT
+        djnz r6, fr
+        tfn r7, r7              ; stop the generator
+        jmp start

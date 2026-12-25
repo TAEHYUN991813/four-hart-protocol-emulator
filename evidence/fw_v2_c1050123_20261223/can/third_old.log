@@ -1,0 +1,64 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/can_gen_fix3/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/sdf_env/iverilog13/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/can_gen_fix3/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/can_gen_fix3/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/can_gen_fix3/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/can_gen_fix3/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/can_gen_fix3/test/../src/project.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_core.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_pad.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_tickgen.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_hart_regs.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_ffmem.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_rf.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_shm.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_progmem.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_progmem1k.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_fifo.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_capture.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_hostif.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_pel.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_dly.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_dbg.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_mbist.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_mbist_col.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_pblock.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_pulse.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_frule.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_sym.v /home/th/jane_sim/can_gen_fix3/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_can_gen COCOTB_TESTCASE=test_can_gen_sof_third_bit COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/sdf_env/iverilog13/bin/vvp -M /home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/sdf_env/py310/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797959858
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns WARNING  py.warnings                        /home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/_init.py:102: DeprecationWarning: COCOTB_TESTCASE is deprecated in favor of COCOTB_TEST_FILTER
+                                                          _setup_regression_manager()
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_can_gen.test_can_gen_sof_third_bit (1/1)
+                                                            A node SOF in the third intermission bit is a SOF (Bosch CAN 2.0 Part A 9.1, as
+   180.00ns WARNING  py.warnings                        /home/th/jane_sim/can_gen_fix3/test/test_can_gen.py:229: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(self.dut.p0)
+3809580.00ns INFO     cocotb.tb                          CANG third bit 125 kbit/s, request held False: B ACK True, lost None, records 0x01 0x01
+5338060.00ns WARNING  ..d_bit.test_can_gen_sof_third_bit stuff error at bus bit 47
+                                                         Traceback (most recent call last):
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/regression.py", line 378, in func
+                                                             await with_timeout(f(*args, **kwargs), timeout, self._test.timeout_unit)
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 411, in with_timeout
+                                                             res = await First(timeout_timer, trigger)
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 203, in _wait
+                                                             return completed[0].result()
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                             return cast("Outcome[ResultType]", self._outcome).get()
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                             raise self.error
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 73, in _wait_callback
+                                                             return await trigger
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/task.py", line 493, in __await__
+                                                             return self.result()
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                             return cast("Outcome[ResultType]", self._outcome).get()
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                             raise self.error
+                                                           File "/home/th/jane_sim/can_gen_fix3/test/test_can_gen.py", line 995, in test_can_gen_sof_third_bit
+                                                             f = await rx
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/task.py", line 493, in __await__
+                                                             return self.result()
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                             return cast("Outcome[ResultType]", self._outcome).get()
+                                                           File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                             raise self.error
+                                                           File "/home/th/jane_sim/can_gen_fix3/test/test_can_gen.py", line 343, in model_rx
+                                                             assert v != last, f"stuff error at bus bit {k - 1}"
+                                                         AssertionError: stuff error at bus bit 47
+5338060.00ns WARNING  cocotb.regression                  test_can_gen.test_can_gen_sof_third_bit failed
+5338060.00ns INFO     cocotb.regression                  *************************************************************************************************
+                                                         ** TEST                                     STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         *************************************************************************************************
+                                                         ** test_can_gen.test_can_gen_sof_third_bit   FAIL     5338060.00          86.39      61792.69  **
+                                                         *************************************************************************************************
+                                                         ** TESTS=1 PASS=0 FAIL=1 SKIP=0                       5338060.00          86.40      61781.91  **
+                                                         *************************************************************************************************
+make[1]: *** [/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: results.xml] Error 1
+make[1]: Leaving directory '/home/th/jane_sim/can_gen_fix3/test'
+make: *** [/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2

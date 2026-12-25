@@ -1,0 +1,76 @@
+rm -f results.xml
+"make" -f /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/Makefile results.xml
+make[1]: 디렉터리 '/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_petime' 들어감
+mkdir -p /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_petime/build
+/usr/bin/iverilog -o /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_petime/build/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src -f /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_petime/build/cmds.f  /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/project.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_core.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_hart_regs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_ffmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_progmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_fifo.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_capture.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_host_spi.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_eth_tx.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_eth_rx.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_usb_fs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_pel.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_petime COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_petime/build/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1794500532
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_petime.test_petime_edges (1/7)
+                                                            Thirteen programs at the edges of the rule: the verdict flips with one instruction
+150980.00ns INFO     cocotb.tb                          PETIME first_fit: static {0: 'PASS'}, RTL late flags (0, 0)
+306580.00ns INFO     cocotb.tb                          PETIME first_over: static {0: 'VIOLATION'}, RTL late flags (1, 0)
+457380.00ns INFO     cocotb.tb                          PETIME loop_fit: static {0: 'PASS'}, RTL late flags (0, 0)
+612980.00ns INFO     cocotb.tb                          PETIME loop_over: static {0: 'VIOLATION'}, RTL late flags (1, 0)
+802180.00ns INFO     cocotb.tb                          PETIME pre_fit: static {0: 'PASS'}, RTL late flags (0, 0)
+996180.00ns INFO     cocotb.tb                          PETIME pre_over: static {0: 'VIOLATION'}, RTL late flags (1, 0)
+1142180.00ns INFO     cocotb.tb                          PETIME djnz_fit: static {0: 'PASS'}, RTL late flags (0, 0)
+1288180.00ns INFO     cocotb.tb                          PETIME djnz_over: static {0: 'VIOLATION'}, RTL late flags (1, 0)
+1462980.00ns INFO     cocotb.tb                          PETIME tsetr_call_fit: static {0: 'PASS'}, RTL late flags (0, 0)
+1642580.00ns INFO     cocotb.tb                          PETIME tsetr_call_over: static {0: 'VIOLATION'}, RTL late flags (1, 0)
+1774180.00ns INFO     cocotb.tb                          PETIME no_tset: static {0: 'VIOLATION'}, RTL late flags (1, 0)
+1920180.00ns INFO     cocotb.tb                          PETIME period1_fit: static {0: 'PASS'}, RTL late flags (0, 0)
+2066180.00ns INFO     cocotb.tb                          PETIME period1_over: static {0: 'VIOLATION'}, RTL late flags (1, 0)
+2066180.00ns INFO     cocotb.regression                  test_petime.test_petime_edges passed
+2066180.00ns INFO     cocotb.regression                  running test_petime.test_petime_firmware_pass (2/7)
+                                                             Shipped firmware the checker passes: uart.pe (both harts, bytes both ways) and
+2495900.00ns INFO     cocotb.tb                          PETIME uart.pe: static {0: 'PASS', 1: 'PASS'}, RTL late flags (0, 0)
+3441500.00ns INFO     cocotb.tb                          PETIME apa102.pe HALF 5: static {0: 'PASS'}, RTL late flags (0, 0)
+3441500.00ns INFO     cocotb.regression                  test_petime.test_petime_firmware_pass passed
+3441500.00ns INFO     cocotb.regression                  running test_petime.test_petime_firmware_violations (3/7)
+                                                             Shipped firmware made too fast: the checker rejects each, and the RTL sets the flag.
+4192300.00ns INFO     cocotb.tb                          PETIME apa102.pe HALF 4: static {0: 'VIOLATION'}, RTL late flags (1, 0)
+4192300.00ns INFO     cocotb.tb                          PETIME apa102.pe HALF 4: late twait at source line(s) [115]
+4446700.00ns INFO     cocotb.tb                          PETIME uart.pe BIT 2: static {0: 'VIOLATION'}, RTL late flags (1, 0)
+4730700.00ns INFO     cocotb.tb                          PETIME spi_master.pe HALF 3: static {0: 'VIOLATION'}, RTL late flags (1, 0)
+4730700.00ns INFO     cocotb.regression                  test_petime.test_petime_firmware_violations passed
+4730700.00ns INFO     cocotb.regression                  running test_petime.test_petime_worst_path_spi_master (4/7)
+                                                             spi_master.pe. Before the fix it was a worst-path VIOLATION: the period was set
+5076900.00ns INFO     cocotb.tb                          PETIME spi_master.pe before the fix: VIOLATION; RTL late flag 0 after one transfer, 1 after the second
+5422900.00ns INFO     cocotb.tb                          PETIME spi_master.pe as shipped: PASS; RTL late flag 0 after one transfer, 0 after the second
+5422900.00ns INFO     cocotb.regression                  test_petime.test_petime_worst_path_spi_master passed
+5422900.00ns INFO     cocotb.regression                  running test_petime.test_petime_worst_path_can_tx (5/7)
+                                                             can.pe (hart 1). Before the fix it was a worst-path VIOLATION at its `tdrv: twait`:
+6778500.00ns INFO     cocotb.tb                          PETIME can.pe before the fix: VIOLATION, late twait at line(s) [94]; RTL late flag 0 while idle, 1 after the first transmission
+8148300.00ns INFO     cocotb.tb                          PETIME can.pe as shipped: UNDECIDED, late twait at line(s) []; RTL late flag 0 while idle, 0 after the first transmission
+8148300.00ns INFO     cocotb.regression                  test_petime.test_petime_worst_path_can_tx passed
+8148300.00ns INFO     cocotb.regression                  running test_petime.test_petime_undecided_depends_on_pin (6/7)
+                                                             A waitp between two twaits: UNDECIDED (pin-wait), PASS under --wait-max 10. The RTL
+8278700.00ns INFO     cocotb.tb                          PETIME waitp between twaits: UNDECIDED (pin-wait), PASS with --wait-max 10; RTL late flag 0 with a quick pin, 1 after a slow one
+8278700.00ns INFO     cocotb.regression                  test_petime.test_petime_undecided_depends_on_pin passed
+8278700.00ns INFO     cocotb.regression                  running test_petime.test_petime_worst_path_mil1553_mode_code (7/7)
+                                                             mil1553.pe, hart 1 (RT). Before the fix the checker found one path from `tset RTDLY`
+12785000.01ns INFO     cocotb.tb                          PETIME mil1553.pe before the fix: VIOLATION; RTL late flag 0 after mode code 2 (response 6.02 us), 1 after mode code 16 (response 6.08 us)
+15117460.01ns INFO     cocotb.tb                          PETIME mil1553.pe as shipped: PASS; RTL late flag 0 after mode code 2 (response 6.02 us), 0 after mode code 16 (response 6.04 us)
+15117460.01ns INFO     cocotb.regression                  test_petime.test_petime_worst_path_mil1553_mode_code passed
+15117460.01ns INFO     cocotb.regression                  **************************************************************************************************************
+                                                          ** TEST                                                  STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **************************************************************************************************************
+                                                          ** test_petime.test_petime_edges                          PASS     2066180.00           8.86     233312.41  **
+                                                          ** test_petime.test_petime_firmware_pass                  PASS     1375320.00           7.03     195654.74  **
+                                                          ** test_petime.test_petime_firmware_violations            PASS     1289200.00           6.47     199180.87  **
+                                                          ** test_petime.test_petime_worst_path_spi_master          PASS      692200.00           4.06     170686.36  **
+                                                          ** test_petime.test_petime_worst_path_can_tx              PASS     2725400.00          17.97     151703.93  **
+                                                          ** test_petime.test_petime_undecided_depends_on_pin       PASS      130400.00           0.61     213202.88  **
+                                                          ** test_petime.test_petime_worst_path_mil1553_mode_code   PASS     6838760.00          33.52     204000.59  **
+                                                          **************************************************************************************************************
+                                                          ** TESTS=7 PASS=7 FAIL=0 SKIP=0                                   15117460.01          78.52     192528.70  **
+                                                          **************************************************************************************************************
+make[1]: 디렉터리 '/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_petime' 나감

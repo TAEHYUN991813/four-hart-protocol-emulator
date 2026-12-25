@@ -1,0 +1,35 @@
+# hart 1 이 무엇을 하든 같은 코어의 hart 0 이 같다는 주장의 목록 (hart_iso.py 가 읽음)
+# Hart 0 of a core, whatever hart 1 does: the direction formal/run_formal_iso.sh proves, here with fewer assumptions
+# (the flags and data of the shared blocks may differ in hart 1's clocks).
+split slot soft_rst soft_rst_next inj_hart su_own[0] su_own[1]
+never su_own[0]=1,su_own[1]=1                             # project.v gives {owner, !owner}: one hart owns the Protocol Block
+never su_own[0]=0,su_own[1]=0
+fact ldw_pend ldw_addr[3]                                # a load that still has to write its register belongs to the hart of the clock before
+when ldw_pend ldw_addr                                  # its register, while there is one
+when hp_v hp_out hp_oe hp_mo                              # a write that waits half a clock, while there is one
+channels evf                                             # the event flags, which both harts set and clear on purpose
+same su_own run[0]                                       # the host's: reset, the owner of the Protocol Block, hart 0's run bit
+same pins_in gpi                                         # the pins as the chip samples them
+event pel_fire=1,pel_fire_hart=0 pel_fire_pin pel_fire_val pel_fire_oe      # a launch for this hart; launches for hart 1 are hart 1's, any in each copy
+same_if slot=0 in_empty in_data out_full pin_empty pin_data pout_full tx_busy rx_own rx_done rx_crc_ok rx_len pel_busy     # what the shared blocks show, in hart 0's clocks only
+same_if slot=0 dm_gnt dm_skip dm_io dm_io_rdata dly_rdata evf
+same_if slot=1 dm_rdata                                  # the byte a load of hart 0 asked for a clock earlier
+same_if slot=1 fetch_ins                                 # the instruction word whose address hart 0 gave a clock earlier (claimed below) ...
+same_if soft_rst=1 fetch_ins                             # ... or its first word after a soft reset
+same_if inj_hart=0 inj_req inj_word                      # a word the debugger injects into hart 0
+same_if slot=0,su_own[0]=1 su_rdata su_stall             # the answers of the Protocol Block, when hart 0 owns it
+claim slot u_hart0.pc u_hart0.lr u_hart0.tmr u_hart0.per u_hart0.crc u_hart0.poly u_hart0.frozen u_hart0.z u_hart0.c u_hart0.halted u_hart0.late u_hart0.psc u_hart0.pre
+claim out0_q oe0_q pc0 halted[0] late[0]                 # hart 0's registers, what it drives, its status
+claim u_rf.flat[63:0]                                   # its eight registers
+claim g_tg.u_tg0.n g_tg.u_tg0.cnt g_tg.u_tg0.last g_tg.u_tg0.xc g_tg.u_tg0.k g_tg.u_tg0.m g_tg.u_tg0.acc g_tg.u_tg0.pend g_tg.u_tg0.late   # its tick generator
+claim_if slot=1 hp_v ldw_pend                             # what its last instruction left to do in the clock after it: a .h write, the register of a load
+claim_when slot=1 hp_v hp_out hp_oe hp_mo
+claim_when slot=1 ldw_pend ldw_addr
+claim_if slot=0 ins inj_x                                # the instruction hart 0 executes
+claim_if slot=0,soft_rst=0 fetch_addr
+claim_if soft_rst_next=1 fetch_addr
+claim_if slot=0 in_pop out_push out_data pin_pop pout_push gpo_we sel_we sel_pin sel_pol sel_oe dly_we dly_sel dly_rcal
+claim_if slot=0 dm_req dm_we dm_addr dm_x dm_page dm_wdata rx_arm tx_start tx_len cap_arm cap_stop pel_arm pel_arm_hart pel_arm_pin pel_arm_val pel_arm_off
+claim_if slot=0 su_wr su_rd su_sel
+zero_if slot=1,su_own[0]=1 su_wr su_rd                # hart 1 never reaches the Protocol Block while hart 0 owns it
+zero_if slot=0,su_own[0]=0 su_wr su_rd                # and hart 0 never one that it does not own

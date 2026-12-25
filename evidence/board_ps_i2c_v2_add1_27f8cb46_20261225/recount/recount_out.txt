@@ -1,0 +1,26 @@
+100k: BM_INIT OK ref 299999997 scl asked 100000 got 100267
+100k: detect 50..57 answered 8 of 8 (50 51 52 53 54 55 56 57)
+100k: I2C_PATTERN fill seed 1: equal to fill(1); pattern check of fill(1): 164 distinct values, 25 alias images, 0 of them equal to the data
+100k: I2C_PATTERN written seed 1001: equal to fill(1001); pattern check of fill(1001): 155 distinct values, 25 alias images, 0 of them equal to the data
+100k: first read 256 bytes vs fill(seed 1): equal (NACKed tries 0)
+100k: write: 32 pages acknowledged, 32 pages of 8 at 0x00..0xF8, data vs fill(seed 1001): equal; NACKed tries 62
+100k: second read 256 bytes vs written: equal (NACKed tries 2)
+100k: chip array (board program's line): I2C_CHIP array vs written: equal
+100k: NACKed tries in the whole test (first read + write + second read): 64; the board program's write line (time from its clock): I2C_WRITE 256 bytes in 0.118 s (32 pages; NACKed polls 62)
+400k: BM_INIT OK ref 299999997 scl asked 400000 got 389610
+400k: detect 50..57 answered 8 of 8 (50 51 52 53 54 55 56 57)
+400k: I2C_PATTERN fill seed 2: equal to fill(2); pattern check of fill(2): 157 distinct values, 25 alias images, 0 of them equal to the data
+400k: I2C_PATTERN written seed 1002: equal to fill(1002); pattern check of fill(1002): 158 distinct values, 25 alias images, 0 of them equal to the data
+400k: first read 256 bytes vs fill(seed 2): equal (NACKed tries 0)
+400k: write: 32 pages acknowledged, 32 pages of 8 at 0x00..0xF8, data vs fill(seed 1002): equal; NACKed tries 62
+400k: second read 256 bytes vs written: equal (NACKed tries 2)
+400k: chip array (board program's line): I2C_CHIP array vs written: equal
+400k: NACKed tries in the whole test (first read + write + second read): 64; the board program's write line (time from its clock): I2C_WRITE 256 bytes in 0.092 s (32 pages; NACKed polls 62)
+C1: the PS driver wrote 16 byte(s) in one message at 0x10, acknowledged: yes; data vs fill(3 + 2000)[:16]: equal; NACKed tries 0
+C1: chip array (board program's line): I2C_PG16 chip array vs the 8-byte page roll-over prediction: equal; vs a 16-byte write without roll-over: DIFFERENT at 16 bytes, first 0x10
+C1: block 16 distinct of 16, first 8 vs last 8 differ in all 8
+C1: board program's I2C_PG16_ROLL: chip 0x10..0x17 = 9523a9c552cdefb2, block[8:16] from the generator = 9523a9c552cdefb2, block[0:8] = 3971919dcc3255ac -> the last 8 overwrote the first 8; 0x18..0x1F unchanged
+C2: SDA held low: detect 50..57 answered 0 of 8 (--); BM_TIMEOUT driver did not return in 2 s; read commands sent 1, replies 0, acknowledged 0
+CURRENT 3.3 V mA: [750] (3 samples 2026-12-25 10:04:03 to 2026-12-25 10:06:05)
+CLK start vs end: file DIFFERENT; clock rows 197 197, rates same
+# rc 0

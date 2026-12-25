@@ -1,0 +1,31 @@
+{
+  "run": "controls_int6_5861f2d",
+  "claims": [
+    "C2"
+  ],
+  "proves": "The planted-bug controls of the int6 features (test/controls.sh, names x_, isa3_, dbg_, w11_, r2_tend, r7_) run on the RTL in src/ of the int6 candidate (src tree b737a7a, the src of 5861f2d): each copy with one planted bug is rejected by its test, 57 of 57 caught.",
+  "date": "2026-11-15 01:14:26 to 2026-11-15 01:25:54 (+09:00)",
+  "commit": {
+    "id": "f0ccdb877ae560c7766d0337b6b87257e1017e8f",
+    "branch": "int6_tests2",
+    "note": "src tree b737a7a83cf08271a1d2dfa3cc48ce74ea293646 = 5861f2d:src (the candidate commit; the commits after it on this branch change tests, controls, formal scripts and tools only, not src/). The tests and controls run are those of f0ccdb8: they add the controls x_inj1_during_mbist, x_h_port_full_byte and x_h1_same_bit_xor and their tests (panel 2026-11-15, A5 and A6) to the list of 5861f2d."
+  },
+  "artifact": {
+    "kind": "RTL simulation of copies of src/ with one planted bug each",
+    "simulator": "Icarus Verilog 11.0, cocotb 2.0.1 (07_WT/static_k/.venv3p)",
+    "command": "CTRL_LOG=<dir> bash test/controls.sh 1 '^(x_|isa3_|dbg_|w11_|r2_tend|r7_)' (one control at a time)"
+  },
+  "result": {
+    "summary": "57 of 57 caught, 0 survived or not applied; 11 min 28 s wall clock; controls per test module: test_dbg 15, test_dly 1, test_eeprom93 1, test_int6_cross 15, test_isa2 3, test_isa3 12, test_iss_chip 1, test_iss_diff 1, test_tickgen_chip 8",
+    "pass": 57,
+    "fail": 0
+  },
+  "reproduce": "export CTRL_LOG=$(mktemp -d); bash test/controls.sh 1 '^(x_|isa3_|dbg_|w11_|r2_tend|r7_)'; tools/ctl_apply.sh prints nothing when every sed still applies",
+  "notes": "summary.txt is the script's summary (one line per control); stdout.txt is its output with the CONTROLS_ALL line; run_info.txt has the commit, src tree, start and end. logs.tar.xz holds the make log of every control (cocotb output with the failing assertion). The scratch path of the run is written <scratch>. The machine ran hardening jobs at the same time, so the times are not comparable with other runs.",
+  "files": {
+    "controls_int6_5861f2d/logs.tar.xz": "7feff0070e620912b984747dcc8467ece776281a5224016ee4d441fc05eb0a27",
+    "controls_int6_5861f2d/run_info.txt": "920b5b33da7d46bccbd1bd3ab2f1d5df277250e05376452c6e4a3290b0568a0f",
+    "controls_int6_5861f2d/stdout.txt": "991f51626f138a55dd88616ffb0c36894de2a75bc7de199e7dc190bfeb9d2e23",
+    "controls_int6_5861f2d/summary.txt": "7bd4e2af334115418fd6d9439d737ae4359a13bafcc08a51a831a918824a2138"
+  }
+}

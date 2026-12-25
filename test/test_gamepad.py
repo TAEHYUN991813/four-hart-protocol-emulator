@@ -154,6 +154,7 @@ async def test_pad_nes_snes(dut):
             at_fall += 1
     assert at_fall == 0, "DATA changed after a CLK fall"
     worst = max(lat)
+    assert worst <= 30, worst  # measured 26 clocks (0.52 us); 4 clocks of room, 6 us to the next sample
     cnt = (await mem(b, C_RD))[0]
     assert cnt == 5, f"latch count {cnt}"
     assert await late(b) == (0, 0)

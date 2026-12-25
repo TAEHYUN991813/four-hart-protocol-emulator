@@ -1,0 +1,47 @@
+<!-- PREREG_board_newfw.md 의 추가 등록 1: 첫 시도 NOT_PASS, 결과를 본 뒤 바꾼 입력 음성 판정 규칙(주기 표본 위상)과 무장 전 44-199 재시도, 둘째 시도 r2 의 예측 (sub2, 2026-12-23, r2 실행 전) -->
+# PREREG board_newfw ADD1
+
+## 첫 시도의 결과 (NOT_PASS)
+- 40_BOARD_EVIDENCE_20261119/board_newfw_278a2d1c_20261223_0707/run1: `NEWFW_RUN INCOMPLETE fail [] incomplete ['nf_dmx_univ__in'] invalid ['input control nf_mb_slave256__in']`. 07:23 에 run 1 에서 멈췄고 run 2 는 돌지 않았습니다.
+- 등록대로 나온 것: own 8 행 BOARD_OWN_JUDGE:PASS, 대조 055_jtag_idcode 와 000_abz PASS, 기대값 음성 8 개 모두 FAIL, 입력 음성 nf_spi_mode__in(241804, 예측 241804)과 nf_can_gap125__in(133248, 예측 133248) CONTROL_OK.
+- 어긋난 것 (1) nf_mb_slave256__in: CONTROL_BAD. 판정은 FAIL(불일치 12, 상태 1550/1586, 표본 14,998)이고 첫 불일치가 551,614 로 예측 552,796 과 1,182 clock 다릅니다.
+- 어긋난 것 (2) nf_dmx_univ__in: NOTRUN. ILA 무장 전에 `ERROR: [Labtoolstcl 44-199] No matching targets found on connected servers: localhost` 가 나왔고, 실행기의 재시도는 connect_hw_server 실패만 다뤘습니다.
+- 이 규칙 변경은 첫 시도의 결과를 본 뒤에 한 것입니다.
+
+## 원인 확인 (1)
+- 다시 계산했습니다(지휘의 결론을 그대로 받지 않음). `r2scan/phase_scan.py` 는 mock_capture.py 와 같은 시뮬(같은 replay_29b02a564c1e.vvp, Icarus 11.0), 같은 저장 규칙(값 변화 또는 ila_ts bit 12 상승), 같은 판정 규칙(own_replay_judge_d.py --watch ffff 의 표본 비교와 변화 시각 검사)으로, 주기 표본의 위상(board clock mod 8192) 8192 개 모두에서 첫 불일치를 계산합니다. 캡처의 창 자르기는 모형에 넣지 않았습니다(각 행의 창이 그 행을 덮음).
+- 결과(첫 불일치, 8192 위상):
+  - nf_mb_slave256__in: 위상에 따라 549,257 ~ 555,364, 서로 다른 값 5,609 개. 8192 위상 중 5,608 개는 주기 표본이 먼저 불일치를 보고, 나머지는 변화 표본의 첫 불일치 555,364 입니다. 위상 3932(mock, BASE 0x1C0000A0)는 552,796 으로 등록 예측과 같고, 위상 2750(첫 시도의 보드 캡처, 주기 표본 9 개 모두 2750)은 551,614 로 보드 값과 같습니다. 지휘가 적은 5,602 개, 549,257 ~ 554,858 과는 상한과 개수가 조금 다릅니다(변화 표본의 첫 불일치 555,364 가 상한이 됨).
+  - nf_can_gap125__in: 모든 위상에서 133,248(변화 표본에서 정해짐, 위상과 무관).
+  - nf_dmx_univ__in: 모든 위상에서 280,454(위상과 무관).
+  - nf_spi_mode__in: 시뮬이 가장 길어(780,841 clock) 이 도장 시각에 끝나지 않았습니다. 이 행은 표가 없으므로 r2 에서도 등록된 규칙(rexp/nf_spi_mode__in.predict, 241,804, 4 clock)을 그대로 씁니다. 첫 시도에서 241,804 로 예측과 같았습니다. 계산이 끝나면 결과를 덧붙이되 이 등록의 판정에는 쓰지 않습니다.
+- 같은 위상 표를 linux-mini 와 이 PC 에서 따로 계산해 nf_mb_slave256__in 의 8192 값이 모두 같음을 확인했습니다.
+- 결론: nf_mb_slave256__in 의 CONTROL_BAD 는 칩이 아니라 고정 예측 규칙의 결함입니다. 바꾼 펌웨어가 549,256 뒤로 응답하지 않아 핀이 멈추면, 그 뒤의 첫 불일치는 다음 주기 표본이 정하고, 그 위상은 캡처마다 다릅니다(첫 시도의 다른 캡처: nf_mb_slave256 4261, nf_spi_mode__in 5917, nf_can_gap125__in 1805).
+
+## 바뀐 줄 (등록 파일은 고치지 않고 사본)
+1. `run_replay_newfw_r2_y03.sh` (원본 run_replay_newfw_y03.sh): 입력 음성 판정을 `tools/first_mismatch.py <judge> rexp/<job>.predict` 에서 `tools/first_mismatch_r2.py <judge> rexp/<job>.phase.json <capture.csv> <t0>` 로 바꿨습니다.
+   - 새 도구는 캡처에서 앞 표본과 값이 같은 저장 표본(주기 표본)의 board clock mod 8192 를 첫 불일치 앞 65,536 clock 안에서 읽습니다. 모두 같은 위상이고 3 개 이상이어야 하며, 아니면 CONTROL_BAD 입니다.
+   - 그 위상의 예측을 표(phase_scan.py, 8192 위상)에서 꺼내 4 clock 안에서 비교합니다. 허용 폭 4 와 "판정은 FAIL 이어야 함" 은 그대로입니다.
+2. 같은 사본에서 ILA 무장 전 재시도의 조건에 `Labtoolstcl 44-199` 를 더했습니다. 최대 3 회, 5 초 간격, 횟수는 03_logs/retry.log 에 남습니다. 무장(ARMED) 뒤에는 재시도하지 않습니다(ARMED 를 먼저 보고 빠져나가는 구조 그대로).
+3. `run_board_newfw_r2.sh` (원본 run_board_newfw.sh): 등록 해시 검사에 SHA256SUMS_board_newfw_r2.txt 를 더하고, 이 ADD1 의 도장이 없으면 멈추며, 행 실행기를 r2 사본으로 부릅니다.
+4. 표(rexp/<job>.phase.json)가 있는 행만 새 규칙을 쓰고, 없는 행(nf_spi_mode__in)은 등록 규칙을 씁니다.
+5. 새 파일: tools/first_mismatch_r2.py, r2scan/phase_scan.py, rexp/<job>.phase.json 3 개(nf_mb_slave256__in, nf_can_gap125__in, nf_dmx_univ__in), 보드 사슬이 부르는 NEWFW_R2_GO.
+
+## 새 규칙의 음성 시험 (첫 시도의 캡처, 보드 접속 없음)
+1. nf_mb_slave256__in 보드 캡처에 맞는 위상(캡처에서 읽은 2750): CONTROL_OK, 551,614 대 551,614.
+2. 같은 캡처에 틀린 위상을 강제(mock 의 3932): CONTROL_BAD, 551,614 대 552,796.
+3. 바꾸지 않은 펌웨어의 캡처(nf_mb_slave256, nf_can_gap125)를 입력 음성 표로 판정: 둘 다 CONTROL_BAD(판정이 PASS 라 FAIL 조건을 못 지킴).
+4. nf_mb_slave256__in 캡처를 다른 행의 표(nf_can_gap125__in)로 판정: CONTROL_BAD, 551,614 대 133,248.
+
+## 첫 시도를 새 규칙으로 다시 판정한 값 (참고, PASS 로 세지 않음)
+- nf_spi_mode__in: CONTROL_OK(등록 규칙 그대로, 241,804).
+- nf_can_gap125__in: CONTROL_OK(위상 1805, 133,248 대 133,248).
+- nf_mb_slave256__in: CONTROL_OK(위상 2750, 551,614 대 551,614).
+- nf_dmx_univ__in: NOTRUN 그대로(캡처 없음).
+- 그래서 첫 시도는 새 규칙으로도 INCOMPLETE 이고, 위 값은 참고일 뿐 PASS 로 세지 않습니다.
+
+## 새 예측 (r2)
+- 두 실행 모두 PASS 로 예측합니다. 입력 음성 네 개는 각 캡처의 주기 표본 위상에서 표가 주는 첫 불일치와 4 clock 안에서 같을 것으로 예측합니다. 판정 기준, 행, 비트(278a2d1c), 감시 규칙은 본 등록 그대로입니다.
+
+## 해시
+- SHA256SUMS_board_newfw_r2.txt (OTS 는 이 ADD1 과 함께)

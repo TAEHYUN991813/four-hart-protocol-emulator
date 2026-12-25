@@ -1,0 +1,7 @@
+ILA capture ila_eth_gui.csv (bit 0eeefc8d, 10BASE-T transmit, 10 Mbit/s Manchester = 5 ILA samples per bit at 50 MHz, trigger pad_in[1] (TD-) = 1 at sample 500)
+TD+ = pad_in[0], TD- = pad_in[1]; 1,000 edges on each from sample 500 to 3555
+decoded from TD+ (second half of each bit cell, bytes LSB first): preamble 7 x 55, SFD d5
+destination ff:ff:ff:ff:ff:ff, source 02:00:00:00:00:01, type 0800 (IPv4), UDP <private address>:9999 -> 255.255.255.255:9999
+UDP payload "PE chip 10BASE-T #0000"
+64 frame bytes, FCS 0x422F80DE = CRC-32 computed over them (matches); the frame ends near sample 3540, then TP_IDL
+PC side in the same session: pe_demo.py eth 20 twice; run 1 with the PC link down at the start: 19 of 20 captured (#0000 missed while eno1 had no carrier, NIC RX errors 0); run 2 with the link up: 20 of 20 (#0000..#0019)

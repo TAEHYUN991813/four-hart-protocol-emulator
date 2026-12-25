@@ -1,0 +1,54 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/../src/project.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/../src/pe_core.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/../src/pe_pad.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/../src/pe_tickgen.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/../src/pe_hart_regs.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/../src/pe_ffmem.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/../src/pe_rf.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/../src/pe_shm.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/../src/pe_progmem.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/../src/pe_progmem1k.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/../src/pe_fifo.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/../src/pe_capture.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/../src/pe_hostif.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/../src/pe_pel.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/../src/pe_dly.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/../src/pe_dbg.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/../src/pe_mbist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/../src/pe_mbist_col.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/../src/pe_pblock.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/../src/pe_pulse.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/../src/pe_frule.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/../src/pe_sym.v /home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_tm1638 COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798032131
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_tm1638.test_tm1638_model (1/6)
+                                                            The model alone against its source (key byte layout, instruction decoding, each
+     0.00ns INFO     cocotb.tb                          TM1638_MODEL SELFTEST PASS
+     0.00ns INFO     cocotb.regression                  test_tm1638.test_tm1638_model passed
+     0.00ns INFO     cocotb.regression                  running test_tm1638.test_tm1638_display (2/6)
+                                                            VI note and X (1): clear the 16 display bytes, write 0..7 to the eight grids
+   180.00ns WARNING  py.warnings                        /home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/test_tm1638.py:75: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(line)
+   180.00ns WARNING  py.warnings                        /home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test/test_tm1638.py:81: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(sig)
+2490780.00ns INFO     cocotb.tb                          tm1638 display: 19 transfers, shortest CLK period 1199.9999999998836 ns
+2515400.00ns INFO     cocotb.regression                  test_tm1638.test_tm1638_display passed
+2515400.00ns INFO     cocotb.regression                  running test_tm1638.test_tm1638_fixed_and_control (3/6)
+                                                             5.1 B2 and X (2): fixed address writes to 0FH and 00H; 5.3 the pulse widths 1/16
+3946820.00ns INFO     cocotb.regression                  test_tm1638.test_tm1638_fixed_and_control passed
+3946820.00ns INFO     cocotb.regression                  running test_tm1638.test_tm1638_keys (4/6)
+                                                             VIII Figure (4): no key, then K1 on KS1 (BYTE1 B2), K3 on KS2 (BYTE1 B4), K2 on KS5
+5338820.00ns INFO     cocotb.tb                          tm1638 keys: [([], [160, 0, 0, 0, 0]), ([(1, 1)], [160, 4, 0, 0, 0]), ([(3, 2)], [160, 16, 0, 0, 0]), ([(2, 5)], [160, 0, 0, 2, 0]), ([(1, 8), (2, 8)], [160, 0, 0, 0, 96]), ([(1, 1), (2, 5), (3, 2), (3, 7)], [160, 20, 0, 2, 1])]; shortest Twait 2400.0 ns
+5363440.00ns INFO     cocotb.regression                  test_tm1638.test_tm1638_keys passed
+5363440.00ns INFO     cocotb.regression                  running test_tm1638.test_tm1638_slow_dio (5/6)
+                                                             XII Switching Characteristics: the device's DIO output at its slowest, 300 ns after
+6259260.00ns INFO     cocotb.regression                  test_tm1638.test_tm1638_slow_dio passed
+6259260.00ns INFO     cocotb.regression                  running test_tm1638.test_tm1638_stb_idle (6/6)
+                                                             IV: when STB is high, CLK is ignored and the bus is idle: after the requests above
+7214860.00ns INFO     cocotb.regression                  test_tm1638.test_tm1638_stb_idle passed
+7214860.00ns INFO     cocotb.regression                  ***************************************************************************************************
+                                                         ** TEST                                       STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         ***************************************************************************************************
+                                                         ** test_tm1638.test_tm1638_model               PASS           0.00           0.01          0.00  **
+                                                         ** test_tm1638.test_tm1638_display             PASS     2515400.00          66.63      37754.10  **
+                                                         ** test_tm1638.test_tm1638_fixed_and_control   PASS     1431420.00          32.69      43782.14  **
+                                                         ** test_tm1638.test_tm1638_keys                PASS     1416620.00          29.19      48532.21  **
+                                                         ** test_tm1638.test_tm1638_slow_dio            PASS      895820.00          14.17      63199.14  **
+                                                         ** test_tm1638.test_tm1638_stb_idle            PASS      955600.00          18.54      51532.74  **
+                                                         ***************************************************************************************************
+                                                         ** TESTS=6 PASS=6 FAIL=0 SKIP=0                         7214860.00         161.25      44744.35  **
+                                                         ***************************************************************************************************
+make[1]: Leaving directory '/home/th/jane_sim/runs/newfw_sub2/mods/test_tm1638/test'

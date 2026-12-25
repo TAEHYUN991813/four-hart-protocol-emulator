@@ -1,0 +1,46 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/../src/project.v /home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/../src/pe_core.v /home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/../src/pe_pad.v /home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/../src/pe_tickgen.v /home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/../src/pe_hart_regs.v /home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/../src/pe_ffmem.v /home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/../src/pe_rf.v /home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/../src/pe_shm.v /home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/../src/pe_progmem.v /home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/../src/pe_progmem1k.v /home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/../src/pe_fifo.v /home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/../src/pe_capture.v /home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/../src/pe_hostif.v /home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/../src/pe_pel.v /home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/../src/pe_dly.v /home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/../src/pe_dbg.v /home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/../src/pe_mbist.v /home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/../src/pe_mbist_col.v /home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/../src/pe_pblock.v /home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/../src/pe_pulse.v /home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/../src/pe_frule.v /home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/../src/pe_sym.v /home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_mdio COCOTB_TESTCASE= COCOTB_TEST_FILTER=\.test_mdio_phy_speed$ COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798022301
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_mdio.test_mdio_phy_speed (1/1)
+                                                            The chip PHY against the STA model: MDC 2.5 MHz with high/low 200/200, 160/240 and
+   180.00ns WARNING  py.warnings                        /home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/test_mdio.py:121: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(line)
+   180.00ns WARNING  py.warnings                        /home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test/test_mdio.py:127: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(oe)
+1874120.00ns INFO     cocotb.tb                          MDIO PHY speed: MDC 2.50 MHz (high 200 ns, low 200 ns): pass
+3748040.00ns INFO     cocotb.tb                          MDIO PHY speed: MDC 2.50 MHz (high 160 ns, low 240 ns): pass
+5621960.00ns INFO     cocotb.tb                          MDIO PHY speed: MDC 2.50 MHz (high 240 ns, low 160 ns): pass
+7477680.00ns INFO     cocotb.tb                          MDIO PHY speed: MDC 2.78 MHz (high 180 ns, low 180 ns): pass
+9315200.00ns INFO     cocotb.tb                          MDIO PHY speed: MDC 3.12 MHz (high 160 ns, low 160 ns): pass
+11134520.00ns INFO     cocotb.tb                          MDIO PHY speed: MDC 3.57 MHz (high 140 ns, low 140 ns): pass
+12935640.00ns INFO     cocotb.tb                          MDIO PHY speed: MDC 4.17 MHz (high 120 ns, low 120 ns): FAIL
+14718560.00ns INFO     cocotb.tb                          MDIO PHY speed: MDC 5.00 MHz (high 100 ns, low 100 ns): FAIL
+16592480.00ns INFO     cocotb.tb                          MDIO PHY hold: MDIO changed 120 ns after the rising edge: pass
+18466400.00ns INFO     cocotb.tb                          MDIO PHY hold: MDIO changed 100 ns after the rising edge: pass
+20340320.00ns INFO     cocotb.tb                          MDIO PHY hold: MDIO changed 80 ns after the rising edge: pass
+22214240.00ns INFO     cocotb.tb                          MDIO PHY hold: MDIO changed 70 ns after the rising edge: FAIL
+24088160.00ns INFO     cocotb.tb                          MDIO PHY hold: MDIO changed 60 ns after the rising edge: FAIL
+25962080.00ns INFO     cocotb.tb                          MDIO PHY hold: MDIO changed 50 ns after the rising edge: FAIL
+27836000.00ns INFO     cocotb.tb                          MDIO PHY hold: MDIO changed 40 ns after the rising edge: FAIL
+27860600.00ns INFO     cocotb.regression                  test_mdio.test_mdio_phy_speed passed
+27860600.00ns INFO     cocotb.regression                  ***************************************************************************************
+                                                          ** TEST                           STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ***************************************************************************************
+                                                          ** test_mdio.test_mdio_phy_speed   PASS    27860600.00         588.62      47332.25  **
+                                                          ***************************************************************************************
+                                                          ** TESTS=1 PASS=1 FAIL=0 SKIP=0            27860600.00         588.63      47331.58  **
+                                                          ***************************************************************************************
+make[1]: Leaving directory '/home/th/jane_sim/runs/asrt_sub2/mods/test_mdio/test'

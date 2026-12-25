@@ -1,0 +1,39 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext' 들어감
+mkdir -p sim_build
+/usr/bin/iverilog -o sim_build/sim.vvp -s tb_ext -g2012 -I/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../src -DCTRL_GPO0_OPEN -f sim_build/cmds.f  /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../src/pe_capture.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../src/pe_core.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../src/pe_eth_rx.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../src/pe_eth_tx.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../src/pe_ffmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../src/pe_fifo.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../src/pe_hart_regs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../src/pe_host_spi.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../src/pe_pel.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../src/pe_progmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../src/pe_usb_fs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../src/project.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../fpga/common/RM_IHPSG13_1P_512x16_c2_bm_bist_fpga.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/../../../fpga/zcu104/zcu104_pe_ext_top.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/xilinx_stubs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext/tb_ext.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_ext_top COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb_ext TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /home/th/.local/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/sim.vvp   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1794501135
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/.local/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/dash/testing/plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+                                                        Please use the pytest.hookimpl(tryfirst=True) decorator instead
+                                                         to configure the hooks.
+                                                         See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+                                                          @pytest.mark.tryfirst
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_ext_top.test_ext_top_bringup_j55 (1/3)
+ 82143.09ns INFO     cocotb.tb_ext                      BRINGUP [PASS] id        chip ID 0x50, reset state, STATUS 00 00 00 00 00 50 00 00 00 00 00 (this RTL has no revision byte)
+435333.72ns INFO     cocotb.tb_ext                      BRINGUP [FAIL] gpio      gpi bits in error: none (ui[3+n]); gpo bits in error: 0 (uo[2+n])
+435333.72ns INFO     cocotb.tb_ext                      BRINGUP        hint: a pin stuck or not connected; uo[6], uo[7] carry TD+/TD- only when ETH_CFG bit 0 is set
+444955.64ns INFO     cocotb.tb_ext                      BRINGUP bring-up: 1 PASS, 1 FAIL, 0 SKIP
+444955.64ns INFO     cocotb.tb_ext                      CONTROL gpo0_open: {'id': 'PASS', 'gpio': 'FAIL'}
+444955.64ns INFO     cocotb.regression                  test_ext_top.test_ext_top_bringup_j55 passed
+444955.64ns INFO     cocotb.regression                  skipping test_ext_top.test_ext_top_bringup_uio (2/3)
+444955.64ns INFO     cocotb.regression                  skipping test_ext_top.test_ext_top_reset (3/3)
+444955.64ns INFO     cocotb.regression                  ***********************************************************************************************
+                                                        ** TEST                                   STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ***********************************************************************************************
+                                                        ** test_ext_top.test_ext_top_bringup_j55   PASS      444955.64           6.29      70744.35  **
+                                                        ** test_ext_top.test_ext_top_bringup_uio   SKIP           0.00           0.00          -.--  **
+                                                        ** test_ext_top.test_ext_top_reset         SKIP           0.00           0.00          -.--  **
+                                                        ***********************************************************************************************
+                                                        ** TESTS=3 PASS=1 FAIL=0 SKIP=2                      444955.64           6.29      70715.27  **
+                                                        ***********************************************************************************************
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/fpga/sim/ext' 나감

@@ -1,0 +1,101 @@
+rm -f results.xml
+"make" -f /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/Makefile results.xml
+make[1]: 디렉터리 '/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_symmetry' 들어감
+mkdir -p /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_symmetry/build
+/usr/bin/iverilog -o /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_symmetry/build/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src -f /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_symmetry/build/cmds.f  /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/project.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_core.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_hart_regs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_ffmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_progmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_fifo.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_capture.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_host_spi.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_eth_tx.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_eth_rx.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_usb_fs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_pel.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_symmetry COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_symmetry/build/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1794500849
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_symmetry.test_sym_uart (1/11)
+                                                            UART 8N1 transmitter (uart.pe hart 0 part), four bytes from the FIFO.
+150780.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/test_symmetry.py:66: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(sig)
+1818180.00ns INFO     cocotb.tb                          SYM uart.pe: hart 0 22 pin changes, hart 1 22, fifo [] / [], late 0 / 0
+1818180.00ns INFO     cocotb.tb                          SYM uart.pe: shift d = -1 clock(s), first change at 241
+1818180.00ns INFO     cocotb.tb                          SYM uart.pe: PASS, 22 pin changes equal after a move of -1
+1818180.00ns INFO     cocotb.regression                  test_symmetry.test_sym_uart passed
+1818180.00ns INFO     cocotb.regression                  running test_symmetry.test_sym_spi_master (2/11)
+                                                             SPI master mode 0, three bytes out, MISO floats high.
+3581180.00ns INFO     cocotb.tb                          SYM spi_master.pe: hart 0 63 pin changes, hart 1 63, fifo ['0xff', '0xff', '0xff'] / ['0xff', '0xff', '0xff'], late 0 / 0
+3581180.00ns INFO     cocotb.tb                          SYM spi_master.pe: shift d = -1 clock(s), first change at 241
+3581180.00ns INFO     cocotb.tb                          SYM spi_master.pe: PASS, 63 pin changes equal after a move of -1
+3581180.00ns INFO     cocotb.regression                  test_symmetry.test_sym_spi_master passed
+3581180.00ns INFO     cocotb.regression                  running test_symmetry.test_sym_i2c_master (3/11)
+                                                             I2C master write to 0x42; no target, so the address is not acknowledged.
+5921380.00ns INFO     cocotb.tb                          SYM i2c_master.pe: hart 0 29 pin changes, hart 1 29, fifo ['0xee'] / ['0xee'], late 0 / 0
+5921380.00ns INFO     cocotb.tb                          SYM i2c_master.pe: shift d = -1 clock(s), first change at 307
+5921380.00ns INFO     cocotb.tb                          SYM i2c_master.pe: PASS, 29 pin changes equal after a move of -1
+5921380.00ns INFO     cocotb.regression                  test_symmetry.test_sym_i2c_master passed
+5921380.00ns INFO     cocotb.regression                  running test_symmetry.test_sym_ws2812 (4/11)
+                                                             WS2812B one LED (G, R, B) through the frame buffer, latch time and answer.
+8388380.00ns INFO     cocotb.tb                          SYM ws2812.pe: hart 0 50 pin changes, hart 1 50, fifo ['0x3'] / ['0x3'], late 0 / 0
+8388380.00ns INFO     cocotb.tb                          SYM ws2812.pe: shift d = -1 clock(s), first change at 241
+8388380.00ns INFO     cocotb.tb                          SYM ws2812.pe: PASS, 50 pin changes equal after a move of -1
+8388380.00ns INFO     cocotb.regression                  test_symmetry.test_sym_ws2812 passed
+8388380.00ns INFO     cocotb.regression                  running test_symmetry.test_sym_jtag_idcode (5/11)
+                                                             JTAG TAP reset and IDCODE read (TDO floats high).
+10272980.00ns INFO     cocotb.tb                          SYM jtag_idcode.pe: hart 0 90 pin changes, hart 1 90, fifo ['0xff', '0xff', '0xff', '0xff'] / ['0xff', '0xff', '0xff', '0xff'], late 0 / 0
+10272980.00ns INFO     cocotb.tb                          SYM jtag_idcode.pe: shift d = -1 clock(s), first change at 241
+10272980.00ns INFO     cocotb.tb                          SYM jtag_idcode.pe: PASS, 90 pin changes equal after a move of -1
+10272980.00ns INFO     cocotb.regression                  test_symmetry.test_sym_jtag_idcode passed
+10272980.00ns INFO     cocotb.regression                  running test_symmetry.test_sym_swd_host (6/11)
+                                                              SWD line reset, JTAG-to-SWD, DPIDR read with no target (ACK 7).
+12773580.01ns INFO     cocotb.tb                          SYM swd_host.pe: hart 0 378 pin changes, hart 1 378, fifo ['0xff', '0xff', '0xff', '0xff'] / ['0xff', '0xff', '0xff', '0xff'], late 0 / 0
+12773580.01ns INFO     cocotb.tb                          SYM swd_host.pe: shift d = -1 clock(s), first change at 241
+12773580.01ns INFO     cocotb.tb                          SYM swd_host.pe: PASS, 378 pin changes equal after a move of -1
+12773580.01ns INFO     cocotb.regression                  test_symmetry.test_sym_swd_host passed
+12773580.01ns INFO     cocotb.regression                  running test_symmetry.test_sym_dshot (7/11)
+                                                              DShot600 frame for value 0x5A3 (throttle with telemetry bit).
+16132580.01ns INFO     cocotb.tb                          SYM dshot.pe: hart 0 33 pin changes, hart 1 33, fifo [] / [], late 0 / 0
+16132580.01ns INFO     cocotb.tb                          SYM dshot.pe: shift d = -1 clock(s), first change at 245
+16132580.01ns INFO     cocotb.tb                          SYM dshot.pe: PASS, 33 pin changes equal after a move of -1
+16132580.01ns INFO     cocotb.regression                  test_symmetry.test_sym_dshot passed
+16132580.01ns INFO     cocotb.regression                  running test_symmetry.test_sym_usb_ls (8/11)
+                                                              USB low-speed ACK handshake packet (SYNC, PID, EOP).
+18647580.01ns INFO     cocotb.tb                          SYM usb_ls.pe: hart 0 18 pin changes, hart 1 18, fifo [] / [], late 0 / 0
+18647580.01ns INFO     cocotb.tb                          SYM usb_ls.pe: shift d = -1 clock(s), first change at 257
+18647580.01ns INFO     cocotb.tb                          SYM usb_ls.pe: PASS, 18 pin changes equal after a move of -1
+18647580.01ns INFO     cocotb.regression                  test_symmetry.test_sym_usb_ls passed
+18647580.01ns INFO     cocotb.regression                  running test_symmetry.test_sym_onewire (9/11)
+                                                              1-Wire reset with no device, then one byte (Skip ROM) written.
+24639380.01ns INFO     cocotb.tb                          SYM onewire.pe: hart 0 19 pin changes, hart 1 19, fifo ['0x1'] / ['0x1'], late 0 / 0
+24639380.01ns INFO     cocotb.tb                          SYM onewire.pe: shift d = -1 clock(s), first change at 255
+24639380.01ns INFO     cocotb.tb                          SYM onewire.pe: PASS, 19 pin changes equal after a move of -1
+24639380.01ns INFO     cocotb.regression                  test_symmetry.test_sym_onewire passed
+24639380.01ns INFO     cocotb.regression                  running test_symmetry.test_sym_wiegand (10/11)
+                                                              Wiegand 26-bit reader message, short pulses (PW 1 us, period 4 us), CRC as parity.
+28167180.01ns INFO     cocotb.tb                          SYM wiegand.pe: hart 0 53 pin changes, hart 1 53, fifo ['0x0'] / ['0x0'], late 0 / 0
+28167180.01ns INFO     cocotb.tb                          SYM wiegand.pe: shift d = -1 clock(s), first change at 371
+28167180.01ns INFO     cocotb.tb                          SYM wiegand.pe: PASS, 53 pin changes equal after a move of -1
+28167180.01ns INFO     cocotb.regression                  test_symmetry.test_sym_wiegand passed
+28167180.01ns INFO     cocotb.regression                  running test_symmetry.test_sym_crc (11/11)
+                                                              CRC-16/CCITT of "123" with the crc instruction; no pin, two bytes out.
+29864580.01ns INFO     cocotb.tb                          SYM crc.pe: hart 0 1 pin changes, hart 1 1, fifo ['0x5b', '0xce'] / ['0x5b', '0xce'], late 0 / 0
+29864580.01ns INFO     cocotb.tb                          SYM crc.pe: shift d = -1 clock(s), first change at 283
+29864580.01ns INFO     cocotb.tb                          SYM crc.pe: PASS, 1 pin changes equal after a move of -1
+29864580.01ns INFO     cocotb.regression                  test_symmetry.test_sym_crc passed
+29864580.01ns INFO     cocotb.regression                  ********************************************************************************************
+                                                          ** TEST                                STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ********************************************************************************************
+                                                          ** test_symmetry.test_sym_uart          PASS     1818180.00           8.38     216937.25  **
+                                                          ** test_symmetry.test_sym_spi_master    PASS     1763000.00           7.82     225438.62  **
+                                                          ** test_symmetry.test_sym_i2c_master    PASS     2340200.00          10.06     232605.61  **
+                                                          ** test_symmetry.test_sym_ws2812        PASS     2467000.00          12.25     201446.67  **
+                                                          ** test_symmetry.test_sym_jtag_idcode   PASS     1884600.00           8.59     219284.31  **
+                                                          ** test_symmetry.test_sym_swd_host      PASS     2500600.00          10.85     230551.93  **
+                                                          ** test_symmetry.test_sym_dshot         PASS     3359000.00          14.30     234828.66  **
+                                                          ** test_symmetry.test_sym_usb_ls        PASS     2515000.00          10.96     229477.34  **
+                                                          ** test_symmetry.test_sym_onewire       PASS     5991800.00          27.53     217660.21  **
+                                                          ** test_symmetry.test_sym_wiegand       PASS     3527800.00          14.51     243125.45  **
+                                                          ** test_symmetry.test_sym_crc           PASS     1697400.00           7.68     221106.59  **
+                                                          ********************************************************************************************
+                                                          ** TESTS=11 PASS=11 FAIL=0 SKIP=0               29864580.01         132.94     224653.88  **
+                                                          ********************************************************************************************
+make[1]: 디렉터리 '/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_symmetry' 나감

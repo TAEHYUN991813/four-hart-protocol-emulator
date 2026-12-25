@@ -331,7 +331,7 @@ class Rig:
             busy = [x for x in marks if t - self.guard < x < t + dur + self.guard]
             if not busy:
                 return
-            await Timer(max(busy) + self.guard - t + 1, unit="ns")
+            await Timer(round((max(busy) + self.guard - t + 1) * 1000), unit="ps")
 
     async def settle(self):
         """Let the firmware act on the last operation (one base period), then check."""
@@ -402,12 +402,13 @@ class Rig:
             self.m.advance(now_ns())
             te = self.m.next_end()
             assert te is not None, "no conversion scheduled"
-            await Timer(te + self.guard - now_ns(), unit="ns")
+            await Timer(round((te + self.guard - now_ns()) * 1000), unit="ps")
             self.m.advance(now_ns())
 
     async def until(self, t_abs):
-        if t_abs > now_ns():
-            await Timer(t_abs - now_ns(), unit="ns")
+        d = round((t_abs - now_ns()) * 1000)     # whole ps: a float ns difference may not fit the 1 ps grid
+        if d > 0:
+            await Timer(d, unit="ps")
         self.m.advance(now_ns())
 
     async def alert_edge(self, low, timeout_ns):
@@ -418,7 +419,7 @@ class Rig:
             for t, v in self.edges[n0:]:
                 if v == low:
                     return t
-            await Timer(min(10000, t_end - now_ns()) or 1, unit="ns")
+            await Timer(max(1, round(min(10000, t_end - now_ns()) * 1000)), unit="ps")
         return None
 
 
@@ -716,6 +717,65 @@ async def test_tmp102_interrupt_and_alert_response(dut):
     await r.conversions(1)
     await r.read(0, what="first conversion after reset")
     dut._log.info(f"TMP102 interrupt and alert response pass: {r.checks} comparisons with the model")
+
+
+@cocotb.test(timeout_time=1500, timeout_unit="ms")
+@no_late_at_end
+async def test_tmp102_read_across_conversion_end(dut):
+    """A temperature read (pointer 0, MSB then LSB) whose conversion end falls anywhere in
+    the read, scaled time, 8 Hz: the input alternates between 7FF0h and 0010h, one new value
+    per conversion (inputs 7FF0h and 0008h in the 13-bit input format, which the 12-bit result
+    format holds as 7FF0h and 0010h, both read once through the model first), and each read starts at one of 21 offsets from 150 us before to 30 us after
+    the conversion end that takes the new value (a read lasts about 120 us). The two bytes of
+    one read must be one result (6.3.5, Figure 6-7: the bytes of a read are the register's),
+    the old or the new one, never the MSB of one and the LSB of the other. Every read and its
+    offset is printed as a 'TMP102 midread' line, with 'between' when hart 1 stored the new MSB
+    (data memory byte 1, seen in the SRAM model) after the SCL fall that starts the MSB and before
+    the one that starts the LSB: the reads in which the firmware before 2026-12-23 sent one byte
+    of each result. Their number is printed too, so a pass with no such read is not taken for one."""
+    from cocotb.triggers import ClockCycles
+    mem = dut.user_project.u_shm.u_sram.u_sram.i_SRAM_1P_behavioral_bm_bist.memory
+
+    async def store_time(out):
+        w0 = int(mem[0].value)
+        while True:
+            await ClockCycles(dut.clk, 25)
+            w = int(mem[0].value)
+            if (w & 0xFF) != (w0 & 0xFF):                 # TH is byte 1: the low byte of word 0
+                out.append(now_ns())
+                return
+    r = await Rig(dut, SCALED).start()
+    await r.write(1, [0x60, (3 << 6) | 0x20])           # CR = 11: 8 Hz
+    inputs, vals = (0x7FF0, 0x0008), (0x7FF0, 0x0010)
+    for x, v in zip(inputs[::-1], vals[::-1]):
+        await r.temp(x=x)
+        await r.conversions(2)
+        assert await r.read(ptr=0, what="result of the input") == v
+    cur, rows, mixed, n_between = vals[0], [], [], 0
+    for off in range(-150_000, 30_001, 9_000):
+        new = vals[1] if cur == vals[0] else vals[0]
+        await r.conversions(1)                           # just after an end: the next is one period away
+        await r.temp(x=inputs[vals.index(new)])          # taken at the next conversion end
+        te = r.m.next_end()
+        await r.until(te + off)
+        n0, st = len(r.mon.ev), []
+        watch = cocotb.start_soon(store_time(st))
+        acks, out = await r.c.read(ADDR, 2, ptr=0)
+        watch.cancel()
+        ev = r.mon.ev[n0 - 1:]
+        falls = [b[0] for a, b in zip(ev, ev[1:]) if a[1] == 1 and b[1] == 0]
+        between = bool(st) and len(falls) >= 18 and falls[-18] < st[0] < falls[-9]
+        assert acks == [True] * len(acks), (off, acks)
+        got = (out[0] << 8) | out[1]
+        rows.append(f"{off / 1e3:+.0f} us {got:04X} ({'old' if got == cur else 'new' if got == new else 'MIX'}"
+                    f"{', between' if between else ''})")
+        n_between += between
+        if got not in (cur, new):
+            mixed.append((off, f"{got:04X}", f"old {cur:04X}", f"new {new:04X}"))
+        cur = new
+    dut._log.info("TMP102 midread " + "; ".join(rows))
+    dut._log.info(f"TMP102 midread: {n_between} of {len(rows)} reads had the store of the new MSB between the two bytes")
+    assert not mixed, f"reads that mix two results: {mixed}"
 
 
 @cocotb.test(timeout_time=2500, timeout_unit="ms")

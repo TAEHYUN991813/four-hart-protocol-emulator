@@ -1,0 +1,70 @@
+; HDQ 한 선 버스(P0)의 device 역할: data memory 의 128 개 레지스터를 host 의 read 와 write 에 내주는 펌웨어
+; SPDX-License-Identifier: Apache-2.0
+; Source: TI SLUA408A, Table 1 (p. 4), Break (p. 2). One hart, open drain: only `low` and `rel`
+; touch the pin.
+;
+; Register a is byte a of the data memory (ldx/stx page 0). Bits least-significant first.
+; A host bit is sampled 75 us after its fall; a line still low 167 us after a fall is a break.
+; The response watches the line whenever the chip does not pull it: any low of the host ends it.
+; After a break the next command starts with no bits received.
+; Timer unit 4 ticks = 160 ns: 1 us = 6.25 units. Times count from the fall of the bit.
+
+        .equ HDQ, 0
+        .equ T_SMP, 469         ;  75 us  sample of a host bit      (1 up to 50, 0 from 100)
+        .equ T_BRK, 575         ; +92 us = 167, still low: a break  (0 up to 145, break from 190)
+        .equ T_NEXT, 331        ; +53 us = 220, t(RSPS) and t(CYCD) (190 to 320, 190 to 250)
+        .equ T_ONE, 256         ;  41 us  low of a 1                (32 to 50)
+        .equ T_ZERO, 450        ; +72 us = 113, low of a 0          (80 to 145)
+        .equ T_R1, 788          ; +126 us = 167 after a 1
+        .equ T_R0, 338          ; +54 us = 167 after a 0
+
+; r1 byte received, r2 register address, r4 bit count, r5 byte to send, r0 mask
+
+        tpre 2
+        ldi r0, 0x7F
+brk:    waitp HDQ, 1            ; end of a break, or of any low that ended a response
+cmd:    call byte
+        mov r2, r1
+        and r2, r0
+        shl r1                  ; C = R/W
+        jnc read
+        call byte
+        stx r1, 0:[r2]          ; only after all eight bits
+        jmp cmd
+
+; The timer still runs to 167 us after the fall of the R/W bit.
+read:   ldx r5, 0:[r2]
+        ldi r4, 8
+resp:   waitp.to HDQ, 0         ; up to 167 us
+        jnz brk
+        tset T_NEXT
+        waitp.to HDQ, 0         ; up to 220 us
+        jnz brk
+own:    low HDQ
+        tset T_ONE
+        twait
+        shr r5                  ; C = the bit
+        jnc zero
+        rel HDQ
+        tset T_R1
+        jmp rise
+zero:   tset T_ZERO
+        twait
+        rel HDQ
+        tset T_R0
+rise:   waitp.to HDQ, 1
+        jz brk                  ; the host holds the line: a break
+        djnz r4, resp
+        jmp cmd
+
+; Receive eight bits into r1. A break leaves for brk and drops them.
+byte:   ldi r4, 8
+bit:    waitp HDQ, 0            ; no limit on the high time (p. 1)
+        tset T_SMP
+        twait
+        shin.lsb r1, HDQ
+        tset T_BRK
+        waitp.to HDQ, 1
+        jz brk
+        djnz r4, bit
+        ret

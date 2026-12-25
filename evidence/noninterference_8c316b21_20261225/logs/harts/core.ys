@@ -1,0 +1,28 @@
+read_verilog /dev/shm/jane_coreiso_ub/final4/rtl/pe_capture.v /dev/shm/jane_coreiso_ub/final4/rtl/pe_core.v /dev/shm/jane_coreiso_ub/final4/rtl/pe_dbg.v /dev/shm/jane_coreiso_ub/final4/rtl/pe_dly.v /dev/shm/jane_coreiso_ub/final4/rtl/pe_ffmem.v /dev/shm/jane_coreiso_ub/final4/rtl/pe_fifo.v /dev/shm/jane_coreiso_ub/final4/rtl/pe_frule.v /dev/shm/jane_coreiso_ub/final4/rtl/pe_hart_regs.v /dev/shm/jane_coreiso_ub/final4/rtl/pe_hostif.v /dev/shm/jane_coreiso_ub/final4/rtl/pe_mbist.v /dev/shm/jane_coreiso_ub/final4/rtl/pe_mbist_col.v /dev/shm/jane_coreiso_ub/final4/rtl/pe_pad.v /dev/shm/jane_coreiso_ub/final4/rtl/pe_pblock.v /dev/shm/jane_coreiso_ub/final4/rtl/pe_pel.v /dev/shm/jane_coreiso_ub/final4/rtl/pe_progmem.v /dev/shm/jane_coreiso_ub/final4/rtl/pe_progmem1k.v /dev/shm/jane_coreiso_ub/final4/rtl/pe_pulse.v /dev/shm/jane_coreiso_ub/final4/rtl/pe_rf.v /dev/shm/jane_coreiso_ub/final4/rtl/pe_shm.v /dev/shm/jane_coreiso_ub/final4/rtl/pe_sym.v /dev/shm/jane_coreiso_ub/final4/rtl/pe_tickgen.v /dev/shm/jane_coreiso_ub/final4/rtl/project.v  /dev/shm/jane_coreiso_ub/formal/sram_free_stub.v
+hierarchy -check -top pe_core
+proc
+setattr -set keep 1 pe_core/w:cap_arm pe_core/w:cap_stop pe_core/w:dly_rcal pe_core/w:dly_sel pe_core/w:dly_we pe_core/w:dm_addr pe_core/w:dm_page pe_core/w:dm_req pe_core/w:dm_wdata pe_core/w:dm_we pe_core/w:dm_x pe_core/w:fetch_addr pe_core/w:g_tg.u_tg0.acc pe_core/w:g_tg.u_tg0.cnt pe_core/w:g_tg.u_tg0.k pe_core/w:g_tg.u_tg0.last pe_core/w:g_tg.u_tg0.late pe_core/w:g_tg.u_tg0.m pe_core/w:g_tg.u_tg0.n pe_core/w:g_tg.u_tg0.pend pe_core/w:g_tg.u_tg0.xc pe_core/w:g_tg.u_tg1.acc pe_core/w:g_tg.u_tg1.cnt pe_core/w:g_tg.u_tg1.k pe_core/w:g_tg.u_tg1.last pe_core/w:g_tg.u_tg1.late pe_core/w:g_tg.u_tg1.m pe_core/w:g_tg.u_tg1.n pe_core/w:g_tg.u_tg1.pend pe_core/w:g_tg.u_tg1.xc pe_core/w:gpo_we pe_core/w:halted pe_core/w:hp_mo pe_core/w:hp_oe pe_core/w:hp_out pe_core/w:hp_v pe_core/w:in_pop pe_core/w:inj_x pe_core/w:ins pe_core/w:late pe_core/w:ldw_addr pe_core/w:ldw_pend pe_core/w:oe0_q pe_core/w:oe1_q pe_core/w:out0_q pe_core/w:out1_q pe_core/w:out_data pe_core/w:out_push pe_core/w:pc0 pe_core/w:pc1 pe_core/w:pel_arm pe_core/w:pel_arm_hart pe_core/w:pel_arm_off pe_core/w:pel_arm_pin pe_core/w:pel_arm_val pe_core/w:pin_pop pe_core/w:pout_push pe_core/w:rx_arm pe_core/w:sel_oe pe_core/w:sel_pin pe_core/w:sel_pol pe_core/w:sel_we pe_core/w:su_rd pe_core/w:su_sel pe_core/w:su_wr pe_core/w:tx_len pe_core/w:tx_start pe_core/w:u_hart0.c pe_core/w:u_hart0.crc pe_core/w:u_hart0.frozen pe_core/w:u_hart0.halted pe_core/w:u_hart0.late pe_core/w:u_hart0.lr pe_core/w:u_hart0.pc pe_core/w:u_hart0.per pe_core/w:u_hart0.poly pe_core/w:u_hart0.pre pe_core/w:u_hart0.psc pe_core/w:u_hart0.tmr pe_core/w:u_hart0.z pe_core/w:u_hart1.c pe_core/w:u_hart1.crc pe_core/w:u_hart1.frozen pe_core/w:u_hart1.halted pe_core/w:u_hart1.late pe_core/w:u_hart1.lr pe_core/w:u_hart1.pc pe_core/w:u_hart1.per pe_core/w:u_hart1.poly pe_core/w:u_hart1.pre pe_core/w:u_hart1.psc pe_core/w:u_hart1.tmr pe_core/w:u_hart1.z pe_core/w:u_rf.flat pe_core/w:slot 
+opt_clean pe_core
+expose -cut pe_core/w:evf 
+flatten
+tee -o /dev/shm/jane_coreiso_ub/final4/harts/core.regnets select -list t:$adff %co1:+[Q] w:* %i w:*$* %d
+setattr -set keep 1 t:$adff %co1:+[Q] w:* %i w:*$* %d
+expose w:cap_arm w:cap_stop w:dly_rcal w:dly_sel w:dly_we w:dm_addr w:dm_page w:dm_req w:dm_wdata w:dm_we w:dm_x w:fetch_addr w:g_tg.u_tg0.acc w:g_tg.u_tg0.cnt w:g_tg.u_tg0.k w:g_tg.u_tg0.last w:g_tg.u_tg0.late w:g_tg.u_tg0.m w:g_tg.u_tg0.n w:g_tg.u_tg0.pend w:g_tg.u_tg0.xc w:g_tg.u_tg1.acc w:g_tg.u_tg1.cnt w:g_tg.u_tg1.k w:g_tg.u_tg1.last w:g_tg.u_tg1.late w:g_tg.u_tg1.m w:g_tg.u_tg1.n w:g_tg.u_tg1.pend w:g_tg.u_tg1.xc w:gpo_we w:halted w:hp_mo w:hp_oe w:hp_out w:hp_v w:in_pop w:inj_x w:ins w:late w:ldw_addr w:ldw_pend w:oe0_q w:oe1_q w:out0_q w:out1_q w:out_data w:out_push w:pc0 w:pc1 w:pel_arm w:pel_arm_hart w:pel_arm_off w:pel_arm_pin w:pel_arm_val w:pin_pop w:pout_push w:rx_arm w:sel_oe w:sel_pin w:sel_pol w:sel_we w:su_rd w:su_sel w:su_wr w:tx_len w:tx_start w:u_hart0.c w:u_hart0.crc w:u_hart0.frozen w:u_hart0.halted w:u_hart0.late w:u_hart0.lr w:u_hart0.pc w:u_hart0.per w:u_hart0.poly w:u_hart0.pre w:u_hart0.psc w:u_hart0.tmr w:u_hart0.z w:u_hart1.c w:u_hart1.crc w:u_hart1.frozen w:u_hart1.halted w:u_hart1.late w:u_hart1.lr w:u_hart1.pc w:u_hart1.per w:u_hart1.poly w:u_hart1.pre w:u_hart1.psc w:u_hart1.tmr w:u_hart1.z w:u_rf.flat w:slot 
+opt_clean
+check
+select -assert-none t:$dff t:$dffe t:$sdff t:$sdffe t:$adffe t:$aldff t:$dffsr t:$dlatch t:$adlatch t:$ff t:$mem*
+tee -o /dev/shm/jane_coreiso_ub/final4/harts/core.regs select -count t:$adff
+zinit -all t:$adff
+async2sync
+setundef -anyseq
+opt -keepdc -fast
+techmap
+opt -keepdc -fast -nosdff -nodffe
+dffunmap
+aigmap
+opt_clean
+setundef -anyseq
+aigmap
+opt_clean
+stat
+write_aiger -zinit -symbols -vmap /dev/shm/jane_coreiso_ub/final4/harts/core.map /dev/shm/jane_coreiso_ub/final4/harts/core.aig

@@ -1,0 +1,17 @@
+--- /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/BOARD_STAGE_PIPELINE/kd240_serial/caninj_s/run_can_inject_serial.sh	2026-12-08 16:36:35.811184968 +0900
++++ /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/BOARD_STAGE_PIPELINE/kd240_serial_20261210/caninj_s/run_can_inject_serial.sh	2026-12-10 20:23:51.103283580 +0900
+@@ -1,4 +1,5 @@
+ #!/bin/bash
++# [12-10 사본: 스냅숏을 sudo 없는 ZCU104 AMS 온도와 KD240 시리얼 can0 기록(temp_can0_snap.sh)으로, 판정 불변(지휘 (가))]
+ # [시리얼판 2026-12-08: KD240 can0 읽기를 ssh 대신 micro USB 콘솔(kd240_serial/kd_serial.py)로]
+ # [6.1 사본 12-08: 비트 60158602(칩 57bd080c), host_preset pe_demo 8750af1b + board_57bd080c pehost, 이미지는 57bd080c peasm 재조립(12-05 와 같은 JSON 4d072dd8)] CAN 결함 주입 보드 실행기: ZCU104 칩(a50a2d70, J87-5/7) 이 inject_can.pe 의 15 단계를 보내고, 기존 KD240 can0 의 오류 계수를 단계마다 읽기만 해서 판정기로 대조함
+ # usage: run_can_inject.sh <run dir>     DRY=1: zcu_exec mock + 가짜 칩(시뮬 기록 재생) + 가짜 KD240(기대 REC 로 만든 출력), 보드 접속 없음
+@@ -10,7 +11,7 @@
+ BIT_DIR=$R/02_FPGA_BUILD/zcu104_demo_planA_c19a351a_map1c_f446_b1pb_s1m9u_20261208; BM=45bdd3f5; MAP=planA_c19a351a_map1c_f446_b1pb_s1m9u_20261208
+ HP=$R/BOARD_STAGE_PIPELINE/rerun_6_1_57bd080c_20261208/host_preset; PH6=$R/07_WT/board_57bd080c/host/pehost
+ source $R/BOARD_STAGE_PIPELINE/require_accepted.sh $BIT_DIR
+-ZE=$R/BOARD_STAGE_PIPELINE/zcu_exec/zcu_exec.sh; SNAP=$R/BOARD_STAGE_PIPELINE/board_snapshot.sh; RD=pe_caninj
++ZE=$R/BOARD_STAGE_PIPELINE/zcu_exec/zcu_exec.sh; SNAP=$H/temp_can0_snap.sh; RD=pe_caninj
+ KS="python3 $R/BOARD_STAGE_PIPELINE/kd240_serial/kd_serial.py"; K="timeout 60 $KS run"   # serial 2026-12-08: KD240 Ethernet removed, micro USB console
+ log() { echo "$(date '+%F %T') $*" | tee -a $O/03_logs/run.txt; }
+ stop() { log "STOP $*"; exit 3; }

@@ -1,0 +1,35 @@
+rm -f /home/linux-mini/jane_sim/gl/gl_h1ctl_shmwe_ctl/none_test_shm_20000/results.xml
+"make" -f Makefile /home/linux-mini/jane_sim/gl/gl_h1ctl_shmwe_ctl/none_test_shm_20000/results.xml
+make[1]: Entering directory '/home/th/jane_sim/gl/gl_h1ctl_shmwe_ctl/none_test_shm_20000/test'
+mkdir -p sim_build/gl
+/home/linux-mini/jane_sim/iverilog13/bin/iverilog -o sim_build/gl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DGL_TEST -DSIM -DNODUMP -I/home/th/jane_sim/gl/gl_h1ctl_shmwe_ctl/none_test_shm_20000/test/../src -f sim_build/gl/cmds.f  /home/th/jane_sim/gl/gl_h1ctl_shmwe_ctl/none_test_shm_20000/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/gl/gl_h1ctl_shmwe_ctl/none_test_shm_20000/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/gl/gl_h1ctl_shmwe_ctl/none_test_shm_20000/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/linux-mini/jane_sim/pdk_rc1/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/verilog/sg13cmos5l_io.v /home/linux-mini/jane_sim/pdk_rc1/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_udp.v /home/linux-mini/jane_sim/pdk_rc1/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v /home/th/jane_sim/gl/gl_h1ctl_shmwe_ctl/none_test_shm_20000/test/gate_level_netlist.v /home/th/jane_sim/gl/gl_h1ctl_shmwe_ctl/none_test_shm_20000/test/tb.v
+rm -f /home/linux-mini/jane_sim/gl/gl_h1ctl_shmwe_ctl/none_test_shm_20000/results.xml
+COCOTB_TEST_MODULES=test_shm COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/linux-mini/jane_sim/iverilog13/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/gl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb                             Seeding Python random module with 1796811655
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns WARNING  py.warnings                        /home/th/jane_sim/gl/gl_h1ctl_shmwe_ctl/none_test_shm_20000/test/test_su.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/th/jane_sim/gl/gl_h1ctl_shmwe_ctl/none_test_shm_20000/test/../src/pe_pblock.v' mode='r' encoding='utf8'>
+                                                          RX_DEPTH = int(re.search(r"`define PE_SU_RXD (\d+)", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "pe_pblock.v"), encoding="utf8").read()).group(1))
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_shm.test_shm_zero_fill (1/3)
+654200.00ns INFO     cocotb.regression                  test_shm.test_shm_zero_fill passed
+654200.00ns INFO     cocotb.regression                  running test_shm.test_shm_host_read_ahead (2/3)
+3957600.00ns INFO     cocotb.tb                          steal flag: one hart loading 0, both harts loading 1
+3982220.00ns INFO     cocotb.regression                  test_shm.test_shm_host_read_ahead passed
+3982220.00ns INFO     cocotb.regression                  running test_shm.test_shm_rmii100_stress (3/3)
+8298800.00ns INFO     cocotb.tb                          hart stores [4, 0, 2, 0, 0, 5, 0, 0] [0, 0, 34, 0, 0, 37, 0, 165], steal flag 1
+8323420.00ns INFO     cocotb.regression                  test_shm.test_shm_rmii100_stress passed
+8323420.00ns INFO     cocotb.regression                  *******************************************************************************************
+                                                         ** TEST                               STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         *******************************************************************************************
+                                                         ** test_shm.test_shm_zero_fill         PASS      654200.00         110.75       5906.74  **
+                                                         ** test_shm.test_shm_host_read_ahead   PASS     3328020.00         533.84       6234.16  **
+                                                         ** test_shm.test_shm_rmii100_stress    PASS     4341200.00         578.57       7503.27  **
+                                                         *******************************************************************************************
+                                                         ** TESTS=3 PASS=3 FAIL=0 SKIP=0                 8323420.00        1223.18       6804.76  **
+                                                         *******************************************************************************************
+make[1]: Leaving directory '/home/th/jane_sim/gl/gl_h1ctl_shmwe_ctl/none_test_shm_20000/test'

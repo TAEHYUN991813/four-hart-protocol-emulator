@@ -128,7 +128,8 @@ rb:     shin r3, MODSEL
         ldi r7, 0x80
         and r2, r7
         or r2, r3
-        waitp SCL, 0
+        waitp2 SDA, 1, SCL, 0   ; C = 1: SCL fell. SDA rose while SCL high: STOP
+        jnc stop
         call txbyte
         cmpi r4, 2              ; byte 2 read: the power-up interrupt is acknowledged
         jnz rb2
@@ -142,7 +143,8 @@ rb2:    cmpi r4, 3              ; bytes 3-21: latched flags, cleared once read
 rb3:    waitp SCL, 1
         shin r3, SDA            ; Z = the host ACKed
         jz rb
-        waitp SCL, 0
+        waitp2 SDA, 0, SCL, 0   ; NACK: a START can still come in this clock
+        jnc start
         call upd                ; NACK: the read is over
         jmp idle
 rab:    waitp SCL, 0            ; SDA may still hold the ACK: let go with SCL low
@@ -247,14 +249,21 @@ ackb:   low SDA
         rel SDA
         ret
 
-; Send r0 MSB first just after an SCL fall; release SDA after the 8th fall.
+; Send r0 MSB first just after an SCL fall; release SDA after the 8th fall. A START or
+; STOP inside the byte (in a bit sent as 1; a bit sent as 0 holds SDA low) leaves the call.
 txbyte: ldi r1, 8
 tb:     shout.od r0, SDA
         waitp SCL, 1
-        waitp SCL, 0
-        djnz r1, tb
+        shin r7, SDA            ; Z = SDA low: a 0 sent, or the host on its way to a STOP
+        jz tb_lo
+        waitp2 SDA, 0, SCL, 0   ; C = 1: SCL fell
+        jnc start               ; SDA fell while SCL high: repeated START
+tb_nx:  djnz r1, tb
         rel SDA
         ret
+tb_lo:  waitp2 SDA, 1, SCL, 0
+        jc tb_nx
+        jmp stop                ; SDA rose while SCL high: STOP
 
 ; Receive one byte into r0 after an SCL fall. A START inside goes to start, a STOP to
 ; stop; SCL and SDA are read in one sample (rdp) while SCL is high.

@@ -1,0 +1,39 @@
+{
+  "run": "regression_c74b_3c7a8cf",
+  "claims": [
+    "C2"
+  ],
+  "proves": "Every cocotb module of this tree was run whole on its src/ (c74b3267: the area-reduced RTL of 2ad37f2 with the two declaration lines of src/project.v moved by a3aed55) in one regression on one git archive of 3c7a8cf: 143 runs (142 modules, test_mbist twice), 815 tests, 799 pass, 0 fail, 16 skipped.",
+  "date": "2026-11-19T06:48+09:00 to 2026-11-19T12:14+09:00",
+  "commit": {
+    "id": "3c7a8cf361bad14d711896919363432612538823",
+    "branch": "sub2/d66ant_prep",
+    "note": "one git archive of 3c7a8cf for every job (summary.tsv: tree_at_start 3c7a8cf, changed_during_run empty); src/ c74b3267. No test, firmware or host file changed between 3c7a8cf and the commit that adds this folder, so the run covers the modules of this tree, test_can_b500 and test_usb_fs_unit among them."
+  },
+  "artifact": {
+    "kind": "RTL simulation",
+    "simulator": "Icarus Verilog 11.0, cocotb 2.0.1",
+    "command": "make -B NODUMP=1 <make arguments of run/jobs.txt>, each run in its own copy of test/, at most nine at a time in one systemd scope with MemoryMax 10G (run/progress.log); COMPILE_ARGS unset (full configuration)"
+  },
+  "result": {
+    "summary": "143 runs, 815 tests, 799 pass, 0 fail, 16 skipped (6 need a netlist with SDF: test_dly 2, test_sdf 3, test_usb_fs 1; 10 are the halves of the two test_mbist model runs), make return code 0 for every run",
+    "modules": 142,
+    "tests": 815,
+    "pass": 799,
+    "fail": 0,
+    "skip": 16
+  },
+  "reproduce": "git archive 3c7a8cf | tar -x -C <tree>; cd <tree>/test && make -B NODUMP=1 <arguments of run/jobs.txt> for each line; python3 tools/regress_summary.py <run folder> <tree> 2026-11-19 <out> --fixed-tree remakes summary.tsv; python3 tools/evidence_check.py check recomputes it from the archived results.xml.",
+  "notes": "summary.tsv made by tools/regress_summary.py --fixed-tree: one row per run with the SHA-256 of its log and results.xml inside logs.tar.xz and results_xml.tar.xz, its start and end and the skip conditions of its skipped tests. The skips are the 15 of regression_area_1ace5f4 and test_sdf_tight_hold (SDF only), added since.",
+  "files": {
+    "regression_c74b_3c7a8cf/logs.tar.xz": "a0ceea271641fa3740fa9c2ca862d2505b0ff32b338558fbeed26960d03e3b69",
+    "regression_c74b_3c7a8cf/results_xml.tar.xz": "53aad4f2eb305345f55e25b9530428b6ba8d3223d778e103ee210aeba6b5b1ba",
+    "regression_c74b_3c7a8cf/summary.tsv": "1c8d8cfa5222d61d60d6b0dbb914f087938010a21f4ac6572b49f673eb390ef4",
+    "regression_c74b_3c7a8cf/run/commit.txt": "22e788ea94def1495adbdd9b168527019c0281e137efca451cf9ae3eabc9a384",
+    "regression_c74b_3c7a8cf/run/jobs.txt": "deb3ec4e8e8d7aa8f1ec30218385bd3c0a23a7fabda19c514db9f93f6176f697",
+    "regression_c74b_3c7a8cf/run/notes.txt": "0f468b00637edbaf8892390a954132290cfe59d71a7d8f70e4de612bd3e92e8b",
+    "regression_c74b_3c7a8cf/run/progress.log": "afbc4058e4b815fd71d73514973e9c2b1f806b837547c2f7f6d65cd36027f9a6",
+    "regression_c74b_3c7a8cf/run/start.txt": "ab3f4601ca54a7e0aae36d06e10e321cfc88be366d71695c59dc10c66be93069"
+  },
+  "outside": []
+}

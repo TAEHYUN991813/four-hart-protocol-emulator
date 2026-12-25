@@ -1,0 +1,11 @@
+--- run1/05_scripts/judge_can_inject.py
++++ rejudge/judge_can_inject.py
+@@ -11,7 +11,7 @@
+     t = open(path).read()
+     m = re.search(r"can state (\S+) \(berr-counter tx (\d+) rx (\d+)\)", t)
+     b = re.search(r"bitrate (\d+) sample-point ([0-9.]+)", t)
+-    e = re.search(r"re-started bus-errors arbit-lost error-warn error-pass bus-off\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)", t)
++    e = re.search(r"re-started bus-errors arbit-lost error-warn error-pass bus-off\s+(-?\d+)\s+(-?\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)", t)
+     if not (m and b and e):
+         return None
+     return {"state": m.group(1), "tec": int(m.group(2)), "rec": int(m.group(3)), "bitrate": int(b.group(1)),

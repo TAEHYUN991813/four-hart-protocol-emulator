@@ -1,0 +1,50 @@
+R1 CONFIG_CAN_DEV=y
+R1 CONFIG_CAN_XILINXCAN=y
+R1 CONFIG_OF_OVERLAY=y
+R1 CONFIG_OF_CONFIGFS=y
+R1 CONFIG_EEPROM_AT24=y
+R1 CONFIG_I2C_CADENCE=y
+R1 CONFIG_SPI_CADENCE=y
+R1 CONFIG_SPI_SPIDEV=y
+R2 symbols: can0 i2c0 spi0 
+R2 overlays dir: /sys/kernel/config/device-tree/overlays
+R3 spi@ff040000 status disabled
+R3 i2c@ff020000 status disabled
+R3 can@ff060000 status disabled
+R3 platform devices: 
+R4 PS_REG SPI0_REF_CTRL 0xFF5E007C = 0x01001800 clkact 1 divisor0 24 srcsel 0
+R4 PS_REG CAN0_REF_CTRL 0xFF5E0084 = 0x01012000 clkact 1 divisor0 32 srcsel 0
+R4 PS_REG I2C0_REF_CTRL 0xFF5E0120 = 0x01000500 clkact 1 divisor0 5 srcsel 0
+R4 PS_REG RST_LPD_IOU2 0xFF5E0238 = 0x00010280 spi0_reset 0 can0_reset 1 i2c0_reset 1
+CURRENT before_load: VCCINT/3.3V/PLtemp/regtemp 4375 750 42032 46000 (mA, mA, raw, mC)
+CURRENT after_load: VCCINT/3.3V/PLtemp/regtemp 4625 750 42149 46000 (mA, mA, raw, mC)
+RESET SPI0 already released (0x00010280), nothing written
+PS_REG SPI0_REF_CTRL 0xFF5E007C = 0x01001800 clkact 1 divisor0 24 srcsel 0
+SCK spi0_ref 62500000 Hz: BR6 = /64 = 976562 Hz (51.2 clk/bit), BR7 = /128 = 488281 Hz (102.4 clk/bit)
+WIRING PASS 48/48
+SCK_INTERVALS min 51 max 54 (information only)
+PREDICTION BR6 lo -22 hi +25 offset +1 BR7 lo -48 hi +50 offset +1
+76c5c99921dcee991fb8f07b3048aa3c41d3cb34d54b751a095f8e7700d61f00  <work>/40_BOARD_EVIDENCE_20261119/ps_spi_v2_20261225_0809/prediction_ps.json
+ok    BR 6: bitmap 00000000000111111111111000000000 01111111 11111000, coarse k 11..22, lo -23, hi +25, offset +1 clocks
+ok    BR 7: bitmap 00001111111111111111111111111000 00011111 11111100, coarse k 4..28, lo -49, hi +50, offset +0 clocks
+ok    BR 6 FLIP 37: bitmap 00000000000111111111111000000000 01111011 11111000, coarse k 11..22, lo -18, hi +25, offset +3 clocks
+ok    BR 6: bitmap 00000000000111111111111000000000 01111111 11111000, coarse k 11..22, lo -23, hi +25, offset +1 clocks
+ok    BR 6 repeat: 1000 result reads, 0 different
+ok    BR 7: bitmap 00001111111111111111111111111000 00001111 11111100, coarse k 4..28, lo -48, hi +50, offset +1 clocks
+ok    BR 7 repeat: 1000 result reads, 0 different
+AUTO2_JUDGE AGREES
+C2 AUTO2_JUDGE DIFFERS (expected DIFFERS)
+C3 WIRING FAIL 0/48 right, first bad round 0 read ff ff ff ff ff (expected WIRING FAIL)
+SPREAD spread6.txt n=50 lo -23:48 -22:2
+SPREAD spread6.txt n=50 hi +25:50
+SPREAD spread6.txt n=50 offset +1:50
+SPREAD spread7.txt n=50 lo -49:26 -48:24
+SPREAD spread7.txt n=50 hi +50:42 +51:8
+SPREAD spread7.txt n=50 offset +0:21 +1:29
+CLK start -> end of run: CLK_SAME | lines 197 197
+PS_REG SPI0_REF_CTRL 0xFF5E007C = 0x01001800 clkact 1 divisor0 24 srcsel 0
+PS_REG SPI0_REF_CTRL 0xFF5E007C = 0x01001800 clkact 1 divisor0 24 srcsel 0
+PS_REG CAN0_REF_CTRL 0xFF5E0084 = 0x01012000 clkact 1 divisor0 32 srcsel 0
+PS_REG I2C0_REF_CTRL 0xFF5E0120 = 0x01000500 clkact 1 divisor0 5 srcsel 0
+PS_REG RST_LPD_IOU2 0xFF5E0238 = 0x00010280 spi0_reset 0 can0_reset 1 i2c0_reset 1
+PS_SPI_DONE <work>/40_BOARD_EVIDENCE_20261119/ps_spi_v2_20261225_0809 AUTO2_JUDGE AGREES

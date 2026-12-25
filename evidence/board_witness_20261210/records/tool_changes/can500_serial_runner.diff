@@ -1,0 +1,34 @@
+--- /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/BOARD_STAGE_PIPELINE/kd240_serial/can500s/run_can_500w_serial.sh	2026-12-08 16:36:26.450321406 +0900
++++ can500s/run_can_500w_serial.sh	2026-12-10 20:22:56.693921333 +0900
+@@ -1,4 +1,5 @@
+ #!/bin/bash
++# [12-10 사본: 대기 파일 폴더를 kd240_serial_20261210/can500s 로, 핀 관문을 pin_gate_wait.sh(케이블 재열거 대기, 판정 불변)로]
+ # [시리얼판 2026-12-08: KD240 이더넷 제거로 ssh 대신 micro USB 콘솔(kd240_serial/kd_serial.py), kd_can.py 는 적재 전에 /tmp 로 put 하고 수신기 시작은 run 으로, can0 재설정 대기 파일은 이 폴더(HS)]
+ # [500k 대기 사본: 덧붙임 2, 적재 뒤 can0 재설정 대기 + 수신기 뒤 4 s][500k 사본: PREREG_6_1_can 덧붙임 500k] 6.1 CAN 송수신 실행기: 57bd080c 칩(ZCU104 60158602, preset 0 route_can, J87-5 TXD/J87-7 RXD)의 can_gen 이 4 프레임을 보내고 KD240 can0(500k, 설정 변경 없음)이 3 프레임을 보내 11-30 j87 CAN 판정과 대조함
+ # usage: PIN_GATE_KEY=board1_usbfs_s1m9u PIN_GATE_MASK='...' run_can_57bd080c.sh <bit build dir>
+@@ -11,7 +12,7 @@
+ BIT=$(cd "${1:?bit build dir}" && pwd); BITMD5=$(md5sum < $BIT/zcu104_demo.bit | cut -c1-8); MAP=$(basename $BIT | sed 's/^zcu104_demo_//')
+ source $R/BOARD_STAGE_PIPELINE/require_accepted.sh $BIT
+ Z=${ZCU_HOST:-xilinx@<private address>}
+-KS="python3 $R/BOARD_STAGE_PIPELINE/kd240_serial/kd_serial.py"; K="timeout 60 $KS run"; HS=$R/BOARD_STAGE_PIPELINE/kd240_serial/can500s
++KS="python3 $R/BOARD_STAGE_PIPELINE/kd240_serial/kd_serial.py"; K="timeout 60 $KS run"; HS=$R/BOARD_STAGE_PIPELINE/kd240_serial_20261210/can500s
+ export PIN_GATE_KEY=${PIN_GATE_KEY:?key} PIN_GATE_MASK=${PIN_GATE_MASK-}
+ O=$R/40_BOARD_EVIDENCE_20261119/can_${BITMD5}_$(date +%Y%m%d_%H%M); mkdir -p $O/03_logs $O/05_scripts
+ cp $0 $C6/*.py $C6/images_can_gen.json $WH/can_sp.py $WH/kd_can.py $HP/pe_demo.py $O/05_scripts/
+@@ -27,7 +28,7 @@
+ timeout 60 $KS put $WH/kd_can.py /tmp/kds_kd_can.py > $O/03_logs/kd240_put.txt 2>&1 || { echo "STOP: kd_can.py put over serial"; exit 7; }; grep -q "$(md5sum < $WH/kd_can.py | cut -c1-32)" $O/03_logs/kd240_put.txt || { echo "STOP: kd_can.py md5 on KD240"; exit 7; }
+ $K 'ip -details -statistics link show can0' > $O/03_logs/kd240_can0_preload.txt 2>&1; grep -o "can state.*" $O/03_logs/kd240_can0_preload.txt   # record only (addendum 2)
+ timeout 120 ssh $Z "mkdir -p ~/pe_can/pehost" && scp -q $HP/pe_demo.py $WH/can_sp.py $C6/images_can_gen.json $Z:pe_can/ && scp -q $R/07_WT/board_57bd080c/host/pehost/*.py $Z:pe_can/pehost/ || exit 4
+-bash $PH/pin_gate.sh gate $PIN_GATE_KEY "before run_can $BITMD5 (G474 HOLD, preset 0 route_can)" || { echo "STOP: pin gate before"; exit 9; }
++bash $PH/pin_gate_wait.sh gate $PIN_GATE_KEY "before run_can $BITMD5 (G474 HOLD, preset 0 route_can)" || { echo "STOP: pin gate before"; exit 9; }
+ { timeout 60 ssh $Z "md5sum ~/pe_can/images_can_gen.json" && scp -q $BIT/zcu104_demo.bit $Z:pe_can/ && ZCU_HOST=$Z ZE_TIMEOUT=120 bash $ZE loadon /home/xilinx/pe_can/zcu104_demo.bit chip $MAP && echo BIT_LOADED; } > $O/03_logs/load.txt 2>&1
+ grep -q BIT_LOADED $O/03_logs/load.txt || { echo "STOP: bit not loaded"; tail -2 $O/03_logs/load.txt; exit 4; }
+ CHIP_ON=1
+@@ -45,6 +46,6 @@
+ wait $KP
+ $K 'ip -details -statistics link show can0' > $O/03_logs/kd240_can0_after.txt 2>&1
+ CHIP_ON=1; restore; trap - EXIT; CHIP_ON=0
+-bash $PH/pin_gate.sh gate $PIN_GATE_KEY "after run_can $BITMD5 (G474 HOLD, preset 0 route_can)" || echo "PIN_GATE_AFTER changed: see gate.log"
++bash $PH/pin_gate_wait.sh gate $PIN_GATE_KEY "after run_can $BITMD5 (G474 HOLD, preset 0 route_can)" || echo "PIN_GATE_AFTER changed: see gate.log"
+ python3 $C6/judge_can.py $O/03_logs | tee $O/03_logs/judge.txt
+ echo RUN_CAN_END $O

@@ -1,0 +1,45 @@
+{
+ "run": "equiv_rtl_v2v4_8c316b21_20261223",
+ "claims": [
+  "C4"
+ ],
+ "proves": "The v4 RTL (src/ 8c316b21) and the v2 RTL (src/ a3aca5e2) are sequentially equivalent after reset while the host does not send DATA_RD (0x18, 0x1C) or CAP_RD (0x36) and the firmware does not execute a pelper word, in two steps through the v3 RTL (src/ 71abd131), SRAM macros and delay cells cut out",
+ "date": "2026-12-23T11:22+09:00 to 2026-12-23T18:05+09:00",
+ "commit": {
+  "id": "9cae4381",
+  "branch": "v4/harden-20261223",
+  "note": "gold v2 6b7d6b93 (src a3aca5e2), middle v3 62208221 (src 71abd131), gate v4 9cae4381 (src 8c316b21)"
+ },
+ "artifact": {
+  "kind": "tree",
+  "file": "src/",
+  "md5": "-",
+  "sha256": "-"
+ },
+ "result": {
+  "summary": "S34 (v3 to v4) PASS 1,699 s; S23b (v2 to v3, command bytes not taken) PASS 1,563 s; S23 (dummy bytes not taken) time limit 15,084 s; controls: C23_deep NOT EQUIVALENT frame 227, C34_deep NOT EQUIVALENT frame 229, C23_ctl and C34_ctl (no constraint) time limit"
+ },
+ "reproduce": "GATE/v3v4_20261222/equiv_split_sub2: run_equiv_v2v4.sh and run_equiv_v3v4.sh (outside this repository) on copies of the three trees; see README.md",
+ "notes": "Run on taehyun, yowasp-yosys 0.55 and the yosys-abc of OSS CAD Suite 20261106, nice 10, one core per run. The PASS lines name pelsel.oe and CONT_R, a fixed string of an earlier script; the constraint is the one in proves. Registration and ADD1 to ADD3 outside the repository, time-stamped; ADD3 (replay on the same AIGs) was registered after S23b and S34 had passed. remote.sha256: made on taehyun before the copy.",
+ "outside": [],
+ "files": {
+  "equiv_rtl_v2v4_8c316b21_20261223/C23_ctl_dprove.log": "aa4ce824c37bc28a4cce74c47603998b5ee7bdaefa02cf5bdd124d27f96396e6",
+  "equiv_rtl_v2v4_8c316b21_20261223/C23_deep_dprove.log": "120847370ad2e1a781215c15b1498db68cd9bf3adfed475f1397a2d8264df756",
+  "equiv_rtl_v2v4_8c316b21_20261223/C34_ctl_dprove.log": "722ef4f1c3ab03deb83e4be4b066c8eb1d097dedd8ab02f4cea5698d75bf5133",
+  "equiv_rtl_v2v4_8c316b21_20261223/C34_deep_dprove.log": "ff401998c9af8a06c85eb39003574861b7f7f82be79eedfcb2106928dec3c8d3",
+  "equiv_rtl_v2v4_8c316b21_20261223/README.md": "64e83b29a4749243f920d83d01e1370ae8b6a3df213722baddad13184c88edfb",
+  "equiv_rtl_v2v4_8c316b21_20261223/S23_dprove.log": "310fd9fd6f1e3f7c4c1eb987e22e7ec7872972eb8463d147b3b9186ec1d651eb",
+  "equiv_rtl_v2v4_8c316b21_20261223/S23b_dprove.log": "a608288def96f2b650370f233c3666b2fcfdd3ab2c1ce9868001154778a6c196",
+  "equiv_rtl_v2v4_8c316b21_20261223/S34_dprove.log": "0dfd692208cccab79c321ded42bb53ebfcc099cf14d8f105a90e3d5893877061",
+  "equiv_rtl_v2v4_8c316b21_20261223/deep_diff.txt": "f55e54be9bbdedde4307a042e8e5c74a1bce3a4be3fc1e1bb42e7927a09426e9",
+  "equiv_rtl_v2v4_8c316b21_20261223/remote.sha256": "5ad9edbbacd7ac1bbdcc99f3670864105d177105727cd27b0391ed1153ca82c6",
+  "equiv_rtl_v2v4_8c316b21_20261223/run_C23_ctl.out": "1b3570ea290cb2d885885a70444e4949e7f6ec784da6f2a3f06d2336981ca099",
+  "equiv_rtl_v2v4_8c316b21_20261223/run_C23_deep.out": "992143aca515a44edd2f51eb6289235da7cd2d597984f79cfd4d8efe5831edd4",
+  "equiv_rtl_v2v4_8c316b21_20261223/run_C34_ctl.out": "5cbf7a5f6e45a497e8f42f0b026ce141ac91d68ea493d740a2cc7f8a078e4194",
+  "equiv_rtl_v2v4_8c316b21_20261223/run_C34_deep.out": "338dda1bb8fb48cdea65b626878e07719474d062bc7078804dac2498515b39d9",
+  "equiv_rtl_v2v4_8c316b21_20261223/run_S23.out": "842357dc8d4e016c8e9f76464ef5bca9a6cc8f9b42027e1f77b09a2e5491cccd",
+  "equiv_rtl_v2v4_8c316b21_20261223/run_S23b.out": "e4b986760423a5c0f517eba94e00c1b3e5f120409b6a8880879d08a69332b1b8",
+  "equiv_rtl_v2v4_8c316b21_20261223/run_S34.out": "d2cf2f7b999696c17b8b19d6237955aeb173096b927fcb7f05265ff3245b68a9",
+  "equiv_rtl_v2v4_8c316b21_20261223/summary.txt": "523b611c032c7d6e7f8af0b2770c51f7973c0b5663ac608380bb44769c1733c3"
+ }
+}

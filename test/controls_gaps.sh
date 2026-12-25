@@ -23,10 +23,12 @@ one() {
   local pb="" mods="$mod"
   case "$mod" in test_eth|test_eth_rx|test_net|test_udp) pb="ETH_PB=1"; mods="eth_pb_mode,$mod";; esac
   ( cd "$T/test" && timeout 7200 make -B NODUMP=1 $pb COCOTB_TEST_MODULES="$mods" COCOTB_TEST_FILTER="$filter" > "$LOG/$name.log" 2>&1 )
+  local rc=$?
   local x="$T/test/results.xml" n=0 f=0
   [ -f "$x" ] && { n=$(( $(grep -c "<testcase" "$x") - $(grep -c "<skipped" "$x") )); f=$(grep -c "<failure" "$x"); }
   rm -rf "$T/test/sim_build"
-  if [ "$n" -gt 0 ] && [ "$f" -gt 0 ]; then echo "CONTROL $name caught ($f of $n tests FAIL: $mod $filter)"
+  if [ "$rc" -eq 124 ]; then echo "CONTROL $name TIME_LIMIT (stopped by timeout, no verdict; see $LOG/$name.log)"
+  elif [ "$n" -gt 0 ] && [ "$f" -gt 0 ]; then echo "CONTROL $name caught ($f of $n tests FAIL: $mod $filter)"
   else echo "CONTROL $name SURVIVED ($f of $n tests FAIL: $mod $filter)"; fi
 }
 export -f one; export ROOT LOG

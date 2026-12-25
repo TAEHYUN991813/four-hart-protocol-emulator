@@ -1,0 +1,22 @@
+100k: BM_INIT OK ref 299999997 scl asked 100000 got 100267
+100k: detect 50..57 answered 8 of 8 (50 51 52 53 54 55 56 57)
+100k: fill(seed 1) = 0x44 x 256, fill(seed 1001) = 0x1e x 256 (one value repeated, as the registered generator makes it)
+100k: first read 256 bytes vs fill(seed 1): equal (NACKed tries 0)
+100k: write: 32 pages acknowledged, 32 pages of 8 at 0x00..0xF8, data vs fill(seed 1001): equal; NACKed tries 62
+100k: second read 256 bytes vs written: equal (NACKed tries 2)
+100k: chip array (board program's line): I2C_CHIP array vs written: equal
+100k: NACKed tries in the whole test (first read + write + second read): 64; the board program's write line (time from its clock): I2C_WRITE 256 bytes in 0.118 s (32 pages; NACKed polls 62)
+400k: BM_INIT OK ref 299999997 scl asked 400000 got 389610
+400k: detect 50..57 answered 8 of 8 (50 51 52 53 54 55 56 57)
+400k: fill(seed 2) = 0x1c x 256, fill(seed 1002) = 0xd7 x 256 (one value repeated, as the registered generator makes it)
+400k: first read 256 bytes vs fill(seed 2): equal (NACKed tries 0)
+400k: write: 32 pages acknowledged, 32 pages of 8 at 0x00..0xF8, data vs fill(seed 1002): equal; NACKed tries 62
+400k: second read 256 bytes vs written: equal (NACKed tries 2)
+400k: chip array (board program's line): I2C_CHIP array vs written: equal
+400k: NACKed tries in the whole test (first read + write + second read): 64; the board program's write line (time from its clock): I2C_WRITE 256 bytes in 0.091 s (32 pages; NACKed polls 62)
+C1: the PS driver wrote 16 byte(s) in one message at 0x10, acknowledged: yes; data vs fill(3 + 2000)[:16]: equal; NACKed tries 0
+C1: chip array (board program's line): I2C_PG16 chip array vs the 8-byte page roll-over prediction: equal; vs a 16-byte write without roll-over: DIFFERENT at 8 bytes, first 0x18
+C2: SDA held low: detect 50..57 answered 0 of 8 (--); BM_TIMEOUT driver did not return in 2 s; read commands sent 1, replies 0, acknowledged 0
+CURRENT 3.3 V mA: [750] (2 samples 2026-12-25 09:47:17 to 2026-12-25 09:48:18)
+CLK start vs end: file byte for byte the same; clock rows 197 197, rates same
+# rc 0

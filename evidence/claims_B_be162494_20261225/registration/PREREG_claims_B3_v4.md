@@ -1,0 +1,12 @@
+<!-- v4 claims B 의 셋째 등록: r5 증거 커밋에서 (r5_prep, 2026-12-25 15:48:23 KST, 이 커밋의 B 결과가 없을 때) -->
+# PREREG: claims B 를 r5 증거 커밋 be162494e19635ae24679df8ae19d25c552790f1 에서
+
+- 대상: be162494e19635ae24679df8ae19d25c552790f1 의 docs/claims.md 에서 A 여덟 행(equiv_gl, shard_usb_fs, shard_dly, shard_mbist, shard_pel, shard_su, test_py, fw_controls)을 뺀 23 행입니다. B2(c277596b)와 같은 행입니다. A 는 claims A ADD6(e80d7aa8)의 지문 fp_A_ADD6.txt 가 be162494e19635ae24679df8ae19d25c552790f1 의 지문과 같을 때 그 결과를 쓰고, 다르면 23 행에 A 여덟 행을 더해 31 행을 돌립니다(run_claims_B3_v4.sh, B2 실행기의 규칙 그대로).
+- 다시 돌리는 까닭: c277596b 와 e80d7aa8 사이에 23 행 가운데 10 행의 입력이 바뀌었습니다(b_rows_inputs.py, b_rows_inputs_c277596b_e80d7aa8.txt). fw_count, asm_compat, ctl_apply, freeze 는 firmware 세 파일, test/controls*.sh 와 test/controls_expect.tsv, tools/ctl_apply.sh, git 기록이 바뀌었고, evidence, ledger, readme_numbers, doclinks, doc_controls, phmap 은 문서와 evidence/ 전체를 읽습니다. 증거 커밋은 문서, ledger, tools/doc_controls.py, tools/protocol_table.py, tools/sim_gap_allow.txt, git 기록, evidence/ 를 더 바꿉니다. 나머지 13 행은 입력이 같지만, 한 커밋의 기록을 한 폴더에 두려고 23 행을 모두 돌립니다(B2 는 23 행에 6 분 걸렸습니다).
+- 실행: be162494e19635ae24679df8ae19d25c552790f1 의 단일 커밋 사본(git archive, git init, git add -A -f, 한 커밋; 사본의 트리 해시를 커밋과 맞춤), linux-mini, taskset -c 14,15, nice 10, 행마다 차례로(run_claims_B3_v4.sh, qrun_B_v4.sh; qrun_B_v4.sh 는 B2 와 같은 파일). 기록은 runs.tsv 와 logs/<id>.log 입니다. 코어 14 는 claims A ADD6 이 쓰고 있으므로 코어는 지휘가 정합니다.
+- 기대: 각 행의 rc 0 과 be162494e19635ae24679df8ae19d25c552790f1 의 claims.md 의 "Last line printed"(… 는 아무 글자)입니다. ots_prereg 와 struct_rev 는 claims.md 의 표대로 기대 rc 1 입니다. 등록문이 따로 정하는 예외는 없습니다. B2 의 doc_controls 예외(28 of 28)는 fb566984 부터 claims.md 에 들어 있습니다.
+  - 숫자가 바뀐 행: fw_count 의 기대는 e80d7aa8 의 claims.md 대로 `183` 입니다(r5 의 펌웨어 세 파일; c277596b 의 B 는 180 을 찍었고, e80d7aa8 의 claims.md 로 판정하면 이 행이 DIFF 입니다).
+  - doc_controls 는 증거 커밋이 tools/doc_controls.py 의 심는 값(1296/1297, 208/209, 38/39)만 바꾸고 대조군의 수를 바꾸지 않으면 28 of 28 이 예상입니다. 대조군 수가 바뀌면 be162494e19635ae24679df8ae19d25c552790f1 의 claims.md 행이 그 수를 적고 있어야 합니다.
+  - 개수가 바뀌는 행(evidence, ledger, readme_numbers, phmap)은 claims.md 의 기대가 … 라서 증거 폴더가 더해져도 대조에 걸리지 않습니다.
+- 판정: 23 행(지문이 다르면 31 행) 모두 위 기대와 같으면 PASS 입니다. 판정 도구는 judge_claims_B3.py <be162494e19635ae24679df8ae19d25c552790f1 의 claims.md> <runs.tsv> 입니다(judge_claims_B2_sub2.py 사본, 예외 사전을 비움). 다른 행이 나오면 다시 돌려 덮지 않고 그 행과 까닭을 결과에 적습니다.
+- 순서: be162494e19635ae24679df8ae19d25c552790f1 을 채워 이 글과 도구의 sha256 을 적고 OTS 도장 → .ots 가 생긴 것을 확인 → GO_B3 를 쓰고 실행(start_claims_B3.sh). 그 뒤 claims A·B 증거 폴더, claims.md, ledger 를 한 커밋에 넣습니다(ORDER.md).

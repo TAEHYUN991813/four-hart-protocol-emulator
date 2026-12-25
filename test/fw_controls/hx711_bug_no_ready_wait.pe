@@ -1,0 +1,111 @@
+; HX711 펌웨어 심은 버그 대조군: DOUT low 를 기다리지 않고 바로 펄스 (기대: test_hx711_wait_ready 실패)
+; Avia HX711 data sheet: DOUT low = data ready; 25..27 PD_SCK pulses shift 24 bits out MSB
+; first and select the input/gain of the next conversion (Table 3), no fewer than 25 and no
+; more than 27 within one conversion period; PD_SCK high > 60 us = power down, low again =
+; reset to A/128 (Fig. 3). T1 >= 0.1 us, T3 high 0.2..50 us, T4 low >= 0.2 us.
+; Host: 01 G -> A0 D2 D1 D0 (G 25..27, else E1); 02 -> SLEEP, A0; 03 -> WAKE, A0; other -> E0.
+;
+; Conversion phase: conversions run back to back, so data that has waited may be replaced while
+; it is shifted out. The idle loop polls every LOOP ticks and counts the units since DOUT fell
+; (r6 = units left in the period, PUN per period, reloaded while DOUT is high and at each period
+; end). A READ that finds data waiting with fewer than GUARD units left waits for the next
+; period. The loop also runs while the second byte of a READ is awaited, so no time goes
+; uncounted (a blocking rxb there lost about 20 us per command, measured).
+.equ SCK, 0
+.equ DOUT, 1
+.equ HALF, 8                    ; PD_SCK half period in ticks (40 ns): high ~360 ns, low ~280 ns
+.equ PDWN, 2000                 ; power-down hold, 2000 ticks = 80 us (> 60 us)
+.equ LOOP, 50                   ; idle poll unit, 50 ticks = 2 us
+.equ PUN, 150                   ; conversion period in units: 300 us (test device time; set from
+                                ; the RATE pin of a real board, with tpre for 10 or 80 SPS)
+.equ GUARD, 20                  ; 40 us: no read starts this close to the end of a period
+
+        low SCK                 ; PD_SCK low: normal operation
+        ldi r6, PUN
+back:   tset LOOP
+idle:   twait
+        call phase
+        rxb.nb r0
+        jz idle                 ; no host byte
+        cmpi r0, 1
+        jz read
+        cmpi r0, 2
+        jz sleep
+        cmpi r0, 3
+        jz wake
+        ldi r0, 0xE0
+        txb r0
+        jmp idle                ; timer period still LOOP
+
+read:   twait               ; second byte, waited in the counted loop
+        call phase
+        rxb.nb r1
+        jz read
+        cmpi r1, 25
+        jc bad                  ; G < 25
+        cmpi r1, 28
+        jnc bad                 ; G >= 28
+        shin r0, DOUT
+        jz waiting              ; data already waiting
+        jmp go
+waiting: cmpi r6, GUARD
+        jnc go                  ; enough of the period left
+        tset LOOP
+wend:   twait                   ; wait out the period: the next data replaces it
+        djnz r6, wend
+go:     tset HALF               ; first rising edge one half period on: T1
+        ldi r5, 8
+l2:     call pulse
+        djnz r5, l2
+        mov r2, r7              ; D2 (bits 23..16)
+        ldi r5, 8
+l3:     call pulse
+        djnz r5, l3
+        mov r3, r7              ; D1
+        ldi r5, 8
+l4:     call pulse
+        djnz r5, l4
+        mov r4, r7              ; D0
+        addi r1, -24            ; 1..3 more pulses: the 25th (DOUT back high) and gain select
+l5:     call pulse
+        djnz r1, l5
+        ldi r0, 0xA0
+        txb r0
+        txb r2
+        txb r3
+        txb r4
+        jmp back
+
+bad:    ldi r0, 0xE1
+        txb r0
+        jmp idle
+
+sleep:  high SCK                ; power down: PD_SCK high for > 60 us
+        tset PDWN
+        twait
+        ldi r0, 0xA0
+        txb r0
+        jmp back
+
+wake:   low SCK                 ; device resets to input A, gain 128
+        ldi r0, 0xA0
+        txb r0
+        jmp back
+
+; one PD_SCK pulse: rising edge at the period end, DOUT sampled just before the falling edge
+; (the model changes DOUT T2 = 0.1 us after the rising edge), then low until the next call
+pulse:  twait
+        high SCK
+        twait
+        shin r7, DOUT
+        low SCK
+        ret
+
+; one LOOP unit of the conversion phase: r6 = units left in the period
+phase:  shin r0, DOUT           ; Z = 1: DOUT low
+        jz plow
+        ldi r6, PUN             ; no data: the period count starts at the fall
+        ret
+plow:   djnz r6, pret
+        ldi r6, PUN             ; a period ended while data waited: new data, new period
+pret:   ret

@@ -1,0 +1,61 @@
+{
+  "run": "blind3_tm1638_20261214",
+  "claims": [],
+  "proves": "Blind round 3, pick 6 (TM1638): firmware/tm1638.pe as host of a TM1638 against the test model written from the Titan Micro data sheet V1.3 before the firmware, the three planted-bug controls, and the sigrok spi judge on the pins with its negative controls.",
+  "date": "2026-12-13T15:54:51Z to 2026-12-13T16:14Z",
+  "commit": {
+    "id": "7b85e84f",
+    "branch": "blind3/integrate",
+    "note": "7b85e84f of blind3/integrate, originally a3a5a9f1 on blind3/fw-tm1638; firmware of bad014e3 (here 34908325); test model 06619d5f of blind3/models-sub3 (here 625b9a4b)"
+  },
+  "artifact": {
+    "kind": "firmware",
+    "file": "firmware/tm1638.pe",
+    "md5": "6dbe114f2a4ea621ab00bdb18f0e1883",
+    "sha256": "1080f25ebc5685212df84ad075d80fa8cfb5aa174bc78f36e14262e3cc94d12b"
+  },
+  "result": {
+    "summary": "test_tm1638 6/6 (run1) and test_tm1638_bound 2/2 (run2); controls key_bit_read_after_fall, twait_1200ns and write_msb_first fail as named (run_controls.out); sigrok spi judge MATCH on the clean and boundary pins, DIFFER on the flipped pins and on write_msb_first",
+    "pass": 8,
+    "fail": 0
+  },
+  "reproduce": "cd test && make -B COCOTB_TEST_MODULES=test_tm1638 (and test_tm1638_bound); controls: evidence/blind3_tm1638_20261214/run_controls.sh; judge: judge_*.cmd",
+  "notes": "pass counts the tests of run1_clean_results.xml and run2_bound_results.xml. The pin VCDs are gzip copies made by vcd_pins.py from the simulation's tb.fst.",
+  "files": {
+    "blind3_tm1638_20261214/bound_pins.vcd.gz": "e9e4a7bee144f748108d9b171d87f15f2c8cdc23ef5c3c4fe6c7871f47fc8d66",
+    "blind3_tm1638_20261214/clean_pins.vcd.gz": "31342c5ee67182858e1beafbb5251371cb64849aab162bc44e59a141b2bb2e2f",
+    "blind3_tm1638_20261214/controls/tm1638_key_bit_read_after_fall.pe": "9b8e79acf180cce62381c0d2a96684efdb2ce0443b87655971c66bc561c53db8",
+    "blind3_tm1638_20261214/controls/tm1638_twait_1200ns.pe": "a46b2384481dad1eb360b4e35836ba6500a4fe988e58175ecdc04ba3d0e82122",
+    "blind3_tm1638_20261214/controls/tm1638_write_msb_first.pe": "f2dd5e6e70704fd6d8673332dbf3d5e67cd9c28333dc863ef42297dda1a937c3",
+    "blind3_tm1638_20261214/ctl_key_bit_read_after_fall.log": "e95f0bf931f16d5bf83fc3bf3d113fd970a9d56b83455d28c260da62aa071e46",
+    "blind3_tm1638_20261214/ctl_key_bit_read_after_fall_results.xml": "5bfafd8fe9dd292b71fef75adcd4fcbd2fe24b84c757e14fac81f33f97dc7ca3",
+    "blind3_tm1638_20261214/ctl_twait_1200ns.log": "9b32b2c44404cbc88d2b861ae513150aa374b4935b8824835a4c64b0bedef172",
+    "blind3_tm1638_20261214/ctl_twait_1200ns_results.xml": "806b3777a76ca4342ae4fe09facd4edeb19609f1bdb6041724755d7ecb43cc2b",
+    "blind3_tm1638_20261214/ctl_write_msb_first.log": "d771667d56267fd88eee532c2463293e7943e98462f3c32962bc935bdb53020a",
+    "blind3_tm1638_20261214/ctl_write_msb_first_pins.vcd.gz": "29cefc408b57859dd02300f9091457fb02382b9542584bf7c8f99c926ea2540b",
+    "blind3_tm1638_20261214/ctl_write_msb_first_results.xml": "c16050b63f041b02758a1eb6e97d966f4e60d863222196ae3aaf946f2734cb66",
+    "blind3_tm1638_20261214/flip_note.txt": "4616fcb5801cea98bfca0e17eb49f68dda54a31b92abf023ee4d1d5589620689",
+    "blind3_tm1638_20261214/flip_pins.vcd.gz": "c6659181fd42509a428f4c886fafb077a8de70e32bcb6721d8da87e3ed75822d",
+    "blind3_tm1638_20261214/judge.py": "d07ddcfe87d34067723266bc0c4d71fcf9bf8a01397e3b9395f9375d5bd3b3d8",
+    "blind3_tm1638_20261214/judge_bound.cmd": "5dfd01bb00540df0cf371c71e05b18a3e43ab4ac38b0fab9f07a234d3f271af1",
+    "blind3_tm1638_20261214/judge_bound.out": "ac28cbab9f1a6c3e008794d5d65d305b55e87eecc667cb30e1300fcaea867da1",
+    "blind3_tm1638_20261214/judge_bound.verdict": "77b204d20f5082eafc54ee13ef2d40780ef493f14872164326e50587abe839ad",
+    "blind3_tm1638_20261214/judge_clean.cmd": "56da60e05d72e2d68e6f20cd0d8be3d5b2602f41b49499ef070302b952fbe6a3",
+    "blind3_tm1638_20261214/judge_clean.out": "78c98edd6144c55c6308adaabec8c5ed9ad61768a68d255fe1ffdc44dbe0ef0b",
+    "blind3_tm1638_20261214/judge_clean.verdict": "1e7a30a02d818da0d26eba7d1bb7f634ca2a23f28a106119c7ff57dc8ee4b462",
+    "blind3_tm1638_20261214/judge_ctl_msb.cmd": "7a42c35df5d5b4db7e84973ec546012d900962978bb72af0082416ccac4a3063",
+    "blind3_tm1638_20261214/judge_ctl_msb.out": "dc09bb942e13bfb5ab903c66e77bdbde4d8a1f75b28beb1781fb7dfdf9cc5b72",
+    "blind3_tm1638_20261214/judge_ctl_msb.verdict": "f383cea0c230adc19386210bd636cdba71a3588d4a3299c1c8ba0dddd03ec4b2",
+    "blind3_tm1638_20261214/judge_flip.cmd": "760c0ae4b9044d00a6cc491e079ed2f46ff2d6c0f0183dc68d6f82a7ad06008e",
+    "blind3_tm1638_20261214/judge_flip.out": "20e086d460d9476400ae1e61943082a1ee348225ff61d8e4f45731d3d34559de",
+    "blind3_tm1638_20261214/judge_flip.verdict": "7eee7bcee768369ac95a7670bf8697494466e7c0d87dfb3181ec1f45604edbd6",
+    "blind3_tm1638_20261214/run1.start": "914a1eefa0e46c27b84176b6bb70310c86791c3873b27fd13218b1a3dadca8b7",
+    "blind3_tm1638_20261214/run1_clean.log": "5a2826780afa257b281eb15d8930221e3047270f9f2bbb5c39adc474abf44310",
+    "blind3_tm1638_20261214/run1_clean_results.xml": "e54eba19a64b2bb451ddc3021b57be268aa5ac1349354558912a7d9ee4191774",
+    "blind3_tm1638_20261214/run2_bound.log": "11bd7ad6941fd1adeb111552d5af2e7d0febf164f554d076a9aac355f1512a81",
+    "blind3_tm1638_20261214/run2_bound_results.xml": "b2683f36dc7aaeacc398d873ece80207065030c8b80531eef53f5a6ac7ef6ca5",
+    "blind3_tm1638_20261214/run_controls.out": "bd70879b9dcaa35e447f29de198750044f3bc971d3e2df64153ed4f60a26890b",
+    "blind3_tm1638_20261214/run_controls.sh": "e2244d8a4c334b9bfeb010684ee1d65d7182f79ed6cf3d39fe30240d74fb5d64",
+    "blind3_tm1638_20261214/vcd_pins.py": "1296083b32fef69193df20f79d8481c14339b61b1fc828898b99c52b87a8942b"
+  }
+}

@@ -18,9 +18,11 @@ one() {
   cp "$ROOT"/test/test_tickgen.py "$ROOT"/test/tb_tickgen.v "$ROOT"/test/Makefile.tickgen "$T/test/"
   ( cd "$T/test" && timeout 3600 make -f Makefile.tickgen -B NODUMP=1 COCOTB_TEST_FILTER="$filter" \
       > "$LOG/$name.log" 2>&1 )
+  local rc=$?
   local x="$T/test/results.xml" n=0 f=0
   [ -f "$x" ] && { n=$(( $(grep -c "<testcase" "$x") - $(grep -c "<skipped" "$x") )); f=$(grep -c "<failure" "$x"); }
-  if [ "$n" -gt 0 ] && [ "$f" -gt 0 ]; then echo "CONTROL $name caught ($f of $n tests FAIL: $filter)"
+  if [ "$rc" -eq 124 ]; then echo "CONTROL $name TIME_LIMIT (stopped by timeout, no verdict; see $LOG/$name.log)"
+  elif [ "$n" -gt 0 ] && [ "$f" -gt 0 ]; then echo "CONTROL $name caught ($f of $n tests FAIL: $filter)"
   else echo "CONTROL $name SURVIVED ($f of $n tests FAIL: $filter)"; fi
 }
 export -f one; export ROOT LOG

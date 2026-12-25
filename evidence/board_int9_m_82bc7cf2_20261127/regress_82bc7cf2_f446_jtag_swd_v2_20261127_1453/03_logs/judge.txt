@@ -1,0 +1,62 @@
+note  jtag HALF 10 nTRST 1: SWD-to-JTAG sequence 0xE73C sent before this run: 0xE73C has no document source on this PC (RM0390 33.3.1 p.1279 gives only JTAG-to-SWD; Arm IHI 0031G not here); it is checked on the board only, by the IDCODE checks of this run (director 11-26)
+ok    jtag HALF 10 nTRST 1: TDO bits 0..31 0x4BA00477, want 0x4BA00477 (TAP next to TDO)
+WRONG jtag HALF 10 nTRST 1: TDO bits 32..63 0x06421041, want 0x06413041 (TAP next to TDI)
+DOC_MISMATCH jtag HALF 10 nTRST 1: BSC IDCODE fields: measured version 0 part 0x6421 manufacturer 0x020, document value version 0 part 0x6413 manufacturer 0x020; DEV_ID of the same manual 0x421: measured part low 12 bits 0x421 matches, document part low 12 bits 0x413 differs
+ok    jtag HALF 10 nTRST 1: IDCODE bit 0 = 1 in both (IEEE 1149.1)
+ok    jtag HALF 10 nTRST 1: bits 64..71 0x5A = first TDI byte 0x5A (DR path 64 bits)
+ok    jtag HALF 10 nTRST 1: BYPASS DR length 2 (want 2), captured bits 00
+ok    jtag HALF 10 nTRST 1: IR lengths 4 + 5 = scan length 9
+ok    jtag HALF 10 nTRST 1: IR capture 0x011: 01 at bit 0 and bit 4
+ok    jtag HALF 10 nTRST 1: firmware ERR 0
+note  jtag HALF 100 nTRST 1: SWD-to-JTAG sequence 0xE73C sent before this run: 0xE73C has no document source on this PC (RM0390 33.3.1 p.1279 gives only JTAG-to-SWD; Arm IHI 0031G not here); it is checked on the board only, by the IDCODE checks of this run (director 11-26)
+ok    jtag HALF 100 nTRST 1: TDO bits 0..31 0x4BA00477, want 0x4BA00477 (TAP next to TDO)
+WRONG jtag HALF 100 nTRST 1: TDO bits 32..63 0x06421041, want 0x06413041 (TAP next to TDI)
+DOC_MISMATCH jtag HALF 100 nTRST 1: BSC IDCODE fields: measured version 0 part 0x6421 manufacturer 0x020, document value version 0 part 0x6413 manufacturer 0x020; DEV_ID of the same manual 0x421: measured part low 12 bits 0x421 matches, document part low 12 bits 0x413 differs
+ok    jtag HALF 100 nTRST 1: IDCODE bit 0 = 1 in both (IEEE 1149.1)
+ok    jtag HALF 100 nTRST 1: bits 64..71 0x5A = first TDI byte 0x5A (DR path 64 bits)
+ok    jtag HALF 100 nTRST 1: BYPASS DR length 2 (want 2), captured bits 00
+ok    jtag HALF 100 nTRST 1: IR lengths 4 + 5 = scan length 9
+ok    jtag HALF 100 nTRST 1: IR capture 0x011: 01 at bit 0 and bit 4
+ok    jtag HALF 100 nTRST 1: firmware ERR 0
+ok    jtag HALF 10 nTRST 0: control: IDCODE scan TDO [255, 255, 255, 255, 255, 255, 255, 255, 255], want all 0xFF (TAPs in reset, R5 pull-up)
+ok    swd HALF 10 nTRST 1: JTAG-to-SWD reply [0]
+WRONG swd HALF 10 nTRST 1: dpidr ACK 5 parity error False
+WRONG swd HALF 10 nTRST 1: dpidr 0x00000000, want 0x2BA01477
+WRONG swd HALF 10 nTRST 1: dpidr_again ACK 7 parity error False
+WRONG swd HALF 10 nTRST 1: dpidr_again 0x00000000, want 0x2BA01477
+WRONG swd HALF 10 nTRST 1: write abort ACK 7
+WRONG swd HALF 10 nTRST 1: write select_0 ACK 7
+WRONG swd HALF 10 nTRST 1: write ctrlstat_wr ACK 7
+WRONG swd HALF 10 nTRST 1: write select_apbank_f ACK 7
+WRONG swd HALF 10 nTRST 1: write select_back ACK 7
+WRONG swd HALF 10 nTRST 1: CTRL/STAT 0x00000000 ACK 7: bits 31 and 29 (power-up ACKs) set
+WRONG swd HALF 10 nTRST 1: AP IDR read ACKs 7, 7
+EXPECT_MISSING swd HALF 10 nTRST 1: AP IDR 0x00000000, want ?
+ok    swd HALF 100 nTRST 1: JTAG-to-SWD reply [0]
+WRONG swd HALF 100 nTRST 1: dpidr ACK 5 parity error False
+WRONG swd HALF 100 nTRST 1: dpidr 0x00000000, want 0x2BA01477
+WRONG swd HALF 100 nTRST 1: dpidr_again ACK 7 parity error False
+WRONG swd HALF 100 nTRST 1: dpidr_again 0x00000000, want 0x2BA01477
+WRONG swd HALF 100 nTRST 1: write abort ACK 7
+WRONG swd HALF 100 nTRST 1: write select_0 ACK 7
+WRONG swd HALF 100 nTRST 1: write ctrlstat_wr ACK 7
+WRONG swd HALF 100 nTRST 1: write select_apbank_f ACK 7
+WRONG swd HALF 100 nTRST 1: write select_back ACK 7
+WRONG swd HALF 100 nTRST 1: CTRL/STAT 0x00000000 ACK 7: bits 31 and 29 (power-up ACKs) set
+WRONG swd HALF 100 nTRST 1: AP IDR read ACKs 7, 7
+EXPECT_MISSING swd HALF 100 nTRST 1: AP IDR 0x00000000, want ?
+note  jtag HALF 10 nTRST 1: SWD-to-JTAG sequence 0xE73C sent before this run: 0xE73C has no document source on this PC (RM0390 33.3.1 p.1279 gives only JTAG-to-SWD; Arm IHI 0031G not here); it is checked on the board only, by the IDCODE checks of this run (director 11-26)
+ok    jtag HALF 10 nTRST 1: TDO bits 0..31 0x4BA00477, want 0x4BA00477 (TAP next to TDO)
+WRONG jtag HALF 10 nTRST 1: TDO bits 32..63 0x06421041, want 0x06413041 (TAP next to TDI)
+DOC_MISMATCH jtag HALF 10 nTRST 1: BSC IDCODE fields: measured version 0 part 0x6421 manufacturer 0x020, document value version 0 part 0x6413 manufacturer 0x020; DEV_ID of the same manual 0x421: measured part low 12 bits 0x421 matches, document part low 12 bits 0x413 differs
+ok    jtag HALF 10 nTRST 1: IDCODE bit 0 = 1 in both (IEEE 1149.1)
+ok    jtag HALF 10 nTRST 1: bits 64..71 0x5A = first TDI byte 0x5A (DR path 64 bits)
+ok    jtag HALF 10 nTRST 1: BYPASS DR length 2 (want 2), captured bits 00
+ok    jtag HALF 10 nTRST 1: IR lengths 4 + 5 = scan length 9
+ok    jtag HALF 10 nTRST 1: IR capture 0x011: 01 at bit 0 and bit 4
+ok    jtag HALF 10 nTRST 1: firmware ERR 0
+F446_JUDGE DIFFERS (49 checks, 2 expectations missing, 3 of the differences classified DOC_MISMATCH)
+SWD_RETRY first run not clean (half 10 dpidr 0x0 acks [5, 7]): one retry into retry_10
+SWD_RETRY half 10: retry 11 swd WRONG lines, first run kept in judge.txt
+SWD_RETRY first run not clean (half 100 dpidr 0x0 acks [5, 7]): one retry into retry_100
+SWD_RETRY half 100: retry 11 swd WRONG lines, first run kept in judge.txt

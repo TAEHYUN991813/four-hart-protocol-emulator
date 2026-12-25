@@ -1,0 +1,25 @@
+; 심은 버그: sr595.pe 와 같으나 LSB 를 먼저 내보냄(shout.lsb). test_sr595.py 의 test_bytes 가 실패해야 함
+; Pins: P0 = SER (data), P1 = SRCLK (shift clock), P2 = RCLK (latch). HALF = half a clock period in ticks (40 ns).
+.equ HALF, 6
+.equ SER, 0
+.equ SRCLK, 1
+.equ RCLK, 2
+
+        low SER
+        low SRCLK
+        low RCLK
+next:   rxb r0                  ; stall until the host sends a byte
+        ldi r1, 8
+        tset HALF               ; per byte: the wait for the host lies outside the period
+bit:    shout.lsb r0, SER       ; BUG: LSB first
+        twait
+        high SRCLK              ; the 595 takes SER here, HALF - 2 ticks after shout (HALF for the first bit)
+        twait
+        low SRCLK
+        djnz r1, bit
+        twait
+        high RCLK               ; the 8 bits appear on QA to QH
+        twait
+        low RCLK
+        txb r0                  ; tell the host that the byte is latched
+        jmp next

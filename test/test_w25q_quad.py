@@ -282,5 +282,7 @@ async def test_w25q_quad_mode3_speed(dut):
             break
         best = half
     assert best is not None, rows
+    # docs/w25q_quad.md: right up to 1.25 MHz, wrong at 1.39 MHz (rows: MHz, pass, margin ns)
+    assert best == 400_000 and rows[-1][:2] == (1.39, False), rows
     dut._log.info(f"W25Q quad mode 3 1 MHz: IO at most {lat3:.0f} ns after the fall, {mar3:.0f} ns "
                   f"before the rise; speed (MHz, pass, margin ns): {rows}")

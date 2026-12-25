@@ -1,0 +1,209 @@
+; 경계 시험 사본(firmware/sbw.pe 에서 한 곳만 바꿈): bnd_shin1
+; SLAU320AJ 2.2.3 (three time slots TMS, TDI, TDO per TCK), 2.3.1.1 (entry and exit).
+; Hart 0 only. P0 = SBWTCK (always driven by the chip), P1 = SBWTDIO.
+;
+; Host commands (test/test_sbw.py header):
+;   01           ENTRY  -> A0
+;   02 V         IR     -> A0 J
+;   03 H L       DR16   -> A0 H' L'
+;   04 A2 A1 A0  DR20   -> A0 B2 B1 B0
+;   05 V         TCLK   -> A0
+;   06           EXIT   -> A0
+;   other        -> E0
+;
+; Registers: r0 bit counter / command, r1:r2:r3 data shift chain (MSB of r1 first),
+; r4 TCLK, r5 TMS and r6 TDI of the next triplet (bit 0), r7 TDO (shin shifts in).
+; Between commands SBWTCK stays high, so the 7 us low limit is never at stake.
+
+        .equ TCK, 0
+        .equ DIO, 1
+        .equ WID, 0x00          ; data memory: shift width 8, 16 or 20
+        .equ M0, 0x01           ; TDO bytes
+        .equ M1, 0x02
+        .equ M2, 0x03
+
+        ldi r4, 1
+main:   rxb r0
+        cmpi r0, 1
+        jz entry
+        cmpi r0, 2
+        jz irc
+        cmpi r0, 3
+        jz dr16
+        cmpi r0, 4
+        jz dr20
+        cmpi r0, 5
+        jz tclk
+        cmpi r0, 6
+        jz exitc
+        ldi r0, 0xE0
+        txb r0
+        jmp main
+
+; ---------------------------------------------------------------- ENTRY
+entry:  low TCK
+        high DIO
+        tset 3000               ; 120 us low: any earlier session ends
+        twait
+        high TCK                ; SBW enabled
+        tset 25
+        twait
+        low TCK                 ; first clock with SBWTDIO high: 2-wire mode
+        nop
+        nop
+        high TCK                ; next clock is the TMS slot
+        nop
+        ldi r0, 6
+rst:    ldi r5, 1               ; TAP reset: six TCK with TMS high
+        ldi r6, 1
+        call trip
+        djnz r0, rst
+        ldi r5, 0               ; TMS low: Run-Test/Idle
+        ldi r6, 1
+        call trip
+        ldi r5, 0               ; one TCK in Run-Test/Idle with TDI 1: TCLK = 1
+        ldi r6, 1
+        call trip
+        ldi r4, 1
+        jmp ok
+
+; ---------------------------------------------------------------- EXIT
+exitc:  low TCK
+        tset 3000               ; 120 us low: SBW off
+        twait
+        jmp ok
+
+; ---------------------------------------------------------------- TCLK
+tclk:   rxb r6
+        ldi r0, 1
+        and r6, r0
+        mov r4, r6
+        ldi r5, 0               ; stay in Run-Test/Idle, TDI slot = new TCLK
+        call trip
+        jmp ok
+
+; ---------------------------------------------------------------- IR
+irc:    rxb r5
+        ldi r0, 8               ; LSB first: reverse the byte into r1
+rv:     shr r5
+        rlc r1
+        djnz r0, rv
+        ldi r2, 0
+        ldi r3, 0
+        ldi r0, 8
+        st r0, WID
+        ldi r5, 1               ; Run-Test/Idle -> Select-DR, TDI = TCLK
+        mov r6, r4
+        call trip
+        ldi r5, 1               ; -> Select-IR
+        ldi r6, 1
+        call trip
+        jmp cap
+
+; ---------------------------------------------------------------- DR16
+dr16:   rxb r1
+        rxb r2
+        ldi r3, 0
+        ldi r0, 16
+        jmp drs
+
+; ---------------------------------------------------------------- DR20
+dr20:   rxb r1
+        rxb r2
+        rxb r3
+        ldi r0, 4               ; left-justify 20 bits in r1:r2:r3
+lj:     shl r3
+        rlc r2
+        rlc r1
+        djnz r0, lj
+        ldi r0, 20
+drs:    st r0, WID
+        ldi r5, 1               ; Run-Test/Idle -> Select-DR, TDI = TCLK
+        mov r6, r4
+        call trip
+
+; common: -> Capture, -> Shift, W data bits, -> Update, -> Run-Test/Idle
+cap:    ldi r5, 0
+        ldi r6, 1
+        call trip
+        ldi r5, 0
+        ldi r6, 1
+        call trip
+        ldi r0, 0
+bit:    shl r3                  ; next data bit into C
+        rlc r2
+        rlc r1
+        ldi r6, 0
+        rlc r6                  ; TDI = C
+        addi r0, 1
+        ld r5, WID
+        cmp r0, r5              ; Z: last bit, TMS 1 -> Exit1
+        ldi r5, 0
+        jnz bt1
+        ldi r5, 1
+bt1:    call trip
+        cmpi r0, 8
+        jnz bt2
+        st r7, M1
+bt2:    cmpi r0, 16
+        jnz bt3
+        st r7, M0
+bt3:    ld r5, WID
+        cmp r0, r5
+        jnz bit
+        st r7, M2
+        ldi r5, 1               ; Exit1 -> Update
+        ldi r6, 1
+        call trip
+        ldi r5, 0               ; Update -> Run-Test/Idle
+        mov r6, r4
+        call trip
+        ldi r0, 0xA0
+        txb r0
+        ld r5, WID
+        cmpi r5, 20
+        jnz rp16
+        ld r0, M2
+        ldi r6, 0x0F
+        and r0, r6              ; TDO bits 19..16
+        txb r0
+        ld r0, M1
+        txb r0
+        ld r0, M0
+        txb r0
+        jmp main
+rp16:   ld r0, M1
+        txb r0
+        cmpi r5, 8
+        jz main
+        ld r0, M0
+        txb r0
+        jmp main
+
+ok:     ldi r0, 0xA0
+        txb r0
+        jmp main
+
+; ---------------------------------------------------------------- one TCK: TMS, TDI, TDO slots
+; In: r5 bit 0 = TMS, r6 bit 0 = TDI. Out: TDO shifted into r7. SBWTCK high on entry and exit,
+; SBWTDIO driven by the chip on entry and exit.
+trip:   shout.lsb r5, DIO       ; TMS slot
+        nop
+        low TCK                 ; target takes TMS on this falling edge
+        high DIO                ; TMSLDH: SBWTDIO high again before the rising edge
+        nop
+        high TCK
+        shout.lsb r6, DIO       ; TDI slot
+        nop
+        low TCK                 ; target takes TDI
+        nop
+        high TCK
+        rel DIO                 ; release from the rising edge of the TDI slot
+        nop
+        low TCK                 ; TDO slot: the target drives in the low time
+        nop
+        shin r7, DIO
+        high TCK
+        nop
+        high DIO                ; drive again after the rising edge
+        ret

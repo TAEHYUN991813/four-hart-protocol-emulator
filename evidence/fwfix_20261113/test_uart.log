@@ -1,0 +1,219 @@
+rm -f results.xml
+"make" -f /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/Makefile results.xml
+make[1]: 디렉터리 '/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_uart' 들어감
+mkdir -p /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_uart/build
+/usr/bin/iverilog -o /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_uart/build/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src -f /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_uart/build/cmds.f  /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/project.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_core.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_hart_regs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_ffmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_progmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_fifo.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_capture.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_host_spi.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_eth_tx.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_eth_rx.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_usb_fs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/../src/pe_pel.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_uart COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_uart/build/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1794503046
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_uart.test_uart_formats (1/8)
+                                                            Every data length, parity and stop setting, full duplex, with the bit time from
+   180.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/fwfix_k/test/test_uart.py:73: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(self.line)
+1233580.00ns INFO     cocotb.tb                          UART format 8N1 bit 50: tx True rx True {'bit': 50, 'tx': [68, 32, 130, 255], 'want_tx': [68, 32, 130, 255], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [0, 194, 255, 255], 'want_rx': [0, 194, 255, 255], 'late': (0, 0)}
+1375180.00ns INFO     cocotb.tb                          UART format 8E1 bit 20: tx True rx True {'bit': 20, 'tx': [230, 241, 194, 255], 'want_tx': [230, 241, 194, 255], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [0, 124, 255, 255], 'want_rx': [0, 124, 255, 255], 'late': (0, 0)}
+1554180.00ns INFO     cocotb.tb                          UART format 8O2 bit 37: tx True rx True {'bit': 37, 'tx': [14, 199, 221, 255], 'want_tx': [14, 199, 221, 255], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [0, 68, 255, 255], 'want_rx': [0, 68, 255, 255], 'late': (0, 0)}
+1693380.00ns INFO     cocotb.tb                          UART format 7E1 bit 20: tx True rx True {'bit': 20, 'tx': [117, 52, 34, 127], 'want_tx': [117, 52, 34, 127], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [127, 15, 11], 'want_rx': [127, 15, 11], 'late': (0, 0)}
+1850380.00ns INFO     cocotb.tb                          UART format 7O2 bit 29: tx True rx True {'bit': 29, 'tx': [13, 4, 67, 127], 'want_tx': [13, 4, 67, 127], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [127, 110, 88], 'want_rx': [127, 110, 88], 'late': (0, 0)}
+1989580.00ns INFO     cocotb.tb                          UART format 6N2 bit 20: tx True rx True {'bit': 20, 'tx': [14, 49, 32, 63], 'want_tx': [14, 49, 32, 63], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [63, 61, 55], 'want_rx': [63, 61, 55], 'late': (0, 0)}
+2146580.00ns INFO     cocotb.tb                          UART format 6E1 bit 45: tx True rx True {'bit': 45, 'tx': [48, 54, 48, 63], 'want_tx': [48, 54, 48, 63], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [63, 43, 20], 'want_rx': [63, 43, 20], 'late': (0, 0)}
+2285780.00ns INFO     cocotb.tb                          UART format 5O1 bit 20: tx True rx True {'bit': 20, 'tx': [11, 21, 19, 31], 'want_tx': [11, 21, 19, 31], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [31, 31, 23], 'want_rx': [31, 31, 23], 'late': (0, 0)}
+2757960.00ns INFO     cocotb.tb                          UART format 5N2 bit 300: tx True rx True {'bit': 300, 'tx': [29, 10, 24, 31], 'want_tx': [29, 10, 24, 31], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [31, 1, 27], 'want_rx': [31, 1, 27], 'late': (0, 0)}
+2757960.00ns INFO     cocotb.regression                  test_uart.test_uart_formats passed
+2757960.00ns INFO     cocotb.regression                  running test_uart.test_uart_errors (2/8)
+                                                             Framing error, parity error, both, break, 0xFF escape and recovery after each.
+3872340.00ns INFO     cocotb.tb                          UART error 8E1 good: [65]
+3912120.00ns INFO     cocotb.tb                          UART error 8E1 framing: [255, 1, 67]
+3964900.00ns INFO     cocotb.tb                          UART error 8E1 break: [255, 4, 0]
+4004680.00ns INFO     cocotb.tb                          UART error 8E1 zero bad stop: [255, 4, 0]
+4039660.00ns INFO     cocotb.tb                          UART error 8E1 good after: [90]
+4079440.00ns INFO     cocotb.tb                          UART error 8E1 parity: [255, 2, 66]
+4119220.00ns INFO     cocotb.tb                          UART error 8E1 both: [255, 3, 68]
+4159000.00ns INFO     cocotb.tb                          UART error 8E1 zero bad parity and stop: [255, 3, 0]
+4196380.00ns INFO     cocotb.tb                          UART error 8E1 0xFF: [255, 255]
+4231360.00ns INFO     cocotb.tb                          UART error 8E1 good last: [21]
+4325140.00ns INFO     cocotb.tb                          UART error 7O2 good: [65]
+4364920.00ns INFO     cocotb.tb                          UART error 7O2 framing: [255, 1, 67]
+4415700.00ns INFO     cocotb.tb                          UART error 7O2 break: [255, 4, 0]
+4455480.00ns INFO     cocotb.tb                          UART error 7O2 zero bad stop: [255, 1, 0]
+4490460.00ns INFO     cocotb.tb                          UART error 7O2 good after: [90]
+4530240.00ns INFO     cocotb.tb                          UART error 7O2 parity: [255, 2, 66]
+4570020.00ns INFO     cocotb.tb                          UART error 7O2 both: [255, 3, 68]
+4609800.00ns INFO     cocotb.tb                          UART error 7O2 zero bad parity and stop: [255, 4, 0]
+4644780.00ns INFO     cocotb.tb                          UART error 7O2 good last: [21]
+4737560.00ns INFO     cocotb.tb                          UART error 8N1 good: [65]
+4776340.00ns INFO     cocotb.tb                          UART error 8N1 framing: [255, 1, 67]
+4829120.00ns INFO     cocotb.tb                          UART error 8N1 break: [255, 4, 0]
+4867900.00ns INFO     cocotb.tb                          UART error 8N1 zero bad stop: [255, 4, 0]
+4901880.00ns INFO     cocotb.tb                          UART error 8N1 good after: [90]
+4938260.00ns INFO     cocotb.tb                          UART error 8N1 0xFF: [255, 255]
+4972240.00ns INFO     cocotb.tb                          UART error 8N1 good last: [21]
+4989240.00ns INFO     cocotb.regression                  test_uart.test_uart_errors passed
+4989240.00ns INFO     cocotb.regression                  running test_uart.test_uart_overrun (3/8)
+                                                             Characters that find the FIFO to the host full are dropped and counted.
+6200200.00ns INFO     cocotb.tb                          UART overrun: 6 sent, 4 delivered, OVR = 2
+6200200.00ns INFO     cocotb.regression                  test_uart.test_uart_overrun passed
+6200200.00ns INFO     cocotb.regression                  running test_uart.test_uart_autobaud (4/8)
+                                                             AUTO = 1: the bit time is measured from a 0x55 training character, written to
+7420580.00ns INFO     cocotb.tb                          UART autobaud sender 25 ticks 8N1: measured 25, tx True rx True {'bit': 25, 'tx': [28, 46, 43, 184], 'want_tx': [28, 46, 43, 184], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [213, 43, 188], 'want_rx': [213, 43, 188], 'late': (0, 0)}
+7579320.00ns INFO     cocotb.tb                          UART autobaud sender 12 ticks 8N1: measured 12, tx True rx True {'bit': 12, 'tx': [157, 128, 108, 18], 'want_tx': [157, 128, 108, 18], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [148, 174, 40], 'want_rx': [148, 174, 40], 'late': (0, 0)}
+7883000.00ns INFO     cocotb.tb                          UART autobaud sender 104 ticks 7E1: measured 104, tx True rx True {'bit': 104, 'tx': [92, 73, 62, 99], 'want_tx': [92, 73, 62, 99], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [0, 68, 102], 'want_rx': [0, 68, 102], 'late': (0, 0)}
+8996240.00ns INFO     cocotb.tb                          UART autobaud sender 433 ticks 8O2: measured 433, tx True rx True {'bit': 433, 'tx': [18, 14, 186, 238], 'want_tx': [18, 14, 186, 238], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [238, 81, 232], 'want_rx': [238, 81, 232], 'late': (0, 0)}
+9179260.00ns INFO     cocotb.tb                          UART autobaud sender 25.5 ticks 8N1: measured 26, tx True rx True {'bit': 26, 'tx': [194, 216, 84, 90], 'want_tx': [194, 216, 84, 90], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [60, 59, 6], 'want_rx': [60, 59, 6], 'late': (0, 0)}
+9394140.00ns INFO     cocotb.tb                          UART autobaud sender 61.25 ticks 5E2: measured 61, tx True rx True {'bit': 61, 'tx': [26, 6, 24, 5], 'want_tx': [26, 6, 24, 5], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [2, 2, 28], 'want_rx': [2, 2, 28], 'late': (0, 0)}
+9394140.00ns INFO     cocotb.regression                  test_uart.test_uart_autobaud passed
+9394140.00ns INFO     cocotb.regression                  running test_uart.test_uart_rate_tolerance (5/8)
+                                                             Receiver margin: the sender's bit time differs from the setting by x percent.
+11146960.00ns INFO     cocotb.tb                          UART tolerance -7%: FAIL
+11862180.00ns INFO     cocotb.tb                          UART tolerance -6%: FAIL
+12577400.00ns INFO     cocotb.tb                          UART tolerance -5%: FAIL
+13323020.00ns INFO     cocotb.tb                          UART tolerance -4%: pass
+14068640.00ns INFO     cocotb.tb                          UART tolerance -3%: pass
+14814260.00ns INFO     cocotb.tb                          UART tolerance +3%: pass
+15559880.00ns INFO     cocotb.tb                          UART tolerance +4%: pass
+16305500.00ns INFO     cocotb.tb                          UART tolerance +5%: pass
+17046620.00ns INFO     cocotb.tb                          UART tolerance +6%: FAIL
+17791260.00ns INFO     cocotb.tb                          UART tolerance +7%: FAIL
+17791260.00ns INFO     cocotb.regression                  test_uart.test_uart_rate_tolerance passed
+17791260.00ns INFO     cocotb.regression                  running test_uart.test_uart_max_speed (6/8)
+                                                              Fastest bit time with 4 frames back to back in both directions at once.
+19112060.00ns INFO     cocotb.tb                          UART speed 8N1 bit 14: pass
+19395260.00ns INFO     cocotb.tb                          UART speed 8N1 bit 13: pass
+19678460.00ns INFO     cocotb.tb                          UART speed 8N1 bit 12: pass
+19961660.00ns INFO     cocotb.tb                          UART speed 8N1 bit 11: pass
+20244860.00ns INFO     cocotb.tb                          UART speed 8N1 bit 10: pass
+20528060.00ns INFO     cocotb.tb                          UART speed 8N1 bit 9: pass
+20811260.00ns INFO     cocotb.tb                          UART speed 8N1 bit 8: pass
+20952860.00ns INFO     cocotb.tb                          UART speed 8N1 bit 7 phase 0: tx True rx False {'bit': 7, 'tx': [165, 60, 0, 126], 'want_tx': [165, 60, 0, 126], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [60, 165, 0, 192], 'want_rx': [60, 165, 0, 129], 'late': (0, 1)}
+21094460.00ns INFO     cocotb.tb                          UART speed 8N1 bit 7 phase 20000: tx True rx False {'bit': 7, 'tx': [165, 60, 0, 126], 'want_tx': [165, 60, 0, 126], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [60, 165, 0, 192], 'want_rx': [60, 165, 0, 129], 'late': (0, 1)}
+21094460.00ns INFO     cocotb.tb                          UART speed 8N1 bit 7: FAIL
+21377660.00ns INFO     cocotb.tb                          UART speed 8E1 bit 14: pass
+21660860.00ns INFO     cocotb.tb                          UART speed 8E1 bit 13: pass
+21944060.00ns INFO     cocotb.tb                          UART speed 8E1 bit 12: pass
+22227260.00ns INFO     cocotb.tb                          UART speed 8E1 bit 11: pass
+22510460.00ns INFO     cocotb.tb                          UART speed 8E1 bit 10: pass
+22793660.00ns INFO     cocotb.tb                          UART speed 8E1 bit 9: pass
+23076860.00ns INFO     cocotb.tb                          UART speed 8E1 bit 8: pass
+23198860.00ns INFO     cocotb.tb                          UART speed 8E1 bit 7 phase 0: tx True rx False {'bit': 7, 'tx': [165, 60, 0, 126], 'want_tx': [165, 60, 0, 126], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [60, 255, 1, 82], 'want_rx': [60, 165, 0, 129], 'late': (0, 1)}
+23320860.00ns INFO     cocotb.tb                          UART speed 8E1 bit 7 phase 20000: tx True rx False {'bit': 7, 'tx': [165, 60, 0, 126], 'want_tx': [165, 60, 0, 126], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [60, 255, 1, 82], 'want_rx': [60, 165, 0, 129], 'late': (0, 1)}
+23320860.00ns INFO     cocotb.tb                          UART speed 8E1 bit 7: FAIL
+23604060.00ns INFO     cocotb.tb                          UART speed 8O2 bit 14: pass
+23887260.00ns INFO     cocotb.tb                          UART speed 8O2 bit 13: pass
+24170460.00ns INFO     cocotb.tb                          UART speed 8O2 bit 12: pass
+24453660.00ns INFO     cocotb.tb                          UART speed 8O2 bit 11: pass
+24736860.00ns INFO     cocotb.tb                          UART speed 8O2 bit 10: pass
+25020060.00ns INFO     cocotb.tb                          UART speed 8O2 bit 9: pass
+25303260.00ns INFO     cocotb.tb                          UART speed 8O2 bit 8: pass
+25444860.00ns INFO     cocotb.tb                          UART speed 8O2 bit 7 phase 0: tx True rx False {'bit': 7, 'tx': [165, 60, 0, 126], 'want_tx': [165, 60, 0, 126], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [60, 165, 0, 129], 'want_rx': [60, 165, 0, 129], 'late': (0, 1)}
+25586460.00ns INFO     cocotb.tb                          UART speed 8O2 bit 7 phase 20000: tx True rx False {'bit': 7, 'tx': [165, 60, 0, 126], 'want_tx': [165, 60, 0, 126], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [60, 165, 0, 129], 'want_rx': [60, 165, 0, 129], 'late': (0, 1)}
+25586460.00ns INFO     cocotb.tb                          UART speed 8O2 bit 7: FAIL
+25869660.00ns INFO     cocotb.tb                          UART speed 7E1 bit 14: pass
+26152860.00ns INFO     cocotb.tb                          UART speed 7E1 bit 13: pass
+26436060.00ns INFO     cocotb.tb                          UART speed 7E1 bit 12: pass
+26719260.00ns INFO     cocotb.tb                          UART speed 7E1 bit 11: pass
+27002460.00ns INFO     cocotb.tb                          UART speed 7E1 bit 10: pass
+27285660.00ns INFO     cocotb.tb                          UART speed 7E1 bit 9: pass
+27568860.00ns INFO     cocotb.tb                          UART speed 7E1 bit 8: pass
+27690860.00ns INFO     cocotb.tb                          UART speed 7E1 bit 7 phase 0: tx True rx False {'bit': 7, 'tx': [37, 60, 0, 126], 'want_tx': [37, 60, 0, 126], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [60, 255, 1, 82], 'want_rx': [60, 37, 0, 1], 'late': (0, 1)}
+27812860.00ns INFO     cocotb.tb                          UART speed 7E1 bit 7 phase 20000: tx True rx False {'bit': 7, 'tx': [37, 60, 0, 126], 'want_tx': [37, 60, 0, 126], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [60, 255, 1, 82], 'want_rx': [60, 37, 0, 1], 'late': (0, 1)}
+27812860.00ns INFO     cocotb.tb                          UART speed 7E1 bit 7: FAIL
+28096060.00ns INFO     cocotb.tb                          UART speed 5N1 bit 14: pass
+28379260.00ns INFO     cocotb.tb                          UART speed 5N1 bit 13: pass
+28662460.00ns INFO     cocotb.tb                          UART speed 5N1 bit 12: pass
+28945660.00ns INFO     cocotb.tb                          UART speed 5N1 bit 11: pass
+29228860.00ns INFO     cocotb.tb                          UART speed 5N1 bit 10: pass
+29512060.00ns INFO     cocotb.tb                          UART speed 5N1 bit 9: pass
+29756060.00ns INFO     cocotb.tb                          UART speed 5N1 bit 8: pass
+29878060.00ns INFO     cocotb.tb                          UART speed 5N1 bit 7 phase 0: tx True rx False {'bit': 7, 'tx': [5, 28, 0, 30], 'want_tx': [5, 28, 0, 30], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [28, 5, 0, 16], 'want_rx': [28, 5, 0, 1], 'late': (0, 1)}
+30000060.00ns INFO     cocotb.tb                          UART speed 5N1 bit 7 phase 20000: tx True rx False {'bit': 7, 'tx': [5, 28, 0, 30], 'want_tx': [5, 28, 0, 30], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [28, 5, 0, 16], 'want_rx': [28, 5, 0, 1], 'late': (0, 1)}
+30000060.00ns INFO     cocotb.tb                          UART speed 5N1 bit 7: FAIL
+30283260.00ns INFO     cocotb.tb                          UART speed 5O2 bit 14: pass
+30566460.00ns INFO     cocotb.tb                          UART speed 5O2 bit 13: pass
+30849660.00ns INFO     cocotb.tb                          UART speed 5O2 bit 12: pass
+31132860.00ns INFO     cocotb.tb                          UART speed 5O2 bit 11: pass
+31416060.00ns INFO     cocotb.tb                          UART speed 5O2 bit 10: pass
+31699260.00ns INFO     cocotb.tb                          UART speed 5O2 bit 9: pass
+31982460.00ns INFO     cocotb.tb                          UART speed 5O2 bit 8: pass
+32124060.00ns INFO     cocotb.tb                          UART speed 5O2 bit 7 phase 0: tx True rx False {'bit': 7, 'tx': [5, 28, 0, 30], 'want_tx': [5, 28, 0, 30], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [28, 5, 0, 1], 'want_rx': [28, 5, 0, 1], 'late': (0, 1)}
+32265660.00ns INFO     cocotb.tb                          UART speed 5O2 bit 7 phase 20000: tx True rx False {'bit': 7, 'tx': [5, 28, 0, 30], 'want_tx': [5, 28, 0, 30], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [28, 5, 0, 1], 'want_rx': [28, 5, 0, 1], 'late': (0, 1)}
+32265660.00ns INFO     cocotb.tb                          UART speed 5O2 bit 7: FAIL
+32265660.00ns INFO     cocotb.tb                          UART fastest full-duplex bit time (ticks): {'8N1': 8, '8E1': 8, '8O2': 8, '7E1': 8, '5N1': 8, '5O2': 8}
+32265660.00ns INFO     cocotb.regression                  test_uart.test_uart_max_speed passed
+32265660.00ns INFO     cocotb.regression                  running test_uart.test_uart_report_speed (7/8)
+                                                              Reports followed by a character back to back: 0xFF (two bytes), and a parity
+33586460.01ns INFO     cocotb.tb                          UART speed 8N1 bit 14: pass
+33869660.01ns INFO     cocotb.tb                          UART speed 8N1 bit 13: pass
+34152860.01ns INFO     cocotb.tb                          UART speed 8N1 bit 12: pass
+34436060.01ns INFO     cocotb.tb                          UART speed 8N1 bit 11: pass
+34719260.01ns INFO     cocotb.tb                          UART speed 8N1 bit 10: pass
+35002460.01ns INFO     cocotb.tb                          UART speed 8N1 bit 9: pass
+35285660.01ns INFO     cocotb.tb                          UART speed 8N1 bit 8: pass
+35407660.01ns INFO     cocotb.tb                          UART speed 8N1 bit 7 phase 0: tx True rx False {'bit': 7, 'tx': [165, 60, 0, 126], 'want_tx': [165, 60, 0, 126], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [60, 255, 255, 173], 'want_rx': [60, 255, 255, 90], 'late': (0, 1)}
+35529660.01ns INFO     cocotb.tb                          UART speed 8N1 bit 7 phase 20000: tx True rx False {'bit': 7, 'tx': [165, 60, 0, 126], 'want_tx': [165, 60, 0, 126], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [60, 255, 255, 173], 'want_rx': [60, 255, 255, 90], 'late': (0, 1)}
+35529660.01ns INFO     cocotb.tb                          UART speed 8N1 bit 7: FAIL
+35812860.01ns INFO     cocotb.tb                          UART speed 8E1 bit 14: pass
+36096060.01ns INFO     cocotb.tb                          UART speed 8E1 bit 13: pass
+36379260.01ns INFO     cocotb.tb                          UART speed 8E1 bit 12: pass
+36662460.01ns INFO     cocotb.tb                          UART speed 8E1 bit 11: pass
+36945660.01ns INFO     cocotb.tb                          UART speed 8E1 bit 10: pass
+37228860.01ns INFO     cocotb.tb                          UART speed 8E1 bit 9: pass
+37512060.01ns INFO     cocotb.tb                          UART speed 8E1 bit 8: pass
+37634060.01ns INFO     cocotb.tb                          UART speed 8E1 bit 7 phase 0: tx True rx False {'bit': 7, 'tx': [165, 60, 0, 126], 'want_tx': [165, 60, 0, 126], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [60, 255, 1, 127], 'want_rx': [60, 255, 255, 90], 'late': (0, 1)}
+37756060.01ns INFO     cocotb.tb                          UART speed 8E1 bit 7 phase 20000: tx True rx False {'bit': 7, 'tx': [165, 60, 0, 126], 'want_tx': [165, 60, 0, 126], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [60, 255, 1, 127], 'want_rx': [60, 255, 255, 90], 'late': (0, 1)}
+37756060.01ns INFO     cocotb.tb                          UART speed 8E1 bit 7: FAIL
+37756060.01ns INFO     cocotb.tb                          UART fastest bit time, 0xFF then a character back to back: {'8N1': 8, '8E1': 8}
+39076860.01ns INFO     cocotb.tb                          UART speed 8E1 bit 20: pass
+39360060.01ns INFO     cocotb.tb                          UART speed 8E1 bit 19: pass
+39643260.01ns INFO     cocotb.tb                          UART speed 8E1 bit 18: pass
+39926460.01ns INFO     cocotb.tb                          UART speed 8E1 bit 17: pass
+40209660.01ns INFO     cocotb.tb                          UART speed 8E1 bit 16: pass
+40492860.01ns INFO     cocotb.tb                          UART speed 8E1 bit 15: pass
+40776060.01ns INFO     cocotb.tb                          UART speed 8E1 bit 14: pass
+41059260.01ns INFO     cocotb.tb                          UART speed 8E1 bit 13: pass
+41342460.01ns INFO     cocotb.tb                          UART speed 8E1 bit 12: pass
+41625660.01ns INFO     cocotb.tb                          UART speed 8E1 bit 11: pass
+41869660.01ns INFO     cocotb.tb                          UART speed 8E1 bit 10: pass
+42113660.01ns INFO     cocotb.tb                          UART speed 8E1 bit 9: pass
+42357660.01ns INFO     cocotb.tb                          UART speed 8E1 bit 8: pass
+42640860.01ns INFO     cocotb.tb                          UART speed 7O2 bit 20: pass
+42924060.01ns INFO     cocotb.tb                          UART speed 7O2 bit 19: pass
+43207260.01ns INFO     cocotb.tb                          UART speed 7O2 bit 18: pass
+43490460.01ns INFO     cocotb.tb                          UART speed 7O2 bit 17: pass
+43773660.01ns INFO     cocotb.tb                          UART speed 7O2 bit 16: pass
+44056860.01ns INFO     cocotb.tb                          UART speed 7O2 bit 15: pass
+44340060.01ns INFO     cocotb.tb                          UART speed 7O2 bit 14: pass
+44623260.01ns INFO     cocotb.tb                          UART speed 7O2 bit 13: pass
+44906460.01ns INFO     cocotb.tb                          UART speed 7O2 bit 12: pass
+45150460.01ns INFO     cocotb.tb                          UART speed 7O2 bit 11: pass
+45394460.01ns INFO     cocotb.tb                          UART speed 7O2 bit 10: pass
+45638460.01ns INFO     cocotb.tb                          UART speed 7O2 bit 9: pass
+45882460.01ns INFO     cocotb.tb                          UART speed 7O2 bit 8: pass
+45882460.01ns INFO     cocotb.tb                          UART fastest bit time, parity error then a character back to back: {'8E1': 8, '7O2': 8}
+45882460.01ns INFO     cocotb.regression                  test_uart.test_uart_report_speed passed
+45882460.01ns INFO     cocotb.regression                  running test_uart.test_uart_slowest (8/8)
+                                                              The slowest settings: 43690 ticks set (B + B/2 still fits in 16 bits) and 16383
+64481640.01ns INFO     cocotb.tb                          UART slowest set bit time 43690: tx True rx True {'bit': 43690, 'tx': [195], 'want_tx': [195], 'flags': [(True, True, True)], 'rx': [90], 'want_rx': [90], 'late': (0, 0)}
+78998040.01ns INFO     cocotb.tb                          UART slowest autobaud 16383: measured 16383, tx True rx True {'bit': 16383, 'tx': [150], 'want_tx': [150], 'flags': [(True, True, True)], 'rx': [60], 'want_rx': [60], 'late': (0, 0)}
+78998040.01ns INFO     cocotb.regression                  test_uart.test_uart_slowest passed
+78998040.01ns INFO     cocotb.regression                  ********************************************************************************************
+                                                          ** TEST                                STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ********************************************************************************************
+                                                          ** test_uart.test_uart_formats          PASS     2757960.00          11.40     241848.54  **
+                                                          ** test_uart.test_uart_errors           PASS     2231280.00           8.72     255939.63  **
+                                                          ** test_uart.test_uart_overrun          PASS     1210960.00           4.22     286661.42  **
+                                                          ** test_uart.test_uart_autobaud         PASS     3193940.00          13.34     239428.01  **
+                                                          ** test_uart.test_uart_rate_tolerance   PASS     8397120.00          36.72     228689.23  **
+                                                          ** test_uart.test_uart_max_speed        PASS    14474400.00          66.39     218023.64  **
+                                                          ** test_uart.test_uart_report_speed     PASS    13616800.00          65.14     209047.60  **
+                                                          ** test_uart.test_uart_slowest          PASS    33115580.00         142.95     231659.26  **
+                                                          ********************************************************************************************
+                                                          ** TESTS=8 PASS=8 FAIL=0 SKIP=0                 78998040.01         348.89     226428.16  **
+                                                          ********************************************************************************************
+make[1]: 디렉터리 '/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/fwfix_k/runs/m_test_uart' 나감

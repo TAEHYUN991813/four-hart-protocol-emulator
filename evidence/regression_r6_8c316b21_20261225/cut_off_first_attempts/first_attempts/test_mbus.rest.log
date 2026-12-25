@@ -1,0 +1,157 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/runs/r7_full/mods/test_mbus.rest/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/runs/r7_full/mods/test_mbus.rest/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/runs/r7_full/mods/test_mbus.rest/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/runs/r7_full/mods/test_mbus.rest/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/runs/r7_full/mods/test_mbus.rest/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/runs/r7_full/mods/test_mbus.rest/test/../src/project.v /home/th/jane_sim/runs/r7_full/mods/test_mbus.rest/test/../src/pe_core.v /home/th/jane_sim/runs/r7_full/mods/test_mbus.rest/test/../src/pe_pad.v /home/th/jane_sim/runs/r7_full/mods/test_mbus.rest/test/../src/pe_tickgen.v /home/th/jane_sim/runs/r7_full/mods/test_mbus.rest/test/../src/pe_hart_regs.v /home/th/jane_sim/runs/r7_full/mods/test_mbus.rest/test/../src/pe_ffmem.v /home/th/jane_sim/runs/r7_full/mods/test_mbus.rest/test/../src/pe_rf.v /home/th/jane_sim/runs/r7_full/mods/test_mbus.rest/test/../src/pe_shm.v /home/th/jane_sim/runs/r7_full/mods/test_mbus.rest/test/../src/pe_progmem.v /home/th/jane_sim/runs/r7_full/mods/test_mbus.rest/test/../src/pe_progmem1k.v /home/th/jane_sim/runs/r7_full/mods/test_mbus.rest/test/../src/pe_fifo.v /home/th/jane_sim/runs/r7_full/mods/test_mbus.rest/test/../src/pe_capture.v /home/th/jane_sim/runs/r7_full/mods/test_mbus.rest/test/../src/pe_hostif.v /home/th/jane_sim/runs/r7_full/mods/test_mbus.rest/test/../src/pe_pel.v /home/th/jane_sim/runs/r7_full/mods/test_mbus.rest/test/../src/pe_dly.v /home/th/jane_sim/runs/r7_full/mods/test_mbus.rest/test/../src/pe_dbg.v /home/th/jane_sim/runs/r7_full/mods/test_mbus.rest/test/../src/pe_mbist.v /home/th/jane_sim/runs/r7_full/mods/test_mbus.rest/test/../src/pe_mbist_col.v /home/th/jane_sim/runs/r7_full/mods/test_mbus.rest/test/../src/pe_pblock.v /home/th/jane_sim/runs/r7_full/mods/test_mbus.rest/test/../src/pe_pulse.v /home/th/jane_sim/runs/r7_full/mods/test_mbus.rest/test/../src/pe_frule.v /home/th/jane_sim/runs/r7_full/mods/test_mbus.rest/test/../src/pe_sym.v /home/th/jane_sim/runs/r7_full/mods/test_mbus.rest/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_mbus COCOTB_TESTCASE=test_mbus_model,test_mbus_model_bugs,test_mbus_snd_nke,test_mbus_rsp_fixed,test_mbus_rsp_variable,test_mbus_foreign_telegram COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798168051
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns WARNING  py.warnings                        /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/_init.py:102: DeprecationWarning: COCOTB_TESTCASE is deprecated in favor of COCOTB_TEST_FILTER
+                                                          _setup_regression_manager()
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_mbus.test_mbus_model (1/6)
+                                                            No chip. The telegram builder and the telegram check reproduce the eleven long and
+     0.00ns INFO     cocotb.tb                          MBUS model: 11 printed telegrams rebuilt byte for byte
+9479367.67ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE to 5: E5, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+21041867.66ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE to 254: E5, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+33750402.00ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE to 5: E5, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+72812902.00ns INFO     cocotb.tb                          MBUS 9600 Bd REQ_UD2 to 5, the answer of p.35: 68 13 13 68 08 05 73 78 56 34 12 0A 00 E9 7E 01 00 00 00 35 01 00 00 3C 16, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+85521436.33ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE to 2: E5, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+138333936.33ns INFO     cocotb.tb                          MBUS 9600 Bd REQ_UD2 to 2, the answer of p.43: 68 1F 1F 68 08 02 72 78 56 34 12 24 40 01 07 55 00 00 00 03 13 15 31 00 DA 02 3B 13 01 8B 60 04 37 18 02 18 16, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+151042470.66ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE to 1: E5, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+172917470.66ns INFO     cocotb.tb                          MBUS 9600 Bd REQ_UD2, FCB 1: 68 04 04 68 08 01 72 2F AA 16, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+194792470.66ns INFO     cocotb.tb                          MBUS 9600 Bd REQ_UD2, FCB 1 again (repeated telegram): 68 04 04 68 08 01 72 2F AA 16, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+216667470.66ns INFO     cocotb.tb                          MBUS 9600 Bd REQ_UD2, FCB 0 (toggled): 68 04 04 68 08 01 72 2F AA 16, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+230209338.32ns INFO     cocotb.tb                          MBUS 9600 Bd REQ_UD2 to 249: no answer
+239376004.99ns INFO     cocotb.tb                          MBUS 9600 Bd REQ_UD2 to 0: no answer
+248542671.66ns INFO     cocotb.tb                          MBUS 9600 Bd REQ_UD2 to 253: no answer
+257709338.32ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE to 255: no answer
+266876004.99ns INFO     cocotb.tb                          MBUS 9600 Bd REQ_UD2 to 255: no answer
+284376004.99ns INFO     cocotb.tb                          MBUS 9600 Bd REQ_UD2 to 254: 68 03 03 68 08 FA 72 74 16, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+305105171.66ns INFO     cocotb.tb                          MBUS 9600 Bd REQ_UD2 to 250: 68 03 03 68 08 FA 72 74 16, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+318647039.32ns INFO     cocotb.tb                          MBUS 9600 Bd parity bit of the A field inverted: no answer
+327813705.99ns INFO     cocotb.tb                          MBUS 9600 Bd parity bit of the stop character inverted: no answer
+336980372.66ns INFO     cocotb.tb                          MBUS 9600 Bd stop bit of the last character a space: no answer
+345313705.99ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE after the stop bit fault: E5, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+357709539.32ns INFO     cocotb.tb                          MBUS 9600 Bd check sum with two bits inverted: no answer
+366876205.99ns INFO     cocotb.tb                          MBUS 9600 Bd stop character 17h: no answer
+376042872.66ns INFO     cocotb.tb                          MBUS 9600 Bd start character 12h: no answer
+384376205.99ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE after the start character fault: E5, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+396772039.32ns INFO     cocotb.tb                          MBUS 9600 Bd first start bit a mark but for its first eighth: no answer
+405105372.65ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE after the start bit fault: E5, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+434688906.99ns INFO     cocotb.tb                          MBUS 9600 Bd SND_UD to 9 that contains 10 40 05 45 16: no answer
+443022240.32ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE to 5: E5, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+535209941.32ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE cut off after the A field, full time limit: no answer
+543543274.65ns INFO     cocotb.tb                          MBUS 9600 Bd the same telegram repeated: E5, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+621355975.65ns INFO     cocotb.tb                          MBUS 2400 Bd REQ_UD2 to 5: 68 03 03 68 08 05 72 7F 16, 12.00 bit times (5.000 ms) after the telegram, edges within 0.0000 bit
+1218022843.32ns INFO     cocotb.tb                          MBUS 300 Bd REQ_UD2 to 5: 68 03 03 68 08 05 72 7F 16, 12.00 bit times (40.000 ms) after the telegram, edges within 0.0000 bit
+1227398044.32ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE to 5: E5, 11.00 bit times (1.146 ms) after the telegram, edges within 0.0000 bit
+1238856377.65ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE to 254: E5, 11.00 bit times (1.146 ms) after the telegram, edges within 0.0000 bit
+1251460745.32ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE to 5: E5, 11.00 bit times (1.146 ms) after the telegram, edges within 0.0000 bit
+1290419078.65ns INFO     cocotb.tb                          MBUS 9600 Bd REQ_UD2 to 5, the answer of p.35: 68 13 13 68 08 05 73 78 56 34 12 0A 00 E9 7E 01 00 00 00 35 01 00 00 3C 16, 11.00 bit times (1.146 ms) after the telegram, edges within 0.0000 bit
+1386252572.98ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE to 5: E5, 810.00 bit times (84.375 ms) after the telegram, edges within 0.0000 bit
+1480940032.98ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE to 254: E5, 810.00 bit times (84.375 ms) after the telegram, edges within 0.0000 bit
+3190836027.31ns INFO     cocotb.tb                          MBUS 300 Bd REQ_UD2 to 5: 68 03 03 68 08 05 72 7F 16, 345.00 bit times (1150.000 ms) after the telegram, edges within 0.0000 bit
+3190837027.31ns INFO     cocotb.regression                  test_mbus.test_mbus_model passed
+3190837027.31ns INFO     cocotb.regression                  running test_mbus.test_mbus_model_bugs (2/6)
+                                                                No chip. Each planted error of the slave model (mbus_model.BUGS) makes the case named
+3200108061.65ns INFO     cocotb.tb                          MBUS planted answers_after_10_bits: snd_nke fails: SND_NKE to 5: the answer starts 10.000 bit times after the telegram, under 11
+3291358262.65ns INFO     cocotb.tb                          MBUS planted answers_too_late: snd_nke fails: SND_NKE to 5: no answer within 330 bit times + 50 ms
+3300577213.65ns INFO     cocotb.tb                          MBUS planted odd_parity: snd_nke fails: SND_NKE to 5: character 0 of the answer (E5h): parity
+3310056581.31ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE to 5: A7, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+3310056581.31ns INFO     cocotb.tb                          MBUS planted msb_first: snd_nke fails: SND_NKE to 5: A7 is no valid telegram (p.26)
+3319535948.98ns INFO     cocotb.tb                          MBUS planted bits_2_percent_long: snd_nke fails: SND_NKE to 5: an edge 4.080 bit times after its start edge
+3329015316.64ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE to 5: E5, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+3369327816.64ns INFO     cocotb.tb                          MBUS planted pause_after_stop_bit: rsp_fixed fails: REQ_UD2 to 5, the answer of p.35: +0.500 bit times between characters 0 and 1
+3378807184.31ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE to 2: E5, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+3431619684.31ns INFO     cocotb.tb                          MBUS 9600 Bd REQ_UD2 to 2, the answer of p.43: 68 1F 1F 68 08 02 72 78 56 34 12 24 40 01 07 55 00 00 00 03 13 15 31 00 DA 02 3B 13 01 8B 60 04 37 18 02 37 16, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+3431619684.31ns INFO     cocotb.tb                          MBUS planted checksum_with_l_field: rsp_variable fails: REQ_UD2 to 2, the answer of p.43: 68 1F 1F 68 08 02 72 78 56 34 12 24 40 01 07 55 00 00 00 03 13 15 31 00 DA 02 3B 13 01 8B 60 04 37 18 02 37 16 is no valid telegram (p.26)
+3441099051.97ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE to 1: E5, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+3462974051.97ns INFO     cocotb.tb                          MBUS 9600 Bd REQ_UD2, FCB 1: 68 04 04 68 08 01 72 2F AA 16, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+3556307385.31ns INFO     cocotb.tb                          MBUS planted silent_on_a_repeated_fcb: fcb fails: REQ_UD2, FCB 1 again (repeated telegram): no answer within 330 bit times + 50 ms
+3565786752.97ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE to 1: E5, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+3587661752.97ns INFO     cocotb.tb                          MBUS 9600 Bd REQ_UD2, FCB 1: 68 04 04 68 08 01 72 2F AA 16, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+3609536752.97ns INFO     cocotb.tb                          MBUS 9600 Bd REQ_UD2, FCB 1 again (repeated telegram): 68 04 04 68 08 01 72 2F AA 16, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+3702870086.30ns INFO     cocotb.tb                          MBUS planted knows_7Bh_only: fcb fails: REQ_UD2, FCB 0 (toggled): no answer within 330 bit times + 50 ms
+3713182787.30ns INFO     cocotb.tb                          MBUS planted no_address_check: addresses fails: REQ_UD2 to 249: the slave sends where no answer is due
+3723495488.30ns INFO     cocotb.tb                          MBUS 9600 Bd REQ_UD2 to 249: no answer
+3732662154.97ns INFO     cocotb.tb                          MBUS planted answers_0: addresses fails: REQ_UD2 to 0: the slave sends where no answer is due
+3742974855.97ns INFO     cocotb.tb                          MBUS 9600 Bd REQ_UD2 to 249: no answer
+3752141522.64ns INFO     cocotb.tb                          MBUS 9600 Bd REQ_UD2 to 0: no answer
+3761308189.30ns INFO     cocotb.tb                          MBUS 9600 Bd REQ_UD2 to 253: no answer
+3770474855.97ns INFO     cocotb.tb                          MBUS planted answers_255: addresses fails: SND_NKE to 255: the slave sends where no answer is due
+3780787556.97ns INFO     cocotb.tb                          MBUS 9600 Bd REQ_UD2 to 249: no answer
+3789954223.64ns INFO     cocotb.tb                          MBUS 9600 Bd REQ_UD2 to 0: no answer
+3799120890.31ns INFO     cocotb.tb                          MBUS 9600 Bd REQ_UD2 to 253: no answer
+3808287556.97ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE to 255: no answer
+3817454223.64ns INFO     cocotb.tb                          MBUS 9600 Bd REQ_UD2 to 255: no answer
+3834954223.64ns INFO     cocotb.tb                          MBUS 9600 Bd REQ_UD2 to 254: 68 03 03 68 08 FE 72 78 16, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+3834954223.64ns INFO     cocotb.tb                          MBUS planted answers_with_address_254: addresses fails: REQ_UD2 to 254: answer 68 03 03 68 08 FE 72 78 16, expected 68 03 03 68 08 FA 72 74 16
+3845266924.64ns INFO     cocotb.tb                          MBUS 9600 Bd parity bit of the A field inverted: no answer
+3854433591.31ns INFO     cocotb.tb                          MBUS 9600 Bd parity bit of the stop character inverted: no answer
+3863600257.97ns INFO     cocotb.tb                          MBUS 9600 Bd stop bit of the last character a space: no answer
+3871933591.31ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE after the stop bit fault: E5, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+3884329424.64ns INFO     cocotb.tb                          MBUS 9600 Bd check sum with two bits inverted: no answer
+3893496091.31ns INFO     cocotb.tb                          MBUS 9600 Bd stop character 17h: no answer
+3902662757.97ns INFO     cocotb.tb                          MBUS 9600 Bd start character 12h: no answer
+3910996091.31ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE after the start character fault: E5, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+3923391924.64ns INFO     cocotb.tb                          MBUS planted no_start_bit_check: faults fails: first start bit a mark but for its first eighth: the slave sends where no answer is due
+3933704625.64ns INFO     cocotb.tb                          MBUS planted no_parity_check: faults fails: parity bit of the A field inverted: the slave sends where no answer is due
+3944017326.64ns INFO     cocotb.tb                          MBUS 9600 Bd parity bit of the A field inverted: no answer
+3953183993.31ns INFO     cocotb.tb                          MBUS 9600 Bd parity bit of the stop character inverted: no answer
+3962350659.97ns INFO     cocotb.tb                          MBUS planted no_stop_bit_check: faults fails: stop bit of the last character a space: the slave sends where no answer is due
+3972663360.97ns INFO     cocotb.tb                          MBUS 9600 Bd parity bit of the A field inverted: no answer
+3981830027.64ns INFO     cocotb.tb                          MBUS 9600 Bd parity bit of the stop character inverted: no answer
+3990996694.31ns INFO     cocotb.tb                          MBUS 9600 Bd stop bit of the last character a space: no answer
+3999330027.64ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE after the stop bit fault: E5, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+4011725860.97ns INFO     cocotb.tb                          MBUS 9600 Bd check sum with two bits inverted: no answer
+4020892527.64ns INFO     cocotb.tb                          MBUS 9600 Bd stop character 17h: no answer
+4030059194.31ns INFO     cocotb.tb                          MBUS planted no_start_character_check: faults fails: start character 12h: the slave sends where no answer is due
+4040371895.31ns INFO     cocotb.tb                          MBUS 9600 Bd parity bit of the A field inverted: no answer
+4049538561.97ns INFO     cocotb.tb                          MBUS 9600 Bd parity bit of the stop character inverted: no answer
+4058705228.64ns INFO     cocotb.tb                          MBUS 9600 Bd stop bit of the last character a space: no answer
+4067038561.97ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE after the stop bit fault: E5, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+4079434395.31ns INFO     cocotb.tb                          MBUS planted no_checksum_check: faults fails: check sum with two bits inverted: the slave sends where no answer is due
+4089747096.31ns INFO     cocotb.tb                          MBUS 9600 Bd parity bit of the A field inverted: no answer
+4098913762.97ns INFO     cocotb.tb                          MBUS 9600 Bd parity bit of the stop character inverted: no answer
+4108080429.64ns INFO     cocotb.tb                          MBUS 9600 Bd stop bit of the last character a space: no answer
+4116413762.97ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE after the stop bit fault: E5, 12.00 bit times (1.250 ms) after the telegram, edges within 0.0000 bit
+4128809596.31ns INFO     cocotb.tb                          MBUS 9600 Bd check sum with two bits inverted: no answer
+4137976262.97ns INFO     cocotb.tb                          MBUS planted no_stop_character_check: faults fails: stop character 17h: the slave sends where no answer is due
+4160893130.64ns INFO     cocotb.tb                          MBUS planted looks_for_10h_anywhere: foreign_telegram fails: SND_UD to 9 that contains 10 40 05 45 16, while the master is sending: the slave sends where no answer is due
+4249851664.97ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE cut off after the A field, full time limit: no answer
+4339955831.64ns INFO     cocotb.tb                          MBUS planted waits_for_the_rest: repeat_after_time_limit fails: the same telegram repeated: no answer within 330 bit times + 50 ms
+4339956831.64ns INFO     cocotb.regression                  test_mbus.test_mbus_model_bugs passed
+4339956831.64ns INFO     cocotb.regression                  running test_mbus.test_mbus_snd_nke (3/6)
+                                                                9600 Baud, slave 5. Passes when the chip answers a SND_NKE to its own address and one
+4339957031.64ns INFO     cocotb.peasm                       FWLOAD name=firmware/mbus.pe sha256=f39878daf37f0654 words=138 defines=1
+4340666631.64ns INFO     cocotb.tb                          MBUS 9600 Bd: 138 words, {'MB_PRE': 0}
+4350199938.31ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE to 5: E5, 12.52 bit times (1.304 ms) after the telegram, edges within 0.0004 bit
+4361816458.31ns INFO     cocotb.tb                          MBUS 9600 Bd SND_NKE to 254: E5, 12.52 bit times (1.304 ms) after the telegram, edges within 0.0004 bit
+4365070231.64ns INFO     cocotb.regression                  test_mbus.test_mbus_snd_nke passed
+4365070231.64ns INFO     cocotb.regression                  running test_mbus.test_mbus_rsp_fixed (4/6)
+                                                                9600 Baud, slave 5. Passes when the chip answers REQ_UD2 with the 25 characters of the
+4365898431.64ns INFO     cocotb.tb                          MBUS 9600 Bd: 138 words, {'MB_PRE': 0}
+4367571491.64ns WARNING  cocotb.regression                  test_mbus.test_mbus_rsp_fixed failed
+4367571491.64ns WARNING  cocotb.regression                  test_mbus.test_mbus_rsp_variable failed
+4367571491.64ns WARNING  cocotb.regression                  test_mbus.test_mbus_foreign_telegram failed
+4367571491.64ns INFO     cocotb.regression                  **********************************************************************************************
+                                                            ** TEST                                  STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                            **********************************************************************************************
+                                                            ** test_mbus.test_mbus_model              PASS   3190837027.31           1.64   1940880920.71  **
+                                                            ** test_mbus.test_mbus_model_bugs         PASS   1149119804.33           1.77   649521289.77  **
+                                                            ** test_mbus.test_mbus_snd_nke            PASS    25113400.00         532.76      47138.39  **
+                                                            ** test_mbus.test_mbus_rsp_fixed          FAIL     2501260.00          42.84      58389.82  **
+                                                            ** test_mbus.test_mbus_rsp_variable       FAIL           0.00           0.00           nan  **
+                                                            ** test_mbus.test_mbus_foreign_telegram   FAIL           0.00           0.00           nan  **
+                                                            **********************************************************************************************
+                                                            ** TESTS=6 PASS=3 FAIL=3 SKIP=0                  4367571491.64         579.02    7542996.30  **
+                                                            **********************************************************************************************
+make: *** [/home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Terminated

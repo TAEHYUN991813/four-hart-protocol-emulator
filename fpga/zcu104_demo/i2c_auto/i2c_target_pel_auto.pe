@@ -1,0 +1,362 @@
+; 칩이 I2C 장치 자리에서 응답 edge 를 옮겨 가며 호스트가 SDA 를 읽는 순간을 1 클록 단위로 스스로 찾는 펌웨어
+; An I2C target at address 0x42 (P6 SCL, P7 SDA) that finds by itself when its host reads SDA.
+;
+; - Bytes. Bytes 0 to 3 of a read go out as from any target: each bit follows an SCL fall
+;   (shout.od). By then the launcher has seen the 33 regular SCL falls it needs to know the period
+;   (it starts again in each read, because a host may stop SCL before the repeated START). From byte 4
+;   on, bits 6 to 0 are launched at the predicted SCL fall + off clocks (plaunchr, open drain); off
+;   can be negative: SDA then changes while SCL is still high, before the fall that a target
+;   normally waits for.
+; - Sweep, 48 rounds. In each round the host reads registers 0 to 7 (50 45 4C 32 A5 5A C3 3C) and
+;   writes the eight bytes it read back to register 0. A round passes when they are the bytes sent.
+;   Rounds k = 0 to 31: off = (k - 16) * 8. The chip then takes the longest run of passing
+;   rounds lo_k..hi_k, LOFF = (lo_k - 16) * 8 - 8 and HOFF = (hi_k - 16) * 8 + 1.
+;   Rounds 32 to 39: off = LOFF + (k - 32). Rounds 40 to 47: off = HOFF + (k - 40).
+; - After round 47: lo = LOFF + 8 - (the passing rounds counted down from round 39),
+;   hi = HOFF - 1 + (the passing rounds counted up from round 40), offset = (lo + hi) / 2
+;   rounded down; signed clocks. hi = 127: no end below 128 clocks (a long SCL period).
+; - Result registers: 0 to 3 as before, then, sent at that offset: 4 lo, 5 hi, 6 offset, 7 to 9 the
+;   period estimate (integer, fraction / 256, upper bits), 10 to 15 the bitmap (bit k of a
+;   little-endian word). Writes are acknowledged and ignored.
+; - Restart. A write of one byte to register 0xFF.
+; - Offset by hand. After a restart, a write of one byte to register 0xFE sets off for all later
+;   reads and stops the search, so that the host can do the sweep itself.
+; The host does register reads and writes only, 30 us or more apart. Inside a byte sent no START
+; or STOP is looked for: with an early launch the chip's own SDA change looks like one.
+;
+; Data memory: 0x00 k, 0x01..0x06 bitmap, 0x07 LOFF, 0x08 HOFF, 0x09 phase (0 sweep, 1 result,
+; 2 offset by hand), 0x0A off of the next read, 0x10..0x1F the registers.
+.equ SCL, 6
+.equ SDA, 7
+.equ AW, 0x84                   ; address 0x42, write
+.equ K, 0x00
+.equ BM, 0x01
+.equ LOFF, 0x07
+.equ HOFF, 0x08
+.equ PHASE, 0x09
+.equ OFF, 0x0A
+.equ REG, 0x10
+
+; r0 byte (shin and shout rotate it), r1 bit count, r2 register pointer, r3 scratch, r4 off,
+; r5 mode (in a read: bytes still to send without the launcher), r6 bits of the byte from the
+; current one on, r7 differences in the bytes written back.
+        pelsel.oe SCL, 0        ; reference: SCL fall; launches write the SDA enable bit
+        rel SCL
+        rel SDA                 ; output bit 0: a launch of 1 pulls SDA, of 0 releases it
+        call clear
+idle:   rel SDA
+        waitp SDA, 1
+        waitp SDA, 0
+        shin r3, SCL            ; SDA fell: a START if SCL is high (Z = SCL low)
+        jz idle
+got_s:  waitp SCL, 0
+        call rxbyte             ; returns after the 8th SCL fall
+        ldi r3, AW
+        xor r3, r0
+        shr r3                  ; Z: own address, C: read
+        jnz idle
+        jc read
+        ldi r5, 0               ; mode 0: address; the register address comes next
+        ldi r7, 0
+
+; ACK the byte in r0, then use it during the 9th clock. Modes: 0 address, 1 register address,
+; 2 data.
+ack:    low SDA
+        cmpi r5, 1
+        jc a_nx                 ; 0
+        jnz a_dat               ; 2
+        mov r2, r0              ; 1: register address
+a_nx:   addi r5, 1
+a_end:  waitp SCL, 1
+        waitp SCL, 0
+        rel SDA
+        call rxbyte
+        jmp ack
+a_dat:  cmpi r2, 0xFE
+        jz byhand
+        ldi r3, 15              ; collect the differences from the byte sent
+        and r3, r2
+        addi r3, REG
+        ld r3, [r3]
+        xor r3, r0
+        or r7, r3
+        addi r2, 1
+        test r2, r2
+        jz again                ; register 0xFF
+        cmpi r2, 8
+        jnz a_end
+
+; Eighth byte back: note the round, choose the offset of the next read.
+        waitp SCL, 1
+        waitp SCL, 0
+        rel SDA
+        ld r0, PHASE
+        test r0, r0
+        jnz idle
+        test r7, r7
+        jnz next
+        ld r3, K                ; r0 = address of byte k / 8, r2 = 1 << (k % 8)
+        mov r0, r3
+        shr r0
+        shr r0
+        shr r0
+        addi r0, BM
+        ldi r2, 7
+        and r3, r2
+        ldi r2, 1
+bsh:    test r3, r3
+        jz bset
+        shl r2
+        addi r3, 0xFF
+        jmp bsh
+bset:   ld r1, [r0]
+        or r1, r2
+        st r1, [r0]
+next:   ld r3, K
+        addi r3, 1
+        st r3, K
+        cmpi r3, 32
+        jnz nx48
+        call coarse
+        jmp nxoff
+nx48:   cmpi r3, 48
+        jnz nxoff
+        call fine
+nxoff:  call prep
+        st r2, OFF
+        jmp idle
+
+; Register 0xFE written: off for all later reads.
+byhand: st r0, OFF
+        ldi r3, 2
+        st r3, PHASE
+        waitp SCL, 1
+        waitp SCL, 0
+        rel SDA
+        jmp idle
+
+; Register 0xFF written: a new run.
+again:  waitp SCL, 1
+        waitp SCL, 0
+        rel SDA
+        call clear
+        jmp idle
+
+; Read: ACK the address, then send registers while the host ACKs.
+read:   low SDA
+        ld r4, OFF
+        ldi r5, 4
+        waitp SCL, 1
+r_byte: ldi r3, 15
+        and r3, r2
+        addi r3, REG
+        ld r0, [r3]
+        addi r2, 1
+        mov r6, r0
+        ldi r1, 8
+        waitp2 SDA, 1, SCL, 0   ; C = 1: SCL fell. SDA is low: own ACK or host ACK
+        jnc idle                ; SDA rose while SCL high: STOP
+        shout.od r0, SDA        ; bit 7 now
+        test r5, r5
+        jnz r_ord
+r_bit:  cmpi r1, 1
+        jz r_w                  ; bit 0: nothing to launch, the release for the ACK follows the fall
+        mov r3, r6
+        shl r3
+        shl r3                  ; C = the next bit
+        jc r_a1
+        plaunchr SDA, 1, r4     ; 0: pull at the predicted next SCL fall + off
+        jmp r_w
+r_a1:   plaunchr SDA, 0, r4     ; 1: release there
+r_w:    tset 4095
+        waitp.to SCL, 1
+        jz idle                 ; SCL stopped inside a byte: give up
+        waitp.to SCL, 0
+        jz idle
+        shl r6
+        djnz r1, r_bit
+r_ack:  rel SDA                 ; release for the host ACK
+        waitp SCL, 1
+        shin r3, SDA            ; Z = host ACK
+        jz r_byte
+        waitp2 SDA, 0, SCL, 0   ; NACK: a START can still come in this clock
+        jnc got_s
+        jmp idle
+r_ord:  addi r5, 0xFF           ; one of the first four bytes: bits 6 to 0 follow their SCL falls
+        ldi r1, 7
+r_o1:   tset 4095
+        waitp.to SCL, 1
+        jz idle
+        waitp.to SCL, 0
+        jz idle
+        shout.od r0, SDA
+        djnz r1, r_o1
+        tset 4095
+        waitp.to SCL, 1
+        jz idle
+        waitp.to SCL, 0         ; the fall that ends bit 0
+        jz idle
+        jmp r_ack
+
+; Receive one byte into r0; returns after its 8th SCL fall. A START or STOP inside the byte
+; leaves the call.
+rxbyte: ldi r1, 8
+rb:     waitp SCL, 1
+        shin r0, SDA
+        jz rb0
+        waitp2 SDA, 0, SCL, 0   ; C = 0: SDA fell while SCL high: repeated START
+        jnc got_s
+        djnz r1, rb
+        ret
+rb0:    waitp2 SDA, 1, SCL, 0   ; C = 0: SDA rose while SCL high: STOP
+        jnc idle
+        djnz r1, rb
+        ret
+
+; r2 = off of the next read: of round k in the sweep, the chosen one in the result phase.
+prep:   ld r0, PHASE
+        test r0, r0
+        jnz pres
+        ld r2, K
+        cmpi r2, 32             ; C = 1 when k < 32
+        jc pco
+        cmpi r2, 40
+        jc plo
+        addi r2, 0xD8           ; k - 40
+        ld r0, HOFF
+        add r2, r0
+        ret
+plo:    addi r2, 0xE0           ; k - 32
+        ld r0, LOFF
+        add r2, r0
+        ret
+pco:    addi r2, 0xF0           ; (k - 16) * 8
+        shl r2
+        shl r2
+        shl r2
+        ret
+pres:   ld r2, REG + 6
+        ret
+
+; After round 31: the longest run of ones in bitmap bytes 0 to 3 -> LOFF, HOFF.
+; r0 byte, r1 bits left, r2 address, r3 k, r4 run length, r5 run start, r6 best length,
+; r7 best start.
+coarse: ldi r2, BM
+        ldi r3, 0
+        ldi r4, 0
+        ldi r5, 0
+        ldi r6, 0
+        ldi r7, 0
+cby:    ld r0, [r2]
+        ldi r1, 8
+cbi:    shr r0                  ; C = bit k
+        jnc czero
+        test r4, r4
+        jnz cinc
+        mov r5, r3
+cinc:   addi r4, 1
+        cmp r6, r4              ; C = 1 when best < run
+        jnc cnext
+        mov r6, r4
+        mov r7, r5
+        jmp cnext
+czero:  ldi r4, 0
+cnext:  addi r3, 1
+        djnz r1, cbi
+        addi r2, 1
+        cmpi r2, BM + 4
+        jnz cby
+        test r6, r6
+        jnz chave
+        ldi r7, 16              ; nothing passed: both ends at offset 0
+        ldi r6, 1
+chave:  add r6, r7
+        addi r6, 0xFF           ; hi_k = start + length - 1
+        addi r7, 0xF0           ; LOFF = (lo_k - 16) * 8 - 8
+        shl r7
+        shl r7
+        shl r7
+        addi r7, 0xF8
+        st r7, LOFF
+        addi r6, 0xF0           ; HOFF = (hi_k - 16) * 8 + 1
+        shl r6
+        shl r6
+        shl r6
+        addi r6, 1
+        st r6, HOFF
+        ret
+
+; After round 47: lo, hi and the offset from bitmap bytes 4 (rounds 32..39) and 5 (40..47),
+; the result registers and the period.
+fine:   ld r0, BM + 4           ; passing rounds counted down from round 39 -> r4
+        ldi r4, 0
+        ldi r1, 8
+flo:    shl r0                  ; C = bit 7, then 6, ...
+        jnc flod
+        addi r4, 1
+        djnz r1, flo
+flod:   ld r6, LOFF             ; lo = LOFF + 8 - r4
+        addi r6, 8
+        sub r6, r4
+        st r6, REG + 4
+        ld r0, BM + 5           ; passing rounds counted up from round 40 -> r5
+        ldi r5, 0
+        ldi r1, 8
+fhi:    shr r0                  ; C = bit 0, then 1, ...
+        jnc fhid
+        addi r5, 1
+        djnz r1, fhi
+fhid:   ld r7, HOFF             ; hi = HOFF - 1 + r5
+        addi r7, 0xFF
+        add r7, r5
+        st r7, REG + 5
+        add r6, r7              ; offset = (lo + hi) / 2, arithmetic shift
+        mov r1, r6
+        shl r1                  ; C = sign
+        rrc r6
+        st r6, REG + 6
+        ldi r2, BM              ; the bitmap to registers 10 to 15
+        ldi r3, REG + 10
+        ldi r1, 6
+fcp:    ld r0, [r2]
+        st r0, [r3]
+        addi r2, 1
+        addi r3, 1
+        djnz r1, fcp
+        pelper r0, int          ; no SCL edge comes between two transfers: the three bytes agree
+        st r0, REG + 7
+        pelper r0, frac
+        st r0, REG + 8
+        pelper r0, hi
+        st r0, REG + 9
+        ldi r0, 1
+        st r0, PHASE
+        ret
+
+; Start of a run: everything 0, the registers of the sweep, off of round 0.
+clear:  ldi r0, 0
+        ldi r2, 0
+clr:    st r0, [r2]
+        addi r2, 1
+        cmpi r2, 0x20
+        jnz clr
+        ldi r0, 0x50
+        st r0, REG
+        ldi r0, 0x45
+        st r0, REG + 1
+        ldi r0, 0x4C
+        st r0, REG + 2
+        ldi r0, 0x32
+        st r0, REG + 3
+        ldi r0, 0xA5
+        st r0, REG + 4
+        ldi r0, 0x5A
+        st r0, REG + 5
+        ldi r0, 0xC3
+        st r0, REG + 6
+        ldi r0, 0x3C
+        st r0, REG + 7
+        ldi r0, 0x80            ; (0 - 16) * 8
+        st r0, OFF
+        ldi r2, 0
+        ret

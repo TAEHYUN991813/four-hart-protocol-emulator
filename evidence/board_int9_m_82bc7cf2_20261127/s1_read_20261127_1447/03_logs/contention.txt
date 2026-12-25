@@ -1,0 +1,26 @@
+INFO health_input: drives nothing (input mode)
+INFO idle: drives nothing (VIO oe 0)
+INFO row 8 (F446 nTRST, no FPGA pin): G474 PB5 push-pull ('J0'/'J1') or analog ('Jz', boot) -> F446 PB4 input (reset AF, pull-up) + R32 1.5 kOhm to GND: one driver only, 'J1' costs 2.2 mA in R32; nTRST low = TAP reset, TDO Hi-Z
+INFO F446 power: CN6 3V3 from the G474 CN6 3V3; with the G474 off, a driven S3/S2/S0 back-powers the F446 through 220 to 440 ohm and its clamp diodes: load and run preset 6 only with the G474 powered
+PROTECTED J87-2 (S0): FPGA map1c preset [0] (chip P0 (uio_oe[0]) when not pads_loop and not route_can) vs F446 PA13 SWDIO/TMS [g5b_y: SW-DP drives SWDIO for ACK and RDATA while the chip host clocks it (preset 6); TMS is an input], series 440 ohm
+PROTECTED J87-2 (S0): FPGA map1c preset [0] (chip P0 (uio_oe[0]) when not pads_loop and not route_can) vs F446 PA13 SWDIO/TMS [f446_hold: SW-DP drives SWDIO for ACK and RDATA while the chip host clocks it (preset 6); TMS is an input], series 440 ohm
+PROTECTED J87-2 (S0): FPGA map1c preset [2] (chip P0 (uio_oe[0])) vs F446 PA13 SWDIO/TMS [g5b_y: SW-DP drives SWDIO for ACK and RDATA while the chip host clocks it (preset 6); TMS is an input], series 440 ohm
+PROTECTED J87-2 (S0): FPGA map1c preset [2] (chip P0 (uio_oe[0])) vs F446 PA13 SWDIO/TMS [f446_hold: SW-DP drives SWDIO for ACK and RDATA while the chip host clocks it (preset 6); TMS is an input], series 440 ohm
+PROTECTED J87-2 (S0): FPGA map1c preset [6] (chip P1 (uio_oe[1]): JTAG TMS / SWD SWDIO (map1c_f446)) vs F446 PA13 SWDIO/TMS [g5b_y: SW-DP drives SWDIO for ACK and RDATA while the chip host clocks it (preset 6); TMS is an input], series 440 ohm
+PROTECTED J87-2 (S0): FPGA map1c preset [6] (chip P1 (uio_oe[1]): JTAG TMS / SWD SWDIO (map1c_f446)) vs F446 PA13 SWDIO/TMS [f446_hold: SW-DP drives SWDIO for ACK and RDATA while the chip host clocks it (preset 6); TMS is an input], series 440 ohm
+PROTECTED J55-8 (S2): FPGA map1c preset [0] (chip P2 (uio_oe[2]) with pads_spi and not pads_spis, not route_can) vs G474 PA5 [g5b_y: SPI1 SCK push-pull out during a burst], series 220 ohm
+PROTECTED J55-8 (S2): FPGA map1c preset [2] (chip P3 (uio_oe[3])) vs G474 PA5 [g5b_y: SPI1 SCK push-pull out during a burst], series 220 ohm
+PROTECTED J55-8 (S2): FPGA map1c preset [6] (chip P2 (uio_oe[2]): JTAG TDI (map1c_f446)) vs G474 PA5 [g5b_y: SPI1 SCK push-pull out during a burst], series 220 ohm
+PROTECTED J87-4 (S3): FPGA map1c preset [0] (chip P3 (uio_oe[3]) with pads_spi and not pads_spis, not route_can) vs G474 PB3 [g5b_y: JTDO/SWO (debug AF, driven only while the TAP shifts)], series 220 ohm
+PROTECTED J87-4 (S3): FPGA map1c preset [0] (chip P3 (uio_oe[3]) with pads_spi and not pads_spis, not route_can) vs G474 PB3 [f446_hold: JTDO/SWO (debug AF, driven only while the TAP shifts)], series 220 ohm
+PROTECTED J87-4 (S3): FPGA map1c preset [6] (chip P0 (uio_oe[0]): JTAG TCK / SWD SWCLK (map1c_f446)) vs G474 PB3 [g5b_y: JTDO/SWO (debug AF, driven only while the TAP shifts)], series 220 ohm
+PROTECTED J87-4 (S3): FPGA map1c preset [6] (chip P0 (uio_oe[0]): JTAG TCK / SWD SWCLK (map1c_f446)) vs G474 PB3 [f446_hold: JTDO/SWO (debug AF, driven only while the TAP shifts)], series 220 ohm
+PROTECTED J87-3: FPGA map1c preset [3, 4] (chip P1 (uio_oe[1])) vs ST-Link SWDIO [g5b_y: while ST-Link talks], series 1500 ohm
+PROTECTED J87-3: FPGA map1c preset [3, 4] (chip P1 (uio_oe[1])) vs ST-Link SWDIO [f446_hold: while ST-Link talks], series 1500 ohm
+PROTECTED S1 row: G474 [g5b_y: PA6 GPIO 0/1] vs F446 PB3 TDO (driven only by the chip host in preset 6), series 220 ohm
+TURNAROUND J55-6: FPGA map1c preset [1] (chip P1 (uio_oe[1]); usb_detach forces 0 driven) vs USB host D- (usbfs s1m9 wiring: R35 33 ohm) [g5b_y: while a USB device test runs (half duplex)], series 33 ohm (USB half duplex, not counted)
+TURNAROUND J55-6: FPGA map1c preset [1] (chip P1 (uio_oe[1]); usb_detach forces 0 driven) vs USB host D- (usbfs s1m9 wiring: R35 33 ohm) [f446_hold: while a USB device test runs (half duplex)], series 33 ohm (USB half duplex, not counted)
+TURNAROUND J87-6: FPGA map1c preset [1] (chip P0 (uio_oe[0]); usb_detach forces 0 driven (s1m9u: USB D+)) vs USB host D+ (usbfs s1m9u wiring: J87-6 -> 41j, R34 33 ohm, R36 1.5 kOhm D+ pull-up) [g5b_y: while a USB device test runs (half duplex)], series 33 ohm (USB half duplex, not counted)
+TURNAROUND J87-6: FPGA map1c preset [1] (chip P0 (uio_oe[0]); usb_detach forces 0 driven (s1m9u: USB D+)) vs USB host D+ (usbfs s1m9u wiring: J87-6 -> 41j, R34 33 ohm, R36 1.5 kOhm D+ pull-up) [f446_hold: while a USB device test runs (half duplex)], series 33 ohm (USB half duplex, not counted)
+FUNCTION preset 6 (F446 JTAG/SWD) with G474 [g5b_y] drives ['S1', 'S2']: send 'H' (state f446_hold) first
+CONTENTION_CHECK PASS: 0 violations, 16 protected pairs, 4 USB turnaround pairs (fw g5b_y,f446_hold, presets [0, 1, 2, 3, 4, 5, 6], bits map1c,health_input,idle, limit 100 ohm)

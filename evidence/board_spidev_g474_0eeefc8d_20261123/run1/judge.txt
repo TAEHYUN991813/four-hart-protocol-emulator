@@ -1,0 +1,52 @@
+ok    drand at start: rounds [6666371, 6666371]
+ok    w25q: 14 of 14 steps, END True
+WRONG w25q 0 jedec_id: ff ff ff ff, predicted ff ef 40 18
+WRONG w25q 1 status: ff ff, predicted ff 00
+WRONG w25q 3 status_wel: ff ff, predicted ff 02
+WRONG w25q 5 busy_erase: poll done False after 2000 polls (simulation 30), last ff ff
+WRONG w25q 9 busy_program: poll done False after 2000 polls (simulation 12), last ff ff
+WRONG w25q 10 read_programmed: ff ff ff ff ff ff ff ff ff ff ff ff, predicted ff ff ff ff a5 a8 bf 82 91 e4 eb fe
+WRONG w25q 13 status_end: ff ff, predicted ff 00
+WRONG w25q: 7 of 12 transactions equal to the prediction byte for byte
+ok    fram: 20 of 20 steps, END True
+WRONG fram 0 rdid: ff ff ff ff ff, predicted ff 04 7f 03 02
+WRONG fram 1 rdsr: ff ff, predicted ff 00
+WRONG fram 3 rdsr_wel: ff ff, predicted ff 02
+WRONG fram 5 rdsr_after_write: ff ff, predicted ff 00
+WRONG fram 6 read_0010: ff ff ff ff ff ff ff ff ff ff ff, predicted ff ff ff 11 22 33 44 55 66 77 88
+WRONG fram 9 read_rollover_1ffc: ff ff ff ff ff ff ff ff ff ff ff, predicted ff ff ff 11 22 33 44 55 66 77 88
+WRONG fram 10 read_0000: ff ff ff ff ff ff ff, predicted ff ff ff 55 66 77 88
+WRONG fram 13 rdsr_bp: ff ff, predicted ff 0c
+WRONG fram 16 read_after_protected: ff ff ff ff ff ff ff ff ff ff ff, predicted ff ff ff 11 22 33 44 55 66 77 88
+WRONG fram 19 rdsr_end: ff ff, predicted ff 00
+WRONG fram: 10 of 20 transactions equal to the prediction byte for byte
+ok    sd: 16 of 16 steps, END True
+WRONG sd 1 cmd0: ff ff ff ff ff ff ff ff ff, predicted ff ff ff ff ff ff ff 01 ff
+WRONG sd 2 cmd8: ff ff ff ff ff ff ff ff ff ff ff ff ff, predicted ff ff ff ff ff ff ff 01 00 00 01 aa ff
+WRONG sd 3 cmd58_idle: ff ff ff ff ff ff ff ff ff ff ff ff ff, predicted ff ff ff ff ff ff ff 01 00 ff 80 00 ff
+WRONG sd 4 cmd55_1: ff ff ff ff ff ff ff ff ff, predicted ff ff ff ff ff ff ff 01 ff
+WRONG sd 5 acmd41_1: ff ff ff ff ff ff ff ff ff, predicted ff ff ff ff ff ff ff 01 ff
+WRONG sd 6 cmd55_2: ff ff ff ff ff ff ff ff ff, predicted ff ff ff ff ff ff ff 01 ff
+WRONG sd 7 acmd41_2: ff ff ff ff ff ff ff ff ff, predicted ff ff ff ff ff ff ff 01 ff
+WRONG sd 8 cmd55_3: ff ff ff ff ff ff ff ff ff, predicted ff ff ff ff ff ff ff 01 ff
+WRONG sd 9 acmd41_3: ff ff ff ff ff ff ff ff ff, predicted ff ff ff ff ff ff ff 00 ff
+WRONG sd 10 cmd58_ready: ff ff ff ff ff ff ff ff ff ff ff ff ff, predicted ff ff ff ff ff ff ff 00 c0 ff 80 00 ff
+WRONG sd 11 cmd17_block0: ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff, predicted ff ff ff ff ff ff ff 00 ff fe 03 0a 11 18 1f 26 2d 34 3b 42 49 50 57 5e
+WRONG sd 12 cmd24_block0: ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff, predicted ff ff ff ff ff ff ff 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+ok    sd 13 busy_write: poll done True after 1 polls (simulation 35), last ff
+WRONG sd 14 cmd17_block0_after_write: ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff, predicted ff ff ff ff ff ff ff 00 ff fe a5 a8 bf 82 91 e4 eb fe cd d0 27 2a 39 0c
+WRONG sd 15 cmd13: ff ff ff ff ff ff ff ff ff, predicted ff ff ff ff ff ff ff 04 ff
+WRONG sd: 1 of 15 transactions equal to the prediction byte for byte
+WRONG W25Q JEDEC ID ff ff ff (EF 40 18)
+WRONG W25Q status after 06h: ff (WEL 02)
+WRONG W25Q page program read back
+WRONG FRAM RDID ff ff ff ff (04 7F 03 02)
+WRONG FRAM roll-over 1FFFh -> 0000h: ff ff ff ff
+WRONG FRAM BP = 11: status 0C, protected write refused
+WRONG SD CMD0 R1 01: ff ff ff
+WRONG SD CMD8 R7: ff ff ff ff ff ff ff
+WRONG SD third ACMD41 R1 00: ff ff ff
+WRONG SD OCR when ready: ff ff ff ff ff ff ff
+WRONG SD block read step 11: CRC16 unit None, card None, expected 8ebd
+WRONG SD block read step 14: CRC16 unit None, card None, expected 35c3
+SPIDEV_JUDGE DIFFERS

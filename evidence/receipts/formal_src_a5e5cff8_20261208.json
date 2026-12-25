@@ -1,0 +1,41 @@
+{
+  "run": "formal_src_a5e5cff8_20261208",
+  "claims": [
+    "C1"
+  ],
+  "proves": "Eight formal scripts on the submitted RTL (src/ a5e5cff8): power-on safety, the SRAM self test and collars and the pad register with the Protocol Blocks proved without a depth bound, the Protocol Blocks' pin merge and isolation, and core isolation bounded to 45 clocks from reset; 83 of 83 planted bugs caught",
+  "date": "2026-12-08T09:32+09:00 to 2026-12-08T21:46+09:00",
+  "commit": {
+    "id": "02469ed2",
+    "branch": "-",
+    "note": "run on a working copy of c19a351a whose src/ Verilog and SDC files are those of 02469ed2 (the MD5 lines of each output)"
+  },
+  "artifact": {
+    "kind": "formal",
+    "tools": "yowasp-yosys 0.55, OSS CAD Suite 20261106 (yosys-abc, z3 4.15.5)",
+    "command": "formal/run_formal_<name>.sh for mbist, mbist_col2, pad_pb, pad_pb_model, pb_merge, pbiso, por, coreiso"
+  },
+  "result": {
+    "summary": "8 of 8 scripts pass; 83 of 83 planted bugs caught; core isolation is bounded (45 clocks)"
+  },
+  "reproduce": "in a checkout of 02469ed2: bash formal/run_formal_<name>.sh for each of the eight",
+  "notes": "The outputs stay on the remote machine; they were copied here for this evidence (an exception to keeping remote outputs on the remote machine). remote.sha256 is the list made there; every copied file has the same SHA-256. `02469ed2` is a measurement commit with the same `src/` tree (`a5e5cff8`); it is not in the history of the submission repository, where that tree is commit `1b250683`.",
+  "files": {
+    "formal_src_a5e5cff8_20261208/formal_coreiso.out": "442c66c0943fcde003d5b6b81fcb31734fea5de6c7474b85924fa0085851b819",
+    "formal_src_a5e5cff8_20261208/formal_mbist.out": "52b708fa274e212118e5475d6f179ea5878bf707081c954774084722d362d68f",
+    "formal_src_a5e5cff8_20261208/formal_mbist_col2.out": "3e8456afd750cbb73d26f1cbac020701c0fc283372016cfbd4a568b67d4dda9b",
+    "formal_src_a5e5cff8_20261208/formal_pad_pb.out": "ba749685cafaab2b98f08e5fc7dadcb234d4a9335893a4153b59320bdd2c66d8",
+    "formal_src_a5e5cff8_20261208/formal_pad_pb_model.out": "24ff960f3695d91c7e1df6d69e68779a9eb70e67a7486e2cada8ebddd3c21526",
+    "formal_src_a5e5cff8_20261208/formal_pb_merge.out": "eb7d0a7101f8e5cbcda954844ba58ac70742e25db6d0b29acfd991f55e6b1024",
+    "formal_src_a5e5cff8_20261208/formal_pbiso.out": "6acf9049203f14d852c71a9ff702a5c2b0ef378b89a50664214335a3b3138f09",
+    "formal_src_a5e5cff8_20261208/formal_por.out": "71f1450d7bcf407c18d3855be4b244653c9cc1b30d033a43bcea595e4b4f9f91",
+    "formal_src_a5e5cff8_20261208/remote.sha256": "7e26fbd77eaebb679edf648ba6590217b7179ec05469091d5b5cf74870ea9879",
+    "formal_src_a5e5cff8_20261208/summary.md": "fcb0ae3fdb35a5c20e23d05ae69c1c39bc3f557283538732ed38da1ad0d6930f"
+  },
+  "outside": [
+    {
+      "path": "taehyun (WSL):~/jane_formal/out/g54a_a/, ~/jane_formal/out/g54a_b/",
+      "note": "the output folders; the per-run logs named in each output stay there"
+    }
+  ]
+}

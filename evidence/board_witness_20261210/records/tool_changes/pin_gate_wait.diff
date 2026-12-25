@@ -1,0 +1,54 @@
+# 도구 변경: 케이블 재열거 대기 추가(판정 불변), 지휘 12-10 (나)
+--- /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/PMOD_HEALTH_20261125/pin_gate.sh	2026-11-30 16:57:51.628683611 +0900
++++ /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/PMOD_HEALTH_20261125/pin_gate_wait.sh	2026-12-10 18:53:48.991384664 +0900
+@@ -1,5 +1,5 @@
+ #!/bin/bash
+-# 보드 시험 앞뒤의 핀 건강 관문: 선 꽂힌 상태에서 아무 핀도 몰지 않고(pu, pd 두 비트의 input 모드) 16 핀 끔 상태 값을 기준선과 비교해, 바뀌면 쉼 비트로 되돌리고 PIN_CHANGED 를 남긴 뒤 멈추는 스크립트
++# [12-10 대기 사본: pmod_health_read_wait.tcl 로 37829A 재열거를 최대 30 s 기다림, 판정 불변] 보드 시험 앞뒤의 핀 건강 관문: 선 꽂힌 상태에서 아무 핀도 몰지 않고(pu, pd 두 비트의 input 모드) 16 핀 끔 상태 값을 기준선과 비교해, 바뀌면 쉼 비트로 되돌리고 PIN_CHANGED 를 남긴 뒤 멈추는 스크립트
+ # usage: pin_gate.sh base  <state key> <action>   기준선(배선 직후 첫 측정)을 <state key> 로 저장
+ #        pin_gate.sh check <state key> <action>   기준선과 비교; 같으면 exit 0, 다르면 PIN_CHANGED 와 exit 9
+ #        pin_gate.sh gate  <state key> <action>   check 와 같되, 그 key 의 기준선이 없으면 지금 값을 기준선으로 저장(GATE_BASE_FIRST)
+@@ -44,7 +44,7 @@
+ for v in pu pd; do
+   TCL=$H/pmod_health_single.tcl
+   if [ $VIA = pynq ]; then
+-    if [ "$(pynq_load $v)" = PYNQ_OK ]; then TCL=$H/pmod_health_read.tcl
++    if [ "$(pynq_load $v)" = PYNQ_OK ]; then TCL=$H/pmod_health_read_wait.tcl
+     else echo "$T GATE_ERROR $KEY PYNQ load of the $v bit failed ($(tail -1 $RUN/$v.pynq.txt)), action: $ACT" | tee -a $G/gate.log; bash $H/idle_board.sh > $RUN/restore.txt 2>&1; exit 8; fi
+   fi
+   ( cd $RUN && timeout 600 bash /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/PMOD_HEALTH_20261125/vivado_cs_guard.sh vivado -mode batch -nojournal -nolog -notrace -source $TCL \
+@@ -59,6 +59,7 @@
+         -tclargs /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/BOARD_STAGE_b8d62230/axi_responder/build_${v}_axr/health_${v}_axr.bit /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/BOARD_STAGE_b8d62230/axi_responder/build_${v}_axr/health_${v}_axr.ltx 0 input > $RUN/$v.log 2>&1 )
+     l=$(grep -m1 "^READ off oe 0000 val 0000 in" $RUN/$v.log)
+   fi
++  w=$(grep -m1 "^TARGET_WAIT" $RUN/$v.log); [ -n "$w" ] && [ "${w#TARGET_WAIT retries 0 }" = "$w" ] && echo "$T GATE_TARGET_WAIT $KEY ($v) $w action: $ACT" | tee -a $G/gate.log
+   [ -n "$l" ] || { echo "$T GATE_ERROR $KEY no read ($v), action: $ACT" | tee -a $G/gate.log; bash $H/idle_board.sh > $RUN/restore.txt 2>&1; exit 8; }
+   CUR="$CUR $v=${l##* in }"
+ done
+--- /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/PMOD_HEALTH_20261125/pmod_health_read.tcl	2026-11-27 14:32:24.964099392 +0900
++++ /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/PMOD_HEALTH_20261125/pmod_health_read_wait.tcl	2026-12-10 18:53:48.991384664 +0900
+@@ -1,4 +1,4 @@
+-# [read 판: pmod_health_single.tcl 과 같되 비트를 JTAG 로 굽지 않고(PYNQ 로 올린 뒤) VIO 만 씀, 11-27 지휘] PMOD 상태 판정 비트 하나를 JTAG 로 올리고 한 번에 한 핀만 0 과 1 로 몰아 16 핀 되읽기를 찍는 스크립트(Hermes 11-25 절차, 케이블은 ZCU_CABLE)
++# [12-10 대기 사본: 37829A 재열거 대기만 추가][read 판: pmod_health_single.tcl 과 같되 비트를 JTAG 로 굽지 않고(PYNQ 로 올린 뒤) VIO 만 씀, 11-27 지휘] PMOD 상태 판정 비트 하나를 JTAG 로 올리고 한 번에 한 핀만 0 과 1 로 몰아 16 핀 되읽기를 찍는 스크립트(Hermes 11-25 절차, 케이블은 ZCU_CABLE)
+ # usage: vivado -mode batch -source pmod_health_single.tcl -tclargs <bit> <ltx> <no-drive mask hex> [input]
+ #   input: no pin is driven at all (connected state, Hermes: drive only after the far outputs are isolated)
+ #   ZCU_CABLE: hw_target pattern (default *37829*, the first ZCU104); "list" prints the targets and stops.
+@@ -8,7 +8,17 @@
+ set pat  [expr {[info exists ::env(ZCU_CABLE)] ? $::env(ZCU_CABLE) : "*37829*"}]
+ open_hw_manager
+ connect_hw_server -url localhost:3121
+-puts "JTAG_TARGETS [get_hw_targets]"
++# 12-10 지휘(사본 pin_gate_wait.sh 전용): 케이블 목록이 덜 찬 채 응답하는 hw_server 재열거 구간을 기다림. 37829A 가 보일 때까지 2 s 간격 최대 30 s 재조회,
++# 매 조회 JTAG_TARGETS 를 찍고 TARGET_WAIT 로 재조회 수를 남김. 그 뒤 판정은 원본과 같음(없으면 아래 get_hw_targets $pat 가 원본처럼 실패)
++set wpat [expr {$pat eq "list" ? "*37829*" : $pat}]
++set tries 0
++while 1 {
++  set all [get_hw_targets]
++  puts "JTAG_TARGETS $all"
++  if {[llength [lsearch -all -glob $all $wpat]] > 0 || $tries >= 15} break
++  incr tries; after 2000; catch {refresh_hw_server}
++}
++puts "TARGET_WAIT retries $tries found [llength [lsearch -all -glob $all $wpat]]"
+ if {$pat eq "list"} { exit 0 }
+ set ts [get_hw_targets $pat]
+ if {[llength $ts] != 1} { puts "CABLE_NOT_ONE pattern $pat matched [llength $ts]: $ts"; exit 5 }

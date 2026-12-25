@@ -1,0 +1,119 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/jane_late_run.RyXNhV/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/dev/shm/jane_late_run.RyXNhV/test/../src -f sim_build/rtl/cmds.f  /dev/shm/jane_late_run.RyXNhV/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /dev/shm/jane_late_run.RyXNhV/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /dev/shm/jane_late_run.RyXNhV/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /dev/shm/jane_late_run.RyXNhV/test/../src/project.v /dev/shm/jane_late_run.RyXNhV/test/../src/pe_core.v /dev/shm/jane_late_run.RyXNhV/test/../src/pe_pad.v /dev/shm/jane_late_run.RyXNhV/test/../src/pe_tickgen.v /dev/shm/jane_late_run.RyXNhV/test/../src/pe_hart_regs.v /dev/shm/jane_late_run.RyXNhV/test/../src/pe_ffmem.v /dev/shm/jane_late_run.RyXNhV/test/../src/pe_rf.v /dev/shm/jane_late_run.RyXNhV/test/../src/pe_shm.v /dev/shm/jane_late_run.RyXNhV/test/../src/pe_progmem.v /dev/shm/jane_late_run.RyXNhV/test/../src/pe_progmem1k.v /dev/shm/jane_late_run.RyXNhV/test/../src/pe_fifo.v /dev/shm/jane_late_run.RyXNhV/test/../src/pe_capture.v /dev/shm/jane_late_run.RyXNhV/test/../src/pe_hostif.v /dev/shm/jane_late_run.RyXNhV/test/../src/pe_pel.v /dev/shm/jane_late_run.RyXNhV/test/../src/pe_dly.v /dev/shm/jane_late_run.RyXNhV/test/../src/pe_dbg.v /dev/shm/jane_late_run.RyXNhV/test/../src/pe_mbist.v /dev/shm/jane_late_run.RyXNhV/test/../src/pe_mbist_col.v /dev/shm/jane_late_run.RyXNhV/test/../src/pe_pblock.v /dev/shm/jane_late_run.RyXNhV/test/../src/pe_pulse.v /dev/shm/jane_late_run.RyXNhV/test/../src/pe_frule.v /dev/shm/jane_late_run.RyXNhV/test/../src/pe_sym.v /dev/shm/jane_late_run.RyXNhV/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_uart COCOTB_TESTCASE=test_uart_max_speed COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798180903
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/_init.py:102: DeprecationWarning: COCOTB_TESTCASE is deprecated in favor of COCOTB_TEST_FILTER
+                                                          _setup_regression_manager()
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_uart.test_uart_max_speed (1/1)
+                                                            Fastest bit time with 4 frames back to back in both directions at once.
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/uart_gen.pe sha256=eaf3083e477d4373 words=213 defines=0
+   180.00ns WARNING  py.warnings                        /dev/shm/jane_late_run.RyXNhV/test/test_uart.py:74: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(self.line)
+1320780.00ns INFO     cocotb.tb                          UART speed 8N1 bit 14: pass
+1603980.00ns INFO     cocotb.tb                          UART speed 8N1 bit 13: pass
+1887180.00ns INFO     cocotb.tb                          UART speed 8N1 bit 12: pass
+2170380.00ns INFO     cocotb.tb                          UART speed 8N1 bit 11: pass
+2453580.00ns INFO     cocotb.tb                          UART speed 8N1 bit 10: pass
+2736780.00ns INFO     cocotb.tb                          UART speed 8N1 bit 9: pass
+3019980.00ns INFO     cocotb.tb                          UART speed 8N1 bit 8: pass
+3161580.00ns INFO     cocotb.tb                          UART speed 8N1 bit 7 phase 0: tx True rx False {'bit': 7, 'tx': [165, 60, 0, 126], 'want_tx': [165, 60, 0, 126], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [60, 165, 0, 192], 'want_rx': [60, 165, 0, 129], 'late': (0, 1)}
+3303180.00ns INFO     cocotb.tb                          UART speed 8N1 bit 7 phase 20000: tx True rx False {'bit': 7, 'tx': [165, 60, 0, 126], 'want_tx': [165, 60, 0, 126], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [60, 165, 0, 192], 'want_rx': [60, 165, 0, 129], 'late': (0, 1)}
+3303180.00ns INFO     cocotb.tb                          UART speed 8N1 bit 7: FAIL
+3586380.00ns INFO     cocotb.tb                          UART speed 8E1 bit 14: pass
+3869580.00ns INFO     cocotb.tb                          UART speed 8E1 bit 13: pass
+4152780.00ns INFO     cocotb.tb                          UART speed 8E1 bit 12: pass
+4435980.00ns INFO     cocotb.tb                          UART speed 8E1 bit 11: pass
+4719180.00ns INFO     cocotb.tb                          UART speed 8E1 bit 10: pass
+5002380.00ns INFO     cocotb.tb                          UART speed 8E1 bit 9: pass
+5285580.00ns INFO     cocotb.tb                          UART speed 8E1 bit 8: pass
+5407580.00ns INFO     cocotb.tb                          UART speed 8E1 bit 7 phase 0: tx True rx False {'bit': 7, 'tx': [165, 60, 0, 126], 'want_tx': [165, 60, 0, 126], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [60, 255, 1, 82], 'want_rx': [60, 165, 0, 129], 'late': (0, 1)}
+5529580.00ns INFO     cocotb.tb                          UART speed 8E1 bit 7 phase 20000: tx True rx False {'bit': 7, 'tx': [165, 60, 0, 126], 'want_tx': [165, 60, 0, 126], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [60, 255, 1, 82], 'want_rx': [60, 165, 0, 129], 'late': (0, 1)}
+5529580.00ns INFO     cocotb.tb                          UART speed 8E1 bit 7: FAIL
+5812780.00ns INFO     cocotb.tb                          UART speed 8O2 bit 14: pass
+6095980.00ns INFO     cocotb.tb                          UART speed 8O2 bit 13: pass
+6379180.00ns INFO     cocotb.tb                          UART speed 8O2 bit 12: pass
+6662380.00ns INFO     cocotb.tb                          UART speed 8O2 bit 11: pass
+6945580.00ns INFO     cocotb.tb                          UART speed 8O2 bit 10: pass
+7228780.00ns INFO     cocotb.tb                          UART speed 8O2 bit 9: pass
+7511980.00ns INFO     cocotb.tb                          UART speed 8O2 bit 8: pass
+7653580.00ns INFO     cocotb.tb                          UART speed 8O2 bit 7 phase 0: tx True rx False {'bit': 7, 'tx': [165, 60, 0, 126], 'want_tx': [165, 60, 0, 126], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [60, 165, 0, 129], 'want_rx': [60, 165, 0, 129], 'late': (0, 1)}
+7795180.00ns INFO     cocotb.tb                          UART speed 8O2 bit 7 phase 20000: tx True rx False {'bit': 7, 'tx': [165, 60, 0, 126], 'want_tx': [165, 60, 0, 126], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [60, 165, 0, 129], 'want_rx': [60, 165, 0, 129], 'late': (0, 1)}
+7795180.00ns INFO     cocotb.tb                          UART speed 8O2 bit 7: FAIL
+8078380.00ns INFO     cocotb.tb                          UART speed 7E1 bit 14: pass
+8361580.00ns INFO     cocotb.tb                          UART speed 7E1 bit 13: pass
+8644780.00ns INFO     cocotb.tb                          UART speed 7E1 bit 12: pass
+8927980.00ns INFO     cocotb.tb                          UART speed 7E1 bit 11: pass
+9211180.00ns INFO     cocotb.tb                          UART speed 7E1 bit 10: pass
+9494380.00ns INFO     cocotb.tb                          UART speed 7E1 bit 9: pass
+9777580.00ns INFO     cocotb.tb                          UART speed 7E1 bit 8: pass
+9899580.00ns INFO     cocotb.tb                          UART speed 7E1 bit 7 phase 0: tx True rx False {'bit': 7, 'tx': [37, 60, 0, 126], 'want_tx': [37, 60, 0, 126], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [60, 255, 1, 82], 'want_rx': [60, 37, 0, 1], 'late': (0, 1)}
+10021580.00ns INFO     cocotb.tb                          UART speed 7E1 bit 7 phase 20000: tx True rx False {'bit': 7, 'tx': [37, 60, 0, 126], 'want_tx': [37, 60, 0, 126], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [60, 255, 1, 82], 'want_rx': [60, 37, 0, 1], 'late': (0, 1)}
+10021580.00ns INFO     cocotb.tb                          UART speed 7E1 bit 7: FAIL
+10304780.00ns INFO     cocotb.tb                          UART speed 5N1 bit 14: pass
+10587980.00ns INFO     cocotb.tb                          UART speed 5N1 bit 13: pass
+10871180.00ns INFO     cocotb.tb                          UART speed 5N1 bit 12: pass
+11154380.00ns INFO     cocotb.tb                          UART speed 5N1 bit 11: pass
+11437580.00ns INFO     cocotb.tb                          UART speed 5N1 bit 10: pass
+11720780.00ns INFO     cocotb.tb                          UART speed 5N1 bit 9: pass
+11964780.00ns INFO     cocotb.tb                          UART speed 5N1 bit 8: pass
+12086780.00ns INFO     cocotb.tb                          UART speed 5N1 bit 7 phase 0: tx True rx False {'bit': 7, 'tx': [5, 28, 0, 30], 'want_tx': [5, 28, 0, 30], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [28, 5, 0, 16], 'want_rx': [28, 5, 0, 1], 'late': (0, 1)}
+12208780.00ns INFO     cocotb.tb                          UART speed 5N1 bit 7 phase 20000: tx True rx False {'bit': 7, 'tx': [5, 28, 0, 30], 'want_tx': [5, 28, 0, 30], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [28, 5, 0, 16], 'want_rx': [28, 5, 0, 1], 'late': (0, 1)}
+12208780.00ns INFO     cocotb.tb                          UART speed 5N1 bit 7: FAIL
+12491980.00ns INFO     cocotb.tb                          UART speed 5O2 bit 14: pass
+12775180.00ns INFO     cocotb.tb                          UART speed 5O2 bit 13: pass
+13058380.00ns INFO     cocotb.tb                          UART speed 5O2 bit 12: pass
+13341580.00ns INFO     cocotb.tb                          UART speed 5O2 bit 11: pass
+13624780.00ns INFO     cocotb.tb                          UART speed 5O2 bit 10: pass
+13907980.00ns INFO     cocotb.tb                          UART speed 5O2 bit 9: pass
+14191180.00ns INFO     cocotb.tb                          UART speed 5O2 bit 8: pass
+14332780.00ns INFO     cocotb.tb                          UART speed 5O2 bit 7 phase 0: tx True rx False {'bit': 7, 'tx': [5, 28, 0, 30], 'want_tx': [5, 28, 0, 30], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [28, 5, 0, 1], 'want_rx': [28, 5, 0, 1], 'late': (0, 1)}
+14474380.00ns INFO     cocotb.tb                          UART speed 5O2 bit 7 phase 20000: tx True rx False {'bit': 7, 'tx': [5, 28, 0, 30], 'want_tx': [5, 28, 0, 30], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [28, 5, 0, 1], 'want_rx': [28, 5, 0, 1], 'late': (0, 1)}
+14474380.00ns INFO     cocotb.tb                          UART speed 5O2 bit 7: FAIL
+14474380.00ns INFO     cocotb.tb                          UART fastest full-duplex bit time (ticks): {'8N1': 8, '8E1': 8, '8O2': 8, '7E1': 8, '5N1': 8, '5O2': 8}
+14499000.00ns WARNING  ..rt_max_speed.test_uart_max_speed test_uart_max_speed: late flag 0x0080 at the end of the test, 0x0080 in the STATUS reads before it (0x08 hart 0, 0x80 hart 1, 0x0800 hart 2, 0x8000 hart 3; in the reads before, 0x88 is the core the bench runs and 0x8800 the other one)
+                                                          assert (128 == 0)
+                                                          Traceback (most recent call last):
+                                                            File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/regression.py", line 378, in func
+                                                              await with_timeout(f(*args, **kwargs), timeout, self._test.timeout_unit)
+                                                            File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 411, in with_timeout
+                                                              res = await First(timeout_timer, trigger)
+                                                            File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 203, in _wait
+                                                              return completed[0].result()
+                                                            File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                              return cast("Outcome[ResultType]", self._outcome).get()
+                                                            File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                              raise self.error
+                                                            File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 73, in _wait_callback
+                                                              return await trigger
+                                                            File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/task.py", line 493, in __await__
+                                                              return self.result()
+                                                            File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                              return cast("Outcome[ResultType]", self._outcome).get()
+                                                            File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                              raise self.error
+                                                            File "/dev/shm/jane_late_run.RyXNhV/test/late_check.py", line 106, in run
+                                                              assert now == 0 and before == 0, (
+                                                          AssertionError: test_uart_max_speed: late flag 0x0080 at the end of the test, 0x0080 in the STATUS reads before it (0x08 hart 0, 0x80 hart 1, 0x0800 hart 2, 0x8000 hart 3; in the reads before, 0x88 is the core the bench runs and 0x8800 the other one)
+                                                          assert (128 == 0)
+14499000.00ns WARNING  cocotb.regression                  test_uart.test_uart_max_speed failed
+14499000.00ns INFO     cocotb.regression                  ***************************************************************************************
+                                                          ** TEST                           STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ***************************************************************************************
+                                                          ** test_uart.test_uart_max_speed   FAIL    14499000.00         266.66      54371.60  **
+                                                          ***************************************************************************************
+                                                          ** TESTS=1 PASS=0 FAIL=1 SKIP=0            14499000.00         266.68      54369.16  **
+                                                          ***************************************************************************************
+make[1]: *** [/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: results.xml] 오류 1
+make[1]: 디렉터리 '/dev/shm/jane_late_run.RyXNhV/test' 나감
+make: *** [/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] 오류 2

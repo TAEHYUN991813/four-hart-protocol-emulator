@@ -1,0 +1,48 @@
+SIM_START 2026-12-24 22:46:10 cf_main core 7
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/jane_cfadd3/cf_main/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/dev/shm/jane_cfadd3/cf_main/test/../src -f sim_build/rtl/cmds.f  /dev/shm/jane_cfadd3/cf_main/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /dev/shm/jane_cfadd3/cf_main/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /dev/shm/jane_cfadd3/cf_main/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /dev/shm/jane_cfadd3/cf_main/test/../src/project.v /dev/shm/jane_cfadd3/cf_main/test/../src/pe_core.v /dev/shm/jane_cfadd3/cf_main/test/../src/pe_pad.v /dev/shm/jane_cfadd3/cf_main/test/../src/pe_tickgen.v /dev/shm/jane_cfadd3/cf_main/test/../src/pe_hart_regs.v /dev/shm/jane_cfadd3/cf_main/test/../src/pe_ffmem.v /dev/shm/jane_cfadd3/cf_main/test/../src/pe_rf.v /dev/shm/jane_cfadd3/cf_main/test/../src/pe_shm.v /dev/shm/jane_cfadd3/cf_main/test/../src/pe_progmem.v /dev/shm/jane_cfadd3/cf_main/test/../src/pe_progmem1k.v /dev/shm/jane_cfadd3/cf_main/test/../src/pe_fifo.v /dev/shm/jane_cfadd3/cf_main/test/../src/pe_capture.v /dev/shm/jane_cfadd3/cf_main/test/../src/pe_hostif.v /dev/shm/jane_cfadd3/cf_main/test/../src/pe_pel.v /dev/shm/jane_cfadd3/cf_main/test/../src/pe_dly.v /dev/shm/jane_cfadd3/cf_main/test/../src/pe_dbg.v /dev/shm/jane_cfadd3/cf_main/test/../src/pe_mbist.v /dev/shm/jane_cfadd3/cf_main/test/../src/pe_mbist_col.v /dev/shm/jane_cfadd3/cf_main/test/../src/pe_pblock.v /dev/shm/jane_cfadd3/cf_main/test/../src/pe_pulse.v /dev/shm/jane_cfadd3/cf_main/test/../src/pe_frule.v /dev/shm/jane_cfadd3/cf_main/test/../src/pe_sym.v /dev/shm/jane_cfadd3/cf_main/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_board_add3 COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M <work>/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <work>/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798119971
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <work>/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_board_add3.test_board_add3 (1/1)
+   180.00ns WARNING  py.warnings                        /dev/shm/jane_cfadd3/cf_main/test/test_board_add3.py:19: ResourceWarning: unclosed file <_io.TextIOWrapper name='<work>/GATE/v3v4_20261222/board_clkfollow_20261225/chip_add3/images_board_clkfollow.json' mode='r' encoding='UTF-8'>
+                                                          img = json.load(open(os.path.join(CF, "chip_add3", "images_board_clkfollow.json")))[key]
+   180.00ns WARNING  py.warnings                        /dev/shm/jane_cfadd3/cf_main/test/test_board_add3.py:20: ResourceWarning: unclosed file <_io.TextIOWrapper name='<work>/GATE/v3v4_20261222/board_clkfollow_20261225/chip_add3/clkfollow_tx_board.pe' mode='r' encoding='utf8'>
+                                                          words = await self.b.run_program(text=open(os.path.join(CF, TEXT[key]), encoding="utf8").read(), harts=1)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=f69901bffc96d51a words=55 defines=0
+   180.00ns WARNING  py.warnings                        /dev/shm/jane_cfadd3/cf_main/test/test_board_clkfollow.py:64: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(line)
+1319001.93ns INFO     cocotb.tb                          TRUE cf_main p 300 P_clk 104.1705 edges 64 r_2 +0.382 worst_r i 13 -1.494 (bound 2.812) worst_d i 13 -1.876 (bound 2.688) d_65 -2.743 step -
+2324102.34ns INFO     cocotb.tb                          TRUE cf_main p 309 P_clk 107.2956 edges 64 r_2 +0.994 worst_r i 20 +1.673 (bound 3.250) worst_d i 3 -1.296 (bound 2.062) d_65 +0.375 step 9
+3320828.71ns INFO     cocotb.tb                          TRUE cf_main p 300 P_clk 104.1705 edges 64 r_2 +1.043 worst_r i 11 +1.508 (bound 2.688) worst_d i 10 -1.364 (bound 2.500) d_65 -0.743 step -9
+4333246.44ns INFO     cocotb.tb                          TRUE cf_main p 317 P_clk 110.0735 edges 64 r_2 +1.463 worst_r i 2 +1.463 (bound 2.125) worst_d i 31 -2.132 (bound 3.812) d_65 -0.632 step 17
+5329235.73ns INFO     cocotb.tb                          TRUE cf_main p 300 P_clk 104.1705 edges 64 r_2 +0.692 worst_r i 12 +0.987 (bound 2.750) worst_d i 11 -1.535 (bound 2.562) d_65 -0.743 step -17
+6345762.60ns INFO     cocotb.tb                          TRUE cf_main p 322 P_clk 111.8097 edges 64 r_2 -0.549 worst_r i 10 -1.026 (bound 2.625) worst_d i 9 +1.332 (bound 2.438) d_65 -0.011 step 22
+7341662.24ns INFO     cocotb.tb                          TRUE cf_main p 300 P_clk 104.1705 edges 64 r_2 +1.367 worst_r i 2 +1.367 (bound 2.125) worst_d i 14 -2.046 (bound 2.750) d_65 -2.743 step -22
+9128751.39ns INFO     cocotb.tb                          TRUE cf_main p 1144 P_clk 397.2369 edges 64 r_2 +0.490 worst_r i 8 +1.069 (bound 2.500) worst_d i 3 -1.237 (bound 2.062) d_65 +0.074 step 844
+10924784.62ns INFO     cocotb.tb                          TRUE cf_main p 1153 P_clk 400.3620 edges 64 r_2 +0.462 worst_r i 6 +1.014 (bound 2.375) worst_d i 5 -1.086 (bound 2.188) d_65 -0.808 step 9
+12712423.23ns INFO     cocotb.tb                          TRUE cf_main p 1144 P_clk 397.2369 edges 64 r_2 +0.898 worst_r i 5 +1.187 (bound 2.312) worst_d i 3 -1.237 (bound 2.062) d_65 -1.926 step -9
+14515792.49ns INFO     cocotb.tb                          TRUE cf_main p 1161 P_clk 403.1399 edges 64 r_2 -0.258 worst_r i 5 -1.678 (bound 2.312) worst_d i 5 -1.420 (bound 2.188) d_65 +0.185 step 17
+16303592.35ns INFO     cocotb.tb                          TRUE cf_main p 1144 P_clk 397.2369 edges 64 r_2 +0.443 worst_r i 55 +2.886 (bound 5.438) worst_d i 3 -1.237 (bound 2.062) d_65 +2.074 step -17
+18112159.66ns INFO     cocotb.tb                          TRUE cf_main p 1166 P_clk 404.8761 edges 64 r_2 -0.820 worst_r i 2 -0.820 (bound 2.125) worst_d i 7 +1.620 (bound 2.312) d_65 +0.806 step 22
+19899411.79ns INFO     cocotb.tb                          TRUE cf_main p 1144 P_clk 397.2369 edges 64 r_2 +1.471 worst_r i 8 +2.049 (bound 2.500) worst_d i 3 -1.237 (bound 2.062) d_65 +0.074 step -22
+19924020.00ns INFO     cocotb.regression                  test_board_add3.test_board_add3 passed
+19924020.00ns INFO     cocotb.regression                  *****************************************************************************************
+                                                          ** TEST                             STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          *****************************************************************************************
+                                                          ** test_board_add3.test_board_add3   PASS    19924020.00         225.95      88180.61  **
+                                                          *****************************************************************************************
+                                                          ** TESTS=1 PASS=1 FAIL=0 SKIP=0              19924020.00         225.95      88179.79  **
+                                                          *****************************************************************************************
+make[1]: 디렉터리 '/dev/shm/jane_cfadd3/cf_main/test' 나감
+SIM_END 2026-12-24 22:49:57 cf_main rc 0

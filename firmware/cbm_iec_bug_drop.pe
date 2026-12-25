@@ -1,0 +1,271 @@
+; 심은 버그 사본 'drop': test_cbm_iec_edge.test_cbm_iec_edge_talk_cut 가 이 사본에서 실패해야 함 (make_bugs_cbm_iec.py)
+; Commodore serial bus(IEC) 의 장치 펌웨어: listener, talker, EOI, attention, turnaround
+; SPDX-License-Identifier: Apache-2.0
+;
+; One device address on the bus of the Commodore 64 (Programmer's Reference Guide, 1982, pp. 362
+; to 366). Hart 0 only. P0 = ATN (never driven), P1 = CLK, P2 = DATA, open collector.
+;
+; Host to chip: the device address (4 to 30), then two bytes for each byte to send: 0, or 1 for
+;   the last byte of a message, and the byte.
+; Chip to host: two bytes per report: 0 b data, 1 b data with EOI, 2 b secondary address after
+;   LISTEN, 3 b after TALK, 0x80 b frame error (byte b was not accepted).
+;
+; r0, r1 scratch        r2 byte on the bus       r3 bytes of the report not yet in the FIFO
+; r4 tag of the report, or "last byte" of the talker      r5 bit 0 talker, bit 1 listener
+; r6 {CLK, ATN} as last seen       r7 mask of the two
+;
+; A byte the listener did not accept (cut by ATN, or a frame error) stays in the chip and is the
+; first one after the next TALK.
+; A report waits in {r4, r2} while the FIFO is full; the next byte is taken only when it is out,
+; and ATN is watched all the time. Every wait ends when ATN changes: `atnchg`.
+
+        .equ ATN, 0
+        .equ CLK, 1
+        .equ DATA, 2
+
+; data memory
+        .equ ADDR, 0            ; device address
+        .equ MINE, 1            ; tag for a secondary address, 0: it is for another device
+        .equ HAVE, 2            ; bytes of the pair {LAST, BYTE} the host has given
+        .equ LAST, 3
+        .equ BYTE, 4
+
+; times in units of 0.32 us (tpre 3); the limits are those of the table on p. 365
+        .equ T_YE, 782          ; 250 us   EOI response time, 200 or more, typ. 250
+        .equ T_EI, 313          ; 100 us   EOI response hold, 80 or more (note 5)
+        .equ T_FR, 219          ; 70 us    EOI acknowledge, 60 or more
+        .equ T_DA, 313          ; 100 us   talk-attention acknowledge hold, 80 or more
+        .equ T_NE, 125          ; 40 us    non-EOI response, 200 or less, typ. 40
+        .equ T_RY, 94           ; 30 us    talker response, 60 or less, typ. 30
+        .equ T_HD, 4            ; 1.3 us   DATA high between two bits, CLK low
+        .equ T_S, 219           ; 70 us    bit set-up, typ. 70 (60 or more by the mark of note 4)
+        .equ T_V, 204           ; 65 us    data valid, 60 or more (note 4)
+        .equ T_RISE, 13         ; 4 us     for DATA to rise before it is read as the answer
+        .equ T_F, 3188          ; 1020 us  frame handshake, the listener may take 1000
+        .equ T_BB, 344          ; 110 us   between bytes, 100 or more
+
+start:  tpre 3
+        ldi r7, 3
+        ldi r3, 0
+        ldi r5, 0
+        ldi r6, 1
+        st r3, HAVE
+        rxb r0
+        st r0, ADDR
+
+; ---- not addressed, or the message is over: off the bus until the next attention
+idle:   rel CLK
+        rel DATA
+        call flush
+        waitp ATN, 0
+
+; ---- attention: answer with DATA low, take command bytes until ATN rises
+atn:    rel CLK
+        low DATA
+        ldi r0, 0
+        st r0, MINE
+        st r0, HAVE
+        ldi r6, 2
+; CLK may still be high, and a talker that was cut may let go of it before the controller takes it:
+; ready to send is the first rise of CLK after which it stays high.
+a_low:  call edge               ; CLK low
+        call flush
+        call edge               ; CLK high
+        tset T_YE
+        waitm.ne.to r7, r6
+        jnz a_low
+        jmp rfd
+
+; ---- one byte as a listener, command (ATN low) or data (ATN high)
+rx:     low DATA
+        call flush
+        call edge               ; CLK high: the talker is ready to send
+rfd:    rel DATA                ; ready for data
+r_all:  rdp r0                  ; until every listener is ready: DATA high
+        xor r0, r6
+        shr r0
+        jc atnchg
+        shr r0
+        shr r0
+        jnc r_all
+        ldi r4, 0
+        tset T_YE
+        waitm.ne.to r7, r6
+        jnz r_go
+        ldi r4, 1               ; the talker waits: EOI response
+        low DATA
+        tset T_EI
+        waitm.ne.to r7, r6
+        rel DATA
+r_go:   call edge               ; CLK low: the talker is sending
+        ldi r1, 8
+r_bit:  call edge
+        shin.lsb r2, DATA
+        call edge
+        djnz r1, r_bit
+        low DATA                ; data accepted
+        mov r0, r6
+        shr r0
+        jnc cmd
+        ldi r3, 2               ; report {r4, r2}
+        cmpi r4, 0
+        jz rx
+        tset T_FR
+        waitp.to ATN, 0
+        jnz atn
+        jmp idle
+
+; ---- command byte in r2
+cmd:    ldi r1, 0x1F
+        and r1, r2              ; device number
+        mov r0, r2
+        ldi r4, 0xE0
+        and r0, r4
+        cmpi r0, 0x20
+        jz c_lis
+        cmpi r0, 0x40
+        jz c_tlk
+        ld r4, MINE             ; a secondary address
+        cmpi r4, 0
+        jz rx
+        ldi r3, 2
+        jmp rx
+c_lis:  ldi r4, 2
+        ld r0, ADDR
+        cmp r1, r0
+        jz c_on
+        cmpi r1, 0x1F           ; UNLISTEN; a LISTEN for another device changes nothing here
+        jnz c_none
+        jmp c_off
+c_tlk:  ldi r4, 3
+        ld r0, ADDR
+        cmp r1, r0
+        jz c_on
+c_off:  ldi r0, 4               ; UNTALK, or another device is the talker from now on
+        sub r0, r4              ; the bit in r5: tag 2 bit 1, tag 3 bit 0
+        or r5, r0
+        xor r5, r0
+c_none: ldi r4, 0
+        jmp c_set
+c_on:   ldi r0, 4
+        sub r0, r4
+        or r5, r0
+c_set:  st r4, MINE
+        jmp rx
+
+; ---- ATN changed during a wait; r6 has its level before that
+atnchg: mov r0, r6
+        shr r0
+        jc atn
+        ldi r6, 1               ; ATN rose: the attention is over
+        mov r0, r5
+        shr r0
+        jc talk
+        jnz rx
+        jmp idle
+
+; ---- talker: turnaround
+talk:   call flush
+        call edge               ; the controller has let go of CLK
+        low CLK                 ; acknowledge
+        rel DATA
+        tset T_DA
+        waitp.to ATN, 0
+        jnz atn
+; the next pair from the host, CLK low
+t_next: ld r1, HAVE
+t_get:  cmpi r1, 2
+        jz t_send
+        shin r0, ATN
+        jz atn
+        rxb.nb r0
+        jz t_get
+        ld r4, BYTE
+        st r4, LAST
+        st r0, BYTE
+        addi r1, 1
+        st r1, HAVE
+        jmp t_get
+t_send: ld r2, BYTE
+        ld r4, LAST
+        rel CLK                 ; ready to send
+        waitp2 DATA, 1, ATN, 0  ; ready for data
+        jc atn
+        tset T_NE
+        cmpi r4, 0
+        jz t_go
+        waitp2 DATA, 0, ATN, 0  ; last byte: the EOI response of the listener
+        jc atn
+        waitp2 DATA, 1, ATN, 0
+        jc atn
+        tset T_RY
+t_go:   waitp.to ATN, 0
+        jnz atn
+        low CLK
+        ldi r1, 8
+        ldi r0, 2               ; the enable bit of CLK alone
+t_bit:  tset T_HD
+        twait
+        shout.lsb.od r2, DATA
+        tset T_S
+        waitp.to ATN, 0
+        jnz atn
+        rel CLK                 ; data valid
+        tset T_V
+        waitp.to ATN, 0
+        jnz atn
+        woe r0                  ; CLK low and DATA high in one write, as the KERNAL does (ISRCLK):
+        djnz r1, t_bit          ; the listener may accept at once (TF 0), and that must show on DATA
+        tset T_RISE
+        twait
+        tset T_F
+        waitp2.to DATA, 0, ATN, 0
+        jc atn
+        jz t_err
+        ldi r0, 0
+        st r0, HAVE
+        cmpi r4, 0
+        jnz t_last
+        tset T_BB
+        waitp.to ATN, 0
+        jnz atn
+        jmp t_next
+t_last: call t_off
+        tset T_FR
+        waitp.to ATN, 0
+        jnz atn
+        jmp idle
+t_err:  call t_off
+        ldi r4, 0x80
+        ldi r3, 2
+        jmp idle
+t_off:  shr r5                  ; talker no more
+        shl r5
+        ret
+
+; ---- wait until CLK changes from its level in r6, and note the new one
+edge:   waitm.ne r7, r6
+        rdp r0
+        xor r0, r6
+        shr r0
+        jc atnchg
+        shr r0
+        jnc edge                ; it was a glitch
+        ldi r0, 2
+        xor r6, r0
+        ret
+
+; ---- wait until the report is out
+flush:  cmpi r3, 0
+        jz f_ret
+        txb.nb r4
+        jz f_full
+        mov r4, r2
+        addi r3, -1
+        jmp flush
+f_full: rdp r0
+        xor r0, r6
+        shr r0
+        jnc flush
+        jmp atnchg
+f_ret:  ret

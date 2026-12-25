@@ -1,0 +1,16 @@
+diff --git a/src/project.v b/src/project.v
+index 78f96cb..83fc8bf 100644
+--- a/src/project.v
++++ b/src/project.v
+@@ -1310,7 +1310,10 @@ module tt_um_taehyun9999_protocol_emulator (
+       .pin_dly (pin_dly)
+   );
+   assign uio_out = {pad_out[7:4], dly_out};
+-  assign uio_oe  = {pad_oe[7:4], dly_oe};
++  // CONTROL (sub2 12-23, work copy only): the D+ enable at the chip pin (uio_oe[0]) rises one clock late
++  reg ctl_oe0_q;
++  always @(posedge clk or negedge rst_n) if (!rst_n) ctl_oe0_q <= 1'b0; else ctl_oe0_q <= dly_oe[0];
++  assign uio_oe  = {pad_oe[7:4], dly_oe[3:1], dly_oe[0] & ctl_oe0_q};
+ 
+   // uo_out[7:2]: gpo.
+   assign uo_out = {gpo, !out_empty, miso};

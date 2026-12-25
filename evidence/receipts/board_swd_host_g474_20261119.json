@@ -1,0 +1,41 @@
+{
+  "run": "board_swd_host_g474_20261119",
+  "claims": [
+    "C7"
+  ],
+  "proves": "The chip as SWD host, firmware swd_host.pe on bit ad022a41 on the ZCU104, reads the DPIDR 0x2BA01477 of a real MCU (STM32G474RE on a NUCLEO-G474RE) 20 of 20 times with ACK OK and good parity; with P0/P1 taken off the pins by the board's loop mode, and with the SWDIO wire unplugged, it reads no reply 5 of 5 times each.",
+  "date": "2026-11-19T11:55+09:00 to 2026-11-19T11:58+09:00",
+  "commit": {
+    "id": "e0716a4844a1008451c9ceae3074a0dcb6e4d5b9",
+    "branch": "ci/f5t-d66 (an ancestor of 834e279)",
+    "note": "bit ad022a41 from e0716a4 (F5t, the logic of the submitted F5t-d66 834e279); its FPGA top was read from the worktree int6_lite4d_dev4 (build log), a file byte-equal to fpga/zcu104_demo/rtl/zcu104_demo_top.v of this tree, loop mode included; swd_host.pe (MD5 ad56becc) assembled with tools/peasm.py of this tree; built_from.txt"
+  },
+  "artifact": {
+    "kind": "FPGA bitstream",
+    "file": "02_FPGA_BUILD/zcu104_demo_mbloc2kw_e0716a4/zcu104_demo.bit",
+    "md5": "ad022a412dd9e3d56a4e9d14466ea426",
+    "sha256": "661a1b3ac34aa30abc972cb708cac408ffdc3d8d4bb5304f21561390dc2c6c0f"
+  },
+  "result": {
+    "summary": "measured 20/20 '77 14 A0 2B 01' (DPIDR 0x2BA01477, ACK 1, parity 0); earlier 10/10; first try 0/5 with 4 bytes each (script read the FIFO 0.2 s); loop-mode control 0/5 'FF FF FF FF 0F' then 5/5 with loop off; SWDIO-unplugged control 0/5 'FF FF FF FF 0F'",
+    "pass": 20,
+    "fail": 0
+  },
+  "reproduce": "python3 asm_swd.py (images_swd.json); on the ZCU104 PS with bit ad022a41 loaded and the NUCLEO-G474RE wired (CN7-13 PA13 to J55-7, CN7-15 PA14 to J55-5, CN7-19 GND): sudo python3 swd_host_run.py images_swd.json 20; controls: sudo python3 swd_host_loopctl.py images_swd.json 5, and swd_host_run.py with the PA13 wire unplugged",
+  "notes": "The scripts import open_chip from the board's copy of pe_demo.py, not compared with this tree's file. 0x2BA01477 is the Cortex-M4 SW-DP value in general. One SWCLK setting (HALF 10, 1.25 MHz nominal); only the DPIDR read of swd_host.pe, not swd_host_gen.pe. The 10/10 run may have had the board's 3.3 V wire on.",
+  "files": {
+    "board_swd_host_g474_20261119/asm_swd.py": "6fe782b48e7b8b2922c86b3c6727afcf1cd35e9b05b1e89dac97e133657c4620",
+    "board_swd_host_g474_20261119/bitstream.sha256": "b2fe62c44bd6fc29e7f715c19f7d2d84b3c3ad844725bb5b87f8080f1ffcdca0",
+    "board_swd_host_g474_20261119/built_from.txt": "8f14356a073c8e5fe16c8a3e4f6ad6942bbabffb11400253a50d2c6ac5ad4861",
+    "board_swd_host_g474_20261119/images_swd.json": "db432dcfeb25e79f626daa2c66574a7ba946a7cc97e0504388ece0ae76773b63",
+    "board_swd_host_g474_20261119/swd_host_g474_1119_115547.txt": "60a48c2d6508b8583c696cfaea2a202b3353afed1a1cd630b1865d3cd6471beb",
+    "board_swd_host_g474_20261119/swd_host_g474_1119_115602_v2.txt": "6baa3bbefc2fb7ff32230ec707fe0562851082a3c807e70bb5ad83c0ea28776a",
+    "board_swd_host_g474_20261119/swd_host_g474_20261119_final.txt": "6ff9ec31c0972bdde6ae9264aa82c726102ce9706408151d39eb992d30f1205c",
+    "board_swd_host_g474_20261119/swd_host_g474_20261119_loopctl.txt": "1497eaccc1a0c39a10df5dcaccb0054a5f7b5aa9b2ad2b6d6fea2a69f1bd0f93",
+    "board_swd_host_g474_20261119/swd_host_g474_20261119_pa13_unplugged.txt": "80379632b708c01c74d2fc136499d62aa57b6fb1542c4ced2d4f45059c64bc90",
+    "board_swd_host_g474_20261119/swd_host_loopctl.py": "7b223d62dbf30197ed46a04313e10bbee876760f1bd24977aad702018918974b",
+    "board_swd_host_g474_20261119/swd_host_run.py": "cea3153f683fa123cad477c207fca9082c5f754d089357c722f6ec25fea5bc6a",
+    "board_swd_host_g474_20261119/swd_host_run_first.py": "231f3a0cb816da72c38269ba27d4de0b54cf042339ef53545720bca4c33f2559"
+  },
+  "outside": []
+}

@@ -15,13 +15,67 @@ OUT=$(mktemp); trap 'rm -f "$OUT"' EXIT
 # list body: the lines between the line with <<'LIST' and the line LIST
 body() { awk "/<<'LIST'/{f=1;next} /^LIST\$/{f=0} f" "$1"; }
 
+# Where a control's edit lands (r5, after rxs_end_sample_data of controls_su.sh hit a line of the
+# same text in another branch once the line it meant had changed): for each changed line, the line
+# before the edit and the nearest line above it with less indentation (the branch or block that
+# holds it), hashed. test/controls_expect.tsv holds this for the controls a full run found caught;
+# a control in it whose edit now lands elsewhere is EXPECT_MISMATCH. CTL_EXPECT_WRITE=<file> writes
+# the value of every control instead (the list is then cut to the caught ones by hand).
+EXPECT=test/controls_expect.tsv
+where() {  # original edited -> "<hash> <first changed line>: <enclosing line>"
+  python3 - "$1" "$2" <<'PY'
+import difflib, hashlib, sys
+a = open(sys.argv[1], encoding="utf8", errors="replace").read().splitlines()
+b = open(sys.argv[2], encoding="utf8", errors="replace").read().splitlines()
+def holder(i):
+    ind = len(a[i]) - len(a[i].lstrip())
+    for j in range(i - 1, -1, -1):
+        if a[j].strip() and len(a[j]) - len(a[j].lstrip()) < ind:
+            return a[j].strip()
+    return ""
+keys = []
+for op, i1, i2, _, _ in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+    for i in (range(i1, i2) if op in ("replace", "delete") else ()):
+        keys.append(a[i].strip() + " @ " + holder(i))
+h = hashlib.sha256("\n".join(keys).encode()).hexdigest()[:16]
+print(h, (keys[0] if keys else "")[:160])
+PY
+}
+# CTL_BUILD=1 (r5, after rxn_snap_wrong of controls_su.sh named signals src/ no longer has): an
+# edited src/*.v is also elaborated with the RTL sources of test/Makefile, the test bench tb.v and
+# each module of the edited file as a root (iverilog -t null); BUILD_ERROR if it does not. About 2 s
+# a control; the edits of firmware/ and of the formal scripts are not built here.
+build() {  # tag name file edited
+  case "$3" in src/*.v) ;; *) return;; esac
+  local d; d=$(mktemp -d); cp src/*.v "$d/"; cp "$4" "$d/$(basename "$3")"
+  local roots; roots=$(sed -n 's/^\s*module\s\+\([A-Za-z_][A-Za-z0-9_]*\).*/-s \1/p' "$4" | tr '\n' ' ')
+  local srcs; srcs=$(sed -n 's/^PROJECT_SOURCES = //p' test/Makefile)
+  local macro=macro/RM_IHPSG13_1P_512x16_c2_bm_bist
+  # shellcheck disable=SC2086
+  if ! (cd "$d" && iverilog -g2012 -DFUNCTIONAL -t null -s tb $roots \
+        "$ROOT/$macro/RM_IHPSG13_1P_core_behavioral_bm_bist.v" "$ROOT/$macro/RM_IHPSG13_1P_512x16_c2_bm_bist.v" \
+        "$ROOT/macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v" \
+        $srcs "$ROOT/test/tb.v" > "$d/log" 2>&1); then
+    echo "$1 BUILD_ERROR $2 ($3: $(grep -m1 -i error "$d/log" | cut -c1-120))" >> "$OUT"
+  fi
+  rm -rf "$d"
+}
 # sed -e SCRIPT on FILE (controls form)
 sed_e() {  # tag name file script
   local tag=$1 name=$2 file=$3 script=$4
   [ -f "$file" ] || { echo "$tag NOFILE $name ($file)" >> "$OUT"; return; }
   local t; t=$(mktemp)
   if ! sed -e "$script" "$file" > "$t" 2>/dev/null; then echo "$tag SED_ERROR $name ($file)" >> "$OUT"
-  elif cmp -s "$t" "$file"; then echo "$tag NOT_APPLIED $name ($file)" >> "$OUT"; fi
+  elif cmp -s "$t" "$file"; then echo "$tag NOT_APPLIED $name ($file)" >> "$OUT"
+  else
+    [ -n "${CTL_BUILD:-}" ] && build "$tag" "$name" "$file" "$t"
+    local w; w=$(where "$file" "$t")
+    if [ -n "${CTL_EXPECT_WRITE:-}" ]; then printf '%s\t%s\t%s\t%s\n' "$tag" "$name" "$file" "$w" >> "$CTL_EXPECT_WRITE"
+    elif [ -f "$EXPECT" ]; then
+      local want; want=$(awk -F'\t' -v a="$tag" -v b="$name" -v c="$file" '$1==a && $2==b && $3==c {print $4; exit}' "$EXPECT")
+      [ -n "$want" ] && [ "${want%% *}" != "${w%% *}" ] && echo "$tag EXPECT_MISMATCH $name ($file: now ${w#* })" >> "$OUT"
+    fi
+  fi
   rm -f "$t"
 }
 # sed "s<d>FROM<d>TO<d>" on FILE (formal form)

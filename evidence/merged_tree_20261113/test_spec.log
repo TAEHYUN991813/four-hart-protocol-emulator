@@ -1,0 +1,51 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_spec_full/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_spec_full/test/../src -f sim_build/rtl/cmds.f  /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_spec_full/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_spec_full/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_spec_full/test/../src/project.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_spec_full/test/../src/pe_core.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_spec_full/test/../src/pe_hart_regs.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_spec_full/test/../src/pe_ffmem.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_spec_full/test/../src/pe_progmem.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_spec_full/test/../src/pe_fifo.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_spec_full/test/../src/pe_capture.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_spec_full/test/../src/pe_host_spi.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_spec_full/test/../src/pe_eth_tx.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_spec_full/test/../src/pe_eth_rx.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_spec_full/test/../src/pe_usb_fs.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_spec_full/test/../src/pe_pel.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_spec_full/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_spec COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /home/th/.local/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1794496576
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/.local/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/dash/testing/plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+                                                        Please use the pytest.hookimpl(tryfirst=True) decorator instead
+                                                         to configure the hooks.
+                                                         See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+                                                          @pytest.mark.tryfirst
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_spec.test_spec_i2c (1/3)
+                                                            I2C Sm, Fm, Fm+ tables: generated witness on hart 1 against the generated cocotb
+797380.00ns WARNING  py.warnings                        /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_spec_full/test/test_spec.py:97: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await First(*[Edge(x) for x in lines])
+14620640.00ns INFO     cocotb.tb                          SPEC i2c_fm: 60 waveforms (30 with the witness, 164 words), 75 violations by the cocotb judge, witness = cocotb on 30/30, records as generated 60/60
+28102310.00ns INFO     cocotb.tb                          SPEC i2c_fmp: 60 waveforms (30 with the witness, 164 words), 73 violations by the cocotb judge, witness = cocotb on 30/30, records as generated 60/60
+72301500.00ns INFO     cocotb.tb                          SPEC i2c_sm: 80 waveforms (60 with the witness, 298 words), 93 violations by the cocotb judge, witness = cocotb on 60/60, records as generated 80/80
+72301500.00ns INFO     cocotb.regression                  test_spec.test_spec_i2c passed
+72301500.00ns INFO     cocotb.regression                  running test_spec.test_spec_uart (2/3)
+                                                              UART 8N1 115200, 8E1 230400, 8O2 460800 tables (TL16C550C, S12SCIV5).
+107976580.00ns INFO     cocotb.tb                          SPEC uart_8e1_230400: 60 waveforms (40 with the witness, 142 words), 59 violations by the cocotb judge, witness = cocotb on 40/40, records as generated 60/60
+162991510.00ns INFO     cocotb.tb                          SPEC uart_8n1_115200: 60 waveforms (40 with the witness, 130 words), 50 violations by the cocotb judge, witness = cocotb on 40/40, records as generated 60/60
+186929130.00ns INFO     cocotb.tb                          SPEC uart_8o2_460800: 60 waveforms (40 with the witness, 146 words), 60 violations by the cocotb judge, witness = cocotb on 40/40, records as generated 60/60
+186929130.00ns INFO     cocotb.regression                  test_spec.test_spec_uart passed
+186929130.00ns INFO     cocotb.regression                  running test_spec.test_spec_spi (3/3)
+                                                               SPI mode 0 to 3 tables at 100 kHz (S12SPIV4 12.4.3).
+211443580.00ns INFO     cocotb.tb                          SPEC spi_mode0: 40 waveforms (30 with the witness, 236 words), 40 violations by the cocotb judge, witness = cocotb on 30/30, records as generated 40/40
+237343360.00ns INFO     cocotb.tb                          SPEC spi_mode1: 40 waveforms (30 with the witness, 236 words), 38 violations by the cocotb judge, witness = cocotb on 30/30, records as generated 40/40
+262307880.00ns INFO     cocotb.tb                          SPEC spi_mode2: 40 waveforms (30 with the witness, 236 words), 40 violations by the cocotb judge, witness = cocotb on 30/30, records as generated 40/40
+286265350.00ns INFO     cocotb.tb                          SPEC spi_mode3: 40 waveforms (30 with the witness, 236 words), 27 violations by the cocotb judge, witness = cocotb on 30/30, records as generated 40/40
+286265350.00ns INFO     cocotb.regression                  test_spec.test_spec_spi passed
+286265350.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                           ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                           **************************************************************************************
+                                                           ** test_spec.test_spec_i2c        PASS    72301500.00         343.90     210237.58  **
+                                                           ** test_spec.test_spec_uart       PASS   114627630.00         468.57     244632.12  **
+                                                           ** test_spec.test_spec_spi        PASS    99336220.00         458.81     216508.19  **
+                                                           **************************************************************************************
+                                                           ** TESTS=3 PASS=3 FAIL=0 SKIP=0          286265350.00        1271.29     225177.19  **
+                                                           **************************************************************************************
+make[1]: 디렉터리 '/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_spec_full/test' 나감

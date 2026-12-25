@@ -1,0 +1,39 @@
+97d96
+<     words = await boot(b, TARGET_FW, t_set(addr=ADDR))
+98a98,99
+>     words = await boot(b, TARGET_FW, t_set(addr=ADDR))
+>     await ClockCycles(dut.clk, 100)             # the firmware reads its settings first
+317a319,347
+> async def test_i2c_midread_host_hold(dut):
+>     """Control: a target that watches SDA while it sends must not take the host's own SDA
+>     changes next to an SCL fall for a START or STOP. The host pulls and releases its ACK
+>     1 to 80 ns after the SCL fall (tHD;DAT minimum 0, Table 11), with SCL HIGH swept over
+>     200 ns in 20 ns steps; four registers per read, bits before the ACK 1 and 0."""
+>     regs = [0xFF, 0x00, 0x01, 0xFE] * 4
+>     b, bus, mon, rec = await setup(dut)
+>     await rearm(b, bus, regs, 0)
+>     bad, n = [], 0
+>     for hold in (1, 20, 40, 80):
+>         for high in range(1200, 1400, 20):
+>             c = mid(bus, "Fm")
+>             c.high = high
+>             await c.start()
+>             ack = await c.write_byte((ADDR << 1) | 1)
+>             c.hold = hold
+>             data = [await c.read_byte(i < 3) for i in range(4)] if ack else []
+>             c.hold = HOLD["Fm"]
+>             await c.stop()
+>             n += 1
+>             if data != regs[:4]:
+>                 bad.append((hold, high, ack, [hex(x) for x in data]))
+>                 await rearm(b, bus, regs, 0)
+>     dut._log.info(f"I2C midread host_hold: {n - len(bad)} of {n} reads right, wrong {bad[:4]}")
+>     assert not bad, bad
+> 
+> 
+> @cocotb.test(timeout_time=60, timeout_unit="ms")
+> @no_late_at_end
+334c364
+<         for shift in (0, 5, 10, 15):
+---
+>         for shift in (1, 5, 10, 15):

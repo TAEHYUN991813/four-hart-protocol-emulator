@@ -1,0 +1,104 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/work/test'
+mkdir -p sim_build/gl
+/usr/bin/iverilog -o sim_build/gl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DGL_TEST -DSIM -I/work/test/../src -f sim_build/gl/cmds.f  /work/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /work/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /work/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/verilog/sg13cmos5l_io.v /pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_udp.v /pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v /work/test/gate_level_netlist.v /work/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /opt/venv-test/lib/python3.11/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/gl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.11.9 interpreter at /opt/venv-test/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797966237
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /opt/venv-test/lib/python3.11/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test.test_program_readback (1/19)
+ 85400.00ns INFO     cocotb.regression                  test.test_program_readback passed
+ 85400.00ns INFO     cocotb.regression                  running test.test_alu_and_branches (2/19)
+357420.00ns INFO     cocotb.regression                  test.test_alu_and_branches passed
+357420.00ns INFO     cocotb.regression                  running test.test_soft_reset_ignores_stale_ins (3/19)
+                                                            CTRL with run and soft reset in one byte must not execute the stale instruction.
+485040.00ns INFO     cocotb.regression                  test.test_soft_reset_ignores_stale_ins passed
+485040.00ns INFO     cocotb.regression                  running test.test_hart_timing_is_independent (4/19)
+                                                            Hart 0 toggles with a 10 tick period while hart 1 stalls and runs freely.
+619160.00ns INFO     cocotb.regression                  test.test_hart_timing_is_independent passed
+619160.00ns INFO     cocotb.regression                  running test.test_uart_full_duplex (5/19)
+619360.00ns WARNING  py.warnings                        /work/test/test.py:228: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(line)
+934860.00ns INFO     cocotb.regression                  test.test_uart_full_duplex passed
+934860.00ns INFO     cocotb.regression                  running test.test_spi_master (6/19)
+1085260.00ns WARNING  py.warnings                        /work/test/test.py:422: DeprecationWarning: Use `signal.value_change` instead.
+                                                           await Edge(b.line(1))
+1217860.00ns INFO     cocotb.tb                          SPI master: SCK high [20] clocks, low before each rise [20, 800, 1126] clocks (the first from CS low), MOSI to SCK rise [16, 20] clocks, late flags 0
+1242480.00ns INFO     cocotb.regression                  test.test_spi_master passed
+1242480.00ns INFO     cocotb.regression                  running test.test_i2c_master (7/19)
+1242680.01ns WARNING  py.warnings                        /work/test/test.py:486: DeprecationWarning: Use `signal.value_change` instead.
+                                                           await Edge(b.line(1))
+2014280.01ns INFO     cocotb.regression                  test.test_i2c_master passed
+2014280.01ns INFO     cocotb.regression                  running test.test_jtag_idcode (8/19)
+2289680.01ns INFO     cocotb.regression                  test.test_jtag_idcode passed
+2289680.01ns INFO     cocotb.regression                  running test.test_autobaud_fast (9/19)
+2634860.01ns INFO     cocotb.regression                  test.test_autobaud_fast passed
+2634860.01ns INFO     cocotb.regression                  running test.test_autobaud_slow (10/19)
+3354040.01ns INFO     cocotb.regression                  test.test_autobaud_slow passed
+3354040.01ns INFO     cocotb.regression                  running test.test_event_capture (11/19)
+3431240.01ns INFO     cocotb.tb                          capture [(254, 0), (248, 20), (248, 255), (249, 44)]
+3475460.01ns INFO     cocotb.regression                  test.test_event_capture passed
+3475460.01ns INFO     cocotb.regression                  running test.test_capture_tick_grid_follows_arm (12/19)
+                                                             The prescaler restarts at arm, so the same pin pattern after arm gives the same
+3557740.01ns INFO     cocotb.tb                          dt per arm phase [10, 10, 10, 10]
+3582360.01ns INFO     cocotb.regression                  test.test_capture_tick_grid_follows_arm passed
+3582360.01ns INFO     cocotb.regression                  running test.test_program_memory_256_words (13/19)
+                                                             Code, branch targets, the call return address and the hart 1 start all sit
+4818180.01ns INFO     cocotb.regression                  test.test_program_memory_256_words passed
+4818180.01ns INFO     cocotb.regression                  running test.test_twait_late_flag (14/19)
+                                                             A loop of exactly P ticks keeps its period; one more tick makes every twait late.
+4983400.01ns INFO     cocotb.regression                  test.test_twait_late_flag passed
+4983400.01ns INFO     cocotb.regression                  running test.test_data_memory_ld_st (15/19)
+                                                             Absolute and register addresses, and the contents survive the soft reset that
+5242220.01ns INFO     cocotb.regression                  test.test_data_memory_ld_st passed
+5242220.01ns INFO     cocotb.regression                  running test.test_data_memory_shared_by_harts (16/19)
+                                                             Hart 1 fills eight bytes and raises a flag byte; hart 0 waits for the flag and
+5475640.01ns INFO     cocotb.regression                  test.test_data_memory_shared_by_harts passed
+5475640.01ns INFO     cocotb.regression                  running test.test_crc_standard_check_values (17/19)
+                                                             firmware/crc.pe against the catalogue check values (CRC of "123456789").
+5880040.02ns INFO     cocotb.tb                          CRC-16/CCITT-FALSE: register 0x29b1, CRC 0x29b1
+6284240.02ns INFO     cocotb.tb                          CRC-15/CAN: register 0x0b3c, CRC 0x59e
+6688440.02ns INFO     cocotb.tb                          CRC-8/SMBUS: register 0xf400, CRC 0xf4
+7092640.02ns INFO     cocotb.tb                          CRC-16/USB: register 0x4b37, CRC 0xb4c8
+7496840.02ns INFO     cocotb.tb                          CRC-16/MODBUS: register 0x4b37, CRC 0x4b37
+7901040.02ns INFO     cocotb.tb                          CRC-5/USB: register 0x0006, CRC 0x19
+7925660.02ns INFO     cocotb.regression                  test.test_crc_standard_check_values passed
+7925660.02ns INFO     cocotb.regression                  running test.test_crc_bit_counts (18/19)
+                                                             Random units of 1, 3, 5 and 8 bits in both directions match the bit model, and a
+12718480.02ns INFO     cocotb.regression                  test.test_crc_bit_counts passed
+12718480.02ns INFO     cocotb.regression                  running test.test_host_data_memory (19/19)
+                                                              DATA_W sets bytes the firmware reads (settings without a new assembly); DATA_R
+12869300.02ns INFO     cocotb.regression                  test.test_host_data_memory passed
+12869300.02ns INFO     cocotb.regression                  *************************************************************************************************
+                                                          ** TEST                                     STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          *************************************************************************************************
+                                                          ** test.test_program_readback                PASS       85400.00          86.27        989.92  **
+                                                          ** test.test_alu_and_branches                PASS      272020.00         108.53       2506.46  **
+                                                          ** test.test_soft_reset_ignores_stale_ins    PASS      127620.00          14.59       8747.39  **
+                                                          ** test.test_hart_timing_is_independent      PASS      134120.00          14.00       9582.57  **
+                                                          ** test.test_uart_full_duplex                PASS      315700.00          37.49       8421.49  **
+                                                          ** test.test_spi_master                      PASS      307620.00          55.84       5508.68  **
+                                                          ** test.test_i2c_master                      PASS      771800.00         287.47       2684.79  **
+                                                          ** test.test_jtag_idcode                     PASS      275400.00          41.62       6617.10  **
+                                                          ** test.test_autobaud_fast                   PASS      345180.00          84.43       4088.16  **
+                                                          ** test.test_autobaud_slow                   PASS      719180.00         194.56       3696.43  **
+                                                          ** test.test_event_capture                   PASS      121420.00           8.73      13901.49  **
+                                                          ** test.test_capture_tick_grid_follows_arm   PASS      106900.00           9.31      11481.72  **
+                                                          ** test.test_program_memory_256_words        PASS     1235820.00         117.34      10531.55  **
+                                                          ** test.test_twait_late_flag                 PASS      165220.00          16.72       9878.93  **
+                                                          ** test.test_data_memory_ld_st               PASS      258820.00          39.34       6579.65  **
+                                                          ** test.test_data_memory_shared_by_harts     PASS      233420.00          28.44       8208.35  **
+                                                          ** test.test_crc_standard_check_values       PASS     2450020.00         802.37       3053.47  **
+                                                          ** test.test_crc_bit_counts                  PASS     4792820.00        4415.79       1085.38  **
+                                                          ** test.test_host_data_memory                PASS      150820.00         211.01        714.76  **
+                                                          *************************************************************************************************
+                                                          ** TESTS=19 PASS=19 FAIL=0 SKIP=0                    12869300.02        6573.95       1957.62  **
+                                                          *************************************************************************************************
+FST info: dumpfile tb.fst opened for output.
+make[1]: Leaving directory '/work/test'

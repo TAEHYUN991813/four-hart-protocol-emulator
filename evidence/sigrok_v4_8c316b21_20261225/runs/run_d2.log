@@ -1,0 +1,61 @@
+2026-12-25 06:41:31 start python3 tools/sigrok_judge.py sim eeprom w25q mdio dmx can uart ws2812 i2c usb --work /home/th/jane_sim/sigrok_v4/work_d2 --rerun
+sigrok-cli 0.7.2, libsigrokdecode 0.5.3/6:1:2
+
+case     item                                           sigrok    model  verdict   (bytes compared)
+eeprom   acknowledged transfers (tokens)                    68       68  PASS
+eeprom   address polls not acknowledged                      1        1  PASS
+eeprom   cocotb test test_eeprom_linux_at24                              1/1 passed
+w25q     probe 9Fh: command byte and read data               4        4  PASS
+w25q     06h: command byte and read data                     1        1  PASS
+w25q     20h 000000h: command byte and read data             1        1  PASS
+w25q     06h: command byte and read data                     1        1  PASS
+w25q     02h 000000h 64 bytes: command byte and read         1        1  PASS
+w25q     0Bh 000000h 64 bytes: command byte and read        65       65  PASS
+w25q     03h 000000h 64 bytes: command byte and read        65       65  PASS
+w25q     21 status polls (05h): last of each run read        -        -  info
+w25q     cocotb test test_w25q_linux_order                               1/1 passed
+mdio     34 frames from the FST dump (phy.reg op data       34       34  PASS
+mdio     same from the clock-rounded edge log (read d       34       34  info
+mdio     cocotb test test_mdio_sta                                       1/1 passed
+dmx      3 packets: start code + 8 slots (uart)              3        3  PASS
+dmx      break / MAB in us (dmx512)                          4        4  PASS
+dmx      cocotb test test_dmx_controller_timing                          1/1 passed
+can      frame 0x123 DEADBEEF                                -        -  PASS
+can      frame 0x000 8x00                                    -        -  PASS
+can      frame 0x7EF 8xFF                                    -        -  PASS
+can      frame 0x555 DLC0                                    -        -  PASS
+can      frame 0x0F0 0F..                                    -        -  PASS
+can      frame 0x321 no ACK                                  -        -  PASS
+can      cocotb test test_can_tx                                         1/1 passed
+uart     8N1 500000 Bd P0 chip TX                            4        4  PASS
+uart     8N1 500000 Bd P1 chip RX                            3        3  PASS
+uart     8E1 1250000 Bd P0 chip TX                           4        4  PASS
+uart     8E1 1250000 Bd P1 chip RX                           3        3  PASS
+uart     8O2 675676 Bd P0 chip TX                            4        4  PASS
+uart     8O2 675676 Bd P1 chip RX                            3        3  PASS
+uart     7E1 1250000 Bd P0 chip TX                           4        4  PASS
+uart     7E1 1250000 Bd P1 chip RX                           3        3  PASS
+uart     7O2 862069 Bd P0 chip TX                            4        4  PASS
+uart     7O2 862069 Bd P1 chip RX                            3        3  PASS
+uart     6N2 1250000 Bd P0 chip TX                           4        4  PASS
+uart     6N2 1250000 Bd P1 chip RX                           3        3  PASS
+uart     6E1 555556 Bd P0 chip TX                            4        4  PASS
+uart     6E1 555556 Bd P1 chip RX                            3        3  PASS
+uart     5O1 1250000 Bd P0 chip TX                           4        4  PASS
+uart     5O1 1250000 Bd P1 chip RX                           3        3  PASS
+uart     5N2 83333 Bd P0 chip TX                             4        4  PASS
+uart     5N2 83333 Bd P1 chip RX                             3        3  PASS
+uart     cocotb test test_uart_formats                                   1/1 passed
+ws2812   3 frames x 4 LEDs, wire bytes (decoder's 50        33       36  info
+ws2812   cocotb test test_ws2812_frames                                  1/1 passed
+i2c      chip master + target model                         20       20  PASS
+i2c      cocotb test test_i2c_master_default_100k                        1/1 passed
+usb      packet SETUP 15/e                                   3        3  PASS
+usb      packet ACK                                          1        1  PASS
+usb      packet DATA1 23..89                                 7        7  PASS
+usb      packet DATA0 8xFF                                  11       11  PASS
+usb      packet DATA0 7E..                                  11       11  PASS
+usb      cocotb test test_usb_tx                                         1/1 passed
+
+SIGROK_JUDGE PASS
+2026-12-25 07:38:46 end rc 0

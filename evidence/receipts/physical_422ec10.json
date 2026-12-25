@@ -1,0 +1,51 @@
+{
+  "run": "physical_422ec10",
+  "claims": [
+    "C5",
+    "C6",
+    "C2"
+  ],
+  "proves": "The layout of the RTL in src/ (422ec10, two SRAM macros) meets setup and hold in three corners with no slew or capacitance violation, passes LVS, routing DRC, antenna checks and the Tiny Tapeout precheck, and passes test/test.py at gate level.",
+  "date": "2026-11-12T04:17+09:00 to 2026-11-12T07:48+09:00",
+  "commit": {
+    "id": "422ec100db480875b1342d1e8e2ad7fa648f38ba",
+    "branch": "int3",
+    "note": "commit_id.json of the submission folder names the same commit"
+  },
+  "artifact": {
+    "kind": "hardened layout",
+    "gds_md5": "03752a81e0273d813c199181ffc88492",
+    "netlist_md5": "0a081fd18e0546da7a370d2d3ea01fee"
+  },
+  "result": {
+    "summary": "setup worst slack 1.267 ns (slow), register to register 2.632 ns; hold 0.101 ns (fast); max slew and cap violations 0; LVS 0; routing DRC 0; antenna 0; instance utilization 43.9 % (standard cells 39.4 %); precheck passed (6,232 s); GL test.py 19/19 (1,245 s); GDS 6,458 s",
+    "setup_ws_ns": 1.2665,
+    "hold_ws_ns": 0.1011,
+    "utilization": 0.439446
+  },
+  "reproduce": "python tt/tt_tool.py --create-user-config --ihp; --harden --ihp; --create-tt-submission --ihp; precheck and make -B GATES=yes in the Tiny Tapeout container",
+  "notes": "Local run of the Tiny Tapeout flow, not the GitHub workflow. STA with the flow default 4 ns input and output delays and one RC corner. sta_checks_*.rpt show that rst_n is timed as a synchronous input (recovery and removal checked against clk with the 4 ns input delay); the pin is asynchronous in use (docs/reset_clock.md). gds.log is xz-compressed (2.6 MB raw; its SHA-256 before compression is in artifacts.md5). The full STA path reports (max.rpt, min.rpt, 11 to 25 MB per corner) and the GDS are outside the repository.",
+  "files": {
+    "physical_422ec10/artifacts.md5": "246cc022d49d74195e3c95b793073e4303c74b424a27c3c4f86c82da1e5056aa",
+    "physical_422ec10/commit_id.json": "6520d8072e65081db2b62f1df3b76c3760063d437f3936a813e195d4eea11775",
+    "physical_422ec10/config.log": "33018f87f6ad59a1015fa5e3f4968834d94452dfad3588da8de12a984118b462",
+    "physical_422ec10/gds.log.xz": "3c44862fd90681ab5eff3fbbd3b65469293022fb6b634cab76d19636af52f378",
+    "physical_422ec10/gl.log": "a6112b1e866593778402bffe22643e6c081c6c27ada3fd49c447aa015efa64bd",
+    "physical_422ec10/metrics.csv": "a9ef24e94d4e7fc9c38d10aa67ed459382097d543ad0f8c5db8583ce76d9af46",
+    "physical_422ec10/metrics_key.txt": "c873a90ae0046f31d6be531c9d0a07d88f71c70f397e9d30dcfc7dad0832bc0f",
+    "physical_422ec10/precheck.log": "6bd989070a2196a37fb9bb979bb6de40d350d5ef1a426caa9d048c6d9f0427d4",
+    "physical_422ec10/sta_checks_nom_fast_1p32V_m40C.rpt": "dd6553b2715c11ba4c6f5d361943dce33c7d19fdfda96183fc45cc48a3694a8f",
+    "physical_422ec10/sta_checks_nom_slow_1p08V_125C.rpt": "48690f885e42abf746e74011eebc6bfb8afeddf66e1d1fc42fbb3a93f4cd00c0",
+    "physical_422ec10/sta_checks_nom_typ_1p20V_25C.rpt": "e8af02a6152bb31084b17803805270cb3b60ae6e1a951baa5d752caecbec3f39",
+    "physical_422ec10/sta_summary.rpt": "fe4573a9b116475fba52e070fb3a3bb6c6b466416fdc4cdfe3b4bfbbeae5b243",
+    "physical_422ec10/submission.log": "05467c64b4eee9807d2d7d4489b03eb8a1cb3d875fff7abc3cc67279b4cff7b4",
+    "physical_422ec10/summary.txt": "d5b0c91af83c389be1bc1563e36305d01499dbcabdc6988cdb1e474638160558",
+    "physical_422ec10/synthesis-stats.txt": "9cb0370faf32973820bc743dd6b251e7934e7a19d9f84c7ef85a0b9db799c23f"
+  },
+  "outside": [
+    {
+      "path": "07_WT/int3_gds/runs/wokwi/57-openroad-stapostpnr/*/max.rpt, min.rpt",
+      "note": "full STA path reports, 11 to 25 MB per corner, not hashed here"
+    }
+  ]
+}

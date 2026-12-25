@@ -1,0 +1,39 @@
+{
+  "run": "petime_tsetr_range_20261121",
+  "claims": [
+    "C2"
+  ],
+  "proves": "tools/petime.py with the period of tsetr taken as the range of its two registers: over the 152 firmware files of the tree only zacwire.pe and i2s.pe change their verdict, UNDECIDED to PASS in both settings, no late twait changes; test_petime (7 of 7) passes on the RTL with a new edge program for it, which the old tool fails.",
+  "date": "2026-11-21T04:38+09:00 to 2026-11-21T04:56+09:00",
+  "commit": {
+    "id": "aefb30b",
+    "branch": "int8_su_tests",
+    "note": "the working tree had the new tools/petime.py and test/test_petime.py of the commit that adds this folder; the old tool is tools/petime.py of aefb30b. src/ 333edc3a, firmware of aefb30b (152 files)."
+  },
+  "artifact": {
+    "kind": "static deadline check of the firmware, and RTL simulation of test_petime",
+    "simulator": "Icarus Verilog 11.0, cocotb 2.0.1 (test_petime)",
+    "command": "python3 tools/petime.py firmware/*.pe firmware/gen/*.pe --json (A) and with --data-default 0 (B), old and new tool; make -B COCOTB_TEST_MODULES=test_petime NODUMP=1"
+  },
+  "result": {
+    "summary": "new tool, A: files PASS 43, NO-DEADLINE 37, VIOLATION 3, UNDECIDED 69; B: PASS 48, NO-DEADLINE 37, VIOLATION 5, UNDECIDED 62; old tool on the same files: A 41 and 71, B 46 and 64; VIOLATION files and late twaits unchanged; changed verdicts: zacwire.pe (margin 49) and i2s.pe (margin 0), UNDECIDED to PASS in A and B; test_petime TESTS=7 PASS=7 FAIL=0 (193 s); test_petime_edges with the old tool: FAIL at tsetr_range_fit (UNDECIDED, expected PASS)",
+    "files": 152,
+    "changed_verdicts": 2
+  },
+  "reproduce": "python3 tools/petime.py firmware/*.pe firmware/gen/*.pe --json > newA.json; the same with --data-default 0 > newB.json; the old tool (git show aefb30b:tools/petime.py) likewise; python3 petime_summary.py newA.json newB.json; python3 petime_compare.py oldA.json newA.json A; in test/: make -B COCOTB_TEST_MODULES=test_petime NODUMP=1, and PETIME_DIR=<folder with the old petime.py and peasm.py> make -B COCOTB_TEST_MODULES=test_petime COCOTB_TEST_FILTER=test_petime_edges NODUMP=1",
+  "notes": "The JSON outputs are packed with xz. petime_summary.py is the script of fwfix_20261113, copied unchanged. sgpio.pe now needs the joined search (registers joined at an anchor after 64 states), in which one pointer store is no longer bounded; its verdict stays UNDECIDED. Five files that stay UNDECIDED add the reason merged-paths. The tables of docs/petime.md for the 143 files of 2026-11-13 are not rerun here.",
+  "files": {
+    "petime_tsetr_range_20261121/changes.txt": "4f29a1250eba1bcced2314aeaf12ef56592f815a861542168d8571397e0ec097",
+    "petime_tsetr_range_20261121/newA.json.xz": "687c9830864750643619c036482ee37411339c37a7319b570606b37ccdaf690f",
+    "petime_tsetr_range_20261121/newB.json.xz": "405975b0c1d2bd447d4a0b444d05d127dda9d4cdc7760b2f64b8f334db706558",
+    "petime_tsetr_range_20261121/new_summary.txt": "e7c75b2829c51134d55076287146a6c79127ac1f1fc054472b26e051d94dc8d0",
+    "petime_tsetr_range_20261121/oldA.json.xz": "2801e1c3b2914f5d6af58c2a0f5106a21d751382dcc22d5def98f8c4cb9f86c5",
+    "petime_tsetr_range_20261121/oldB.json.xz": "49ea0248dfcc7d0613c9c0cda41a549394cd14cb7882a639086447b1aac337f7",
+    "petime_tsetr_range_20261121/old_summary.txt": "53be4dfd35ef60e9179ee324e068806ce9b562c535857a4653094b34b4c0254d",
+    "petime_tsetr_range_20261121/petime_compare.py": "b478f341bfd616d95e0f3da04dc38d0ad50c3b3f459ddfae1290d3cb945c1b58",
+    "petime_tsetr_range_20261121/petime_summary.py": "02e8bb34217abbdc2d9edc67c1cb5fa9c7a306ac96bec12047b89b8802983f2d",
+    "petime_tsetr_range_20261121/test_petime.log": "abbad1184d74be0780998efb9659cd1c8848117b75f21760e0eb085693cdc291",
+    "petime_tsetr_range_20261121/test_petime_edges_old_tool.log": "04f7a5af95b94bc5d9bcf58ce12e3fcc77dc20cdd88db0ef89854086a0864eb2"
+  },
+  "outside": []
+}

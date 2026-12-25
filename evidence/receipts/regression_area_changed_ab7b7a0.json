@@ -1,0 +1,43 @@
+{
+  "run": "regression_area_changed_ab7b7a0",
+  "claims": [
+    "C2"
+  ],
+  "proves": "The eight cocotb modules whose test, firmware or host files changed after 1ace5f4 (the tree of the full regression of the area-reduced RTL, regression_area_1ace5f4) pass on the area-reduced RTL (src 7ba97c50, 2ad37f2) with the files of ab7b7a0: test_can_b500 9/9, test_can_gen 9/9, test_can_j7 2/2, test_can_fc 3/3, test_can_dist 4/4, test_host_bringup 7/7, test_host_partial 4/4, test_sdf 3/3 with 2 skipped (43 tests); the three CAN control scripts catch 6 of 6, 4 of 4 and 9 of 9.",
+  "date": "2026-11-19T01:03+09:00 to 2026-11-19T01:44+09:00",
+  "commit": {
+    "id": "ab7b7a0",
+    "branch": "sub2/d66ant_prep",
+    "note": "One git archive of ab7b7a0 for every run (no job took a later commit). The files changed after 1ace5f4 that these modules read: test_can_b500.py (new), test_can_gen.py, test_can_j7.py, test_sdf.py, firmware/can_gen.pe (the SOF fix, md5 1ce65447) and host/pehost (ff405ac). test_usb_fs_unit came into the tree later (ae3e4de) and is not in this run."
+  },
+  "artifact": {
+    "kind": "RTL simulation",
+    "simulator": "Icarus Verilog 11.0, cocotb 2.0.1",
+    "command": "make -B NODUMP=1 <make arguments of run/jobs.txt> per module and bash controls_can_tx.sh / controls_can_j7.sh / controls_can_fc.sh, five lines at a time (run/run.sh)"
+  },
+  "result": {
+    "summary": "8 modules, 43 tests, 41 pass, 0 fail, 2 skipped (the two SDF-only tests of test_sdf); controls 19 of 19 caught",
+    "modules": 8,
+    "tests": 43,
+    "pass": 41,
+    "fail": 0,
+    "skip": 2
+  },
+  "reproduce": "git archive ab7b7a0 | tar -x; then run/run.sh's lines; python3 tools/regress_summary.py <run folder> <tree> 2026-11-19 <out> --fixed-tree remakes summary.tsv; python3 tools/evidence_check.py check recomputes it from the archived results.xml.",
+  "notes": "controls/: the summary output of each control script and their logs (control_logs.tar.xz).",
+  "files": {
+    "regression_area_changed_ab7b7a0/logs.tar.xz": "f7aad09b7c7c4abeeeb21204b852e924978f79a11644f61e482ed0db9f3b8ce2",
+    "regression_area_changed_ab7b7a0/results_xml.tar.xz": "bc986c159b5e4dcaeca48a7b6eab9707936c708cf60867e4b635b6382f176b5c",
+    "regression_area_changed_ab7b7a0/summary.tsv": "f76d9d41266ad6875137105963d499d3127e171446f41d810f9ad26ea1747f71",
+    "regression_area_changed_ab7b7a0/run/commit.txt": "35dc9f3f7bc7cbd9c1ea2ead485476e4c459e7d0681bf1aa85a80bcdcc64e1ea",
+    "regression_area_changed_ab7b7a0/run/jobs.txt": "5efd1e07e050827175d11bd8a006b0b6f29acff7ed0eca2248d140ea1b5ca056",
+    "regression_area_changed_ab7b7a0/run/notes.txt": "297f110b68b6ca425397841c1d1aef3be6b7b2d31f102f424c6fde629b0ed5a7",
+    "regression_area_changed_ab7b7a0/run/progress.log": "2d1cd3cc30606a4d5f1ee74632c7cac9e2f40c12f3c003244ea81870da3422dd",
+    "regression_area_changed_ab7b7a0/run/run.sh": "f0d0044542598aa8d3958962de51f44a9d5cc901cd838fc30f355631cb441391",
+    "regression_area_changed_ab7b7a0/run/start.txt": "0a6456a37c1f7313319fde656d91cb22a0d1ec279192386166d7297aa0fd9a37",
+    "regression_area_changed_ab7b7a0/controls/control_logs.tar.xz": "9ac1f88ce58385be53e7aae97e23490149743c3e8b8d4d83e1488417dc6645b0",
+    "regression_area_changed_ab7b7a0/controls/controls_can_fc.txt": "7ac327fbfc8d3f71255b0efe4867a246c52c7167d9acdd40e5d3d2c833d9b0a4",
+    "regression_area_changed_ab7b7a0/controls/controls_can_j7.txt": "0d0e371745a4868e4aba878a487b94577ad7efe85b36ed2aba6fa5b912576563",
+    "regression_area_changed_ab7b7a0/controls/controls_can_tx.txt": "c9477a865225d4894fd9d482f8f10743920a5c587e5b450770ef339e373fa69d"
+  }
+}

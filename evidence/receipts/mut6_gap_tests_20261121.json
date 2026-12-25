@@ -1,0 +1,44 @@
+{
+  "run": "mut6_gap_tests_20261121",
+  "claims": [
+    "C2"
+  ],
+  "proves": "The tests added for the gaps of the third mutation campaign pass on the RTL of this tree and kill 109 of the 153 surviving mutants of pe_shm, pe_eth_rx, pe_rmii, pe_mbist and pe_mbist_col (all 31 unreached mutants of pe_shm among them); the 44 left are equivalent by reading.",
+  "date": "2026-11-21T05:13+09:00 to 2026-11-21T05:35+09:00",
+  "commit": {
+    "id": "8a6886b",
+    "branch": "int8_su_tests",
+    "note": "the working tree with the new tests of the commit that adds this folder (test_shm_unit.py, test_eth_rx_unit.py, test_rmii_unit.py, their Makefiles, two cases in test_mbist.py); src/ 333edc3a, whose pe_shm.v, pe_eth_rx.v, pe_rmii.v, pe_mbist.v and pe_mbist_col.v equal those of c74b3267 (same blobs), so the mutants of mutation_mut6_c74b3267 apply unchanged."
+  },
+  "artifact": {
+    "kind": "RTL simulation, unit benches and the MBIST fault bench, with source mutants",
+    "simulator": "Icarus Verilog 11.0, cocotb 2.0.1",
+    "command": "make -B -f Makefile.shmunit | Makefile.ethrxunit | Makefile.rmiiunit | Makefile.mbist MODEL=fault (and MODEL=pdk); python3 run_mut.py <tree> <module> <Makefile> <source variable> <out> 6"
+  },
+  "result": {
+    "summary": "clean: test_shm_unit 4 of 4, test_eth_rx_unit 4 of 4, test_rmii_unit 3 of 3, test_mbist fault 9 pass 3 skipped, pdk 3 pass 9 skipped; survivors run 153, killed 109: pe_shm 84 of 98, pe_eth_rx 9 of 15, pe_rmii 8 of 30, pe_mbist 7 of 9, pe_mbist_col 1 of 1",
+    "survivors": 153,
+    "killed": 109,
+    "shm_killed": 84
+  },
+  "reproduce": "in test/: make -B -f Makefile.shmunit, and the other three; for the mutants, python3 run_mut.py <tree> pe_shm Makefile.shmunit SHM_SRC <out> 6 (pe_eth_rx: Makefile.ethrxunit ETHRX_SRC; pe_rmii: Makefile.rmiiunit RMII_SRC; pe_mbist and pe_mbist_col: Makefile.mbist MBIST_SRC with MAKE_EXTRA=MODEL=fault), then python3 gap_table.py <evidence/mutation_mut6_c74b3267> <out folders> > mutants.tsv",
+  "notes": "A mutant counts as killed when a test of the new module fails; the rest of the suite was not run on these mutants, and the scores of mutation_mut6_c74b3267 are not recomputed. The readings of the 44 left are the author's (an AI agent), one line each in mutants.tsv. pe_shm was run with the four tests of test_shm_unit as committed; the counts of earlier versions of the bench during the work (77, then 83) are not kept.",
+  "files": {
+    "mut6_gap_tests_20261121/clean/summary.txt": "1aa43dc175f003bc3ee04356a660253bc2ebd6a22718a2370c23432015ae9a71",
+    "mut6_gap_tests_20261121/clean/test_eth_rx_unit.log": "57cec0c3af01a7d58866d9c4b6072ddc01ee38f8a143aba6ac40a603304a8d54",
+    "mut6_gap_tests_20261121/clean/test_eth_rx_unit.xml": "9e9c9c12fd08992b2e4f7172312ea00d2e47e1f99fb1ff85886b394dbb7d98fd",
+    "mut6_gap_tests_20261121/clean/test_mbist.fault.log": "8c03ded9a714c6f2119b47bb9543527a5858db495c8a2914146c1310ebabdd98",
+    "mut6_gap_tests_20261121/clean/test_mbist.fault.xml": "2d1297476564431f306a607a7dca3bebd8dbc39afb2b8922a1e2223999d64f3e",
+    "mut6_gap_tests_20261121/clean/test_mbist.pdk.log": "ba5e955a9e873bfa8d53cbabeac80fbbd3e1882d09d3a366eb3212f697f18c5e",
+    "mut6_gap_tests_20261121/clean/test_mbist.pdk.xml": "f83af3fe96a9a490753d0137866963004d106535ccb81395c9eadbf2fe6cc961",
+    "mut6_gap_tests_20261121/clean/test_rmii_unit.log": "fc03545b14f1cd3d86cae9167efe78f031f527e0c5ce4a157b14074532e4ebeb",
+    "mut6_gap_tests_20261121/clean/test_rmii_unit.xml": "b4c6a702c51a824b82ddd5bb40f5dd247b3446e833450a520863932de24a99a2",
+    "mut6_gap_tests_20261121/clean/test_shm_unit.log": "a51aa8e4a4ee1ba6293e9b7ca125c45198ad442d342e71f79500e20661ff1af5",
+    "mut6_gap_tests_20261121/clean/test_shm_unit.xml": "47d8b544ae6e324b059a3851959c51054de7a4cc12be784b7171f8c0b89c2351",
+    "mut6_gap_tests_20261121/gap_table.py": "7a0e0e72ae3124f0b51a291eb06a649db1f7b4c82727d57d6235d60ca6dd0e56",
+    "mut6_gap_tests_20261121/mutant_logs.tar.xz": "f273f8ad96c542a71c338adbef669a9b3fc446a1e121196cd688a0ee58eae2b9",
+    "mut6_gap_tests_20261121/mutants.tsv": "66a6532edf59ac40efb2eb2db76e4079eef17de77ad3be7aebb711bcfe85717f",
+    "mut6_gap_tests_20261121/run_mut.py": "3bb05ebdbbbcf2657db69b1db13103848368b2f3bf6a41c0dbbdfc44a528e695"
+  },
+  "outside": []
+}

@@ -1,0 +1,81 @@
+{
+  "run": "board_v2_b9921653_20261222",
+  "claims": [
+    "C7"
+  ],
+  "proves": "The v2 RTL (src/ a3aca5e2, RTL_REV 0x0E) as an FPGA emulation on the ZCU104 rebuilt for clock regions Y0 to Y3: bit acceptance, the C2 pin flag, C1 and an I2C application of C1 with C2 (both registered before the run), the replay of the 134 rows that passed on v1, and the negative control of the replay judges. Not a measurement of a chip; probes inside the FPGA, pin voltages and external I2C parts not seen",
+  "date": "2026-12-22T15:47+09:00 to 2026-12-22T21:1x+09:00",
+  "commit": {
+    "id": "6b7d6b93",
+    "branch": "v2",
+    "note": "RTL of src/ a3aca5e2 in the ZCU104 wrapper; bits b9921653 (demo), 278a2d1c (replayer), 80935b99 (replayer with a uio_out probe), see bitstream.sha256"
+  },
+  "artifact": {
+    "kind": "FPGA bitstreams",
+    "bit_md5": [
+      "b99216530cc6ec926b704dda7b87f5f4",
+      "278a2d1c994ea6c3463ab6af754ea967",
+      "80935b99b58b95d5fe9439afd703288f"
+    ]
+  },
+  "result": {
+    "summary": "ACCEPT_PROBE PASS, CONTENTION_CHECK PASS (0 violations), C2_PADS PASS, C1_BOARD PASS 3/3, I2C_BOARD PASS 3/3. Replay of 134 rows, first judgement: 130 PASS and 4 SHORT (093_rffe_s1, 093_rffe_s2, 095_sbw, 086_psi5_s1); 089_rc5_s1 and 025_eeprom256 first stopped with NOTRUN (ILA not armed) and passed when run again. The 4 SHORT rows run again with bit 80935b99: first judgement SHORT again; the judge script of that run lacked the registered line-level step; an offline rejudgement of that capture with the step unchanged gives PASS for all four, with the registered controls as registered. That is a rejudgement of one capture, not a new board run. Negative control: board and simulation detection agree in 193 of 205 pairs (0.941), below the registered 0.95."
+  },
+  "reproduce": "not reproducible from the repository alone: the captures stay on the work machine, listed by SHA-256 in runs/<run>/original_files.sha256; the judges are those named in the RESULT lines",
+  "notes": "Excerpt only: verdict lines, registrations with their OpenTimestamps proofs, bit hashes, and the SHA-256 of every original file. Absolute paths were replaced with placeholders, see README.md; the SHA-256 lists are of the files before that change.",
+  "outside": [],
+  "files": {
+    "board_v2_b9921653_20261222/README.md": "035fc4399b8a18643989eb3b44c15eb7bc7b7634cb2c716b7c099df5ba8c84d1",
+    "board_v2_b9921653_20261222/_subs.txt": "34c4529e838da2d6783e73ab333cf61749e70df7d4f73e0291958c83bc6ee054",
+    "board_v2_b9921653_20261222/bitstream.sha256": "cb880c3e91dfc080708369ece98095d77f37a0b805b85e61f6314471b18dfd30",
+    "board_v2_b9921653_20261222/summary.md": "41383cf75ae60e2ba4568220f66232e967147cc31589a22556bb4de064343ca9",
+    "board_v2_b9921653_20261222/runs/c1oe_b9921653_20261222_1902/RESULT_lines.txt": "e3e72871fd91bb51b20e25b3a102eab037a884882388cdbd250a43becbbe7297",
+    "board_v2_b9921653_20261222/runs/c1oe_b9921653_20261222_1902/chip_guard.log": "9946750e681bb946041d2d4bba34aa3d6795892675ae17a398fae2128ee07ec5",
+    "board_v2_b9921653_20261222/runs/c1oe_b9921653_20261222_1902/original_files.sha256": "e3181e702c29a82abdacc8d11c3c6f550dc599558b401b08a2076f4b81cd7f59",
+    "board_v2_b9921653_20261222/runs/c1oe_b9921653_20261222_1902/05_scripts/PREREG_c1_board_sub2.md": "a9bba4e1c2c1e51d73c17277ad17a5df1be2e217fb85bc5c1c61aa3bf29acd51",
+    "board_v2_b9921653_20261222/runs/c1oe_b9921653_20261222_1902/05_scripts/PREREG_c1_board_sub2.md.ots": "7c0ff0e742348f31e214e36ea8ad4f87d4c9f46d67bd3941b981b3b10b2261f7",
+    "board_v2_b9921653_20261222/runs/i2cpel_b9921653_20261222_1906/RESULT_lines.txt": "f9b0d240cae9bf5d00f69675980ea3437da6b49ea88f96337cfdc31311965e36",
+    "board_v2_b9921653_20261222/runs/i2cpel_b9921653_20261222_1906/chip_guard.log": "71eb59ae5120f9f7f397ba7a4e60097a906d18e02a9677dbdf6ff130a109404b",
+    "board_v2_b9921653_20261222/runs/i2cpel_b9921653_20261222_1906/original_files.sha256": "35c65830466ec8bf7ea229c520f09364733292242083970312abf1f380f53cfb",
+    "board_v2_b9921653_20261222/runs/i2cpel_b9921653_20261222_1906/05_scripts/PREREG_i2c_pel_sub2.md": "adb8ec73e502cf534f3d15c7da622f6cca02d6bcefa6ea8c992f055e8b9df94d",
+    "board_v2_b9921653_20261222/runs/i2cpel_b9921653_20261222_1906/05_scripts/PREREG_i2c_pel_sub2.md.ots": "b5ba72b21d161e64cfa187104e2702753198bad47549b2bf1fea0c7225691953",
+    "board_v2_b9921653_20261222/runs/replay_278a2d1c_20261222_1910/RESULT_lines.txt": "b000e33ef9011e9b284c2cc13110fe3692b13f495d83af4f6a3eeb7f538dab39",
+    "board_v2_b9921653_20261222/runs/replay_278a2d1c_20261222_1910/chip_guard.log": "8b68a9038ca503e142629bf6795914ff6ab675ddaca5d0415cc45e92d0ca32bc",
+    "board_v2_b9921653_20261222/runs/replay_278a2d1c_20261222_1910/original_files.sha256": "5bb8697192ff56c3ae9ad732024c9a8cb8126e54180ac57edc0571ed0d65ee6d",
+    "board_v2_b9921653_20261222/runs/replay_278a2d1c_20261222_1610/RESULT_lines.txt": "6797cd4bdc8213ccd6b6e6c444f986ef03325daf99e460d0ff46dca9885b8250",
+    "board_v2_b9921653_20261222/runs/replay_278a2d1c_20261222_1610/chip_guard.log": "8b68a9038ca503e142629bf6795914ff6ab675ddaca5d0415cc45e92d0ca32bc",
+    "board_v2_b9921653_20261222/runs/replay_278a2d1c_20261222_1610/original_files.sha256": "20040e673be0fa50e00d570647c688a8622cd6688a9bd669f7f76f854f70f938",
+    "board_v2_b9921653_20261222/runs/replay_80935b99_20261222_2105/RESULT_lines.txt": "fbfa2c39345792f08c9d5318392f21f99f0c94894c3cd8fb2e10e6eb1b23df4f",
+    "board_v2_b9921653_20261222/runs/replay_80935b99_20261222_2105/chip_guard.log": "7b08211f3e0c14b38fb519a9dfa3bbc9962532a99aebb55aa499e4109c3e52fe",
+    "board_v2_b9921653_20261222/runs/replay_80935b99_20261222_2105/original_files.sha256": "86cdab27f02f7207cbb931bd379263e8040e7e6527d6be24d8b07b00763bad61",
+    "board_v2_b9921653_20261222/runs/replay_278a2d1c_20261222_1822/RESULT_lines.txt": "59b697e59171d114868d9f108422864f357c491ff4adc09dea402bef08ca169c",
+    "board_v2_b9921653_20261222/runs/replay_278a2d1c_20261222_1822/chip_guard.log": "8b68a9038ca503e142629bf6795914ff6ab675ddaca5d0415cc45e92d0ca32bc",
+    "board_v2_b9921653_20261222/runs/replay_278a2d1c_20261222_1822/original_files.sha256": "f9f99cdd54a59bee0614ed282049413d384a6a9a37bac7231eb259dc91b8ebd6",
+    "board_v2_b9921653_20261222/runs/accept_b9921653_20261222_1547/original_files.sha256": "f82d678fa69ce5f07bb0209c3a32275ff9cffd1f41147e736b9cd93a3d9aae89",
+    "board_v2_b9921653_20261222/runs/accept_b9921653_20261222_1547/03_logs/contention.txt": "2455ec71fa2f8c95d367e868f3d4f3f6abe46c4c399143a7fce7c8735ce590a0",
+    "board_v2_b9921653_20261222/runs/accept_b9921653_20261222_1547/03_logs/probe.txt": "07dea9bf813babfa74a3d3ff781a910be7c3ab48da5ff6307f60b174bc59bc82",
+    "board_v2_b9921653_20261222/runs/replay_278a2d1c_20261222_1600/RESULT_lines.txt": "abe64af53e437b2c779f57b53b0395ad4dddb077a31b8b04a4ca732a714d1283",
+    "board_v2_b9921653_20261222/runs/replay_278a2d1c_20261222_1600/chip_guard.log": "8b68a9038ca503e142629bf6795914ff6ab675ddaca5d0415cc45e92d0ca32bc",
+    "board_v2_b9921653_20261222/runs/replay_278a2d1c_20261222_1600/original_files.sha256": "f66583f6c0853c1498cafab9aa94d2b5b89cb52a54296d5d133c1231a02e60d4",
+    "board_v2_b9921653_20261222/runs/c2pads_b9921653_20261222_1550/chip_guard.log": "038cd93ee40457cbad31dfb9cf8907fecfac7cc72a9acb1de0f85a28558d6a31",
+    "board_v2_b9921653_20261222/runs/c2pads_b9921653_20261222_1550/original_files.sha256": "5f01d2db03f08845f8fb6c79dfa2fd6de514d4323df8d242ae343529cc5dd91d",
+    "board_v2_b9921653_20261222/runs/c2pads_b9921653_20261222_1550/03_logs/board.txt": "5dce463cabd96c8366e1937bfc7b666dc2760ed34efd27ad855794f6090b961f",
+    "board_v2_b9921653_20261222/runs/c2pads_b9921653_20261222_1550/03_logs/contention.txt": "2455ec71fa2f8c95d367e868f3d4f3f6abe46c4c399143a7fce7c8735ce590a0",
+    "board_v2_b9921653_20261222/runs/c2pads_b9921653_20261222_1550/03_logs/md5.txt": "f63830c75283a1e2e4f194733635aed97d0cc8631774af890b22dbe61e8cf443",
+    "board_v2_b9921653_20261222/uio_rejudge9l/PREREG_UIO_REJUDGE9L.md": "d1ed9b793f6f2ee30906d5c7ab0ec33cb3bb1d0ca59f4975577411cd58681f20",
+    "board_v2_b9921653_20261222/uio_rejudge9l/RESULT_uio_rejudge9l.txt": "99f642a2230a5a98a84a41d957efd30b60890268d4480c45fcf7bf528a96decd",
+    "board_v2_b9921653_20261222/uio_rejudge9l/SHA256SUMS_uio_rejudge9l.txt.ots": "eb6e7b6de624803e74cef6499ffca5b97d7aeb60d87ba15dc77566dede37bf35",
+    "board_v2_b9921653_20261222/uio_rejudge9l/jobs.txt": "52c3a5bb84a8bdd4d35cc4e0920ea8e8ec306e9d2085562cfa091bbe2a297b57",
+    "board_v2_b9921653_20261222/uio_rejudge9l/original_files.sha256": "9a7dbad9bd903d435ebe865284df20143f413c973990d2f0426732a640300ad4",
+    "board_v2_b9921653_20261222/uio_rejudge9l/rejudge9l_nopad.py": "8960f31140299720be3e6c78c81eab48cb8e39783cdf1dabccd8d051ee9457f9",
+    "board_v2_b9921653_20261222/negctl/EVAL_main.txt": "03c5db57230d163905b417b3690ed9305eddb2fac870fc394e232f1edfc365b6",
+    "board_v2_b9921653_20261222/negctl/PREREG_NEGCTL.md": "cd1f4cf0006a19aaad1b22b8fba52f57ee47a8d36e28967feece5f18c87f040d",
+    "board_v2_b9921653_20261222/negctl/PREREG_NEGCTL_ADD1.md": "24c463e6a8eb9bb706cec33f140b577733dab1d3156984991073b4c2befa368e",
+    "board_v2_b9921653_20261222/negctl/PREREG_NEGCTL_ADD2.md": "ab8fa2c5cabc52bce903b60ff16a29aef229dd837d85b4decd8669b77ed904ca",
+    "board_v2_b9921653_20261222/negctl/PREREG_NEGCTL_ADD3.md": "3be2c51ba977e747bfcf6d98dabe851d9321931e17b85faf821142533d304a32",
+    "board_v2_b9921653_20261222/negctl/PREREG_NEGCTL_ADD4.md": "0b3410b52abb512c20a383206387ba532462db8282c9ed6c0490d5808ee94361",
+    "board_v2_b9921653_20261222/negctl/RESULT_NEGCTL_main_sub3.md": "71634ae5956c5e2cb473dafae08a7e914176199433c555dc1436877d99834fd0",
+    "board_v2_b9921653_20261222/negctl/original_files.sha256": "e3622727c39abfe4c5c0f01008d5cfec235b4fc5515fae9be80dc1342610804a",
+    "board_v2_b9921653_20261222/uio_rejudge9l/SHA256SUMS_uio_rejudge9l.txt": "ddbf01ebbe189f85e1d9bb02a2030e7e8a8b915bc72aa730e9d9b71bf28a3522"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "run": "fw_tap_rule_20261209",
+  "claims": [
+    "C5"
+  ],
+  "proves": "No firmware rule that picks the taps of the fine USB edges from the calibration value alone can hold the test's bound of 1.0 ns on the error between neighbouring edges over the whole calibration range: in model M1 (cal 12 to 45, output-line tap over calibration-chain tap 0.8774 to 1.0424, rounding per edge independent), the best integer tap pair of each cal has a worst error of 1.205 ns (cal 43) to 1.773 ns (cal 14).",
+  "date": "2026-12-09",
+  "commit": {
+    "id": "1b250683",
+    "branch": "submission candidate",
+    "note": "src/ tree a5e5cff8; the model reads the output-line taps of the test_dly SDF runs of the final netlist (evidence/sdf_tap_d5e01a4c_20261209) and of the int8_su netlist of 333edc3a in the slow corner, written into model_m1.py as constants."
+  },
+  "artifact": {
+    "kind": "model calculation",
+    "script": "model_m1.py"
+  },
+  "result": {
+    "summary": "family F of rules taps = (2 cal + a) // d: 0 rules with a worst M1 error of 1.0 ns or less, best 1.773 ns; free choice of an integer tap pair per cal: every cal from 12 to 45 above 1.0 ns, 1.205 to 1.773 ns; the current rule reproduces the measured sides (slow cal 15 of d5e01a4c 1.298 ns against the measured FAIL, slow cal 16 of 333edc3a 0.692 ns against the measured PASS)"
+  },
+  "reproduce": "python3 model_m1.py (prints model_m1_out.txt); best_per_cal.txt is the dictionary best of model_m1.py printed per cal by its first 31 lines and three added print lines",
+  "notes": "The rule and the model were fixed before the calculation in PREREG_fw_tap_rule_20261209.md (Korean, with its OpenTimestamps proof .ots and its SHA-256). model_m1.py, model_m1_out.txt and the PREREG files are copies of the originals in the project's working folder outside the repository; best_per_cal.txt was made for this folder. The model is a calculation on measured tap delays, not a simulation of a changed firmware.",
+  "files": {
+    "fw_tap_rule_20261209/PREREG_fw_tap_rule_20261209.md": "f1b7207b5008d9ae7a4bbeeb869eacc3cb145e92b6e862aeb716792a98cb80d2",
+    "fw_tap_rule_20261209/PREREG_fw_tap_rule_20261209.md.ots": "2fb2b72078b77e345c39fe80fc876be3b08a89fc3f003367c384c46fe5629e8e",
+    "fw_tap_rule_20261209/PREREG_fw_tap_rule_20261209.md.sha256": "9a06ef42b4ff8f225f1b1951bdd844ab64194589b1bf8bb83c2e7e2c310de877",
+    "fw_tap_rule_20261209/best_per_cal.txt": "7d547b074a3ed6ce65122f1450634310fc019cbb76c19daf16439f19282696ae",
+    "fw_tap_rule_20261209/model_m1.py": "6b0bbb282963efe09e86daa34c40477bcad5e898360e5c7d52143c86e9f0cc14",
+    "fw_tap_rule_20261209/model_m1_out.txt": "25f764cbce9fb585224fd83d0a4f121db6b561b6504e16ed582e5241c581f58c"
+  }
+}

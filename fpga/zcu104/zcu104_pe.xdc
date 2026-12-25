@@ -1,0 +1,22 @@
+## ZCU104: 300 MHz board clock and J87 pin 1 3 5 7 2 4 6 8 = chip P0 to P7
+set_property PACKAGE_PIN AH18 [get_ports clk_300_p_i]
+set_property PACKAGE_PIN AH17 [get_ports clk_300_n_i]
+set_property IOSTANDARD DIFF_SSTL12 [get_ports {clk_300_p_i clk_300_n_i}]
+create_clock -period 3.333 -name clk_300 [get_ports clk_300_p_i]
+
+set_property PACKAGE_PIN J9  [get_ports {pe_pin_io[0]}]
+set_property PACKAGE_PIN K9  [get_ports {pe_pin_io[1]}]
+set_property PACKAGE_PIN K8  [get_ports {pe_pin_io[2]}]
+set_property PACKAGE_PIN L8  [get_ports {pe_pin_io[3]}]
+set_property PACKAGE_PIN L10 [get_ports {pe_pin_io[4]}]
+set_property PACKAGE_PIN M10 [get_ports {pe_pin_io[5]}]
+set_property PACKAGE_PIN M8  [get_ports {pe_pin_io[6]}]
+set_property PACKAGE_PIN M9  [get_ports {pe_pin_io[7]}]
+set_property IOSTANDARD LVCMOS33 [get_ports {pe_pin_io[*]}]
+set_property DRIVE 8 [get_ports {pe_pin_io[*]}]
+set_property SLEW SLOW [get_ports {pe_pin_io[*]}]
+set_property PULLUP true [get_ports {pe_pin_io[*]}]
+
+set_false_path -from [get_ports {pe_pin_io[*]}]
+set_false_path -to [get_ports {pe_pin_io[*]}]
+set_property BITSTREAM.GENERAL.COMPRESS TRUE [current_design]

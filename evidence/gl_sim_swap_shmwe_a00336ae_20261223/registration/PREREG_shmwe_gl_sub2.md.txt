@@ -1,0 +1,11 @@
+<!-- v2 netlist a00336ae 의 등가 변이 swap_shmwe(UNDECIDED)를 게이트 시뮬로 가르는 시험의 사전 등록(sub2, 2026-12-23, 실행 전). OTS 뒤 고치지 않음 -->
+# PREREG: swap_shmwe 의 게이트 시뮬 (Q4, v1 과 같은 방법)
+
+- 배경: v2 의 등가 변이 15 개 중 swap_shmwe (u_shm 쓰기 허용의 nand2b \_41233\_ 의 A_N 과 B 를 맞바꿈)는 KILLED-UNDECIDED 였습니다(증명도 반례도 없음). v1 (d5e01a4c)에서는 같은 변이를 test_shm 의 게이트 시뮬이 3/3 FAIL 로 구별했습니다(GATE/rc1_ff43_20261209/gl_stage/gl_h1ctl_shmwe_mut: 대조 3/3 PASS 1,262 s, 변이 3/3 FAIL 661 s).
+- 대상:
+  - 대조: v2 netlist md5 a00336ae (07_WT/v2_nop0_m2adj_20261221/runs/wokwi/final/nl), 바꾸지 않음.
+  - 변이: 같은 netlist 에 gl_mutants_a00336ae/dry_writer.py 로 swap_shmwe 하나만 바꾼 사본, md5 87db886e02e6d24125478f760054f31c (diff 4 줄, mut/swap_shmwe/netlist.v). 등가 변이 실행의 사본과 md5 가 같습니다.
+- 명령: v2 SDF 를 taehyun 에서 돌린 실행기 remote_gl_tc_pf_taehyun.sh (사본, ADD1 portfix 포함, nl_names_a00336ae_fb0b0655.py), 코너 none (SDF 없음, v1 과 같음), 모듈 test_shm (세 시험 모두), REPO 와 FLOW 는 v2 SDF 실행과 같음, NETLIST 만 대조 또는 변이 사본.
+- 곳: taehyun, 시작 직전 5 초 동안 70 % 이상 유휴인 코어 하나(CPUS), 대조 다음 변이 차례로. 한도는 실행기의 ulimit -t 90000.
+- 예측(판정 조건): 대조 TESTS=3 PASS=3. 변이는 FAIL 이 하나 이상(v1 은 3/3 FAIL). 대조가 PASS 가 아니면 변이 결과를 쓰지 않습니다.
+- 결과를 쓰는 곳: 변이가 FAIL 이면 v2 문서(overview 의 등가 변이 행)의 "on this netlist it has not been run" 을 이 결과로 바꾸자고 지휘에게 제안합니다. 등가 변이의 판정(KILLED-UNDECIDED)은 바꾸지 않습니다: 형식 검사의 결과와 시뮬의 결과는 따로 적습니다.

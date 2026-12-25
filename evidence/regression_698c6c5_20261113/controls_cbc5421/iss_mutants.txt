@@ -1,0 +1,38 @@
+work folder /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/int5d/ctl/iss_tmp, seeds 0-79, test test_iss_random
+  djnz_predec      FAIL (detected)             3 s  seed 0: mismatch at edge 723 (model clock 723): hart 1 pc: model 12 rtl 8
+  twait_end        FAIL (detected)             4 s  seed 1: mismatch at edge 791 (model clock 791): hart 1 pc: model 514 rtl 513; tmr: model 150 rtl 0
+  shr_carry        FAIL (detected)             6 s  seed 7: mismatch at edge 714 (model clock 714): hart 0 c: model 1 rtl 0
+  fifo_depth3      FAIL (detected)             3 s  seed 0: mismatch at edge 613 (model clock 613): hart 1 z: model 0 rtl 1
+  shout_od         FAIL (detected)             5 s  seed 5: mismatch at edge 505 (model clock 505): hart 1 oe: model 2 rtl 0
+  pad_up_both      FAIL (detected)             4 s  seed 1: mismatch at edge 857 (model clock 857): pin_oe: model 0x0 rtl 0x8
+  pin_high_wins    FAIL (detected)             5 s  seed 6: mismatch at edge 572 (model clock 572): pin_out: model 0x0 rtl 0x40; bus: model 0xbb rtl 0xfb
+  pin_shared_oe    FAIL (detected)             4 s  seed 1: mismatch at edge 859 (model clock 859): hart 1 oe: model 8 rtl 0
+  waitp2_c_first   FAIL (detected)             5 s  seed 6: mismatch at edge 494 (model clock 494): hart 0 c: model 1 rtl 0
+  adc_no_cin       FAIL (detected)             5 s  seed 6: mismatch at edge 509 (model clock 509): hart 1 regs: model (0, 7, 74, 221, 3, 94, 95, 248) rtl (0, 7, 74, 221, 3, 94, 95, 249)
+  jtab_no_plus1    FAIL (detected)             4 s  seed 1: mismatch at edge 853 (model clock 853): hart 1 pc: model 521 rtl 520
+  tpre_ignored     FAIL (detected)             4 s  seed 2: mismatch at edge 503 (model clock 503): hart 1 tmr: model 5 rtl 4
+  par_7bit         FAIL (detected)            11 s  seed 17: mismatch at edge 1268 (model clock 1268): hart 0 c: model 1 rtl 0
+  dm_map_a0        FAIL (detected)             8 s  seed 12: mismatch at edge 770 (model clock 770): hart 1 regs: model (0, 211, 227, 160, 176, 173, 0, 182) rtl (0, 211, 227, 160, 193, 173, 0, 182)
+  ljmp_9bit        FAIL (detected)             6 s  seed 8: mismatch at edge 491 (model clock 491): hart 1 pc: model 1 rtl 513
+  ldx_page0        FAIL (detected)             4 s  seed 2: mismatch at edge 579 (model clock 579): shared SRAM byte 0x183 after a store
+  model_sub_carry  FAIL (detected)             4 s  seed 3: mismatch at edge 1384 (model clock 1384): hart 0 c: model 1 rtl 0
+
+| Control | Change | Result | First mismatch |
+|---|---|---|---|
+| shr_carry | flag: shr puts bit 1 instead of bit 0 into C | FAIL (detected) | seed 7, edge 714: hart 0 c: model 1 rtl 0 |
+| djnz_predec | djnz boundary: tests the count before the decrement (one pass more) | FAIL (detected) | seed 0, edge 723: hart 1 pc: model 12 rtl 8 |
+| twait_end | timer: a period ends one tick late (twait, waitp.to) | FAIL (detected) | seed 1, edge 791: hart 1 pc: model 514 rtl 513; tmr: model 150 rtl 0 |
+| fifo_depth3 | host FIFOs hold three bytes instead of four | FAIL (detected) | seed 0, edge 613: hart 1 z: model 0 rtl 1 |
+| shout_od | pins: shout.od drives low for a 1 and releases for a 0 | FAIL (detected) | seed 5, edge 505: hart 1 oe: model 2 rtl 0 |
+| pin_high_wins | pins: a high of one hart wins over a low of the other | FAIL (detected) | seed 6, edge 572: pin_out: model 0x0 rtl 0x40; bus: model 0xbb rtl 0xfb |
+| pad_up_both | pads: release -> high changes the output and the enable at one edge | FAIL (detected) | seed 1, edge 857: pin_oe: model 0x0 rtl 0x8 |
+| waitp2_c_first | waitp2: C names the first pin instead of the second | FAIL (detected) | seed 6, edge 494: hart 0 c: model 1 rtl 0 |
+| pin_shared_oe | pins: hart 1 starts from hart 0's enables (one shared enable view) | FAIL (detected) | seed 1, edge 859: hart 1 oe: model 8 rtl 0 |
+| adc_no_cin | adc/sbc/cpc ignore the carry in | FAIL (detected) | seed 6, edge 509: hart 1 regs: model (0, 7, 74, 221, 3, 94, 95, 248) rtl (0, 7, 74, 221, 3, 94, 95, 249) |
+| par_7bit | par leaves bit 7 out of the parity | FAIL (detected) | seed 17, edge 1268: hart 0 c: model 1 rtl 0 |
+| jtab_no_plus1 | jtab lands one word early | FAIL (detected) | seed 1, edge 853: hart 1 pc: model 521 rtl 520 |
+| tpre_ignored | timer: the count drops every tick whatever the prescale | FAIL (detected) | seed 2, edge 503: hart 1 tmr: model 5 rtl 4 |
+| dm_map_a0 | address map: byte 0xA0 goes to the frame buffer instead of data byte 32 | FAIL (detected) | seed 12, edge 770: hart 1 regs: model (0, 211, 227, 160, 176, 173, 0, 182) rtl (0, 211, 227, 160, 193, 173, 0, 182) |
+| ljmp_9bit | ljmp/lcall stay in the segment of the PC (branch int5) | FAIL (detected) | seed 8, edge 491: hart 1 pc: model 1 rtl 513 |
+| ldx_page0 | ldx/stx ignore the page: every page is page 0 (branch int5) | FAIL (detected) | seed 2, edge 579: shared SRAM byte 0x183 after a store |
+| model_sub_carry | model: sub sets C when a > b (no RTL change) | FAIL (detected) | seed 3, edge 1384: hart 0 c: model 1 rtl 0 |

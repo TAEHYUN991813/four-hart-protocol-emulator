@@ -1,0 +1,53 @@
+{
+ "run": "formal_tree_1507748c_20261210",
+ "claims": [
+  "C1"
+ ],
+ "proves": "From this tree (commit 1507748c), the eight formal scripts pass as on 2026-12-08: power-on safety, the SRAM self test and collars and the pad register with the Protocol Blocks without a depth bound, the Protocol Blocks' pin merge and isolation, and core isolation bounded: BMC from reset, 44 frames (reference run 45; the 14400 s limit stopped it 1 frame shallower), no unbounded proof; 83 of 83 planted bugs caught",
+ "date": "2026-12-10T13:18+09:00 to 2026-12-11T09:55+09:00",
+ "commit": {
+  "id": "1507748c",
+  "branch": "-",
+  "note": "run on a git-archive copy of 1507748c (single-commit copy 7033bd71), src/ tree a5e5cff8 (the src_tree line of each output)"
+ },
+ "artifact": {
+  "kind": "formal",
+  "tools": "yowasp-yosys 0.55, OSS CAD Suite 20261106 (yosys-abc, z3 4.15.5)",
+  "command": "formal/run_formal_<name>.sh for por, mbist, mbist_col2, pad_pb_model, pad_pb, pb_merge, pbiso, coreiso, through regress_tools/formal_batch.sh with 14400 s per script"
+ },
+ "result": {
+  "summary": "8 of 8 scripts pass; 83 of 83 planted bugs caught; core isolation is bounded (BMC from reset, 44 frames, 1 shallower than the 45 of the reference run, no unbounded proof); core isolation run again with 25000 s (rerun_20261211/): BMC from reset to 45 frames, the same as the reference run, 6 of 6 planted bugs caught (MUTANT 1 to 5 in that run, MUTANT 6 in rerun2)"
+ },
+ "reproduce": "git archive 1507748c | tar -x -C <tree>; in <tree>/formal: bash run_formal_<name>.sh for each of the eight (run_formal_coreiso.sh '' 14400 for the same time limit); run_formal_coreiso.sh '' 25000 for the run again of rerun_20261211/",
+ "notes": "44 frames against 45 in the reference run of 2026-12-08: this run stopped at its 14400 s limit (coreiso_main.bmc3.log: 'No output asserted in 44 frames. Resource limit reached (timeout 14400 sec)'), 1 frame shallower than the reference run (22388 s). summary.md compares the MD5 lines with 2026-12-08: src/config.json, src/pdn_cfg.tcl and the two MBIST scripts (since 93e813d they read the earlier RTL from formal/ref/) differ; the Verilog of src/ and the property files are the same. The outputs stay on the remote machine; they were copied here for this evidence. remote.sha256 is the list made there; every copied file has the same SHA-256. rerun_20261211/: run_formal_coreiso.sh '' 25000 on the same tree copy from 2026-12-10 23:08 reached 45 frames (first_run_main.bmc3.log) and caught the reachability control and MUTANT 1 to 5; the remote machine restarted at 08:27 on 2026-12-11 (scheduled Windows update) during MUTANT 6, so first_run_formal_coreiso.out has no CORE_ISO_ALL line. MUTANT 6 alone ran from 09:27 with m6_run_m6.sh (the script's own lines with the folder lines changed, i starting at 5 and one closing echo line added; same tree, script MD5, Yosys 0.55, yosys-abc and MTMO 3600 s, m6_RECORD.txt) and was caught. The 44-frame run stays the complete run.",
+ "files": {
+  "formal_tree_1507748c_20261210/coreiso_main.bmc3.log": "5cf189eada3f7c9f639a7c9fdc419993b2b64ff662883ca7f54b0a960123e621",
+  "formal_tree_1507748c_20261210/formal_coreiso.out": "648f9904eb806dc44161664594cc2db2b79092ca40000592072d877561ebd43c",
+  "formal_tree_1507748c_20261210/formal_mbist.out": "663c4097ddb7e897601faad87c7287ad3eb0a15434c6abc5b3cdc1a1c70afaa8",
+  "formal_tree_1507748c_20261210/formal_mbist_col2.out": "1ef17030c78187291ac32d660df91efae7c0434a36a5a8978d8b81bfacc7f110",
+  "formal_tree_1507748c_20261210/formal_pad_pb.out": "fd9d02a306f089435a40d396af30700e8d5c5a7fa30ee9c365d6e286213ebc3c",
+  "formal_tree_1507748c_20261210/formal_pad_pb_model.out": "90933e9d7ed5d24439dba91f36eadb7e72177c3db070be7b5a4118c1f155ba15",
+  "formal_tree_1507748c_20261210/formal_pb_merge.out": "7ea35099693ba4d6405886003577e307828e95037db33951f590a8e42b588a5b",
+  "formal_tree_1507748c_20261210/formal_pbiso.out": "84e59512a7156e8c853647a852f5aa80be9366e29858bab0618d901eeca79a3b",
+  "formal_tree_1507748c_20261210/formal_por.out": "1c6b6805c919743f1881b05c1ac0819f0e207b91f6ef2a353552ab25abf22730",
+  "formal_tree_1507748c_20261210/remote.sha256": "b873d12a7618acf0651af6679a57961cb54f94b9c19b7ce4b65b49e2904df92c",
+  "formal_tree_1507748c_20261210/rerun_20261211/first_run_formal_coreiso.out": "1982ad875c595f9677bbc713e3d76b74ca9c58a4d5275f5f90f5ed05ef4739e5",
+  "formal_tree_1507748c_20261210/rerun_20261211/first_run_main.bmc3.log": "6b64f21fd1ebb948fbda9e09bdeeb924384ef696942965261bbfe04a575e98f7",
+  "formal_tree_1507748c_20261210/rerun_20261211/m6_RECORD.txt": "2c935b264843feee3ebb3858c9f73bd23d99104ee0f5aaa0897a9e907361a417",
+  "formal_tree_1507748c_20261210/rerun_20261211/m6_bmc3.log": "7ed3a730deb2ced63b7a0cbe6cff3b6bb8d64f196a4fc617485a7827d4f8ce5b",
+  "formal_tree_1507748c_20261210/rerun_20261211/m6_formal_coreiso.out": "bec249b4aa7a55cffedd1d2e1f13caf4a7fed36bd7914cc2777bef7f85ee8271",
+  "formal_tree_1507748c_20261210/rerun_20261211/m6_run_m6.sh": "e85329aa2fcb2b6faedd04c86bd711d3d9347890584486cb85be878060e2aa88",
+  "formal_tree_1507748c_20261210/rerun_20261211/remote.sha256": "cee7a3025bb4dbed23c6a197fe23979a767a07053bf708dd2839ba2f04b1b3ea",
+  "formal_tree_1507748c_20261210/summary.md": "2b6d5f47d98e05ba49fab64ac06dda65bcbc165853e4f4216de83bdd81c7665b"
+ },
+ "outside": [
+  {
+   "path": "taehyun (WSL):~/jane_formal/out/claims_formal_1507748c/, ~/jane_formal/trees/claims_formal_1507748c/formal/logs/",
+   "note": "the output folder and the per-run logs named in each output"
+  },
+  {
+   "path": "taehyun (WSL):~/jane_formal/out/claims_formal_ci25k_1507748c/ (rerun2/ for MUTANT 6), ~/jane_formal/trees/claims_formal_ci25k_1507748c/formal/logs/coreiso_20261210_230837/",
+   "note": "the outputs and per-run logs of the run again with 25000 s"
+  }
+ ]
+}

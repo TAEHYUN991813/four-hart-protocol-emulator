@@ -1,0 +1,43 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/can_gen_fix3/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/sdf_env/iverilog13/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/can_gen_fix3/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/can_gen_fix3/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/can_gen_fix3/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/can_gen_fix3/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/can_gen_fix3/test/../src/project.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_core.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_pad.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_tickgen.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_hart_regs.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_ffmem.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_rf.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_shm.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_progmem.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_progmem1k.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_fifo.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_capture.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_hostif.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_pel.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_dly.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_dbg.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_mbist.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_mbist_col.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_pblock.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_pulse.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_frule.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_sym.v /home/th/jane_sim/can_gen_fix3/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_can_gen COCOTB_TESTCASE=test_can_gen_sof_gap,test_can_gen_sof_third_bit COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/sdf_env/iverilog13/bin/vvp -M /home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/sdf_env/py310/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797959241
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns WARNING  py.warnings                        /home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/_init.py:102: DeprecationWarning: COCOTB_TESTCASE is deprecated in favor of COCOTB_TEST_FILTER
+                                                          _setup_regression_manager()
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_can_gen.test_can_gen_sof_gap (1/2)
+                                                            Intermission (Bosch CAN 2.0 Part A 3.1.5 and 9.1, docs/can.md 'Spec references'): the
+   180.00ns WARNING  py.warnings                        /home/th/jane_sim/can_gen_fix3/test/test_can_gen.py:229: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(self.dut.p0)
+7884180.00ns INFO     cocotb.tb                          CANG gap 125 kbit/s: rx 3.670, own 3.545, error 11.630, passive 11.765 bits (min rx 3, own 3, error 11, passive 11)
+13240180.00ns INFO     cocotb.tb                          CANG gap 250 kbit/s: rx 4.250, own 5.200, error 12.260, passive 12.530 bits (min rx 3, own 3, error 11, passive 11)
+17510380.00ns INFO     cocotb.tb                          CANG gap 500 kbit/s: rx 5.300, own 9.500, error 13.520, passive 14.060 bits (min rx 3, own 3, error 11, passive 11)
+17510380.00ns INFO     cocotb.regression                  test_can_gen.test_can_gen_sof_gap passed
+17510380.00ns INFO     cocotb.regression                  running test_can_gen.test_can_gen_sof_third_bit (2/2)
+                                                              A node SOF in the third intermission bit is a SOF (Bosch CAN 2.0 Part A 9.1, as
+21358380.00ns INFO     cocotb.tb                          CANG third bit 125 kbit/s, request held False: B ACK True, lost None, records 0x01 0x01
+23053740.00ns INFO     cocotb.tb                          CANG third bit 125 kbit/s, request held True: B ACK True, lost None, records 0x01 0x01 0x81
+26616780.00ns INFO     cocotb.tb                          CANG third bit 250 kbit/s, request held False: B ACK True, lost None, records 0x01 0x01
+27546780.00ns INFO     cocotb.tb                          CANG third bit 250 kbit/s, request held True: B ACK True, lost None, records 0x01 0x01 0x81
+30739580.00ns INFO     cocotb.tb                          CANG third bit 500 kbit/s, request held False: B ACK True, lost None, records 0x01 0x01
+31256680.00ns INFO     cocotb.tb                          CANG third bit 500 kbit/s, request held True: B ACK True, lost None, records 0x01 0x01 0x81
+31296680.00ns INFO     cocotb.regression                  test_can_gen.test_can_gen_sof_third_bit passed
+31296680.00ns INFO     cocotb.regression                  *************************************************************************************************
+                                                          ** TEST                                     STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          *************************************************************************************************
+                                                          ** test_can_gen.test_can_gen_sof_gap         PASS    17510380.00         346.92      50473.98  **
+                                                          ** test_can_gen.test_can_gen_sof_third_bit   PASS    13786300.00         269.49      51156.78  **
+                                                          *************************************************************************************************
+                                                          ** TESTS=2 PASS=2 FAIL=0 SKIP=0                      31296680.00         616.43      50771.15  **
+                                                          *************************************************************************************************
+make[1]: Leaving directory '/home/th/jane_sim/can_gen_fix3/test'

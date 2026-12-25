@@ -1,0 +1,39 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/trees/sigrok_v4_d/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -I/home/th/jane_sim/trees/sigrok_v4_d/test/../src -s edge_log -f sim_build/rtl/cmds.f  /home/th/jane_sim/trees/sigrok_v4_d/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/trees/sigrok_v4_d/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/trees/sigrok_v4_d/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/project.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_core.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_pad.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_tickgen.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_hart_regs.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_ffmem.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_rf.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_shm.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_progmem.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_progmem1k.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_fifo.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_capture.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_hostif.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_pel.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_dly.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_dbg.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_mbist.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_mbist_col.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_pblock.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_pulse.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_frule.v /home/th/jane_sim/trees/sigrok_v4_d/test/../src/pe_sym.v /home/th/jane_sim/trees/sigrok_v4_d/test/tb.v /home/th/jane_sim/trees/sigrok_v4_d/test/edge_log.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_can COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_can_tx COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -none +edgelog=/home/th/jane_sim/sigrok_v4/work_d2/can/edges.log 
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798151208
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_can.test_can_tx (1/1)
+                                                            Chip transmits; the model decodes with its own CRC and ACKs (or not).
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/can.pe sha256=c935c85e7e8da062 words=131 defines=0
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/can.pe sha256=c935c85e7e8da062 words=131 defines=10
+   180.00ns WARNING  py.warnings                        /home/th/jane_sim/trees/sigrok_v4_d/test/test_can.py:180: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(self.dut.p0)
+523220.00ns INFO     cocotb.tb                          CAN firmware 131 words, 125 kbit/s
+1343120.00ns INFO     cocotb.tb                          CAN TX 0x123 DEADBEEF: model got id 0x123 dlc 4 deadbeef crc 0x4e6b ok=True stuffed 2, trailer 0x80
+2456160.00ns INFO     cocotb.tb                          CAN TX 0x000 8x00: model got id 0x000 dlc 8 0000000000000000 crc 0x145b ok=True stuffed 16, trailer 0x80
+3558640.00ns INFO     cocotb.tb                          CAN TX 0x7EF 8xFF: model got id 0x7ef dlc 8 ffffffffffffffff crc 0x38a0 ok=True stuffed 14, trailer 0x80
+4039680.00ns INFO     cocotb.tb                          CAN TX 0x555 DLC0: model got id 0x555 dlc 0  crc 0x674c ok=True stuffed 1, trailer 0x80
+5112400.00ns INFO     cocotb.tb                          CAN TX 0x0F0 0F..: model got id 0x0f0 dlc 8 0ff083e07c1f00ff crc 0x5b1b ok=True stuffed 11, trailer 0x80
+5824000.00ns INFO     cocotb.tb                          CAN TX 0x321 no ACK: model got id 0x321 dlc 3 010203 crc 0x657d ok=True stuffed 5, trailer 0x81
+5868600.00ns INFO     cocotb.regression                  test_can.test_can_tx passed
+5868600.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                         ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         **************************************************************************************
+                                                         ** test_can.test_can_tx           PASS     5868600.00         261.94      22404.43  **
+                                                         **************************************************************************************
+                                                         ** TESTS=1 PASS=1 FAIL=0 SKIP=0            5868600.00         261.95      22403.18  **
+                                                         **************************************************************************************
+VCD info: dumping is suppressed.
+make[1]: Leaving directory '/home/th/jane_sim/trees/sigrok_v4_d/test'

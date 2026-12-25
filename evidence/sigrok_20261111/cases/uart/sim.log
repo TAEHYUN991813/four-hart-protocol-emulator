@@ -1,0 +1,43 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -I/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src -s edge_log -f sim_build/rtl/cmds.f  /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/project.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_core.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_hart_regs.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_ffmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_progmem.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_fifo.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_capture.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_host_spi.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_eth_tx.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_eth_rx.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/../src/pe_pel.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/tb.v /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/edge_log.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_uart COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_uart_formats COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /home/th/.local/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -none +edgelog=/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif2/sim/uart/edges.log 
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1794393960
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/.local/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/dash/testing/plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+                                                        Please use the pytest.hookimpl(tryfirst=True) decorator instead
+                                                         to configure the hooks.
+                                                         See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+                                                          @pytest.mark.tryfirst
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_uart.test_uart_formats (1/1)
+                                                            Every data length, parity and stop setting, full duplex, with the bit time from
+   180.00ns WARNING  py.warnings                        /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test/test_uart.py:73: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(self.line)
+1233580.00ns INFO     cocotb.tb                          UART format 8N1 bit 50: tx True rx True {'bit': 50, 'tx': [68, 32, 130, 255], 'want_tx': [68, 32, 130, 255], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [0, 194, 255, 255], 'want_rx': [0, 194, 255, 255], 'late': (0, 0)}
+1375180.00ns INFO     cocotb.tb                          UART format 8E1 bit 20: tx True rx True {'bit': 20, 'tx': [230, 241, 194, 255], 'want_tx': [230, 241, 194, 255], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [0, 124, 255, 255], 'want_rx': [0, 124, 255, 255], 'late': (0, 0)}
+1554180.00ns INFO     cocotb.tb                          UART format 8O2 bit 37: tx True rx True {'bit': 37, 'tx': [14, 199, 221, 255], 'want_tx': [14, 199, 221, 255], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [0, 68, 255, 255], 'want_rx': [0, 68, 255, 255], 'late': (0, 0)}
+1693380.00ns INFO     cocotb.tb                          UART format 7E1 bit 20: tx True rx True {'bit': 20, 'tx': [117, 52, 34, 127], 'want_tx': [117, 52, 34, 127], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [127, 15, 11], 'want_rx': [127, 15, 11], 'late': (0, 0)}
+1850380.00ns INFO     cocotb.tb                          UART format 7O2 bit 29: tx True rx True {'bit': 29, 'tx': [13, 4, 67, 127], 'want_tx': [13, 4, 67, 127], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [127, 110, 88], 'want_rx': [127, 110, 88], 'late': (0, 0)}
+1989580.00ns INFO     cocotb.tb                          UART format 6N2 bit 20: tx True rx True {'bit': 20, 'tx': [14, 49, 32, 63], 'want_tx': [14, 49, 32, 63], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [63, 61, 55], 'want_rx': [63, 61, 55], 'late': (0, 0)}
+2146580.00ns INFO     cocotb.tb                          UART format 6E1 bit 45: tx True rx True {'bit': 45, 'tx': [48, 54, 48, 63], 'want_tx': [48, 54, 48, 63], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [63, 43, 20], 'want_rx': [63, 43, 20], 'late': (0, 0)}
+2285780.00ns INFO     cocotb.tb                          UART format 5O1 bit 20: tx True rx True {'bit': 20, 'tx': [11, 21, 19, 31], 'want_tx': [11, 21, 19, 31], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [31, 31, 23], 'want_rx': [31, 31, 23], 'late': (0, 0)}
+2757960.00ns INFO     cocotb.tb                          UART format 5N2 bit 300: tx True rx True {'bit': 300, 'tx': [29, 10, 24, 31], 'want_tx': [29, 10, 24, 31], 'flags': [(True, True, True), (True, True, True), (True, True, True), (True, True, True)], 'rx': [31, 1, 27], 'want_rx': [31, 1, 27], 'late': (0, 0)}
+2757960.00ns INFO     cocotb.regression                  test_uart.test_uart_formats passed
+2757960.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                         ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         **************************************************************************************
+                                                         ** test_uart.test_uart_formats    PASS     2757960.00          21.26     129719.37  **
+                                                         **************************************************************************************
+                                                         ** TESTS=1 PASS=1 FAIL=0 SKIP=0            2757960.00          21.27     129672.55  **
+                                                         **************************************************************************************
+VCD info: dumping is suppressed.
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/verif2/test' 나감

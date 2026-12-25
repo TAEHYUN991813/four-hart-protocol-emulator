@@ -1,0 +1,39 @@
+{
+  "run": "controls_mbist_333edc3a_20261124",
+  "claims": [
+    "C2"
+  ],
+  "proves": "Each of the nine planted bugs of test/controls_mbist.sh, applied to the RTL of src/ (src tree 333edc3a, the submitted RTL), makes at least one test of the MBIST benches fail: 9 of 9 caught. Four of them had been reported as not applied by tools/ctl_apply.sh, whose list reading was wrong, not the controls.",
+  "date": "2026-11-24",
+  "commit": {
+    "id": "2dcb116",
+    "branch": "int8_su_tests",
+    "note": "sub3's 4e7e135 on de8686b (src/ 333edc3a), here 2dcb116; run with bash test/controls_mbist.sh 3 by sub3. tools/ctl_apply.sh of the same commit exits 0 on this tree."
+  },
+  "artifact": {
+    "kind": "RTL simulation",
+    "simulator": "Icarus Verilog 11.0, cocotb 2.0.1",
+    "command": "bash test/controls_mbist.sh 3 (each control applied to a copy of src/, then the MBIST benches)"
+  },
+  "result": {
+    "summary": "9 of 9 controls caught: no_down, no_final_read, ss_single_read, big_ignored, one_background, no_compare (fault bench), no_func_hold, no_enter_clock, compare_stage (PDK model bench).",
+    "pass": 9,
+    "fail": 0
+  },
+  "reproduce": "bash test/controls_mbist.sh 3 (prints summary.txt lines); tools/ctl_apply.sh (exit 0).",
+  "notes": "pass counts the controls caught. Logs as written by the script.",
+  "files": {
+    "controls_mbist_333edc3a_20261124/README.md": "83cab5350a62b0c25429d5f72d2b0651cae30e72312e2a6a1564824a8d6fea38",
+    "controls_mbist_333edc3a_20261124/big_ignored.log": "67843944b6b7891957e3022131ba3799b51ab1a7e8755f39a775f33cb78eb071",
+    "controls_mbist_333edc3a_20261124/compare_stage.log": "57d782661f38e92e3e5ac5b1eb09aa584cc9ad305c7cc41c146f92c7ede465a7",
+    "controls_mbist_333edc3a_20261124/no_compare.log": "831545669f4aa8f5a2efe9f7c1177caffeaaa43928c04eceb81142241fb337c0",
+    "controls_mbist_333edc3a_20261124/no_down.log": "94a76d32a7e067457b92164d1ebe1343e2bf16b33ae49efc6ce77e6afc7a37e8",
+    "controls_mbist_333edc3a_20261124/no_enter_clock.log": "69efe40a74d4199c49e5bb509367a51c523063a49b5a878dd77f091eef21fc18",
+    "controls_mbist_333edc3a_20261124/no_final_read.log": "85ec8a66719e7189ecdc94fa6974019758a66dd984f7fa8848ecdee6b5e511bf",
+    "controls_mbist_333edc3a_20261124/no_func_hold.log": "9ce1e5a0a077f0f56fc436ec505f248f918d298b783c7cbeedb814ad1ef8597b",
+    "controls_mbist_333edc3a_20261124/one_background.log": "2df2b32833272f80d1663bae0af2f0c8c9d79e0434f3e37c133e18d28df679c2",
+    "controls_mbist_333edc3a_20261124/ss_single_read.log": "7b45d70ee257306a707c56b7bebc6d5007a0357494cf989ed80feb02cc2a8308",
+    "controls_mbist_333edc3a_20261124/summary.txt": "a039f91d6c9d12ce2bce2b9e68c03183f201e5275e0bf708fad12c2786e2ee1e"
+  },
+  "outside": []
+}

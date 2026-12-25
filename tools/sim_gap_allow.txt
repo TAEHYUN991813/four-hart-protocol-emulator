@@ -1,0 +1,53 @@
+# tools/sim_gap_check.py: gaps waiting for a named run (format in its docstring); an entry whose folder is in is an error
+# the third-round change (tools/peasm.py FWLOAD line, the zero-pass rule, four assertion batches) reads into every run;
+# the whole v4 regression, new firmware and blind tests are run again on this commit (GATE plan PLAN_R3_20261223 item 9)
+# test_mbus_edge_longest_answer has no v4 result in x64 yet (still running when the folder went in); its second run (ADD3) is the folder below
+# skipped by design: the 38 skips of the full v4 regression (evidence/regression_src_8c316b21), the same as in v2 there;
+# each runs only in another bench, mode or with SDF (its skip condition is in the test file)
+test_clock_duty.eth::test_duty_usb_fs_tx_pb/duty=40 skipped
+test_clock_duty.eth::test_duty_usb_fs_tx_pb/duty=45 skipped
+test_clock_duty.eth::test_duty_usb_fs_tx_pb/duty=50 skipped
+test_clock_duty.eth::test_duty_usb_fs_tx_pb/duty=55 skipped
+test_clock_duty.eth::test_duty_usb_fs_tx_pb/duty=60 skipped
+test_clock_duty::test_duty_hand_clock_equals_cocotb_clock skipped
+test_clock_duty::test_duty_eth_tx/duty=40 skipped
+test_clock_duty::test_duty_eth_tx/duty=45 skipped
+test_clock_duty::test_duty_eth_tx/duty=50 skipped
+test_clock_duty::test_duty_eth_tx/duty=55 skipped
+test_clock_duty::test_duty_eth_tx/duty=60 skipped
+test_dly::test_dly_sdf_output_taps skipped
+test_dly::test_dly_sdf_input_taps skipped
+test_mbist.fault::test_pdk_pass_all skipped
+test_mbist.fault::test_pdk_single_background skipped
+test_mbist.fault::test_start_rules skipped
+test_mbist.pdk::test_fault_table skipped
+test_mbist.pdk::test_step_down_order skipped
+test_mbist.pdk::test_step_final_read skipped
+test_mbist.pdk::test_step_double_read skipped
+test_mbist.pdk::test_step_backgrounds skipped
+test_mbist.pdk::test_step_final_read_top_word skipped
+test_mbist.pdk::test_step_background_0f0f skipped
+test_mbist.pdk::test_step_upper_half skipped
+test_mbist.pdk::test_fault_free_all skipped
+test_rx_arm_void.eth::test_rx_void_capture_line skipped
+test_rx_arm_void.eth::test_rx_void_own_kept skipped
+test_rx_arm_void.eth::test_rx_void_rmii_capture skipped
+test_rx_arm_void.eth::test_rx_void_not_owner skipped
+test_rx_arm_void::test_rx_void_eth_tx skipped
+test_sdf::test_sdf_reset_release_arrival skipped
+test_sdf::test_sdf_hold_margin skipped
+test_sdf::test_sdf_tight_hold skipped
+test_spw::test_spw_pb_rx_rate_sweep skipped
+test_su_adv0::test_rxn_batch_pop skipped
+test_su_adv0::test_rxn_while_receiving skipped
+test_su_usb_rx::test_su_usb_rx_probe skipped
+test_usb_fs::test_usb_fs_fw_fine_sdf_pb skipped
+# two of the 64 tests of the fourth blind round skip by design under the default conditions: count_1000 needs DS1302_SCALED (and the 10 us firmware), edge_debug needs CBM_IEC_CASE;
+# a run of each module with the tree's own arguments (default conditions, no test named) shows both skips: evidence/edge_default_8c316b21_20261224
+# r5 splits test_ds1302_edge into two runs (tools/ci_shards.py SPLIT); this tool lists every test of the module
+# under each run of it, so the skip is named for both runs (count_1000 is selected by .rest)
+test_ds1302_edge.a::test_ds1302_edge_count_1000 skipped
+test_ds1302_edge.rest::test_ds1302_edge_count_1000 skipped
+# r5 also splits test_cbm_iec_edge (its generated tests are now seen by tools/ci_shards.py module_tests)
+test_cbm_iec_edge.a::test_cbm_iec_edge_debug skipped
+test_cbm_iec_edge.rest::test_cbm_iec_edge_debug skipped

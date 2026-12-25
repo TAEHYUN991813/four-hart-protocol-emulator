@@ -1,0 +1,47 @@
+{
+  "run": "board_su_spi_weekend_f6e7c3de_20261120",
+  "claims": [
+    "C7"
+  ],
+  "proves": "The submitted RTL with its shift unit (bit f6e7c3de) runs SPI master, mode 3, against the SPI1 slave of an STM32G474 (NUCLEO-G474RE) unattended for 24 hours: at SCK 12.5 MHz and sample delay SMP 1 the chip read the G474's 32 MISO bytes right in 1,589,690 of 1,589,702 transfers (12 wrong, all within 190 s, no timeout), and the G474 printed the chip's 32 MOSI bytes right in 1,508,596 of the 1,508,599 lines its VCP logger recorded; a map of 3 SCK settings by 4 sample delays, 20 transfers each, shows the window of right samples at each SCK.",
+  "date": "2026-11-20T14:01+09:00 to 2026-11-21T14:01+09:00",
+  "commit": {
+    "id": "63329d93fa2590194ffc875683986160e39eeb39",
+    "branch": "int8_su_tests",
+    "note": "bit f6e7c3de built from 63329d9 (src/ 333edc3a, plus the SPI pad mode of the FPGA wrapper), the bit of board_su_spi_f6e7c3de_20261120; the chip images are images_su_spi_map.json of this folder, rebuilt from SPI_FW of test/test_su_chip.py by scripts/make_map_images.py: its SHA-256 af1543f1... (6,024 bytes) equals that of the file the board ran, read on the board on 2026-11-21, and its su_spi_d2_smp1 to smp3 equal su_spi_smp1 to smp3 of fpga/zcu104_demo/g474_spi_slave/images_su_spi.json"
+  },
+  "artifact": {
+    "kind": "FPGA bitstream",
+    "file": "02_FPGA_BUILD/zcu104_demo_int8su_spi_63329d9/zcu104_demo.bit",
+    "md5": "f6e7c3de5dc76b2bd3c84f6d03fec4cd",
+    "sha256": "40e72e8c7d08c03cb54d4035e1c33739627be62656bb7ebafb9c5d967065c2a4"
+  },
+  "result": {
+    "summary": "MAP (MISO, 20 transfers each): 6.25 MHz SMP 0 19/20, SMP 1 20/20, SMP 2 and 3 0/20; 12.5 MHz SMP 1 and 2 20/20, SMP 0 and 3 0/20; 25 MHz SMP 3 20/20 only; each wrong transfer is the 256 bits of 00 to 1f shifted: one bit late at the SMP above the window, one bit early at the SMP below it (two bits early at 25 MHz SMP 0), and seven bits late in the first transfer of the map (6.25 MHz SMP 0). LONG (12.5 MHz, SMP 1, 24 h): 1,589,702 transfers, 1,589,690 right, 12 wrong (each 00 to 1f shifted late: by 1 bit 6 times, 2 bits twice, 3 bits twice, 6 bits once, 8 bits once), 0 timeouts; the 12 lie between about 16:23:44 and 16:26:54 PC time on 2026-11-20 (190 s), the PC's USB hub with the NUCLEO's ST-LINK re-enumerated at 16:24:22, about 38 s after the first; none elsewhere, none at the second re-enumeration (17:07:17); cause not found. MOSI (VCP): 1,508,599 lines, 1,508,596 equal to the 32 bytes sent, 3 other (line 1 one bit shifted and line 74 cut after 29 bytes, both in the first second of the logger, which read 84 buffered lines at once and may hold MAP transfers; line 94312 equal but for one replaced byte before it, the first line after the logger reopened the device); no MOSI lines from 15:27:09 to 16:40:39 (4,410 s, the first logger stopped reading), which covers the 12 wrong MISO transfers.",
+    "pass": 1589690,
+    "fail": 12
+  },
+  "reproduce": "python3 evidence/board_su_spi_weekend_f6e7c3de_20261120/scripts/make_map_images.py images_su_spi_map.json; G474 and wiring as in board_su_spi_f6e7c3de_20261120; on the PC: python3 vcp_logger2.py vcp_weekend.txt 24.1; on the ZCU104 PS with bit f6e7c3de: sudo python3 su_spi_weekend.py images_su_spi_map.json 24. Counts: python3 evidence/board_su_spi_weekend_f6e7c3de_20261120/scripts/count_weekend.py evidence/board_su_spi_weekend_f6e7c3de_20261120 (prints counts.txt).",
+  "notes": "pass and fail count LONG transfers on the MISO side; MAP cells with 0/20 are sample points outside the window, not fails of the chip. Board clock: set to 2021-03-29, shown as UTC; PC times are board times plus 10 h 0 min 50.3 s, measured over ssh on 2026-11-21 (three readings, round trip 0.78 s) and fitted from the VCP line count against the LONG transfer count at 20 hours after the VCP gap (50.4 to 51.4 s, constant over the run); the board prints whole seconds. The cause of the 12 wrong transfers is not found: they begin before the hub re-enumeration, and the MOSI logger was silent during them; a touch of the breadboard or cables at that time is suspected and not checked. The first logger (scripts/vcp_logger.py, ttyACM0) stopped reading at 15:27:09, before the hub event; it was replaced at 16:40:39 by scripts/vcp_logger2.py, which reopens the device by its by-id path (it reopened it at 17:07:19 after the second re-enumeration) and writes an empty line after each line. The G474 firmware was the one loaded for board_su_spi_f6e7c3de_20261120 (the mode 3 build, g474_spi_slave.bin MD5 9d844cd8, flashed about 10:25 on 2026-11-20): by the work notes it was not flashed again before the run began, and the flash read back on 2026-11-21 23:45, before the load of the hardware NSS test, confirms it: the first 1,001 bytes from 0x08000000 have MD5 9d844cd8, equal to g474_spi_slave.bin (evidence/board_su_spi_nss_f6e7c3de_20261121/logs/g474_flash_before_nss.bin, read_before.log). At about 11:4x on 2026-11-20 the MODER register of the G474's PA4 was set to input at run time over SWD to check the CS line (0xABFFABAF to 0xABFFA8AF): a register write, not a flash, on a pin other than the SPI1 pins of this run (PA5, PA6, PA7). logs/usb_kernel.txt: the PC kernel lines of hub 1-3.4 in the run (host name left out). logs/vcp_weekend.txt.xz: the whole VCP record (225,818,242 bytes unpacked, SHA-256 1d8a5973...).",
+  "files": {
+    "board_su_spi_weekend_f6e7c3de_20261120/counts.txt": "626667e3a5264278e66347960b090b30b093168b4cab8f816f199b62665bfcdf",
+    "board_su_spi_weekend_f6e7c3de_20261120/images_su_spi_map.json": "af1543f160168a87cf1f45a1bd0b6a757d88f844a8e49b8c8aa9d9325e06a1c3",
+    "board_su_spi_weekend_f6e7c3de_20261120/logs/usb_kernel.txt": "14d1851fda794ad05e7efecf25554edfc36d1b980746f7c8ad06d9f0ed8eb524",
+    "board_su_spi_weekend_f6e7c3de_20261120/logs/vcp_weekend.txt.xz": "8cc77c77981be841a3fde8a2d568846446733873c8b431054f74d3355a24ac9c",
+    "board_su_spi_weekend_f6e7c3de_20261120/logs/watch.log": "86ee970b76bcb6e069cb99d0c6d56ec2969c21a40a917a0f05f3fb2f0950cea1",
+    "board_su_spi_weekend_f6e7c3de_20261120/logs/weekend.log": "47a71d2e7a270e7ed8310f6eb8e610887b340b57c8e99d3197c18de3cb40e706",
+    "board_su_spi_weekend_f6e7c3de_20261120/scripts/count_weekend.py": "55d48cab98bb829b9910f49ee7bada4023fc854fbbb4ce87a6c09f2606f9558e",
+    "board_su_spi_weekend_f6e7c3de_20261120/scripts/make_map_images.py": "1c92efcdc2aabd36d14d54caf6fa46cebcc1b0b4a1e738fed7bb459cb13cbca0",
+    "board_su_spi_weekend_f6e7c3de_20261120/scripts/su_spi_weekend.py": "a830a48dce1ad19367c1806779b04a3f4be9fb48d79493cf898c5f1077824135",
+    "board_su_spi_weekend_f6e7c3de_20261120/scripts/vcp_logger.py": "cb4342aaa5c1f094c8aaf8aa1425b7554887fee290550f7ad3ec6cf2225ec71a",
+    "board_su_spi_weekend_f6e7c3de_20261120/scripts/vcp_logger2.py": "bb5a60942f59448cd45c421ae7a357f02af07c7187cfbc58a13f4bd1b6281a29",
+    "board_su_spi_weekend_f6e7c3de_20261120/scripts/watch_weekend.sh": "9c75afe9e22309b1ff47286063d715ec9053d77c9378838e38dd0bb493c58661",
+    "board_su_spi_weekend_f6e7c3de_20261120/scripts/watch_weekend2.sh": "7e1f93e3d71d6695fd634dabad8ca654f9f030680004efcb42a34774e4fc951e"
+  },
+  "outside": [
+    {
+      "path": "40_BOARD_EVIDENCE_20261119/su_spi_weekend/",
+      "note": "the run folder of the author: SUMMARY.md (Korean), the unpacked vcp_weekend.txt, board_weekend.log (equal to weekend.log)"
+    }
+  ]
+}

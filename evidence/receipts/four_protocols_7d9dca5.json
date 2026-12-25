@@ -1,0 +1,34 @@
+{
+  "run": "four_protocols_7d9dca5",
+  "claims": [
+    "C2"
+  ],
+  "proves": "With the submitted RTL (src/ 333edc3a), four harts run four protocols at once (SPI through the shift unit on hart 0, a UART transmitter on hart 1, an I2C master on hart 2, DShot600 on hart 3) and every edge of each protocol comes at the same clock as when that protocol runs alone; all four other sides receive right, the pad rule holds, and a control (one nop in front of DShot) moves the DShot edges by 2 clocks and leaves the other three.",
+  "date": "2026-11-23T00:53+09:00 to 2026-11-23T00:55+09:00",
+  "commit": {
+    "id": "7d9dca5",
+    "branch": "int8_su_tests",
+    "note": "run on a git archive of 7d9dca5 (src/ 333edc3a); test/test_four_protocols.py with harts' programs from test/ (uart.pe, i2c_master.pe, dshot.pe and the SPI firmware through the shift unit), labels prefixed per hart."
+  },
+  "artifact": {
+    "kind": "RTL simulation",
+    "file": "test/test_four_protocols.py",
+    "simulator": "Icarus Verilog 11.0, cocotb 2.0.1"
+  },
+  "result": {
+    "summary": "1 test PASS. Alone and together: SPI 197 edges, UART 24, I2C 76, DShot 96, all at the same clocks; SPI MOSI and MISO 8 bytes right, UART b'4hrt', I2C target [160, 17, 34] and reply [160], DShot 3 frames 0x82c6. Late flags core 0 0x0, core 1 0x8 (the I2C master's wait for host bytes, the same alone). Pad moves 364, violations 0. Control: DShot edges moved by 2 clocks, the other three unchanged.",
+    "tests": 1,
+    "pass": 1,
+    "fail": 0,
+    "skip": 0
+  },
+  "reproduce": "cd test && make -B NODUMP=1 COCOTB_TEST_MODULES=test_four_protocols (about 96 s)",
+  "notes": "The test is in tools/ci_shards.py RUNS from 7d9dca5 on (152 runs); the full regression of record regression_int8su_8135119 ran before it on the same src/.",
+  "files": {
+    "four_protocols_7d9dca5/make.log": "56031776e19bada45c428d442264b8ced9f766ff768607fa7c97d60d62c1910b",
+    "four_protocols_7d9dca5/results.xml": "48a5526e7017b19dde63b83904a8d5c1ace40711f76e1b03e07b2e3ac17af12e",
+    "four_protocols_7d9dca5/run.txt": "c6a87d4eed9ae6af09d5778c2c196effab37ac9d189791d2d05f5b97911ba523",
+    "four_protocols_7d9dca5/summary.txt": "91898ffd35846e2783c08f6916a5402b7aed373400c2dcf84c60d63733690fcf"
+  },
+  "outside": []
+}

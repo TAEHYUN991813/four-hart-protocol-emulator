@@ -1,0 +1,36 @@
+{
+  "run": "mut6_case_list_20261121",
+  "claims": [
+    "C2"
+  ],
+  "proves": "The case list of the third mutation campaign (mutrun.list_tests before 245a9d1) missed 41 cocotb tests in 24 files of the MUT6 tree: tests with a comment or blank line between @cocotb.test and async def. All 41 pass in the regression of 1ace5f4 that the campaign's baseline came from, so the tree has 807 cases (766 + 41), 789 of them passing there, and the campaign used 748. The earlier campaigns' lists are complete: with each campaign's own pattern, the first (ad60670, 05ad283), the second (17958c7, 6934a54) and the mut5 run (48336d9) find one test for every decorator.",
+  "date": "2026-11-21T10:30+09:00 (MUT6 counts); 2026-11-21T11:00+09:00 (earlier campaigns)",
+  "commit": {
+    "id": "d2b7a18",
+    "branch": "mut6 (sub3 worktree); also ec7652a and d7342af",
+    "note": "The test/ of the three commits of the MUT6 tree, read with git show; the same counts in each."
+  },
+  "artifact": {
+    "kind": "count of the test list",
+    "tools": "python3 count_cases.py (regular expressions of list_tests before and after 245a9d1)",
+    "command": "count_cases.py <repository> <results_xml of regression_area_1ace5f4, unpacked> <out> d2b7a18 ec7652a d7342af; count_campaigns.py <repository> first_tools=ad60670 first_docs=05ad283 second=17958c7 second_docs=6934a54 mut5=48336d9 mut6=d2b7a18 mut6_tools=ec7652a this_tree=3b00f64 > campaigns.txt"
+  },
+  "result": {
+    "summary": "797 @cocotb.test decorators; the old pattern finds 756, the new 797; 41 missed in 24 files, all pass in 1ace5f4 (3,924.8 s)",
+    "decorators": 797,
+    "old_pattern": 756,
+    "missed": 41,
+    "missed_pass": 41,
+    "earlier_campaigns_missed": 0
+  },
+  "reproduce": "unpack evidence/regression_area_1ace5f4/results_xml.tar.xz and run count_cases.py of this folder in a clone that has the three commits",
+  "notes": "The campaign's 766 cases are the 756 tests the old pattern found, with the test benches of OWN_BENCH counted once per bench. The 41 were run in no stage of the campaign (quick, weak, shadow, rest). A second session counted the same 41 independently (its list matches missed_cases.tsv). The fix is 245a9d1 (f38fad1 in int8_su_tests); 32b9475 makes list_tests stop when a decorator gives no test. A second session counted the earlier campaigns the same way, with the same numbers. Tests added to a campaign's case list while it ran (for example the survivor tests of 373bd86 and fa5612a) were not counted against the commit at which they joined.",
+  "files": {
+    "mut6_case_list_20261121/campaigns.txt": "3db6aae92271f56d166ba45d644545f0a72e64b383629f601fb5eacfb4ba989e",
+    "mut6_case_list_20261121/count_campaigns.py": "087d502a80702a5796392d4dd687f91412e1bd8bab240cf9bc8ab0ac253b2bbb",
+    "mut6_case_list_20261121/count_cases.py": "b0905ce7d961e9d16ea4fd6e0254cb0a7ccca5ffd10fe139c2b3a17382c3a6fd",
+    "mut6_case_list_20261121/counts.txt": "35c8ca5ba21159584beeb75d07dc846b43d04a1534e500ac0ccea4b4565ef40c",
+    "mut6_case_list_20261121/missed_cases.tsv": "6ca4cc74ea31bd2f2e887811eb5cd65e3c45da70c50dd8561320f6093698b464"
+  },
+  "outside": []
+}

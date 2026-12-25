@@ -1,0 +1,10 @@
+<!-- 기본 조건에서 건너뛰는 시험 둘의 근거 실행 등록: test_ds1302_edge 와 test_cbm_iec_edge 를 시험을 고르지 않고 v4 에서 한 번씩 (sub2, 2026-12-24 05:38:40 KST, 실행 전) -->
+# edge_default 등록
+
+- 이유: test_ds1302_edge_count_1000 과 test_cbm_iec_edge_debug 는 기본 조건에서 skip 되는 시험인데, 나무의 run 으로 돌린 근거가 없습니다. x64 의 job 은 시험을 이름으로 골라 skip 을 무시했고, add2 의 test_skip_default.py 는 나무의 run 이 아닙니다.
+- 트리: taehyun ~/jane_sim/trees/r3_blind_sub2 = eb4ff994(v4 src 8c316b21). src, macro, firmware, tools, test 의 .v/.py/.pe/Makefile/.sh 663 파일의 md5 목록 해시가 eb4ff994 를 git archive 로 푼 것과 같음(9dd6ca975e58).
+- 실행: taehyun 에서 둘을 동시에, nice 10, ~/jane_sim/runner/run_mod_remote_v4th.sh 와 같은 방식(모듈마다 test/ 복사, make -B NODUMP=1). 인자는 COCOTB_TEST_MODULES=test_ds1302_edge 와 COCOTB_TEST_MODULES=test_cbm_iec_edge 만(COCOTB_TESTCASE·FILTER·그 밖의 환경 변수 없음).
+- 기대: test_ds1302_edge 시험 8, 통과 7, skip 1(test_ds1302_edge_count_1000), FAIL 0, make 0. test_cbm_iec_edge 시험 13, 통과 12, skip 1(test_cbm_iec_edge_debug), FAIL 0, make 0.
+- 나머지 19 시험은 x64 와 두 번째 결과가 되며 둘 다 셉니다. 하나라도 기대와 다르면 FAIL 이고, 다시 돌려 덮지 않습니다.
+- 어림(x64 시간 합): ds1302_edge 약 11,100 s, cbm_iec_edge 약 7,700 s. vvp 가 살아 있는지 감시합니다(로그 성장 정지 + 프로세스 없음 = 사망).
+- 증거 폴더: edge_default_8c316b21_20261224(끝나면 만들어 sub3 에게 보냄).

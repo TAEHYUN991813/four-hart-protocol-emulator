@@ -1,0 +1,38 @@
+{
+  "run": "physical_7c40aac",
+  "claims": [
+    "C5",
+    "C6",
+    "C2"
+  ],
+  "proves": "The layout of flow setup 7c40aac meets setup and hold in three corners with no slew or capacitance violation, passes precheck, LVS, routing DRC and antenna checks, and passes test/test.py at gate level.",
+  "date": "2026-11-11T07:48+09:00",
+  "commit": {
+    "id": "7c40aac",
+    "branch": "mem512",
+    "note": "RTL .v files equal to f08b33c"
+  },
+  "artifact": {
+    "kind": "hardened layout",
+    "gds_md5": "cea2e86a9f651f8327f7f3926d20086e",
+    "netlist_md5": "06966f3fe1b2a7bc44973fcb6a4751a7"
+  },
+  "result": {
+    "summary": "setup WNS 2.939 ns (slow), hold WNS 0.094 ns (fast), max slew and cap violations 0, LVS 0, routing DRC 0, antenna 0, utilization 36.8 %, precheck passed, GL test.py 19/19; SRAM input pins setup >= 7.367 ns, hold >= 0.249 ns, slew <= 0.408 ns (limit 0.595)"
+  },
+  "reproduce": "python tt/tt_tool.py --create-user-config --ihp; --harden --ihp; --create-tt-submission --ihp; precheck and make -B GATES=yes in the Tiny Tapeout container",
+  "notes": "STA with the flow's default input and output delays and one RC corner; no SDF simulation in this run.",
+  "files": {
+    "physical_7c40aac/SUMMARY.md": "1ac3439d758d195f0a613db612e2558d8590007cf1366debbc7455141792d4c5",
+    "physical_7c40aac/fast.log": "c980ca028efbcb8b7a294e9009b4b373723ebe98ba25098d26b89674df202b59",
+    "physical_7c40aac/gds.md5": "277cae36b74648e866414ab91d59cfc59e8eda7d616e72f93450568dac3291fc",
+    "physical_7c40aac/gl.log": "0411467f53f6bb3e4f9cd98f8a82b855c94bf0294159d46fd77b99362fde57dd",
+    "physical_7c40aac/metrics_key.txt": "1d5ba2039b2f49e383718aadfacf9237e94f98c8a77c85dbf53f66cfd68bb8be",
+    "physical_7c40aac/precheck_tail.log": "f85b8cbe4e91f26fc0df34a4e3fb9a789750ab1e3e5d0cd3b8863bb8628e24ab",
+    "physical_7c40aac/slow.log": "94a1b260cd0c47e11eed2e5d140b7d3ab833375cfbe10042829ccc071b05b9d2",
+    "physical_7c40aac/sram_paths.tcl": "9e7e786b92e152266dad6a8610cafb4b9997e274bb5ecbeb5b30accabe7d85d2",
+    "physical_7c40aac/summary.txt": "e3bde354875e3668bb052ab39ea1486bb982ad753f9fb70902e61bee519fa615",
+    "physical_7c40aac/typ.log": "4673b10b4583cda3c4fbe5fda1c316589e3e952f159d8132d69c1f9ea7982f0e"
+  },
+  "outside": []
+}

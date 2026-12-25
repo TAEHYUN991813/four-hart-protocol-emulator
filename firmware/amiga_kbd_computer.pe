@@ -1,0 +1,30 @@
+; Amiga 키보드 링크의 컴퓨터 역할: KCLK 상승마다 KDAT를 받아 8비트마다 호스트에 주고 핸드셰이크를 돌려주는 펌웨어
+; SPDX-License-Identifier: Apache-2.0
+; Source: Amiga Hardware Reference Manual, 3rd ed., Appendix G (pp. 357 to 360), p. 251, p. 345.
+; P0 = KCLK (input only), P1 = KDAT (open drain: low or released). Hart 0 of one core.
+; Chip to host: one byte for every eight clocks, bit 7 = up/down flag.
+; 1 tick = 40 ns.
+
+.equ KCLK, 0
+.equ KDAT, 1
+.equ T_WAIT, 625        ; 25 us: the keyboard keeps its last bit on KDAT for about 20 us (p. 358)
+.equ T_HS, 2250         ; 90 us: at least 85 (p. 251), all of them visible for a hold up to 30 us
+
+        ldi r3, 0xFF
+char:   ldi r0, 8
+bit:    waitp KCLK, 0
+        waitp KCLK, 1           ; the rising edge clocks in the data (p. 251)
+        shin r1, KDAT
+        djnz r0, bit
+        xor r1, r3              ; KDAT is active low (p. 358)
+        mov r2, r1              ; r1 = 6-5-4-3-2-1-0-7 (p. 357): rotate right by one
+        shr r2                  ; C = bit 0 = the up/down flag
+        rrc r1
+        txb r1                  ; a full FIFO holds the handshake back, and with it the keyboard
+        tset T_WAIT
+        twait
+        low KDAT                ; handshake (p. 357); clocks during it are not counted, like the
+        tset T_HS               ; 8520, which shifts in only in input mode (p. 345)
+        twait
+        rel KDAT
+        jmp char

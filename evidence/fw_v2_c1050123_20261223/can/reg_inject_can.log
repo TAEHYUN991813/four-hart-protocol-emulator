@@ -1,0 +1,337 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/can_gen_fix3/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/sdf_env/iverilog13/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/can_gen_fix3/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/can_gen_fix3/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/can_gen_fix3/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/can_gen_fix3/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/can_gen_fix3/test/../src/project.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_core.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_pad.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_tickgen.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_hart_regs.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_ffmem.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_rf.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_shm.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_progmem.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_progmem1k.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_fifo.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_capture.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_hostif.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_pel.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_dly.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_dbg.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_mbist.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_mbist_col.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_pblock.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_pulse.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_frule.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_sym.v /home/th/jane_sim/can_gen_fix3/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inject_can COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/sdf_env/iverilog13/bin/vvp -M /home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/sdf_env/py310/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797962121
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inject_can.test_inject_can_clean (1/6)
+                                                            Empty table: one attempt, ACKed; the bits are the specification's frame.
+   180.00ns WARNING  py.warnings                        /home/th/jane_sim/can_gen_fix3/test/test_can_gen.py:229: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(self.dut.p0)
+INJCAN model {'rx': 'ok', 'eof7': False, 'rec': 0, 'state': 0}
+INJCAN clean answer 0x1 log [('0x1', 62)] cnt [0, 0, 0, 0]
+INJCAN clean 0 chip ('0x1', 62) rx ok None None REC 0 state 0
+2097980.00ns INFO     cocotb.regression                  test_inject_can.test_inject_can_clean passed
+2097980.00ns INFO     cocotb.regression                  running test_inject_can.test_inject_can_matrix (2/6)
+                                                             One fault per case, CNT 1, then the clean retransmission: ID, data and CRC bit
+INJCAN model {'rx': 'crc', 'det': 55, 'flag': 'active', 'dom': 0, 'rec': 1, 'state': 0}
+INJCAN model {'rx': 'ok', 'eof7': False, 'rec': 0, 'state': 0}
+INJCAN flip_id answer 0x1 log [('0x82', 56), ('0x1', 62)] cnt [0, 0, 0, 0]
+INJCAN flip_id 0 chip ('0x82', 56) rx crc 55 active REC 1 state 0
+INJCAN flip_id 1 chip ('0x1', 62) rx ok None None REC 0 state 0
+INJCAN model {'rx': 'crc', 'det': 54, 'flag': 'active', 'dom': 0, 'rec': 1, 'state': 0}
+INJCAN model {'rx': 'ok', 'eof7': False, 'rec': 0, 'state': 0}
+INJCAN flip_data answer 0x1 log [('0x82', 55), ('0x1', 62)] cnt [0, 0, 0, 0]
+INJCAN flip_data 0 chip ('0x82', 55) rx crc 54 active REC 1 state 0
+INJCAN flip_data 1 chip ('0x1', 62) rx ok None None REC 0 state 0
+INJCAN model {'rx': 'crc', 'det': 53, 'flag': 'active', 'dom': 0, 'rec': 1, 'state': 0}
+INJCAN model {'rx': 'ok', 'eof7': False, 'rec': 0, 'state': 0}
+INJCAN flip_crc answer 0x1 log [('0x82', 54), ('0x1', 62)] cnt [0, 0, 0, 0]
+INJCAN flip_crc 0 chip ('0x82', 54) rx crc 53 active REC 1 state 0
+INJCAN flip_crc 1 chip ('0x1', 62) rx ok None None REC 0 state 0
+INJCAN model {'rx': 'stuff', 'det': 17, 'flag': 'active', 'dom': 0, 'rec': 1, 'state': 0}
+INJCAN model {'rx': 'ok', 'eof7': False, 'rec': 0, 'state': 0}
+INJCAN stuff answer 0x1 log [('0x84', 18), ('0x1', 62)] cnt [0, 0, 0, 0]
+INJCAN stuff 0 chip ('0x84', 18) rx stuff 17 active REC 1 state 0
+INJCAN stuff 1 chip ('0x1', 62) rx ok None None REC 0 state 0
+INJCAN model {'rx': 'form', 'det': 52, 'flag': 'active', 'dom': 0, 'rec': 1, 'state': 0}
+INJCAN model {'rx': 'ok', 'eof7': False, 'rec': 0, 'state': 0}
+INJCAN form_crcdel answer 0x1 log [('0x82', 54), ('0x1', 62)] cnt [0, 0, 0, 0]
+INJCAN form_crcdel 0 chip ('0x82', 54) rx form 52 active REC 1 state 0
+INJCAN form_crcdel 1 chip ('0x1', 62) rx ok None None REC 0 state 0
+INJCAN model {'rx': 'form', 'det': 54, 'flag': 'active', 'dom': 0, 'rec': 1, 'state': 0}
+INJCAN model {'rx': 'ok', 'eof7': False, 'rec': 0, 'state': 0}
+INJCAN form_ackdel answer 0x1 log [('0x82', 55), ('0x1', 62)] cnt [0, 0, 0, 0]
+INJCAN form_ackdel 0 chip ('0x82', 55) rx form 54 active REC 1 state 0
+INJCAN form_ackdel 1 chip ('0x1', 62) rx ok None None REC 0 state 0
+INJCAN model {'rx': 'form', 'det': 55, 'flag': 'active', 'dom': 0, 'rec': 1, 'state': 0}
+INJCAN model {'rx': 'ok', 'eof7': False, 'rec': 0, 'state': 0}
+INJCAN form_eof1 answer 0x1 log [('0x82', 56), ('0x1', 62)] cnt [0, 0, 0, 0]
+INJCAN form_eof1 0 chip ('0x82', 56) rx form 55 active REC 1 state 0
+INJCAN form_eof1 1 chip ('0x1', 62) rx ok None None REC 0 state 0
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 0, 'rec': 1, 'state': 0}
+INJCAN model {'rx': 'ok', 'eof7': False, 'rec': 0, 'state': 0}
+INJCAN eflag6 answer 0x1 log [('0x84', 27), ('0x1', 62)] cnt [0, 0, 0, 0]
+INJCAN eflag6 0 chip ('0x84', 27) rx stuff 26 active REC 1 state 0
+INJCAN eflag6 1 chip ('0x1', 62) rx ok None None REC 0 state 0
+INJCAN model {'rx': 'ok', 'eof7': True, 'rec': 0, 'state': 0}
+INJCAN form_eof7 answer 0x1 log [('0x1', 62)] cnt [0, 0, 0, 0]
+INJCAN form_eof7 0 chip ('0x1', 62) rx ok None None REC 0 state 0
+22928820.00ns INFO     cocotb.regression                  test_inject_can.test_inject_can_matrix passed
+22928820.00ns INFO     cocotb.regression                  running test_inject_can.test_inject_can_ack (3/6)
+                                                              No receiver ACKs: three attempts end with 'no ACK'; with the ACK type the chip
+INJCAN model {'rx': 'ok', 'eof7': False, 'rec': 0, 'state': 0}
+INJCAN model {'rx': 'ok', 'eof7': False, 'rec': 0, 'state': 0}
+INJCAN model {'rx': 'ok', 'eof7': False, 'rec': 0, 'state': 0}
+INJCAN no_ack answer 0x3 log [('0x3', 62), ('0x3', 62), ('0x3', 62)] cnt [0, 0, 0, 0]
+INJCAN no_ack 0 chip ('0x3', 62) rx ok None None REC 0 state 0
+INJCAN no_ack 1 chip ('0x3', 62) rx ok None None REC 0 state 0
+INJCAN no_ack 2 chip ('0x3', 62) rx ok None None REC 0 state 0
+INJCAN model {'rx': 'ok', 'eof7': False, 'rec': 0, 'state': 0}
+INJCAN ack_own answer 0x1 log [('0x1', 62)] cnt [0, 0, 0, 0]
+INJCAN ack_own 0 chip ('0x1', 62) rx ok None None REC 0 state 0
+27717600.00ns INFO     cocotb.regression                  test_inject_can.test_inject_can_ack passed
+27717600.00ns INFO     cocotb.regression                  running test_inject_can.test_inject_can_passive (4/6)
+                                                              Long error flags (14 dominant bits): REC + 1 (rule 1) + 8 (rule 2) per attempt;
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 9, 'state': 0}
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 18, 'state': 0}
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 27, 'state': 0}
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 36, 'state': 0}
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 45, 'state': 0}
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 54, 'state': 0}
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 63, 'state': 0}
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 72, 'state': 0}
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 81, 'state': 0}
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 90, 'state': 0}
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 99, 'state': 0}
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 108, 'state': 0}
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 117, 'state': 0}
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 126, 'state': 0}
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 135, 'state': 1}
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'passive', 'dom': 2, 'rec': 144, 'state': 1}
+INJCAN model {'rx': 'ok', 'eof7': False, 'rec': 127, 'state': 0}
+INJCAN eflag14 answer 0x1 log [('0x4', 35), ('0x4', 35), ('0x4', 35), ('0x4', 35), ('0x4', 35), ('0x4', 35), ('0x4', 35), ('0x4', 35), ('0x4', 35), ('0x4', 35), ('0x4', 35), ('0x4', 35), ('0x4', 35), ('0x4', 35), ('0x4', 35), ('0x4', 35), ('0x1', 62)] cnt [0, 0, 0, 0]
+INJCAN eflag14 0 chip ('0x4', 35) rx stuff 26 active REC 9 state 0
+INJCAN eflag14 1 chip ('0x4', 35) rx stuff 26 active REC 18 state 0
+INJCAN eflag14 2 chip ('0x4', 35) rx stuff 26 active REC 27 state 0
+INJCAN eflag14 3 chip ('0x4', 35) rx stuff 26 active REC 36 state 0
+INJCAN eflag14 4 chip ('0x4', 35) rx stuff 26 active REC 45 state 0
+INJCAN eflag14 5 chip ('0x4', 35) rx stuff 26 active REC 54 state 0
+INJCAN eflag14 6 chip ('0x4', 35) rx stuff 26 active REC 63 state 0
+INJCAN eflag14 7 chip ('0x4', 35) rx stuff 26 active REC 72 state 0
+INJCAN eflag14 8 chip ('0x4', 35) rx stuff 26 active REC 81 state 0
+INJCAN eflag14 9 chip ('0x4', 35) rx stuff 26 active REC 90 state 0
+INJCAN eflag14 10 chip ('0x4', 35) rx stuff 26 active REC 99 state 0
+INJCAN eflag14 11 chip ('0x4', 35) rx stuff 26 active REC 108 state 0
+INJCAN eflag14 12 chip ('0x4', 35) rx stuff 26 active REC 117 state 0
+INJCAN eflag14 13 chip ('0x4', 35) rx stuff 26 active REC 126 state 0
+INJCAN eflag14 14 chip ('0x4', 35) rx stuff 26 active REC 135 state 1
+INJCAN eflag14 15 chip ('0x4', 35) rx stuff 26 passive REC 144 state 1
+INJCAN eflag14 16 chip ('0x1', 62) rx ok None None REC 127 state 0
+32666400.00ns INFO     cocotb.regression                  test_inject_can.test_inject_can_passive passed
+32666400.00ns INFO     cocotb.regression                  running test_inject_can.test_inject_can_board_plan (5/6)
+                                                              The step sequence planned for the KD240, each step one host start with MAX equal
+INJCAN model {'rx': 'ok', 'eof7': False, 'rec': 0, 'state': 0}
+INJCAN clean_0 answer 0x1 log [('0x1', 62)] cnt [0, 0, 0, 0]
+INJCAN clean_0 0 chip ('0x1', 62) rx ok None None REC 0 state 0
+INJCAN plan clean_0 REC 0 TEC 0 state 0
+INJCAN model {'rx': 'crc', 'det': 55, 'flag': 'active', 'dom': 0, 'rec': 1, 'state': 0}
+INJCAN flip_id answer 0x82 log [('0x82', 56)] cnt [0, 0, 0, 0]
+INJCAN flip_id 0 chip ('0x82', 56) rx crc 55 active REC 1 state 0
+INJCAN plan flip_id REC 1 TEC 0 state 0
+INJCAN model {'rx': 'crc', 'det': 54, 'flag': 'active', 'dom': 0, 'rec': 2, 'state': 0}
+INJCAN flip_data answer 0x82 log [('0x82', 55)] cnt [0, 0, 0, 0]
+INJCAN flip_data 0 chip ('0x82', 55) rx crc 54 active REC 2 state 0
+INJCAN plan flip_data REC 2 TEC 0 state 0
+INJCAN model {'rx': 'crc', 'det': 53, 'flag': 'active', 'dom': 0, 'rec': 3, 'state': 0}
+INJCAN flip_crc answer 0x82 log [('0x82', 54)] cnt [0, 0, 0, 0]
+INJCAN flip_crc 0 chip ('0x82', 54) rx crc 53 active REC 3 state 0
+INJCAN plan flip_crc REC 3 TEC 0 state 0
+INJCAN model {'rx': 'stuff', 'det': 17, 'flag': 'active', 'dom': 0, 'rec': 4, 'state': 0}
+INJCAN stuff answer 0x84 log [('0x84', 18)] cnt [0, 0, 0, 0]
+INJCAN stuff 0 chip ('0x84', 18) rx stuff 17 active REC 4 state 0
+INJCAN plan stuff REC 4 TEC 0 state 0
+INJCAN model {'rx': 'form', 'det': 52, 'flag': 'active', 'dom': 0, 'rec': 5, 'state': 0}
+INJCAN form_crcdel answer 0x82 log [('0x82', 54)] cnt [0, 0, 0, 0]
+INJCAN form_crcdel 0 chip ('0x82', 54) rx form 52 active REC 5 state 0
+INJCAN plan form_crcdel REC 5 TEC 0 state 0
+INJCAN model {'rx': 'form', 'det': 54, 'flag': 'active', 'dom': 0, 'rec': 5, 'state': 0}
+INJCAN form_ackdel answer 0x82 log [('0x82', 55)] cnt [0, 0, 0, 0]
+INJCAN form_ackdel 0 chip ('0x82', 55) rx form 54 active REC 5 state 0
+INJCAN plan form_ackdel REC 5 TEC 0 state 0
+INJCAN model {'rx': 'form', 'det': 55, 'flag': 'active', 'dom': 0, 'rec': 5, 'state': 0}
+INJCAN form_eof1 answer 0x82 log [('0x82', 56)] cnt [0, 0, 0, 0]
+INJCAN form_eof1 0 chip ('0x82', 56) rx form 55 active REC 5 state 0
+INJCAN plan form_eof1 REC 5 TEC 0 state 0
+INJCAN model {'rx': 'ok', 'eof7': True, 'rec': 4, 'state': 0}
+INJCAN form_eof7 answer 0x1 log [('0x1', 62)] cnt [0, 0, 0, 0]
+INJCAN form_eof7 0 chip ('0x1', 62) rx ok None None REC 4 state 0
+INJCAN plan form_eof7 REC 4 TEC 0 state 0
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 0, 'rec': 5, 'state': 0}
+INJCAN eflag6 answer 0x84 log [('0x84', 27)] cnt [0, 0, 0, 0]
+INJCAN eflag6 0 chip ('0x84', 27) rx stuff 26 active REC 5 state 0
+INJCAN plan eflag6 REC 5 TEC 0 state 0
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 14, 'state': 0}
+INJCAN eflag14 answer 0x4 log [('0x4', 35)] cnt [0, 0, 0, 0]
+INJCAN eflag14 0 chip ('0x4', 35) rx stuff 26 active REC 14 state 0
+INJCAN plan eflag14 REC 14 TEC 0 state 0
+INJCAN model {'rx': 'ok', 'eof7': False, 'rec': 13, 'state': 0}
+INJCAN ack_own answer 0x1 log [('0x1', 62)] cnt [0, 0, 0, 0]
+INJCAN ack_own 0 chip ('0x1', 62) rx ok None None REC 13 state 0
+INJCAN plan ack_own REC 13 TEC 0 state 0
+INJCAN model {'rx': 'ok', 'eof7': False, 'rec': 12, 'state': 0}
+INJCAN clean_1 answer 0x1 log [('0x1', 62)] cnt [0, 0, 0, 0]
+INJCAN clean_1 0 chip ('0x1', 62) rx ok None None REC 12 state 0
+INJCAN plan clean_1 REC 12 TEC 0 state 0
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 21, 'state': 0}
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 30, 'state': 0}
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 39, 'state': 0}
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 48, 'state': 0}
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 57, 'state': 0}
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 66, 'state': 0}
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 75, 'state': 0}
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 84, 'state': 0}
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 93, 'state': 0}
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 102, 'state': 0}
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 111, 'state': 0}
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 120, 'state': 0}
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 129, 'state': 1}
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'passive', 'dom': 2, 'rec': 138, 'state': 1}
+INJCAN eflag14_x14 answer 0x4 log [('0x4', 35), ('0x4', 35), ('0x4', 35), ('0x4', 35), ('0x4', 35), ('0x4', 35), ('0x4', 35), ('0x4', 35), ('0x4', 35), ('0x4', 35), ('0x4', 35), ('0x4', 35), ('0x4', 35), ('0x4', 35)] cnt [0, 0, 0, 0]
+INJCAN eflag14_x14 0 chip ('0x4', 35) rx stuff 26 active REC 21 state 0
+INJCAN eflag14_x14 1 chip ('0x4', 35) rx stuff 26 active REC 30 state 0
+INJCAN eflag14_x14 2 chip ('0x4', 35) rx stuff 26 active REC 39 state 0
+INJCAN eflag14_x14 3 chip ('0x4', 35) rx stuff 26 active REC 48 state 0
+INJCAN eflag14_x14 4 chip ('0x4', 35) rx stuff 26 active REC 57 state 0
+INJCAN eflag14_x14 5 chip ('0x4', 35) rx stuff 26 active REC 66 state 0
+INJCAN eflag14_x14 6 chip ('0x4', 35) rx stuff 26 active REC 75 state 0
+INJCAN eflag14_x14 7 chip ('0x4', 35) rx stuff 26 active REC 84 state 0
+INJCAN eflag14_x14 8 chip ('0x4', 35) rx stuff 26 active REC 93 state 0
+INJCAN eflag14_x14 9 chip ('0x4', 35) rx stuff 26 active REC 102 state 0
+INJCAN eflag14_x14 10 chip ('0x4', 35) rx stuff 26 active REC 111 state 0
+INJCAN eflag14_x14 11 chip ('0x4', 35) rx stuff 26 active REC 120 state 0
+INJCAN eflag14_x14 12 chip ('0x4', 35) rx stuff 26 active REC 129 state 1
+INJCAN eflag14_x14 13 chip ('0x4', 35) rx stuff 26 passive REC 138 state 1
+INJCAN plan eflag14_x14 REC 138 TEC 0 state 1
+INJCAN model {'rx': 'ok', 'eof7': False, 'rec': 127, 'state': 0}
+INJCAN clean_2 answer 0x1 log [('0x1', 62)] cnt [0, 0, 0, 0]
+INJCAN clean_2 0 chip ('0x1', 62) rx ok None None REC 127 state 0
+INJCAN plan clean_2 REC 127 TEC 0 state 0
+65485320.00ns INFO     cocotb.regression                  test_inject_can.test_inject_can_board_plan passed
+65485320.00ns INFO     cocotb.regression                  running test_inject_can.test_inject_can_board_plan_r3 (6/6)
+                                                              BOARD_PLAN_R3: as test_inject_can_board_plan up to clean_1, then eflag14 once per step
+INJCAN model {'rx': 'ok', 'eof7': False, 'rec': 0, 'state': 0}
+INJCAN clean_0 answer 0x1 log [('0x1', 62)] cnt [0, 0, 0, 0]
+INJCAN clean_0 0 chip ('0x1', 62) rx ok None None REC 0 state 0
+INJCAN plan clean_0 REC 0 TEC 0 state 0
+INJCAN model {'rx': 'crc', 'det': 55, 'flag': 'active', 'dom': 0, 'rec': 1, 'state': 0}
+INJCAN flip_id answer 0x82 log [('0x82', 56)] cnt [0, 0, 0, 0]
+INJCAN flip_id 0 chip ('0x82', 56) rx crc 55 active REC 1 state 0
+INJCAN plan flip_id REC 1 TEC 0 state 0
+INJCAN model {'rx': 'crc', 'det': 54, 'flag': 'active', 'dom': 0, 'rec': 2, 'state': 0}
+INJCAN flip_data answer 0x82 log [('0x82', 55)] cnt [0, 0, 0, 0]
+INJCAN flip_data 0 chip ('0x82', 55) rx crc 54 active REC 2 state 0
+INJCAN plan flip_data REC 2 TEC 0 state 0
+INJCAN model {'rx': 'crc', 'det': 53, 'flag': 'active', 'dom': 0, 'rec': 3, 'state': 0}
+INJCAN flip_crc answer 0x82 log [('0x82', 54)] cnt [0, 0, 0, 0]
+INJCAN flip_crc 0 chip ('0x82', 54) rx crc 53 active REC 3 state 0
+INJCAN plan flip_crc REC 3 TEC 0 state 0
+INJCAN model {'rx': 'stuff', 'det': 17, 'flag': 'active', 'dom': 0, 'rec': 4, 'state': 0}
+INJCAN stuff answer 0x84 log [('0x84', 18)] cnt [0, 0, 0, 0]
+INJCAN stuff 0 chip ('0x84', 18) rx stuff 17 active REC 4 state 0
+INJCAN plan stuff REC 4 TEC 0 state 0
+INJCAN model {'rx': 'form', 'det': 52, 'flag': 'active', 'dom': 0, 'rec': 5, 'state': 0}
+INJCAN form_crcdel answer 0x82 log [('0x82', 54)] cnt [0, 0, 0, 0]
+INJCAN form_crcdel 0 chip ('0x82', 54) rx form 52 active REC 5 state 0
+INJCAN plan form_crcdel REC 5 TEC 0 state 0
+INJCAN model {'rx': 'form', 'det': 54, 'flag': 'active', 'dom': 0, 'rec': 5, 'state': 0}
+INJCAN form_ackdel answer 0x82 log [('0x82', 55)] cnt [0, 0, 0, 0]
+INJCAN form_ackdel 0 chip ('0x82', 55) rx form 54 active REC 5 state 0
+INJCAN plan form_ackdel REC 5 TEC 0 state 0
+INJCAN model {'rx': 'form', 'det': 55, 'flag': 'active', 'dom': 0, 'rec': 5, 'state': 0}
+INJCAN form_eof1 answer 0x82 log [('0x82', 56)] cnt [0, 0, 0, 0]
+INJCAN form_eof1 0 chip ('0x82', 56) rx form 55 active REC 5 state 0
+INJCAN plan form_eof1 REC 5 TEC 0 state 0
+INJCAN model {'rx': 'ok', 'eof7': True, 'rec': 4, 'state': 0}
+INJCAN form_eof7 answer 0x1 log [('0x1', 62)] cnt [0, 0, 0, 0]
+INJCAN form_eof7 0 chip ('0x1', 62) rx ok None None REC 4 state 0
+INJCAN plan form_eof7 REC 4 TEC 0 state 0
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 0, 'rec': 5, 'state': 0}
+INJCAN eflag6 answer 0x84 log [('0x84', 27)] cnt [0, 0, 0, 0]
+INJCAN eflag6 0 chip ('0x84', 27) rx stuff 26 active REC 5 state 0
+INJCAN plan eflag6 REC 5 TEC 0 state 0
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 14, 'state': 0}
+INJCAN eflag14 answer 0x4 log [('0x4', 35)] cnt [0, 0, 0, 0]
+INJCAN eflag14 0 chip ('0x4', 35) rx stuff 26 active REC 14 state 0
+INJCAN plan eflag14 REC 14 TEC 0 state 0
+INJCAN model {'rx': 'ok', 'eof7': False, 'rec': 13, 'state': 0}
+INJCAN ack_own answer 0x1 log [('0x1', 62)] cnt [0, 0, 0, 0]
+INJCAN ack_own 0 chip ('0x1', 62) rx ok None None REC 13 state 0
+INJCAN plan ack_own REC 13 TEC 0 state 0
+INJCAN model {'rx': 'ok', 'eof7': False, 'rec': 12, 'state': 0}
+INJCAN clean_1 answer 0x1 log [('0x1', 62)] cnt [0, 0, 0, 0]
+INJCAN clean_1 0 chip ('0x1', 62) rx ok None None REC 12 state 0
+INJCAN plan clean_1 REC 12 TEC 0 state 0
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 21, 'state': 0}
+INJCAN eflag14_a01 answer 0x4 log [('0x4', 35)] cnt [0, 0, 0, 0]
+INJCAN eflag14_a01 0 chip ('0x4', 35) rx stuff 26 active REC 21 state 0
+INJCAN plan eflag14_a01 REC 21 TEC 0 state 0
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 30, 'state': 0}
+INJCAN eflag14_a02 answer 0x4 log [('0x4', 35)] cnt [0, 0, 0, 0]
+INJCAN eflag14_a02 0 chip ('0x4', 35) rx stuff 26 active REC 30 state 0
+INJCAN plan eflag14_a02 REC 30 TEC 0 state 0
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 39, 'state': 0}
+INJCAN eflag14_a03 answer 0x4 log [('0x4', 35)] cnt [0, 0, 0, 0]
+INJCAN eflag14_a03 0 chip ('0x4', 35) rx stuff 26 active REC 39 state 0
+INJCAN plan eflag14_a03 REC 39 TEC 0 state 0
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 48, 'state': 0}
+INJCAN eflag14_a04 answer 0x4 log [('0x4', 35)] cnt [0, 0, 0, 0]
+INJCAN eflag14_a04 0 chip ('0x4', 35) rx stuff 26 active REC 48 state 0
+INJCAN plan eflag14_a04 REC 48 TEC 0 state 0
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 57, 'state': 0}
+INJCAN eflag14_a05 answer 0x4 log [('0x4', 35)] cnt [0, 0, 0, 0]
+INJCAN eflag14_a05 0 chip ('0x4', 35) rx stuff 26 active REC 57 state 0
+INJCAN plan eflag14_a05 REC 57 TEC 0 state 0
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 66, 'state': 0}
+INJCAN eflag14_a06 answer 0x4 log [('0x4', 35)] cnt [0, 0, 0, 0]
+INJCAN eflag14_a06 0 chip ('0x4', 35) rx stuff 26 active REC 66 state 0
+INJCAN plan eflag14_a06 REC 66 TEC 0 state 0
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 75, 'state': 0}
+INJCAN eflag14_a07 answer 0x4 log [('0x4', 35)] cnt [0, 0, 0, 0]
+INJCAN eflag14_a07 0 chip ('0x4', 35) rx stuff 26 active REC 75 state 0
+INJCAN plan eflag14_a07 REC 75 TEC 0 state 0
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 84, 'state': 0}
+INJCAN eflag14_a08 answer 0x4 log [('0x4', 35)] cnt [0, 0, 0, 0]
+INJCAN eflag14_a08 0 chip ('0x4', 35) rx stuff 26 active REC 84 state 0
+INJCAN plan eflag14_a08 REC 84 TEC 0 state 0
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 93, 'state': 0}
+INJCAN eflag14_a09 answer 0x4 log [('0x4', 35)] cnt [0, 0, 0, 0]
+INJCAN eflag14_a09 0 chip ('0x4', 35) rx stuff 26 active REC 93 state 0
+INJCAN plan eflag14_a09 REC 93 TEC 0 state 0
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 102, 'state': 0}
+INJCAN eflag14_a10 answer 0x4 log [('0x4', 35)] cnt [0, 0, 0, 0]
+INJCAN eflag14_a10 0 chip ('0x4', 35) rx stuff 26 active REC 102 state 0
+INJCAN plan eflag14_a10 REC 102 TEC 0 state 0
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 111, 'state': 0}
+INJCAN eflag14_a11 answer 0x4 log [('0x4', 35)] cnt [0, 0, 0, 0]
+INJCAN eflag14_a11 0 chip ('0x4', 35) rx stuff 26 active REC 111 state 0
+INJCAN plan eflag14_a11 REC 111 TEC 0 state 0
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 120, 'state': 0}
+INJCAN eflag14_a12 answer 0x4 log [('0x4', 35)] cnt [0, 0, 0, 0]
+INJCAN eflag14_a12 0 chip ('0x4', 35) rx stuff 26 active REC 120 state 0
+INJCAN plan eflag14_a12 REC 120 TEC 0 state 0
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'active', 'dom': 2, 'rec': 129, 'state': 1}
+INJCAN eflag14_a13 answer 0x4 log [('0x4', 35)] cnt [0, 0, 0, 0]
+INJCAN eflag14_a13 0 chip ('0x4', 35) rx stuff 26 active REC 129 state 1
+INJCAN plan eflag14_a13 REC 129 TEC 0 state 1
+INJCAN model {'rx': 'stuff', 'det': 26, 'flag': 'passive', 'dom': 2, 'rec': 138, 'state': 1}
+INJCAN eflag14_a14 answer 0x4 log [('0x4', 35)] cnt [0, 0, 0, 0]
+INJCAN eflag14_a14 0 chip ('0x4', 35) rx stuff 26 passive REC 138 state 1
+INJCAN plan eflag14_a14 REC 138 TEC 0 state 1
+INJCAN model {'rx': 'ok', 'eof7': False, 'rec': 127, 'state': 0}
+INJCAN clean_2 answer 0x1 log [('0x1', 62)] cnt [0, 0, 0, 0]
+INJCAN clean_2 0 chip ('0x1', 62) rx ok None None REC 127 state 0
+INJCAN plan clean_2 REC 127 TEC 0 state 0
+121203180.00ns INFO     cocotb.regression                  test_inject_can.test_inject_can_board_plan_r3 passed
+121203180.00ns INFO     cocotb.regression                  *******************************************************************************************************
+                                                           ** TEST                                           STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                           *******************************************************************************************************
+                                                           ** test_inject_can.test_inject_can_clean           PASS     2097980.00          29.49      71141.28  **
+                                                           ** test_inject_can.test_inject_can_matrix          PASS    20830840.00         384.20      54218.58  **
+                                                           ** test_inject_can.test_inject_can_ack             PASS     4788780.00          78.52      60985.17  **
+                                                           ** test_inject_can.test_inject_can_passive         PASS     4948800.00          80.71      61315.27  **
+                                                           ** test_inject_can.test_inject_can_board_plan      PASS    32818920.00         616.73      53214.11  **
+                                                           ** test_inject_can.test_inject_can_board_plan_r3   PASS    55717860.00        1054.53      52836.79  **
+                                                           *******************************************************************************************************
+                                                           ** TESTS=6 PASS=6 FAIL=0 SKIP=0                           121203180.00        2244.20      54007.37  **
+                                                           *******************************************************************************************************
+make[1]: Leaving directory '/home/th/jane_sim/can_gen_fix3/test'

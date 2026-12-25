@@ -1,0 +1,14 @@
+2026-12-24 23:32:06, written by the director after the run. No file of the run was changed.
+
+The pin gate after this run printed PIN_CHANGED J87-5(pd) J87-4(pd) (pin_gate_20261224/runs/232901_gate). It is not a change of
+the wiring. The director started the next board runner (k3b_v4_rep, 23:29:39) while this runner's last step was still reading pins:
+
+  23:29:43  this run's gate loads the pull-down health bit (gen 37)
+  23:29:49  the next runner's gate loads the pull-up health bit (gen 38) over it
+  23:29:53  this run's gate reads "pd" ff9f,ff9f,ff9f, the value of the pull-up bit
+  23:30:22  the next runner's gate loads the pull-down bit again (gen 40)
+  23:30:34  it reads pd db9f,db9f,db9f: GATE_OK, the same as before this run (232939_gate)
+
+So the valid reading of the pins after this run is the one of 232939_gate. The judged results of this run were complete before
+23:29:01 (CF_ADD3 line, RTL_REV and G474_RESTORE OK in RESULT_lines.txt), so the overlap does not touch them.
+What the director did wrong: it took "no owner file and G474_RESTORE OK" as the end of the run; the end is CF_BOARD_DONE.

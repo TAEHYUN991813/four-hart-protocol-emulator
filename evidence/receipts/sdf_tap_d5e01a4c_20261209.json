@@ -1,0 +1,65 @@
+{
+  "run": "sdf_tap_d5e01a4c_20261209",
+  "claims": [
+    "C5"
+  ],
+  "proves": "The final netlist of the submitted design (MD5 d5e01a4c), annotated with the SDF of each of its three signoff corners, passes the two SDF-only delay line tests of test/test_dly.py in each corner; the fine-edge USB full-speed test of the Protocol Block firmware (test_usb_fs_fw_fine_sdf_pb) passes in the fast and typ corners and fails in the slow corner on the test's own 1.0 ns bound.",
+  "date": "2026-12-09",
+  "commit": {
+    "id": "1b250683",
+    "branch": "submission candidate",
+    "note": "src/ tree a5e5cff8. The runs were prepared from the checkout of 02469ed2, a measurement commit with the same src/ tree (a5e5cff8) that is not in the history of the submission repository; the MD5 of every file of src/ and of test/test_dly.py, test/test_usb_fs.py, test/dly_sdf.py, test/sdf_for_icarus.py and firmware/usb_fs_pb.pe in the remote run folder equals that of the tree (src/ also holds config_merged.json and user_config.json, written by the hardening flow)."
+  },
+  "artifact": {
+    "kind": "hardened netlist with SDF",
+    "netlist_md5": "d5e01a4c140592a61ab519767d3e6b2b",
+    "converted_sdf_md5": {
+      "fast": "3a368301cf024dd9e652f159e94c5d08",
+      "typ": "9d7c7845eb1616e3871c8e6212d12437",
+      "slow": "717410e3dd3b300023fa833465410046"
+    },
+    "simulator": "Icarus Verilog 13 (v13_0 built from source) and cocotb on a remote Linux machine, without the container"
+  },
+  "result": {
+    "summary": "test_dly SDF tests 2/2 in fast, typ and slow; mean per tap on the eight input lines 508.8 to 533.5 ps (fast), 742.9 to 792.1 ps (typ), 1,175.7 to 1,267.0 ps (slow). test_usb_fs_fw_fine_sdf_pb: fast PASS (consecutive 0.475 ns, paired 0.450 ns), typ PASS (0.679, 0.640 ns), slow FAIL (1.072, 1.146 ns over the test's bound of 1.0 ns, test/test_usb_fs.py line 661). Every run SDF errors 0.",
+    "runs": 6,
+    "fail": 1
+  },
+  "reproduce": "FLOW=<hardening run folder of d5e01a4c> test/run_sdf_gl.sh <fast|typ|slow> test_dly test_dly_sdf, and test/run_sdf_gl.sh <corner> test_usb_fs test_usb_fs_fw_fine_sdf_pb. These runs used a wrapper that does the preparation of run_sdf_gl.sh (lines 40 to 84) on this PC and the simulation on the remote machine; the wrapper is outside the repository.",
+  "notes": "Icarus Verilog does not evaluate the timing checks of the cells. Each folder is one invocation: run.log.xz (the whole log, compressed; remote_facts.txt has the SHA-256 and size of each log before compression, the MD5 of the converted SDF and the exit file of the run), results.xml, convert.txt (what test/sdf_for_icarus.py changed in the SDF) and netlist.md5. summary.txt is the last line the wrapper wrote per run. measured_lines.txt is grep -E 'DLY SDF corner|USBFS FW FINE SDF|AssertionError: |TESTS=' over the six logs, each line prefixed with its folder; tap_summary.txt gives, per corner, the smallest and largest of the eight 'ps per tap' values of the input lines and the smallest and largest tap step in those lines. The annotated netlist and the converted SDF (28 MB each) are outside the repository. line_table.txt gives, per corner and line kind (output, enable, input; rise and fall), the smallest and largest ps per tap of the four pins, the smallest and largest tap step and the smallest and largest difference between tap 0 and the bypass, read from the lines of measured_lines.txt of the two test_dly runs; it adds nothing the logs do not hold.",
+  "files": {
+    "sdf_tap_d5e01a4c_20261209/fast_test_dly_20000_test_dly_sdf/convert.txt": "ee7743c33df1eed577daedb777ae32eecd0867820c4c8068af78bed681761abf",
+    "sdf_tap_d5e01a4c_20261209/fast_test_dly_20000_test_dly_sdf/netlist.md5": "a325098e038bd642e2bddb603c286b03ccf7ebc2b698bc6c153f273e8ae1c81b",
+    "sdf_tap_d5e01a4c_20261209/fast_test_dly_20000_test_dly_sdf/results.xml": "fcc365c0947bcc772b7bfb3781cb59c8fdef28a73f66f6a811a105952bde17c2",
+    "sdf_tap_d5e01a4c_20261209/fast_test_dly_20000_test_dly_sdf/run.log.xz": "bf300368442e83226983828ed31bf02c9556c2cf403d762a243ac14adcf9e07a",
+    "sdf_tap_d5e01a4c_20261209/fast_test_usb_fs_20000_test_usb_fs_fw_fine_sdf_pb/convert.txt": "ee7743c33df1eed577daedb777ae32eecd0867820c4c8068af78bed681761abf",
+    "sdf_tap_d5e01a4c_20261209/fast_test_usb_fs_20000_test_usb_fs_fw_fine_sdf_pb/netlist.md5": "a325098e038bd642e2bddb603c286b03ccf7ebc2b698bc6c153f273e8ae1c81b",
+    "sdf_tap_d5e01a4c_20261209/fast_test_usb_fs_20000_test_usb_fs_fw_fine_sdf_pb/results.xml": "bcf18339055a5575b4d9e6356abb506386750426f4994d8d5bdc25a6b45121f0",
+    "sdf_tap_d5e01a4c_20261209/fast_test_usb_fs_20000_test_usb_fs_fw_fine_sdf_pb/run.log.xz": "a473806b04519c04ad9935a9e1a8921d61255cf406a3108b5fd67622e48326e8",
+    "sdf_tap_d5e01a4c_20261209/line_table.txt": "f175686605a913f6e94f42fedd7ac6065422a52466306ea89dda93d0aadffe55",
+    "sdf_tap_d5e01a4c_20261209/measured_lines.txt": "ddad86642b5b832c449e77d31405e9570c87d4cd31207410efadc313d6f4d878",
+    "sdf_tap_d5e01a4c_20261209/remote_facts.txt": "a1c8584ce25a87694d870155f1d18d748584465904fe48fea9d2a079811fe9a6",
+    "sdf_tap_d5e01a4c_20261209/slow_test_dly_20000_test_dly_sdf/convert.txt": "5f4604c278ce92842dba1c6b18816907dd6e7234c43fdddbce36731b6ae69ec3",
+    "sdf_tap_d5e01a4c_20261209/slow_test_dly_20000_test_dly_sdf/netlist.md5": "a325098e038bd642e2bddb603c286b03ccf7ebc2b698bc6c153f273e8ae1c81b",
+    "sdf_tap_d5e01a4c_20261209/slow_test_dly_20000_test_dly_sdf/results.xml": "33097f3016322c492d4b19ba1d250029bd64984589cb94bb15bcdb197edace01",
+    "sdf_tap_d5e01a4c_20261209/slow_test_dly_20000_test_dly_sdf/run.log.xz": "32ca5ce54b730b2088917ff9b88acb9e7fb8f82d8db483d040b4b05cbc8a15e3",
+    "sdf_tap_d5e01a4c_20261209/slow_test_usb_fs_20000_test_usb_fs_fw_fine_sdf_pb/convert.txt": "5f4604c278ce92842dba1c6b18816907dd6e7234c43fdddbce36731b6ae69ec3",
+    "sdf_tap_d5e01a4c_20261209/slow_test_usb_fs_20000_test_usb_fs_fw_fine_sdf_pb/netlist.md5": "a325098e038bd642e2bddb603c286b03ccf7ebc2b698bc6c153f273e8ae1c81b",
+    "sdf_tap_d5e01a4c_20261209/slow_test_usb_fs_20000_test_usb_fs_fw_fine_sdf_pb/results.xml": "c2fdefd776b7e56692e4ccbc001643bab6403e5556202fb96557a48db2cc5af3",
+    "sdf_tap_d5e01a4c_20261209/slow_test_usb_fs_20000_test_usb_fs_fw_fine_sdf_pb/run.log.xz": "c14bbecfa1a8b34200c0c9a22ae7efed04ec67f6c6e7dd1e56ff4ebdd6586c58",
+    "sdf_tap_d5e01a4c_20261209/summary.txt": "8ba2067ac46aaf38eec9889a647fcc04087eb318e355f4fe8b6ece2d9756b54d",
+    "sdf_tap_d5e01a4c_20261209/tap_summary.txt": "b5c50c4fcf9c4e7df46e2d14a63a0973d816ff6a2925c0a869f6a790dbc4fe5f",
+    "sdf_tap_d5e01a4c_20261209/typ_test_dly_20000_test_dly_sdf/convert.txt": "719bde50ab06d5bf13113b30b1292321c2f51a20264eb3f71074f30932da3b84",
+    "sdf_tap_d5e01a4c_20261209/typ_test_dly_20000_test_dly_sdf/netlist.md5": "a325098e038bd642e2bddb603c286b03ccf7ebc2b698bc6c153f273e8ae1c81b",
+    "sdf_tap_d5e01a4c_20261209/typ_test_dly_20000_test_dly_sdf/results.xml": "aba06989c5c2493e24f3d13af737140cdfa0b327f58a2b93e06ace6cdb44801a",
+    "sdf_tap_d5e01a4c_20261209/typ_test_dly_20000_test_dly_sdf/run.log.xz": "941e4c4f05e54b22e29eae7178c14c14e375d26fa5100ed700d6f814f8e30bb8",
+    "sdf_tap_d5e01a4c_20261209/typ_test_usb_fs_20000_test_usb_fs_fw_fine_sdf_pb/convert.txt": "719bde50ab06d5bf13113b30b1292321c2f51a20264eb3f71074f30932da3b84",
+    "sdf_tap_d5e01a4c_20261209/typ_test_usb_fs_20000_test_usb_fs_fw_fine_sdf_pb/netlist.md5": "a325098e038bd642e2bddb603c286b03ccf7ebc2b698bc6c153f273e8ae1c81b",
+    "sdf_tap_d5e01a4c_20261209/typ_test_usb_fs_20000_test_usb_fs_fw_fine_sdf_pb/results.xml": "513c09d66aa43b13e811923fdaf60c2991076ef3360fbd61a4a80646f75d3970",
+    "sdf_tap_d5e01a4c_20261209/typ_test_usb_fs_20000_test_usb_fs_fw_fine_sdf_pb/run.log.xz": "7a9c2af3314b018a2a3d39d9f8e128799f4ea02a8b5763f1a7f2d2c664e6bbb9"
+  },
+  "outside": [
+    "the annotated netlist and converted SDF of each run (remote machine)",
+    "the wrapper script that ran the simulations on the remote machine"
+  ]
+}

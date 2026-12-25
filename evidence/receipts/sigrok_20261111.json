@@ -1,0 +1,125 @@
+{
+  "run": "sigrok_20261111",
+  "claims": [
+    "C2",
+    "C7"
+  ],
+  "proves": "Pins of 22 cocotb tests and of two ZCU104 ILA captures decode the same in sigrok's libsigrokdecode as in our own models: 21 of 22 protocols byte for byte (WS2812B differs by the decoder's 50 % duty rule), board 10 of 10; 5 of 5 broken waveforms are flagged.",
+  "date": "2026-11-11T19:46+09:00 to 21:55 (simulations), 22:04 (report)",
+  "commit": {
+    "id": "647bf73",
+    "branch": "verif2",
+    "note": "simulations ran on the tree of f79efff plus the new test files; src/*.v equal to f08b33c"
+  },
+  "artifact": {
+    "kind": "RTL simulation pin logs and FPGA ILA captures",
+    "decoder": "sigrok-cli 0.7.2, libsigrok 0.5.2, libsigrokdecode 0.5.3 (Ubuntu jammy)",
+    "simulator": "Icarus Verilog 11.0, cocotb 2.0.1",
+    "board_bits": {
+      "1110e": {
+        "md5": "29e5cb13fae62ffaec170252ece85edc"
+      },
+      "int1_1111": {
+        "md5": "a1f769ad3c63f665133b333a7e924b97",
+        "commit": "6401a6c (int1)"
+      }
+    }
+  },
+  "result": {
+    "summary": "report.txt: SIGROK_JUDGE PASS; 21 of 22 protocols agree, board 10 of 10, controls 5 of 5 flagged, CAN control informational (decoder has no CRC check)"
+  },
+  "reproduce": "python3 tools/sigrok_judge.py all <cases> --work <dir> --ila evidence/board_1110e_selftest/ila <int1 ila dir> (with --rerun the tests run again; without it, copy cases/ into <dir> and the report is rebuilt from the logs)",
+  "notes": "cases/<case>/ holds the edge log, the cocotb log and results.xml of each run. The MDIO case also needs the FST dump, kept outside (see outside).",
+  "outside": [
+    {
+      "path": "scratchpad verif2/sim/mdio/tb.fst (FST dump of test_mdio_sta)",
+      "size": 1933727,
+      "sha256": "82c39c084b5cd04974bb21275035039b25de9a5633d1a77590952e1c96c0e80b"
+    },
+    {
+      "path": "02_FPGA_BUILD/ila_results_int1_1111/zcu_uart.csv",
+      "size": 797250,
+      "sha256": "ca827f573aaf22292ed51b8293b93b84d68618c751a6abea786d5b3e06a1218a"
+    },
+    {
+      "path": "02_FPGA_BUILD/ila_results_int1_1111/zcu_spi.csv",
+      "size": 797250,
+      "sha256": "da9d21875d37b3f4a75e7a158176ad54be55ccc0480cf8b349d41c9508b7a2cd"
+    },
+    {
+      "path": "02_FPGA_BUILD/ila_results_int1_1111/zcu_i2c.csv",
+      "size": 797250,
+      "sha256": "366d5fb89f637c413868aced697c198d0221d72cb174503effd43ce63827aeb8"
+    }
+  ],
+  "files": {
+    "sigrok_20261111/cases/can/edges.log": "9b1305fda816997ca829f8c87344a6e45a8ee0863fcb07ada8e660b09f7f5a0c",
+    "sigrok_20261111/cases/can/results.xml": "c328ce59db169176ab49676d263a2c5d784cf472deb2c939735745dd00e6ec28",
+    "sigrok_20261111/cases/can/sim.log": "87c044f2ddea93ffd0bffcbfc7399c8d77faf457b5f5901aa7fe2418462ce668",
+    "sigrok_20261111/cases/cec/edges.log": "ce3d0e6fd83d34ae8c0a9e3913de8784b1ef1bee76604e8536beadb673bf49aa",
+    "sigrok_20261111/cases/cec/results.xml": "d3a1be118002242e0188e15f1a42e85df7b6e88afdb178281cacd7c12ee5d222",
+    "sigrok_20261111/cases/cec/sim.log": "31992ca5e7f7891df4834c2dd0fafaf393a5ba8cacf3ba2746f33e39cfd52c94",
+    "sigrok_20261111/cases/dali/edges.log": "0723e94c6a4fb021beed8e1535964beb89c8af12c76041acf17b7363496cd1ce",
+    "sigrok_20261111/cases/dali/results.xml": "62c4dbb31bfbcd9729f23f1c5c6bef0e435d6e015d6cb3487f3932741f7d9d10",
+    "sigrok_20261111/cases/dali/sim.log": "9143e79b6fd74a47be0748412e1d70d4928bfc53a5f06cbaf202f900386d001d",
+    "sigrok_20261111/cases/dmx/edges.log": "788b0fee15786e9a0be3dce0db331ae580551b1420450f297e747a73befa64e5",
+    "sigrok_20261111/cases/dmx/results.xml": "0d2178ba0e916a56c29b23b8accef72ff05b5ab090b22d53024eddcdcbc84196",
+    "sigrok_20261111/cases/dmx/sim.log": "d8706bce1dd2fbc9460646f6c9d44d3d26c3e147d82c8ff132569a55a2e75191",
+    "sigrok_20261111/cases/eeprom/edges.log": "90178569ca62e01455bda195f97cb3102d044d06748ce0a52c4a2748db7dacf8",
+    "sigrok_20261111/cases/eeprom/results.xml": "f354baa0fe69095ee6ebdfe98ad918420e3625204212b229046be318b726e3d0",
+    "sigrok_20261111/cases/eeprom/sim.log": "576d269ebac6ff2c6180d5e21e10244ed7cd4b28cb7ab8ac9b1a9b433c1c7fc1",
+    "sigrok_20261111/cases/i2c/edges.log": "1d2f6fff84de5f2aa5dc5b39d083f2bab4e7c3958a26e4c5febf189ef3c0f546",
+    "sigrok_20261111/cases/i2c/results.xml": "48a94d842ced39aece0aa99b30781db14a2fa0562e8f1613f1717fbebf9f0d75",
+    "sigrok_20261111/cases/i2c/sim.log": "3813a33b24d9e46bee4b311426f66a33ce8934aab9ce4bbcd8f13f05e93d7e65",
+    "sigrok_20261111/cases/jtag/edges.log": "22792022e39fbc6b851b196b8daea2a70117c7ef5e79f75c87d4484837ba382f",
+    "sigrok_20261111/cases/jtag/results.xml": "87696d90a8aa957b9bca04a26a28db0f5a200760cdfe3b52e8054ac6d631f2c6",
+    "sigrok_20261111/cases/jtag/sim.log": "8491556a8b2e4d305f0efa005424a346814b62c3aadb5418d1e645fa0f7b61ed",
+    "sigrok_20261111/cases/lin/edges.log": "dd85bea4c4693ccfdba7934fd4f6b86c93d19bb490a444094366f629cf49e1a6",
+    "sigrok_20261111/cases/lin/results.xml": "81c47abd3e65342203406e360c09448ac399453712dc9686862e285ce6c815e4",
+    "sigrok_20261111/cases/lin/sim.log": "8072dee8bb9b8512846ab1d7f1067afcd3e2d440a1d0725e58e7f078ebd295de",
+    "sigrok_20261111/cases/mdio/edges.log": "35d0872359845cd3ade481e0d8966e3f7637a1a1c7fdfbfa65851cc3a07d6f7b",
+    "sigrok_20261111/cases/mdio/results.xml": "7d9fc00ef9f60a9ef5a5271130185557718685fabe621f97bde147dfb87adffc",
+    "sigrok_20261111/cases/mdio/sim.log": "f053ca1d9a274ff39e6114968a42f35616ad5bac1238f5da14a32c8c35fc4eae",
+    "sigrok_20261111/cases/midi/edges.log": "a53b9ea268e8ca54f3603645cb6f86b71accf7f496cca4350f49eabf22bcbd85",
+    "sigrok_20261111/cases/midi/results.xml": "45e57ef673a9f0329a2b88d7174b7bfd30936385e6c26315835f8a9ef772421a",
+    "sigrok_20261111/cases/midi/sim.log": "585a864d083d5e84b80a57810053730b1bb95bd70425b76c16e13a2891099eea",
+    "sigrok_20261111/cases/modbus/edges.log": "9e9b5f4d34caaac059ce1d4e1dd07730cfa5436e33bb96ccd4505e26fe49229c",
+    "sigrok_20261111/cases/modbus/results.xml": "331775102dc41550d4465f78e409c5915cd619c2de4c9d1ae2fe84d7f7daa5a7",
+    "sigrok_20261111/cases/modbus/sim.log": "b1c29a32fc1abcbe89d86186d9c327e972d1d66048b2ecf1f9bae58308534bf4",
+    "sigrok_20261111/cases/nec/edges.log": "8574ad765a3340a3471e64ef082f20c8927de6560b9a02b88257fe3c3e655308",
+    "sigrok_20261111/cases/nec/results.xml": "d89026977a2116200b284c4d7f15ff6ae1facc8e3743b6b23a992fa52f7f8949",
+    "sigrok_20261111/cases/nec/sim.log": "ac421189d936e9a68147e3a215d9ad58f0c36448723f94d71d34b6d2ec98d657",
+    "sigrok_20261111/cases/onewire/edges.log": "7db91e7b3cdee7f38c6aa4f3daecea094dabe83433158ceeed8711228e6172b5",
+    "sigrok_20261111/cases/onewire/results.xml": "8109ccbc4ca816def63da5eca6e8bd0b4cabd05488b36f65bc5df06a670834c2",
+    "sigrok_20261111/cases/onewire/sim.log": "c86f27c994b3df48bf165cf4150b72becc922e0bdb7a1d735a0c4edd24fe9e0f",
+    "sigrok_20261111/cases/ps2/edges.log": "40823843c3c6dddb310b80b06c4d009774aa274e874a447875ad9fbd505bcac4",
+    "sigrok_20261111/cases/ps2/results.xml": "1dbb3359445bd1224941aed9d3198dfa3a03d0e9c00c0657418b30d33c6d8e0e",
+    "sigrok_20261111/cases/ps2/sim.log": "b34b8e8994a0e7307f9b1fee8a2ca9a1a4e39a504ae0900a60c07cd0f49b95a4",
+    "sigrok_20261111/cases/rc5/edges.log": "afca92cfd992658b0529a71389e72a643349df48ca0fd117e7537e8ba97b6030",
+    "sigrok_20261111/cases/rc5/results.xml": "d4d69e766808d76e11996a2ac428f2eb15eb4b4df2ab6ae6c7c817ff99d99fa0",
+    "sigrok_20261111/cases/rc5/sim.log": "8debc4acf6ec076b2279616903eebac12642cdac45aed547c3e26fa39467a6e5",
+    "sigrok_20261111/cases/spi/edges.log": "8bf9141963fb857fb952c48777a6c7267f2a5317d7d450b6a89df32d4a3ff8f8",
+    "sigrok_20261111/cases/spi/results.xml": "4a9fa62eaffec5d45e86f5e5be69efd81ea8d54687bd9df71281ace810612919",
+    "sigrok_20261111/cases/spi/sim.log": "6eb51d23a1912ce4dcd295dacb30ac4aae7b384086ecaf7732e47ab770b60ee2",
+    "sigrok_20261111/cases/swd/edges.log": "af8e057594ce0b7d71f6b4ddeffd042d9c90a350627e22b2369b9f4e755f266d",
+    "sigrok_20261111/cases/swd/results.xml": "0da0e8bc79ffd90ebcc5bc9029aa8bcfee807c9f60dd4433a6c2ee12c4a5ea4f",
+    "sigrok_20261111/cases/swd/sim.log": "bf682166958559194fd4996cd5c9c85f9a0f6dddf1ad3f39d2970ed959fd090a",
+    "sigrok_20261111/cases/uart/edges.log": "b46ed7b5e607c7a5551e884843624b6163ea7ccd2cc683d843e4fbbe1e297635",
+    "sigrok_20261111/cases/uart/results.xml": "a607af56e5c7d70f0f6d31dd8a9f0009f5baed11f7a97dc271344a81d4252961",
+    "sigrok_20261111/cases/uart/sim.log": "d3d17c2d718d220aaed6df87ceb3c20f4bedc323b4140452defd97a5f7036fa8",
+    "sigrok_20261111/cases/usb/edges.log": "4b2e19b02f30c13b9e06e5b09452e8192589dc4172323a1c1c511b69b423199a",
+    "sigrok_20261111/cases/usb/results.xml": "9a797a078413c4f10c949678e12cf2bbe0dd102a3d36bab2c0c5decd40535617",
+    "sigrok_20261111/cases/usb/sim.log": "f0ea20e994e9fc81a385787552958e1ebec2ef4570e7146d9ff9ce796e492922",
+    "sigrok_20261111/cases/w25q/edges.log": "4bd53b5b543a8b29aeaaaac5f319ef1c914f5ef2d2af675c06193100d03e3be0",
+    "sigrok_20261111/cases/w25q/results.xml": "a9bfa90df7d151d684f05d7e42c8d7dc25fa23e50d56deb6f19f6ad478df3cd5",
+    "sigrok_20261111/cases/w25q/sim.log": "d58f291fc6f9deb38b6c1044a2075701baa916ab45918f23af2053c5c5cbeb61",
+    "sigrok_20261111/cases/wiegand/edges.log": "5c143c85da8e3ed55cf0e75b195243010d2e1e34f52cc91b9e1689fcf88810da",
+    "sigrok_20261111/cases/wiegand/results.xml": "e719553899993d987faad70e9415a1804fca3d856d6b0b668135c5b9962bb17d",
+    "sigrok_20261111/cases/wiegand/sim.log": "98c9720d8fc4e6cfc4c7c8f1fef71c27a548b861956f33f89323f33f43468de5",
+    "sigrok_20261111/cases/ws2812/edges.log": "610c273da93549459e5eaf79e894d6718d5cf69828b6a9de1fe4f6768d211cd8",
+    "sigrok_20261111/cases/ws2812/results.xml": "2d8d3a167fb6252c50cd7065470472d37780eaa3788918768a3e92f2ebeaa740",
+    "sigrok_20261111/cases/ws2812/sim.log": "9e533cada2c5b45bef9ce4dab592071551635449af98f1e645150970366f89bc",
+    "sigrok_20261111/report.txt": "588041292d525986a381d25f2ef683d2f72c2fda73ca98b84a739db6c4b004f8",
+    "sigrok_20261111/tools.txt": "3f84468e19a7f1263f2d57bb5e7422b8c5d2d73c4c23a54a5725c7e51c2ce261"
+  }
+}

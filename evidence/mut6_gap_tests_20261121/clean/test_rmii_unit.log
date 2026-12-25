@@ -1,0 +1,54 @@
+rm -f /tmp/claude-1000/-home-th/7d1422a9-06ba-44f1-bb3f-5c2a4700d902/scratchpad/simv/gapclean/test_rmii_unit.xml
+"make" -f Makefile.rmiiunit /tmp/claude-1000/-home-th/7d1422a9-06ba-44f1-bb3f-5c2a4700d902/scratchpad/simv/gapclean/test_rmii_unit.xml
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int8_su_tests/test' 들어감
+mkdir -p sim_build/rmiiunit
+/usr/bin/iverilog -o sim_build/rmiiunit/sim.vvp -s pe_rmii -g2012 -f sim_build/rmiiunit/cmds.f  /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int8_su_tests/test/../src/pe_rmii.v
+rm -f /tmp/claude-1000/-home-th/7d1422a9-06ba-44f1-bb3f-5c2a4700d902/scratchpad/simv/gapclean/test_rmii_unit.xml
+COCOTB_TEST_MODULES=test_rmii_unit COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=pe_rmii TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rmiiunit/sim.vvp   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1795206819
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_rmii_unit.test_rmii_unit_preamble_count (1/3)
+                                                            The count of 01 dibits: 7 after an arm on an idle line are not enough and 8 are; 7
+  2790.00ns INFO     cocotb.pe_rmii                     RMII_UNIT 7 dibits of 01 after the arm: expected not taken, {'own': 1, 'done': 0, 'fcs_ok': 0, 'len': 0}
+  5550.00ns INFO     cocotb.pe_rmii                     RMII_UNIT 8 dibits of 01 after the arm: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+  8420.00ns INFO     cocotb.pe_rmii                     RMII_UNIT a break, then 7 dibits of 01: expected not taken, {'own': 1, 'done': 0, 'fcs_ok': 0, 'len': 0}
+ 11310.00ns INFO     cocotb.pe_rmii                     RMII_UNIT a break, then 8 dibits of 01: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+ 14260.00ns INFO     cocotb.pe_rmii                     RMII_UNIT the frame before: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+ 17050.00ns INFO     cocotb.pe_rmii                     RMII_UNIT armed in a preamble, 7 dibits of 01 after the arm: expected not taken, {'own': 1, 'done': 0, 'fcs_ok': 0, 'len': 0}
+ 20010.00ns INFO     cocotb.pe_rmii                     RMII_UNIT the frame before: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+ 22810.00ns INFO     cocotb.pe_rmii                     RMII_UNIT armed in a preamble, 8 dibits of 01 after the arm: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+ 22810.00ns INFO     cocotb.regression                  test_rmii_unit.test_rmii_unit_preamble_count passed
+ 22810.00ns INFO     cocotb.regression                  running test_rmii_unit.test_rmii_unit_filter_and_odd_length (2/3)
+                                                            With the filter on, a frame for mac and a broadcast frame are taken and a frame for
+ 25810.00ns INFO     cocotb.pe_rmii                     RMII_UNIT filter on, a frame for mac: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+ 28760.00ns INFO     cocotb.pe_rmii                     RMII_UNIT filter on, a frame broadcast: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+ 31710.00ns INFO     cocotb.pe_rmii                     RMII_UNIT filter on, a frame for another address: expected not taken, {'own': 1, 'done': 0, 'fcs_ok': 0, 'len': 0}
+ 34670.00ns INFO     cocotb.pe_rmii                     RMII_UNIT filter on, a frame for mac again: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+ 37500.00ns INFO     cocotb.pe_rmii                     RMII_UNIT 61 bytes: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 61}
+ 40370.00ns INFO     cocotb.pe_rmii                     RMII_UNIT 62 bytes: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 62}
+ 43280.00ns INFO     cocotb.pe_rmii                     RMII_UNIT 63 bytes: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 63}
+ 46230.00ns INFO     cocotb.pe_rmii                     RMII_UNIT 64 bytes: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+ 49220.00ns INFO     cocotb.pe_rmii                     RMII_UNIT 65 bytes: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 65}
+ 52250.00ns INFO     cocotb.pe_rmii                     RMII_UNIT 66 bytes: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 66}
+ 52250.00ns INFO     cocotb.regression                  test_rmii_unit.test_rmii_unit_filter_and_odd_length passed
+ 52250.00ns INFO     cocotb.regression                  running test_rmii_unit.test_rmii_unit_clear (3/3)
+                                                            clear (the soft reset) in the middle of a frame stops the receiver in that clock
+ 58200.00ns INFO     cocotb.pe_rmii                     RMII_UNIT a frame after the clear: expected taken, {'own': 0, 'done': 1, 'fcs_ok': 1, 'len': 64}
+ 58210.00ns INFO     cocotb.pe_rmii                     RMII_UNIT clear: {'own': 0, 'done': 0, 'fcs_ok': 0, 'len': 0}
+ 58210.00ns INFO     cocotb.regression                  test_rmii_unit.test_rmii_unit_clear passed
+ 58210.00ns INFO     cocotb.regression                  *************************************************************************************************************
+                                                        ** TEST                                                 STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        *************************************************************************************************************
+                                                        ** test_rmii_unit.test_rmii_unit_preamble_count          PASS       22810.00           0.22     103423.23  **
+                                                        ** test_rmii_unit.test_rmii_unit_filter_and_odd_length   PASS       29440.00           0.27     110141.90  **
+                                                        ** test_rmii_unit.test_rmii_unit_clear                   PASS        5960.00           0.06      98681.32  **
+                                                        *************************************************************************************************************
+                                                        ** TESTS=3 PASS=3 FAIL=0 SKIP=0                                     58210.00           0.56     104544.61  **
+                                                        *************************************************************************************************************
+make[1]: 디렉터리 '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/int8_su_tests/test' 나감

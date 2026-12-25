@@ -1,0 +1,44 @@
+{
+  "run": "board_spidev_g474_0eeefc8d_20261123",
+  "claims": [
+    "C7"
+  ],
+  "proves": "The submitted RTL (bit 0eeefc8d), running its W25Q flash, FRAM and SD-card firmwares, answers an STM32G474 SPI1 master byte for byte as the time-stamped simulation predicted (CRC16 included); the first run differed because our G474 firmware drove CS inverted, found by the chip's own capture, and the second run with only that fixed agreed.",
+  "date": "2026-11-23T17:22:57+09:00 to 2026-11-23T17:30:31+09:00",
+  "commit": {
+    "id": "774ba4c",
+    "branch": "int8_su_tests",
+    "note": "bit 0eeefc8d built from a worktree of e28ae09 (src/ 333edc3a), PADS bit 18, K3 wiring. fpga/zcu104_demo/g474_spidev of sub3's efcfa1b, stamped 9e2a5f0 (17:22:02 KST), here 8e3fc6a and 874a372; first run with g474_spidev.bin cfdb2302 of 874a372; the fixed binary 6128ac0b of sub3's 9d8faee, stamped ea72ece (17:29:16 KST), here d220c13 and 774ba4c. Prediction and judge unchanged between the runs. Run by the director's session."
+  },
+  "artifact": {
+    "kind": "FPGA bitstream",
+    "file": "02_FPGA_BUILD/zcu104_demo_int8su_spis_e28ae09/zcu104_demo.bit",
+    "md5": "0eeefc8d7c914201bb3085b476621719",
+    "sha256": "e722247ddf42f37734acbc5419a428047743c3790c87b49c6b4304283a3df235"
+  },
+  "result": {
+    "summary": "First run SPIDEV_JUDGE DIFFERS: every MISO byte FF; the diagnosis capture showed CS low with no SCK edge during a transfer, the G474 firmware's cs() inverted. Second run SPIDEV_JUDGE AGREES: W25Q 12 of 12, FRAM 20 of 20, SD 15 of 15 transactions equal to the prediction; JEDEC EF 40 18, RDID 04 7F 03 02, roll-over, block protect, SD R1/R7/OCR, CRC16 8EBD and 35C3 alike from the G474's CRC unit and the card.",
+    "pass": 1,
+    "fail": 1
+  },
+  "reproduce": "cd fpga/zcu104_demo/g474_spidev && python3 judge_spidev.py ../../../evidence/board_spidev_g474_0eeefc8d_20261123/run2/spidev.log (prints run2/judge.txt; run1 likewise).",
+  "notes": "pass counts the second run, fail the first. The first run's G474 binary is in the history (874a372); the diagnosis scripts as run are the files of fpga/zcu104_demo/g474_spidev. The simulation's master model is written apart from the G474 firmware and did not show the CS polarity. Times are PC times (KST).",
+  "files": {
+    "board_spidev_g474_0eeefc8d_20261123/bitstream.sha256": "2322aba27c4a21f07475c2065f5ed7caaf298d715dcdf1150de45ea1b95eaae4",
+    "board_spidev_g474_0eeefc8d_20261123/built_from.txt": "c5b30b125460e9568eea181eea666acb95ac07e0c4b0eed16fd3ed122a30835c",
+    "board_spidev_g474_0eeefc8d_20261123/diag/diag_fram.json": "7af11a1ec1433970edbfe16fa44681800e6810143098f9059db6800716bddaab",
+    "board_spidev_g474_0eeefc8d_20261123/diag/diag_fram.txt": "53450911f37b1b6e2c6677066715a813b33efc5c747592256844b05baa13b0b6",
+    "board_spidev_g474_0eeefc8d_20261123/diag/drive.log": "c170aee17876b10fcd495469b165e3ef6d5e7d3111befe3735c9e64b07948be7",
+    "board_spidev_g474_0eeefc8d_20261123/logs/flash_spidev.log": "38a03e6d523f959014a0924758e59fea1af4318090a971f4588b25a713c6a292",
+    "board_spidev_g474_0eeefc8d_20261123/logs/flash_spidev2.log": "db407a1fb35955fc618da3ba1d3079f90d63fb324941029fddf84e77e6bb00da",
+    "board_spidev_g474_0eeefc8d_20261123/logs/run_time.txt": "225e190963b0713ad0af25b42a50101971623b5a560957f85723a4dff930268c",
+    "board_spidev_g474_0eeefc8d_20261123/run1/drive.log": "3a38028fb8689bb10bfedd9a3d609558ccd08c33b62ddd8eb53e08f79a8ac596",
+    "board_spidev_g474_0eeefc8d_20261123/run1/judge.txt": "8e97f8fdafab51b7f250ed5fa315dbe2430c02cfc06e90007e2f1c611e95adec",
+    "board_spidev_g474_0eeefc8d_20261123/run1/spidev.log": "69ba414ca6b15fdbf219cd76945c0c960470c50f7210085b6221024906c99abb",
+    "board_spidev_g474_0eeefc8d_20261123/run2/drive.log": "3145da244ba6e0d55a5265df4fdb81233c42aacb355640fd26836d468facb468",
+    "board_spidev_g474_0eeefc8d_20261123/run2/judge.txt": "15cea0328aef32757fee98c1b4552f900f700acc5d9251e4cd83a230463d2f15",
+    "board_spidev_g474_0eeefc8d_20261123/run2/spidev.log": "88d70f436087d0c48acb406b7f1f5ba06449ddbb87478603fb999dfa42659dd9",
+    "board_spidev_g474_0eeefc8d_20261123/summary.md": "41c67b6ad08fb4f7424e649b2954209513a3f526ccaa842b125037783ef673fc"
+  },
+  "outside": []
+}

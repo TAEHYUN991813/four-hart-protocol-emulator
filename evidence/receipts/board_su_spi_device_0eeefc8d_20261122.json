@@ -1,0 +1,69 @@
+{
+  "run": "board_su_spi_device_0eeefc8d_20261122",
+  "claims": [
+    "C7"
+  ],
+  "proves": "The submitted RTL (src/ 333edc3a) with its shift unit as SPI device in external clock mode (mode 3, early) exchanges 32 bytes each way with SPI1 of an STM32G474 as master at 9 MHz: 260 of 260 transfers right both ways with the G474's pins at medium speed; 18 MHz and 9 MHz without early do not work.",
+  "date": "2026-11-22T00:18+09:00 to 2026-11-22T00:24+09:00",
+  "commit": {
+    "id": "e28ae09",
+    "branch": "int8_su_tests",
+    "note": "bit 0eeefc8d built from a worktree of e28ae09 (src/ 333edc3a; PADS bit 18 of the FPGA wrapper brings J55 pad 7 to chip P2 and pad 4 to P3 as inputs). Chip firmware fpga/zcu104_demo/su_spi_slave/su_spi_slave.pe (images early and std); G474 firmware fpga/zcu104_demo/g474_spi_master main.c (bin 2e4c90f4) and main_med.c (bin f82c9deb, OSPEEDR of PA4..PA7 medium), both rebuilt in this tree byte for byte. Run by the director's session."
+  },
+  "artifact": {
+    "kind": "FPGA bitstream",
+    "file": "02_FPGA_BUILD/zcu104_demo_int8su_spis_e28ae09/zcu104_demo.bit",
+    "md5": "0eeefc8d7c914201bb3085b476621719",
+    "sha256": "e722247ddf42f37734acbc5419a428047743c3790c87b49c6b4304283a3df235"
+  },
+  "result": {
+    "summary": "G474 pins at medium speed: 9 MHz early 260 of 260 MOSI (chip) and MISO (G474) right; 18 MHz early 0 of 20; 9 MHz without early 0 of 10. Very high speed: 9 MHz early MOSI 59 and MISO 57 of 60 (one transfer both shifted about two bits, two with one MISO byte left out), 18 MHz early 0 of 20, 9 MHz without early 0 of 10; one more 9 MHz early transfer under the ILA right. The hart halted after the 32nd byte in all 381 transfers. ILA: 256 SCK rises inside CS low, both strings at the pads, one 20 ns high pulse on CS at a falling SCK edge.",
+    "pass": 318,
+    "fail": 63
+  },
+  "reproduce": "python3 fpga/zcu104_demo/su_spi_slave/asm_su_spi_slave.py; flash g474_spi_master_med.bin; on the ZCU104 PS with bit 0eeefc8d: sudo python3 su_spi_slave_run.py images_su_spi_slave.json early --repeat N, and on the PC scripts/drive_spis.py (sends 1 or 2 to the G474 VCP at each ARMED). Counts: python3 scripts/count_spis.py <this folder>. Simulation: fpga/zcu104_demo/su_spi_slave/run_sim.sh <out dir>.",
+  "notes": "pass counts the transfers right both ways (260 at medium speed, 57 of 60 at very high speed, where the one wrong MOSI transfer is also one of the three wrong MISO transfers, and the ILA transfer; none at 18 MHz or without early); fail the other 63 (3 at 9 MHz early very high speed, 40 at 18 MHz, 20 without early). MISO late at 18 MHz and without early is the simulated limit of device mode in the chip (next bit 62 to 80 ns after the sample edge). MOSI wrong in those settings is not in the clean simulation; the crosstalk model of fpga/zcu104_demo/su_spi_slave/test_su_spi_slave_glitch.py (SCK pulled low at MISO changes while SCK is high) reproduces the pattern, and it is the explanation given, not a measurement of the board's coupling. Medium pin speed on the G474 removed the 9 MHz early errors (0 of 260 against 3 of 60). The very high speed failure with MOSI right and one MISO byte left out is not explained. The ILA's 20 ns CS pulse came in a right transfer; in simulation a CS pulse the synchronizer takes breaks both directions. Board times are those of the board clock (2021-03-29, UTC); PC times in the drive and VCP lines.",
+  "files": {
+    "board_su_spi_device_0eeefc8d_20261122/bitstream.sha256": "2322aba27c4a21f07475c2065f5ed7caaf298d715dcdf1150de45ea1b95eaae4",
+    "board_su_spi_device_0eeefc8d_20261122/built_from.txt": "c5b30b125460e9568eea181eea666acb95ac07e0c4b0eed16fd3ed122a30835c",
+    "board_su_spi_device_0eeefc8d_20261122/counts.txt": "d4c8b22a4c61a05ce0407f3a697bd28ae87cf2d4bea98f2e9ee4c537f9ee3784",
+    "board_su_spi_device_0eeefc8d_20261122/g474_firmware.txt": "2b4fe35e70d02fb2ee8de188fd0b8600b70d654f362da1b7b25e5568e2544fe2",
+    "board_su_spi_device_0eeefc8d_20261122/ila/board_spis_9mhz_during_gui_ila.txt": "e95ba7c88ad1ff79155eaa5c751fa428e0a994893f0b81458288e89062e88941",
+    "board_su_spi_device_0eeefc8d_20261122/ila/decode.txt": "6e43035522183dbe52354a04003d3205e4fc92dfd72240db3cf839e01b712c93",
+    "board_su_spi_device_0eeefc8d_20261122/ila/gui_vivado_hw_ila_spis_9mhz_first.png": "87f9384af6e48e7e34a24f928d1d5a00647705c85d382b9600e020b37c038c82",
+    "board_su_spi_device_0eeefc8d_20261122/ila/ila_run.log": "8742b579eb4a74c20feaab4ef8f5f993f71bebc02a5923a329bac8083e5815c8",
+    "board_su_spi_device_0eeefc8d_20261122/ila/ila_spis_9mhz_gui.csv.xz": "7fb0ebf26f1d53335554d9d18d50ec887137e68cc1c002ca06427868771806a8",
+    "board_su_spi_device_0eeefc8d_20261122/logs/board_spis_18mhz_early.txt": "d3ea881e41800a98ec2e051aaf1fd051078990bd135d16af8d327910a4755427",
+    "board_su_spi_device_0eeefc8d_20261122/logs/board_spis_18mhz_early_med.txt": "906e33bab14a253f0fc09d9cc840b1b950915ce1cd73156599cdb49d3fcfe905",
+    "board_su_spi_device_0eeefc8d_20261122/logs/board_spis_9mhz_early.txt": "479b60bf2f0df77fbfc962ed654ff04b0dd70139a4cd34e7292e090147dff9bf",
+    "board_su_spi_device_0eeefc8d_20261122/logs/board_spis_9mhz_early_50.txt": "a9128f8347c6533850863275486674f80990e397ef30d1e17c5005d50a748eeb",
+    "board_su_spi_device_0eeefc8d_20261122/logs/board_spis_9mhz_early_med.txt": "e102b5fdb05a7d7346d58c56e80aa88eac645777be8477e6ccc108f3a43242d4",
+    "board_su_spi_device_0eeefc8d_20261122/logs/board_spis_9mhz_early_med200.txt": "b035167865593e3ce805d1a82127d1be92c0b7f245e84f104a1186a397e3340b",
+    "board_su_spi_device_0eeefc8d_20261122/logs/board_spis_9mhz_std.txt": "ebcddab1c2a8b712404a065fd6aebe8f203e36bff91209d7cfa61ca374259df6",
+    "board_su_spi_device_0eeefc8d_20261122/logs/board_spis_9mhz_std_med.txt": "9240d425f32f6ed28291cbade7e29e336337762ae06c685feea8122c99451368",
+    "board_su_spi_device_0eeefc8d_20261122/logs/board_spis_ila.txt": "039e0fdfc6a23986d6c4cf8a20c5a9fae9ec2cd71084e4cca7a93a5669772d62",
+    "board_su_spi_device_0eeefc8d_20261122/logs/flash_master.log": "ad0d60c9e7e44ef7497e65edad934d59407a4c7a71a94398e2af9a0514b74b01",
+    "board_su_spi_device_0eeefc8d_20261122/logs/flash_master_med.log": "e8dd1a796ef68db637bd740229d3143277720761ce6dc3eebd799e2c5279829c",
+    "board_su_spi_device_0eeefc8d_20261122/logs/g474_flash_before_spis.bin": "7116043fe2f13d3d7c9f31309f883fb9de307ab7e44b8197e37aec4ad48b1d5d",
+    "board_su_spi_device_0eeefc8d_20261122/logs/load_bit.txt": "b5f5c04fc82ac215c7de24f5d81681559c1c5aa377804c2e9fd891a4ed8500ac",
+    "board_su_spi_device_0eeefc8d_20261122/logs/read_before.log": "f95d0dc2424f7ff7e2b8350e87ed5b1a252bca6fe9c5132f0436e204aba958dd",
+    "board_su_spi_device_0eeefc8d_20261122/logs/summary_med.txt": "ae9ebb398d8d17f0114031ad387affc79a9151116fc77540527129a2ed632318",
+    "board_su_spi_device_0eeefc8d_20261122/logs/vcp_spis.txt": "7410d300f09354d6c4671f2a15077575b5edf3b499ea93a033bf5acfe0cd69a5",
+    "board_su_spi_device_0eeefc8d_20261122/scripts/count_spis.py": "638e0407c275ceb98bed3ab741cabece5dccb775f00f5a98068204fa72d9aa00",
+    "board_su_spi_device_0eeefc8d_20261122/scripts/decode_spis_ila.py": "d00545d03339ce371240219e86b6cb907a16292ddf801a9234593a7177a01ec6",
+    "board_su_spi_device_0eeefc8d_20261122/scripts/drive_spis.py": "c9dbc997a9a6b0887b90a4f3645cf91b6af82e4d7c505da7be75beef47755717",
+    "board_su_spi_device_0eeefc8d_20261122/sim/glitch.txt": "9aa78186663224b0e9be948b45d5e07ae0467a7b75889be12b7cd75051270d9d",
+    "board_su_spi_device_0eeefc8d_20261122/sim/slave.txt": "ba30ac9d5555eff8e62659215e5aa5bc5ea22724c2b3c27cff4828f5265307ef",
+    "board_su_spi_device_0eeefc8d_20261122/sim/tb_pads.txt": "29c9df228f2fe0ea08a1c101a3abbdcf54cecda9daaf2f0daa7397690bd3b7b9"
+  },
+  "outside": [
+    {
+      "path": "40_BOARD_EVIDENCE_20261119/su_spi_slave/",
+      "note": "the run folder of the director's session: README.md (Korean), fw/ and fw_med/ as built there"
+    },
+    {
+      "path": "02_FPGA_BUILD/zcu104_demo_int8su_spis_e28ae09/",
+      "note": "the bit, its build log, reports, ltx and xsa"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+SIGROKDECODE_DIR=~/jane_tools/libsigrokdecode/decoders sigrok-cli -I vcd:downsample=1000 -i ctl_write_msb_first_pins.vcd -P spi:clk=p1:mosi=p2:cs=p0:cs_polarity=active-low:cpol=1:cpha=1:bitorder=lsb-first:wordsize=8 -A spi=mosi-transfer:warning

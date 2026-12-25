@@ -1,0 +1,74 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/evid_c1050123/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/sdf_env/iverilog13/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/evid_c1050123/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/evid_c1050123/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/evid_c1050123/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/evid_c1050123/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/evid_c1050123/test/../src/project.v /home/th/jane_sim/evid_c1050123/test/../src/pe_core.v /home/th/jane_sim/evid_c1050123/test/../src/pe_pad.v /home/th/jane_sim/evid_c1050123/test/../src/pe_tickgen.v /home/th/jane_sim/evid_c1050123/test/../src/pe_hart_regs.v /home/th/jane_sim/evid_c1050123/test/../src/pe_ffmem.v /home/th/jane_sim/evid_c1050123/test/../src/pe_rf.v /home/th/jane_sim/evid_c1050123/test/../src/pe_shm.v /home/th/jane_sim/evid_c1050123/test/../src/pe_progmem.v /home/th/jane_sim/evid_c1050123/test/../src/pe_progmem1k.v /home/th/jane_sim/evid_c1050123/test/../src/pe_fifo.v /home/th/jane_sim/evid_c1050123/test/../src/pe_capture.v /home/th/jane_sim/evid_c1050123/test/../src/pe_hostif.v /home/th/jane_sim/evid_c1050123/test/../src/pe_pel.v /home/th/jane_sim/evid_c1050123/test/../src/pe_dly.v /home/th/jane_sim/evid_c1050123/test/../src/pe_dbg.v /home/th/jane_sim/evid_c1050123/test/../src/pe_mbist.v /home/th/jane_sim/evid_c1050123/test/../src/pe_mbist_col.v /home/th/jane_sim/evid_c1050123/test/../src/pe_pblock.v /home/th/jane_sim/evid_c1050123/test/../src/pe_pulse.v /home/th/jane_sim/evid_c1050123/test/../src/pe_frule.v /home/th/jane_sim/evid_c1050123/test/../src/pe_sym.v /home/th/jane_sim/evid_c1050123/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_spi_device_mode COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/sdf_env/iverilog13/bin/vvp -M /home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/sdf_env/py310/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797980909
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_spi_device_mode.test_spi_device_mode_all (1/4)
+                                                            Every mode with its level: reads, writes, wrap, host view, a slow master with pauses.
+918770.00ns INFO     cocotb.tb                          round mode 0 read 0x0+4 starts at 918770 ns
+1176770.00ns INFO     cocotb.tb                          round mode 0 read 0x1e+4 starts at 1176770 ns
+1434770.00ns INFO     cocotb.tb                          round mode 0 read 0x7e+3 starts at 1434770 ns
+1644770.00ns INFO     cocotb.tb                          round mode 0 read 0x25+8 starts at 1644770 ns
+3889780.00ns INFO     cocotb.tb                          SPI device mode 0 (level 0x00): reads, writes, wrap, host view, slow master PASS
+4808370.00ns INFO     cocotb.tb                          round mode 1 read 0x0+4 starts at 4808370 ns
+5066370.00ns INFO     cocotb.tb                          round mode 1 read 0x1e+4 starts at 5066370 ns
+5324370.00ns INFO     cocotb.tb                          round mode 1 read 0x7e+3 starts at 5324370 ns
+5534370.00ns INFO     cocotb.tb                          round mode 1 read 0x25+8 starts at 5534370 ns
+7793280.00ns INFO     cocotb.tb                          SPI device mode 1 (level 0x04): reads, writes, wrap, host view, slow master PASS
+8711870.00ns INFO     cocotb.tb                          round mode 2 read 0x0+4 starts at 8711870 ns
+8969870.00ns INFO     cocotb.tb                          round mode 2 read 0x1e+4 starts at 8969870 ns
+9227870.00ns INFO     cocotb.tb                          round mode 2 read 0x7e+3 starts at 9227870 ns
+9437870.00ns INFO     cocotb.tb                          round mode 2 read 0x25+8 starts at 9437870 ns
+11683960.00ns INFO     cocotb.tb                          SPI device mode 2 (level 0x04): reads, writes, wrap, host view, slow master PASS
+12602550.00ns INFO     cocotb.tb                          round mode 3 read 0x0+4 starts at 12602550 ns
+12860550.00ns INFO     cocotb.tb                          round mode 3 read 0x1e+4 starts at 12860550 ns
+13118550.00ns INFO     cocotb.tb                          round mode 3 read 0x7e+3 starts at 13118550 ns
+13328550.00ns INFO     cocotb.tb                          round mode 3 read 0x25+8 starts at 13328550 ns
+15592280.00ns INFO     cocotb.tb                          SPI device mode 3 (level 0x00): reads, writes, wrap, host view, slow master PASS
+15616900.00ns INFO     cocotb.regression                  test_spi_device_mode.test_spi_device_mode_all passed
+15616900.00ns INFO     cocotb.regression                  running test_spi_device_mode.test_spi_device_mode_wrong_level (2/4)
+                                                              Negative control: the level of the other mode pair. Reads must not match.
+16667080.00ns INFO     cocotb.tb                          NEG spi device mode 0 with level 0x04: read [53, 3, 146, 32] want [7, 36, 65, 94], write 0x5A stored 0x41, data differs; MISO changes at SCK 0/1 = 0/19 (mode wants 0): wrong half
+17717060.00ns INFO     cocotb.tb                          NEG spi device mode 1 with level 0x00: read [0, 0, 0, 0] want [7, 36, 65, 94], write 0x5A stored 0xff, data differs; MISO changes at SCK 0/1 = 2/0 (mode wants 1): wrong half
+18767040.00ns INFO     cocotb.tb                          NEG spi device mode 2 with level 0x00: read [53, 3, 146, 32] want [7, 36, 65, 94], write 0x5A stored 0x41, data differs; MISO changes at SCK 0/1 = 19/0 (mode wants 1): wrong half
+19817020.00ns INFO     cocotb.tb                          NEG spi device mode 3 with level 0x04: read [0, 0, 0, 0] want [7, 36, 65, 94], write 0x5A stored 0xff, data differs; MISO changes at SCK 0/1 = 0/2 (mode wants 0): wrong half
+19841640.00ns INFO     cocotb.regression                  test_spi_device_mode.test_spi_device_mode_wrong_level passed
+19841640.00ns INFO     cocotb.regression                  running test_spi_device_mode.test_spi_device_mode_max_sck (3/4)
+                                                              Smallest symmetric SCK half period (clocks) with correct reads and writes, N = 0,
+37049280.00ns INFO     cocotb.tb                          LAT spi device_mode max SCK mode 0 write: half 10 clk = 2.50 MHz
+37049280.00ns INFO     cocotb.tb                          LAT spi device_mode max SCK mode 0 read: half 11 clk = 2.27 MHz
+37049280.00ns INFO     cocotb.tb                          LAT spi device_mode max SCK mode 1 write: half 10 clk = 2.50 MHz
+37049280.00ns INFO     cocotb.tb                          LAT spi device_mode max SCK mode 1 read: half 11 clk = 2.27 MHz
+37049280.00ns INFO     cocotb.tb                          LAT spi device_mode max SCK mode 2 write: half 10 clk = 2.50 MHz
+37049280.00ns INFO     cocotb.tb                          LAT spi device_mode max SCK mode 2 read: half 11 clk = 2.27 MHz
+37049280.00ns INFO     cocotb.tb                          LAT spi device_mode max SCK mode 3 write: half 10 clk = 2.50 MHz
+37049280.00ns INFO     cocotb.tb                          LAT spi device_mode max SCK mode 3 read: half 11 clk = 2.27 MHz
+37073900.00ns INFO     cocotb.regression                  test_spi_device_mode.test_spi_device_mode_max_sck passed
+37073900.00ns INFO     cocotb.regression                  running test_spi_device_mode.test_spi_device_mode_mosi_hold (4/4)
+                                                              How long after the sampling edge the device reads MOSI: writes with StrictHost at
+38768170.00ns INFO     cocotb.tb                          LAT spi device_mode mode 0 MOSI hold after the sampling edge: {12: True, 10: True, 8: True, 6: True, 4: False, 2: False}; shortest that works 6 clk
+40462230.00ns INFO     cocotb.tb                          LAT spi device_mode mode 1 MOSI hold after the sampling edge: {12: True, 10: True, 8: True, 6: True, 4: False, 2: False}; shortest that works 6 clk
+42156290.00ns INFO     cocotb.tb                          LAT spi device_mode mode 2 MOSI hold after the sampling edge: {12: True, 10: True, 8: True, 6: True, 4: False, 2: False}; shortest that works 6 clk
+43850350.00ns INFO     cocotb.tb                          LAT spi device_mode mode 3 MOSI hold after the sampling edge: {12: True, 10: True, 8: True, 6: True, 4: False, 2: False}; shortest that works 6 clk
+43874960.00ns INFO     cocotb.regression                  test_spi_device_mode.test_spi_device_mode_mosi_hold passed
+43874960.00ns INFO     cocotb.regression                  ***************************************************************************************************************
+                                                          ** TEST                                                   STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ***************************************************************************************************************
+                                                          ** test_spi_device_mode.test_spi_device_mode_all           PASS    15616900.00         325.22      48019.31  **
+                                                          ** test_spi_device_mode.test_spi_device_mode_wrong_level   PASS     4224740.00          77.37      54603.63  **
+                                                          ** test_spi_device_mode.test_spi_device_mode_max_sck       PASS    17232260.00         358.72      48038.24  **
+                                                          ** test_spi_device_mode.test_spi_device_mode_mosi_hold     PASS     6801060.00         127.98      53141.72  **
+                                                          ***************************************************************************************************************
+                                                          ** TESTS=4 PASS=4 FAIL=0 SKIP=0                                    43874960.00         889.30      49336.50  **
+                                                          ***************************************************************************************************************
+make[1]: Leaving directory '/home/th/jane_sim/evid_c1050123/test'

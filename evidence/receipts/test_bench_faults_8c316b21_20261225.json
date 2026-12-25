@@ -1,0 +1,54 @@
+{
+ "run": "test_bench_faults_8c316b21_20261225",
+ "claims": [
+  "C2"
+ ],
+ "proves": "Three faults of the tests of this repository, found on 2026-12-25, had changed the result of one test and no other: 91 of the 93 tests that can start three or more clock generators measured on the bench they ran on: one ran on a wrong clock (test_pdm.test_pdm_mic_external, 150 MHz in its last three rates; corrected in e2efae78); the 10 tests with data of one repeated value pass with random data, and a planted address fault that the old data hides is caught by it; of the 63 whole-chip tests that did not read the late flag at their end, 63 pass with the read.",
+ "date": "2026-12-25",
+ "commit": {
+  "id": "db9b5034",
+  "branch": "v4/demo-readme-director-1225",
+  "note": "measured on test/ as committed before 7db21906 (the bench with the fault); src/ tree 8c316b21"
+ },
+ "artifact": {
+  "kind": "RTL simulation",
+  "tools": "Icarus Verilog 11, cocotb 2.0.1, Python 3.10; the scan reads the Python source"
+ },
+ "result": {
+  "summary": "91 of the 93 tests that can start three or more clock generators measured on the bench they ran on: one ran on a wrong clock (test_pdm.test_pdm_mic_external, 150 MHz in its last three rates; corrected in e2efae78); the 10 tests with data of one repeated value pass with random data, and a planted address fault that the old data hides is caught by it; of the 63 whole-chip tests that did not read the late flag at their end, 63 pass with the read"
+ },
+ "reproduce": "evidence/test_bench_faults_8c316b21_20261225/clock/multi_clock_scan.py, clock/one.sh; data/corrected_data.diff on test/, then make in test/; late/add_read.py on a copy of the repository (README.md)",
+ "notes": "Two of the 93 tests were not measured (test_nmea.test_nmea_sentences, test_spec.test_spec_onewire); both pass in the last full regression with the corrected bench. test_reset_release.test_release_time_sweep_pins was stopped after 49 of its 81 starts on the old bench. The files with the repeated data, and those without the read of the late flag, are unchanged in test/.",
+ "outside": [],
+ "files": {
+  "test_bench_faults_8c316b21_20261225/README.md": "ff9de49fa17a5ae69bc3ee87b39854731565b1157f40c49eb6015b01b5bedc04",
+  "test_bench_faults_8c316b21_20261225/clock/clkmon.py": "b138394eceda1bc096fb87e0e21400f78a7114199f0ec5dcc444988898e5220d",
+  "test_bench_faults_8c316b21_20261225/clock/multi_clock_scan.py": "4f282037799c83fefbe789cbf4cadee3672f650cbd613ec12cde924d9ec39fe4",
+  "test_bench_faults_8c316b21_20261225/clock/one.sh": "46d4e8972f0f66e5ee98f12a13cd729a6ca5f8006ca1f2df939e3bcecbae1e85",
+  "test_bench_faults_8c316b21_20261225/clock/pdm_corrected_bench.log": "8ad55fbadd3d7f97ee80e41c9d166128b4c3005da3c318468f66f978e6a883a8",
+  "test_bench_faults_8c316b21_20261225/clock/pdm_old_bench.log": "4f7532c64f784a5d6d8ca23997a7b14ae2deb88920db843bcfddf8673098c6a2",
+  "test_bench_faults_8c316b21_20261225/clock/tests.tsv": "3ed417bd739aaa7aeff2c58ded3107d84a4ccba424ae41fcd3a7ce131216c711",
+  "test_bench_faults_8c316b21_20261225/data/corrected_data.diff": "8e4983ad35a0611b929602557884132528cf4619bc9ae9c352d0e7a251ce580d",
+  "test_bench_faults_8c316b21_20261225/data/logs/edit_mut.test_su_lmod.test_su_lmod_feeder_late.log": "200755490408312ed322a429f42ba4e75cffbb2f406cc61cadd4b62a32c94218",
+  "test_bench_faults_8c316b21_20261225/data/logs/edit_mut2.test_su_lmod.test_su_lmod_feeder_late.log": "1a1f3d8a75fb9ddf091917a872f743b8700c4443418e12bf30ed49fa85bb4260",
+  "test_bench_faults_8c316b21_20261225/data/logs/fixed.test_modbus256.test_m256_controls.log": "f3a7a89ed07f0ce405815fd6d18e2adf930891e5ba5d14f2c075a62612626f69",
+  "test_bench_faults_8c316b21_20261225/data/logs/fixed.test_modbus256.test_m256_lowest_rate.log": "371f5d555bb36018d7fb7bb694c5b1914e5c8e0b204f79b076fa419bfdddae6e",
+  "test_bench_faults_8c316b21_20261225/data/logs/fixed.test_modbus256.test_m256_rtl_256_bytes.log": "f36f6d53731cfb7c68d4c3712c00f8acf67758ddb861a5ac1e06f669af902b7a",
+  "test_bench_faults_8c316b21_20261225/data/logs/fixed.test_modbus256.test_m256_rtl_257_bytes.log": "6eae972ba859c4ffee0802ef4bd11d39a6321aef372ad4466faccbde728d6209",
+  "test_bench_faults_8c316b21_20261225/data/logs/fixed.test_modbus256.test_m256_rtl_master_reply_256.log": "b8c8921c2d4c30499b869bfdb99427fc61963c460a6b1b60cf8264e58bbe7eb8",
+  "test_bench_faults_8c316b21_20261225/data/logs/fixed.test_modbus256.test_m256_rtl_master_request_256.log": "824c838215f4f634a0c3c1a0744e7050bc136da2c096f324aae89bfd6517a03c",
+  "test_bench_faults_8c316b21_20261225/data/logs/fixed.test_modbus256.test_m256_slave_rates.log": "720ad926d22eacb6ee349d2687bc7fb7f2e99f52e95f8677db1ebec790fc7d4a",
+  "test_bench_faults_8c316b21_20261225/data/logs/fixed.test_sdnative.test_sdn_identify_read.log": "871c3bab5120666d03affefaed39cf11bbd3034d586a03b808411ad4962d3320",
+  "test_bench_faults_8c316b21_20261225/data/logs/fixed.test_sdspi.test_sd_init_rw.log": "1b9e7adc36a5fbf3314c50e642ce650fdd8f630be5533664268a8bc01defda4d",
+  "test_bench_faults_8c316b21_20261225/data/logs/fixed.test_su_lmod.test_su_lmod_feeder_late.log": "82c78f2a1213639c65c1ac3af949f08f7a391116758721121cd2b3e41491849f",
+  "test_bench_faults_8c316b21_20261225/data/logs/fixed_mut.test_su_lmod.test_su_lmod_feeder_late.log": "813bafafd2565421753ad5c200371864a07d935ccdb46fe2d1dd45460b63fc2e",
+  "test_bench_faults_8c316b21_20261225/data/logs/fixed_mut2.test_su_lmod.test_su_lmod_feeder_late.log": "740cf8c080ba777a35ca3aec9970b73bd74dc911a6e07a6dc7ad235cf2972d1e",
+  "test_bench_faults_8c316b21_20261225/data/planted_fault.diff": "a88d84c67e50c3f406e6da73819ebc13a20237cd87029174f338b471f92b8f1e",
+  "test_bench_faults_8c316b21_20261225/data/results.tsv": "d08b4af93906e8ecbe7cd1082a9fc21dfee8f5f832a1ee2c8b102dcc1c53a046",
+  "test_bench_faults_8c316b21_20261225/late/add_read.py": "98ff5c4d86bb473f942ee23ae4899d964f746b3765b7a39cf1a4e1aca2aa2b96",
+  "test_bench_faults_8c316b21_20261225/late/first_tries.tsv": "d702b5940023c3b03f59cd18ee997307c0eb4b39f317d78c3d93ec0b9fccda7c",
+  "test_bench_faults_8c316b21_20261225/late/logs/test_uart.test_uart_max_speed.log": "b51f76ae48bf4a51865d4b634b1310637f1f42a9a900c9b22fb924e38ea5953b",
+  "test_bench_faults_8c316b21_20261225/late/tests.tsv": "a976c614d0e98bd7abf29901ed0268776b48d3ccb6bd6ae6e7e732e8ed9d056a",
+  "test_bench_faults_8c316b21_20261225/late/two_chips.diff": "4dc30c11225257524b32a1aa9461a08117e10bec04988c4344d7a718bc00b8d2"
+ }
+}

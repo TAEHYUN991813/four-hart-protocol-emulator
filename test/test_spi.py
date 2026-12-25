@@ -394,6 +394,7 @@ async def test_spi_master_miso_delay(dut):
         dut._log.info(f"LAT spi master HALF {half} (half {2 * half} clk): MISO may change up to "
                       f"{best} clk after the drive edge")
         assert best is not None and best >= 2 * half - 4
+        assert best == 2 * half - 1, (half, best)   # docs/spi.md: up to 7 clocks at HALF 4, 19 at HALF 10
 
 
 # ------------------------------------------------------------------ G3: SPI device

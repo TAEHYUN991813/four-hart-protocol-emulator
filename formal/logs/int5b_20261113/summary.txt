@@ -1,0 +1,60 @@
+== iso rc=0 347 s
+ISO_KIND PASS (k-induction depth 4, induction in step 3)
+ISO_PDR PASS (Time =    21.16 sec)
+ISO_BMC PASS depth=7
+ISO_REACH PASS (hart 1 does diverge, as intended)
+MUTANT 1 caught (k-induction)
+MUTANT 2 caught (k-induction)
+MUTANT 3 caught (k-induction)
+MUTANT 4 caught (k-induction)
+MUTANT 5 caught (k-induction)
+logs: logs/iso_20261113_003433
+ISO_ALL PASS
+== por rc=0 1182 s
+POR_KIND PASS (k-induction depth 2, 11 s)
+POR_PDR PASS (36 s)
+POR_BMC PASS depth=14 (9 s)
+POR_REACH PASS (a started hart drives uio_oe: assert 503 fails at clock 38 from reset, 55 s)
+MUTANT 1 caught (BMC from reset: 5 clocks, first failing assert 423, 4 s) pe_core.v
+MUTANT 2 caught (BMC from reset: 3 clocks, first failing assert 402, 5 s) pe_host_spi.v
+MUTANT 3 caught (BMC from reset: 5 clocks, first failing assert 413, 5 s) pe_core.v
+MUTANT 4 caught (BMC from reset: 5 clocks, first failing assert 406, 8 s) pe_core.v
+MUTANT 5 caught (BMC from reset: 4 clocks, first failing assert 403, 6 s) pe_core.v
+MUTANT 6 caught (BMC from reset: 4 clocks, first failing assert 403, 5 s) pe_core.v
+MUTANT 7 caught (ABC bmc3 from reset: 37 clocks, first failing assert 431, 54 s) pe_core.v
+MUTANT 8 caught (BMC from reset: 4 clocks, first failing assert 409, 4 s) project.v
+MUTANT 9 caught (ABC bmc3 from reset: 21 clocks, first failing assert 402, 36 s) pe_host_spi.v
+MUTANT 10 caught (ABC bmc3 from reset: 39 clocks, first failing assert 459, 56 s) pe_core.v
+MUTANT 11 caught (k-induction: first failing assert 494, 268 s) pe_eth_tx.v
+MUTANT 12 caught (ABC bmc3 from reset: 38 clocks, first failing assert 445, 59 s) pe_core.v
+MUTANT 13 caught (ABC bmc3 from reset: 40 clocks, first failing assert 445, 75 s) pe_core.v
+MUTANT 14 caught (ABC bmc3 from reset: 37 clocks, first failing assert 409, 59 s) project.v
+MUTANT 15 caught (ABC bmc3 from reset: 37 clocks, first failing assert 409, 57 s) project.v
+MUTANT 16 caught (k-induction: first failing assert 462, 239 s) pe_core.v
+MUTANT 17 caught (ABC bmc3 from reset: 37 clocks, first failing assert 434, 44 s) project.v
+MUTANT 18 caught (ABC bmc3 from reset: 41 clocks, first failing assert 485, 87 s) pe_core.v
+logs: logs/por_20261113_004020
+POR_ALL PASS
+== pel rc=0 329 s
+PEL_KIND PASS (k-induction depth 4, induction in step 2)
+PEL_BMC PASS depth=24
+MUTANT 1 caught (k-induction)
+MUTANT 2 caught (k-induction)
+MUTANT 3 caught (k-induction)
+MUTANT 4 caught (k-induction)
+MUTANT 5 caught (k-induction)
+MUTANT 6 caught (k-induction)
+MUTANT 7 caught (k-induction)
+MUTANT 8 caught (k-induction)
+logs: logs/pel_20261113_010002
+PEL_ALL PASS
+== coreiso rc=0 6759 s
+CORE_ISO_BMC PASS (43 clocks from reset, 3628 s)
+CORE_ISO_REACH PASS (core 1 differs between the copies: trace of 38 clocks, 585 s)
+MUTANT 1 caught (bmc3 trace of 38 clocks, 501 s) pe_core.v: if (peer_sel_we \&\& !sel_we) begin
+MUTANT 2 caught (bmc3 trace of 40 clocks, 1100 s) pe_core.v: if (peer_gpo_we \&\& !gpo_we) gpo <= peer_gpo;
+MUTANT 3 caught (bmc3 trace of 38 clocks, 484 s) project.v:       .arm     ((host_arm .. core_arm) \&\& !rx_own),
+MUTANT 4 caught (bmc3 trace of 38 clocks, 461 s) project.v:   assign in_push  = h_in_push \&\& !hcore;
+logs: logs/coreiso_20261113_010531
+CORE_ISO_ALL PASS (bounded: BMC from reset, no unbounded proof)
+== done

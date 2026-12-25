@@ -68,9 +68,13 @@ rloop:  call txbyte
         call count              ; next value, while the controller drives its ACK
         waitp SCL, 1
         shin r3, SDA            ; Z = controller ACK
-        waitp SCL, 0
-        jnz idle
-        jmp rloop
+        jnz rnak
+        waitp2 SDA, 1, SCL, 0   ; C = 1: SCL fell. SDA rose while SCL high: STOP
+        jc rloop
+        jmp idle
+rnak:   waitp2 SDA, 0, SCL, 0   ; NACK: a START can still come in this clock
+        jnc start
+        jmp idle
 
 ; r0 = (HEAD - TAIL) mod 16
 count:  ld r0, HEAD
@@ -98,14 +102,21 @@ rb0:    waitp.to SCL, 0
 rbf:    djnz r1, rb
         ret
 
-; Send r0, MSB first, starting just after an SCL fall.
+; Send r0, MSB first, starting just after an SCL fall. A START or STOP inside the byte
+; (in a bit sent as 1; a bit sent as 0 holds SDA low) leaves the call.
 txbyte: ldi r1, 8
 tb:     shout.od r0, SDA
         waitp SCL, 1
-        waitp SCL, 0
-        djnz r1, tb
+        shin r3, SDA            ; Z = SDA low: a 0 sent, or the host on its way to a STOP
+        jz tb_lo
+        waitp2 SDA, 0, SCL, 0   ; C = 1: SCL fell
+        jnc start               ; SDA fell while SCL high: repeated START
+tb_nx:  djnz r1, tb
         rel SDA
         ret
+tb_lo:  waitp2 SDA, 1, SCL, 0
+        jc tb_nx
+        jmp idle                ; SDA rose while SCL high: STOP
 
 ; Hold the ACK through the 9th clock, release SDA after its fall.
 ackw:   waitp SCL, 1

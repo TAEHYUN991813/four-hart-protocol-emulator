@@ -7,35 +7,40 @@ name: test_all
 # keeps running test/test.py alone.
 #
 # Shard plan (.github/ci_shards.json, written by tools/ci_shards.py):
-#   - Source of the times: evidence/regression_698c6c5_20261113/summary.tsv, the full run of
-#     branch int5b on 2026-11-13 on the author's machine (129 modules, 707 tests, 65,484 s
-#     of test time added up, at most five modules at a time on a shared 32-core machine,
-#     beside another regression for part of the run). A module of test/ that was not in
-#     that run is planned at its one measured time (MEASURED_S of tools/ci_shards.py:
-#     test_four_board, 909 s) or else at 300 s.
-#     test_reset_release is timed from its run with three failing tests (454 s; its
-#     passing rerun after the test change 02664a6 took 448 s of test time).
-#   - Modules are packed longest first into shards of at most 2,400 s of that time; a
-#     module longer than that is a shard of its own. The plan has 30 shards; the four
-#     long modules stand alone: test_tmp102 (4,255 s: its two real-time tests 1,571 s and
-#     1,084 s), test_timecode (3,268 s: 1,967 s and 1,301 s), test_lin (2,828 s, 13
-#     tests of at most 375 s) and test_dali_ext (2,704 s: test_dali_scene_fade 1,915 s).
-#   - Runner speed is not measured yet (TODO(verify): the first run gives the ratio). A
-#     GitHub-hosted runner job may take 6 hours; the longest shard would need a runner
-#     more than 5.0 times slower than the author's machine to reach that. If the first
-#     run shows a ratio above 3, split test_tmp102 by test with COCOTB_TEST_FILTER
-#     (test_tmp102_realtime_conversion_and_rates, test_tmp102_realtime_linux_driver and
-#     the other six as three shards) and lower the budget: `tools/ci_shards.py write
-#     --budget 1200`.
-#   - Cost of one full run at a ratio of 1: about 68,200 s of test time, 1,137 runner
-#     minutes, plus set-up of each shard (apt, pip: about 1 minute, 28 times).
-#   - test_thirdparty needs the packages of test/requirements-thirdparty.txt, which this
-#     workflow does not install: its 14 tests are reported as skipped here.
+#   - The numbers of the plan are not repeated here: `python3 tools/ci_shards.py print` lists
+#     the shards with their seconds and the total, and `ci_shards.py check` (also a step of
+#     docs.yaml and of this workflow's plan job) fails unless every module, or every run of a
+#     split module, is in the plan exactly once. tools/ci_shards.py says where each time comes
+#     from (evidence/regression_698c6c5_20261113/summary.tsv, else MEASURED_S, else 300 s).
+#   - Units are packed longest first into shards of at most 2,400 s; a unit longer than that
+#     is a shard of its own. A module too long for one job (this job's limit is 350 minutes)
+#     is split by test over runs (SPLIT of tools/ci_shards.py, COCOTB_TESTCASE); its last
+#     run takes every test the others do not name, and `check` fails unless the runs select
+#     each test of the module exactly once.
+#   - Runner speed: test/test.py (19 tests) took 174.85 s on a GitHub-hosted ubuntu-24.04 runner
+#     (the public repository's v2 `test` run 51045210416, job 157603130015) and 121.00 s in the
+#     author's regression of src a3aca5e2, a ratio of 1.44; on v4 it took 233.15 s against
+#     135.68 s locally, 1.72. With the larger ratio a unit of the plan must stay at or under
+#     9,500 s on the author's machine (9,500 x 1.72 = 272 minutes, a margin of about 1.25 to the
+#     350 of this job); the split runs are sized from the simulated time of each test in the
+#     results of evidence/x64_8c316b21_a3aca5e2_20261224 (and r3's blind runs for test_mbus) so
+#     that 1.25 x their estimate stays under it.
+#   - One test is not in the plan: test_mbus_300 (the run test_mbus.p300; 300 Baud, REQ_UD2 and
+#     the 9-character RSP_UD), about 12,840 s on the author's machine, 5.1 to 6.1 hours at the
+#     two ratios above. It is a single exchange and cannot be split by test (LONG of
+#     tools/ci_shards.py). Its record is the author's machine (evidence/regression_r6_8c316b21_20261225
+#     and the r3 run before it); the input `long` runs it in the job `long`, 360 minutes, the most a
+#     hosted runner's job may take, which it may not finish: a run stopped by the time limit is
+#     no result, not a pass. The plan runs test_mbus_300_ack instead, the shortest whole
+#     exchange at 300 Baud (SND_NKE and the single character E5h).
+#   - test_thirdparty runs with the packages of test/requirements-thirdparty.txt (pinned
+#     versions from PyPI), which the install step below takes, so its tests run instead of
+#     being skipped. A run with no passing test fails (tools/ci_shards.py run).
 #   - `max_parallel` limits how many shards run at once (default 8).
 #   - `modules` runs only the named modules (space separated, without .py) in one job
 #     instead of the plan, for a cheap trial: for example "test test_bridge".
 #
-# Each module runs whole, as in the local regression, with the make command that
+# Each module runs whole, as in the local regression (a split module as its runs), with the make command that
 # tools/ci_shards.py gives it (`ci_shards.py runs` lists them): most modules use the chip's
 # test/Makefile, test_tickgen runs with test/Makefile.tickgen and test_mbist twice with
 # test/Makefile.mbist (MODEL=pdk, MODEL=fault). A failing run does not stop the others; the
@@ -54,6 +59,11 @@ on:
         description: "Shards running at once"
         required: false
         default: "8"
+      long:
+        description: "Also run the runs the plan leaves out (LONG of tools/ci_shards.py: test_mbus.p300), 360 minutes"
+        type: boolean
+        required: false
+        default: false
 
 jobs:
   plan:
@@ -117,7 +127,7 @@ jobs:
 
       - name: Install Python packages
         shell: bash
-        run: pip install -r test/requirements.txt
+        run: pip install -r test/requirements-thirdparty.txt   # includes test/requirements.txt
 
       - name: Run the modules of this shard
         shell: bash
@@ -131,6 +141,43 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: test-all-${{ matrix.shard }}
+          path: test/out/*
+
+  long:
+    # the runs the plan leaves out (LONG of tools/ci_shards.py), only with the input long; a run
+    # stopped by the time limit is no result, not a pass
+    if: ${{ inputs.long }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    name: long test_mbus.p300
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - name: Install iverilog
+        shell: bash
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+
+      - name: Setup python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install Python packages
+        shell: bash
+        run: pip install -r test/requirements-thirdparty.txt   # includes test/requirements.txt
+
+      - name: Run the long run
+        shell: bash
+        run: python3 tools/ci_shards.py run test_mbus.p300
+
+      - name: Upload logs and results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: long-test_mbus.p300
           path: test/out/*
 
   summary:

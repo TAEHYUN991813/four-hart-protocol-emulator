@@ -1,0 +1,33 @@
+{
+ "run": "ds18b20_midread_8c316b21_20261224",
+ "claims": [
+  "C2"
+ ],
+ "proves": "How the ds18b20 firmware answers a Read Scratchpad started during a conversion, at nine points: before the conversion end the old temperature with a CRC byte that does not match, after it the new temperature with a matching CRC; no read with bytes 0 and 1 from two results.",
+ "date": "2026-12-24",
+ "commit": {
+  "id": "fdb09ae2",
+  "branch": "fw/midread-20261224",
+  "note": "src/ 8c316b21, firmware/ds18b20.pe of this commit; the test is test_ds18b20_midread.patch on test/test_ds18b20.py of this commit",
+  "tests": "patch in this folder"
+ },
+ "artifact": {
+  "kind": "RTL simulation",
+  "simulator": "Icarus Verilog, cocotb 2.0.1",
+  "command": "make -B NODUMP=1 COCOTB_TEST_MODULES=test_ds18b20 COCOTB_TESTCASE=test_ds18b20_read_scratchpad_across_conversion_end"
+ },
+ "result": {
+  "summary": "TESTS=1 PASS=1; 5 reads old temperature and CRC mismatch, 4 reads new temperature and CRC match, 0 reads with bytes 0 and 1 from two results"
+ },
+ "reproduce": "apply test_ds18b20_midread.patch to test/test_ds18b20.py of the commit, then the command above in test/",
+ "notes": "The interval 3.25 to 3.94 ms (the conversion end) was not measured; which byte made the CRC fail was not recorded. Run on window-mini (WSL), whose log names that machine's home folder.",
+ "outside": [],
+ "files": {
+  "ds18b20_midread_8c316b21_20261224/README.md": "f9ae552ac48369bd7c0c19f1429afbb944ad1dd2b1f8a7c4943a9ee59243be49",
+  "ds18b20_midread_8c316b21_20261224/crc_order_check.py": "221326452f8ea93e23336c51474481bd509cee1aa0e604a1fdc4786498f50c73",
+  "ds18b20_midread_8c316b21_20261224/crc_order_out.txt": "e95bcf0112a01a6721597be40191d7e33868662d9d01d2d158fa95ad33baebca",
+  "ds18b20_midread_8c316b21_20261224/inputs.sha256": "777f86e0bddf726e111579fbfdba9add1f330f8a362ca91f79bdec07e0ec4c90",
+  "ds18b20_midread_8c316b21_20261224/run.log": "2ed59738e0e7c91661f70b23aabbe6c1151672f58e52029926a55a3cce358a2b",
+  "ds18b20_midread_8c316b21_20261224/test_ds18b20_midread.patch": "d248e62edd20cedd9eb6e225ec70941c6ce36256169e8ef445c8928e3380bb0c"
+ }
+}

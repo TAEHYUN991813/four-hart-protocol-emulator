@@ -1,0 +1,44 @@
+{
+  "run": "official_flow_int8su_44564070634",
+  "claims": [
+    "C6"
+  ],
+  "proves": "The official Tiny Tapeout flow passes on int8_su with PL_TIMING_DRIVEN (the shift unit on the submitted RTL; src/ 333edc3a): GitHub Actions run 44564070634 on branch ci/int8-su-tdr (f9e3f8a) built the GDS, passed the precheck 10 of 10 (the KLayout SG13CMOS5L DRC among them) and passed the gate-level test 19 of 19; only the viewer job failed, on GitHub Pages of a private repository.",
+  "date": "2026-11-19T16:15Z to 2026-11-19T19:41Z",
+  "commit": {
+    "id": "f9e3f8a2b44a38f1517b5dd7f30ba6913d2685d2",
+    "branch": "ci/int8-su-tdr",
+    "note": "f9e3f8a is e94d209 of int8_su_tests (d88c29b, the shift unit of int7 on the submitted RTL, with its tests) plus two lines of src/config.json, PL_TIMING_DRIVEN true; its src/*.v and VERILOG_DEFINES are those of e94d209 (src/ cd2dce25). The test and docs workflows of the same push, runs 44564008499 and 44564008815, succeeded (director's reading)."
+  },
+  "artifact": {
+    "kind": "GitHub Actions job logs of the gds workflow",
+    "workflow_run": "44564070634 (tt-gds-action@ttihp27a)",
+    "jobs": {
+      "gds": "success, 2026-11-19T16:15Z to 19:07Z (2 h 52 min); log not copied (7,703,823 bytes, MD5 998a908bcb72c28625ba56e77ea3feca)",
+      "precheck": "success, 19:07Z to 19:16Z, 'INFO: Precheck passed for .../tt_submission/tt_um_taehyun9999_protocol_emulator.gds'",
+      "gl_test": "success, 19:07Z to 19:41Z, 'TESTS=19 PASS=19 FAIL=0 SKIP=0'",
+      "viewer": "failure (GitHub Pages of the private repository, as in runs 44310801964 and 44417614871; director's reading, log not kept here)"
+    },
+    "precheck_reports": "artifact of the precheck job, the five files in precheck_reports/ unchanged"
+  },
+  "result": {
+    "summary": "gds success; precheck 10 of 10 (results.md all passed, results.xml 10 testcases with no failure, the three KLayout DRC reports with 0 items); gl_test 19 of 19; viewer failure (Pages)",
+    "checks": 10,
+    "pass": 10,
+    "fail": 0,
+    "gl_tests": 19,
+    "gl_pass": 19
+  },
+  "reproduce": "gh run view 44564070634 --log (or per job); gh run download 44564070634 -n precheck_reports",
+  "notes": "Logs and the precheck_reports artifact fetched by the director's session; the logs' credentials are masked by GitHub (***), checked.",
+  "files": {
+    "official_flow_int8su_44564070634/gl_test.log": "c93e97cb78180ea64bc013f65b113922c3204a3826bcdc5348d44a1e8f70c305",
+    "official_flow_int8su_44564070634/precheck.log": "558b75474018fa14da05e81c27cffa317870718519c4b9e48208003f57d3af1b",
+    "official_flow_int8su_44564070634/precheck_reports/drc_pin_label_purposes_overlapping_drawing.xml": "cb1be8e8c7f0d6a62f509d522780d8eff8823fabd8dc4d8e02b5c5ea3080bd82",
+    "official_flow_int8su_44564070634/precheck_reports/drc_sg13cmos5l.xml": "63507603fd56bbf1f99cb120de204316d9144fb83d1079e862227e9a9bc4a178",
+    "official_flow_int8su_44564070634/precheck_reports/drc_zero_area.xml": "e4f73ceb640d6fb0314e61133b239e1aa60f410746b7f02bdcee1696f744e34e",
+    "official_flow_int8su_44564070634/precheck_reports/results.md": "9e7d59447bbdb965b8dc26916347996f52aba83101cf9e5e3ce46065c4cda20a",
+    "official_flow_int8su_44564070634/precheck_reports/results.xml": "1e7ab66ba17a4ab4ebc3a60df05a85d230582e23611b57828a5beade7a8a4745"
+  },
+  "outside": []
+}

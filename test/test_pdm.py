@@ -191,7 +191,8 @@ async def test_pdm_loopback(dut):
                 delays.append((c - prev, nxt - c))
         dmax = max(d for d, _ in delays)
         mmin = min(m for _, m in delays)
-        assert mmin >= 10, mmin
+        assert mmin >= 12, mmin  # measured 13 clocks before the next edge, 1 clock of room
+        assert dmax <= 11, dmax  # measured 9 clocks after the edge, 2 clocks of room
         rows.append((sel, sorted(set(got[0::2])), sorted(set(got[1::2])), dmax, mmin))
     dut._log.info(f"PDM loopback (SEL, left counts, right counts, DATA change after the edge max, "
                   f"before the next edge min, in clocks): {rows}")
@@ -224,9 +225,10 @@ class Codec:
 @no_late_at_end
 async def test_pdm_mic_external(dut):
     """Hart 1 alone as a left microphone (SEL 0, level 6Dh) clocked by a codec model at
-    0.768, 1.0, 1.536, 2.0 and 2.4 MHz: the bits taken at the falling edges against the
-    modulator model; the time from the rising edge to DATA driven and from the falling
-    edge to DATA released, against tDD and tHZ; the fastest clock that stays right."""
+    0.768, 1.0, 1.536, 2.0, 2.4 and 3.072 MHz: the bits taken at the falling edges against
+    the modulator model; the time from the rising edge to DATA driven and from the falling
+    edge to DATA released, against tDD and tHZ; the fastest clock that stays right, which
+    must be 2.4 MHz or more (docs/pdm.md)."""
     rows, best = [], None
     for f_khz in (768, 1000, 1536, 2000, 2400, 3072):
         b = Bench(dut)
@@ -262,6 +264,6 @@ async def test_pdm_mic_external(dut):
         if not ok:
             break
         best = f_khz
-    assert best is not None and best >= 1536, rows
+    assert best is not None and best >= 2400, rows
     dut._log.info(f"PDM microphone hart (kHz, bits right, drive after rise max ns, release after "
                   f"fall max ns): {rows}; IM69D130 tDD 40-80 ns, tHZ 5-30 ns")

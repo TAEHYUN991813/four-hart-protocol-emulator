@@ -1,0 +1,11 @@
+Property 6 of formal/pe_pel_props.sv (branch pelfix, commit 9bb3717) on the launcher of a40404a,
+with only the FORMAL observation ports dbg_edge and dbg_dph added (orig_dbg.v; dbg_dph = {dph[13], dph}).
+YoWASP Yosys 0.55, yosys-smtbmc with Z3 5.3.3, 2026-11-12.
+
+k-induction (-i -t 4): FAILED in 0 s, assertions at pe_pel_props.sv:146 (per may not move up
+  when the interval is shorter) and :147 (the update on wide integers).
+BMC from reset (-t 30 --presat): FAILED at step 17 after 326 s, assertion :147. Trace (smtbmc --dump-vcd; *.vcd is not committed):
+  reference edges 11, 3 and 1 clocks apart. The first interval sets per = 11; the second is
+  8 clocks short of it with fraction 0, so err_per = -2048 is right, and gain 1/4 gives
+  per = 9 + 2/256, dph = 1792. The third is again 8 clocks short (of 9), now with fraction
+  2/256: the RTL's 12-bit err_per is +2046 where 256 * 1 - per = -2050.

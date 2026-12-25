@@ -1,0 +1,55 @@
+rm -f /home/th/jane_sim/evid_c1050123/test/logs/controls_can_tx/rx_idle_gap.xml
+"make" -f Makefile /home/th/jane_sim/evid_c1050123/test/logs/controls_can_tx/rx_idle_gap.xml
+make[1]: Entering directory '/home/th/jane_sim/evid_c1050123/test'
+mkdir -p sim_build/ctrl_rx_idle_gap
+/home/th/jane_sim/sdf_env/iverilog13/bin/iverilog -o sim_build/ctrl_rx_idle_gap/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/evid_c1050123/test/../src -f sim_build/ctrl_rx_idle_gap/cmds.f  /home/th/jane_sim/evid_c1050123/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/evid_c1050123/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/evid_c1050123/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/evid_c1050123/test/../src/project.v /home/th/jane_sim/evid_c1050123/test/../src/pe_core.v /home/th/jane_sim/evid_c1050123/test/../src/pe_pad.v /home/th/jane_sim/evid_c1050123/test/../src/pe_tickgen.v /home/th/jane_sim/evid_c1050123/test/../src/pe_hart_regs.v /home/th/jane_sim/evid_c1050123/test/../src/pe_ffmem.v /home/th/jane_sim/evid_c1050123/test/../src/pe_rf.v /home/th/jane_sim/evid_c1050123/test/../src/pe_shm.v /home/th/jane_sim/evid_c1050123/test/../src/pe_progmem.v /home/th/jane_sim/evid_c1050123/test/../src/pe_progmem1k.v /home/th/jane_sim/evid_c1050123/test/../src/pe_fifo.v /home/th/jane_sim/evid_c1050123/test/../src/pe_capture.v /home/th/jane_sim/evid_c1050123/test/../src/pe_hostif.v /home/th/jane_sim/evid_c1050123/test/../src/pe_pel.v /home/th/jane_sim/evid_c1050123/test/../src/pe_dly.v /home/th/jane_sim/evid_c1050123/test/../src/pe_dbg.v /home/th/jane_sim/evid_c1050123/test/../src/pe_mbist.v /home/th/jane_sim/evid_c1050123/test/../src/pe_mbist_col.v /home/th/jane_sim/evid_c1050123/test/../src/pe_pblock.v /home/th/jane_sim/evid_c1050123/test/../src/pe_pulse.v /home/th/jane_sim/evid_c1050123/test/../src/pe_frule.v /home/th/jane_sim/evid_c1050123/test/../src/pe_sym.v /home/th/jane_sim/evid_c1050123/test/tb.v
+rm -f /home/th/jane_sim/evid_c1050123/test/logs/controls_can_tx/rx_idle_gap.xml
+COCOTB_TEST_MODULES=test_can_b500 COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_b500_sof_race COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/sdf_env/iverilog13/bin/vvp -M /home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/ctrl_rx_idle_gap/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/sdf_env/py310/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797982719
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_can_b500.test_b500_sof_race (1/1)
+                                                            A node SOF at every phase of the chip's bus idle, and against the chip's own SOF, at
+   180.00ns WARNING  py.warnings                        /home/th/jane_sim/evid_c1050123/test/test_can_gen.py:229: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(self.dut.p0)
+11528194.81ns INFO     cocotb.tb                          B500 race phases, RXD 0 ns, node +0.79 %: 64 frames, wrong or not acknowledged at k [1, 3, 5, 7, 18, 20, 22, 24, 34, 37, 39, 41, 51, 54, 56, 58, 60]; records not right: ['0x02:-0x1', '0x02:-0x1', '0x02:-0x1', '0x02:-0x1', '0x02:-0x1', '0x02:-0x1', '0x02:-0x1', '0x02:-0x1', '0x02:-0x1', '0x02:-0x1', '0x02:-0x1', '0x02:-0x1', '0x02:-0x1', '0x02:-0x1', '0x02:-0x1', '0x02:-0x1', '0x02:-0x1']
+11528194.81ns INFO     cocotb.tb                          B500 race, RXD 0 ns: failed cases ['phase +0.79 % k 1', 'phase +0.79 % k 3', 'phase +0.79 % k 5', 'phase +0.79 % k 7', 'phase +0.79 % k 18', 'phase +0.79 % k 20', 'phase +0.79 % k 22', 'phase +0.79 % k 24', 'phase +0.79 % k 34', 'phase +0.79 % k 37', 'phase +0.79 % k 39', 'phase +0.79 % k 41', 'phase +0.79 % k 51', 'phase +0.79 % k 54', 'phase +0.79 % k 56', 'phase +0.79 % k 58', 'phase +0.79 % k 60']
+11528194.81ns WARNING  ..b500_sof_race.test_b500_sof_race node frames wrong or not acknowledged: ['phase +0.79 % k 1', 'phase +0.79 % k 3', 'phase +0.79 % k 5', 'phase +0.79 % k 7', 'phase +0.79 % k 18', 'phase +0.79 % k 20', 'phase +0.79 % k 22', 'phase +0.79 % k 24', 'phase +0.79 % k 34', 'phase +0.79 % k 37', 'phase +0.79 % k 39', 'phase +0.79 % k 41', 'phase +0.79 % k 51', 'phase +0.79 % k 54', 'phase +0.79 % k 56', 'phase +0.79 % k 58', 'phase +0.79 % k 60']
+                                                          Traceback (most recent call last):
+                                                            File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/regression.py", line 378, in func
+                                                              await with_timeout(f(*args, **kwargs), timeout, self._test.timeout_unit)
+                                                            File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 411, in with_timeout
+                                                              res = await First(timeout_timer, trigger)
+                                                            File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 203, in _wait
+                                                              return completed[0].result()
+                                                            File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                              return cast("Outcome[ResultType]", self._outcome).get()
+                                                            File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                              raise self.error
+                                                            File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 73, in _wait_callback
+                                                              return await trigger
+                                                            File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/task.py", line 493, in __await__
+                                                              return self.result()
+                                                            File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                              return cast("Outcome[ResultType]", self._outcome).get()
+                                                            File "/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                              raise self.error
+                                                            File "/home/th/jane_sim/evid_c1050123/test/test_can_b500.py", line 671, in test_b500_sof_race
+                                                              assert not bad, f"node frames wrong or not acknowledged: {bad}"
+                                                          AssertionError: node frames wrong or not acknowledged: ['phase +0.79 % k 1', 'phase +0.79 % k 3', 'phase +0.79 % k 5', 'phase +0.79 % k 7', 'phase +0.79 % k 18', 'phase +0.79 % k 20', 'phase +0.79 % k 22', 'phase +0.79 % k 24', 'phase +0.79 % k 34', 'phase +0.79 % k 37', 'phase +0.79 % k 39', 'phase +0.79 % k 41', 'phase +0.79 % k 51', 'phase +0.79 % k 54', 'phase +0.79 % k 56', 'phase +0.79 % k 58', 'phase +0.79 % k 60']
+11528194.81ns WARNING  cocotb.regression                  test_can_b500.test_b500_sof_race failed
+11528194.81ns INFO     cocotb.regression                  ******************************************************************************************
+                                                          ** TEST                              STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ******************************************************************************************
+                                                          ** test_can_b500.test_b500_sof_race   FAIL    11528194.81         225.32      51163.26  **
+                                                          ******************************************************************************************
+                                                          ** TESTS=1 PASS=0 FAIL=1 SKIP=0               11528194.81         225.35      51157.86  **
+                                                          ******************************************************************************************
+make[1]: *** [/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: /home/th/jane_sim/evid_c1050123/test/logs/controls_can_tx/rx_idle_gap.xml] Error 1
+make[1]: Leaving directory '/home/th/jane_sim/evid_c1050123/test'
+make: *** [/home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2

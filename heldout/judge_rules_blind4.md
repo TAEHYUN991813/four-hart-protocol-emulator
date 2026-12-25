@@ -1,0 +1,27 @@
+<!-- Judging rules of the fourth blind round, fixed before its beacon value exists; a short list of changes on top of judge_rules_blind3.md. -->
+# Judging rules of the fourth blind round (fixed before the draw)
+
+The fourth round repeats the third on the second revision of the chip. The rules are those of `judge_rules_blind3.md` (outcomes, external judges, negative controls, decoder versions), with the changes below. Where the two differ, this file holds.
+
+## What is drawn
+
+- The list is `candidates_r4.tsv`: the 20 rows of `candidates.tsv` that the third round did not draw, byte for byte and in the same order (the eight rows of `pocsag`, `tcp_echo`, `seatalk1`, `psx_pad`, `sbw`, `tm1638`, `hx711` and `rcmm` are removed, nothing is added). The rows were fixed on 2026-11-18, before this revision existed. The author chose none of them for this round.
+- Six are drawn (`commitment_r4.json`). The beacon is round 6751766 of the drand default chain (chain hash as in the third round), published at 2026-12-23T00:00:00Z; the value is read from api.drand.sh and drand.cloudflare.com, and the two must agree. A drawn protocol is not dropped or swapped. All six outcomes are published, whatever they are.
+
+## What is judged
+
+- The chip is the RTL with the git trees `src` `a3aca5e2` and `macro` `76c290df` and the blob `82190b69` of `info.yaml` (`freeze_record_r4.json`, made at the seal, has the full values). `pass` needs `git rev-parse <commit>:src`, `<commit>:macro` and `<commit>:info.yaml` of the result commit to give these three values. This replaces the `git diff` against `rtl-freeze-v1` of the third round, which names the first revision. If the submitted RTL ever differs from them, the results stay results of this RTL and the documents say so.
+- The firmware session of a pick is new and works from firmware only.
+
+## Changes from the third round
+
+1. **Tests are checked before the firmware starts.** In the third round three of eight test models had an error and the count went from 5 of 8 to 8 of 8 when they were corrected. In this round the tests of a pick are frozen, by commit, only after (a) the model's own two sides have talked to each other without the chip and passed, or, where the protocol has one role only, a scripted reference stimulus has passed (taken from an example in the source where it has one, otherwise compared with the source by the reviewer of (b)); (b) a second session has read every timing number and every test against the source and written its findings in `review_model_<id>.md`; and (c) for each test, one sentence says which behaviour of a correct chip makes it pass. The firmware session starts after that commit and names it in its `prereg_r4_<id>.md`.
+2. **The first count is the headline.** The outcome of a pick is taken from the tests as frozen under 1. If a test model is still wrong and is corrected later, the corrected outcome is given next to the first one and never in its place, and the summary line gives the first count first.
+3. **Reading list of the firmware session.** The source of the protocol; `docs/pblock.md`, `docs/architecture.md`, `docs/isa3.md`, `docs/tickgen.md`; the head comment of `tools/peasm.py`; `test/README.md`, `test/Makefile`, the Bench of `test/test.py`, `test/tb.v`; the WS2812 and UART parts of `test/test_su_chip.py`; for `wol`, `lldp` and `sntp` also `docs/ethernet_pb.md` and `test/eth_pb_mode.py`. It reads and runs the frozen tests of its own pick and does not change them. Not read: `src/`, other firmware, other protocol documents and tests, the results of the earlier rounds, the results of other picks, and the prediction. `docs/tickgen.md` is new against the third round.
+4. **Time.** The box is 8 hours of clock time per pick, from the first read of the source by the firmware session to the last run. The time to the first full pass is recorded. The sessions are AI agents; their times are not comparable with a person's.
+5. **Board.** The firmware of every pick with outcome `pass` is also run on the ZCU104 board with the FPGA build of the same RTL, by replaying the inputs of its passing simulation at the pads. The verdict is the one printed by the judge that the board replay rows of this revision used (`run_allproto_v2.py judge`, SHA-256 `a893578e`): the row's sigrok decoder reads the chip's `uio_out` from the board capture, and its data annotations must be those it gives for the simulation. The words are `PASS`, `PASS_PARTIAL`, `FAIL`, `DISAGREE`, `SHORT` (the capture cannot hold or show the whole exchange), `NOJUDGE` (no decoder for the protocol; the output edges are then compared and the comparison is given without a verdict) and `NOTRUN`, with the reason for every word other than `PASS`. This is agreement of decoded values, not of every clock. It does not change the outcome. It shows that the FPGA build runs the firmware as the simulation does. It is not a test with a real device of that protocol.
+6. **Who does what.** Per pick: one session writes the tests from the source, a second one reviews them, a third one writes the firmware, and the reviewer of the result is not the firmware session. All are AI agents directed by the author's director session.
+
+## Record
+
+`record_r4.json` (from `tools/heldout.py draw`), `prereg_r4_<id>.md` (written before the first simulation of the pick), `review_model_<id>.md`, `result_r4_<id>.md` and, if anything failed, `failures_r4_<id>.md`. `tools/heldout.py` and `tools/beacon_verify.py` are the unchanged tools of the third round.

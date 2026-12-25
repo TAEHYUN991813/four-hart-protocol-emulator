@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<!-- 비트 길이와 읽는 순간을 숨기면, JavaScript 로 옮긴 칩이 배선만 보고 두 값을 찾는 시연 (tools/build_demo.py 가 파일 하나로 묶음) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hide two numbers from the chip</title>
+<meta name="claude:search" content="An interactive page about a chip that measures when an SPI host reads its reply. The visitor plays the host, hides two numbers with sliders, and the chip, translated from its Verilog to JavaScript, searches for them live. It shows a small timing diagram and a strip of tried positions in black, blue, green and pink. Also known as a chip emulator demo or an RTL simulation in the browser.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#14171c);--ink:light-dark(#000000,#eef1f4);--soft:light-dark(#4a5058,#aab3bd);--line:light-dark(#000000,#c9d1d9);
+--host:light-dark(#dae8fc,#1f3b63);--hostline:light-dark(#2f62b5,#8fb8f5);--chip:light-dark(#d5e8d4,#23452a);--chipline:light-dark(#2f7d32,#8fd08a);
+--bad:light-dark(#f8cecc,#5a2422);--badline:light-dark(#b3261e,#f2a099);--none:light-dark(#dfe3e8,#39414b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+main,header,footer{max-width:1180px;margin:0 auto;padding:0 max(18px,3vw)}
+header{padding-top:clamp(22px,4vw,44px)}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.08;margin:0 0 12px;text-wrap:balance}
+h2{font-size:21px;line-height:1.25;margin:0 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--hostline)}
+.bench{display:grid;grid-template-columns:minmax(0,310px) minmax(0,1fr);gap:24px;margin:22px 0 40px;align-items:start}
+.host{background:var(--host);border:1.5px solid var(--line);padding:18px}
+.host p{font-size:15px}
+label{display:block;font-weight:700;margin-top:14px}
+output{display:block;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+output small{font-size:14px;font-weight:400}
+input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--hostline)}
+button{display:block;width:100%;min-height:46px;margin-top:12px;font:700 16px Arial,Helvetica,sans-serif;border:1.5px solid var(--line);border-radius:0;cursor:pointer;background:var(--bg);color:var(--ink)}
+button.go{background:var(--ink);color:var(--bg)}
+button:disabled,input:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--hostline);outline-offset:2px}
+.wires{border:1.5px solid var(--line);padding:14px 16px 10px}
+svg{display:block;width:100%;height:auto;font-family:Arial,Helvetica,sans-serif}
+#say{min-height:3.1em;margin:4px 0 6px;font-variant-numeric:tabular-nums}
+.ans{border:1.5px solid var(--line);border-top:0;background:var(--chip);padding:14px 16px}
+.ans table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ans th{text-align:left;font-size:15px;padding:2px 8px 6px 0;vertical-align:bottom}
+.ans td{padding:4px 8px 4px 0;font-size:clamp(16px,2.4vw,22px);font-weight:700;border-top:1px solid var(--line);white-space:nowrap}
+.ans td:first-child{font-size:15px;font-weight:400;white-space:normal}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:36px;margin-bottom:40px}
+.real{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:36px;margin-bottom:48px;align-items:center}
+.real img{display:block;width:100%;height:auto;background:#fff}
+.real b{display:block;font-size:34px;line-height:1.1}
+code{font-size:.92em;overflow-wrap:anywhere}
+@media(max-width:820px){.bench,.real{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1>Hide two numbers. The chip finds them.</h1>
+<p>You are an SPI host. Two things about you are secret: how long one of your bits lasts, and at which moment you read the chip's reply. The chip sees only the wires between you. It moves its reply a little each time, you send back what you read, and from that it works out both numbers.</p>
+</header>
+<main>
+<div class="bench">
+<form class="host" id="host">
+<h2>You, the host</h2>
+<label for="bit">One of your bits lasts</label>
+<output id="bitv" for="bit"></output>
+<input type="range" id="bit" min="900" max="1700" step="10" value="1250">
+<label for="read">You read the reply</label>
+<output id="readv" for="read"></output>
+<input type="range" id="read" min="340" max="1140" step="10" value="700">
+<button class="go" id="go" disabled>Let the chip search</button>
+<button type="button" id="blind" disabled>Pick two numbers and hide them from me too</button>
+</form>
+<div>
+<div class="wires">
+<svg id="w" viewBox="0 0 800 286" role="img" aria-label="Timing diagram: your clock, the chip's reply and the moments at which you read"></svg>
+<p id="say">Loading the program into the chip ...</p>
+<svg id="s" viewBox="0 0 800 104" role="img" aria-label="The positions that the chip has tried and whether the host read them right"></svg>
+</div>
+<div class="ans" aria-live="polite">
+<table>
+<thead><tr><th></th><th>The chip's answer</th><th>Your secret</th><th>Off by</th></tr></thead>
+<tbody>
+<tr><td>One bit lasts</td><td id="a0">-</td><td id="b0">-</td><td id="c0">-</td></tr>
+<tr><td>You read, after your clock falls</td><td id="a1">-</td><td id="b1">-</td><td id="c1">-</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="more">
+<section>
+<h2>How the chip does it</h2>
+<p>It replies 48 times and places the change from one bit to the next at another step of its 20 ns clock each time. If the change comes too late, you still read the old bit. If it comes too early, you already read the next one.</p>
+<p>The last step that you read right lies just before the moment you read. The first one lies just after you read the bit before. The distance between the two is the length of your bit.</p>
+</section>
+<section>
+<h2>What runs on this page</h2>
+<p>The chip itself: its Verilog, translated to JavaScript, with the same program that ran on the FPGA board. One search takes about <span id="clk">340,000</span> of the chip's clocks. At 50 MHz that is 7 ms; here it takes a few seconds.</p>
+<p>The model of the chip gets nothing but its pins: look for <code>chip.settle(ui_in, uio_in, rst_n)</code> in the source of this page. On 132 recorded tests with 190 million clocks its 24 outputs were the same as those of the Verilog at every half clock.</p>
+<p>The answer uses two fixed delays, measured once with 24 other settings.</p>
+</section>
+</div>
+<div class="real">
+<img src="fig_known_answer.png" alt="Left: 10,000 trials on the FPGA board, the host's secret moment of the read against the chip's answer; the answers lie along the line of an exact answer. Right: answer minus secret for both runs; nearly all lie within 20 ns, one step of the chip.">
+<section>
+<h2>The same test on real hardware</h2>
+<p>The design ran in an FPGA. A microcontroller drew two numbers at random and sealed them with SHA-256 before the chip searched.</p>
+<p><b>10,000 trials</b>The chip's answer for the moment of the read was off by 6 ns on average and 29 ns at worst.</p>
+<p>That run left out reads close to the rise of the host's own clock. A second run of <strong>5,000 trials</strong> covered them: the early end of the range gave the read to 6 ns on average and 31 ns at worst, with the length of the bit known. The late end came up to 85 ns late there.</p>
+</section>
+</div>
+</main>
+<footer><p><small>The memory models of the chip are translated from the IHP Open PDK (Copyright IHP PDK Authors, Apache License 2.0).</small></p></footer>
+<script src="chip.js"></script>
+<script src="program.js"></script>
+<script src="host.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

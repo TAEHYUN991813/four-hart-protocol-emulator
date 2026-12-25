@@ -1,0 +1,37 @@
+{
+  "run": "merged_tree_20261113",
+  "claims": [
+    "C2"
+  ],
+  "proves": "After the merge of mem512 (92b38df) into verif_k, test/test.py, the five modules added after the last full regression and the changed test_spec pass when each is run alone on the RTL.",
+  "date": "2026-11-13T02:00+09:00 to 2026-11-13T03:10+09:00",
+  "commit": {
+    "id": "6ee46fe",
+    "branch": "verif_k",
+    "note": "run on the working tree of the merge before it was committed, with the file contents of a4d0512 and 6ee46fe; src/ and macro/ of 422ec10"
+  },
+  "artifact": {
+    "kind": "RTL simulation",
+    "simulator": "Icarus Verilog 11.0, cocotb 2.0.1; test_thirdparty with cocotbext-uart 0.1.4, cocotbext-spi 0.6.2, cocotbext-i2c 0.1.2 from a virtual environment"
+  },
+  "result": {
+    "summary": "test 19/19, test_clock_duty 11/11, test_reset_release 4/4, test_host_bringup 6/6, test_petime 7/7, test_thirdparty 14/14, test_spec 3/3; controls_spec.sh 3 of 3 caught and the one-table run passes",
+    "modules": 7,
+    "tests": 64,
+    "fail": 0
+  },
+  "reproduce": "cd test && make -B NODUMP=1 COCOTB_TEST_MODULES=<module>; ./controls_spec.sh",
+  "notes": "Seven modules run one at a time, not a full regression: the other 114 modules were not rerun on the merged tree (their files did not change in the merge; test/test.py and test/test_eth.py had changed on verif_k before it and were rerun then, evidence/duty_reset_20261112).",
+  "files": {
+    "merged_tree_20261113/controls_spec_summary.txt": "bcda0cf1cf4a430530f0fc9c41d5bb2ab4ef4ce219336ca5a3d0618889d5148b",
+    "merged_tree_20261113/summary.txt": "c392a452d0dd0f8f1f1cbdf186705e2d663f6bedde9757e995c3cfd869b59ccb",
+    "merged_tree_20261113/test.log": "e62370dc510799a809603131a5ea868eefd5062eb12efd6f7db8b797579b6a0f",
+    "merged_tree_20261113/test_clock_duty.log": "b2ef23405e370dddb746695ab751169e927b50860e9d4c43487dc1a4529dda8d",
+    "merged_tree_20261113/test_host_bringup.log": "c15540684bef342e856523d6239586ca8300922d3ff93e527d21c689d4c0b280",
+    "merged_tree_20261113/test_petime.log": "aeb909bfa1ecde1af899858722ece5da53211c4f45990899422052296eea6d88",
+    "merged_tree_20261113/test_reset_release.log": "77ee4d93cdd0f3f8f0963ce575cb8a263abb52f45a9e4577730a7bae5637a0ce",
+    "merged_tree_20261113/test_spec.log": "c80822c91a30f6a5046a0b25afa797e4b29b171e53e31dbc32a1dfb2eda20439",
+    "merged_tree_20261113/test_thirdparty.log": "808d3153beba3f6a2841434bcc068acf8a57b861f52ecbd40d09064c770ea250"
+  },
+  "outside": []
+}

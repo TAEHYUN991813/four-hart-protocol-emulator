@@ -1,0 +1,78 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_petime/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_petime/test/../src -f sim_build/rtl/cmds.f  /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_petime/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_petime/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_petime/test/../src/project.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_petime/test/../src/pe_core.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_petime/test/../src/pe_hart_regs.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_petime/test/../src/pe_ffmem.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_petime/test/../src/pe_progmem.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_petime/test/../src/pe_fifo.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_petime/test/../src/pe_capture.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_petime/test/../src/pe_host_spi.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_petime/test/../src/pe_eth_tx.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_petime/test/../src/pe_eth_rx.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_petime/test/../src/pe_usb_fs.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_petime/test/../src/pe_pel.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_petime/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_petime COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /home/th/.local/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1794496717
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/.local/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/dash/testing/plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+                                                        Please use the pytest.hookimpl(tryfirst=True) decorator instead
+                                                         to configure the hooks.
+                                                         See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+                                                          @pytest.mark.tryfirst
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_petime.test_petime_edges (1/7)
+                                                            Thirteen programs at the edges of the rule: the verdict flips with one instruction
+150980.00ns INFO     cocotb.tb                          PETIME first_fit: static {0: 'PASS'}, RTL late flags (0, 0)
+306580.00ns INFO     cocotb.tb                          PETIME first_over: static {0: 'VIOLATION'}, RTL late flags (1, 0)
+457380.00ns INFO     cocotb.tb                          PETIME loop_fit: static {0: 'PASS'}, RTL late flags (0, 0)
+612980.00ns INFO     cocotb.tb                          PETIME loop_over: static {0: 'VIOLATION'}, RTL late flags (1, 0)
+802180.00ns INFO     cocotb.tb                          PETIME pre_fit: static {0: 'PASS'}, RTL late flags (0, 0)
+996180.00ns INFO     cocotb.tb                          PETIME pre_over: static {0: 'VIOLATION'}, RTL late flags (1, 0)
+1142180.00ns INFO     cocotb.tb                          PETIME djnz_fit: static {0: 'PASS'}, RTL late flags (0, 0)
+1288180.00ns INFO     cocotb.tb                          PETIME djnz_over: static {0: 'VIOLATION'}, RTL late flags (1, 0)
+1462980.00ns INFO     cocotb.tb                          PETIME tsetr_call_fit: static {0: 'PASS'}, RTL late flags (0, 0)
+1642580.00ns INFO     cocotb.tb                          PETIME tsetr_call_over: static {0: 'VIOLATION'}, RTL late flags (1, 0)
+1774180.00ns INFO     cocotb.tb                          PETIME no_tset: static {0: 'VIOLATION'}, RTL late flags (1, 0)
+1920180.00ns INFO     cocotb.tb                          PETIME period1_fit: static {0: 'PASS'}, RTL late flags (0, 0)
+2066180.00ns INFO     cocotb.tb                          PETIME period1_over: static {0: 'VIOLATION'}, RTL late flags (1, 0)
+2066180.00ns INFO     cocotb.regression                  test_petime.test_petime_edges passed
+2066180.00ns INFO     cocotb.regression                  running test_petime.test_petime_firmware_pass (2/7)
+                                                             Shipped firmware the checker passes: uart.pe (both harts, bytes both ways) and
+2495900.00ns INFO     cocotb.tb                          PETIME uart.pe: static {0: 'PASS', 1: 'PASS'}, RTL late flags (0, 0)
+3441500.00ns INFO     cocotb.tb                          PETIME apa102.pe HALF 5: static {0: 'PASS'}, RTL late flags (0, 0)
+3441500.00ns INFO     cocotb.regression                  test_petime.test_petime_firmware_pass passed
+3441500.00ns INFO     cocotb.regression                  running test_petime.test_petime_firmware_violations (3/7)
+                                                             Shipped firmware made too fast: the checker rejects each, and the RTL sets the flag.
+4192300.00ns INFO     cocotb.tb                          PETIME apa102.pe HALF 4: static {0: 'VIOLATION'}, RTL late flags (1, 0)
+4192300.00ns INFO     cocotb.tb                          PETIME apa102.pe HALF 4: late twait at source line(s) [115]
+4446700.00ns INFO     cocotb.tb                          PETIME uart.pe BIT 2: static {0: 'VIOLATION'}, RTL late flags (1, 0)
+4730700.00ns INFO     cocotb.tb                          PETIME spi_master.pe HALF 3: static {0: 'VIOLATION'}, RTL late flags (1, 0)
+4730700.00ns INFO     cocotb.regression                  test_petime.test_petime_firmware_violations passed
+4730700.00ns INFO     cocotb.regression                  running test_petime.test_petime_worst_path_spi_master (4/7)
+                                                             spi_master.pe as shipped is a worst-path VIOLATION: the period is set once, so the
+5076900.00ns INFO     cocotb.tb                          PETIME spi_master.pe: VIOLATION (worst-path); RTL late flag 0 after one transfer, 1 after the second
+5076900.00ns INFO     cocotb.regression                  test_petime.test_petime_worst_path_spi_master passed
+5076900.00ns INFO     cocotb.regression                  running test_petime.test_petime_worst_path_can_tx (5/7)
+                                                             can.pe (hart 1) is a worst-path VIOLATION at its `tdrv: twait`: the idle loop ends
+6432500.00ns INFO     cocotb.tb                          PETIME can.pe: VIOLATION (worst-path) at line(s) [92]; RTL late flag 0 while idle, 1 after the first transmission starts
+6432500.00ns INFO     cocotb.regression                  test_petime.test_petime_worst_path_can_tx passed
+6432500.00ns INFO     cocotb.regression                  running test_petime.test_petime_undecided_depends_on_pin (6/7)
+                                                             A waitp between two twaits: UNDECIDED (pin-wait), PASS under --wait-max 10. The RTL
+6562900.00ns INFO     cocotb.tb                          PETIME waitp between twaits: UNDECIDED (pin-wait), PASS with --wait-max 10; RTL late flag 0 with a quick pin, 1 after a slow one
+6562900.00ns INFO     cocotb.regression                  test_petime.test_petime_undecided_depends_on_pin passed
+6562900.00ns INFO     cocotb.regression                  running test_petime.test_petime_worst_path_mil1553_mode_code (7/7)
+                                                             mil1553.pe, hart 1 (RT): the checker finds one path from `tset RTDLY` (50 ticks) to
+8890800.01ns INFO     cocotb.tb                          PETIME mil1553.pe: VIOLATION (worst-path) at line 310, 50 instructions in a period of 50; RTL late flag 0 after mode code 2 (response 6.02 us), 1 after mode code 16 (response 6.08 us)
+8890800.01ns INFO     cocotb.regression                  test_petime.test_petime_worst_path_mil1553_mode_code passed
+8890800.01ns INFO     cocotb.regression                  **************************************************************************************************************
+                                                         ** TEST                                                  STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         **************************************************************************************************************
+                                                         ** test_petime.test_petime_edges                          PASS     2066180.00           8.61     239983.01  **
+                                                         ** test_petime.test_petime_firmware_pass                  PASS     1375320.00           6.08     226058.77  **
+                                                         ** test_petime.test_petime_firmware_violations            PASS     1289200.00           5.45     236625.10  **
+                                                         ** test_petime.test_petime_worst_path_spi_master          PASS      346200.00           1.50     230867.67  **
+                                                         ** test_petime.test_petime_worst_path_can_tx              PASS     1355600.00           7.65     177120.35  **
+                                                         ** test_petime.test_petime_undecided_depends_on_pin       PASS      130400.00           0.54     240076.92  **
+                                                         ** test_petime.test_petime_worst_path_mil1553_mode_code   PASS     2327900.00           9.74     239049.20  **
+                                                         **************************************************************************************************************
+                                                         ** TESTS=7 PASS=7 FAIL=0 SKIP=0                                    8890800.01          39.58     224611.49  **
+                                                         **************************************************************************************************************
+make[1]: 디렉터리 '/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_petime/test' 나감

@@ -21,13 +21,22 @@ is read (fenced code blocks are left out) and three kinds of reference are check
           a path of another project and not checked, so a missing folder of this
           repository is only found through links and [measured, ...] citations.
 
+  placeholder  a draft placeholder (the bracket U+27E6 followed by TBD) anywhere in a .md file.
+  md5     each line of MD5SUMS at the root must match the MD5 of the file it names.
+
   historical  a path of tools/doclinks_historical.txt: a file this tree no longer has, which a
           document that must stay as it is (the board evidence of an earlier revision) still
           names. One line per place: `path, commit, file:line`. Such a path is counted apart,
           not as a problem, only if all three hold: the path is not in the tree, it is in that
           commit (git cat-file -e commit:path), and the line of that file names it. An entry
           that fails any of them, or that no place uses, is a problem, so the list cannot hide
-          a broken link.
+          a broken link. The commit `-` is for a verbatim copy that names a path as absent (a file
+          that never existed); its line must still name the path. One case is counted apart instead, and printed: the commit itself is
+          not in this repository (a shallow clone, or a copy without history and without the
+          git record of tools/git_record.py) and no recorded answer exists. Such an entry is
+          "unverifiable": its line must still name the path, but whether the commit had it is
+          not known here. In the development repository (full history, the record's source
+          commit present) a missing commit stays a problem, so a wrong commit is still caught.
 
   doclinks.py [--root DIR] [--git DIR] [-q]
 
@@ -37,6 +46,9 @@ without history, as tools/doc_controls.py makes, passes the real repository).
 Prints one line per problem (file:line: kind `target` -> reason) and a last line
 DOCLINKS PASS or DOCLINKS FAIL; exit status 0 only on PASS.
 """
+import hashlib
+import json
+import lzma
 import os
 import re
 import subprocess
@@ -119,9 +131,21 @@ class Tree:
 HIST_FILE = os.path.join("tools", "doclinks_historical.txt")
 
 
+def history_complete(repo):
+    """True in the development repository: not shallow, and the git record's source commit present."""
+    if git(repo, "rev-parse", "--is-shallow-repository").stdout.strip() == "true":
+        return False
+    rec = os.path.join(git(repo, "rev-parse", "--show-toplevel").stdout.strip() or repo, git_record.REL)
+    if not os.path.isfile(rec):
+        return False
+    source = json.loads(lzma.decompress(open(rec, "rb").read()))["source_commit"]
+    return git(repo, "cat-file", "-e", source + "^{commit}").returncode == 0
+
+
 def historical(root, t, gitdir=None):
-    """Entries of HIST_FILE as {(file, line, path): commit}, and the problems of the list itself."""
+    """Entries of HIST_FILE as {(file, line, path): (commit, line, verified)}, and the problems of the list itself."""
     hist, probs = {}, []
+    complete = None
     fn = os.path.join(root, HIST_FILE)
     if not os.path.exists(fn):
         return hist, probs
@@ -138,10 +162,22 @@ def historical(root, t, gitdir=None):
             md, _, wl = where.rpartition(":")
             if t.has(path):
                 probs.append((HIST_FILE, ln, "historical", path, "is in the tree"))
+            elif rev == "-":
+                # a verbatim copy names a path that never existed, as absent (heldout/r4/: the
+                # firmware session's own documents, blob for blob); the line must still name it
+                hist[(md, int(wl) if wl.isdigit() else -1, path)] = (rev, ln, True)
             elif git_record.git(gitdir or root, "cat-file", "-e", f"{rev}:{path}")[0] != 0:
-                probs.append((HIST_FILE, ln, "historical", path, f"not in commit {rev}"))
+                if git_record.git(gitdir or root, "cat-file", "-e", f"{rev}^{{commit}}")[0] == 0:
+                    probs.append((HIST_FILE, ln, "historical", path, f"not in commit {rev}"))
+                    continue
+                if complete is None:
+                    complete = history_complete(gitdir or root)
+                if complete:
+                    probs.append((HIST_FILE, ln, "historical", path, f"no commit {rev} in this repository"))
+                    continue
+                hist[(md, int(wl) if wl.isdigit() else -1, path)] = (rev, ln, False)
             else:
-                hist[(md, int(wl) if wl.isdigit() else -1, path)] = (rev, ln)
+                hist[(md, int(wl) if wl.isdigit() else -1, path)] = (rev, ln, True)
     return hist, probs
 
 
@@ -149,7 +185,7 @@ def check(root, gitdir=None):
     t = Tree(root)
     hist, probs = historical(root, t, gitdir)
     used = set()
-    n = {"files": 0, "link": 0, "outside": 0, "cited": 0, "path": 0, "elsewhere": 0, "historical": 0}
+    n = {"files": 0, "link": 0, "outside": 0, "cited": 0, "path": 0, "elsewhere": 0, "historical": 0, "unverifiable": 0}
     for md in sorted(f for f in t.files if f.endswith(".md")):
         n["files"] += 1
         with open(os.path.join(root, md), encoding="utf-8", errors="replace") as f:
@@ -187,15 +223,37 @@ def check(root, gitdir=None):
                         continue
                 if kind == "path" and (md, ln, rel) in hist and not t.has(rel):
                     used.add((md, ln, rel))
-                    n["historical"] += 1
+                    n["historical" if hist[(md, ln, rel)][2] else "unverifiable"] += 1
                     continue
                 n[kind] += 1
                 if not t.has(rel) and not t.ignored(rel):
                     probs.append((md, ln, kind, p, "not in the tree"))
-    for key, (rev, hl) in sorted(hist.items()):
+    for key, (rev, hl, _) in sorted(hist.items()):
         if key not in used:
             probs.append((HIST_FILE, hl, "historical", key[2], f"not named at {key[0]}:{key[1]}"))
-    return probs, n
+    unv = [(key, rev) for key, (rev, hl, ok) in sorted(hist.items()) if not ok and key in used]
+    # a placeholder left by a draft (⟦TBD...⟧) must not stay in any document
+    for md in sorted(f for f in t.files if f.endswith(".md")):
+        with open(os.path.join(root, md), encoding="utf-8", errors="replace") as f:
+            for ln, line in enumerate(f, 1):
+                if "\u27e6TBD" in line:
+                    probs.append((md, ln, "placeholder", "\u27e6TBD", "draft placeholder left in the document"))
+    # MD5SUMS at the root: every line must match the file it names
+    if t.has("MD5SUMS"):
+        with open(os.path.join(root, "MD5SUMS"), encoding="utf-8") as f:
+            for ln, line in enumerate(f, 1):
+                if not line.strip():
+                    continue
+                want, _, rel = line.strip().partition("  ")
+                fn = os.path.join(root, rel)
+                if not rel or not os.path.isfile(fn):
+                    probs.append(("MD5SUMS", ln, "md5", rel or line.strip(), "no such file"))
+                    continue
+                with open(fn, "rb") as g:
+                    got = hashlib.md5(g.read()).hexdigest()
+                if got != want:
+                    probs.append(("MD5SUMS", ln, "md5", rel, f"MD5 of the file is {got}, the list says {want}"))
+    return probs, n, unv
 
 
 def main(argv):
@@ -203,13 +261,17 @@ def main(argv):
     if "--root" in argv:
         root = os.path.abspath(argv[argv.index("--root") + 1])
     gitdir = os.path.abspath(argv[argv.index("--git") + 1]) if "--git" in argv else None
-    probs, n = check(root, gitdir)
+    probs, n, unv = check(root, gitdir)
     for md, ln, kind, target, why in probs:
         print(f"{md}:{ln}: {kind} `{target}` -> {why}")
     summary = (f"{n['files']} files, {n['link']} links, {n['cited']} cited paths, {n['path']} other paths; "
                f"not checked: {n['outside']} links out of the repository, {n['elsewhere']} paths of another branch, "
                f"repository or function; historical {n['historical']}")
-    if "-q" not in argv or probs:
+    for (md, ln, path), rev in unv:
+        print(f"{md}:{ln}: historical `{path}` -> unverifiable here, commit {rev} is not in this repository")
+    if unv:
+        summary += f"; historical unverifiable {len(unv)} (commits not in this repository)"
+    if "-q" not in argv or probs or unv:
         print(summary)
     print(f"DOCLINKS {'FAIL' if probs else 'PASS'} ({len(probs)} problems)")
     return 1 if probs else 0

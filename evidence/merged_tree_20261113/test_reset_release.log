@@ -1,0 +1,123 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/../src -f sim_build/rtl/cmds.f  /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/../src/project.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/../src/pe_core.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/../src/pe_hart_regs.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/../src/pe_ffmem.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/../src/pe_progmem.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/../src/pe_fifo.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/../src/pe_capture.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/../src/pe_host_spi.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/../src/pe_eth_tx.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/../src/pe_eth_rx.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/../src/pe_usb_fs.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/../src/pe_pel.v /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_reset_release COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /home/th/.local/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1794496819
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/.local/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/dash/testing/plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+                                                        Please use the pytest.hookimpl(tryfirst=True) decorator instead
+                                                         to configure the hooks.
+                                                         See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+                                                          @pytest.mark.tryfirst
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_reset_release.test_release_time_sweep_pins (1/4)
+                                                            40 release times across one clock period: outputs 0 after the release, the
+12417200.00ns INFO     cocotb.tb                          RESET SWEEP 40 release times, step 500 ps: outputs 0, power-on program [0, 0, 0, 0, 0, 0, 0, 0, 60], P0 edges at clocks [1952, 1974, 1992, 2014, 2032, 2054, 2072, 2094] after the first rising edge, the same for all
+15607100.00ns INFO     cocotb.tb                          RESET SWEEP control: with rst_n held low the program check fails (read None)
+15607100.00ns INFO     cocotb.regression                  test_reset_release.test_release_time_sweep_pins passed
+15607100.00ns INFO     cocotb.regression                  running test_reset_release.test_release_time_sweep_state (2/4)
+                                                              The whole state four clocks after the release, for all 40 release times. It is the
+15607300.00ns WARNING  py.warnings                        /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/test_reset_release.py:277: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/../src/RM_IHPSG13_1P_512x16_c2_bm_bist.v' mode='r' encoding='utf8'>
+                                                            text = re.sub(r"//.*", "", open(os.path.join(SRC, f), encoding="utf8").read())
+15607300.00ns WARNING  py.warnings                        /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/test_reset_release.py:277: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/../src/pe_capture.v' mode='r' encoding='utf8'>
+                                                            text = re.sub(r"//.*", "", open(os.path.join(SRC, f), encoding="utf8").read())
+15607300.00ns WARNING  py.warnings                        /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/test_reset_release.py:277: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/../src/pe_core.v' mode='r' encoding='utf8'>
+                                                            text = re.sub(r"//.*", "", open(os.path.join(SRC, f), encoding="utf8").read())
+15607300.00ns WARNING  py.warnings                        /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/test_reset_release.py:277: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/../src/pe_eth_rx.v' mode='r' encoding='utf8'>
+                                                            text = re.sub(r"//.*", "", open(os.path.join(SRC, f), encoding="utf8").read())
+15607300.00ns WARNING  py.warnings                        /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/test_reset_release.py:277: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/../src/pe_eth_tx.v' mode='r' encoding='utf8'>
+                                                            text = re.sub(r"//.*", "", open(os.path.join(SRC, f), encoding="utf8").read())
+15607300.00ns WARNING  py.warnings                        /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/test_reset_release.py:277: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/../src/pe_ffmem.v' mode='r' encoding='utf8'>
+                                                            text = re.sub(r"//.*", "", open(os.path.join(SRC, f), encoding="utf8").read())
+15607300.00ns WARNING  py.warnings                        /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/test_reset_release.py:277: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/../src/pe_fifo.v' mode='r' encoding='utf8'>
+                                                            text = re.sub(r"//.*", "", open(os.path.join(SRC, f), encoding="utf8").read())
+15607300.00ns WARNING  py.warnings                        /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/test_reset_release.py:277: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/../src/pe_hart_regs.v' mode='r' encoding='utf8'>
+                                                            text = re.sub(r"//.*", "", open(os.path.join(SRC, f), encoding="utf8").read())
+15607300.00ns WARNING  py.warnings                        /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/test_reset_release.py:277: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/../src/pe_host_spi.v' mode='r' encoding='utf8'>
+                                                            text = re.sub(r"//.*", "", open(os.path.join(SRC, f), encoding="utf8").read())
+15607300.00ns WARNING  py.warnings                        /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/test_reset_release.py:277: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/../src/pe_pel.v' mode='r' encoding='utf8'>
+                                                            text = re.sub(r"//.*", "", open(os.path.join(SRC, f), encoding="utf8").read())
+15607300.00ns WARNING  py.warnings                        /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/test_reset_release.py:277: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/../src/pe_progmem.v' mode='r' encoding='utf8'>
+                                                            text = re.sub(r"//.*", "", open(os.path.join(SRC, f), encoding="utf8").read())
+15607300.00ns WARNING  py.warnings                        /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/test_reset_release.py:277: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/../src/pe_usb_fs.v' mode='r' encoding='utf8'>
+                                                            text = re.sub(r"//.*", "", open(os.path.join(SRC, f), encoding="utf8").read())
+15607300.00ns WARNING  py.warnings                        /tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/test_reset_release.py:277: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test/../src/project.v' mode='r' encoding='utf8'>
+                                                            text = re.sub(r"//.*", "", open(os.path.join(SRC, f), encoding="utf8").read())
+15615300.00ns INFO     cocotb.tb                          RESET STATE release at +0..+10000 ps (21 times): equal to the reference (+5000 ps)
+15615300.00ns INFO     cocotb.tb                          RESET STATE release at +10500..+19500 ps (19 times): differ: ['u_usb.ph']
+15626080.00ns INFO     cocotb.tb                          RESET STATE 186 registers (3195 bits), 40 release times: depend on the release time: ['u_usb.ph']; after a soft reset 1 differ ['u_usb.ph']; control: one clock later 6 differ (['u_capture.div', 'u_core.slot', 'u_eth.tmr', 'u_pel.rem', 'u_pel.tsl', 'u_usb.ph'])
+15626080.00ns INFO     cocotb.regression                  test_reset_release.test_release_time_sweep_state passed
+15626080.00ns INFO     cocotb.regression                  running test_reset_release.test_first_clock_exposure (3/4)
+                                                              Which registers leave their reset value at the first clock edge after the release.
+15626200.00ns INFO     cocotb.tb                          RESET EXPOSURE host idle, pins floating high: first falling edge ['usbn_m']; first rising edge ['pins_m', 'u_capture.div', 'u_core.ins', 'u_core.slot', 'u_eth.tmr', 'u_pel.rem', 'u_pel.tsl', 'u_usb.ph']
+15626320.00ns INFO     cocotb.tb                          RESET EXPOSURE all inputs low, pins held low: first falling edge []; first rising edge ['u_capture.div', 'u_core.ins', 'u_core.slot', 'u_eth.tmr', 'u_host.cs_s', 'u_pel.rem', 'u_pel.tsl', 'u_usb.ph']
+15626440.00ns INFO     cocotb.tb                          RESET EXPOSURE all inputs high, pins held high: first falling edge ['rxn_m', 'usbn_m']; first rising edge ['gpi_m', 'pins_m', 'u_capture.div', 'u_core.ins', 'u_core.slot', 'u_eth.tmr', 'u_host.mosi_s', 'u_host.sck_s', 'u_pel.rem', 'u_pel.tsl', 'u_usb.ph']
+15626560.00ns INFO     cocotb.tb                          RESET EXPOSURE CS_N low, SCK high, pins 0xA5: first falling edge ['rxn_m', 'usbn_m']; first rising edge ['gpi_m', 'pins_m', 'u_capture.div', 'u_core.ins', 'u_core.slot', 'u_eth.tmr', 'u_host.cs_s', 'u_host.sck_s', 'u_pel.rem', 'u_pel.tsl', 'u_usb.ph']
+15626560.00ns INFO     cocotb.tb                          RESET EXPOSURE 186 registers (3195 bits) read; exposed at a falling edge: ['rxn_m', 'usbn_m']; at a rising edge: ['gpi_m', 'pins_m', 'u_capture.div', 'u_core.ins', 'u_core.slot', 'u_eth.tmr', 'u_host.cs_s', 'u_host.mosi_s', 'u_host.sck_s', 'u_pel.rem', 'u_pel.tsl', 'u_usb.ph']
+15626560.00ns INFO     cocotb.regression                  test_reset_release.test_first_clock_exposure passed
+15626560.00ns INFO     cocotb.regression                  running test_reset_release.test_staggered_release (4/4)
+                                                              Every subset of the exposed registers held in reset for one more clock: how the
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['pins_m']: after 12 clocks still differ: ['u_usb.ph']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['u_capture.div']: after 12 clocks still differ: ['u_capture.div']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['u_core.slot']: after 12 clocks still differ: ['u_core.slot']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['u_eth.tmr']: after 12 clocks still differ: ['u_eth.tmr']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['u_pel.rem']: after 12 clocks still differ: ['u_pel.rem']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['u_pel.tsl']: after 12 clocks still differ: ['u_pel.tsl']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['usbn_m']: after 12 clocks still differ: ['u_usb.ph']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['gpi_m', 'pins_m']: after 12 clocks still differ: ['u_usb.ph']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['gpi_m', 'u_capture.div']: after 12 clocks still differ: ['u_capture.div']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['gpi_m', 'u_core.slot']: after 12 clocks still differ: ['u_core.slot']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['gpi_m', 'u_eth.tmr']: after 12 clocks still differ: ['u_eth.tmr']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['gpi_m', 'u_pel.rem']: after 12 clocks still differ: ['u_pel.rem']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['gpi_m', 'u_pel.tsl']: after 12 clocks still differ: ['u_pel.tsl']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['gpi_m', 'usbn_m']: after 12 clocks still differ: ['u_usb.ph']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['pins_m', 'rxn_m']: after 12 clocks still differ: ['u_usb.ph']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['pins_m', 'u_capture.div']: after 12 clocks still differ: ['u_capture.div', 'u_usb.ph']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['pins_m', 'u_core.ins']: after 12 clocks still differ: ['u_usb.ph']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['pins_m', 'u_core.slot']: after 12 clocks still differ: ['u_core.slot', 'u_usb.ph']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['pins_m', 'u_eth.tmr']: after 12 clocks still differ: ['u_eth.tmr', 'u_usb.ph']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['pins_m', 'u_host.cs_s']: after 12 clocks still differ: ['u_usb.ph']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['pins_m', 'u_host.mosi_s']: after 12 clocks still differ: ['u_usb.ph']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['pins_m', 'u_host.sck_s']: after 12 clocks still differ: ['u_usb.ph']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['pins_m', 'u_pel.rem']: after 12 clocks still differ: ['u_pel.rem', 'u_usb.ph']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['pins_m', 'u_pel.tsl']: after 12 clocks still differ: ['u_pel.tsl', 'u_usb.ph']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['pins_m', 'u_usb.ph']: after 12 clocks still differ: ['u_usb.ph']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['pins_m', 'usbn_m']: after 12 clocks still differ: ['u_usb.ph']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['rxn_m', 'u_capture.div']: after 12 clocks still differ: ['u_capture.div']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['rxn_m', 'u_core.slot']: after 12 clocks still differ: ['u_core.slot']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['rxn_m', 'u_eth.tmr']: after 12 clocks still differ: ['u_eth.tmr']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['rxn_m', 'u_pel.rem']: after 12 clocks still differ: ['u_pel.rem']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['rxn_m', 'u_pel.tsl']: after 12 clocks still differ: ['u_pel.tsl']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['rxn_m', 'usbn_m']: after 12 clocks still differ: ['u_usb.ph']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['u_capture.div', 'u_core.ins']: after 12 clocks still differ: ['u_capture.div']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['u_capture.div', 'u_core.slot']: after 12 clocks still differ: ['u_capture.div', 'u_core.slot']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['u_capture.div', 'u_eth.tmr']: after 12 clocks still differ: ['u_capture.div', 'u_eth.tmr']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['u_capture.div', 'u_host.cs_s']: after 12 clocks still differ: ['u_capture.div']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['u_capture.div', 'u_host.mosi_s']: after 12 clocks still differ: ['u_capture.div']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['u_capture.div', 'u_host.sck_s']: after 12 clocks still differ: ['u_capture.div']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['u_capture.div', 'u_pel.rem']: after 12 clocks still differ: ['u_capture.div', 'u_pel.rem']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER late ['u_capture.div', 'u_pel.tsl']: after 12 clocks still differ: ['u_capture.div', 'u_pel.tsl']
+15695120.00ns INFO     cocotb.tb                          RESET STAGGER 106 subsets of 14 exposed registers, each one clock late: 28 equal to the reference after 12 clocks, 78 still differ; single registers that leave a lasting difference: ['pins_m', 'u_capture.div', 'u_core.slot', 'u_eth.tmr', 'u_pel.rem', 'u_pel.tsl', 'usbn_m']
+16047700.00ns INFO     cocotb.tb                          RESET STAGGER all exposed late: power-on program [0, 0, 0, 0, 0, 0, 0, 0, 60]; P0 edges [1953, 1975, 1993, 2015, 2033, 2055, 2073, 2095] against [1952, 1974, 1992, 2014, 2032, 2054, 2072, 2094], shift [1] clocks
+16058560.00ns INFO     cocotb.tb                          RESET STAGGER after a soft reset: 4 registers differ from the reference ['u_capture.div', 'u_pel.rem', 'u_pel.tsl', 'u_usb.ph']
+16152640.00ns INFO     cocotb.tb                          RESET STAGGER pin program after a soft reset: P0 edges [2204, 2226, 2244, 2266, 2284, 2306, 2324, 2346] against [2204, 2226, 2244, 2266, 2284, 2306, 2324, 2346], shift [0] clocks
+16152640.00ns INFO     cocotb.regression                  test_reset_release.test_staggered_release passed
+16152640.00ns INFO     cocotb.regression                  **********************************************************************************************************
+                                                          ** TEST                                              STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **********************************************************************************************************
+                                                          ** test_reset_release.test_release_time_sweep_pins    PASS    15607100.00         476.90      32726.32  **
+                                                          ** test_reset_release.test_release_time_sweep_state   PASS       18980.00           0.57      33502.01  **
+                                                          ** test_reset_release.test_first_clock_exposure       PASS         480.00           0.05       8778.96  **
+                                                          ** test_reset_release.test_staggered_release          PASS      526080.00          91.32       5760.72  **
+                                                          **********************************************************************************************************
+                                                          ** TESTS=4 PASS=4 FAIL=0 SKIP=0                               16152640.00         568.85      28395.43  **
+                                                          **********************************************************************************************************
+make[1]: 디렉터리 '/tmp/claude-1000/-home-th/c85835c7-0b76-43fe-85c3-c3330bbdf064/scratchpad/verif_k/r_test_reset_release/test' 나감

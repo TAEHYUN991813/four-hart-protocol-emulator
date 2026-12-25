@@ -1,0 +1,248 @@
+; Modbus RTU master: 19200 bit/s 이하의 느린 속도(tpre)와 256 바이트 frame(ldx/stx page 3), hart 1, modbus_master.pe 와 같은 호스트 약속
+; Modbus RTU master on hart 1 (docs/modbus256.md), MODBUS over Serial Line V1.02. The
+; functions and the host interface of modbus_master.pe, with
+;   - every bit and silence time in units of 2^MTPRE ticks, so t3.5 fits the 16-bit timer
+;     down to 150 bit/s (the time-outs stay in units of 100 us);
+;   - requests and replies of up to 256 bytes with the CRC, in page 3 of the shared SRAM.
+; The host sends a request: n (1 to 254), then n bytes (slave address, function, data).
+; The master adds the CRC, sends the frame with MDE high, then waits for the reply and
+; reports to the host: status, count, then count bytes.
+;   status 0: reply from the addressed slave; the bytes are address, function, data
+;             (the CRC is checked and left out)
+;   status 1: no reply within the response time-out
+;   status 2: reply with a wrong CRC, or shorter than 4 bytes
+;   status 3: reply with a character error: parity, framing, a character more than t1.5
+;             after the previous one, more than 256 bytes
+;   status 4: broadcast (address 0) sent; the turnaround delay has passed
+; Status 1 to 4 have count 0. A reply from another slave address is ignored and the
+; response time-out goes on from where it was.
+; This file runs alone (label hart1 at word 0, CTRL 2), or after modbus256.pe with
+; MTX = 1, MRX = 0 and NREG = 48 (the slave's registers above 47 would take 0x06-0x9F):
+; the master on hart 1 talks to the slave on hart 0 of the same chip.
+.equ MTX, 3
+.equ MRX, 4
+.equ MDE, 5
+.equ MTPRE, 1           ; timer unit 2^MTPRE ticks. With the constants below:
+                        ; 0: 19200, 1: 9600, 2: 4800, 3: 2400, 4: 1200, 5: 600, 6: 300, 7: 150 bit/s
+.equ MBIT, 1302         ; bit time in units
+.equ MHBIT, 651
+.equ MT15H, 0x56        ; t1.5 + half a bit: 16.5 + 0.5 bits = 22134 units (as modbus256.pe)
+.equ MT15L, 0x76
+.equ MTCWH, 0x6F        ; t3.5 - t1.5: 22 bits = 28644 units
+.equ MTCWL, 0xE4
+.equ MT35H, 0xC6        ; t3.5 + half a bit: 38.5 + 0.5 bits = 50778 units
+.equ MT35L, 0x5A
+.equ MUNIT, 2500        ; time-out unit: 100 us (in ticks: mwait runs with tpre 0)
+.equ MPAR, 0x08         ; 0: even parity; otherwise no parity and 2 stop bits
+.equ MTOH, 0x09         ; response time-out, units of 100 us (0: 65536)
+.equ MTOL, 0x0A
+.equ MTAH, 0x0B         ; broadcast turnaround delay, units of 100 us (0: 65536)
+.equ MTAL, 0x0C
+.equ MSAD, 0x0D         ; address of the request
+.equ MSVH, 0x0E         ; time-out left when a reply started
+.equ MSVL, 0x0F
+.equ MOTH, 0x10         ; replies from another slave, ignored
+.equ MREQ, 0x11         ; requests sent
+
+; ---------------------------------------------------------------- hart 1
+; r0 byte, r1:r2 time-out count, r3 parity mask (sending) or error flag (receiving),
+; r4 count, r5 buffer pointer, r6 temp
+hart1:  high MTX
+        low MDE
+        tpre MTPRE
+        ldi r6, 0xA0
+        ldi r4, 0x01
+        crcpoly r6, r4          ; CRC-16, reflected polynomial 0xA001 (6.2.2)
+mreq:   rxb r4
+        cmpi r4, 0
+        jz mreq
+        cmpi r4, 255
+        jz mreq                 ; 1 to 254 bytes: 256 with the CRC
+        ldi r6, 0xFF
+        crcset r6, r6
+        ldi r5, 0
+mr1:    rxb r0
+        stx r0, 3:[r5]
+        crc.lsb r0, 8
+        addi r5, 1
+        djnz r4, mr1
+        crcgl r0                ; CRC low byte first
+        stx r0, 3:[r5]
+        addi r5, 1
+        crcgh r0
+        stx r0, 3:[r5]
+        mov r4, r5
+        addi r4, 1              ; n + 2 bytes to send (0: 256)
+        ldi r5, 0
+        ldx r0, 3:[r5]
+        st r0, MSAD
+        ldi r3, 0x80
+        high MDE
+        tset MBIT
+ms_1:   ldx r0, 3:[r5]
+        call mtxc
+        addi r5, 1
+        djnz r4, ms_1
+        twait                   ; end of the last stop bit
+        low MDE
+        ld r0, MREQ
+        addi r0, 1
+        st r0, MREQ
+        ld r0, MSAD
+        ld r1, MTAH
+        ld r2, MTAL
+        cmpi r0, 0
+        jnz mw_r
+; Broadcast: no reply; the turnaround delay counts time with the line idle.
+mb1:    call mwait
+        jnz mb1
+        ldi r0, 4
+        jmp mrep0
+mw_r:   ld r1, MTOH
+        ld r2, MTOL
+mw_1:   call mwait
+        jnz mw_2
+        ldi r0, 1
+        jmp mrep0
+; Reply: characters until t3.5 of silence (2.5.1.1, Figure 14).
+mw_2:   st r1, MSVH
+        st r2, MSVL
+        ldi r3, 0
+        call mrxc
+        ldi r5, 0               ; reply bytes, modulo 256
+        ldi r6, 0xFF
+        crcset r6, r6
+        jmp mr_s
+mr_c:   call mrxc
+        cmpi r5, 0
+        jnz mr_s
+        ldi r3, 1               ; 256 bytes are there already
+        jmp mr_t
+mr_s:   stx r0, 3:[r5]
+        addi r5, 1
+        crc.lsb r0, 8
+mr_t:   ldi r6, MT15H
+        ldi r4, MT15L
+        tsetr r6, r4
+        waitp.to MRX, 0
+        jnz mr_c                ; the next character within t1.5
+        ldi r6, MTCWH
+        ldi r4, MTCWL
+        tsetr r6, r4
+mr_w:   waitp.to MRX, 0
+        jz mr_e
+        ldi r3, 1               ; a character after t1.5: the frame is not complete
+        call mrxc
+        ldi r6, MT35H
+        ldi r4, MT35L
+        tsetr r6, r4
+        jmp mr_w
+mr_e:   ldi r0, 3
+        cmpi r3, 0
+        jnz mrep0               ; character error
+        ldi r0, 2
+        addi r5, -1             ; length - 1
+        cmpi r5, 3
+        jc mrep0                ; shorter than address, function and CRC
+        crcgh r6
+        crcgl r4
+        or r6, r4
+        jnz mrep0               ; the CRC over the frame and its CRC is 0 when right
+        ldi r6, 0
+        ldx r0, 3:[r6]
+        ld r6, MSAD
+        cmp r0, r6
+        jz mok
+        ld r0, MOTH             ; another slave: wait on
+        addi r0, 1
+        st r0, MOTH
+        ld r1, MSVH
+        ld r2, MSVL
+        jmp mw_1
+mok:    ldi r0, 0
+        txb r0
+        mov r4, r5
+        addi r4, -1             ; without the CRC: 2 bytes at least
+        txb r4
+        ldi r5, 0
+mok1:   ldx r0, 3:[r5]
+        txb r0
+        addi r5, 1
+        djnz r4, mok1
+        jmp mreq
+mrep0:  txb r0
+        ldi r0, 0
+        txb r0
+        jmp mreq
+
+; Wait r1:r2 units of MUNIT (0: 65536) for a start bit on MRX. Z = 0: a start bit;
+; Z = 1: none.
+mwait:  tpre 0
+mw0:    tset MUNIT
+        waitp.to MRX, 0
+        jnz mwr
+        addi r2, -1
+        jc mw1
+        addi r1, -1
+mw1:    mov r6, r1
+        or r6, r2
+        jnz mw0
+mwr:    tpre MTPRE              ; keeps Z
+        ret
+
+; One character r0: start, 8 data bits LSB first, even parity (or a second stop bit),
+; stop. Each edge one tick after a period boundary; called inside a period, returns
+; inside the stop bit. r3 = 0x80.
+mtxc:   twait
+        low MTX
+        ldi r1, 8
+        ldi r2, 0
+mt1:    twait
+        shout.lsb r0, MTX
+        test r0, r3
+        jz mt2
+        addi r2, 1
+mt2:    djnz r1, mt1
+        ld r1, MPAR
+        cmpi r1, 0
+        jz mt3
+        ldi r2, 1               ; no parity: a second stop bit
+mt3:    twait
+        shout.lsb r2, MTX       ; parity: the count of ones, bit 0
+        twait
+        high MTX
+        ret
+
+; One character after its start edge into r0; a parity or framing error sets r3 = 1.
+; Returns in the middle of the stop bit (without parity: of the first stop bit, so a
+; sender with one stop bit is taken too).
+mrxc:   tset MHBIT
+        twait
+        tset MBIT
+        shin r6, MRX
+        jnz mrbad               ; the start bit is gone at its middle
+        ldi r4, 8
+        ldi r6, 0
+mrx1:   twait
+        shin.lsb r0, MRX
+        jz mrx2
+        addi r6, 1
+mrx2:   djnz r4, mrx1
+        twait
+        shin r4, MRX            ; parity bit, or the first stop bit
+        ld r4, MPAR
+        jz mrx3
+        addi r6, 1
+        cmpi r4, 0
+        jnz mrxr                ; no parity: the stop bit is high
+        jmp mrx4
+mrx3:   cmpi r4, 0
+        jnz mrbad               ; no parity: the stop bit is low
+mrx4:   shr r6
+        jc mrbad                ; an odd count of ones
+        twait
+        shin r4, MRX
+        jz mrbad                ; stop bit low
+mrxr:   ret
+mrbad:  ldi r3, 1
+        ret

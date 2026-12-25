@@ -1,0 +1,31 @@
+# test_psx_pad runs (make -B COCOTB_TEST_MODULES=test_psx_pad in test/), summaries copied from the logs
+## clean, 2026-12-13T15:41:17Z start
+1175180.00ns INFO     cocotb.tb                          psx host digital: 2 accesses, first CLK 22.3 us after /SEL, access 244.3 us long
+4136020.00ns INFO     cocotb.tb                          psx host /ACK: 95 us read; 105 us and none -> E1h, /SEL released 100.6 us after the byte
+6261820.00ns INFO     cocotb.tb                          psx pad digital: /ACK widths 3080.0..3080.0 ns, first /ACK 0.62 us after byte 0
+9104920.01ns INFO     cocotb.tb                          psx pad boundary (half ns, /SEL to CLK ns, reply, acks): [(1600, 4000, ['0xff', '0x41', '0x5a', '0xcb', '0xed'], 4), (2400, 4000, ['0xff', '0x41', '0x5a', '0xcb', '0xed'], 4), (2000, 20000, ['0xff', '0x41', '0x5a', '0xcb', '0xed'], 4)]
+** test_psx_pad.test_psx_pad_model           PASS           0.00           0.00          0.00  **
+** test_psx_pad.test_psx_host_digital        PASS     1199800.00          19.22      62429.11  **
+** test_psx_pad.test_psx_host_analog         PASS     1057820.00          19.05      55521.34  **
+** test_psx_pad.test_psx_host_ack_boundary   PASS     1903020.00          35.91      52991.57  **
+** test_psx_pad.test_psx_host_no_pad         PASS      755420.00          11.92      63392.19  **
+** test_psx_pad.test_psx_pad_digital         PASS     1370380.00          23.29      58835.43  **
+** test_psx_pad.test_psx_pad_analog          PASS     1530980.00          27.36      55952.85  **
+** test_psx_pad.test_psx_pad_boundary        PASS     1312100.00          23.16      56649.79  **
+** TESTS=8 PASS=8 FAIL=0 SKIP=0                       9129520.01         159.96      57074.64  **
+## control host_msb
+assert 5556.78 < 5556.78
+assert await ask(b, [0x42, 0x00, 0xFF], 4) == [OK, 0x41, 0xF6, 0xFF]
+assert cocotb.utils.get_sim_time("us") < deadline, f"timeout, got {got}"
+assert 5556.78 < 5556.78
+## control host_ack50
+assert 10572.78 < 10556.78
+assert await ask(b, [0x42, 0, 0], 4, ms=10) == [OK, 0x41, 0x7F, 0xFF]
+assert cocotb.utils.get_sim_time("us") < deadline, f"timeout, got {got}"
+assert 10572.78 < 10556.78
+## control pad_ack1us
+psx_pad_model.ModelError: [S] /ACK of byte 0 low 1.56 us, want > 2 us
+** TESTS=1 PASS=0 FAIL=1 SKIP=0                 1333640.00          27.88      47827.60  **
+## control pad_ack_last
+psx_pad_model.ModelError: [S] 5 /ACK pulses, want 4 (none after the last byte)
+** TESTS=1 PASS=0 FAIL=1 SKIP=0                 1364940.00          25.85      52800.24  **

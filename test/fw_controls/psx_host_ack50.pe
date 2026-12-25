@@ -1,0 +1,124 @@
+; 심은 버그 대조군: psx_host.pe 의 /ACK 대기 시간 제한을 100 us 에서 50 us 로 줄임, test_psx_host_ack_boundary 가 실패해야 함
+; Source: psx-spx (no$psx v2.3), Controller and Memory Card Signals / I/O Ports /
+; Communication Sequence. Hart 0 only, no Protocol Block, no settings.
+;
+; Pins: P0 /SEL, P1 CLK, P2 CMD (driven by the console, push-pull), P3 DAT, P4 /ACK
+; (inputs, released by the pad).
+; Host: [0x42, mot0, mot1] -> [0xA0, ID low, sw low, sw high, adc..] (every byte after
+; 5Ah), [0xE1] when a byte before the last got no /ACK within 100 us, [0xE2, byte] when
+; the third byte read is not 5Ah.
+; Data memory: 0xA0.. the bytes read, 0xD0.. the bytes sent (01h 42h 00h MOT MOT 00h..).
+        .equ SEL, 0
+        .equ CLK, 1
+        .equ CMD, 2
+        .equ DAT, 3
+        .equ ACK, 4
+        .equ HALF, 50           ; 2 us half period of CLK (250 kHz [S]), in 40 ns ticks
+        .equ SELDLY, 500        ; 20 us from /SEL low to the first CLK edge ([P] > 14.8 us)
+        .equ ACKTO, 1250        ; 100 us for /ACK after a byte [S]
+        .equ ENDDLY, 125        ; 5 us from the last byte to /SEL high
+        .equ OK, 0xA0
+        .equ ENOPAD, 0xE1
+        .equ EID, 0xE2
+
+        high SEL
+        high CLK
+        high CMD
+        rel DAT
+        rel ACK
+        ldi r6, 0xD0            ; the command bytes: 01h 42h 00h then 00h up to 35 bytes
+        ldi r3, 36
+        ldi r0, 0
+clr:    st r0, [r6]
+        addi r6, 1
+        djnz r3, clr
+        ldi r6, 0xD0
+        ldi r0, 0x01
+        st r0, [r6]
+        addi r6, 1
+        ldi r0, 0x42
+        st r0, [r6]
+
+main:   rxb r0
+        cmpi r0, 0x42
+        jnz main
+        rxb r1
+        rxb r2
+        ldi r6, 0xD3            ; MOT bytes are bytes 3 and 4
+        st r1, [r6]
+        addi r6, 1
+        st r2, [r6]
+        ldi r5, 5               ; bytes in the access until the ID says more
+        ldi r4, 0               ; byte number k
+        low SEL
+        tset SELDLY
+        twait
+byte:   ldi r6, 0xD0
+        add r6, r4
+        ld r1, [r6]             ; command byte k
+        ldi r3, 8
+        tset HALF
+bit:    twait
+        low CLK
+        shout.lsb r1, CMD       ; CMD changes after the falling edge [S]
+        twait
+        high CLK
+        shin.lsb r2, DAT        ; DAT read at the rising edge [S]
+        djnz r3, bit
+        ldi r6, 0xA0
+        add r6, r4
+        st r2, [r6]
+        cmpi r4, 1
+        jnz not1
+        mov r0, r2              ; ID bits 0..3: halfwords that follow, 0 means 16 [C]
+        ldi r7, 0x0F
+        and r0, r7
+        jnz hw
+        ldi r0, 16
+hw:     add r0, r0
+        addi r0, 3
+        mov r5, r0
+not1:   cmpi r4, 2
+        jnz not2
+        cmpi r2, 0x5A
+        jnz badid
+not2:   addi r4, 1
+        cmp r4, r5
+        jz done                 ; no /ACK after the last byte [S]
+        tset ACKTO
+        waitp.to ACK, 0
+        jz nopad
+        waitp.to ACK, 1
+        jmp byte
+
+done:   tset ENDDLY
+        twait
+        high CMD
+        twait
+        high SEL
+        ldi r0, OK
+        txb r0
+        ldi r6, 0xA1
+        ld r0, [r6]
+        txb r0                  ; ID low
+        ldi r6, 0xA3
+        mov r3, r5
+        addi r3, -3
+send:   ld r0, [r6]
+        txb r0
+        addi r6, 1
+        djnz r3, send
+        jmp main
+
+nopad:  high CMD
+        high SEL
+        ldi r0, ENOPAD
+        txb r0
+        jmp main
+
+badid:  high CMD
+        high SEL
+        ldi r0, EID
+        txb r0
+        txb r2
+        jmp main

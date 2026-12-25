@@ -1,0 +1,25 @@
+; 74HC595 시프트 레지스터에 호스트가 준 바이트를 MSB 먼저 내보내고 래치한 뒤 같은 바이트로 답하는 예제 펌웨어
+; Pins: P0 = SER (data), P1 = SRCLK (shift clock), P2 = RCLK (latch). HALF = half a clock period in ticks (40 ns).
+.equ HALF, 6
+.equ SER, 0
+.equ SRCLK, 1
+.equ RCLK, 2
+
+        low SER
+        low SRCLK
+        low RCLK
+next:   rxb r0                  ; stall until the host sends a byte
+        ldi r1, 8
+        tset HALF               ; per byte: the wait for the host lies outside the period
+bit:    shout r0, SER           ; MSB first; r0 rotates, so after 8 bits it holds the byte again
+        twait
+        high SRCLK              ; the 595 takes SER here, HALF - 2 ticks after shout (HALF for the first bit)
+        twait
+        low SRCLK
+        djnz r1, bit
+        twait
+        high RCLK               ; the 8 bits appear on QA to QH
+        twait
+        low RCLK
+        txb r0                  ; tell the host that the byte is latched
+        jmp next

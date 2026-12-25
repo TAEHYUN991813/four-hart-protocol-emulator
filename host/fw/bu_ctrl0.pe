@@ -1,0 +1,6 @@
+; bring-up 의 실행 제어 단계에서 hart 0 이 0x5A 를 호스트로 보내고 멈추는 펌웨어
+; host/build_images.py places bu_ctrl1.pe for hart 1 at word 0x155, above word 255, so
+; START1 needs its two-byte form and STATUS must show bit 8 of pc1.
+        ldi r0, 0x5A
+        txb r0
+        halt

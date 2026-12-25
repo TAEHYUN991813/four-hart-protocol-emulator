@@ -1,0 +1,24 @@
+; 보드 시계비 측정용: tick 생성기(N = 20000, k = 0)로 P1 을 20000 clock 마다 뒤집어 G474 timer 와 칩 clock 의 비를 재게 하는 펌웨어. 보드 시험 전용
+; Pins: P1 = push-pull output (J87-8 to PA6 TIM3_CH1 while PADS bit 18 is on). One hart (hart 0).
+; With k = 0 every tick period is exactly N = 20000 clocks (docs/tickgen.md "Definition": the
+; fraction is off for k = 0), and the edge after twait.f is within +-1 clock of the ideal line
+; (docs/tickgen.md "Precision seen by a hart"). P1 changes once per tick, so the G474 sees an
+; edge every 20000 chip clocks (400 us at 50 MHz, about 57600 ticks of its 144 MHz timer, below
+; the 65536 of its 16-bit counter). judge_board_clkfollow.py takes the ratio of chip clocks to
+; G474 ticks from the CAL lines.
+.equ OUT, 1
+
+start:  low OUT
+        ldi r7, 0
+        tfn r7, r7              ; generator stopped
+        ldi r5, 1
+        tfm r5, r7              ; M = 0x100 (unused with k = 0)
+        tfk r7, r7              ; k = 0: every period N clocks
+        ldi r0, 0x4E
+        ldi r1, 0x20
+        tfn r0, r1              ; N = 0x4E20 = 20000 clocks, start
+c:      twait.f
+        high OUT
+        twait.f
+        low OUT
+        jmp c

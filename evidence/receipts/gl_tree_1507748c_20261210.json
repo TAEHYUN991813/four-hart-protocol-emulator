@@ -1,0 +1,71 @@
+{
+ "run": "gl_tree_1507748c_20261210",
+ "claims": [
+  "C2",
+  "C4",
+  "C5",
+  "C6"
+ ],
+ "proves": "From this tree (commit 1507748c), the gate-level runs of the final netlist (MD5 d5e01a4c) give the verdicts and measured values of 2026-12-09: test/test.py 19 of 19 without delays; test_dly_sdf 2 of 2 in fast, typ and slow; test_usb_fs_fw_fine_sdf_pb passes in fast and typ and fails in slow (consecutive 1.072 ns against the test's 1.0 ns bound).",
+ "date": "2026-12-10",
+ "commit": {
+  "id": "1507748c",
+  "branch": "-",
+  "note": "run on a git-archive copy of 1507748c (single-commit copy 7033bd71); hard_gate.py verify-src passed on the netlist against src/ of that copy (src a5e5cff8)"
+ },
+ "artifact": {
+  "kind": "hardened netlist and its SDF",
+  "netlist_md5": "d5e01a4c140592a61ab519767d3e6b2b",
+  "simulator": "Icarus Verilog 13 and cocotb 2.0.1, 7 runs on one remote Linux machine (linux-mini)"
+ },
+ "result": {
+  "summary": "7 runs: 6 pass, 1 fail (slow corner of test_usb_fs_fw_fine_sdf_pb, as on 2026-12-09); sdf_errors=0 in all 7",
+  "runs": 7,
+  "fail": 1
+ },
+ "reproduce": "make -B GATES=yes [SDF=<converted SDF of the corner>] NODUMP=1 COCOTB_TEST_MODULES=<module> [COCOTB_TEST_FILTER=<test>] in test/, the netlist at gl/; test/run_sdf_gl.sh <corner> <module> <tests> does the SDF conversion and the run (submission.md, Rechecking).",
+ "notes": "Icarus Verilog does not evaluate the timing checks of the cells. Each folder is one run: results.xml, run.log.xz (the whole log, compressed), convert.txt (what test/sdf_for_icarus.py changed in the SDF; none for the run without delays) and netlist.md5. remote_facts.txt holds the SHA-256 and size of each log before compression and the MD5 of each converted SDF (the same three MD5 as in evidence/sdf_tap_d5e01a4c_20261209). summary.txt is the last line of each run. measured_lines.txt and compare.txt compare the runs with evidence/sdf_tap_d5e01a4c_20261209 and evidence/gl_test_d5e01a4c_20261209: the same lines except wall-clock time.",
+ "files": {
+  "gl_tree_1507748c_20261210/compare.txt": "ea6df059cef935640c74cfb1ba52cf61addf6fee3ebbc870208eaa2c7b2ed767",
+  "gl_tree_1507748c_20261210/fast_test_dly_20000_test_dly_sdf/convert.txt": "ee7743c33df1eed577daedb777ae32eecd0867820c4c8068af78bed681761abf",
+  "gl_tree_1507748c_20261210/fast_test_dly_20000_test_dly_sdf/netlist.md5": "29b06c24f3bca4d310d67cb97aac5e15d37b05f9bfcc3c0fb12aac293e1296df",
+  "gl_tree_1507748c_20261210/fast_test_dly_20000_test_dly_sdf/results.xml": "3a30c66aadc9745fcc4a2574fcd955240af576aa5a27be5b90b5497c28c516b3",
+  "gl_tree_1507748c_20261210/fast_test_dly_20000_test_dly_sdf/run.log.xz": "4fc9c5fc932c6769fbc9c5ed4e5558ca1dd6509d834c0c53ea5a6d90c8a7bf35",
+  "gl_tree_1507748c_20261210/fast_test_usb_fs_20000_test_usb_fs_fw_fine_sdf_pb/convert.txt": "ee7743c33df1eed577daedb777ae32eecd0867820c4c8068af78bed681761abf",
+  "gl_tree_1507748c_20261210/fast_test_usb_fs_20000_test_usb_fs_fw_fine_sdf_pb/netlist.md5": "29b06c24f3bca4d310d67cb97aac5e15d37b05f9bfcc3c0fb12aac293e1296df",
+  "gl_tree_1507748c_20261210/fast_test_usb_fs_20000_test_usb_fs_fw_fine_sdf_pb/results.xml": "b83582403d8f353c2d53dfadb3ada19d10e67b5ca899c6a1c1b6d3b68bc99dcd",
+  "gl_tree_1507748c_20261210/fast_test_usb_fs_20000_test_usb_fs_fw_fine_sdf_pb/run.log.xz": "40495f339c5205f7fc55e0a598a104c8e8dbae6ea6a4ad250b6ee54fd0b6254c",
+  "gl_tree_1507748c_20261210/measured_lines.txt": "bb9a7b7e2e4cd5dd496f3111e0d278f51ad314d2c8d28ad625ed5d9859616c08",
+  "gl_tree_1507748c_20261210/none_test_20000/netlist.md5": "29b06c24f3bca4d310d67cb97aac5e15d37b05f9bfcc3c0fb12aac293e1296df",
+  "gl_tree_1507748c_20261210/none_test_20000/results.xml": "b1ae563fcf4ba4ed5e1d35c129e43b499dc722f0c34380cfefa7b508409f0828",
+  "gl_tree_1507748c_20261210/none_test_20000/run.log.xz": "aa5db32929a6d1e962300bba6e672ce80f7e8bf0f711f9e0b996544e9b22c3e6",
+  "gl_tree_1507748c_20261210/remote_facts.txt": "b775f2cd2b1e1017d54afa36dcadff879bf011dbbcbf67881d0310d1dc3e9476",
+  "gl_tree_1507748c_20261210/slow_test_dly_20000_test_dly_sdf/convert.txt": "5f4604c278ce92842dba1c6b18816907dd6e7234c43fdddbce36731b6ae69ec3",
+  "gl_tree_1507748c_20261210/slow_test_dly_20000_test_dly_sdf/netlist.md5": "29b06c24f3bca4d310d67cb97aac5e15d37b05f9bfcc3c0fb12aac293e1296df",
+  "gl_tree_1507748c_20261210/slow_test_dly_20000_test_dly_sdf/results.xml": "fff346d680830c355334faaf58aa1ea23e1a9ec559246e9fc0b3295ac0d6adb1",
+  "gl_tree_1507748c_20261210/slow_test_dly_20000_test_dly_sdf/run.log.xz": "0d9eb8e047651865a7973883094d864caf7acdff9dec644aabb32ea308d53558",
+  "gl_tree_1507748c_20261210/slow_test_usb_fs_20000_test_usb_fs_fw_fine_sdf_pb/convert.txt": "5f4604c278ce92842dba1c6b18816907dd6e7234c43fdddbce36731b6ae69ec3",
+  "gl_tree_1507748c_20261210/slow_test_usb_fs_20000_test_usb_fs_fw_fine_sdf_pb/netlist.md5": "29b06c24f3bca4d310d67cb97aac5e15d37b05f9bfcc3c0fb12aac293e1296df",
+  "gl_tree_1507748c_20261210/slow_test_usb_fs_20000_test_usb_fs_fw_fine_sdf_pb/results.xml": "8db267065f2f0105ab3ceaa006b3dde01dc7e81689a6fc71b676443e6ae2fa9c",
+  "gl_tree_1507748c_20261210/slow_test_usb_fs_20000_test_usb_fs_fw_fine_sdf_pb/run.log.xz": "c2943eb2caab6a33eab30a05ef0dca6c2cdd2b140c76188891f01515b9ae57c4",
+  "gl_tree_1507748c_20261210/summary.txt": "bc2f6ccca5b0e9a88d7422ae14a78e8fa7f1ca63e310ac3cd4f2a357ebe05962",
+  "gl_tree_1507748c_20261210/typ_test_dly_20000_test_dly_sdf/convert.txt": "719bde50ab06d5bf13113b30b1292321c2f51a20264eb3f71074f30932da3b84",
+  "gl_tree_1507748c_20261210/typ_test_dly_20000_test_dly_sdf/netlist.md5": "29b06c24f3bca4d310d67cb97aac5e15d37b05f9bfcc3c0fb12aac293e1296df",
+  "gl_tree_1507748c_20261210/typ_test_dly_20000_test_dly_sdf/results.xml": "aaa3137b6889eb05914613e41162c658e4e3a53b5f4ab8341999fbc50d914b88",
+  "gl_tree_1507748c_20261210/typ_test_dly_20000_test_dly_sdf/run.log.xz": "0738d1d277aad1afe7df9ab08cbfa83037bceb104bf0a2f40fa1a77a859ee8b4",
+  "gl_tree_1507748c_20261210/typ_test_usb_fs_20000_test_usb_fs_fw_fine_sdf_pb/convert.txt": "719bde50ab06d5bf13113b30b1292321c2f51a20264eb3f71074f30932da3b84",
+  "gl_tree_1507748c_20261210/typ_test_usb_fs_20000_test_usb_fs_fw_fine_sdf_pb/netlist.md5": "29b06c24f3bca4d310d67cb97aac5e15d37b05f9bfcc3c0fb12aac293e1296df",
+  "gl_tree_1507748c_20261210/typ_test_usb_fs_20000_test_usb_fs_fw_fine_sdf_pb/results.xml": "fdb1d533a0caa3c38fe19634c77e51196c9a544c4577c515d432d4d65001f6a2",
+  "gl_tree_1507748c_20261210/typ_test_usb_fs_20000_test_usb_fs_fw_fine_sdf_pb/run.log.xz": "ea1d2a12b5c658b3c2f460d5258653da48cafa975f800d9bc8427fa7c2f7f190"
+ },
+ "outside": [
+  {
+   "path": "linux-mini:~/jane_sim/gl/claims_gl_1507748c/",
+   "note": "the remote run folders"
+  },
+  {
+   "path": "GATE/claims_20261210/tools/gl_stage/claims_gl_1507748c/",
+   "note": "the copied logs, netlists and converted SDF"
+  }
+ ]
+}

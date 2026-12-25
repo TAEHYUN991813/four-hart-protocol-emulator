@@ -1,0 +1,24 @@
+[SKIP] board     not available on this pin layer
+[PASS] id        chip ID 0x50, reset state, STATUS 00 00 00 00 00 50 00 00 00 00 00 (RTL revision 0x05)
+[PASS] ctrl      both harts ran and halted (pc0=2, pc1=343), stop and soft reset read back
+[PASS] progmem   1024 words of each core, 4 patterns (address, inverse, checkerboard, inverse; core 1 the inverse of core 0) read back
+[PASS] core1     harts 2 and 3 ran and halted (pc2=2, pc3=684), STATUS2 ID 0x51, core 0 untouched; hart 1 from word 682 on core 0 too
+[PASS] datamem   128 bytes at 0x00..0x1F and 0xA0..0xFF, 4 patterns read back; 0x20..0x9F reads 0
+[PASS] framebuf  128 bytes, 4 patterns read back
+[PASS] fifo      4 deep, a 5th byte dropped, 12 bytes echoed in order, data-ready pin follows, a byte arriving during FIFO_R is delivered once
+[PASS] gpio      wired lines only: gpi 0,1,2,3 and gpo 0,1,2,3,4,5, 12 patterns
+       skip: gpi 4 (ui[3+n]) not wired
+[FAIL] uio_out   lines the host reads wrong: none; pads the chip reads back wrong: P2,P3,P4,P5,P6,P7
+       hint: host wrong, chip right: board wiring of uio; both wrong: the pad does not drive
+[FAIL] uio_in    pins the chip reads wrong: P0,P1
+       hint: uio input path or board wiring
+[FAIL] capture   count_up: 32 of 32 differ, first at 0: wrote 0x0100 read 0xfd00, bits in error 0xfc00 (entry = pins << 8 | dt)
+       hint: deep: SRAM macro u_capmem; default: the flip-flop memory or the capture timing
+[FAIL] capmem    count_up: 504 of 512 differ, first at 0: wrote 0x0100 read 0xfd00, bits in error 0xfc00 (entry = pins << 8 | dt)
+       hint: deep: SRAM macro u_capmem; default: the flip-flop memory or the capture timing
+[PASS] uart      6 bytes looped back; captured frame decodes to a3 with every edge on the 100-clock bit grid
+[FAIL] spi       one byte: reply 96, CS edges [], 8 SCK rises, SCK periods [40, 40, 40, 40, 40, 40, 40] clocks (expected 8 rises of 40)
+[FAIL] i2c       write to 0x42: status 0xa5, expected 0xa0
+       hint: open-drain lines need pull-ups on P0 and P1 (this pin layer could not switch them on)
+bring-up: 9 PASS, 6 FAIL, 1 SKIP; 1 check(s) inside other steps skipped (lines not wired)
+RESULT bring-up FAIL

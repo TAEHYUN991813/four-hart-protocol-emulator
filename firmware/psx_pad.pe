@@ -1,0 +1,131 @@
+; PlayStation 컨트롤러 포트의 패드(칩)가 콘솔에 Hi-Z, ID, 5Ah, 스위치, 아날로그 값을 LSB first 로 답하고 바이트마다 /ACK 를 내는 펌웨어
+; Source: psx-spx (no$psx v2.3), Controller and Memory Card Signals / Communication
+; Sequence / Standard Digital/Analog Controllers. Hart 0 only, no Protocol Block, no settings.
+;
+; Pins: P0 /SEL, P1 CLK, P2 CMD (inputs, driven by the console), P3 DAT and P4 /ACK
+; (open drain: pulled low or released).
+; Data memory (DATA_W before the run): 0 ID low byte (41h digital, 73h analog), 1 and 2
+; the switches (low, high; 0 = pressed), 3 to 6 adc0 to adc3.
+; Kept: 8 and 9 the MOT bytes of the last access to this pad, 10 the number of accesses
+; answered; 0x10.. the reply of the current access.
+; Host: [0x53, low, high] -> [0xA0]; [0x41, adc0..adc3] -> [0xA0];
+; [0x4D] -> [0xA0, mot0, mot1, n].
+        .equ SEL, 0
+        .equ CLK, 1
+        .equ CMD, 2
+        .equ DAT, 3
+        .equ ACK, 4
+        .equ ACKW, 75           ; /ACK low 3 us ([S] more than 2 us)
+        .equ OK, 0xA0
+        .equ MOT0, 8
+        .equ MOT1, 9
+        .equ NACC, 10
+        .equ REPLY, 0x10
+
+        rel DAT
+        rel ACK
+        ldi r0, 0
+        st r0, MOT0
+        st r0, MOT1
+        st r0, NACC
+
+idle:   rel DAT
+        rel ACK
+iloop:  shin r7, SEL            ; Z = 1: /SEL low, an access starts
+        jz access
+        rxb.nb r0
+        jz iloop
+        cmpi r0, 0x53
+        jz h53
+        cmpi r0, 0x41
+        jz h41
+        cmpi r0, 0x4D
+        jz h4d
+        jmp iloop
+
+h53:    rxb r0
+        st r0, 1
+        rxb r0
+        st r0, 2
+        jmp hok
+h41:    ldi r6, 3
+        ldi r3, 4
+h41l:   rxb r0
+        st r0, [r6]
+        addi r6, 1
+        djnz r3, h41l
+hok:    ldi r0, OK
+        txb r0
+        jmp iloop
+h4d:    ldi r0, OK
+        txb r0
+        ld r0, MOT0
+        txb r0
+        ld r0, MOT1
+        txb r0
+        ld r0, NACC
+        txb r0
+        jmp iloop
+
+; One access: the reply FFh (Hi-Z), ID low, 5Ah, switches low, high, adc0.. [C].
+access: ldi r0, 0xFF
+        st r0, REPLY
+        ld r0, 0
+        st r0, REPLY+1
+        mov r5, r0
+        ldi r0, 0x5A
+        st r0, REPLY+2
+        ldi r6, 1
+        ldi r7, REPLY+3
+        ldi r3, 6
+cp:     ld r0, [r6]
+        st r0, [r7]
+        addi r6, 1
+        addi r7, 1
+        djnz r3, cp
+        ldi r7, 0x0F            ; bytes = 3 + 2 x halfwords (ID bits 0..3, 0 means 16)
+        and r5, r7
+        jnz hw
+        ldi r5, 16
+hw:     add r5, r5
+        addi r5, 3
+        ldi r4, 0               ; byte number k
+pbyte:  ldi r6, REPLY
+        add r6, r4
+        ld r1, [r6]
+        ldi r3, 8
+pbit:   waitp2 CLK, 0, SEL, 1   ; falling edge of CLK, or /SEL high (C = 1)
+        jc idle
+        shout.lsb.od r1, DAT    ; DAT changes after the falling edge [S]
+        waitp CLK, 1
+        shin.lsb r2, CMD        ; CMD read at the rising edge [S]
+        djnz r3, pbit
+        cmpi r4, 0
+        jnz k1
+        cmpi r2, 0x01           ; 01h: controller access; any other (81h: memory card) is not for the pad
+        jnz other
+k1:     cmpi r4, 3
+        jnz k4
+        st r2, MOT0
+k4:     cmpi r4, 4
+        jnz k5
+        st r2, MOT1
+k5:     addi r4, 1
+        cmp r4, r5
+        jz last                 ; no /ACK after the last byte [S]
+        low ACK
+        tset ACKW
+        twait
+        rel ACK
+        jmp pbyte
+
+last:   rel DAT
+        ld r0, NACC
+        addi r0, 1
+        st r0, NACC
+        waitp SEL, 1
+        jmp idle
+
+other:  rel DAT
+        waitp SEL, 1
+        jmp idle

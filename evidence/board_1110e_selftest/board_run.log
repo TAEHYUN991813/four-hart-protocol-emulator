@@ -1,0 +1,64 @@
+04:53:52 start
+rc=0
+pe-peer 0,
+KD_ALIVE_AFTER_LOAD
+--- 04:53:57 stop zcu daemon
+ZCU_DAEMON_GONE
+TEST_BIT_OK
+ZCU_ALIVE_AFTER_LOAD
+--- 04:54:09 vivado judge
+KD_PEER_RUN
+PROGRAMMED /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/02_FPGA_BUILD/zcu104_mem_1110e/zcu104_pe.bit
+VIO zcu fail_count = 00000000
+VIO zcu fail_got = 00
+VIO zcu fail_section = 00
+VIO zcu fail_want = 00
+VIO zcu last_rx = 00
+VIO zcu pass_count = 00000082
+VIO zcu section = 0f
+VIO zcu fail_count = 00000000
+VIO zcu fail_got = 00
+VIO zcu fail_section = 00
+VIO zcu fail_want = 00
+VIO zcu last_rx = 00
+VIO zcu pass_count = 000000d9
+VIO zcu section = 0f
+ILA_OK zcu uart
+ILA_OK zcu spi
+ILA_OK zcu i2c
+VIO zcu fail_count = 00000000
+VIO zcu fail_got = 00
+VIO zcu fail_section = 00
+VIO zcu fail_want = 00
+VIO zcu last_rx = 00
+VIO zcu pass_count = 0000010f
+VIO zcu section = 0e
+VIO kd240 i2c_count = 0880
+VIO kd240 spi_count = 1ca8
+VIO kd240 uart_count = 0cc0
+ILA_TEST_DONE
+UART chip TX P0 ['0x0']
+UART peer TX P1 ['0x1']
+SPI MOSI ['0x12', '0xfe', '0x70'] MISO ['0xa5', '0xed', '0x1']
+I2C chip side ['S', '84a', '5aa', 'c3a', 'P']
+Traceback (most recent call last):
+  File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/02_FPGA_BUILD/snap_12bb6f5/fpga/board/decode_ila.py", line 67, in <module>
+    p, _ = load(f"{d}/kd240_i2c.csv")
+  File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/02_FPGA_BUILD/snap_12bb6f5/fpga/board/decode_ila.py", line 8, in load
+    rows = list(csv.reader(open(path)))
+FileNotFoundError: [Errno 2] No such file or directory: '/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/02_FPGA_BUILD/ila_results_mem_1110e/kd240_i2c.csv'
+--- 04:54:33 restore (vivado rc=0)
+KD_DAEMON_NONE
+remove from slot 0 returns: 0 (Ok)
+qspi-rise: loaded to slot 0
+qspi-rise 0,
+BRIDGE_BIT_OK
+27041 python3 -u zcu_mcu_daemon.py --cmd-x4 --rsp-x4 serve --port 5555 --fast-slot --recor
+59363 python3 -u /home/ubuntu/qspi_bridge/kd_cam_daemon.py --cmd-x4 --rsp-x4 serve --link 
+qspi-rise 0,
+GUARD end
+ZCU_PING_OK
+KD_PING_OK
+FEAT_BOARD_END rc=0
+
+[exited with code 0]

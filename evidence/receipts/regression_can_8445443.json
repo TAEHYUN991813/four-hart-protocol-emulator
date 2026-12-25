@@ -1,0 +1,43 @@
+{
+  "run": "regression_can_8445443",
+  "claims": [
+    "C2"
+  ],
+  "proves": "The five cocotb modules that load firmware/can_gen.pe pass on the submitted RTL (F5t-d66, src 3bd13cb7) with the CAN firmware of the SOF fix (can_gen.pe md5 1ce65447, from fe85164): test_can_b500 9/9, test_can_gen 9/9, test_can_j7 2/2, test_can_fc 3/3, test_can_dist 4/4 (27 tests); the three CAN control scripts catch 6 of 6, 4 of 4 and 9 of 9.",
+  "date": "2026-11-18T21:36+09:00 to 2026-11-18T22:17+09:00",
+  "commit": {
+    "id": "8445443",
+    "branch": "sub2/d66_integ",
+    "note": "One git archive of 8445443 for every run (no job took a later commit). The full regression of 4c72459 (regression_d66_4c72459) ran these modules with the earlier can_gen.pe; this run repeats them on the CAN firmware taken into the tree after it."
+  },
+  "artifact": {
+    "kind": "RTL simulation",
+    "simulator": "Icarus Verilog 11.0, cocotb 2.0.1",
+    "command": "make -B NODUMP=1 <make arguments of run/jobs.txt> per module and bash controls_can_tx.sh / controls_can_j7.sh / controls_can_fc.sh, four lines at a time (run/run.sh)"
+  },
+  "result": {
+    "summary": "5 modules, 27 tests, 27 pass, 0 fail, 0 skipped; controls 19 of 19 caught",
+    "modules": 5,
+    "tests": 27,
+    "pass": 27,
+    "fail": 0,
+    "skip": 0
+  },
+  "reproduce": "git archive 8445443 | tar -x; then run/run.sh's lines; python3 tools/regress_summary.py <run folder> <worktree> 2026-11-18 <out> --fixed-tree remakes summary.tsv; python3 tools/evidence_check.py check recomputes it from the archived results.xml.",
+  "notes": "controls/: the summary output of each control script and their logs (control_logs.tar.xz).",
+  "files": {
+    "regression_can_8445443/logs.tar.xz": "8a79a2bd2e0ee5d32c111144f6ba3f7cef0391c1c41f87180a1fa1dd1f4fad44",
+    "regression_can_8445443/results_xml.tar.xz": "4a5ebab111e332fe50183e8342b54dda013daa22bdf52f514eee21355cef67da",
+    "regression_can_8445443/summary.tsv": "df2d16520a8aa25f4bc8260d0cb8253276e9c8e0aad6830fe854cd2a154d9075",
+    "regression_can_8445443/run/commit.txt": "9c116d30d5238b37009d544350f1c738ffda8d672ca9b11f2f1ed91b157b4513",
+    "regression_can_8445443/run/jobs.txt": "24af68b0eb6a563c538662107b3d16bd908e66cf1e4ed9c812b45108d783e605",
+    "regression_can_8445443/run/notes.txt": "8c64c6df17c7d27167ad13654280e4a5772e0491a96f16681a03d94c2e44af4a",
+    "regression_can_8445443/run/progress.log": "94febdc4478ece4bb98d8ea3324905eec27cba2efbec187987c26dcc83b819fe",
+    "regression_can_8445443/run/run.sh": "13658d0246b1dcdc18804356359ebd1fda08163d1347428310be4f0ebbe1496b",
+    "regression_can_8445443/run/start.txt": "fe0147a7e97c0f1de762256ac1edafbab3669446cbc5cd9b7bbf411f571cb7a6",
+    "regression_can_8445443/controls/control_logs.tar.xz": "2b49d1b0b461f94f677c25d4d0f04c61b6f90e229b0c41757f8d43fd4090d563",
+    "regression_can_8445443/controls/controls_can_fc.txt": "baf7321b4575f112bb9891aa01e553509e616552b978d8398b360fd0701b31c4",
+    "regression_can_8445443/controls/controls_can_j7.txt": "6464379fbc45ad8cd7ed4aaf0b7c1843cd1c0cb840bf2f79365830f86ec2daf2",
+    "regression_can_8445443/controls/controls_can_tx.txt": "a41011afa621a1143947cb2f90f0c83b04413f2fe61432141582294ae9536448"
+  }
+}

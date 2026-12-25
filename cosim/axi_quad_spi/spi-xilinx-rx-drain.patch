@@ -1,0 +1,21 @@
+--- a/drivers/spi/spi-xilinx.c
++++ b/drivers/spi/spi-xilinx.c
+@@ -417,6 +417,18 @@
+ 	}
+ 
+ 	xilinx_spi_setup_transfer(qspi, transfer);
++	/*
++	 * Drop RX bytes and a TX_EMPTY status left by a transfer that timed
++	 * out: otherwise this transfer reads the old bytes first and every
++	 * later transfer stays shifted. Read them out instead of using
++	 * XSPI_CR_TXFIFO_RESET: with Async_Clk the first byte written to DTR
++	 * after a TX FIFO reset can be lost.
++	 */
++	while (!(xqspi->read_fn(xqspi->regs + XSPI_SR_OFFSET) &
++		 XSPI_SR_RX_EMPTY_MASK))
++		xqspi->read_fn(xqspi->regs + XSPI_RXD_OFFSET);
++	xqspi->write_fn(xqspi->read_fn(xqspi->regs + XIPIF_V123B_IISR_OFFSET),
++			xqspi->regs + XIPIF_V123B_IISR_OFFSET);
+ 	cr = xqspi->read_fn(xqspi->regs + XSPI_CR_OFFSET);
+ 	/* Enable master transaction inhibit */
+ 	cr |= XSPI_CR_TRANS_INHIBIT;

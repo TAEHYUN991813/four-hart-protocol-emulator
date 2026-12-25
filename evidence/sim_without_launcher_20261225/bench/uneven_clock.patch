@@ -1,0 +1,41 @@
+--- a/nl_main.cpp
++++ b/nl_main.cpp
+@@ -52,16 +52,17 @@
+     rx.push_back(v); }
+   ui |= 2; set_pins(); rises(5); return rx;
+ }
+-struct Host { double T, S, scale; };
++struct Host { double T, S, scale, pj, fj, pz, pq; };  // pj, fj: random part of every bit length (adds up) and of every bit start (does not), +- ticks; pz, pq: the clock stays high pz ticks longer after a bit, with probability pq
+ static u64 t_first;                                   // start of the first bit of the last transfer
+ static std::vector<int> xfer(const std::vector<int>& data, const Host& h) {
+   int n = data.size() * 8; std::vector<int> bits(n), got(n);
+   for (int i = 0; i < n; ++i) bits[i] = (data[i / 8] >> (7 - i % 8)) & 1;
+   struct E { i64 t; int pr, i; }; std::vector<E> ev; double k = TICK_PS * h.scale;
++  std::vector<double> b(n + 1, 0); { double at = 0; for (int i = 0; i <= n; ++i) { b[i] = at + (h.fj && i ? h.fj * (2 * rnd() - 1) : 0); at += h.T + (h.pj ? h.pj * (2 * rnd() - 1) : 0) + (h.pz && rnd() < h.pq ? h.pz : 0); } }
+   double R = (h.T == std::floor(h.T)) ? std::floor(h.T / 2) : h.T / 2;
+   for (int i = 0; i < n; ++i) {
+-    ev.push_back({(i64)llrint((i * h.T + R) * k), 1, i}); ev.push_back({(i64)llrint((i * h.T + h.S) * k), 0, i});
+-    ev.push_back({(i64)llrint((i + 1) * h.T * k), 2, i}); if (i) ev.push_back({(i64)llrint(i * h.T * k) + (i64)MOSI_PS, 3, i}); }
++    ev.push_back({(i64)llrint((b[i] + R) * k), 1, i}); ev.push_back({(i64)llrint((b[i] + h.S) * k), 0, i});
++    ev.push_back({(i64)llrint(b[i + 1] * k), 2, i}); if (i) ev.push_back({(i64)llrint(b[i] * k) + (i64)MOSI_PS, 3, i}); }
+   std::sort(ev.begin(), ev.end(), [](const E& a, const E& b) { return a.t != b.t ? a.t < b.t : a.pr != b.pr ? a.pr < b.pr : a.i < b.i; });
+   drive(MOSI, bits[0]); drive(CS, 0);
+   u64 base = now_ps + LEAD_PS; t_first = base; medges.clear();
+@@ -76,7 +77,7 @@
+ static void gap(double us, bool jit) { run_to(now_ps + (u64)llrint(us * 1e6) + (jit ? (u64)(rnd() * 40000) : 0), true); }
+ 
+ int main(int argc, char** argv) {
+-  std::map<std::string, std::string> a{{"h1", "0"}, {"harts", "1"}, {"rep", "1"}, {"jit", "0"}, {"told", "0"}, {"toldadd", "0"}, {"gap", "40"}, {"pause", "200"}, {"restart", "600"}, {"ppm", "0"}, {"v", "0"}, {"trace", "-1"}, {"tag", ""}};
++  std::map<std::string, std::string> a{{"h1", "0"}, {"harts", "1"}, {"rep", "1"}, {"jit", "0"}, {"told", "0"}, {"toldadd", "0"}, {"gap", "40"}, {"pause", "200"}, {"restart", "600"}, {"ppm", "0"}, {"pj", "0"}, {"fj", "0"}, {"pz", "0"}, {"pq", "0.125"}, {"v", "0"}, {"trace", "-1"}, {"tag", ""}};
+   for (int i = 1; i < argc; ++i) { std::string s = argv[i]; size_t e = s.find('='); if (e == std::string::npos) { fprintf(stderr, "bad arg %s\n", argv[i]); return 2; } a[s.substr(0, e)] = s.substr(e + 1); }
+   auto D = [&](const char* k) { return atof(a[k].c_str()); }; auto I = [&](const char* k) { return atoi(a[k].c_str()); };
+   std::vector<int> words; { std::ifstream f(a["fw"]); std::string w; while (f >> w) words.push_back(strtol(w.c_str(), nullptr, 16)); }
+@@ -94,7 +95,7 @@
+   const char* p = a["sets"].c_str(); double told_now = -1; int trace_round = I("trace");
+   while (*p) {
+     double T = strtod(p, (char**)&p); ++p; double S = strtod(p, (char**)&p); if (*p == ';') ++p;
+-    Host h{T, S, 1.0 + D("ppm") * 1e-6};
++    Host h{T, S, 1.0 + D("ppm") * 1e-6, D("pj"), D("fj"), D("pz"), D("pq")};
+     double told = a["told"] == "same" ? T : D("told");
+     if (told > 0 && told != told_now) {
+       int v = (int)llrint((told * 50.0 / 144.0 + D("toldadd")) * 256); hx({1, 0}); hx({0x12, 0x10, v & 255, v >> 8}); hx({1, 4}); hx({1, harts}); told_now = told; }

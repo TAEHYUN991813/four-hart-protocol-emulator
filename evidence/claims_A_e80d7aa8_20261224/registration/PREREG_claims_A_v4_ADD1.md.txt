@@ -1,0 +1,7 @@
+<!-- v4 claims A 등록의 덧붙임 ADD1: 돌릴 커밋만 바꿈 (sub2, 2026-12-23, A 의 결과가 하나도 없을 때) -->
+# PREREG ADD1: claims A 의 커밋을 40a4adc3e04669c26a850cda714d236fd8e2efda 로
+
+- 바꾼 것: 커밋 하나. PREREG_claims_A_v4.md (0d52a6f3, 도장 19:09:37) 의 행, 기대 rc 와 끝 줄, 시작 조건, 자원, 판정은 그대로입니다.
+- 이유: claims_fp.py 의 지문은 test/ 를 트리 하나로 봅니다. A 가 시작하기 전에 test/ 가 바뀌었습니다(40a4adc3: 아홉 시험의 경계 단언, test/README.md 의 make 목록, 쓰이지 않는 SDF_SPREAD 삭제). 0d52a6f3 으로 돌리면 결과를 지금 트리에 쓸 수 없으므로, 기다리던 실행기를 19:2x 에 멈추고(결과 0) 이 커밋으로 다시 등록합니다. 이 커밋 뒤로 v4 의 test/ 는 동결합니다.
+- 기대 끝 줄의 변화: 없음. 여덟 행이 부르는 모듈 가운데 바뀐 것은 test_usb_fs.py 의 쓰이지 않는 상수뿐이고, 시험 수는 그대로입니다.
+- 지문: fp_A_ADD1.txt (0d52a6f3 의 fp_A.txt 와 다른 항목은 commit 과 test 둘).

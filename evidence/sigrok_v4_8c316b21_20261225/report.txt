@@ -1,0 +1,107 @@
+sigrok-cli 0.7.2
+case     item                                           sigrok    model  verdict   (bytes compared)
+uart     8N1 500000 Bd P0 chip TX                            4        4  PASS
+uart     8N1 500000 Bd P1 chip RX                            3        3  PASS
+uart     8E1 1250000 Bd P0 chip TX                           4        4  PASS
+uart     8E1 1250000 Bd P1 chip RX                           3        3  PASS
+uart     8O2 675676 Bd P0 chip TX                            4        4  PASS
+uart     8O2 675676 Bd P1 chip RX                            3        3  PASS
+uart     7E1 1250000 Bd P0 chip TX                           4        4  PASS
+uart     7E1 1250000 Bd P1 chip RX                           3        3  PASS
+uart     7O2 862069 Bd P0 chip TX                            4        4  PASS
+uart     7O2 862069 Bd P1 chip RX                            3        3  PASS
+uart     6N2 1250000 Bd P0 chip TX                           4        4  PASS
+uart     6N2 1250000 Bd P1 chip RX                           3        3  PASS
+uart     6E1 555556 Bd P0 chip TX                            4        4  PASS
+uart     6E1 555556 Bd P1 chip RX                            3        3  PASS
+uart     5O1 1250000 Bd P0 chip TX                           4        4  PASS
+uart     5O1 1250000 Bd P1 chip RX                           3        3  PASS
+uart     5N2 83333 Bd P0 chip TX                             4        4  PASS
+uart     5N2 83333 Bd P1 chip RX                             3        3  PASS
+uart     cocotb test test_uart_formats                                   1/1 passed
+spi      MOSI (chip)                                         3        3  PASS
+spi      MISO (model)                                        3        3  PASS
+spi      cocotb test test_spi_master                                     1/1 passed
+i2c      chip master + target model                         20       20  PASS
+i2c      cocotb test test_i2c_master_default_100k                        1/1 passed
+can      frame 0x123 DEADBEEF                                -        -  PASS
+can      frame 0x000 8x00                                    -        -  PASS
+can      frame 0x7EF 8xFF                                    -        -  PASS
+can      frame 0x555 DLC0                                    -        -  PASS
+can      frame 0x0F0 0F..                                    -        -  PASS
+can      frame 0x321 no ACK                                  -        -  PASS
+can      cocotb test test_can_tx                                         1/1 passed
+usb      packet SETUP 15/e                                   3        3  PASS
+usb      packet ACK                                          1        1  PASS
+usb      packet DATA1 23..89                                 7        7  PASS
+usb      packet DATA0 8xFF                                  11       11  PASS
+usb      packet DATA0 7E..                                  11       11  PASS
+usb      cocotb test test_usb_tx                                         1/1 passed
+ps2      keyboard to host, as recorded (decoder limit       12       15  info
+ps2      keyboard to host, one CLK pulse after each o       15       15  PASS
+ps2      cocotb test test_ps2_device_keys                                1/1 passed
+modbus   P1 requests (model)                                24       24  PASS
+modbus   P0 responses (chip)                                17       17  PASS
+modbus   modbus decoder CRC verdicts                         5        -  info
+modbus   cocotb test test_modbus_19200                                   1/1 passed
+ws2812   3 frames x 4 LEDs, wire bytes (decoder's 50        33       36  info
+ws2812   cocotb test test_ws2812_frames                                  1/1 passed
+dmx      3 packets: start code + 8 slots (uart)              3        3  PASS
+dmx      break / MAB in us (dmx512)                          4        4  PASS
+dmx      cocotb test test_dmx_controller_timing                          1/1 passed
+midi     P0 bytes                                           66       66  PASS
+midi     midi decoder: messages, real-time bytes             2        2  PASS
+midi     cocotb test test_midi_tx                                        1/1 passed
+rc5      frames (toggle, address, command), one windo        3        3  PASS
+rc5      commands decoded from the whole line (decode        2        3  info
+rc5      cocotb test test_rc5_tx                                         1/1 passed
+nec      frame bytes (sigrok vs chip)                        4        4  PASS
+nec      repeat codes                                        -        -  PASS
+nec      cocotb test test_nec_rx_real                                    1/1 passed
+swd      line reset, switch, DPIDR read                      6        6  PASS
+swd      cocotb test test_swd_host                                       1/1 passed
+jtag     36 scans, TDI and TDO bits (3242 bits)              1        1  PASS
+jtag     cocotb test test_jtag_single_tap                                1/1 passed
+w25q     probe 9Fh: command byte and read data               4        4  PASS
+w25q     06h: command byte and read data                     1        1  PASS
+w25q     20h 000000h: command byte and read data             1        1  PASS
+w25q     06h: command byte and read data                     1        1  PASS
+w25q     02h 000000h 64 bytes: command byte and read         1        1  PASS
+w25q     0Bh 000000h 64 bytes: command byte and read        65       65  PASS
+w25q     03h 000000h 64 bytes: command byte and read        65       65  PASS
+w25q     21 status polls (05h): last of each run read        -        -  info
+w25q     cocotb test test_w25q_linux_order                               1/1 passed
+mdio     34 frames from the FST dump (phy.reg op data       34       34  PASS
+mdio     same from the clock-rounded edge log (read d       34       34  info
+mdio     cocotb test test_mdio_sta                                       1/1 passed
+onewire  5 resets: presence                                  5        5  PASS
+onewire  bytes after each reset (bits LSB first)             5        5  PASS
+onewire  cocotb test test_ow_rom_and_scratchpad                          1/1 passed
+wiegand  26-bit message                                      1        1  PASS
+wiegand  cocotb test test_wiegand_reader_default                         1/1 passed
+cec      blocks: chip 40 83 to TV, TV 04 to chip             3        3  PASS
+cec      cocotb test test_cec_realtime                                   1/1 passed
+dali     forward frames (address, opcode)                    3        3  PASS
+dali     backward frames (chip)                              2        2  PASS
+dali     cocotb test test_dali_realtime                                  1/1 passed
+eeprom   acknowledged transfers (tokens)                    68       68  PASS
+eeprom   address polls not acknowledged                      1        1  PASS
+eeprom   cocotb test test_eeprom_linux_at24                              1/1 passed
+lin      8 frames: sync, PID, data, checksum                 8        8  PASS
+lin      lin decoder (LIN 2) checksum verdicts               1        -  info
+lin      cocotb test test_lin_loopback                                   1/1 passed
+
+ILA                      item       sigrok                 house decoder          same  expected  verdict
+board_1110e_selftest     uart_chip  00                     00                     yes   yes       PASS
+board_1110e_selftest     uart_peer  01                     01                     yes   yes       PASS
+board_1110e_selftest     spi_mosi   12 FE 70               12 FE 70               yes   yes       PASS
+board_1110e_selftest     spi_miso   A5 ED 01               A5 ED 01               yes   yes       PASS
+board_1110e_selftest     i2c        S 84a 5aa c3a P        S 84a 5aa c3a P        yes   yes       PASS
+
+control                broken                                                     clean decode -> broken decode
+uart_stop_low_sim      first TX stop bit held low                                 no error -> Frame error  FLAGGED
+uart_stop_low_board    first TX stop bit held low                                 no error -> Frame error  FLAGGED
+uart_parity_8e1        one data bit of the first TX frame inverted                no error -> Parity error  FLAGGED
+modbus_data_bit        one data bit of the first response data byte inverted      no error -> CRC should be 96 232  FLAGGED
+can_data_bit           one bit of the first data byte inverted (decoder has no CR no error -> no error  info
+usb_data_bit           one bit of DATA1's first data byte as K instead of J (both no error -> CRC16 ERROR: 0x1C0E  FLAGGED

@@ -1,0 +1,31 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/pattern_director/t.iwG7zw/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/pattern_director/t.iwG7zw/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/pattern_director/t.iwG7zw/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/pattern_director/t.iwG7zw/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/pattern_director/t.iwG7zw/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/pattern_director/t.iwG7zw/test/../src/project.v /home/th/jane_sim/pattern_director/t.iwG7zw/test/../src/pe_core.v /home/th/jane_sim/pattern_director/t.iwG7zw/test/../src/pe_pad.v /home/th/jane_sim/pattern_director/t.iwG7zw/test/../src/pe_tickgen.v /home/th/jane_sim/pattern_director/t.iwG7zw/test/../src/pe_hart_regs.v /home/th/jane_sim/pattern_director/t.iwG7zw/test/../src/pe_ffmem.v /home/th/jane_sim/pattern_director/t.iwG7zw/test/../src/pe_rf.v /home/th/jane_sim/pattern_director/t.iwG7zw/test/../src/pe_shm.v /home/th/jane_sim/pattern_director/t.iwG7zw/test/../src/pe_progmem.v /home/th/jane_sim/pattern_director/t.iwG7zw/test/../src/pe_progmem1k.v /home/th/jane_sim/pattern_director/t.iwG7zw/test/../src/pe_fifo.v /home/th/jane_sim/pattern_director/t.iwG7zw/test/../src/pe_capture.v /home/th/jane_sim/pattern_director/t.iwG7zw/test/../src/pe_hostif.v /home/th/jane_sim/pattern_director/t.iwG7zw/test/../src/pe_pel.v /home/th/jane_sim/pattern_director/t.iwG7zw/test/../src/pe_dly.v /home/th/jane_sim/pattern_director/t.iwG7zw/test/../src/pe_dbg.v /home/th/jane_sim/pattern_director/t.iwG7zw/test/../src/pe_mbist.v /home/th/jane_sim/pattern_director/t.iwG7zw/test/../src/pe_mbist_col.v /home/th/jane_sim/pattern_director/t.iwG7zw/test/../src/pe_pblock.v /home/th/jane_sim/pattern_director/t.iwG7zw/test/../src/pe_pulse.v /home/th/jane_sim/pattern_director/t.iwG7zw/test/../src/pe_frule.v /home/th/jane_sim/pattern_director/t.iwG7zw/test/../src/pe_sym.v /home/th/jane_sim/pattern_director/t.iwG7zw/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_sdspi COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_sdspi.test_sd_init_rw$ COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798170845
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_sdspi.test_sd_init_rw (1/1)
+                                                            400 kHz: power up, CMD0, CMD8, CMD58, CMD59, ACMD41 until ready, CMD58 with CCS;
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/sdspi.pe sha256=d2a4b91b34ac9526 words=335 defines=0
+1897780.00ns WARNING  py.warnings                        /home/th/jane_sim/pattern_director/t.iwG7zw/test/test_sdspi.py:109: DeprecationWarning: Use `signal.value_change` instead.
+                                                           await Edge(line)
+71921960.00ns INFO     cocotb.tb                          SD init and read/write at 400 kHz: NCR [1, 1] byte(s) of FFh before R1, 4 ACMD41, data token after 2 byte(s), CRC16 right on every block, busy 2040.0 us (101 bytes of 00h) for BT 2.0 ms; no DO change while SCK high, DO set 1090 ns or more before each SCK rise; counters [0, 2, 0]; words 335
+71946580.00ns INFO     cocotb.regression                  test_sdspi.test_sd_init_rw passed
+71946580.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                          ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **************************************************************************************
+                                                          ** test_sdspi.test_sd_init_rw     PASS    71946580.00        5753.80      12504.19  **
+                                                          **************************************************************************************
+                                                          ** TESTS=1 PASS=1 FAIL=0 SKIP=0           71946580.00        5753.81      12504.15  **
+                                                          **************************************************************************************
+make[1]: Leaving directory '/home/th/jane_sim/pattern_director/t.iwG7zw/test'

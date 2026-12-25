@@ -1,0 +1,33 @@
+rm -f <home>/jane_sim/ps_hosts_sub2/090130c19/results.xml
+"make" -f Makefile <home>/jane_sim/ps_hosts_sub2/090130c19/results.xml
+make[1]: Entering directory '<home>/jane_sim/ps_hosts_sub2/090130c19/test'
+mkdir -p sim_build/ps
+<home>/jane_sim/iverilog13/bin/iverilog -o sim_build/ps/sim.vvp -s tb_ps -g2012 -DFUNCTIONAL -DNODUMP -I<home>/jane_sim/ps_hosts_sub2/090130c19/test/../src -f sim_build/ps/cmds.f  <home>/jane_sim/ps_hosts_sub2/090130c19/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v <home>/jane_sim/ps_hosts_sub2/090130c19/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v <home>/jane_sim/ps_hosts_sub2/090130c19/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v <home>/jane_sim/ps_hosts_sub2/090130c19/test/../src/project.v <home>/jane_sim/ps_hosts_sub2/090130c19/test/../src/pe_core.v <home>/jane_sim/ps_hosts_sub2/090130c19/test/../src/pe_pad.v <home>/jane_sim/ps_hosts_sub2/090130c19/test/../src/pe_tickgen.v <home>/jane_sim/ps_hosts_sub2/090130c19/test/../src/pe_hart_regs.v <home>/jane_sim/ps_hosts_sub2/090130c19/test/../src/pe_ffmem.v <home>/jane_sim/ps_hosts_sub2/090130c19/test/../src/pe_rf.v <home>/jane_sim/ps_hosts_sub2/090130c19/test/../src/pe_shm.v <home>/jane_sim/ps_hosts_sub2/090130c19/test/../src/pe_progmem.v <home>/jane_sim/ps_hosts_sub2/090130c19/test/../src/pe_progmem1k.v <home>/jane_sim/ps_hosts_sub2/090130c19/test/../src/pe_fifo.v <home>/jane_sim/ps_hosts_sub2/090130c19/test/../src/pe_capture.v <home>/jane_sim/ps_hosts_sub2/090130c19/test/../src/pe_hostif.v <home>/jane_sim/ps_hosts_sub2/090130c19/test/../src/pe_pel.v <home>/jane_sim/ps_hosts_sub2/090130c19/test/../src/pe_dly.v <home>/jane_sim/ps_hosts_sub2/090130c19/test/../src/pe_dbg.v <home>/jane_sim/ps_hosts_sub2/090130c19/test/../src/pe_mbist.v <home>/jane_sim/ps_hosts_sub2/090130c19/test/../src/pe_mbist_col.v <home>/jane_sim/ps_hosts_sub2/090130c19/test/../src/pe_pblock.v <home>/jane_sim/ps_hosts_sub2/090130c19/test/../src/pe_pulse.v <home>/jane_sim/ps_hosts_sub2/090130c19/test/../src/pe_frule.v <home>/jane_sim/ps_hosts_sub2/090130c19/test/../src/pe_sym.v <home>/jane_sim/ps_hosts_sub2/090130c19/test/tb_ps.v
+rm -f <home>/jane_sim/ps_hosts_sub2/090130c19/results.xml
+COCOTB_TEST_MODULES=test_ps_i2c_at24_128 COCOTB_TESTCASE= COCOTB_TEST_FILTER=128clk COCOTB_TOPLEVEL=tb_ps TOPLEVEL_LANG=verilog \
+         <home>/jane_sim/iverilog13/bin/vvp -M <home>/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/ps/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <home>/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798156896
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <home>/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_ps_i2c_at24_128.test_ps_i2c_at24_128clk_50pct (1/2)
+                                                            SCL period 128 clocks of 20 ns (board 400 kHz setting, ps_i2c_devmeas 0856): low 1280 ns, high 1280 ns.
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/eeprom24.pe sha256=6e5cedada3afc527 words=109 defines=0
+14976300.00ns INFO     cocotb.tb_ps                       PS I2C 400 kHz (SCL low 1280 ns high 1280 ns): probe 00, wrote 32 bytes at 0xa0 in 4 pages, 12 NACKed polls (write cycles), read back equal, chip memory equal
+14976300.00ns INFO     cocotb.regression                  test_ps_i2c_at24_128.test_ps_i2c_at24_128clk_50pct passed
+14976300.00ns INFO     cocotb.regression                  running test_ps_i2c_at24_128.test_ps_i2c_at24_128clk_37pct (2/2)
+                                                              Same period, low 960 ns (48 clocks), high 1600 ns: a shorter low phase than the 50 % split.
+29956140.00ns INFO     cocotb.tb_ps                       PS I2C 400 kHz (SCL low 960 ns high 1600 ns): probe 00, wrote 32 bytes at 0xa0 in 4 pages, 12 NACKed polls (write cycles), read back equal, chip memory equal
+29956140.00ns INFO     cocotb.regression                  test_ps_i2c_at24_128.test_ps_i2c_at24_128clk_37pct passed
+29956140.00ns INFO     cocotb.regression                  ************************************************************************************************************
+                                                          ** TEST                                                STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ************************************************************************************************************
+                                                          ** test_ps_i2c_at24_128.test_ps_i2c_at24_128clk_50pct   PASS    14976300.00        1319.83      11347.14  **
+                                                          ** test_ps_i2c_at24_128.test_ps_i2c_at24_128clk_37pct   PASS    14979840.00        1273.95      11758.55  **
+                                                          ************************************************************************************************************
+                                                          ** TESTS=2 PASS=2 FAIL=0 SKIP=0                                 29956140.00        2593.80      11549.15  **
+                                                          ************************************************************************************************************
+make[1]: Leaving directory '<home>/jane_sim/ps_hosts_sub2/090130c19/test'

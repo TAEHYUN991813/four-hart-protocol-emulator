@@ -1,0 +1,41 @@
+{
+  "run": "regression_int8su_e94d209",
+  "claims": [
+    "C2"
+  ],
+  "proves": "Every cocotb run of int8_su (the shift unit of int7 on the submitted RTL, d88c29b, RTL_REV 0x07) with its tests (e94d209) passes on one git archive of e94d209: 146 runs, 840 tests, 824 pass, 0 fail, 16 skipped.",
+  "date": "2026-11-19T20:01+09:00 to 2026-11-20T03:25+09:00",
+  "commit": {
+    "id": "e94d209",
+    "branch": "int8_su_tests",
+    "note": "src/ cd2dce25 (d88c29b); f9e3f8a of ci/int8-su-tdr differs only in src/config.json (PL_TIMING_DRIVEN, flow settings), so its Verilog is the one run here. The 143 runs of regression_c74b_3c7a8cf plus test_su, test_su_chip, test_su_model; test_iss_chip and test_iss_diff have one more test each (the shift unit's random check)."
+  },
+  "artifact": {
+    "kind": "RTL simulation",
+    "simulator": "Icarus Verilog 11.0, cocotb 2.0.1",
+    "command": "make -B NODUMP=1 <make arguments of run/jobs.txt>, each run in its own copy of test/, eight at a time, per process a CPU-time limit of 21600 s and a wall-time backstop of 43200 s (run/modrun_cpu.sh)"
+  },
+  "result": {
+    "summary": "146 runs, 840 tests, 824 pass, 0 fail, 16 skipped (the 16 of regression_c74b_3c7a8cf: 6 need a netlist with SDF, 10 are the halves of the two test_mbist model runs); test_su 15/15, test_su_chip 7/7, test_su_model 1/1; no job hit the CPU limit",
+    "runs": 146,
+    "tests": 840,
+    "pass": 824,
+    "fail": 0,
+    "skip": 16
+  },
+  "reproduce": "git archive e94d209 | tar -x -C <tree>; run/regjob_cpu.sh <run folder> <tree> <name> for each line of run/jobs.txt; tools/regress_summary.py of sub2/d66ant_prep made summary.tsv (--fixed-tree)",
+  "notes": "summary.tsv by tools/regress_summary.py --fixed-tree: one row per run with the SHA-256 of its log and results.xml inside logs.tar.xz and results_xml.tar.xz.",
+  "files": {
+    "regression_int8su_e94d209/logs.tar.xz": "5d3d3f3de6e19f06d0cc81dcfc093b5a727e9cb6175275e57538b6d69ceb7197",
+    "regression_int8su_e94d209/results_xml.tar.xz": "c91e6125f35fd332d37b43cbb1c0b6b2bd92fc9213c67270dafc666f3f7b3d3e",
+    "regression_int8su_e94d209/run/commit.txt": "0740e3b690f074eb8460868b2f21a6775046e7d8d4f2889269aef50d5638ab91",
+    "regression_int8su_e94d209/run/jobs.txt": "cbd758223a3f4e3b71196ee3b95f63254961206d6a78c83b4e7b959851438282",
+    "regression_int8su_e94d209/run/modrun_cpu.sh": "c13c3d4e88a68376513c2e587269973e726e747f041028ce71dc4bbb0eede52b",
+    "regression_int8su_e94d209/run/notes.txt": "ff5fd7ac2cb425b495d260398f1b77ae9765f049a0f8e37fbb6e177a5e563b6c",
+    "regression_int8su_e94d209/run/progress.log": "2b5c477b0ed8117da66816a161627dc3b3a12f6a695961cd8b21c8e1ac1e7eff",
+    "regression_int8su_e94d209/run/regjob_cpu.sh": "b457a1d3f9a610f99b560d1e99d7acce8b894ad4b0c9e4486e8fdc6b8c326438",
+    "regression_int8su_e94d209/run/start.txt": "82676b9647a85aad449e79b45a76435d932170e7a515ea5a6a29f1a9a7aa934f",
+    "regression_int8su_e94d209/summary.tsv": "434063075637c3103c1eac2e296166d16fe04b31f03ad18d034c1f089671d22a"
+  },
+  "outside": []
+}

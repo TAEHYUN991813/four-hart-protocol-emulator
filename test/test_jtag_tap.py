@@ -671,4 +671,5 @@ async def test_tap_loopback(dut):
                   f"hart 0 late {late5}, {mon.rises} TCK cycles")
     # measured 2026-11-11: HALF 6 (2.08 MHz) and slower pass
     assert all(results[h][0] == "pass" and results[h][1] == 0 for h in (10, 8, 7, 6)), results
+    assert all(results[h][0] != "pass" for h in (5, 4)), results   # docs/jtag_tap.md: HALF 5 and 4 fail
     assert res5 == "pass" and late5 == 0, res5

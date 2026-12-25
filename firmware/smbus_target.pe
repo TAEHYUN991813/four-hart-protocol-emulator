@@ -115,7 +115,8 @@ wbad:   ld r3, C_PEC
         jmp idle                ; NACK the wrong PEC
 
 ; Read: ACK the address, then the data byte or the low and high byte, the PEC, then
-; 0xFF while ACKed.
+; 0xFF while ACKed. A START or STOP inside a byte sent (in a bit sent as 1; a bit sent
+; as 0 holds SDA low) or in the clock of the controller's ACK ends the read.
 read:   low SDA
         call wsh
         ld r4, M_PTR
@@ -127,7 +128,8 @@ read:   low SDA
 rdw:    add r4, r4
         addi r4, REG
         ldi r2, 3
-rd_b:   waitp SCL, 0
+rd_b:   waitp2 SDA, 1, SCL, 0   ; C = 1: SCL fell. SDA rose while SCL high: STOP
+        jnc idle
         cmpi r2, 1
         jz rd_p
         jc rd_f
@@ -143,13 +145,21 @@ rd_s:   addi r2, -1
         ldi r1, 8
 rd_1:   shout.od r0, SDA
         call wsh
-        waitp SCL, 0
-        djnz r1, rd_1
+        shin r3, SDA            ; Z = SDA low: a 0 sent, or the host on its way to a STOP
+        jz rd_lo
+        waitp2 SDA, 0, SCL, 0   ; C = 1: SCL fell
+        jnc start               ; SDA fell while SCL high: repeated START
+rd_nx:  djnz r1, rd_1
         rel SDA                 ; the controller's ACK
         call wsh
         shin r3, SDA
         jz rd_b
+        waitp2 SDA, 0, SCL, 0   ; NACK: a START can still come in this clock
+        jnc start
         jmp idle
+rd_lo:  waitp2 SDA, 1, SCL, 0
+        jc rd_nx
+        jmp idle                ; SDA rose while SCL high: STOP (not pstop: r2 counts bytes here)
 
 ; STOP inside rxbyte: a Write Word without PEC is complete.
 pstop:  cmpi r2, 3

@@ -1,0 +1,43 @@
+# 2026-12-24 10:26:26 selftest
+PREDICTION_SELFTEST PASS
+WIRING_SELFTEST PASS (5 cases)
+SWEEP_SELFTEST PASS
+## prediction made from the 2026-12-23 host sweep
+PREDICTION BR6 lo -24 hi +15 offset -5 BR7 lo -46 hi +37 offset -5
+## fake_pass.txt (selftest)
+ok    BR 6: bitmap 00000000001111111111000000000000 00001111 11111110, coarse k 10..19, lo -24, hi +15, offset -5 clocks
+ok    BR 7: bitmap 00000111111111111111111111000000 00111111 11111000, coarse k 5..25, lo -46, hi +37, offset -5 clocks
+ok    BR 6 FLIP 37: bitmap 00000000001111111111000000000000 00001011 11111110, coarse k 10..19, lo -22, hi +15, offset -4 clocks
+ok    BR 6: bitmap 00000000001111111111000000000000 00001111 11111110, coarse k 10..19, lo -24, hi +15, offset -5 clocks
+ok    BR 6 repeat: 1000 result reads, 0 different
+ok    BR 7: bitmap 00000111111111111111111111000000 00111111 11111000, coarse k 5..25, lo -46, hi +37, offset -5 clocks
+ok    BR 7 repeat: 1000 result reads, 0 different
+AUTO2_JUDGE AGREES
+rc 0
+## fake_fail.txt (selftest)
+WRONG BR 6: bitmap 00000000001111111111100000000000 00001111 11111000, coarse k 10..20, lo -24, hi +17, offset -4 clocks
+      hi +17, predicted +15 (+-1)
+ok    BR 7: bitmap 00000111111111111111111111000000 00111111 11111000, coarse k 5..25, lo -46, hi +37, offset -5 clocks
+ok    BR 6 FLIP 37: bitmap 00000000001111111111100000000000 00001011 11111000, coarse k 10..20, lo -22, hi +17, offset -3 clocks
+WRONG BR 6: bitmap 00000000001111111111100000000000 00001111 11111000, coarse k 10..20, lo -24, hi +17, offset -4 clocks
+      hi +17, predicted +15 (+-1)
+ok    BR 6 repeat: 1000 result reads, 0 different
+ok    BR 7: bitmap 00000111111111111111111111000000 00111111 11111000, coarse k 5..25, lo -46, hi +37, offset -5 clocks
+ok    BR 7 repeat: 1000 result reads, 0 different
+AUTO2_JUDGE DIFFERS
+rc 1
+## vcp.txt (40_BOARD_EVIDENCE_20261119/k3b_v2_504654b1_20261223_1222/run_main)
+ok    BR 6: bitmap 00000000001111111111000000000000 00001111 11111110, coarse k 10..19, lo -24, hi +15, offset -5 clocks
+ok    BR 7: bitmap 00000111111111111111111111000000 00111111 11111100, coarse k 5..25, lo -46, hi +38, offset -4 clocks
+ok    BR 6 FLIP 37: bitmap 00000000001111111111000000000000 00001011 11111110, coarse k 10..19, lo -22, hi +15, offset -4 clocks
+ok    BR 6: bitmap 00000000001111111111000000000000 00001111 11111110, coarse k 10..19, lo -24, hi +15, offset -5 clocks
+ok    BR 6 repeat: 1000 result reads, 0 different
+ok    BR 7: bitmap 00000111111111111111111111000000 00111111 11111100, coarse k 5..25, lo -46, hi +38, offset -4 clocks
+ok    BR 7 repeat: 1000 result reads, 0 different
+AUTO2_JUDGE AGREES
+rc 0
+## 2026-12-23 vcp.txt with the 2026-11-23 prediction
+AUTO2_JUDGE DIFFERS
+## OE pattern: K3b bit LIVE, replayer bit 8ead8296 CONST_HIZ
+zcu104_demo_v2k3b_y03_20261223/oe_check_e3.txt old 1 new 1
+zcu104_allproto_play256k_rep_v4_8c316b21_y03_20261223/oe_check_y03.txt old 1 new 0

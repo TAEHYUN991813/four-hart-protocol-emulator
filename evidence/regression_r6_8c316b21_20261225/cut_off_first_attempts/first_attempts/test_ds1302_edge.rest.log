@@ -1,0 +1,54 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test/../src/project.v /home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test/../src/pe_core.v /home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test/../src/pe_pad.v /home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test/../src/pe_tickgen.v /home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test/../src/pe_hart_regs.v /home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test/../src/pe_ffmem.v /home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test/../src/pe_rf.v /home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test/../src/pe_shm.v /home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test/../src/pe_progmem.v /home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test/../src/pe_progmem1k.v /home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test/../src/pe_fifo.v /home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test/../src/pe_capture.v /home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test/../src/pe_hostif.v /home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test/../src/pe_pel.v /home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test/../src/pe_dly.v /home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test/../src/pe_dbg.v /home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test/../src/pe_mbist.v /home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test/../src/pe_mbist_col.v /home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test/../src/pe_pblock.v /home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test/../src/pe_pulse.v /home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test/../src/pe_frule.v /home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test/../src/pe_sym.v /home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_ds1302_edge COCOTB_TESTCASE=test_ds1302_edge_ce_fall,test_ds1302_edge_long_bursts,test_ds1302_edge_pause,test_ds1302_edge_read_over_change,test_ds1302_edge_months COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798164633
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns WARNING  py.warnings                        /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/_init.py:102: DeprecationWarning: COCOTB_TESTCASE is deprecated in favor of COCOTB_TEST_FILTER
+                                                          _setup_regression_manager()
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_ds1302_edge.test_ds1302_edge_ce_fall (1/5)
+                                                            p. 11 limits the CE fall only from the last SCLK rise (tCCH), so CE may fall at any time
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/ds1302.pe sha256=46ca9868f781b9c3 words=324 defines=1
+1609580.00ns WARNING  py.warnings                        /home/th/jane_sim/runs/r7_full/mods/test_ds1302_edge.rest/test/ds1302_model.py:150: DeprecationWarning: Use `signal.value_change` instead.
+                                                           await First(Edge(d.uio_oe), Edge(d.uio_out))
+2652830.66ns INFO     cocotb.tb                          DS1302 CE fall in the low time: 34 transfers at the 2.0V limits; worst tCDD 360 ns (max 800, read C1h, 3 bits, CE low 160 ns after the SCLK fall bit 0), tCCZ 120 ns (max 280, read C1h, 3 bits, CE low 160 ns after the SCLK fall), tCDZ 120 ns (max 280, read C1h, 3 bits, CE low 160 ns after the SCLK fall)
+2677440.00ns INFO     cocotb.regression                  test_ds1302_edge.test_ds1302_edge_ce_fall passed
+2677440.00ns INFO     cocotb.regression                  running test_ds1302_edge.test_ds1302_edge_long_bursts (2/5)
+                                                             Bursts longer than the register file, and clock addresses 9 to 30 (p. 6: "no data storage
+7358699.88ns INFO     cocotb.tb                          DS1302 long bursts: 37 transfers at the 2.0V limits; worst tCDD 470 ns (max 800, read A5h, expected 00 bit 0), tCCZ 110 ns (max 280, read A5h, expected 00), tCDZ 110 ns (max 280, read A5h, expected 00)
+7383300.00ns INFO     cocotb.regression                  test_ds1302_edge.test_ds1302_edge_long_bursts passed
+7383300.00ns INFO     cocotb.regression                  running test_ds1302_edge.test_ds1302_edge_pause (3/5)
+                                                             SCLK from DC (p. 11) with the clock running, SECOND_MS = 1: 3.4 seconds without an SCLK
+7383500.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/ds1302.pe sha256=46ca9868f781b9c3 words=324 defines=1
+20687401.49ns INFO     cocotb.tb                          DS1302 pauses: 9 transfers at the 2.0V limits; worst tCDD 249 ns (max 800, read BFh, expected 59 59 23 31 12 07 19 00 bit 0), tCCZ 109 ns (max 280, read BFh, expected 59 59 23 31 12 07 19 00), tCDZ 109 ns (max 280, read BFh, expected 59 59 23 31 12 07 19 00)
+20712020.00ns INFO     cocotb.regression                  test_ds1302_edge.test_ds1302_edge_pause passed
+20712020.00ns INFO     cocotb.regression                  running test_ds1302_edge.test_ds1302_edge_read_over_change (4/5)
+                                                              The CE rise of a burst read swept over the change of the year (SECOND_MS = 1).
+104482787.15ns INFO     cocotb.tb                          DS1302 read over the change: 63 CE rises, new time from 4920 ns after the second on
+104482787.15ns INFO     cocotb.tb                          DS1302 read over the change: 127 transfers at the 2.0V limits; worst tCDD 257 ns (max 800, read BFh, expected 59 59 b1 31 12 07 19 00 bit 0), tCCZ 118 ns (max 280, read BFh, expected 59 59 b1 31 12 07 19 00), tCDZ 118 ns (max 280, read BFh, expected 59 59 b1 31 12 07 19 00)
+104507400.00ns INFO     cocotb.regression                  test_ds1302_edge.test_ds1302_edge_read_over_change passed
+104507400.00ns INFO     cocotb.regression                  running test_ds1302_edge.test_ds1302_edge_months (5/5)
+                                                               The last second of the last day of the twelve months and of the day before it (p. 2:
+191260200.00ns WARNING  cocotb.regression                  test_ds1302_edge.test_ds1302_edge_months failed
+191260200.00ns INFO     cocotb.regression                  ************************************************************************************************************
+                                                           ** TEST                                                STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                           ************************************************************************************************************
+                                                           ** test_ds1302_edge.test_ds1302_edge_ce_fall            PASS     2677440.00          54.82      48840.78  **
+                                                           ** test_ds1302_edge.test_ds1302_edge_long_bursts        PASS     4705860.00         100.08      47023.06  **
+                                                           ** test_ds1302_edge.test_ds1302_edge_pause              PASS    13328720.00         280.97      47437.84  **
+                                                           ** test_ds1302_edge.test_ds1302_edge_read_over_change   PASS    83795380.00        1746.03      47991.97  **
+                                                           ** test_ds1302_edge.test_ds1302_edge_months             FAIL    86752800.00        1815.03      47796.93  **
+                                                           ************************************************************************************************************
+                                                           ** TESTS=5 PASS=4 FAIL=1 SKIP=0                                191260200.00        3996.95      47851.58  **
+                                                           ************************************************************************************************************
+make: *** [/home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Terminated

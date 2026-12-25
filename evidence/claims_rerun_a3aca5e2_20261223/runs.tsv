@@ -1,0 +1,32 @@
+id	rc	seconds	command	last_line
+fw_count	0	0.0	ls firmware/*.pe firmware/gen/*.pe | wc -l	172
+peasm	0	0.1	python3 tools/peasm.py firmware/uart.pe -o /tmp/uart.hex	23 words, hart1=12
+petime	0	0.2	python3 tools/petime.py firmware/uart.pe	  hart 1 (entry 12): PASS, 2 twait reached, 2 always in time, least margin 47 timer unit(s), 38 states
+asm_compat	0	2.2	python3 test/check_asm_compat.py	ASM_COMPAT PASS
+fw_controls	0	2870.5	python3 tools/fw_controls.py test/fw_controls/sht1x.json	FW_CONTROLS PASS (3 of 3 planted bugs caught)
+test_py	0	1208.0	set -o pipefail; cd test && make -B --no-print-directory 2>&1 | grep -o 'TESTS=[0-9]* PASS=[0-9]* FAIL=[0-9]* SKIP=[0-9]*'	TESTS=19 PASS=19 FAIL=0 SKIP=0
+shard_su	0	168.8	python3 tools/ci_shards.py run test_su	test_su ok TESTS=27 PASS=27 FAIL=0 SKIP=0 wall_s=169
+shard_pel	0	315.8	python3 tools/ci_shards.py run test_pel test_pel_model	test_pel_model ok TESTS=9 PASS=9 FAIL=0 SKIP=0 wall_s=159
+shard_dly	0	1961.4	python3 tools/ci_shards.py run test_dly	test_dly ok TESTS=13 PASS=11 FAIL=0 SKIP=2 wall_s=1961
+shard_mbist	0	1749.5	python3 tools/ci_shards.py run test_mbist_chip	test_mbist_chip ok TESTS=7 PASS=7 FAIL=0 SKIP=0 wall_s=1749
+shard_usb_fs	0	3801.5	python3 tools/ci_shards.py run test_usb_fs	test_usb_fs ok TESTS=8 PASS=7 FAIL=0 SKIP=1 wall_s=3801
+equiv_gl	0	7883.4	SRC_REV=HEAD PDK_ROOT=/home/th/jane_claims_v2/pdk_e73adb40 YOSYS=yowasp-yosys formal/run_equiv_gl.sh gl/tt_um_taehyun9999_protocol_emulator.v	PASS: tt_um_taehyun9999_protocol_emulator.v is sequentially equivalent to the RTL (after reset)
+verify_src	0	0.2	python3 tools/hard_gate.py verify-src gl/tt_um_taehyun9999_protocol_emulator.v --src-rev HEAD	VERIFY_SRC PASS
+struct	0	29.0	python3 tools/struct_check.py	STRUCT_CHECK PASS (work tree, configurations asic,zcu104,zcu104_ext)
+loop	0	6.7	python3 tools/loop_check.py	LOOP_CHECK PASS (0 logic loops; work tree of /home/th/jane_claims_v2/runB2_1d804b11/tree, top tt_um_taehyun9999_protocol_emulator, 24 files)
+ctl_apply	0	10.8	bash tools/ctl_apply.sh . && echo CTL_APPLY PASS	CTL_APPLY PASS
+src_tree	0	0.0	git rev-parse HEAD:src	a3aca5e261e24846002bbb46b2db1626afd70773
+hardening_input	0	1.0	python3 tools/hardening_input_check.py	HARDENING_INPUT PASS (7 checks, 0 problems)
+freeze	0	13.1	git tag -f release HEAD >/dev/null && python3 tools/freeze_check.py check --tag release	freeze check release..HEAD: PASS (digest 8c553e755444166091748c20dcb8073c30d55dc67a4680cb60330a3eb8aa7803)
+board_mbist	0	0.0	grep -h "RESULT" evidence/board_submitted_45bdd3f5_20261208/run/mbist_*.out | sort | uniq -c	      3 mbist rc 0: RESULT mbist PASS
+ots_prereg	1	0.5	ots --no-bitcoin verify -f evidence/board_v2_b9921653_20261222/runs/c1oe_b9921653_20261222_1902/05_scripts/PREREG_c1_board_sub2.md evidence/board_v2_b9921653_20261222/runs/c1oe_b9921653_20261222_1902/05_scripts/PREREG_c1_board_sub2.md.ots	To verify manually, check that Bitcoin block 981167 has merkleroot 4becebc0e449e926aab70f9ba071fc1a212d2293edd0d235852453353bf4f8e1
+heldout	0	0.2	python3 tools/heldout.py selftest	selftest: PASS
+sources	0	0.1	python3 tools/sources.py check	SOURCES PASS (16 records, 0 problems)
+timebox	0	0.1	python3 tools/timebox.py check	TIMEBOX PASS (0 boxes, 0 events)
+evidence	0	12.8	python3 tools/evidence_check.py check	EVIDENCE_CHECK PASS (5903 files, 0 errors)
+ledger	0	16.3	python3 tools/ledger_check.py check	LEDGER_CHECK PASS (824 entries, 1446 mentions, 0 problems)
+readme_numbers	0	12.8	python3 tools/readme_numbers.py check	README_NUMBERS PASS (104 markers, 61 entries, 3 files, 0 problems)
+doclinks	0	1.3	python3 tools/doclinks.py	DOCLINKS PASS (0 problems)
+doc_controls	0	368.5	python3 tools/doc_controls.py	DOC_CONTROLS PASS (25 of 25 planted errors caught; 2 need the development history, not run)
+phmap	0	3.4	python3 tools/private_history_map.py check	PRIVATE_HISTORY_MAP PASS (432 rows, 0 problems)
+struct_rev	1	0.1	python3 tools/struct_check.py --rev 7192284c	HISTORY_NEEDED: commit 7192284c is not in this clone; the development history is in a private repository (docs/private_history_map.tsv gives its trees), so --rev works only on commits of this reposito

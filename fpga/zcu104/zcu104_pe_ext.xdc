@@ -1,0 +1,38 @@
+## ZCU104, external host: 300 MHz board clock, J55 (PMOD0) = host pins, J87 (PMOD1) = chip P0 to P7
+set_property PACKAGE_PIN AH18 [get_ports clk_300_p_i]
+set_property PACKAGE_PIN AH17 [get_ports clk_300_n_i]
+set_property IOSTANDARD DIFF_SSTL12 [get_ports {clk_300_p_i clk_300_n_i}]
+create_clock -period 3.333 -name clk_300 [get_ports clk_300_p_i]
+
+## J55 pin 1 3 5 7 2 4 6 8 = PMOD0_0 to PMOD0_7 = G8 H8 G7 H7 G6 H6 J6 J7 (bank 87, 3.3 V)
+set_property PACKAGE_PIN G8 [get_ports host_sck_i]
+set_property PACKAGE_PIN H8 [get_ports host_cs_n_i]
+set_property PACKAGE_PIN G7 [get_ports host_mosi_i]
+set_property PACKAGE_PIN H7 [get_ports host_miso_o]
+set_property PACKAGE_PIN G6 [get_ports host_rst_n_i]
+set_property PACKAGE_PIN H6 [get_ports host_ready_o]
+set_property PACKAGE_PIN J6 [get_ports host_gpi0_i]
+set_property PACKAGE_PIN J7 [get_ports host_gpo0_o]
+set_property IOSTANDARD LVCMOS33 [get_ports host_*]
+set_property DRIVE 8 [get_ports {host_miso_o host_ready_o host_gpo0_o}]
+set_property SLEW SLOW [get_ports {host_miso_o host_ready_o host_gpo0_o}]
+## Levels with the host unplugged: link idle (CS_N high, SCK low) and the chip out of reset
+set_property PULLUP true [get_ports {host_cs_n_i host_rst_n_i}]
+set_property PULLDOWN true [get_ports {host_sck_i host_mosi_i host_gpi0_i}]
+
+set_property PACKAGE_PIN J9  [get_ports {pe_pin_io[0]}]
+set_property PACKAGE_PIN K9  [get_ports {pe_pin_io[1]}]
+set_property PACKAGE_PIN K8  [get_ports {pe_pin_io[2]}]
+set_property PACKAGE_PIN L8  [get_ports {pe_pin_io[3]}]
+set_property PACKAGE_PIN L10 [get_ports {pe_pin_io[4]}]
+set_property PACKAGE_PIN M10 [get_ports {pe_pin_io[5]}]
+set_property PACKAGE_PIN M8  [get_ports {pe_pin_io[6]}]
+set_property PACKAGE_PIN M9  [get_ports {pe_pin_io[7]}]
+set_property IOSTANDARD LVCMOS33 [get_ports {pe_pin_io[*]}]
+set_property DRIVE 8 [get_ports {pe_pin_io[*]}]
+set_property SLEW SLOW [get_ports {pe_pin_io[*]}]
+set_property PULLUP true [get_ports {pe_pin_io[*]}]
+
+set_false_path -from [get_ports {pe_pin_io[*] host_sck_i host_cs_n_i host_mosi_i host_rst_n_i host_gpi0_i}]
+set_false_path -to [get_ports {pe_pin_io[*] host_miso_o host_ready_o host_gpo0_o}]
+set_property BITSTREAM.GENERAL.COMPRESS TRUE [current_design]

@@ -1,0 +1,48 @@
+Shortest bit: both ends within 3 clocks, read in the middle of the bit, three phases. launcher_fast and edge_fast: the published runs (raw/fast_1..3.txt), edge2 and edge1: spi_device_edge_fast6.pe on two harts and on one
+launcher_fast runs 3  right down to T 41.0 ticks = 14.24 clocks (285 ns, 3.51 MHz); first wrong at 40.0 = 13.89: +4.9/-0.9, +4.9/-0.9, +4.9/-0.9; right again at []
+edge_fast     runs 3  right down to T 72.0 ticks = 25.00 clocks (500 ns, 2.00 MHz); first wrong at 71.0 = 24.65: +1.5/-2.2, +3.5/-1.2, +1.5/-2.2; right again at [70, 69, 68, 67, 66, 65, 64, 63, 62, 61, 60, 59, 58, 56, 55, 54, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44]
+edge2         runs 3  right down to T 41.0 ticks = 14.24 clocks (285 ns, 3.51 MHz); first wrong at 40.0 = 13.89: +4.9/-1.9, +4.9/-1.9, +4.9/-1.9; right again at []
+edge1         runs 3  right down to T 41.0 ticks = 14.24 clocks (285 ns, 3.51 MHz); first wrong at 40.0 = 13.89: +4.9/-1.9, +4.9/-1.9, +4.9/-1.9; right again at []
+
+launcher_fast T 41 to 80 ticks (14.2 to 27.8 clocks): 120 runs, largest error 1.85 clocks (T 73, S 36), more than 2 clocks in 0, more than 3 in 0
+edge_fast     T 41 to 80 ticks (14.2 to 27.8 clocks): 120 runs, largest error 3.64 clocks (T 43, S 21), more than 2 clocks in 73, more than 3 in 11
+edge2         T 41 to 80 ticks (14.2 to 27.8 clocks): 120 runs, largest error 2.29 clocks (T 43, S 21), more than 2 clocks in 11, more than 3 in 0
+edge1         T 41 to 80 ticks (14.2 to 27.8 clocks): 120 runs, largest error 2.42 clocks (T 59, S 29), more than 2 clocks in 15, more than 3 in 0
+
+Errors (answer minus true end, in clocks) by length of the bit
+== launcher_fast
+  T  80..103 ticks (27.78..35.76 clocks) runs   3: lower  +0.89.. +0.89  upper  -0.89.. -0.89  beyond 3 clocks   0, beyond 4   0, maps differ 0
+  T  66.. 79 ticks (22.92..27.43 clocks) runs  42: lower  -0.50.. +1.85  upper  -1.54.. -0.46  beyond 3 clocks   0, beyond 4   0, maps differ 0
+  T  56.. 65 ticks (19.44..22.57 clocks) runs  30: lower  +0.42.. +1.72  upper  -1.42.. -0.42  beyond 3 clocks   0, beyond 4   0, maps differ 0
+  T  46.. 55 ticks (15.97..19.10 clocks) runs  30: lower  +0.03.. +1.68  upper  -1.38.. -0.33  beyond 3 clocks   0, beyond 4   0, maps differ 0
+  T  44.. 45 ticks (15.28..15.62 clocks) runs   6: lower  -0.01.. +1.64  upper  -0.64.. -0.64  beyond 3 clocks   0, beyond 4   0, maps differ 0
+  T  38.. 43 ticks (13.19..14.93 clocks) runs  18: lower  +0.29.. +6.60  upper -70.60.. -0.29  beyond 3 clocks   9, beyond 4   9, maps differ 6
+== edge_fast
+  T  80..103 ticks (27.78..35.76 clocks) runs   3: lower  +1.89.. +2.89  upper  -1.89.. -0.89  beyond 3 clocks   0, beyond 4   0, maps differ 0
+  T  66.. 79 ticks (22.92..27.43 clocks) runs  42: lower  -0.50.. +3.50  upper  -2.54.. -0.19  beyond 3 clocks   1, beyond 4   0, maps differ 0
+  T  56.. 65 ticks (19.44..22.57 clocks) runs  30: lower  +0.11.. +3.07  upper  -2.42.. -0.72  beyond 3 clocks   2, beyond 4   0, maps differ 0
+  T  46.. 55 ticks (15.97..19.10 clocks) runs  30: lower  -0.32.. +2.33  upper  -2.38.. +0.01  beyond 3 clocks   0, beyond 4   0, maps differ 0
+  T  44.. 45 ticks (15.28..15.62 clocks) runs   6: lower  +1.64.. +2.99  upper  -1.64.. -0.64  beyond 3 clocks   0, beyond 4   0, maps differ 0
+  T  38.. 43 ticks (13.19..14.93 clocks) runs  18: lower  +2.29..+10.60  upper  -3.60.. -0.29  beyond 3 clocks  17, beyond 4   1, maps differ 0
+== edge2
+  T  80..103 ticks (27.78..35.76 clocks) runs   3: lower  +0.89.. +0.89  upper  -1.89.. -0.89  beyond 3 clocks   0, beyond 4   0, maps differ 0
+  T  66.. 79 ticks (22.92..27.43 clocks) runs  42: lower  +0.50.. +2.19  upper  -1.85.. -0.81  beyond 3 clocks   0, beyond 4   0, maps differ 0
+  T  56.. 65 ticks (19.44..22.57 clocks) runs  30: lower  +0.76.. +2.11  upper  -1.76.. -0.76  beyond 3 clocks   0, beyond 4   0, maps differ 0
+  T  46.. 55 ticks (15.97..19.10 clocks) runs  30: lower  +0.33.. +2.03  upper  -1.68.. -0.99  beyond 3 clocks   0, beyond 4   0, maps differ 0
+  T  44.. 45 ticks (15.28..15.62 clocks) runs   6: lower  +0.99.. +1.64  upper  -1.64.. -1.64  beyond 3 clocks   0, beyond 4   0, maps differ 0
+  T  38.. 43 ticks (13.19..14.93 clocks) runs  18: lower  +0.29.. +5.60  upper -14.60.. -1.29  beyond 3 clocks   9, beyond 4   9, maps differ 0
+== edge1
+  T  80..103 ticks (27.78..35.76 clocks) runs   3: lower  +0.89.. +0.89  upper  -1.89.. -1.89  beyond 3 clocks   0, beyond 4   0, maps differ 0
+  T  66.. 79 ticks (22.92..27.43 clocks) runs  42: lower  +0.50.. +2.19  upper  -1.85.. -0.81  beyond 3 clocks   0, beyond 4   0, maps differ 0
+  T  56.. 65 ticks (19.44..22.57 clocks) runs  30: lower  +0.46.. +2.42  upper  -1.76.. -0.76  beyond 3 clocks   0, beyond 4   0, maps differ 0
+  T  46.. 55 ticks (15.97..19.10 clocks) runs  30: lower  +0.33.. +2.03  upper  -1.68.. -0.99  beyond 3 clocks   0, beyond 4   0, maps differ 0
+  T  44.. 45 ticks (15.28..15.62 clocks) runs   6: lower  +0.99.. +1.64  upper  -1.64.. -1.64  beyond 3 clocks   0, beyond 4   0, maps differ 0
+  T  38.. 43 ticks (13.19..14.93 clocks) runs  18: lower  +1.29.. +5.60  upper -38.60.. -0.94  beyond 3 clocks   9, beyond 4   9, maps differ 1
+
+Three new phases, not used while the program was written (prediction: shortest_bit_new_phases_expected.txt); bits of 56 down to 38 ticks
+new phases: edge1         runs 3  right down to T 41.0 ticks = 14.24 clocks (285 ns, 3.51 MHz); first wrong at 40.0 = 13.89: +4.9/-0.9, +4.9/-0.9, +4.9/-1.9; right again at []
+new phases: edge2         runs 3  right down to T 41.0 ticks = 14.24 clocks (285 ns, 3.51 MHz); first wrong at 40.0 = 13.89: +4.9/-1.9, +4.9/-0.9, +4.9/-1.9; right again at []
+new phases: launcher_fast runs 3  right down to T 41.0 ticks = 14.24 clocks (285 ns, 3.51 MHz); first wrong at 40.0 = 13.89: +0.9/-0.9, +4.9/-0.9, +3.9/-0.9; right again at []
+new phases: edge1         T 41 to 56 ticks (14.2 to 19.4 clocks): 48 runs, largest error 2.38 clocks (T 53, S 26), more than 2 clocks in 2, more than 3 in 0
+new phases: edge2         T 41 to 56 ticks (14.2 to 19.4 clocks): 48 runs, largest error 2.38 clocks (T 53, S 26), more than 2 clocks in 3, more than 3 in 0
+new phases: launcher_fast T 41 to 56 ticks (14.2 to 19.4 clocks): 48 runs, largest error 1.72 clocks (T 56, S 28), more than 2 clocks in 0, more than 3 in 0

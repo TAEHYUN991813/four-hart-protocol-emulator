@@ -1,0 +1,39 @@
+{
+  "run": "board_usb_replug_20261119",
+  "claims": [
+    "C7"
+  ],
+  "proves": "A PC's USB host enumerates usb_dev.pe to configuration 1 three times out of three on the submitted-chip bit ad022a41 and three times out of three on the area-reduced bit cc9fbbae, after the hub fault of 2026-11-18 was cleared by plugging the cable in again.",
+  "date": "2026-11-19T08:45+09:00 to 2026-11-19T08:47+09:00",
+  "commit": {
+    "id": "e0716a4844a1008451c9ceae3074a0dcb6e4d5b9",
+    "branch": "ci/f5t-d66 (an ancestor of 834e279)",
+    "note": "two bits: ad022a41 from e0716a4 (F5t, the logic of the submitted F5t-d66 834e279), cc9fbbae from 1ea8457 (1ea84573a38b8963355f7b4c7bb5ffd7909c5ea5); built_from.txt"
+  },
+  "artifact": {
+    "kind": "FPGA bitstreams",
+    "file": "02_FPGA_BUILD/zcu104_demo_mbloc2kw_e0716a4/zcu104_demo.bit; 02_FPGA_BUILD/zcu104_demo_area_1ea8457/zcu104_demo.bit",
+    "md5": "ad022a412dd9e3d56a4e9d14466ea426; cc9fbbaed51ccf65747060f458f9c7f3",
+    "sha256": "661a1b3ac34aa30abc972cb708cac408ffdc3d8d4bb5304f21561390dc2c6c0f; 2143fa0d57f77c795641676a8b1ab613696b3c1aa75255197b1a7fd0bdbe1c98"
+  },
+  "result": {
+    "summary": "ad022a41 3 of 3 configured (run 2 after the host's retry: can't read configurations, -32), cc9fbbae 3 of 3 configured; six 'New USB device found, idVendor=1209, idProduct=0001' kernel lines, one per run",
+    "pass": 6,
+    "fail": 0
+  },
+  "reproduce": "plug the chip's USB in through the breadboard block, then for each bit: load it, host/pe_demo.py usb on the ZCU104 PS three times (detach, load usb_dev, attach), and journalctl -k on the PC",
+  "notes": "The -71/-32 errors of 08:45:23 to 08:45:26 came before usb_dev was loaded for run 1 and are not counted. Runs and kernel lines are paired by order and time. 'poke ... not applied' lines point at the Python feeder's timing. kernel_hub_1118_1119.txt: every kernel line of hub 1-3.4 from 2026-11-18 14:20 to 2026-11-19 08:45 (the hub fault behind the 0 of 3 of board_area_cc9fbbae_20261118). Host name removed from the kernel lines.",
+  "files": {
+    "board_usb_replug_20261119/area_cc9fbbae_1.log": "b74baf00b63e3a44f89e2e5ffd5ff009220724cda0b8c1b0a5f81e7551f36df3",
+    "board_usb_replug_20261119/area_cc9fbbae_2.log": "ebd0918f8883141f149e80f0733c4f65fc357233d884fde3bf08761b733f0223",
+    "board_usb_replug_20261119/area_cc9fbbae_3.log": "c60fe9316e959e6992fe16cb4fb362b64ed5f8f61fc7a2262db75d398b59af5e",
+    "board_usb_replug_20261119/bitstream.sha256": "c398922da3ea15c6a0d68484655bec6687d091095a1bd4a4937a61c58f8bf707",
+    "board_usb_replug_20261119/built_from.txt": "9a99a10eb08e3f585ab9ba7ae0388981b26c4984bb95d1cb84a29afb0484568c",
+    "board_usb_replug_20261119/f5t_ad022a41_1.log": "a0dc65111791c4cadf80d266e3f1cc9d98b2b1b5f2a380ffd6d99e5fa18d85e7",
+    "board_usb_replug_20261119/f5t_ad022a41_2.log": "70fc63791db92a873c28f591f0a800546cdf73bdbb4d1399069eca245f7ea0a3",
+    "board_usb_replug_20261119/f5t_ad022a41_3.log": "5480a41f6ecf7ae8cd80a4ef5bb59305da39bf35c53021d97b1e322bb2783206",
+    "board_usb_replug_20261119/kernel_0844_0856.txt": "d7a542768f66930a89dbc0f70fce79cd91337be1936f459d132ff3aeabe75466",
+    "board_usb_replug_20261119/kernel_hub_1118_1119.txt": "a2e8a6617ba0411410281e8387460e99d48b9aa8734c537366b227d0c2935105"
+  },
+  "outside": []
+}

@@ -1,0 +1,55 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/can_gen_fix3/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/sdf_env/iverilog13/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/can_gen_fix3/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/can_gen_fix3/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/can_gen_fix3/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/can_gen_fix3/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/can_gen_fix3/test/../src/project.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_core.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_pad.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_tickgen.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_hart_regs.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_ffmem.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_rf.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_shm.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_progmem.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_progmem1k.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_fifo.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_capture.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_hostif.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_pel.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_dly.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_dbg.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_mbist.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_mbist_col.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_pblock.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_pulse.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_frule.v /home/th/jane_sim/can_gen_fix3/test/../src/pe_sym.v /home/th/jane_sim/can_gen_fix3/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_can_dist COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/sdf_env/iverilog13/bin/vvp -M /home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/sdf_env/py310/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797961715
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/sdf_env/py310/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_can_dist.test_can_dist_sample_point (1/4)
+                                                            250 kbit/s (100 ticks), node SP 2990 ns (74.75 %), SJW 400 ns: lengths 136 .. 159
+   180.00ns WARNING  py.warnings                        /home/th/jane_sim/can_gen_fix3/test/test_can_gen.py:229: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(self.dut.p0)
+5409280.00ns INFO     cocotb.tb                          CDIST firmware 157 words; bit 100 ticks, node SP 2990 ns, SJW 400 ns, bus bit 21 of 52, D0 136, 18 lengths, threshold 150
+5409280.00ns INFO     cocotb.tb                          CDIST map [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1]; pulse edge vs node bit start [180, 200] ns
+5409280.00ns INFO     cocotb.tb                          CDIST 250k SP 2990 ns: threshold 150 clocks = model 150; node TEC 32
+5433900.00ns INFO     cocotb.regression                  test_can_dist.test_can_dist_sample_point passed
+5433900.00ns INFO     cocotb.regression                  running test_can_dist.test_can_dist_sample_point_moved (2/4)
+                                                             Same bus, node SP moved to 2510 ns (62.75 %): the threshold moves to 126 clocks.
+10033320.00ns INFO     cocotb.tb                          CDIST firmware 157 words; bit 100 ticks, node SP 2510 ns, SJW 400 ns, bus bit 21 of 52, D0 115, 15 lengths, threshold 126
+10033320.00ns INFO     cocotb.tb                          CDIST map [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1]; pulse edge vs node bit start [180, 200] ns
+10033320.00ns INFO     cocotb.tb                          CDIST 250k SP 2510 ns: threshold 126 clocks = model 126
+10057940.00ns INFO     cocotb.regression                  test_can_dist.test_can_dist_sample_point_moved passed
+10057940.00ns INFO     cocotb.regression                  running test_can_dist.test_can_dist_sample_point_125k (3/4)
+                                                              125 kbit/s (200 ticks), node SP 7010 ns (87.6 %), SJW 1000 ns: lengths above 255
+17341440.00ns INFO     cocotb.tb                          CDIST firmware 157 words; bit 200 ticks, node SP 7010 ns, SJW 1000 ns, bus bit 21 of 52, D0 341, 13 lengths, threshold 351
+17341440.00ns INFO     cocotb.tb                          CDIST map [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1]; pulse edge vs node bit start [180, 200] ns
+17341440.00ns INFO     cocotb.tb                          CDIST 125k SP 7010 ns: threshold 351 clocks = model 351
+17366060.00ns INFO     cocotb.regression                  test_can_dist.test_can_dist_sample_point_125k passed
+17366060.00ns INFO     cocotb.regression                  running test_can_dist.test_can_dist_bit_position (4/4)
+                                                              A dominant pulse of 180 clocks (90 % of a bit) on a chosen recessive bit: the node
+18518040.00ns INFO     cocotb.tb                          CDIST firmware 157 words; bit 100 ticks, node SP 2990 ns, SJW 400 ns, bus bit 26 of 52, D0 180, 1 lengths, threshold 180
+18518040.00ns INFO     cocotb.tb                          CDIST position data: bus bit 26, pulse [(18416540003.0, 180.0)], node bit at bit 26, chip map [1]
+19773820.00ns INFO     cocotb.tb                          CDIST firmware 157 words; bit 100 ticks, node SP 2990 ns, SJW 400 ns, bus bit 52 of 52, D0 180, 1 lengths, threshold 180
+19773820.00ns INFO     cocotb.tb                          CDIST position CRC delimiter: bus bit 52, pulse [(19672320003.0, 180.0)], node bit at bit 52, chip map [1]
+21009600.00ns INFO     cocotb.tb                          CDIST firmware 157 words; bit 100 ticks, node SP 2990 ns, SJW 400 ns, bus bit 26 of 52, D0 40, 1 lengths, threshold None
+21009600.00ns INFO     cocotb.tb                          CDIST position data, short pulse: bus bit 26, pulse [(20824100003.0, 40.0)], node ok at bit None, chip map [0]
+21034220.00ns INFO     cocotb.regression                  test_can_dist.test_can_dist_bit_position passed
+21034220.00ns INFO     cocotb.regression                  ********************************************************************************************************
+                                                          ** TEST                                            STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ********************************************************************************************************
+                                                          ** test_can_dist.test_can_dist_sample_point         PASS     5433900.00          91.25      59546.53  **
+                                                          ** test_can_dist.test_can_dist_sample_point_moved   PASS     4624040.00          80.68      57313.38  **
+                                                          ** test_can_dist.test_can_dist_sample_point_125k    PASS     7308120.00         164.90      44319.70  **
+                                                          ** test_can_dist.test_can_dist_bit_position         PASS     3668160.00          67.90      54022.31  **
+                                                          ********************************************************************************************************
+                                                          ** TESTS=4 PASS=4 FAIL=0 SKIP=0                             21034220.00         404.74      51969.77  **
+                                                          ********************************************************************************************************
+make[1]: Leaving directory '/home/th/jane_sim/can_gen_fix3/test'

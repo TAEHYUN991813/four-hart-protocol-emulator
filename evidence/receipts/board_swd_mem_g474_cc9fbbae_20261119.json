@@ -1,0 +1,36 @@
+{
+  "run": "board_swd_mem_g474_cc9fbbae_20261119",
+  "claims": [
+    "C7"
+  ],
+  "proves": "The chip as SWD debugger, firmware swd_host_gen.pe on the area-reduced bit cc9fbbae on the ZCU104, powers up the debug domain of a real MCU (STM32G474RE on a NUCLEO-G474RE) and reads its memory through the MEM-AP: CPUID 0x410FC241 (Cortex-M4 r0p1) and DBGMCU_IDCODE 0x20036469 (DEV_ID 0x469, STM32G47x/G48x), every request ACK OK.",
+  "date": "2026-11-19T14:27+09:00 to 2026-11-19T14:29+09:00",
+  "commit": {
+    "id": "1ea84573a38b8963355f7b4c7bb5ffd7909c5ea5",
+    "branch": "area reduction (1ea8457)",
+    "note": "bit cc9fbbae from 1ea8457, whose Verilog differs from src/ c74b3267 only by SRAM input buffers that are wires on the FPGA (PE_DLY_CELLS left out) and the two declaration lines of a3aed55; FPGA top read from int6_lite4d_dev4, byte-equal to that of this tree (loop mode included); swd_host_gen.pe (MD5 6319277e) assembled with tools/peasm.py of this tree; built_from.txt"
+  },
+  "artifact": {
+    "kind": "FPGA bitstream",
+    "file": "02_FPGA_BUILD/zcu104_demo_area_1ea8457/zcu104_demo.bit",
+    "md5": "cc9fbbaed51ccf65747060f458f9c7f3",
+    "sha256": "2143fa0d57f77c795641676a8b1ab613696b3c1aa75255197b1a7fd0bdbe1c98"
+  },
+  "result": {
+    "summary": "CPUID 0x410FC241, DBGMCU_IDCODE 0x20036469, CTRL/STAT 0xF0000040 after the power-up request, at HALF 10, 8, 6, 5, 4, 3 (one run each), 5 of 5 at HALF 10 and at HALF 3, 1 of 1 at HALF 2 and 1; swd_host DPIDR 20 of 20; loop-mode control 0 of 3 then 3 of 3; 18 memory-read sessions (6 + 5 + 5 + 1 + 1), all with the same values",
+    "pass": 18,
+    "fail": 0
+  },
+  "reproduce": "python3 asm_swd.py; on the ZCU104 PS with bit cc9fbbae and the NUCLEO-G474RE wired: sudo python3 swd_mem_read.py images_swd.json <HALF>",
+  "notes": "HALF 10 to 1 are 1.25 to 12.5 MHz nominal; the firmware stretches cycles, SWCLK was not measured. The scripts import open_chip from the board's copy of pe_demo.py. The repeat log keeps only the result lines of each run.",
+  "files": {
+    "board_swd_mem_g474_cc9fbbae_20261119/asm_swd.py": "73f106242ed56d8b8c6432e33722adbc15cc08996d706ad27bfcf70eba733cdc",
+    "board_swd_mem_g474_cc9fbbae_20261119/bitstream.sha256": "7f89e388bec14fac41930c1c5861eb790f1c8e22a188c8e71f29c7f35832a1f0",
+    "board_swd_mem_g474_cc9fbbae_20261119/built_from.txt": "9a8b7abc4c4c71f17c0c22eba8d7bc02c15a91471001e409a74899226aad2bff",
+    "board_swd_mem_g474_cc9fbbae_20261119/images_swd.json": "17d02a56f68ffc81b35e403617de479d9a189632116f1ec601fe240944672e0b",
+    "board_swd_mem_g474_cc9fbbae_20261119/swd_g474_cc9fbbae_20261119.txt": "8b3317e8e66287cdb9219f222c2599acd4d6cdc6ad5c5c5380db9c23698ac9c4",
+    "board_swd_mem_g474_cc9fbbae_20261119/swd_mem_g474_1119_142730.txt": "1849e2d17c9313d58b4d4cbc768a8b90c858d93c44c6c143bb10a8c1ca95e4fd",
+    "board_swd_mem_g474_cc9fbbae_20261119/swd_mem_read.py": "1a05dd37d8af5eb8101659b9d1249da3e486a57d036b0b54c9b6cbb54c4452de"
+  },
+  "outside": []
+}

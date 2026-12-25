@@ -754,6 +754,12 @@ async def test_i2s_rx_speed(dut):
         dut._log.info(f"I2S rx speed slot {sl}: pass {passing}, fail {failing}")
     bad = {k: ok for k, ok in res.items() if k[0] >= RX_SPEED_MIN[k[1]] and not ok}
     assert not bad, bad
+    # the failing side of each bound, one step of RX_SPEED_T away from it: the second period below the
+    # minimum must fail (measured: every period below the minimum fails)
+    for wl, sl in RX_SPEED_SLOTS:
+        below = [T for T in RX_SPEED_T if T < RX_SPEED_MIN[sl]]
+        if len(below) >= 2:
+            assert not res[(below[1], sl)], (sl, below[1])
 
 
 RX_WIN_T = 2000.3 * NS

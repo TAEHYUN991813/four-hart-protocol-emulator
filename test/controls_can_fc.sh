@@ -29,9 +29,11 @@ LIST
   ( cd "$HERE" && env "$var=$fw" timeout 7200 make -B SIM_BUILD="sim_build/ctrl_$name" \
       COCOTB_RESULTS_FILE="$res" NODUMP=1 COCOTB_TEST_MODULES="$mod" COCOTB_TEST_FILTER="$filter" \
       > "$LOG/$name.log" 2>&1 )
+  rc=$?
   n=0; f=0
   [ -f "$res" ] && { n=$(( $(grep -c "<testcase" "$res") - $(grep -c "<skipped" "$res") )); f=$(grep -c "<failure" "$res"); }
-  if [ "$n" -gt 0 ] && [ "$f" -gt 0 ]; then echo "CONTROL $name caught ($f of $n tests FAIL: $mod $filter)"
+  if [ "$rc" -eq 124 ]; then echo "CONTROL $name TIME_LIMIT (stopped by timeout, no verdict; see $LOG/$name.log)"
+  elif [ "$n" -gt 0 ] && [ "$f" -gt 0 ]; then echo "CONTROL $name caught ($f of $n tests FAIL: $mod $filter)"
   else echo "CONTROL $name SURVIVED ($f of $n tests FAIL: $mod $filter)"; fi | tee -a "$LOG/summary.txt"
 done
 caught=$(grep -c " caught " "$LOG/summary.txt"); total=$(wc -l < "$LOG/summary.txt")

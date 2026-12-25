@@ -1,0 +1,41 @@
+{
+  "run": "duty_reset_20261112",
+  "claims": [
+    "C5",
+    "C2"
+  ],
+  "proves": "How the falling-edge logic behaves at 40 to 60 % clock high time, and how the chip starts when rst_n is released at any time in the clock period or reaches some registers one clock late (RTL simulation).",
+  "date": "2026-11-12T23:00+09:00 to 2026-11-13T01:10+09:00",
+  "commit": {
+    "id": "fd74b6b",
+    "branch": "verif_k",
+    "note": "src/ and macro/ of 422ec10; test files as committed in e4ef4c9 and fd74b6b (the runs were made on the working tree before those commits, with the same file contents)"
+  },
+  "artifact": {
+    "kind": "RTL simulation",
+    "simulator": "Icarus Verilog 11.0, cocotb 2.0.1"
+  },
+  "result": {
+    "summary": "test_clock_duty 11 of 11; test_reset_release 4 of 4; duty sweep of 7 modules at 5 duties: 19 of 35 runs pass every test, the other 16 are test_eth, test_net, test_udp and test_usb_fs at 40, 45, 55 and 60 %, failing only assertions of the 50 % timing; test.py 19/19 and test_eth 9/9 at the default clock after the bench change",
+    "duty_runs": 35,
+    "duty_runs_all_pass": 19
+  },
+  "reproduce": "cd test && make -B COCOTB_TEST_MODULES=test_clock_duty; make -B COCOTB_TEST_MODULES=test_reset_release; ./run_duty.sh <out> 3",
+  "notes": "RTL simulation only: no gate or wire delay, no SDF. sta_half_cycle.txt is the output of sta_half.py on the signoff STA path reports of the 422ec10 hardening (max.rpt, min.rpt, outside the repository). The sweep was first run with test_usb as the second control; its bench starts cocotb Clock itself and ignores CLK_DUTY, so those five runs were dropped and test_uart was run instead.",
+  "files": {
+    "duty_reset_20261112/duty_sweep_logs.tar.xz": "ae72ce40298b68183eaaf03776e60680a65ecf727ad831e0b7f769bd222dac0d",
+    "duty_reset_20261112/duty_sweep_summary.tsv": "3c9c6ebd063e010848fab0fad00729eb9ac92d06d2be7872a39c636dd7195bc9",
+    "duty_reset_20261112/sta_half.py": "e2eacc2cafe31cb6272fc905907d36335ddd4422ff3e6ec6598fc7810275c844",
+    "duty_reset_20261112/sta_half_cycle.txt": "6f1a80daa050f609ddf13e2dce7dadd61ffaf8fccbf3a7810db26860e8fb1a9d",
+    "duty_reset_20261112/test_clock_duty.log": "894335b49fed4962a469da34a5d92e97a8af0171ec222db9121ef865c5f225d7",
+    "duty_reset_20261112/test_default_clock.log": "250ba25abc32dd8691fec509fbaf86af47f8163f6a2d8befa7ee8c33f07e8993",
+    "duty_reset_20261112/test_eth_default_clock.log": "1888ef211b280d1a03f4d95c3acc6b6d359043623f6d561a19f714f9b5209d60",
+    "duty_reset_20261112/test_reset_release.log": "902eb1dd058e5b28556165fe0b6496a757f5d27ce668770a0c5b6d356cbdfa85"
+  },
+  "outside": [
+    {
+      "path": "07_WT/int3_gds/runs/wokwi/57-openroad-stapostpnr/*/max.rpt, min.rpt",
+      "note": "input of sta_half.py"
+    }
+  ]
+}

@@ -1,0 +1,248 @@
+; 예측 발사기 SPI device 가 read 마다 발사 오프셋을 바꾸고 host 의 write-back 으로 통과 창을 스스로 찾아 가운데를 고르는 펌웨어(K3)
+; The SPI device of ../pel_sweep/spi_device_pel_g474.pe (pins P0 MOSI, P1 MISO, P2 SCK,
+; P3 CS_N with PADS bit 18; command 0x80 reads, 0x00 writes; mode 0) with the launch offset
+; chosen by the chip itself instead of by the host:
+;
+; - Sweep. Read k (k = 0 to 31) sends A5 5A C3 3C with the MISO bits 6..0 launched at the
+;   predicted SCK fall + off(k) clocks, off(k) = (k - 16) * 4, so -64 to +60 clocks in steps
+;   of 4. The host writes back the four bytes it read, unchanged; the chip compares them
+;   with A5 5A C3 3C and sets bit k of a 32-bit bitmap when they are equal. Only a write
+;   moves k on, so the host's first (lock) read and the read of round 0 both use off(0).
+; - Choice. After the 32nd write the chip takes the longest run of passing k (the first
+;   such run on a tie) and chooses its middle N = start + (length - 1) / 2 (N = 16, off 0,
+;   when nothing passed).
+; - Result. Every later read sends bitmap bytes 0 to 3 (bit k of the little-endian word,
+;   byte 0 = k 0..7) and then N (and again from byte 0), launched at off(N) as well, so a host that reads them right
+;   has read them through the chosen offset; writes are ignored.
+; - Restart. CS high for at least 3 x 4095 ticks (491 us) before a CS fall clears k, the
+;   bitmap and the result: a new run begins. The gaps inside a run must be shorter.
+;
+; Data memory: 0x01 k, 0x02..0x05 bitmap, 0x06 N, 0x07 phase (0 sweep, 1 result), 0x08 the
+; fifth byte of the next read (A5 in the sweep, as the reg0 the original sends again; N after).
+.equ SCK, 2
+.equ MOSI, 0
+.equ MISO, 1
+.equ CS, 3
+.equ TMO, 64
+.equ K, 0x01
+.equ BM, 0x02
+.equ NSEL, 0x06
+.equ PHASE, 0x07
+.equ FIFTH, 0x08
+
+        pelsel SCK, 0           ; reference edge: SCK fall
+        rel MISO
+        call clear
+idle:   rel MISO
+        waitp CS, 1
+        call prep               ; r2 = off, r4..r7 and FIFTH = the bytes of the next read
+        ldi r3, 0               ; r3 = full timer periods with CS high (to 3)
+il:     tset 4095
+        waitp.to CS, 0
+        jnz fell
+        cmpi r3, 3
+        jz il
+        addi r3, 1
+        cmpi r3, 3
+        jnz il
+        call clear              ; a long pause: a new run
+        call prep
+        jmp il
+fell:   ld r3, FIFTH            ; r3 = the fifth byte (free during the transfer)
+        low MISO
+        call wrise              ; command bit 7
+        shin r0, MOSI
+        jz wcmd
+
+; Read. Wait out the command byte, then send r4, r5, r6, r7, r3 and again (the same
+; instruction timing as spi_device_pel_g474.pe: one mov and one call between bytes).
+        ldi r1, 7
+rc:     waitp SCK, 0
+        call wrise
+        djnz r1, rc
+rd:     mov r0, r4
+        call sendb
+        mov r0, r5
+        call sendb
+        mov r0, r6
+        call sendb
+        mov r0, r7
+        call sendb
+        mov r0, r3
+        call sendb
+        jmp rd
+
+; Write. Sample MOSI after each SCK rise; the four data bytes go to r4..r7.
+wcmd:   ldi r1, 7
+wc:     waitp SCK, 0
+        call wrise
+        djnz r1, wc
+        ldi r1, 8
+wb4:    waitp SCK, 0
+        call wrise
+        shin r0, MOSI
+        djnz r1, wb4
+        mov r4, r0
+        ldi r1, 8
+wb5:    waitp SCK, 0
+        call wrise
+        shin r0, MOSI
+        djnz r1, wb5
+        mov r5, r0
+        ldi r1, 8
+wb6:    waitp SCK, 0
+        call wrise
+        shin r0, MOSI
+        djnz r1, wb6
+        mov r6, r0
+        ldi r1, 8
+wb7:    waitp SCK, 0
+        call wrise
+        shin r0, MOSI
+        djnz r1, wb7
+        mov r7, r0
+; Compare (sweep only): bit k of the bitmap = 1 when the four bytes came back unchanged.
+        ld r0, PHASE
+        test r0, r0
+        jnz idle
+        cmpi r4, 0xA5
+        jnz next
+        cmpi r5, 0x5A
+        jnz next
+        cmpi r6, 0xC3
+        jnz next
+        cmpi r7, 0x3C
+        jnz next
+        ld r3, K                ; r0 = address of byte k / 8, r2 = 1 << (k % 8)
+        mov r0, r3
+        shr r0
+        shr r0
+        shr r0
+        addi r0, BM
+        ldi r2, 7
+        and r3, r2
+        ldi r2, 1
+bsh:    test r3, r3
+        jz bset
+        shl r2
+        addi r3, 0xFF
+        jmp bsh
+bset:   ld r1, [r0]
+        or r1, r2
+        st r1, [r0]
+next:   ld r3, K
+        addi r3, 1
+        st r3, K
+        cmpi r3, 32
+        jnz idle
+        call choose
+        jmp idle
+
+; Longest run of ones in the bitmap, bit 0 of byte 0 first; N = its middle.
+; r0 byte, r1 bits left, r2 address, r3 k, r4 run length, r5 run start, r6 best length,
+; r7 best start.
+choose: ldi r2, BM
+        ldi r3, 0
+        ldi r4, 0
+        ldi r5, 0
+        ldi r6, 0
+        ldi r7, 0
+cby:    ld r0, [r2]
+        ldi r1, 8
+cbi:    shr r0                  ; C = bit k
+        jnc czero
+        test r4, r4
+        jnz cinc
+        mov r5, r3              ; a run starts at k
+cinc:   addi r4, 1
+        cmp r6, r4              ; C = 1 when best < run
+        jnc cnext
+        mov r6, r4
+        mov r7, r5
+        jmp cnext
+czero:  ldi r4, 0
+cnext:  addi r3, 1
+        djnz r1, cbi
+        addi r2, 1
+        cmpi r2, BM + 4
+        jnz cby
+        test r6, r6
+        jnz chave
+        ldi r7, 16
+        jmp cst
+chave:  addi r6, 0xFF
+        shr r6
+        add r7, r6
+cst:    st r7, NSEL
+        ldi r0, 1
+        st r0, PHASE
+        ret
+
+; The next read: sweep A5 5A C3 3C (fifth byte A5) at off(k); result bitmap bytes 0 to 3
+; and N at off(N). r2 = (k - 16) * 4 or (N - 16) * 4.
+prep:   ld r0, PHASE
+        test r0, r0
+        jnz pres
+        ldi r4, 0xA5
+        ldi r5, 0x5A
+        ldi r6, 0xC3
+        ldi r7, 0x3C
+        st r4, FIFTH
+        ld r2, K
+        jmp poff
+pres:   ld r4, BM
+        ld r5, BM + 1
+        ld r6, BM + 2
+        ld r7, BM + 3
+        ld r2, NSEL
+        st r2, FIFTH
+poff:   addi r2, 0xF0
+        shl r2
+        shl r2
+        ret
+
+; k, bitmap, N and phase to 0.
+clear:  ldi r0, 0
+        st r0, K
+        st r0, BM
+        st r0, BM + 1
+        st r0, BM + 2
+        st r0, BM + 3
+        st r0, NSEL
+        st r0, PHASE
+        ret
+
+; Send r0 (MSB first), as in spi_device_pel_g474.pe: the fall that ends the previous byte
+; places bit 7 by shout, each further bit is launched at the next predicted fall plus r2.
+sendb:  ldi r1, 7
+sf:     tset TMO
+        waitp.to SCK, 1
+        jz sfto
+        waitp SCK, 0            ; fall that ends the previous byte
+        shout r0, MISO          ; bit 7 now, r0 rotated left
+sarm:   shl r0                  ; C = next bit
+        jc sone
+        plaunchr MISO, 0, r2
+        jmp sw
+sone:   plaunchr MISO, 1, r2
+sw:     tset TMO
+        waitp.to SCK, 1
+        jz swto
+        waitp SCK, 0
+        djnz r1, sarm
+        ret
+sfto:   waitp.to CS, 1
+        jz sf
+        jmp idle
+swto:   waitp.to CS, 1
+        jz sw
+        jmp idle
+
+; Wait for an SCK rise. Every TMO ticks without one, check CS; CS high ends the transfer.
+wrise:  tset TMO
+        waitp.to SCK, 1
+        jz wto
+        ret
+wto:    waitp.to CS, 1
+        jz wrise
+        jmp idle

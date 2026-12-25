@@ -1,0 +1,6 @@
+python3 -c "import re;n=0;bad=0
+for k in (1,2,3):
+ t=open('run%d/mbist.txt'%k).read()+open('run%d/bringup.txt'%k).read()
+ for c,w in re.findall(r'PASS: (\d+) clocks \(want (\d+)\)',t): n+=1; bad+=c!=w
+ bad+=('RESULT mbist PASS' not in t)+('RESULT bring-up PASS' not in t)
+print('MBIST lines',n,'differ',bad);print('REJUDGE '+('AGREES' if n and not bad else 'DIFFERS'))"

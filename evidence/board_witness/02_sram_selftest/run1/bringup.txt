@@ -1,0 +1,20 @@
+BS_MMIO_OK state kind=chip gen=119 boot=1cc854a5-17a7-4e30-84a6-054c804ece83 sha=be67bbde54719556087971ebff800f1e7555f9cbb92d75455f9d89784dd7223a map=planA_c19a351a_map1c_f446_b1pb_s1m9u_20261208 pl=/home/xilinx/pe_mbist/zcu104_demo.bit|2021/4/15_13:40:30_+694640 why=loaded
+[SKIP] board     not available on this pin layer
+[PASS] id        chip ID 0x50, reset state, STATUS 00 00 00 00 00 50 00 00 00 00 00 (RTL revision 0x0d)
+[PASS] ctrl      both harts ran and halted (pc0=2, pc1=343), stop and soft reset read back
+[PASS] progmem   1024 words of each core, 4 patterns (address, inverse, checkerboard, inverse; core 1 the inverse of core 0) read back
+[PASS] core1     harts 2 and 3 ran and halted (pc2=2, pc3=684), STATUS2 ID 0x51, core 0 untouched; hart 1 from word 682 on core 0 too
+[PASS] datamem   128 bytes at 0x00..0x1F and 0xA0..0xFF, 4 patterns read back; 0x20..0x9F reads 0
+[PASS] framebuf  128 bytes, 4 patterns read back
+[PASS] fifo      4 deep, a 5th byte dropped, 12 bytes echoed in order, data-ready pin follows, a byte arriving during FIFO_R is delivered once
+[PASS] gpio      wired lines only: gpi 0,1,2,3 and gpo 0,1,2,3,4,5, 12 patterns
+       skip: gpi 4 (ui[3+n]) not wired
+[PASS] uio_out   8 pins, 20 patterns, seen by the host and read back by the chip
+[PASS] uio_in    8 pins, 20 patterns
+[PASS] capture   32 entries, pins and dt as driven
+[PASS] capmem    512 entries twice (pins counting up, then down), every entry as driven, also read from entry 504 over the end
+[PASS] uart      6 bytes looped back; captured frame decodes to a3 with every edge on the 100-clock bit grid
+[PASS] spi       3 bytes looped back; captured byte has 8 SCK rises 40 clocks apart inside CS low
+[PASS] i2c       write, repeated-START read and an address NACK between the two harts, SCL phases of 250 ticks
+bring-up: 15 PASS, 0 FAIL, 1 SKIP; 1 check(s) inside other steps skipped (lines not wired)
+RESULT bring-up PASS

@@ -1,0 +1,375 @@
+; 호스트 표에서 고른 자리에 CAN 2.0A frame 의 비트 반전, stuff 위반, form 오류, ACK 덮어쓰기, 오류 flag 를 넣어 보내는 송신 펌웨어
+; Error injector, CAN side (docs/inject.md, section CAN). One hart (CTRL = 1). P0 = TXD
+; to the transceiver, P1 = RXD, dominant = 0 (the wiring of can.pe and can_gen.pe).
+; Test bench use only: it breaks frames on purpose. Never connect it to a bus that
+; carries real traffic.
+;
+; The chip sends one frame of its own, the receivers on the bus judge it. Before every
+; attempt the firmware builds the whole bus bit stream (stuff bits, CRC-15, CRC delimiter,
+; ACK slot, ACK delimiter, EOF) with the faults of this attempt into the frame buffer, so
+; the send loop only shifts the bits out and reads each one back.
+;
+; Data memory, written with DATA_W before the run:
+;   0x00 TA     ticks from a bit start to the readback, minus 1
+;   0x01 TB     ticks from the readback to the next bit start, minus 1
+;               (a bit lasts TA + TB + 2 ticks: each tsetr starts its period one tick
+;               after the twait before it; TB must cover the readback path)
+;   0x02 NB     destuffed frame bits SOF .. last data bit, 1 to 80
+;   0x03 MAX    attempts at most, 1 to 32
+;   0x04 TRY    firmware: attempts made
+;   0x10..0x1F  table, four entries of four bytes: POS, TB, VAL, CNT (docs/inject.md);
+;               an entry with CNT > 0 acts on the next attempt and CNT drops by one
+;       types (TB bits 3..0; bits 7..4 unused):
+;          1  FLIP   the destuffed bit POS (0 = SOF, NB.. NB + 14 = the CRC bits) goes
+;                    out inverted; CRC from the true bits, stuffing from the sent bits
+;          9  STUFF  the first stuff bit due at or after destuffed bit POS goes out with
+;                    the level of the five before it (six equal bits); the chip then
+;                    stops sending
+;          10 FORM   one fixed-form bit goes out dominant: VAL 0 CRC delimiter,
+;                    1 ACK delimiter, 2 to 8 EOF bit 1 to 7
+;          11 ACK    the chip drives its own ACK slot dominant
+;          12 EFLAG  instead of destuffed bit POS the chip drives VAL dominant bits
+;                    (VAL 6 = an active error flag), then stops sending
+;   0xA0..0xA9  the frame bits SOF .. data, destuffed, MSB first (request() of
+;               test/test_can_gen.py)
+;   0xB0..      firmware: per attempt two bytes, result and bus bit index
+;       result 1 ACKed and sent to the end of EOF, 2 read dominant at a recessive bit
+;              it sent (the index is that bit; the chip releases TXD at once),
+;              3 no dominant level in the ACK slot, 4 stopped after STUFF or EFLAG;
+;              bit 7 set: a dominant level on the bus after the attempt, before 12
+;              recessive bits in a row
+; Host: any FIFO byte starts; attempts follow until result 1 or MAX attempts, then the
+; firmware sends the last result byte. Every attempt starts after 12 recessive bits.
+.equ TXD, 0
+.equ RXD, 1
+.equ S_TA, 0
+.equ S_TB, 1
+.equ S_NB, 2
+.equ S_MAX, 3
+.equ S_TRY, 4
+.equ TAB, 0x10
+.equ FRM, 0xA0
+.equ LOG, 0xB0
+; firmware scratch
+.equ ACKS, 5                    ; send loop: ACK seen; after it: dominant after the attempt
+.equ BL, 6                      ; build: bits left in the source byte
+.equ I, 7                       ; build: destuffed bit index
+.equ STP, 8                     ; STUFF position, 0xFF none
+.equ EFP, 9                     ; EFLAG position, 0xFF none
+.equ EFL, 10                    ; EFLAG length in bits
+.equ FRK, 11                    ; FORM: tail bit index (0 CRC del, 2 ACK del, 3..9 EOF), 0xFF none
+.equ ACKT, 12                   ; 1: drive the ACK slot
+.equ LAST, 13                   ; build: level of the last bus bit
+.equ RUN, 14                    ; build: equal bits in a row
+.equ ND, 15                     ; build: NB + 15
+.equ FLP, 0xF0                  ; FLIP positions of the four entries, 0xFF none
+.equ CRCH, 0xF6                 ; CRC register (bits 15..1 = CRC-15), high then low
+.equ BUF, 0x20                  ; bus bit stream, one code byte per bit, 0x20..0x9F
+.equ T_FLIP, 1
+.equ T_STUFF, 9
+.equ T_FORM, 10
+.equ T_ACK, 11
+.equ T_EFLAG, 12
+; code byte of one bus bit: bit 0 level, bit 1 check (sent recessive: a dominant
+; readback ends the attempt), bit 2 ACK slot (a dominant readback is the ACK);
+; 0x80 end of the frame, 0x81 stop after an injected error
+
+        high TXD                ; recessive
+        ldi r0, 0               ; r0 stays 0 (high byte of every tsetr)
+        ldi r5, 0x8B            ; CRC-15/CAN: polynomial 0x4599 << 1, init 0
+        ldi r6, 0x32
+        crcpoly r5, r6
+main:   rxb r7                  ; host: start
+        st r0, S_TRY
+        call idle               ; bus integration
+att:    ld r1, S_TRY
+        addi r1, 1
+        st r1, S_TRY
+        jmp plan                ; plan, then build (call is one level deep: they call gb, fq, emit)
+
+; ---- send: drive at the bit start, read back TA + 1 ticks later
+send:   ld r4, S_TA
+        ld r5, S_TB
+        ldi r2, 1
+        ldi r7, 2
+        ldi r1, BUF
+        st r0, ACKS
+        ld r3, [r1]
+        tset 4
+lp:     twait
+        tsetr r0, r4
+        shout.lsb r3, TXD       ; the level; r3 rotates: check in bit 0, ACK slot in bit 1
+        twait
+        tsetr r0, r5
+        shin r6, RXD            ; Z = dominant
+        jnz nx
+        test r3, r2
+        jnz ab                  ; sent recessive, read dominant
+        test r3, r7
+        jz nx
+        st r2, ACKS             ; ACK slot dominant
+nx:     addi r1, 1
+        ld r3, [r1]
+        cmpi r3, 0x80
+        jc lp
+        twait                   ; end of the last bit
+        nop                     ; the release on the bit grid (shout is 2 after twait)
+        high TXD
+        ldi r6, 4
+        cmpi r3, 0x81
+        jz rs
+        ldi r6, 1
+        ld r4, ACKS
+        test r4, r4
+        jnz rs
+        ldi r6, 3
+        jmp rs
+ab:     high TXD
+        ldi r6, 2
+rs:     mov r5, r1
+        addi r5, -32            ; bus bit index (BUF = 0x20)
+        ld r4, S_TRY
+        addi r4, -1
+        shl r4
+        addi r4, LOG
+        st r6, [r4]
+        addi r4, 1
+        st r5, [r4]
+        addi r4, -1
+        st r0, ACKS
+        call idle               ; keeps r4
+        ld r6, [r4]
+        ld r5, ACKS
+        test r5, r5
+        jz lg1
+        ldi r7, 0x80
+        or r6, r7
+        st r6, [r4]
+lg1:    ldi r7, 0x7F
+        and r6, r7
+        cmpi r6, 1
+        jz done
+        ld r1, S_TRY
+        ld r2, S_MAX
+        cmp r1, r2              ; C: attempts left
+        jc att
+done:   ld r6, [r4]
+        txb r6
+        jmp main
+
+; idle: wait for 12 recessive bits in a row; a dominant level restarts the count and
+; sets ACKS. Uses r2, r6, r7.
+idle:   ld r6, S_TA
+        ld r7, S_TB
+        add r6, r7
+        addi r6, 2              ; one bit
+il0:    ldi r2, 12
+il1:    tsetr r0, r6
+        waitp.to RXD, 0
+        jnz ild
+        djnz r2, il1
+        ret
+ild:    ldi r7, 1
+        st r7, ACKS
+        waitp RXD, 1
+        jmp il0
+
+; plan (jumped to): the faults of this attempt from the entries with CNT > 0 (CNT drops by one)
+plan:   ldi r5, 0xFF
+        st r5, STP
+        st r5, EFP
+        st r5, FRK
+        st r0, ACKT
+        ldi r7, FLP
+        st r5, [r7]
+        addi r7, 1
+        st r5, [r7]
+        addi r7, 1
+        st r5, [r7]
+        addi r7, 1
+        st r5, [r7]
+        ldi r1, TAB
+        ldi r7, FLP
+        ldi r2, 4
+pl1:    mov r4, r1
+        addi r4, 3
+        ld r3, [r4]             ; CNT
+        test r3, r3
+        jz pl2
+        addi r3, -1
+        st r3, [r4]
+        ld r5, [r1]             ; POS
+        addi r4, -1
+        ld r6, [r4]             ; VAL
+        addi r4, -1
+        ld r3, [r4]
+        ldi r4, 15
+        and r3, r4              ; type
+        cmpi r3, T_FLIP
+        jnz p2
+        st r5, [r7]
+        jmp pl2
+p2:     cmpi r3, T_STUFF
+        jnz p3
+        st r5, STP
+        jmp pl2
+p3:     cmpi r3, T_FORM
+        jnz p4
+        test r6, r6
+        jz p3a
+        addi r6, 1              ; VAL 1..8 -> tail bit 2..9
+p3a:    st r6, FRK
+        jmp pl2
+p4:     cmpi r3, T_ACK
+        jnz p5
+        ldi r4, 1
+        st r4, ACKT
+        jmp pl2
+p5:     cmpi r3, T_EFLAG
+        jnz pl2
+        st r5, EFP
+        st r6, EFL
+pl2:    addi r1, 4
+        addi r7, 1
+        djnz r2, pl1
+        jmp build
+
+; build (jumped to): CRC-15 over the NB frame bits, then the bus bit stream into BUF
+build:  crcset r0, r0
+        ldi r2, FRM
+        st r0, BL
+        ld r6, S_NB
+bc:     call gb
+        ldi r5, 0
+        jnc bc1
+        ldi r5, 1
+bc1:    crc r5, 1
+        djnz r6, bc
+        ldi r7, CRCH
+        crcgh r5
+        st r5, [r7]
+        addi r7, 1
+        crcgl r5
+        st r5, [r7]
+        ld r6, S_NB
+        addi r6, 15
+        st r6, ND
+        ldi r2, FRM
+        st r0, BL
+        st r0, I
+        st r0, RUN
+        ldi r6, 2
+        st r6, LAST             ; no bit yet
+        ldi r1, BUF
+bl:     ld r5, I
+        ld r6, EFP
+        cmp r5, r6
+        jz efl
+        ld r6, S_NB
+        cmp r5, r6
+        jnz bl1
+        ldi r2, CRCH            ; the CRC bits follow the frame bits
+        st r0, BL
+bl1:    call gb
+        ldi r5, 0
+        jnc bl2
+        ldi r5, 1
+bl2:    ld r6, I
+        ldi r7, FLP
+        call fq
+        addi r7, 1
+        call fq
+        addi r7, 1
+        call fq
+        addi r7, 1
+        call fq
+        call emit
+        ld r6, RUN
+        cmpi r6, 5
+        jnz bl3
+        ld r5, LAST
+        ldi r7, 1
+        xor r5, r7              ; the stuff bit
+        ld r6, I
+        ld r7, STP
+        cmp r6, r7              ; C: before the STUFF position
+        jc bl4
+        ldi r7, 1
+        xor r5, r7              ; STUFF: the sixth equal bit
+        call emit
+        jmp stop
+bl4:    call emit
+bl3:    ld r5, I
+        addi r5, 1
+        st r5, I
+        ld r6, ND
+        cmp r5, r6
+        jnz bl
+; tail: CRC delimiter, ACK slot, ACK delimiter, EOF 1..7
+        ldi r5, 0
+tl:     ldi r6, 3               ; recessive, checked
+        cmpi r5, 1
+        jnz t1
+        ldi r6, 5               ; ACK slot: recessive, not checked
+        ld r7, ACKT
+        test r7, r7
+        jz t1
+        ldi r6, 4               ; ACK: the chip drives it
+t1:     ld r7, FRK
+        cmp r7, r5
+        jnz t2
+        ldi r6, 0               ; FORM: dominant
+t2:     st r6, [r1]
+        addi r1, 1
+        addi r5, 1
+        cmpi r5, 10
+        jnz tl
+        ldi r6, 0x80
+        st r6, [r1]
+        jmp send
+efl:    ld r6, EFL              ; EFLAG: VAL dominant bits instead of bit POS
+ef1:    st r0, [r1]
+        addi r1, 1
+        djnz r6, ef1
+stop:   ldi r6, 0x81
+        st r6, [r1]
+        jmp send
+
+; gb: next source bit into C (r2 source address, r3 source byte, BL bits left; uses r4)
+gb:     ld r4, BL
+        test r4, r4
+        jnz gb1
+        ld r3, [r2]
+        addi r2, 1
+        ldi r4, 8
+gb1:    addi r4, -1
+        st r4, BL
+        shl r3
+        ret
+
+; fq: FLIP when the position at [r7] is the index r6 (r5 the bit; uses r4)
+fq:     ld r4, [r7]
+        cmp r4, r6
+        jnz fq1
+        ldi r4, 1
+        xor r5, r4
+fq1:    ret
+
+; emit: the code of level r5 into [r1], run length (uses r6)
+emit:   ldi r6, 0
+        test r5, r5
+        jz em1
+        ldi r6, 3
+em1:    st r6, [r1]
+        addi r1, 1
+        ld r6, LAST
+        cmp r6, r5
+        jz em2
+        st r5, LAST
+        ldi r6, 1
+        st r6, RUN
+        ret
+em2:    ld r6, RUN
+        addi r6, 1
+        st r6, RUN
+        ret

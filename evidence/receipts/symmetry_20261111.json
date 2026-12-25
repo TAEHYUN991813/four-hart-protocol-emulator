@@ -1,0 +1,33 @@
+{
+  "run": "symmetry_20261111",
+  "claims": [
+    "C1",
+    "C2"
+  ],
+  "proves": "The same firmware run by hart 1 alone does at the pins, in the out FIFO, in the data memory and in the late flag exactly what it does on hart 0 alone, one clock earlier; three RTL copies that break hart 1 only are each caught.",
+  "date": "2026-11-11T20:34+09:00 (test), 20:36 to 20:44 (controls)",
+  "commit": {
+    "id": "ad76721",
+    "branch": "verif2",
+    "note": "RTL .v files equal to f08b33c"
+  },
+  "artifact": {
+    "kind": "RTL simulation",
+    "simulator": "Icarus Verilog 11.0, cocotb 2.0.1"
+  },
+  "result": {
+    "summary": "test_symmetry 11/11 PASS in 144 s (hart 1 one clock ahead of hart 0 for every firmware); controls_symmetry.sh 3 of 3 caught: hart 1 period 8 of 11 FAIL, Z flag 5 of 11, CRC 2 of 11",
+    "pass": 11,
+    "fail": 0
+  },
+  "reproduce": "cd test && make -B COCOTB_TEST_MODULES=test_symmetry FST=-none; CTRL_LOG=<dir> bash test/controls_symmetry.sh 1",
+  "notes": "Output-only stimulus: no line is driven by the test, so input timing cannot hide or create a difference. The comparison leaves out the last 4 clocks of the window.",
+  "files": {
+    "symmetry_20261111/controls/summary.txt": "5c221ea43404962f3092a997a8b9e1cdfe75b6f09c2f7c2b67bf403581777dbb",
+    "symmetry_20261111/controls/sym_h1_crc.log": "778c0025a3dbf3925a8edbd99df35d01e8fdc968fd01e09b2daaa39a1c670b4f",
+    "symmetry_20261111/controls/sym_h1_period.log": "c21c63619b4f0e3d5eb0431f5952c923252d4a81c9cf196b1273da7b886355a0",
+    "symmetry_20261111/controls/sym_h1_zflag.log": "9facda5034da51a9e1ec40934775d92bad7899d2642b573f2007c15a87e3db1b",
+    "symmetry_20261111/test_symmetry_rtl.log": "41c915b851fa7dc303505d67897649675a7634c4d2885a99868f4a4eb83987a0"
+  },
+  "outside": []
+}

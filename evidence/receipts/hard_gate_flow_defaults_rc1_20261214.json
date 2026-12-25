@@ -1,0 +1,36 @@
+{
+  "run": "hard_gate_flow_defaults_rc1_20261214",
+  "claims": [
+    "C5",
+    "C6"
+  ],
+  "proves": "The table FLOW_DEFAULTS that item 1 (config) of tools/hard_gate.py uses for keys src/config.json leaves out holds for LibreLane 3.1.0rc1 as for 3.1.0.dev4: for each of its 43 keys the package default or the PDK config.tcl value is the same in 3.1.0.dev4 with PDK 89d42ee6 and in 3.1.0rc1 with PDK e73adb40, and equals the value in resolved.json of the final layout's run reh_rc1_Cp_A for every key its config leaves out; item 1 fails a copy of that run with one such value changed.",
+  "date": "2026-12-14",
+  "commit": {
+    "id": "cffafdd7",
+    "branch": "pub/final-tree-20261210",
+    "note": "tools/hard_gate.py with 3.1.0rc1 accepted in item 1 (cffafdd7); the run reh_rc1_Cp_A was made on measurement commit 02469ed2 with the src/ tree a5e5cff8"
+  },
+  "artifact": {
+    "kind": "table of flow defaults",
+    "file": "evidence/hard_gate_flow_defaults_rc1_20261214/table.md",
+    "sha256": "117f520c83d2934af0d0b52b20a2659f662c00320d004e3baefa9da324fb37da"
+  },
+  "result": {
+    "summary": "43 keys, 0 differ (dev4, rc1 and the run, 20 keys set by the config not judged); control: resolved.json with DESIGN_REPAIR_MAX_CAP_PCT 21 for 20 fails item 1 (HARD_GATE FAIL, 1 differ) and defaults_table.py (exit 1); the unchanged run passes item 1 (HARD_GATE PASS)."
+  },
+  "reproduce": "python3 evidence/hard_gate_flow_defaults_rc1_20261214/defaults_table.py dev4=<venv 3.1.0.dev4 python>,<PDK root 89d42ee6> rc1=<venv 3.1.0rc1 python>,<PDK root e73adb40> --run <run>/runs/wokwi/resolved.json --config <run>/src/config.json",
+  "notes": "The venvs (pip install librelane==3.1.0.dev4 and ==3.1.0rc1) and the PDK checkouts (ciel ihp-sg13 89d42ee6 and e73adb40) are on the author's machine, outside the repository. The run folder reh_rc1_Cp_A is outside the repository; its outputs are in physical_rc1_02469ed2_20261209.",
+  "outside": [
+    {
+      "path": "04_LOCAL_FLOW/venv_dev4, venv_rc1, pdk_dev4, pdk_rc1",
+      "note": "the two LibreLane installs and PDK checkouts read by defaults_table.py"
+    }
+  ],
+  "files": {
+    "hard_gate_flow_defaults_rc1_20261214/README.md": "6f6c4615eb315354a22e327f73cd669e20c8088d9e639425aa55d726d21f6400",
+    "hard_gate_flow_defaults_rc1_20261214/controls.txt": "0714b89fd480f545806bb7e4c6be347aa2e93b5cf36bff4c91312a89663d57c8",
+    "hard_gate_flow_defaults_rc1_20261214/defaults_table.py": "29cfa160a31f73bccb5f871782006edff3c37fdf0ef76e0b7da979e3b6ca2526",
+    "hard_gate_flow_defaults_rc1_20261214/table.md": "117f520c83d2934af0d0b52b20a2659f662c00320d004e3baefa9da324fb37da"
+  }
+}

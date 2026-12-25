@@ -1,0 +1,116 @@
+A host that changes its bit length without a restart: the right answers and the predictions, written before the first run.
+
+Bench: spi_device_*.pe in the simulated chip, evidence/sim_without_launcher_20261225 plus the options t2, s2, at, use. One tick of the host
+is 1/144 us = 0.347 clocks of 20 ns. The chip starts with a bit of T1 = 80 ticks = 27.78 clocks, read S1 ticks after its fall. Then the host
+uses T2 and S2. S2 = S1 + (T2 - T1) / 2, so the middle of the window stays where it was. No restart, no message to the chip.
+
+Part A: the change comes before round 8 of the search (640 clock edges at T1, all rounds so far at offsets that cannot pass).
+Part B: before round 32, between the coarse and the fine rounds. Only T2 whose ends lie inside the two windows of the fine rounds.
+Part C: after the search. The chip answers with the offset it found at T1. The host makes 8 reads with T2, and no write.
+        S1 = 40 (offset near 0), 64 (offset near +8) and 24 (offset near -6).
+
+Right answer
+  A and B: the ends after the change, lower (S2 - T2) and upper S2, in clocks after the fall. Right = both within 3 clocks, record of the
+  chip equal to the record of the host.
+  C: all 8 reads bring the 10 bytes of the read made before the change.
+
+What each firmware should do, and why
+  Launcher (spi_device_pel_fast.pe, one hart). docs/architecture.md, "Predictive launcher": a change below 8 clocks is followed by 1/16 of the
+  error per edge, and the predicted edge is wrong by about 4 times the change (up to 33 clocks) for 30 to 72 edges. One read or write has 40
+  edges, so the error is gone after two transfers. A larger change starts the estimate again, which takes a few edges of the command.
+  Program without the launcher (spi_device_edge_fast4.pe, two harts). It measures T in every write (32 bits) and checks it in every read
+  (6 bits), so an old T lasts for one read. What an old T does in this read depends on the offset: offset 7 and above, every bit is counted
+  from its own fall, no error; offset -4 and below, from the fall before, every bit wrong by one times the change (and a bit that became
+  shorter by more than about 3 clocks leaves no time to see the next edge); offsets -3 to 6, all bits from one fall per byte, the last bit
+  wrong by 7 times the change.
+  A, B: both firmwares right everywhere: a round has two transfers, and the rounds right after the change have offsets that fail anyway.
+  C: only the first read can be wrong. Launcher: for changes of about 3 to 8 clocks, at every S1. Program: S1 = 40 from about 1.6 clocks
+  on, S1 = 24 for bits that get shorter by 2.8 clocks or more, S1 = 64 never.
+  So at offsets near 0 the program should be the worse one for changes between 1.6 and 3 clocks, equal above, and at late offsets the
+  better one.
+
+Written 2026-12-25 07:26:35.
+
+part  T1   S1   T2    S2    | right answer: lower end, upper end [clocks] | prediction: launcher, program
+A         80   40   48   24.0  |   -8.33   +8.33 | right right
+A         80   40   60   30.0  |  -10.42  +10.42 | right right
+A         80   40   64   32.0  |  -11.11  +11.11 | right right
+A         80   40   68   34.0  |  -11.81  +11.81 | right right
+A         80   40   72   36.0  |  -12.50  +12.50 | right right
+A         80   40   76   38.0  |  -13.19  +13.19 | right right
+A         80   40   78   39.0  |  -13.54  +13.54 | right right
+A         80   40   79   39.5  |  -13.72  +13.72 | right right
+A         80   40   81   40.5  |  -14.06  +14.06 | right right
+A         80   40   82   41.0  |  -14.24  +14.24 | right right
+A         80   40   84   42.0  |  -14.58  +14.58 | right right
+A         80   40   88   44.0  |  -15.28  +15.28 | right right
+A         80   40   92   46.0  |  -15.97  +15.97 | right right
+A         80   40   96   48.0  |  -16.67  +16.67 | right right
+A         80   40  100   50.0  |  -17.36  +17.36 | right right
+A         80   40  103   51.5  |  -17.88  +17.88 | right right
+B         80   40   60   30.0  |  -10.42  +10.42 | right right
+B         80   40   64   32.0  |  -11.11  +11.11 | right right
+B         80   40   68   34.0  |  -11.81  +11.81 | right right
+B         80   40   72   36.0  |  -12.50  +12.50 | right right
+B         80   40   76   38.0  |  -13.19  +13.19 | right right
+B         80   40   78   39.0  |  -13.54  +13.54 | right right
+B         80   40   82   41.0  |  -14.24  +14.24 | right right
+B         80   40   84   42.0  |  -14.58  +14.58 | right right
+B         80   40   86   43.0  |  -14.93  +14.93 | right right
+B         80   40   88   44.0  |  -15.28  +15.28 | right right
+C middle  80   40   48   24.0  |   -8.33   +8.33 | right wrong   (first of 8 reads; the other seven right)
+C middle  80   40   56   28.0  |   -9.72   +9.72 | right wrong   (first of 8 reads; the other seven right)
+C middle  80   40   60   30.0  |  -10.42  +10.42 | wrong wrong   (first of 8 reads; the other seven right)
+C middle  80   40   64   32.0  |  -11.11  +11.11 | wrong wrong   (first of 8 reads; the other seven right)
+C middle  80   40   68   34.0  |  -11.81  +11.81 | wrong wrong   (first of 8 reads; the other seven right)
+C middle  80   40   72   36.0  |  -12.50  +12.50 | wrong wrong   (first of 8 reads; the other seven right)
+C middle  80   40   74   37.0  |  -12.85  +12.85 | right wrong   (first of 8 reads; the other seven right)
+C middle  80   40   76   38.0  |  -13.19  +13.19 | right right   (first of 8 reads; the other seven right)
+C middle  80   40   78   39.0  |  -13.54  +13.54 | right right   (first of 8 reads; the other seven right)
+C middle  80   40   82   41.0  |  -14.24  +14.24 | right right   (first of 8 reads; the other seven right)
+C middle  80   40   84   42.0  |  -14.58  +14.58 | right right   (first of 8 reads; the other seven right)
+C middle  80   40   86   43.0  |  -14.93  +14.93 | right wrong   (first of 8 reads; the other seven right)
+C middle  80   40   88   44.0  |  -15.28  +15.28 | right wrong   (first of 8 reads; the other seven right)
+C middle  80   40   92   46.0  |  -15.97  +15.97 | wrong wrong   (first of 8 reads; the other seven right)
+C middle  80   40   96   48.0  |  -16.67  +16.67 | wrong wrong   (first of 8 reads; the other seven right)
+C middle  80   40  100   50.0  |  -17.36  +17.36 | wrong wrong   (first of 8 reads; the other seven right)
+C middle  80   40  104   52.0  |  -18.06  +18.06 | right wrong   (first of 8 reads; the other seven right)
+C middle  80   40  112   56.0  |  -19.44  +19.44 | right wrong   (first of 8 reads; the other seven right)
+C late    80   64   56   52.0  |   -1.39  +18.06 | right right   (first of 8 reads; the other seven right)
+C late    80   64   60   54.0  |   -2.08  +18.75 | wrong right   (first of 8 reads; the other seven right)
+C late    80   64   64   56.0  |   -2.78  +19.44 | wrong right   (first of 8 reads; the other seven right)
+C late    80   64   68   58.0  |   -3.47  +20.14 | wrong right   (first of 8 reads; the other seven right)
+C late    80   64   72   60.0  |   -4.17  +20.83 | wrong right   (first of 8 reads; the other seven right)
+C late    80   64   74   61.0  |   -4.51  +21.18 | right right   (first of 8 reads; the other seven right)
+C late    80   64   76   62.0  |   -4.86  +21.53 | right right   (first of 8 reads; the other seven right)
+C late    80   64   78   63.0  |   -5.21  +21.88 | right right   (first of 8 reads; the other seven right)
+C late    80   64   82   65.0  |   -5.90  +22.57 | right right   (first of 8 reads; the other seven right)
+C late    80   64   84   66.0  |   -6.25  +22.92 | right right   (first of 8 reads; the other seven right)
+C late    80   64   86   67.0  |   -6.60  +23.26 | right right   (first of 8 reads; the other seven right)
+C late    80   64   88   68.0  |   -6.94  +23.61 | right right   (first of 8 reads; the other seven right)
+C late    80   64   92   70.0  |   -7.64  +24.31 | wrong right   (first of 8 reads; the other seven right)
+C late    80   64   96   72.0  |   -8.33  +25.00 | wrong right   (first of 8 reads; the other seven right)
+C late    80   64  100   74.0  |   -9.03  +25.69 | wrong right   (first of 8 reads; the other seven right)
+C late    80   64  104   76.0  |   -9.72  +26.39 | right right   (first of 8 reads; the other seven right)
+C late    80   64  112   80.0  |  -11.11  +27.78 | right right   (first of 8 reads; the other seven right)
+C early   80   24   48    8.0  |  -13.89   +2.78 | right wrong   (first of 8 reads; the other seven right)
+C early   80   24   56   12.0  |  -15.28   +4.17 | right wrong   (first of 8 reads; the other seven right)
+C early   80   24   60   14.0  |  -15.97   +4.86 | wrong wrong   (first of 8 reads; the other seven right)
+C early   80   24   64   16.0  |  -16.67   +5.56 | wrong wrong   (first of 8 reads; the other seven right)
+C early   80   24   68   18.0  |  -17.36   +6.25 | wrong wrong   (first of 8 reads; the other seven right)
+C early   80   24   72   20.0  |  -18.06   +6.94 | wrong wrong   (first of 8 reads; the other seven right)
+C early   80   24   74   21.0  |  -18.40   +7.29 | right right   (first of 8 reads; the other seven right)
+C early   80   24   76   22.0  |  -18.75   +7.64 | right right   (first of 8 reads; the other seven right)
+C early   80   24   78   23.0  |  -19.10   +7.99 | right right   (first of 8 reads; the other seven right)
+C early   80   24   82   25.0  |  -19.79   +8.68 | right right   (first of 8 reads; the other seven right)
+C early   80   24   84   26.0  |  -20.14   +9.03 | right right   (first of 8 reads; the other seven right)
+C early   80   24   86   27.0  |  -20.49   +9.38 | right right   (first of 8 reads; the other seven right)
+C early   80   24   88   28.0  |  -20.83   +9.72 | right right   (first of 8 reads; the other seven right)
+C early   80   24   92   30.0  |  -21.53  +10.42 | wrong right   (first of 8 reads; the other seven right)
+C early   80   24   96   32.0  |  -22.22  +11.11 | wrong right   (first of 8 reads; the other seven right)
+C early   80   24  100   34.0  |  -22.92  +11.81 | wrong right   (first of 8 reads; the other seven right)
+C early   80   24  104   36.0  |  -23.61  +12.50 | right right   (first of 8 reads; the other seven right)
+C early   80   24  112   40.0  |  -25.00  +13.89 | right right   (first of 8 reads; the other seven right)
+
+Added 2026-12-25 07:27:09, still before the first run: with S1 = 24 the reading moments S2 = 8, 12, 14 and 16 ticks (2.8 to 5.6 clocks) come before bit 7 is
+there, which leaves 4 to 6 clocks after its fall in both firmwares. For T2 = 48, 56, 60 and 64 all 8 reads should be wrong with both.

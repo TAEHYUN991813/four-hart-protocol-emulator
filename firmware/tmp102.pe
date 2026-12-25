@@ -21,7 +21,8 @@
 ;   7-8 THIGH (h0)  9-10 sensor input (h1)  11 OS bit, 12 AL bit, ORed into the
 ;   configuration bytes on reads (h1)  13 RDC, 14 ARQ, 15 GCR, 16 OSR (events)
 ;   17 AST alert pending, 18 ACZ alert response byte (h1)  19-20 fault counts (h1)
-; Registers: hart 0 rxbyte r0 r1, txbyte r0 r4, write path r2 to r5. Hart 1 r6 alert
+; Registers: hart 0 rxbyte r0 r1, txbyte r0 r3 r4, write path r2 to r5, read path r1 to r5 (r5: the
+; temperature LSB of the pair loaded with its MSB). Hart 1 r6 alert
 ; state (bit 0 comparator active, 1 interrupt pending, 2 armed for TLOW, 3 cause TLOW),
 ; r7 flow (0 continuous conversion, 1 delay, 2 one-shot), wait r0 to r5.
 .equ SCL, 6
@@ -159,7 +160,24 @@ rd:     low SDA
         ldi r2, 0
         waitp SCL, 1
         waitp SCL, 0
-rbyte:  mov r3, r1
+rbyte:  cmpi r1, TH
+        jnz rbr
+        cmpi r2, 0
+        jnz rbl
+; The temperature is one result: hart 1 stores TH and TL in two consecutive ticks (r_s), and
+; here both are loaded in two consecutive ticks. The two harts own alternating clocks and only
+; the owning hart reaches the SRAM port (docs/architecture.md), so the pair read is the old or
+; the new result, never one byte of each, as long as nothing delays one of the four accesses.
+; This firmware uses no Protocol Block and DATA_W is dropped while the harts run, but a host
+; read of the data memory during the transfer (DATA_R, or a read-ahead with no free edge) can
+; take a hart's edge and delay it one tick (docs/host_read_steal.md); then a mix is possible
+; and the steal flag is set. Without host reads while the harts run, the pair is one result.
+        ld r0, TH
+        ld r5, TL               ; the LSB, sent from r5 as the next byte
+        jmp rb2
+rbl:    mov r0, r5
+        jmp rb2
+rbr:    mov r3, r1
         add r3, r2
         ld r0, [r3]
         cmpi r1, CH
@@ -172,8 +190,12 @@ rb2:    call txbyte
         xor r2, r3
         waitp SCL, 1
         shin r3, SDA            ; Z = controller ACK
-        waitp SCL, 0
-        jz rbyte
+        jnz rnak
+        waitp2 SDA, 1, SCL, 0   ; C = 1: SCL fell. SDA rose while SCL high: STOP
+        jc rbyte
+        jmp idle
+rnak:   waitp2 SDA, 0, SCL, 0   ; NACK: a START can still come in this clock
+        jnc start
         jmp idle
 
 ; Alert response (6.3.7): ACK while an interrupt-mode alert is pending and not yet
@@ -216,14 +238,21 @@ ackb:   low SDA
         rel SDA
         ret
 
-; Send r0 MSB first just after an SCL fall; release SDA after the 8th fall.
+; Send r0 MSB first just after an SCL fall; release SDA after the 8th fall. A START or
+; STOP inside the byte (in a bit sent as 1; a bit sent as 0 holds SDA low) leaves the call.
 txbyte: ldi r4, 8
 tb:     shout.od r0, SDA
         waitp SCL, 1
-        waitp SCL, 0
-        djnz r4, tb
+        shin r3, SDA            ; Z = SDA low: a 0 sent, or the host on its way to a STOP
+        jz tb_lo
+        waitp2 SDA, 0, SCL, 0   ; C = 1: SCL fell
+        jnc start               ; SDA fell while SCL high: repeated START
+tb_nx:  djnz r4, tb
         rel SDA
         ret
+tb_lo:  waitp2 SDA, 1, SCL, 0
+        jc tb_nx
+        jmp idle                ; SDA rose while SCL high: STOP
 
 ; Receive one byte into r0; START or STOP inside leaves the call (from i2c_target.pe).
 rxbyte: ldi r1, 8

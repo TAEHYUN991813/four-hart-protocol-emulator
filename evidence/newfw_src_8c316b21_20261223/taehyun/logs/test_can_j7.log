@@ -1,0 +1,109 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb2 -g2012 -DFUNCTIONAL -DNODUMP -I/home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/../src -f sim_build/rtl/cmds.f  /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/../src/project.v /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/../src/pe_core.v /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/../src/pe_pad.v /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/../src/pe_tickgen.v /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/../src/pe_hart_regs.v /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/../src/pe_ffmem.v /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/../src/pe_rf.v /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/../src/pe_shm.v /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/../src/pe_progmem.v /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/../src/pe_progmem1k.v /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/../src/pe_fifo.v /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/../src/pe_capture.v /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/../src/pe_hostif.v /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/../src/pe_pel.v /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/../src/pe_dly.v /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/../src/pe_dbg.v /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/../src/pe_mbist.v /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/../src/pe_mbist_col.v /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/../src/pe_pblock.v /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/../src/pe_pulse.v /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/../src/pe_frule.v /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/../src/pe_sym.v /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/tb2.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_can_j7 COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb2 TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798030375
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_can_j7.test_can_j7_tec (1/2)
+                                                            Chip B hits one data bit of each of A's frames with a pulse of 150 to 166 clocks
+   180.00ns WARNING  py.warnings                        /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/test_can_j7.py:104: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(self.dut.p0)
+   380.00ns WARNING  py.warnings                        /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/test_can_j7.py:173: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(dut.can_bus)
+3602380.00ns INFO     cocotb.tb2                         CANJ7 chip A can_gen 520 words, chip B can_dist 157 words; frame 52 stuffed bits SOF..CRC, B disturbs bus bit 21
+3750700.00ns WARNING  py.warnings                        /home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test/test_can_gen.py:317: DeprecationWarning: Use `signal.value_change` instead.
+                                                           await Edge(b.dut.p1)
+3791980.00ns INFO     cocotb.tb2                         CANJ7 stage 1 attempt 1: B pulse [150.0] clocks; chip A TEC 8 REC 0 state 0, rules TEC 8 REC 0 state 0, flag active
+3948180.00ns INFO     cocotb.tb2                         CANJ7 stage 1 attempt 2: B pulse [151.0] clocks; chip A TEC 16 REC 0 state 0, rules TEC 16 REC 0 state 0, flag active
+4116580.00ns INFO     cocotb.tb2                         CANJ7 stage 1 attempt 3: B pulse [152.0] clocks; chip A TEC 24 REC 0 state 0, rules TEC 24 REC 0 state 0, flag active
+4272780.00ns INFO     cocotb.tb2                         CANJ7 stage 1 attempt 4: B pulse [153.0] clocks; chip A TEC 32 REC 0 state 0, rules TEC 32 REC 0 state 0, flag active
+4428980.00ns INFO     cocotb.tb2                         CANJ7 stage 1 attempt 5: B pulse [154.0] clocks; chip A TEC 40 REC 0 state 0, rules TEC 40 REC 0 state 0, flag active
+4597380.00ns INFO     cocotb.tb2                         CANJ7 stage 1 attempt 6: B pulse [155.0] clocks; chip A TEC 48 REC 0 state 0, rules TEC 48 REC 0 state 0, flag active
+4753580.00ns INFO     cocotb.tb2                         CANJ7 stage 1 attempt 7: B pulse [156.0] clocks; chip A TEC 56 REC 0 state 0, rules TEC 56 REC 0 state 0, flag active
+4921980.00ns INFO     cocotb.tb2                         CANJ7 stage 1 attempt 8: B pulse [157.0] clocks; chip A TEC 64 REC 0 state 0, rules TEC 64 REC 0 state 0, flag active
+5078180.00ns INFO     cocotb.tb2                         CANJ7 stage 1 attempt 9: B pulse [158.0] clocks; chip A TEC 72 REC 0 state 0, rules TEC 72 REC 0 state 0, flag active
+5234380.00ns INFO     cocotb.tb2                         CANJ7 stage 1 attempt 10: B pulse [159.0] clocks; chip A TEC 80 REC 0 state 0, rules TEC 80 REC 0 state 0, flag active
+5402780.00ns INFO     cocotb.tb2                         CANJ7 stage 1 attempt 11: B pulse [160.0] clocks; chip A TEC 88 REC 0 state 0, rules TEC 88 REC 0 state 0, flag active
+5558980.00ns INFO     cocotb.tb2                         CANJ7 stage 1 attempt 12: B pulse [161.0] clocks; chip A TEC 96 REC 0 state 0, rules TEC 96 REC 0 state 0, flag active
+5727380.00ns INFO     cocotb.tb2                         CANJ7 stage 1 attempt 13: B pulse [162.0] clocks; chip A TEC 104 REC 0 state 0, rules TEC 104 REC 0 state 0, flag active
+5883580.00ns INFO     cocotb.tb2                         CANJ7 stage 1 attempt 14: B pulse [163.0] clocks; chip A TEC 112 REC 0 state 0, rules TEC 112 REC 0 state 0, flag active
+6051980.00ns INFO     cocotb.tb2                         CANJ7 stage 1 attempt 15: B pulse [164.0] clocks; chip A TEC 120 REC 0 state 0, rules TEC 120 REC 0 state 0, flag active
+6208180.00ns INFO     cocotb.tb2                         CANJ7 stage 1 attempt 16: B pulse [165.0] clocks; chip A TEC 128 REC 0 state 1, rules TEC 128 REC 0 state 1, flag active
+6400980.00ns INFO     cocotb.tb2                         CANJ7 stage 1 attempt 17: B pulse [166.0] clocks; chip A TEC 136 REC 0 state 1, rules TEC 136 REC 0 state 1, flag passive
+6847980.00ns INFO     cocotb.tb2                         CANJ7 good frame 1 (attempt 18): status 0x81; chip A TEC 135 REC 0 state 1, rules TEC 135 state 1
+7292180.00ns INFO     cocotb.tb2                         CANJ7 good frame 2 (attempt 19): status 0x81; chip A TEC 134 REC 0 state 1, rules TEC 134 state 1
+7736380.00ns INFO     cocotb.tb2                         CANJ7 good frame 3 (attempt 20): status 0x81; chip A TEC 133 REC 0 state 1, rules TEC 133 state 1
+8180580.00ns INFO     cocotb.tb2                         CANJ7 good frame 4 (attempt 21): status 0x81; chip A TEC 132 REC 0 state 1, rules TEC 132 state 1
+8624780.00ns INFO     cocotb.tb2                         CANJ7 good frame 5 (attempt 22): status 0x81; chip A TEC 131 REC 0 state 1, rules TEC 131 state 1
+9068980.00ns INFO     cocotb.tb2                         CANJ7 good frame 6 (attempt 23): status 0x81; chip A TEC 130 REC 0 state 1, rules TEC 130 state 1
+9513180.00ns INFO     cocotb.tb2                         CANJ7 good frame 7 (attempt 24): status 0x81; chip A TEC 129 REC 0 state 1, rules TEC 129 state 1
+9957380.00ns INFO     cocotb.tb2                         CANJ7 good frame 8 (attempt 25): status 0x81; chip A TEC 128 REC 0 state 1, rules TEC 128 state 1
+10401580.00ns INFO     cocotb.tb2                         CANJ7 good frame 9 (attempt 26): status 0x81; chip A TEC 127 REC 0 state 0, rules TEC 127 state 0
+10457160.00ns INFO     cocotb.tb2                         CANJ7 chip B after stage 1: done 1, 17 lengths, map [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0]
+11604180.00ns INFO     cocotb.tb2                         CANJ7 stage 3 attempt 27: B pulse [150.0] clocks; chip A TEC 135 REC 0 state 1, rules TEC 135 REC 0 state 1, flag active
+11796980.00ns INFO     cocotb.tb2                         CANJ7 stage 3 attempt 28: B pulse [151.0] clocks; chip A TEC 143 REC 0 state 1, rules TEC 143 REC 0 state 1, flag passive
+11989780.00ns INFO     cocotb.tb2                         CANJ7 stage 3 attempt 29: B pulse [152.0] clocks; chip A TEC 151 REC 0 state 1, rules TEC 151 REC 0 state 1, flag passive
+12182580.00ns INFO     cocotb.tb2                         CANJ7 stage 3 attempt 30: B pulse [153.0] clocks; chip A TEC 159 REC 0 state 1, rules TEC 159 REC 0 state 1, flag passive
+12375380.00ns INFO     cocotb.tb2                         CANJ7 stage 3 attempt 31: B pulse [154.0] clocks; chip A TEC 167 REC 0 state 1, rules TEC 167 REC 0 state 1, flag passive
+12568180.00ns INFO     cocotb.tb2                         CANJ7 stage 3 attempt 32: B pulse [155.0] clocks; chip A TEC 175 REC 0 state 1, rules TEC 175 REC 0 state 1, flag passive
+12760980.00ns INFO     cocotb.tb2                         CANJ7 stage 3 attempt 33: B pulse [156.0] clocks; chip A TEC 183 REC 0 state 1, rules TEC 183 REC 0 state 1, flag passive
+12953780.00ns INFO     cocotb.tb2                         CANJ7 stage 3 attempt 34: B pulse [157.0] clocks; chip A TEC 191 REC 0 state 1, rules TEC 191 REC 0 state 1, flag passive
+13158780.00ns INFO     cocotb.tb2                         CANJ7 stage 3 attempt 35: B pulse [158.0] clocks; chip A TEC 199 REC 0 state 1, rules TEC 199 REC 0 state 1, flag passive
+13351580.00ns INFO     cocotb.tb2                         CANJ7 stage 3 attempt 36: B pulse [159.0] clocks; chip A TEC 207 REC 0 state 1, rules TEC 207 REC 0 state 1, flag passive
+13544380.00ns INFO     cocotb.tb2                         CANJ7 stage 3 attempt 37: B pulse [160.0] clocks; chip A TEC 215 REC 0 state 1, rules TEC 215 REC 0 state 1, flag passive
+13737180.00ns INFO     cocotb.tb2                         CANJ7 stage 3 attempt 38: B pulse [161.0] clocks; chip A TEC 223 REC 0 state 1, rules TEC 223 REC 0 state 1, flag passive
+13922780.00ns INFO     cocotb.tb2                         CANJ7 stage 3 attempt 39: B pulse [162.0] clocks; chip A TEC 231 REC 0 state 1, rules TEC 231 REC 0 state 1, flag passive
+14125380.00ns INFO     cocotb.tb2                         CANJ7 stage 3 attempt 40: B pulse [163.0] clocks; chip A TEC 239 REC 0 state 1, rules TEC 239 REC 0 state 1, flag passive
+14315780.00ns INFO     cocotb.tb2                         CANJ7 stage 3 attempt 41: B pulse [164.0] clocks; chip A TEC 247 REC 0 state 1, rules TEC 247 REC 0 state 1, flag passive
+14510980.00ns INFO     cocotb.tb2                         CANJ7 stage 3 attempt 42: B pulse [165.0] clocks; chip A TEC 255 REC 0 state 1, rules TEC 255 REC 0 state 1, flag passive
+14703780.00ns INFO     cocotb.tb2                         CANJ7 stage 3 attempt 43: B pulse [166.0] clocks; chip A TEC 263 REC 0 state 2, rules TEC 263 REC 0 state 2, flag passive
+20713980.00ns INFO     cocotb.tb2                         CANJ7 after bus off: status 0x81; chip A TEC 0 REC 0 state 0, rules TEC 0 REC 0 state 0
+20713980.00ns INFO     cocotb.tb2                         CANJ7 bus off: chip A SOF 1410.65 bits after its last flag, the 128th sequence of 11 recessive bits ends at 1408.00 (SOF +2.65 bits)
+20713980.00ns INFO     cocotb.tb2                         CANJ7 model node: 10 frames acknowledged, 44 frame starts
+20757380.00ns INFO     cocotb.regression                  test_can_j7.test_can_j7_tec passed
+20757380.00ns INFO     cocotb.regression                  running test_can_j7.test_can_j7_sample_point (2/2)
+                                                              Chip B lengthens its pulse on bus bit BIDX of A's frame by one clock per frame across
+24803580.00ns INFO     cocotb.tb2                         CANJ7 SP attempt 1: B pulse 120.0 clocks at the bus 280000.0 .. 2680000.0 ps after A's bit start (pin); A flag [], status 0x81, record 51 bits; chip A TEC 0 REC 0 state 0, rules TEC 0; predicted error 0
+25247780.00ns INFO     cocotb.tb2                         CANJ7 SP attempt 2: B pulse 121.0 clocks at the bus 280000.0 .. 2700000.0 ps after A's bit start (pin); A flag [], status 0x81, record 51 bits; chip A TEC 0 REC 0 state 0, rules TEC 0; predicted error 0
+25691980.00ns INFO     cocotb.tb2                         CANJ7 SP attempt 3: B pulse 122.0 clocks at the bus 280000.0 .. 2720000.0 ps after A's bit start (pin); A flag [], status 0x81, record 51 bits; chip A TEC 0 REC 0 state 0, rules TEC 0; predicted error 0
+26136180.00ns INFO     cocotb.tb2                         CANJ7 SP attempt 4: B pulse 123.0 clocks at the bus 280000.0 .. 2740000.0 ps after A's bit start (pin); A flag [], status 0x81, record 51 bits; chip A TEC 0 REC 0 state 0, rules TEC 0; predicted error 0
+26580380.00ns INFO     cocotb.tb2                         CANJ7 SP attempt 5: B pulse 124.0 clocks at the bus 280000.0 .. 2760000.0 ps after A's bit start (pin); A flag [], status 0x81, record 51 bits; chip A TEC 0 REC 0 state 0, rules TEC 0; predicted error 0
+27024580.00ns INFO     cocotb.tb2                         CANJ7 SP attempt 6: B pulse 125.0 clocks at the bus 280000.0 .. 2780000.0 ps after A's bit start (pin); A flag [], status 0x81, record 51 bits; chip A TEC 0 REC 0 state 0, rules TEC 0; predicted error 0
+27468780.00ns INFO     cocotb.tb2                         CANJ7 SP attempt 7: B pulse 126.0 clocks at the bus 280000.0 .. 2800000.0 ps after A's bit start (pin); A flag [], status 0x81, record 51 bits; chip A TEC 0 REC 0 state 0, rules TEC 0; predicted error 0
+27912980.00ns INFO     cocotb.tb2                         CANJ7 SP attempt 8: B pulse 127.0 clocks at the bus 280000.0 .. 2820000.0 ps after A's bit start (pin); A flag [], status 0x81, record 51 bits; chip A TEC 0 REC 0 state 0, rules TEC 0; predicted error 0
+28357180.00ns INFO     cocotb.tb2                         CANJ7 SP attempt 9: B pulse 128.0 clocks at the bus 280000.0 .. 2840000.0 ps after A's bit start (pin); A flag [], status 0x81, record 51 bits; chip A TEC 0 REC 0 state 0, rules TEC 0; predicted error 0
+28801380.00ns INFO     cocotb.tb2                         CANJ7 SP attempt 10: B pulse 129.0 clocks at the bus 280000.0 .. 2860000.0 ps after A's bit start (pin); A flag [], status 0x81, record 51 bits; chip A TEC 0 REC 0 state 0, rules TEC 0; predicted error 0
+29245580.00ns INFO     cocotb.tb2                         CANJ7 SP attempt 11: B pulse 130.0 clocks at the bus 280000.0 .. 2880000.0 ps after A's bit start (pin); A flag [], status 0x81, record 51 bits; chip A TEC 0 REC 0 state 0, rules TEC 0; predicted error 0
+29689780.00ns INFO     cocotb.tb2                         CANJ7 SP attempt 12: B pulse 131.0 clocks at the bus 280000.0 .. 2900000.0 ps after A's bit start (pin); A flag [], status 0x81, record 51 bits; chip A TEC 0 REC 0 state 0, rules TEC 0; predicted error 0
+30133980.00ns INFO     cocotb.tb2                         CANJ7 SP attempt 13: B pulse 132.0 clocks at the bus 280000.0 .. 2920000.0 ps after A's bit start (pin); A flag [], status 0x81, record 51 bits; chip A TEC 0 REC 0 state 0, rules TEC 0; predicted error 0
+30578180.00ns INFO     cocotb.tb2                         CANJ7 SP attempt 14: B pulse 133.0 clocks at the bus 280000.0 .. 2940000.0 ps after A's bit start (pin); A flag [], status 0x81, record 51 bits; chip A TEC 0 REC 0 state 0, rules TEC 0; predicted error 0
+31022380.00ns INFO     cocotb.tb2                         CANJ7 SP attempt 15: B pulse 134.0 clocks at the bus 280000.0 .. 2960000.0 ps after A's bit start (pin); A flag [], status 0x81, record 51 bits; chip A TEC 0 REC 0 state 0, rules TEC 0; predicted error 0
+31466580.00ns INFO     cocotb.tb2                         CANJ7 SP attempt 16: B pulse 135.0 clocks at the bus 280000.0 .. 2980000.0 ps after A's bit start (pin); A flag [], status 0x81, record 51 bits; chip A TEC 0 REC 0 state 0, rules TEC 0; predicted error 0
+31910780.00ns INFO     cocotb.tb2                         CANJ7 SP attempt 17: B pulse 136.0 clocks at the bus 280000.0 .. 3000000.0 ps after A's bit start (pin); A flag [], status 0x81, record 51 bits; chip A TEC 0 REC 0 state 0, rules TEC 0; predicted error 0
+32200780.00ns INFO     cocotb.tb2                         CANJ7 SP attempt 18: B pulse 137.0 clocks at the bus 280000.0 .. 3020000.0 ps after A's bit start (pin); A flag 22.03, status 0x85, record 20 bits; chip A TEC 8 REC 0 state 0, rules TEC 8; predicted error 1
+32376980.00ns INFO     cocotb.tb2                         CANJ7 SP attempt 19: B pulse 138.0 clocks at the bus 280000.0 .. 3040000.0 ps after A's bit start (pin); A flag 22.03, status 0x85, record 20 bits; chip A TEC 16 REC 0 state 0, rules TEC 16; predicted error 1
+32525380.00ns INFO     cocotb.tb2                         CANJ7 SP attempt 20: B pulse 139.0 clocks at the bus 280000.0 .. 3060000.0 ps after A's bit start (pin); A flag 22.03, status 0x85, record 20 bits; chip A TEC 24 REC 0 state 0, rules TEC 24; predicted error 1
+32701580.00ns INFO     cocotb.tb2                         CANJ7 SP attempt 21: B pulse 140.0 clocks at the bus 280000.0 .. 3080000.0 ps after A's bit start (pin); A flag 22.03, status 0x85, record 20 bits; chip A TEC 32 REC 0 state 0, rules TEC 32; predicted error 1
+32991980.00ns INFO     cocotb.tb2                         CANJ7 SP attempt 22: B pulse None clocks at the bus None .. None ps after A's bit start (pin); A flag [], status 0x81, record 51 bits; chip A TEC 31 REC 0 state 0, rules TEC 31; predicted error None
+33074360.00ns INFO     cocotb.tb2                         CANJ7 SP rows 22, B lengths 21, B map [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1], B threshold 137 clocks
+33074360.00ns INFO     cocotb.tb2                         CANJ7 SP: first length with a bit error 137.0 clocks (from the settings 137); B pulse starts at the bus [160000.0] ps after A's bit start at the bus; A reads the bus between 2880 and 2900 ns after its bit start at the bus (configured sample point 3000 ns after the bit start on A's TXD, 2880 ns at the bus; deciding read 3040 ns after the bit start on the pin, predicted first length 137.0); A's TXD edges within 0.00 clocks of its bit grid; prediction mismatches []
+33108580.00ns INFO     cocotb.regression                  test_can_j7.test_can_j7_sample_point passed
+33108580.00ns INFO     cocotb.regression                  **********************************************************************************************
+                                                          ** TEST                                  STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **********************************************************************************************
+                                                          ** test_can_j7.test_can_j7_tec            PASS    20757380.00         966.40      21479.16  **
+                                                          ** test_can_j7.test_can_j7_sample_point   PASS    12351200.00         645.84      19124.33  **
+                                                          **********************************************************************************************
+                                                          ** TESTS=2 PASS=2 FAIL=0 SKIP=0                   33108580.00        1612.28      20535.19  **
+                                                          **********************************************************************************************
+make[1]: Leaving directory '/home/th/jane_sim/runs/newfw_sub2/mods/test_can_j7/test'

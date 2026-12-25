@@ -1,0 +1,25 @@
+<!-- 블라인드 4 차의 경계·모델 시험 64 개를 v2 와 v4 에서 시험 하나씩 한 번 돌리는 등록 (sub2, 2026-12-23 21:44:08 KST, 결과 전) -->
+# PREREG: 4 차의 경계·모델 시험 64 개, v2 와 v4
+
+## 왜
+지휘의 결정입니다. 48 파일은 v4 문서 가지에 들어가고, 그 파일이 담은 과제 세션의 시험 64 개는 v2 에서 통과한 기록이 세션의 out/ 에만 있고 증거 폴더에는 없습니다. 그래서 v2 와 v4 둘 다에서 한 번씩 같은 등록으로 돌립니다. r3_full 의 ADD4(같은 64 개를 v4 에서 모듈째)는 이 등록으로 바꾸었고, 그 일곱 run 은 시작 전에 r3_full 의 줄에서 뺐습니다(q/claim 에 withheld).
+
+## 트리
+- v4: eb4ff994(v4/r3-blind-20261224, 1eecfff2 + 48 파일). src 8c316b21, test 9e81786c, firmware bea33a94.
+- v2: bb5418bd(v2/docs-wip-20261222 의 HEAD, 21:31). src a3aca5e2, test 35a59af4, firmware 5df712c7. 48 파일의 blob 이 eb4ff994 와 같음을 확인했습니다.
+- 세 PC 의 사본 해시를 시작 전에 커밋과 맞췄습니다(src, test, firmware, tools, spec, macro).
+
+## 대상과 기대
+- 모듈 일곱 개(test_amiga_kbd_edge 10, test_cbm_iec_edge 13, test_ds1302_edge 8, test_hdq_ext 10, test_hdq_model 3, test_mbus_edge 13, test_x10_tw523_edge 7)의 시험 64 개를 v2 와 v4 에서 하나씩, 모두 128 job 입니다(jobs.tsv). make 인자는 COCOTB_TEST_MODULES=<모듈> COCOTB_TESTCASE=<시험>, test/Makefile 입니다.
+- 기대(expected.tsv): 모두 통과입니다. 기본으로 건너뛰는 시험은 test_cbm_iec_edge_debug 하나(환경 변수 CBM_IEC_CASE 가 없으면 skip)이고, 그 job 은 skip 1 이 기대입니다. 과제 세션의 v2 결과(2defe61f 의 heldout/r4 result 문서)는 참고 열로만 둡니다.
+
+## 실행
+- r3_full 의 run 이 모두 자리를 잡은 뒤에만 시작합니다(가장 낮은 순위). 자리는 r3_full/slots.conf 의 수에서 그 PC 에서 도는 r3_full run 수를 뺀 만큼이고, 같은 상한(fpga-work vvp 9 미만·부하 40 미만, taehyun 합 8 미만, linux-mini 합 16 미만)과 PAUSE 파일을 따릅니다. 분배기 x64_dispatch.sh.
+- 결과 없이 끊긴 job 은 다시 돌리고 적습니다. FAIL 은 다시 돌려 덮지 않습니다.
+
+## 판정
+- job 마다: 기대가 pass 면 시험 1, 통과 1, FAIL 0, rc 0. 기대가 skip 이면 시험 1, skip 1, FAIL 0. 128 개 모두 맞으면 PASS 입니다. v2 와 v4 를 따로도 적습니다.
+- r3_full 의 판정 2' 와 같은 방법으로 FWLOAD 줄을 봅니다(v4 만, v2 의 peasm 에는 그 줄이 없음).
+
+## 예측
+- 128 개 모두 기대대로입니다. v4 는 새 기능을 쓰지 않는 펌웨어에서 v2 와 순차 등가이고, 시험과 펌웨어 파일은 두 트리에서 같습니다.

@@ -1,0 +1,36 @@
+{
+  "run": "board_k2_four_harts_0eeefc8d_20261123",
+  "claims": [
+    "C7"
+  ],
+  "proves": "Four harts of the submitted RTL (src/ 333edc3a, bit 0eeefc8d) run at once on the ZCU104 (SPI master through the shift unit, UART, WS2812, DShot600) and each protocol decodes to the values sent in all 100 repetitions; each hart alone equals the time-stamped simulation in 100 of 100; run together, the relative phase of the harts is one of two states and the joint captures differ from the prediction (FOUR_JUDGE DIFFERS).",
+  "date": "2026-11-23T14:40:55+09:00 to 2026-11-23T14:41:34+09:00",
+  "commit": {
+    "id": "1e3d2ee",
+    "branch": "int8_su_tests",
+    "note": "bit 0eeefc8d built from a worktree of e28ae09 (src/ 333edc3a), loop mode (PADS bit 16). four_board.py, four_seq.py, four_decode.py, judge_four.py, images.json (sha256 79af80cc) and prediction_four_20261123.json of fpga/zcu104_demo/four_harts (5df1950), stamped 14:39 KST (1e3d2ee) and frozen before the run; the copies run are byte for byte those files. Prepared by sub3, run by the director's session."
+  },
+  "artifact": {
+    "kind": "FPGA bitstream",
+    "file": "02_FPGA_BUILD/zcu104_demo_int8su_spis_e28ae09/zcu104_demo.bit",
+    "md5": "0eeefc8d7c914201bb3085b476621719",
+    "sha256": "e722247ddf42f37734acbc5419a428047743c3790c87b49c6b4304283a3df235"
+  },
+  "result": {
+    "summary": "FOUR_JUDGE DIFFERS (frozen judge_four.py, --min-repeat 100): 100 complete repetitions of 8 runs, 2 equal to the prediction in all runs. solo_spi, solo_uart, solo_ws2812, solo_dshot: 100 of 100 equal, one capture each. joint_a 51, joint_b 43, ctl_nop_b 48, joint_a_again 54 of 100 equal; each joint run takes one of two captures (first difference in repetition 0 at entry 130 of joint_a). In every repetition: 512 entries, capture stopped by itself, no late flag, and SPI MOSI 3c a5 0f f0 55 aa 81 7e, UART 4hrt, WS2812 10 80 01 a5 3c 0f (16/32 clock highs, 64 clock bits), DShot 82c6 (32/62, 84) decoded. joint_a_again equal to joint_a in 53, the nop control moving the DShot edges by 2 clocks in 73 (0 in 27).",
+    "pass": 596,
+    "fail": 204
+  },
+  "reproduce": "xz -dk evidence/board_k2_four_harts_0eeefc8d_20261123/four_board.log.xz; python3 fpga/zcu104_demo/four_harts/judge_four.py evidence/board_k2_four_harts_0eeefc8d_20261123/four_board.log (prints judge.txt). Board: fpga/zcu104_demo/four_harts/README.md, Board. Simulation: from test/, make -B NODUMP=1 COCOTB_TEST_MODULES=test_four_board.",
+  "notes": "pass and fail count the 800 runs (100 repetitions of 8) equal and not equal to the prediction entry for entry. The board log is packed with xz (MD5 of the text: cb1956a4). The cause of the two joint states is not known at this commit (being looked into); the documents make no claim from this run. The board clock in the log's start_utc is not set (2021); times are PC times (KST).",
+  "files": {
+    "board_k2_four_harts_0eeefc8d_20261123/bitstream.sha256": "2322aba27c4a21f07475c2065f5ed7caaf298d715dcdf1150de45ea1b95eaae4",
+    "board_k2_four_harts_0eeefc8d_20261123/built_from.txt": "c5b30b125460e9568eea181eea666acb95ac07e0c4b0eed16fd3ed122a30835c",
+    "board_k2_four_harts_0eeefc8d_20261123/four_board.log.xz": "60df650d5e400b7bb28b0ec5a218b4885cd0829a2924d820e5bdf49cb86a24d5",
+    "board_k2_four_harts_0eeefc8d_20261123/judge.txt": "71b9d62e60d900a328dc5a492ebe42611535fe95fc70d0ced1ee6591457caec0",
+    "board_k2_four_harts_0eeefc8d_20261123/logs/board_stdout.txt": "0757303d0ffa6bc2a9bf9a63eaa025d125c81b1a62be9d8c896b67650895bc5d",
+    "board_k2_four_harts_0eeefc8d_20261123/logs/run_time.txt": "6c2a21c3f6eeb7b74e36f5bae0a11dceeec4aa5ab2e6d1795af32f2ad2546989",
+    "board_k2_four_harts_0eeefc8d_20261123/summary.md": "aaac75eaaac7dea6f8b1130a91f60e3c3dbf5801310a361d345c74feafb6da9a"
+  },
+  "outside": []
+}

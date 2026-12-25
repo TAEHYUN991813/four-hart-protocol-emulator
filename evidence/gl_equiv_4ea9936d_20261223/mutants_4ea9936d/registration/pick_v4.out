@@ -1,0 +1,17 @@
+tie_uo2            (2, 'wire13212', 'sg13cmos5l_buf_4') (buf driving uo_out[2])
+tie_pinoe0_d       [('_45422_', 'sg13cmos5l_dfrbpq_1')] FF with Q u_core.oeA[0]
+tie_rsts_d         [('_44955_', 'sg13cmos5l_dfrbpq_2')] FF with Q rst_s
+nand_nor_st4       (4, '_40776_', 'sg13cmos5l_nand2_1') D of state[4] _00163_
+swap_st4           (2, '_41131_', 'sg13cmos5l_a22oi_1') 
+nor_nand_uo6       (4, '_39462_', 'sg13cmos5l_nor2_1') D of gpo[4] FF _48555_ (nearest FF of uo_out[6]) net _03529_
+nor_nand_uo6_portcone None from the uo_out[6] port, as cand.txt line 64 of d5e01a4c
+swap_txsr0         (4, '_25062_', 'sg13cmos5l_o21ai_1') D of u_host.tx_sr[0]
+swap_gpo           (3, '_22619_', 'sg13cmos5l_o21ai_1') D of gpo[0] FF _48551_ (nearest FF of uo_out[2]) net _02962_
+swap_paddr0        (4, '_24273_', 'sg13cmos5l_o21ai_1') u_prog.u_sram A_ADDR[0] net \u_prog.sram_addr[0]
+swap_p1addr0       None u_prog1.u_sram A_ADDR[0] net \u_prog1.sram_addr[0]
+xor_xnor_capaddr0  (2, '_26141_', 'sg13cmos5l_xor2_1') u_capmem.u_sram A_ADDR[0] net \u_capmem.sram_addr[0]
+swap_capwe         (4, '_38503_', 'sg13cmos5l_o21ai_1') u_capmem.u_sram A_WEN net \u_capmem.sram_we
+swap_shmaddr0      (8, '_23186_', 'sg13cmos5l_a21oi_1') u_shm.u_sram.u_sram A_ADDR[0] net \u_shm.u_sram.sram_addr[0]
+swap_shmwe         (8, '_22620_', 'sg13cmos5l_nand2b_1') u_shm.u_sram.u_sram A_WEN net \u_shm.u_sram.sram_we
+and_or_shm1we      (5, '_43019_', 'sg13cmos5l_and3_1') u_shm1.u_sram.u_sram A_WEN net \u_shm1.u_sram.sram_we
+SUBST swap_p1addr0 nearest A1/B1 cell: (2, '_39965_', 'sg13cmos5l_o21ai_1') {'B1': '_07265_', 'Y': '\\u_prog1.addr[0]', 'A1': 'net14851', 'A2': '_07262_'}

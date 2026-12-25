@@ -1,0 +1,107 @@
+; Amiga 키보드 링크의 키보드 역할: 전원 투입 동기, 코드 전송, 핸드셰이크 대기, 시간 초과 뒤 재동기를 하는 펌웨어
+; SPDX-License-Identifier: Apache-2.0
+; Source: Amiga Hardware Reference Manual, 3rd ed., Appendix G (pp. 357 to 360).
+; P0 = KCLK, P1 = KDAT, both open drain (low or released). Hart 0 of one core.
+; Host to chip: n, n codes of the keys held at power-up, then codes; bit 7 = up/down flag.
+; 1 tick = 40 ns.
+;
+; r0 bits on their way, inverted (0 = KDAT low = 1)   r4 held keys still to send
+; r1 bit and loop counter                             r5 scratch
+; r2 the code being sent                              r6 1 while a resync bit is out
+; r3 milliseconds of the time-out left, scratch       r7 $F9 codes owed before r2 goes out
+
+.equ TOUT_MS, 143       ; handshake time-out from the last clock (p. 359)
+.equ KCLK, 0
+.equ KDAT, 1
+.equ T20, 500           ; 20 us: set-up, KCLK low, hold (p. 358)
+.equ MS_H, 0x61         ; 1 ms = 25,000 ticks: 24,996 = 0x61A4 and 4 ticks from one period to
+.equ MS_L, 0xA4         ; the next (the timer stops when a waitp.to gives up)
+
+; ---- the order of the codes (p. 360)
+        ldi r7, 0               ; no $F9 after the sync of a power-up
+        ldi r2, 0xFD
+        call resync             ; 1 bits until a handshake comes, then $FD
+        rxb r4
+held:   addi r4, -1             ; C = 0: r4 was 0
+        jnc term
+        rxb r2
+        call xmit
+        jmp held
+term:   ldi r2, 0xFE
+        call xmit
+main:   rxb r2
+        call xmit
+        jmp main
+
+; ---- send r2, come back when its handshake has come
+xmit:   ldi r7, 0
+code:   mov r0, r2
+        cmpi r7, 0
+        jz pack
+        ldi r0, 0xF9            ; "lost sync" goes first (p. 359)
+pack:   shl r0                  ; rotate left by one: 6-5-4-3-2-1-0-7 (p. 357)
+        ldi r3, 0
+        adc r0, r3
+        ldi r3, 0xFF
+        xor r0, r3              ; KDAT is active low (p. 358)
+        ldi r1, 8
+        ldi r6, 0
+idle:   waitp KDAT, 1           ; both lines high before a transmission (p. 357), here for 20 us
+        waitp KCLK, 1
+        tset T20
+        waitp2.to KDAT, 0, KCLK, 0
+        jnz idle
+go:     tset T20
+bit:    shout.od r0, KDAT
+        twait
+        low KCLK
+        twait
+        rel KCLK
+        djnz r1, more
+
+; ---- the last clock is over: the time-out runs from here
+        ldi r3, MS_H
+        ldi r5, MS_L
+        tsetr r3, r5
+        ldi r3, TOUT_MS
+        mov r5, r0              ; r0 is back in place: bit 0 went out last
+        shr r5
+        jc wait                 ; last bit 0: KDAT is released, a handshake shows at once
+        ldi r1, 245             ; last bit 1: hold it, 500 ticks from rel KCLK to rel KDAT
+hold:   nop
+        djnz r1, hold
+        rel KDAT
+        ldi r1, 8               ; still low 0.9 us later: a handshake that began before the release
+rise:   shin r5, KDAT
+        jnz wait
+        djnz r1, rise
+        jmp shake
+more:   twait
+        jmp bit
+
+wait:   waitp.to KDAT, 0        ; Z = 0: the handshake
+        jnz shake
+        ldi r0, MS_H
+        ldi r5, MS_L
+        tsetr r0, r5
+        djnz r3, wait
+        cmpi r6, 0              ; time-out
+        jnz again
+        addi r7, 1              ; of a code: one $F9 more before it goes out again
+again:  ldi r6, 1
+        ldi r0, 0
+        ldi r1, 1
+        jmp go                  ; both lines have been high all the time
+
+resync: ldi r6, 1               ; first 1 bit of a power-up
+        ldi r0, 0
+        ldi r1, 1
+        jmp idle
+
+shake:  cmpi r6, 0
+        jnz code                ; in sync again: the $F9 owed, then the code
+        cmpi r7, 0
+        jz done
+        addi r7, -1
+        jmp code
+done:   ret

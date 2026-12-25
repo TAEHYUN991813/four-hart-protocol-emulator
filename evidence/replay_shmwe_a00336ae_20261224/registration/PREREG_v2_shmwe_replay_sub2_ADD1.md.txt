@@ -1,0 +1,8 @@
+<!-- v2 swap_shmwe 재생 등록의 덧붙임 ADD1: 대조를 더함 (sub2, 2026-12-24 00:57:09 KST; identity, swap_txsr0, swap_shmwe 의 결과를 본 뒤, 더한 두 대조의 결과는 없을 때) -->
+# ADD1: v2 재생 대조 둘을 더함
+
+- 본 결과(v2 test_shm_host_read_ahead 입력 332,799 step): identity(a5c48762, netlist a00336ae) bad 0, cons 0. swap_txsr0(2beee742, netlist debb6e72 = v2 실행과 같음) bad 0, cons 0. swap_shmwe(eb79d80c, netlist 87db886e = v2 실행과 같음) bad 첫 1 은 step 733, 1 인 step 5,826, cons 0.
+- 등록대로 swap_txsr0 대조가 0 이므로 swap_shmwe 의 결과는 지금 어느 쪽으로도 세지 않습니다.
+- swap_txsr0 가 0 인 까닭으로 보는 것: v4 에서 이 변이가 1 을 보인 입력은 DATA_RD(더미 바이트 읽기) 명령을 쓴 시험이었고, v2 의 이 시험에는 그 명령이 없습니다. 확인하지 않은 짐작이므로 아래 대조로 대신합니다.
+- 더하는 대조(둘 다 v2 실행에서 KILLED-CEX, 이 입력이 반드시 지나는 경로): swap_paddr0(_38714_, u_prog.u_sram 의 A_ADDR[0] 앞, 코어 0 이 명령을 읽음, dump 에서 u_prog 의 A_DOUT 이 113,881 번 바뀜), swap_shmaddr0(_24282_, u_shm.u_sram.u_sram 의 A_ADDR[0] 앞, v2 에서 frame 9 반례). 같은 방법(formal_replay 사본)으로 miter 를 만들고 같은 입력 열(그 miter 의 번호표로 다시 만듦)로 재생합니다. 변이 netlist md5 는 v2 실행의 mutation.txt 와 비교합니다.
+- 판단: 더한 둘 가운데 하나라도 bad 가 1(그 step 까지 cons 0)이면 이 입력에서 재생기가 다름을 본다고 보고, swap_shmwe 의 결과(step 733)를 리셋부터의 반례로 적습니다. 둘 다 0 이면 swap_shmwe 의 결과를 세지 않습니다. 어느 쪽이든 v2 의 스크립트 판정(KILLED-UNDECIDED)은 그대로 둡니다.

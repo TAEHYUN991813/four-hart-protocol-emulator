@@ -1,0 +1,17 @@
+{
+ "module": "test_tm1638",
+ "about": "planted bugs of firmware/tm1638.pe (blind-3 task 6); run with TM1638_FW=<copy>",
+ "controls": [
+  {"name": "write_msb_first", "file": "firmware/tm1638.pe",
+   "old": "        shout.lsb r1, DIO\n", "new": "        shout r1, DIO\n",
+   "tests": ["test_tm1638_display"]},
+  {"name": "twait_1200ns", "file": "firmware/tm1638.pe",
+   "old": "        rel DIO\n        twait\n        twait\n        ldi r2, BUF\n",
+   "new": "        rel DIO\n        ldi r2, BUF\n",
+   "tests": ["test_tm1638_keys"]},
+  {"name": "key_bit_read_after_fall", "file": "firmware/tm1638.pe",
+   "old": "        low CLK\n        twait\n        high CLK\n        shin.lsb r1, DIO\n",
+   "new": "        low CLK\n        shin.lsb r1, DIO\n        twait\n        high CLK\n",
+   "tests": ["test_tm1638_slow_dio"]}
+ ]
+}

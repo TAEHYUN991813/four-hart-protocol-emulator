@@ -1,0 +1,1795 @@
+
+****** Vivado v2023.1.1 (64-bit)
+  **** SW Build 3900603 on Fri Jun 16 19:30:25 MDT 2023
+  **** IP Build 3900379 on Sat Jun 17 05:28:05 MDT 2023
+  **** SharedData Build 3899622 on Fri Jun 16 03:34:24 MDT 2023
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2023 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source source_scratch/zcu104_demo/scripts/build.tcl
+# set HERE [file normalize [file join [file dirname [info script]] ..]]
+# set WT   [file normalize [lindex $argv 0]]
+# set_param general.maxThreads 2   ;
+# set OUT  [file normalize [lindex $argv 1]]
+# file mkdir $OUT
+# set_param board.repoPaths [list <home>/11_QSPI_debug/00_COMMON/02_BOARD_FILES]
+# create_project -force prj [file join $OUT prj] -part xczu7ev-ffvc1156-2-e
+create_project: Time (s): cpu = 00:00:05 ; elapsed = 00:00:09 . Memory (MB): peak = 1313.176 ; gain = 28.023 ; free physical = 65136 ; free virtual = 95713
+# set_property board_part xilinx.com:zcu104:part0:1.1 [current_project]
+WARNING: [Board 49-151] The current board 'xilinx.com::zcu104:1.1' is from a local repo. The vivado install has a corresponding board with version greater than or equal to the local repo board. Please use boards from vivado install to avoid any upgrade/migrate issues
+# add_files [lsearch -all -inline -not [glob [file join $WT src *.v]] *RM_IHPSG13_*]
+# add_files [glob [file join $WT fpga common RM_IHPSG13_*_fpga.v]]
+# add_files [glob [file join $HERE rtl *.v]]
+# set fi [open [file join $WT src config.json] r];
+# set cfg [read $fi];
+# close $fi
+# set defs {}
+# if {[regexp {"VERILOG_DEFINES"\s*:\s*\[([^\]]*)\]} $cfg -> lst]} {
+#     foreach d [regexp -all -inline {"[^"]+"} $lst] {
+#         set d [string trim $d \"]
+#         if {$d ne "PE_DLY_CELLS"} { lappend defs $d }
+#     }
+# }
+# puts "CHIP DEFINES {$defs}"
+CHIP DEFINES {}
+# if {[llength $defs]} { set_property verilog_define $defs [current_fileset] }
+# update_compile_order -fileset sources_1
+# create_bd_design zcu104_demo_ps
+Wrote  : <<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.srcs/sources_1/bd/zcu104_demo_ps/zcu104_demo_ps.bd> 
+# set ps [create_bd_cell -type ip -vlnv xilinx.com:ip:zynq_ultra_ps_e zynq_ultra_ps_e_0]
+# apply_bd_automation -rule xilinx.com:bd_rule:zynq_ultra_ps_e -config {apply_board_preset "1"} $ps
+INFO: [PSU-1]  DP_AUDIO clock source: RPLL is also being used by other peripheral clocks. Their outputs may get impacted if any driver changes DP_AUDIO PLL source to support runtime audio change 
+# set_property -dict [list \
+#     CONFIG.PSU__USE__M_AXI_GP0 {1} CONFIG.PSU__MAXIGP0__DATA_WIDTH {128} \
+#     CONFIG.PSU__USE__M_AXI_GP1 {0} CONFIG.PSU__USE__M_AXI_GP2 {0} \
+#     CONFIG.PSU__FPGA_PL0_ENABLE {1} CONFIG.PSU__CRL_APB__PL0_REF_CTRL__FREQMHZ {100} \
+# ] $ps
+INFO: [PSU-1]  DP_AUDIO clock source: RPLL is also being used by other peripheral clocks. Their outputs may get impacted if any driver changes DP_AUDIO PLL source to support runtime audio change 
+# set_property -dict [list \
+#     CONFIG.PSU__SPI0__PERIPHERAL__ENABLE {1} CONFIG.PSU__SPI0__PERIPHERAL__IO {EMIO} \
+#     CONFIG.PSU__I2C0__PERIPHERAL__ENABLE {1} CONFIG.PSU__I2C0__PERIPHERAL__IO {EMIO} \
+#     CONFIG.PSU__CAN0__PERIPHERAL__ENABLE {1} CONFIG.PSU__CAN0__PERIPHERAL__IO {EMIO} \
+# ] $ps
+INFO: [PSU-1]  DP_AUDIO clock source: RPLL is also being used by other peripheral clocks. Their outputs may get impacted if any driver changes DP_AUDIO PLL source to support runtime audio change 
+# set sc [create_bd_cell -type ip -vlnv xilinx.com:ip:smartconnect smartconnect_0]
+# set_property -dict [list CONFIG.NUM_SI {1} CONFIG.NUM_MI {1}] $sc
+INFO: [IP_Flow 19-5107] Inferred bus interface 'clk_i' of definition 'xilinx.com:signal:clock:1.0' (from X_INTERFACE_INFO parameter from HDL file).
+INFO: [IP_Flow 19-5107] Inferred bus interface 'clk_i' of definition 'xilinx.com:signal:clock:1.0' (from 'X_INTERFACE_INFO' attribute).
+INFO: [IP_Flow 19-5107] Inferred bus interface 'rstn_i' of definition 'xilinx.com:signal:reset:1.0' (from X_INTERFACE_INFO parameter from HDL file).
+INFO: [IP_Flow 19-5107] Inferred bus interface 'rstn_i' of definition 'xilinx.com:signal:reset:1.0' (from 'X_INTERFACE_INFO' attribute).
+INFO: [IP_Flow 19-5107] Inferred bus interface 'S_AXI' of definition 'xilinx.com:interface:aximm:1.0' (from X_INTERFACE_INFO parameter from HDL file).
+INFO: [IP_Flow 19-5107] Inferred bus interface 'S_AXI' of definition 'xilinx.com:interface:aximm:1.0' (from 'X_INTERFACE_INFO' attribute).
+INFO: [IP_Flow 19-4728] Bus Interface 'clk_i': Added interface parameter 'ASSOCIATED_RESET' with value 'rstn_i'.
+INFO: [IP_Flow 19-4728] Bus Interface 'clk_i': Added interface parameter 'ASSOCIATED_BUSIF' with value 'S_AXI'.
+INFO: [IP_Flow 19-4728] Bus Interface 'rstn_i': Added interface parameter 'POLARITY' with value 'ACTIVE_LOW'.
+WARNING: [IP_Flow 19-11770] Clock interface 'clk_i' has no FREQ_HZ parameter.
+WARNING: [IP_Flow 19-3157] Bus Interface 'rstn_i': Bus parameter POLARITY is ACTIVE_LOW but port 'rstn_i' is not *resetn - please double check the POLARITY setting.
+# set q [create_bd_cell -type module -reference pe_demo_axi pe_host]
+# set clk [create_bd_port -dir I -type clk -freq_hz 50000000 aclk]
+# set aresetn [create_bd_port -dir I -type rst aresetn]
+# set_property CONFIG.POLARITY {ACTIVE_LOW} $aresetn
+# connect_bd_net $clk [get_bd_pins $ps/maxihpm0_fpd_aclk] [get_bd_pins $sc/aclk] [get_bd_pins $q/clk_i]
+# connect_bd_net $aresetn [get_bd_pins $sc/aresetn] [get_bd_pins $q/rstn_i]
+# connect_bd_intf_net [get_bd_intf_pins $ps/M_AXI_HPM0_FPD] [get_bd_intf_pins $sc/S00_AXI]
+# connect_bd_intf_net [get_bd_intf_pins $sc/M00_AXI] [get_bd_intf_pins $q/S_AXI]
+# foreach pin [get_bd_pins -of_objects $q] {
+#     set name [get_property NAME $pin]
+#     if {$name in {clk_i rstn_i} || [string match s_axi_* $name]} { continue }
+#     set left [get_property LEFT $pin]
+#     if {$left ne ""} {
+#         set port [create_bd_port -dir [get_property DIR $pin] -from $left -to [get_property RIGHT $pin] $name]
+#     } else {
+#         set port [create_bd_port -dir [get_property DIR $pin] $name]
+#     }
+#     connect_bd_net $port $pin
+# }
+# foreach name {emio_spi0_sclk_o emio_spi0_sclk_t emio_spi0_sclk_i emio_spi0_m_o emio_spi0_mo_t emio_spi0_m_i
+#               emio_spi0_ss_o_n emio_spi0_ss_n_t emio_spi0_ss_i_n emio_spi0_s_i
+#               emio_i2c0_scl_o emio_i2c0_scl_t emio_i2c0_scl_i emio_i2c0_sda_o emio_i2c0_sda_t emio_i2c0_sda_i
+#               emio_can0_phy_tx emio_can0_phy_rx} {
+#     set pin [get_bd_pins $ps/$name]
+#     if {$pin eq ""} { puts "EMIO PIN MISSING $name"; exit 1 }
+#     connect_bd_net [create_bd_port -dir [get_property DIR $pin] $name] $pin
+# }
+WARNING: [BD 41-1306] The connection to interface pin </zynq_ultra_ps_e_0/emio_spi0_sclk_o> is being overridden by the user with net <zynq_ultra_ps_e_0_emio_spi0_sclk_o>. This pin will not be connected as a part of interface connection <SPI_0>.
+WARNING: [BD 41-1306] The connection to interface pin </zynq_ultra_ps_e_0/emio_spi0_sclk_t> is being overridden by the user with net <zynq_ultra_ps_e_0_emio_spi0_sclk_t>. This pin will not be connected as a part of interface connection <SPI_0>.
+WARNING: [BD 41-1306] The connection to interface pin </zynq_ultra_ps_e_0/emio_spi0_sclk_i> is being overridden by the user with net <emio_spi0_sclk_i_1>. This pin will not be connected as a part of interface connection <SPI_0>.
+WARNING: [BD 41-1306] The connection to interface pin </zynq_ultra_ps_e_0/emio_spi0_m_o> is being overridden by the user with net <zynq_ultra_ps_e_0_emio_spi0_m_o>. This pin will not be connected as a part of interface connection <SPI_0>.
+WARNING: [BD 41-1306] The connection to interface pin </zynq_ultra_ps_e_0/emio_spi0_mo_t> is being overridden by the user with net <zynq_ultra_ps_e_0_emio_spi0_mo_t>. This pin will not be connected as a part of interface connection <SPI_0>.
+WARNING: [BD 41-1306] The connection to interface pin </zynq_ultra_ps_e_0/emio_spi0_m_i> is being overridden by the user with net <emio_spi0_m_i_1>. This pin will not be connected as a part of interface connection <SPI_0>.
+WARNING: [BD 41-1306] The connection to interface pin </zynq_ultra_ps_e_0/emio_spi0_ss_o_n> is being overridden by the user with net <zynq_ultra_ps_e_0_emio_spi0_ss_o_n>. This pin will not be connected as a part of interface connection <SPI_0>.
+WARNING: [BD 41-1306] The connection to interface pin </zynq_ultra_ps_e_0/emio_spi0_ss_n_t> is being overridden by the user with net <zynq_ultra_ps_e_0_emio_spi0_ss_n_t>. This pin will not be connected as a part of interface connection <SPI_0>.
+WARNING: [BD 41-1306] The connection to interface pin </zynq_ultra_ps_e_0/emio_spi0_ss_i_n> is being overridden by the user with net <emio_spi0_ss_i_n_1>. This pin will not be connected as a part of interface connection <SPI_0>.
+WARNING: [BD 41-1306] The connection to interface pin </zynq_ultra_ps_e_0/emio_spi0_s_i> is being overridden by the user with net <emio_spi0_s_i_1>. This pin will not be connected as a part of interface connection <SPI_0>.
+WARNING: [BD 41-1306] The connection to interface pin </zynq_ultra_ps_e_0/emio_i2c0_scl_o> is being overridden by the user with net <zynq_ultra_ps_e_0_emio_i2c0_scl_o>. This pin will not be connected as a part of interface connection <IIC_0>.
+WARNING: [BD 41-1306] The connection to interface pin </zynq_ultra_ps_e_0/emio_i2c0_scl_t> is being overridden by the user with net <zynq_ultra_ps_e_0_emio_i2c0_scl_t>. This pin will not be connected as a part of interface connection <IIC_0>.
+WARNING: [BD 41-1306] The connection to interface pin </zynq_ultra_ps_e_0/emio_i2c0_scl_i> is being overridden by the user with net <emio_i2c0_scl_i_1>. This pin will not be connected as a part of interface connection <IIC_0>.
+WARNING: [BD 41-1306] The connection to interface pin </zynq_ultra_ps_e_0/emio_i2c0_sda_o> is being overridden by the user with net <zynq_ultra_ps_e_0_emio_i2c0_sda_o>. This pin will not be connected as a part of interface connection <IIC_0>.
+WARNING: [BD 41-1306] The connection to interface pin </zynq_ultra_ps_e_0/emio_i2c0_sda_t> is being overridden by the user with net <zynq_ultra_ps_e_0_emio_i2c0_sda_t>. This pin will not be connected as a part of interface connection <IIC_0>.
+WARNING: [BD 41-1306] The connection to interface pin </zynq_ultra_ps_e_0/emio_i2c0_sda_i> is being overridden by the user with net <emio_i2c0_sda_i_1>. This pin will not be connected as a part of interface connection <IIC_0>.
+WARNING: [BD 41-1306] The connection to interface pin </zynq_ultra_ps_e_0/emio_can0_phy_tx> is being overridden by the user with net <zynq_ultra_ps_e_0_emio_can0_phy_tx>. This pin will not be connected as a part of interface connection <CAN_0>.
+WARNING: [BD 41-1306] The connection to interface pin </zynq_ultra_ps_e_0/emio_can0_phy_rx> is being overridden by the user with net <emio_can0_phy_rx_1>. This pin will not be connected as a part of interface connection <CAN_0>.
+# assign_bd_address
+Slave segment '/pe_host/S_AXI/reg0' is being assigned into address space '/zynq_ultra_ps_e_0/Data' at <0xA000_0000 [ 4K ]>.
+# set seg [get_bd_addr_segs -of_objects [get_bd_addr_spaces $ps/Data]]
+# set_property offset 0xA0000000 $seg
+# set_property range 4K $seg
+# puts "S_AXI SEG [get_property NAME $seg] offset [get_property offset $seg]"
+S_AXI SEG SEG_pe_host_reg0 offset 0x00A0000000
+# validate_bd_design
+INFO: [PSU-1]  DP_AUDIO clock source: RPLL is also being used by other peripheral clocks. Their outputs may get impacted if any driver changes DP_AUDIO PLL source to support runtime audio change 
+INFO: [BD 5-943] Reserving offset range <0xA000_0000 [ 4K ]> from slave interface '/smartconnect_0/S00_AXI' to master interface '/smartconnect_0/M00_AXI'. This will be used by smartconnect on path for routing.
+INFO: [xilinx.com:ip:smartconnect:1.0-1] zcu104_demo_ps_smartconnect_0_0: SmartConnect zcu104_demo_ps_smartconnect_0_0 is in Low-Area Mode.
+WARNING: [xilinx.com:ip:smartconnect:1.0-1] zcu104_demo_ps_smartconnect_0_0: IP zcu104_demo_ps_smartconnect_0_0 is configured in Low-area mode as all propagated traffic is low-bandwidth (AXI4LITE). SI S00_AXI has property HAS_BURST == 1. WRAP bursts are not supported in Low-area mode and will result in DECERR if received.
+WARNING: [xilinx.com:ip:smartconnect:1.0-1] zcu104_demo_ps_smartconnect_0_0: If WRAP transactions are required then turn off Low-area mode using ADVANCED_PROPERTIES. Execute following: set_property CONFIG.ADVANCED_PROPERTIES {__experimental_features__ {disable_low_area_mode 1}} [get_bd_cells /zcu104_demo_ps_smartconnect_0_0]
+# save_bd_design
+Wrote  : <<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.srcs/sources_1/bd/zcu104_demo_ps/zcu104_demo_ps.bd> 
+# set bd_file [get_files zcu104_demo_ps.bd]
+# set_property synth_checkpoint_mode Singular $bd_file
+# generate_target all $bd_file
+INFO: [BD 41-1662] The design 'zcu104_demo_ps.bd' is already validated. Therefore parameter propagation will not be re-run.
+Verilog Output written to : <work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.gen/sources_1/bd/zcu104_demo_ps/synth/zcu104_demo_ps.v
+Verilog Output written to : <work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.gen/sources_1/bd/zcu104_demo_ps/sim/zcu104_demo_ps.v
+Verilog Output written to : <work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.gen/sources_1/bd/zcu104_demo_ps/hdl/zcu104_demo_ps_wrapper.v
+INFO: [xilinx.com:ip:zynq_ultra_ps_e:3.5-0] zcu104_demo_ps_zynq_ultra_ps_e_0_0: 
+Changes in your design (including the PCW configuration settings) are not automatically exported from Vivado to Xilinx's SDK, Petalinux or Yocto.
+This is by design to avoid disrupting existing embedded development efforts. To have any changes of your design taking effect in the embedded software flow please export your
+design by going through Vivado's main menu, click on File, then Export finally select Export Hardware, please ensure you click on the Include BitStream option.
+The auto-generated HDF file is all you need to import in Xilinx's SDK, Petalinux or Yocto for your changes to be reflected in the Embedded Software Flow.
+For more information, please consult PG201, section: Exporting PCW Settings to Embedded Software Flows
+INFO: [PSU-0] Address Range of DDR (0x7ff00000 to 0x7fffffff) is reserved by PMU for internal purpose.
+INFO: [IP_Flow 19-5611] Unable to find an associated reset port for the interface 'M_AXI_HPM0_FPD'. A default connection has been created.
+INFO: [BD 41-1029] Generation completed for the IP Integrator block zynq_ultra_ps_e_0 .
+Exporting to file <work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.gen/sources_1/bd/zcu104_demo_ps/ip/zcu104_demo_ps_smartconnect_0_0/bd_0/hw_handoff/zcu104_demo_ps_smartconnect_0_0.hwh
+Generated Hardware Definition File <work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.gen/sources_1/bd/zcu104_demo_ps/ip/zcu104_demo_ps_smartconnect_0_0/bd_0/synth/zcu104_demo_ps_smartconnect_0_0.hwdef
+INFO: [BD 41-1029] Generation completed for the IP Integrator block smartconnect_0 .
+INFO: [BD 41-1029] Generation completed for the IP Integrator block pe_host .
+Exporting to file <work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.gen/sources_1/bd/zcu104_demo_ps/hw_handoff/zcu104_demo_ps.hwh
+Generated Hardware Definition File <work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.gen/sources_1/bd/zcu104_demo_ps/synth/zcu104_demo_ps.hwdef
+generate_target: Time (s): cpu = 00:00:28 ; elapsed = 00:01:28 . Memory (MB): peak = 1871.957 ; gain = 276.594 ; free physical = 55032 ; free virtual = 88368
+# set wrap_gen [make_wrapper -files $bd_file -top]
+# set fi [open $wrap_gen r];
+# set wrap_txt [read $fi];
+# close $fi
+# set wrap_own [file join $OUT zcu104_demo_ps_wrapper.v]
+# set fo [open $wrap_own w];
+# puts $fo "`default_nettype wire\n$wrap_txt";
+# close $fo
+# add_files -norecurse $wrap_own
+# create_ip -name ila -vendor xilinx.com -library ip -module_name ila_demo
+# set_property -dict [list CONFIG.C_NUM_OF_PROBES {4} CONFIG.C_DATA_DEPTH {16384} \
+#     CONFIG.C_PROBE0_WIDTH {8} CONFIG.C_PROBE1_WIDTH {8} CONFIG.C_PROBE2_WIDTH {8} CONFIG.C_PROBE3_WIDTH {8}] [get_ips ila_demo]
+# generate_target all [get_ips ila_demo]
+INFO: [IP_Flow 19-1686] Generating 'Instantiation Template' target for IP 'ila_demo'...
+INFO: [IP_Flow 19-1686] Generating 'Synthesis' target for IP 'ila_demo'...
+WARNING: [IP_Flow 19-4994] Overwriting existing constraint file '<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.gen/sources_1/ip/ila_demo/ila_demo_ooc.xdc'
+INFO: [IP_Flow 19-1686] Generating 'Simulation' target for IP 'ila_demo'...
+INFO: [IP_Flow 19-1686] Generating 'Implementation' target for IP 'ila_demo'...
+INFO: [IP_Flow 19-1686] Generating 'Change Log' target for IP 'ila_demo'...
+# add_files -fileset constrs_1 [file join $HERE xdc zcu104_demo.xdc]
+# add_files -fileset constrs_1 [file join $HERE xdc pblock_board1.xdc]
+# set_property USED_IN {implementation} [get_files pblock_board1.xdc]
+# set_property top zcu104_demo_top [current_fileset]
+# update_compile_order -fileset sources_1
+# launch_runs synth_1 -jobs 2
+INFO: [IP_Flow 19-6924] IPCACHE: Running cache check for IP inst: ila_demo
+WARNING: [Vivado 12-7122] Auto Incremental Compile:: No reference checkpoint was found in run synth_1. Auto-incremental flow will not be run, the standard flow will be run instead.
+[Fri Dec 25 05:38:51 2026] Launched zcu104_demo_ps_synth_1, ila_demo_synth_1...
+Run output will be captured here:
+zcu104_demo_ps_synth_1: <work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.runs/zcu104_demo_ps_synth_1/runme.log
+ila_demo_synth_1: <work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.runs/ila_demo_synth_1/runme.log
+[Fri Dec 25 05:38:51 2026] Launched synth_1...
+Run output will be captured here: <work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.runs/synth_1/runme.log
+# wait_on_run synth_1
+[Fri Dec 25 05:38:51 2026] Waiting for synth_1 to finish...
+
+*** Running vivado
+    with args -log zcu104_demo_top.vds -m64 -product Vivado -mode batch -messageDb vivado.pb -notrace -source zcu104_demo_top.tcl
+
+
+****** Vivado v2023.1.1 (64-bit)
+  **** SW Build 3900603 on Fri Jun 16 19:30:25 MDT 2023
+  **** IP Build 3900379 on Sat Jun 17 05:28:05 MDT 2023
+  **** SharedData Build 3899622 on Fri Jun 16 03:34:24 MDT 2023
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2023 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source zcu104_demo_top.tcl -notrace
+create_project: Time (s): cpu = 00:00:04 ; elapsed = 00:00:11 . Memory (MB): peak = 1343.555 ; gain = 0.023 ; free physical = 46300 ; free virtual = 81202
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1704] No user IP repositories specified
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository '/tools/Xilinx/Vivado/2023.1/data/ip'.
+Command: synth_design -top zcu104_demo_top -part xczu7ev-ffvc1156-2-e
+Starting synth_design
+Attempting to get a license for feature 'Synthesis' and/or device 'xczu7ev'
+INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xczu7ev'
+INFO: [Device 21-403] Loading part xczu7ev-ffvc1156-2-e
+INFO: [Synth 8-7079] Multithreading enabled for synth_design using a maximum of 2 processes.
+INFO: [Synth 8-7078] Launching helper process for spawning children vivado processes
+INFO: [Synth 8-7075] Helper process launched with PID 3479381
+WARNING: [Synth 8-6901] identifier 'pads_loop' is used before its declaration [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/rtl/zcu104_demo_top.v:91]
+WARNING: [Synth 8-6901] identifier 'pads_spis' is used before its declaration [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/rtl/zcu104_demo_top.v:98]
+WARNING: [Synth 8-6901] identifier 'pads_spi' is used before its declaration [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/rtl/zcu104_demo_top.v:98]
+WARNING: [Synth 8-6901] identifier 'pads_spis' is used before its declaration [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/rtl/zcu104_demo_top.v:158]
+---------------------------------------------------------------------------------
+Starting RTL Elaboration : Time (s): cpu = 00:00:03 ; elapsed = 00:00:08 . Memory (MB): peak = 2757.133 ; gain = 246.828 ; free physical = 49535 ; free virtual = 84433
+---------------------------------------------------------------------------------
+INFO: [Synth 8-6157] synthesizing module 'zcu104_demo_top' [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/rtl/zcu104_demo_top.v:16]
+INFO: [Synth 8-6157] synthesizing module 'IOBUF' [/tools/Xilinx/Vivado/2023.1/scripts/rt/data/unisim_comp.v:76334]
+INFO: [Synth 8-6155] done synthesizing module 'IOBUF' (0#1) [/tools/Xilinx/Vivado/2023.1/scripts/rt/data/unisim_comp.v:76334]
+INFO: [Synth 8-6157] synthesizing module 'IBUFDS' [/tools/Xilinx/Vivado/2023.1/scripts/rt/data/unisim_comp.v:71783]
+INFO: [Synth 8-6155] done synthesizing module 'IBUFDS' (0#1) [/tools/Xilinx/Vivado/2023.1/scripts/rt/data/unisim_comp.v:71783]
+INFO: [Synth 8-6157] synthesizing module 'MMCME4_BASE' [/tools/Xilinx/Vivado/2023.1/scripts/rt/data/unisim_comp.v:80831]
+	Parameter CLKFBOUT_MULT_F bound to: 4.000000 - type: double 
+	Parameter CLKIN1_PERIOD bound to: 3.333000 - type: double 
+	Parameter CLKOUT0_DIVIDE_F bound to: 24.000000 - type: double 
+INFO: [Synth 8-6155] done synthesizing module 'MMCME4_BASE' (0#1) [/tools/Xilinx/Vivado/2023.1/scripts/rt/data/unisim_comp.v:80831]
+WARNING: [Synth 8-7071] port 'CLKFBOUTB' of module 'MMCME4_BASE' is unconnected for instance 'u_mmcm' [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/rtl/zcu104_demo_top.v:43]
+WARNING: [Synth 8-7071] port 'CLKOUT0B' of module 'MMCME4_BASE' is unconnected for instance 'u_mmcm' [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/rtl/zcu104_demo_top.v:43]
+WARNING: [Synth 8-7071] port 'CLKOUT1' of module 'MMCME4_BASE' is unconnected for instance 'u_mmcm' [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/rtl/zcu104_demo_top.v:43]
+WARNING: [Synth 8-7071] port 'CLKOUT1B' of module 'MMCME4_BASE' is unconnected for instance 'u_mmcm' [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/rtl/zcu104_demo_top.v:43]
+WARNING: [Synth 8-7071] port 'CLKOUT2' of module 'MMCME4_BASE' is unconnected for instance 'u_mmcm' [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/rtl/zcu104_demo_top.v:43]
+WARNING: [Synth 8-7071] port 'CLKOUT2B' of module 'MMCME4_BASE' is unconnected for instance 'u_mmcm' [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/rtl/zcu104_demo_top.v:43]
+WARNING: [Synth 8-7071] port 'CLKOUT3' of module 'MMCME4_BASE' is unconnected for instance 'u_mmcm' [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/rtl/zcu104_demo_top.v:43]
+WARNING: [Synth 8-7071] port 'CLKOUT3B' of module 'MMCME4_BASE' is unconnected for instance 'u_mmcm' [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/rtl/zcu104_demo_top.v:43]
+WARNING: [Synth 8-7071] port 'CLKOUT4' of module 'MMCME4_BASE' is unconnected for instance 'u_mmcm' [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/rtl/zcu104_demo_top.v:43]
+WARNING: [Synth 8-7071] port 'CLKOUT5' of module 'MMCME4_BASE' is unconnected for instance 'u_mmcm' [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/rtl/zcu104_demo_top.v:43]
+WARNING: [Synth 8-7071] port 'CLKOUT6' of module 'MMCME4_BASE' is unconnected for instance 'u_mmcm' [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/rtl/zcu104_demo_top.v:43]
+WARNING: [Synth 8-7023] instance 'u_mmcm' of module 'MMCME4_BASE' has 18 connections declared, but only 7 given [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/rtl/zcu104_demo_top.v:43]
+INFO: [Synth 8-6157] synthesizing module 'BUFG' [/tools/Xilinx/Vivado/2023.1/scripts/rt/data/unisim_comp.v:1519]
+INFO: [Synth 8-6155] done synthesizing module 'BUFG' (0#1) [/tools/Xilinx/Vivado/2023.1/scripts/rt/data/unisim_comp.v:1519]
+INFO: [Synth 8-6157] synthesizing module 'IBUF' [/tools/Xilinx/Vivado/2023.1/scripts/rt/data/unisim_comp.v:71768]
+INFO: [Synth 8-6155] done synthesizing module 'IBUF' (0#1) [/tools/Xilinx/Vivado/2023.1/scripts/rt/data/unisim_comp.v:71768]
+INFO: [Synth 8-6157] synthesizing module 'ps_emio_glue' [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/rtl/ps_emio_glue.v:14]
+INFO: [Synth 8-6155] done synthesizing module 'ps_emio_glue' (0#1) [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/rtl/ps_emio_glue.v:14]
+INFO: [Synth 8-6157] synthesizing module 'zcu104_demo_ps_wrapper' [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/zcu104_demo_ps_wrapper.v:14]
+INFO: [Synth 8-6157] synthesizing module 'zcu104_demo_ps' [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.runs/synth_1/.Xil/Vivado-3459559-th-System-Product-Name/realtime/zcu104_demo_ps_stub.v:6]
+INFO: [Synth 8-6155] done synthesizing module 'zcu104_demo_ps' (0#1) [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.runs/synth_1/.Xil/Vivado-3459559-th-System-Product-Name/realtime/zcu104_demo_ps_stub.v:6]
+INFO: [Synth 8-6155] done synthesizing module 'zcu104_demo_ps_wrapper' (0#1) [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/zcu104_demo_ps_wrapper.v:14]
+INFO: [Synth 8-6157] synthesizing module 'tt_um_taehyun9999_protocol_emulator' [<work>/07_WT/v4_pelper_20261222/src/project.v:14]
+INFO: [Synth 8-6157] synthesizing module 'pe_dbg' [<work>/07_WT/v4_pelper_20261222/src/pe_dbg.v:31]
+INFO: [Synth 8-6155] done synthesizing module 'pe_dbg' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_dbg.v:31]
+INFO: [Synth 8-6157] synthesizing module 'pe_mbist' [<work>/07_WT/v4_pelper_20261222/src/pe_mbist.v:49]
+	Parameter NMAC bound to: 5 - type: integer 
+	Parameter BIG bound to: 5'b01001 
+INFO: [Synth 8-6155] done synthesizing module 'pe_mbist' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_mbist.v:49]
+INFO: [Synth 8-6157] synthesizing module 'pe_mbist_col' [<work>/07_WT/v4_pelper_20261222/src/pe_mbist_col.v:31]
+	Parameter BIG bound to: 1'b1 
+	Parameter FIRST bound to: 1'b1 
+INFO: [Synth 8-6155] done synthesizing module 'pe_mbist_col' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_mbist_col.v:31]
+INFO: [Synth 8-6157] synthesizing module 'pe_mbist_col__parameterized0' [<work>/07_WT/v4_pelper_20261222/src/pe_mbist_col.v:31]
+	Parameter BIG bound to: 1'b0 
+INFO: [Synth 8-6155] done synthesizing module 'pe_mbist_col__parameterized0' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_mbist_col.v:31]
+INFO: [Synth 8-6157] synthesizing module 'pe_progmem1k' [<work>/07_WT/v4_pelper_20261222/src/pe_progmem1k.v:7]
+INFO: [Synth 8-6157] synthesizing module 'RM_IHPSG13_1P_1024x16_c2_bm_bist' [<work>/07_WT/v4_pelper_20261222/fpga/common/RM_IHPSG13_1P_1024x16_c2_bm_bist_fpga.v:11]
+INFO: [Synth 8-6155] done synthesizing module 'RM_IHPSG13_1P_1024x16_c2_bm_bist' (0#1) [<work>/07_WT/v4_pelper_20261222/fpga/common/RM_IHPSG13_1P_1024x16_c2_bm_bist_fpga.v:11]
+INFO: [Synth 8-6155] done synthesizing module 'pe_progmem1k' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_progmem1k.v:7]
+INFO: [Synth 8-6157] synthesizing module 'pe_pulse' [<work>/07_WT/v4_pelper_20261222/src/pe_pulse.v:31]
+INFO: [Synth 8-6155] done synthesizing module 'pe_pulse' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_pulse.v:31]
+INFO: [Synth 8-6157] synthesizing module 'pe_frule' [<work>/07_WT/v4_pelper_20261222/src/pe_frule.v:37]
+INFO: [Synth 8-6155] done synthesizing module 'pe_frule' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_frule.v:37]
+INFO: [Synth 8-6157] synthesizing module 'pe_sym' [<work>/07_WT/v4_pelper_20261222/src/pe_sym.v:93]
+INFO: [Synth 8-6155] done synthesizing module 'pe_sym' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_sym.v:93]
+INFO: [Synth 8-6157] synthesizing module 'pe_core' [<work>/07_WT/v4_pelper_20261222/src/pe_core.v:16]
+INFO: [Synth 8-6157] synthesizing module 'pe_tickgen' [<work>/07_WT/v4_pelper_20261222/src/pe_tickgen.v:28]
+INFO: [Synth 8-6155] done synthesizing module 'pe_tickgen' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_tickgen.v:28]
+INFO: [Synth 8-6157] synthesizing module 'pe_rf' [<work>/07_WT/v4_pelper_20261222/src/pe_rf.v:10]
+INFO: [Synth 8-6155] done synthesizing module 'pe_rf' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_rf.v:10]
+INFO: [Synth 8-226] default block is never used [<work>/07_WT/v4_pelper_20261222/src/pe_core.v:431]
+INFO: [Synth 8-6157] synthesizing module 'pe_hart_regs' [<work>/07_WT/v4_pelper_20261222/src/pe_hart_regs.v:7]
+INFO: [Synth 8-6155] done synthesizing module 'pe_hart_regs' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_hart_regs.v:7]
+INFO: [Synth 8-6157] synthesizing module 'pe_pad' [<work>/07_WT/v4_pelper_20261222/src/pe_pad.v:20]
+INFO: [Synth 8-6155] done synthesizing module 'pe_pad' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_pad.v:20]
+INFO: [Synth 8-6155] done synthesizing module 'pe_core' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_core.v:16]
+INFO: [Synth 8-6157] synthesizing module 'pe_pblock' [<work>/07_WT/v4_pelper_20261222/src/pe_pblock.v:102]
+INFO: [Synth 8-6155] done synthesizing module 'pe_pblock' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_pblock.v:102]
+WARNING: [Synth 8-7071] port 'cfg_late' of module 'pe_pblock' is unconnected for instance 'u_pblock' [<work>/07_WT/v4_pelper_20261222/src/project.v:694]
+WARNING: [Synth 8-7023] instance 'u_pblock' of module 'pe_pblock' has 73 connections declared, but only 72 given [<work>/07_WT/v4_pelper_20261222/src/project.v:694]
+INFO: [Synth 8-6157] synthesizing module 'pe_pblock__parameterized0' [<work>/07_WT/v4_pelper_20261222/src/pe_pblock.v:102]
+	Parameter ADV bound to: 0 - type: integer 
+INFO: [Synth 8-6155] done synthesizing module 'pe_pblock__parameterized0' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_pblock.v:102]
+INFO: [Synth 8-6157] synthesizing module 'pe_shm' [<work>/07_WT/v4_pelper_20261222/src/pe_shm.v:35]
+INFO: [Synth 8-6157] synthesizing module 'pe_sram512bm' [<work>/07_WT/v4_pelper_20261222/src/pe_shm.v:381]
+INFO: [Synth 8-6157] synthesizing module 'RM_IHPSG13_1P_512x16_c2_bm_bist' [<work>/07_WT/v4_pelper_20261222/fpga/common/RM_IHPSG13_1P_512x16_c2_bm_bist_fpga.v:12]
+INFO: [Synth 8-6155] done synthesizing module 'RM_IHPSG13_1P_512x16_c2_bm_bist' (0#1) [<work>/07_WT/v4_pelper_20261222/fpga/common/RM_IHPSG13_1P_512x16_c2_bm_bist_fpga.v:12]
+INFO: [Synth 8-6155] done synthesizing module 'pe_sram512bm' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_shm.v:381]
+INFO: [Synth 8-6155] done synthesizing module 'pe_shm' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_shm.v:35]
+INFO: [Synth 8-6157] synthesizing module 'pe_shm__parameterized0' [<work>/07_WT/v4_pelper_20261222/src/pe_shm.v:35]
+	Parameter LINE bound to: 0 - type: integer 
+INFO: [Synth 8-6155] done synthesizing module 'pe_shm__parameterized0' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_shm.v:35]
+INFO: [Synth 8-6157] synthesizing module 'pe_pel' [<work>/07_WT/v4_pelper_20261222/src/pe_pel.v:3]
+INFO: [Synth 8-6155] done synthesizing module 'pe_pel' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_pel.v:3]
+INFO: [Synth 8-6157] synthesizing module 'pe_fifo' [<work>/07_WT/v4_pelper_20261222/src/pe_fifo.v:5]
+INFO: [Synth 8-6155] done synthesizing module 'pe_fifo' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_fifo.v:5]
+INFO: [Synth 8-6157] synthesizing module 'pe_progmem' [<work>/07_WT/v4_pelper_20261222/src/pe_progmem.v:7]
+INFO: [Synth 8-6155] done synthesizing module 'pe_progmem' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_progmem.v:7]
+INFO: [Synth 8-6157] synthesizing module 'pe_capture' [<work>/07_WT/v4_pelper_20261222/src/pe_capture.v:35]
+INFO: [Synth 8-6155] done synthesizing module 'pe_capture' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_capture.v:35]
+INFO: [Synth 8-6157] synthesizing module 'pe_hostif' [<work>/07_WT/v4_pelper_20261222/src/pe_hostif.v:94]
+INFO: [Synth 8-6155] done synthesizing module 'pe_hostif' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_hostif.v:94]
+INFO: [Synth 8-6157] synthesizing module 'pe_dly' [<work>/07_WT/v4_pelper_20261222/src/pe_dly.v:37]
+INFO: [Synth 8-6157] synthesizing module 'pe_dly_line' [<work>/07_WT/v4_pelper_20261222/src/pe_dly.v:221]
+	Parameter NT bound to: 46 - type: integer 
+INFO: [Synth 8-6157] synthesizing module 'pe_dly_mux4' [<work>/07_WT/v4_pelper_20261222/src/pe_dly.v:290]
+INFO: [Synth 8-6155] done synthesizing module 'pe_dly_mux4' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_dly.v:290]
+INFO: [Synth 8-6157] synthesizing module 'pe_dly_chain' [<work>/07_WT/v4_pelper_20261222/src/pe_dly.v:252]
+	Parameter NT bound to: 46 - type: integer 
+INFO: [Synth 8-6157] synthesizing module 'pe_dly_tap' [<work>/07_WT/v4_pelper_20261222/src/pe_dly.v:275]
+INFO: [Synth 8-6155] done synthesizing module 'pe_dly_tap' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_dly.v:275]
+INFO: [Synth 8-6155] done synthesizing module 'pe_dly_chain' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_dly.v:252]
+INFO: [Synth 8-6157] synthesizing module 'pe_dly_mux2' [<work>/07_WT/v4_pelper_20261222/src/pe_dly.v:303]
+INFO: [Synth 8-6155] done synthesizing module 'pe_dly_mux2' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_dly.v:303]
+INFO: [Synth 8-6155] done synthesizing module 'pe_dly_line' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_dly.v:221]
+INFO: [Synth 8-6155] done synthesizing module 'pe_dly' (0#1) [<work>/07_WT/v4_pelper_20261222/src/pe_dly.v:37]
+INFO: [Synth 8-6155] done synthesizing module 'tt_um_taehyun9999_protocol_emulator' (0#1) [<work>/07_WT/v4_pelper_20261222/src/project.v:14]
+WARNING: [Synth 8-4446] all outputs are unconnected for this instance and logic may be removed [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/rtl/zcu104_demo_top.v:267]
+INFO: [Synth 8-6157] synthesizing module 'ila_demo' [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.runs/synth_1/.Xil/Vivado-3459559-th-System-Product-Name/realtime/ila_demo_stub.v:6]
+INFO: [Synth 8-6155] done synthesizing module 'ila_demo' (0#1) [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.runs/synth_1/.Xil/Vivado-3459559-th-System-Product-Name/realtime/ila_demo_stub.v:6]
+INFO: [Synth 8-6155] done synthesizing module 'zcu104_demo_top' (0#1) [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/rtl/zcu104_demo_top.v:16]
+WARNING: [Synth 8-6014] Unused sequential element cst_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_pblock.v:1473]
+WARNING: [Synth 8-6014] Unused sequential element r0_q_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_pblock.v:943]
+WARNING: [Synth 8-6014] Unused sequential element seg1_r_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_pblock.v:1120]
+WARNING: [Synth 8-6014] Unused sequential element lmodl_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_pblock.v:1135]
+WARNING: [Synth 8-6014] Unused sequential element cst_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_pblock.v:1473]
+WARNING: [Synth 8-6014] Unused sequential element pdbl_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_pblock.v:1036]
+WARNING: [Synth 8-6014] Unused sequential element dmis_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_pblock.v:1126]
+WARNING: [Synth 8-6014] Unused sequential element lmod_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_pblock.v:1131]
+WARNING: [Synth 8-6014] Unused sequential element rx_h9_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_pblock.v:1231]
+WARNING: [Synth 8-6014] Unused sequential element cviol_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_pblock.v:1282]
+WARNING: [Synth 8-6014] Unused sequential element v_prev_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_pblock.v:1241]
+WARNING: [Synth 8-6014] Unused sequential element c_wait_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_pblock.v:1246]
+WARNING: [Synth 8-6014] Unused sequential element c_ps_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_pblock.v:1175]
+WARNING: [Synth 8-6014] Unused sequential element snap_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_pblock.v:1441]
+WARNING: [Synth 8-6014] Unused sequential element snap_v_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_pblock.v:1441]
+WARNING: [Synth 8-6014] Unused sequential element nb_pop_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_pblock.v:673]
+WARNING: [Synth 8-6014] Unused sequential element nbp_tsr_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_pblock.v:687]
+WARNING: [Synth 8-6014] Unused sequential element nbp_tleft_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_pblock.v:675]
+WARNING: [Synth 8-6014] Unused sequential element sf_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_pblock.v:672]
+WARNING: [Synth 8-6014] Unused sequential element r_tln_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_pblock.v:1484]
+WARNING: [Synth 8-6014] Unused sequential element f_serr_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_pblock.v:1485]
+WARNING: [Synth 8-6014] Unused sequential element tail2_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_pblock.v:1808]
+WARNING: [Synth 8-6014] Unused sequential element fill.vn_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_shm.v:352]
+WARNING: [Synth 8-6014] Unused sequential element qn_q_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_shm.v:276]
+WARNING: [Synth 8-6014] Unused sequential element fill.vn_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_shm.v:352]
+WARNING: [Synth 8-6014] Unused sequential element qw0_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_shm.v:274]
+WARNING: [Synth 8-6014] Unused sequential element qw1_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_shm.v:144]
+WARNING: [Synth 8-6014] Unused sequential element qw2_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_shm.v:144]
+WARNING: [Synth 8-6014] Unused sequential element qw3_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_shm.v:144]
+WARNING: [Synth 8-6014] Unused sequential element qd0_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_shm.v:275]
+WARNING: [Synth 8-6014] Unused sequential element qd1_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_shm.v:157]
+WARNING: [Synth 8-6014] Unused sequential element qd2_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_shm.v:157]
+WARNING: [Synth 8-6014] Unused sequential element qd3_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_shm.v:157]
+WARNING: [Synth 8-6014] Unused sequential element qage_reg was removed.  [<work>/07_WT/v4_pelper_20261222/src/pe_shm.v:135]
+INFO: [Synth 8-6071] Mark debug on the nets applies keep_hierarchy on instance 'u_ila'. This will prevent further optimization [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/rtl/zcu104_demo_top.v:267]
+INFO: [Synth 8-6071] Mark debug on the nets applies keep_hierarchy on instance 'u_chip'. This will prevent further optimization [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/rtl/zcu104_demo_top.v:256]
+INFO: [Synth 8-6071] Mark debug on the nets applies keep_hierarchy on instance 'u_bd'. This will prevent further optimization [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/rtl/zcu104_demo_top.v:231]
+INFO: [Synth 8-6071] Mark debug on the nets applies keep_hierarchy on instance 'u_iobuf_j87_3'. This will prevent further optimization [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/rtl/zcu104_demo_top.v:132]
+WARNING: [Synth 8-7129] Port A_DLY in module RM_IHPSG13_1P_512x16_c2_bm_bist is either unconnected or has no load
+WARNING: [Synth 8-7129] Port A_BIST_CLK in module RM_IHPSG13_1P_512x16_c2_bm_bist is either unconnected or has no load
+WARNING: [Synth 8-7129] Port w_data[15] in module pe_shm__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port w_data[14] in module pe_shm__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port w_data[13] in module pe_shm__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port w_data[12] in module pe_shm__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port w_data[11] in module pe_shm__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port w_data[10] in module pe_shm__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port w_data[9] in module pe_shm__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port w_data[8] in module pe_shm__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port w_data[7] in module pe_shm__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port w_data[6] in module pe_shm__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port w_data[5] in module pe_shm__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port w_data[4] in module pe_shm__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port w_data[3] in module pe_shm__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port w_data[2] in module pe_shm__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port w_data[1] in module pe_shm__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port w_data[0] in module pe_shm__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port x_rd[7] in module pe_pblock__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port x_rd[6] in module pe_pblock__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port x_rd[5] in module pe_pblock__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port x_rd[4] in module pe_pblock__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port x_rd[3] in module pe_pblock__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port x_rd[2] in module pe_pblock__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port x_rd[1] in module pe_pblock__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port x_rd[0] in module pe_pblock__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port fr_hit[3] in module pe_pblock__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port fr_hit[2] in module pe_pblock__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port fr_hit[1] in module pe_pblock__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port fr_hit[0] in module pe_pblock__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port raddr1[3] in module pe_rf is either unconnected or has no load
+WARNING: [Synth 8-7129] Port A_DLY in module RM_IHPSG13_1P_1024x16_c2_bm_bist is either unconnected or has no load
+WARNING: [Synth 8-7129] Port A_BIST_CLK in module RM_IHPSG13_1P_1024x16_c2_bm_bist is either unconnected or has no load
+WARNING: [Synth 8-7129] Port syn_in[15] in module pe_mbist_col is either unconnected or has no load
+WARNING: [Synth 8-7129] Port syn_in[14] in module pe_mbist_col is either unconnected or has no load
+WARNING: [Synth 8-7129] Port syn_in[13] in module pe_mbist_col is either unconnected or has no load
+WARNING: [Synth 8-7129] Port syn_in[12] in module pe_mbist_col is either unconnected or has no load
+WARNING: [Synth 8-7129] Port syn_in[11] in module pe_mbist_col is either unconnected or has no load
+WARNING: [Synth 8-7129] Port syn_in[10] in module pe_mbist_col is either unconnected or has no load
+WARNING: [Synth 8-7129] Port syn_in[9] in module pe_mbist_col is either unconnected or has no load
+WARNING: [Synth 8-7129] Port syn_in[8] in module pe_mbist_col is either unconnected or has no load
+WARNING: [Synth 8-7129] Port syn_in[7] in module pe_mbist_col is either unconnected or has no load
+WARNING: [Synth 8-7129] Port syn_in[6] in module pe_mbist_col is either unconnected or has no load
+WARNING: [Synth 8-7129] Port syn_in[5] in module pe_mbist_col is either unconnected or has no load
+WARNING: [Synth 8-7129] Port syn_in[4] in module pe_mbist_col is either unconnected or has no load
+WARNING: [Synth 8-7129] Port syn_in[3] in module pe_mbist_col is either unconnected or has no load
+WARNING: [Synth 8-7129] Port syn_in[2] in module pe_mbist_col is either unconnected or has no load
+WARNING: [Synth 8-7129] Port syn_in[1] in module pe_mbist_col is either unconnected or has no load
+WARNING: [Synth 8-7129] Port syn_in[0] in module pe_mbist_col is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg[7] in module pe_mbist is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg[6] in module pe_mbist is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg[5] in module pe_mbist is either unconnected or has no load
+WARNING: [Synth 8-7129] Port ena in module tt_um_taehyun9999_protocol_emulator is either unconnected or has no load
+---------------------------------------------------------------------------------
+Finished RTL Elaboration : Time (s): cpu = 00:00:09 ; elapsed = 00:00:21 . Memory (MB): peak = 2973.609 ; gain = 463.305 ; free physical = 49231 ; free virtual = 84186
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:10 ; elapsed = 00:00:21 . Memory (MB): peak = 2973.609 ; gain = 463.305 ; free physical = 48639 ; free virtual = 83602
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:10 ; elapsed = 00:00:21 . Memory (MB): peak = 2973.609 ; gain = 463.305 ; free physical = 48639 ; free virtual = 83602
+---------------------------------------------------------------------------------
+Netlist sorting complete. Time (s): cpu = 00:00:00.21 ; elapsed = 00:00:00.21 . Memory (MB): peak = 2981.609 ; gain = 0.000 ; free physical = 48181 ; free virtual = 83343
+INFO: [Netlist 29-17] Analyzing 16 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-570] Preparing netlist for logic optimization
+
+Processing XDC Constraints
+Initializing timing engine
+Parsing XDC File [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.gen/sources_1/bd/zcu104_demo_ps/zcu104_demo_ps/zcu104_demo_ps_in_context.xdc] for cell 'u_bd/zcu104_demo_ps_i'
+Finished Parsing XDC File [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.gen/sources_1/bd/zcu104_demo_ps/zcu104_demo_ps/zcu104_demo_ps_in_context.xdc] for cell 'u_bd/zcu104_demo_ps_i'
+Parsing XDC File [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.gen/sources_1/ip/ila_demo/ila_demo/ila_demo_in_context.xdc] for cell 'u_ila'
+Finished Parsing XDC File [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.gen/sources_1/ip/ila_demo/ila_demo/ila_demo_in_context.xdc] for cell 'u_ila'
+Parsing XDC File [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/xdc/zcu104_demo.xdc]
+Finished Parsing XDC File [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/xdc/zcu104_demo.xdc]
+INFO: [Project 1-236] Implementation specific constraints were found while reading constraint file [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/xdc/zcu104_demo.xdc]. These constraints will be ignored for synthesis but will be used in implementation. Impacted constraints are listed in the file [.Xil/zcu104_demo_top_propImpl.xdc].
+Resolution: To avoid this warning, move constraints listed in [.Xil/zcu104_demo_top_propImpl.xdc] to another XDC file and exclude this new file from synthesis with the used_in_synthesis property (File Properties dialog in GUI) and re-run elaboration/synthesis.
+INFO: [Timing 38-2] Deriving generated clocks
+Completed Processing XDC Constraints
+
+Netlist sorting complete. Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00.01 . Memory (MB): peak = 3049.422 ; gain = 0.000 ; free physical = 47686 ; free virtual = 82772
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 16 instances were transformed.
+  BUFG => BUFGCE: 1 instance 
+  IBUF => IBUF (IBUFCTRL, INBUF): 1 instance 
+  IBUFDS => IBUFDS (DIFFINBUF, IBUFCTRL): 1 instance 
+  IOBUF => IOBUF (IBUFCTRL, INBUF, OBUFT): 12 instances
+  MMCME4_BASE => MMCME4_ADV: 1 instance 
+
+Constraint Validation Runtime : Time (s): cpu = 00:00:00.06 ; elapsed = 00:00:00.11 . Memory (MB): peak = 3049.422 ; gain = 0.000 ; free physical = 47732 ; free virtual = 82820
+WARNING: [Timing 38-316] Clock period '20.000' specified during out-of-context synthesis of instance 'u_bd/zcu104_demo_ps_i' at clock pin 'aclk' is different from the actual clock period '19.998', this can lead to different synthesis results.
+---------------------------------------------------------------------------------
+Finished Constraint Validation : Time (s): cpu = 00:00:21 ; elapsed = 00:00:46 . Memory (MB): peak = 3049.422 ; gain = 539.117 ; free physical = 45683 ; free virtual = 80721
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Loading Part and Timing Information
+---------------------------------------------------------------------------------
+Loading part: xczu7ev-ffvc1156-2-e
+INFO: [Synth 8-6742] Reading net delay rules and data
+---------------------------------------------------------------------------------
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:21 ; elapsed = 00:00:46 . Memory (MB): peak = 3049.422 ; gain = 539.117 ; free physical = 45668 ; free virtual = 80709
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying 'set_property' XDC Constraints
+---------------------------------------------------------------------------------
+Applied set_property KEEP_HIERARCHY = SOFT for u_bd/zcu104_demo_ps_i. (constraint file  auto generated constraint).
+Applied set_property KEEP_HIERARCHY = SOFT for u_ila. (constraint file  auto generated constraint).
+---------------------------------------------------------------------------------
+Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:21 ; elapsed = 00:00:46 . Memory (MB): peak = 3049.422 ; gain = 539.117 ; free physical = 45655 ; free virtual = 80697
+---------------------------------------------------------------------------------
+INFO: [Synth 8-802] inferred FSM for state register 'st_reg' in module 'pe_mbist'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+                  S_IDLE |                              000 |                              000
+                  S_HOLD |                              001 |                              001
+                 S_ENTER |                              010 |                              010
+                   S_RUN |                              011 |                              011
+                 S_LEAVE |                              100 |                              100
+                  S_EXIT |                              101 |                              101
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'st_reg' using encoding 'sequential' in module 'pe_mbist'
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:31 ; elapsed = 00:01:01 . Memory (MB): peak = 3049.422 ; gain = 539.117 ; free physical = 51903 ; free virtual = 87113
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start RTL Component Statistics 
+---------------------------------------------------------------------------------
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input   20 Bit       Adders := 2     
+	   2 Input   18 Bit       Adders := 1     
+	   2 Input   17 Bit       Adders := 2     
+	   4 Input   17 Bit       Adders := 1     
+	   2 Input   16 Bit       Adders := 9     
+	   3 Input   16 Bit       Adders := 2     
+	   3 Input   15 Bit       Adders := 2     
+	   2 Input   15 Bit       Adders := 2     
+	   3 Input   14 Bit       Adders := 4     
+	   2 Input   13 Bit       Adders := 4     
+	   3 Input   13 Bit       Adders := 10    
+	   3 Input   12 Bit       Adders := 4     
+	   2 Input   12 Bit       Adders := 6     
+	   2 Input   11 Bit       Adders := 4     
+	   2 Input   10 Bit       Adders := 14    
+	   4 Input   10 Bit       Adders := 2     
+	   2 Input    9 Bit       Adders := 25    
+	   3 Input    9 Bit       Adders := 10    
+	   2 Input    8 Bit       Adders := 27    
+	   2 Input    7 Bit       Adders := 3     
+	   3 Input    7 Bit       Adders := 2     
+	   3 Input    6 Bit       Adders := 4     
+	   2 Input    6 Bit       Adders := 7     
+	   2 Input    5 Bit       Adders := 5     
+	   3 Input    5 Bit       Adders := 2     
+	   2 Input    4 Bit       Adders := 32    
+	   3 Input    4 Bit       Adders := 10    
+	   2 Input    3 Bit       Adders := 34    
+	   4 Input    3 Bit       Adders := 1     
+	   2 Input    2 Bit       Adders := 21    
+	   3 Input    2 Bit       Adders := 7     
+	   2 Input    1 Bit       Adders := 4     
++---XORs : 
+	   2 Input     32 Bit         XORs := 16    
+	   2 Input     16 Bit         XORs := 21    
+	   3 Input     16 Bit         XORs := 5     
+	   2 Input     12 Bit         XORs := 2     
+	   2 Input     10 Bit         XORs := 2     
+	   2 Input      8 Bit         XORs := 36    
+	   3 Input      8 Bit         XORs := 2     
+	   2 Input      4 Bit         XORs := 3     
+	   2 Input      2 Bit         XORs := 3     
+	   2 Input      1 Bit         XORs := 66    
+	   3 Input      1 Bit         XORs := 2     
++---XORs : 
+	               10 Bit    Wide XORs := 4     
+	                8 Bit    Wide XORs := 2     
++---Registers : 
+	              128 Bit    Registers := 2     
+	               64 Bit    Registers := 2     
+	               48 Bit    Registers := 1     
+	               46 Bit    Registers := 2     
+	               40 Bit    Registers := 1     
+	               32 Bit    Registers := 11    
+	               23 Bit    Registers := 1     
+	               20 Bit    Registers := 2     
+	               18 Bit    Registers := 1     
+	               17 Bit    Registers := 1     
+	               16 Bit    Registers := 59    
+	               15 Bit    Registers := 6     
+	               13 Bit    Registers := 2     
+	               12 Bit    Registers := 20    
+	               11 Bit    Registers := 5     
+	               10 Bit    Registers := 36    
+	                9 Bit    Registers := 15    
+	                8 Bit    Registers := 235   
+	                7 Bit    Registers := 8     
+	                6 Bit    Registers := 23    
+	                5 Bit    Registers := 14    
+	                4 Bit    Registers := 58    
+	                3 Bit    Registers := 63    
+	                2 Bit    Registers := 46    
+	                1 Bit    Registers := 300   
++---RAMs : 
+	              16K Bit	(1024 X 16 bit)          RAMs := 2     
+	               8K Bit	(512 X 16 bit)          RAMs := 3     
++---Muxes : 
+	   2 Input  128 Bit        Muxes := 4     
+	   2 Input   64 Bit        Muxes := 16    
+	   2 Input   48 Bit        Muxes := 2     
+	   2 Input   40 Bit        Muxes := 1     
+	   7 Input   40 Bit        Muxes := 2     
+	   7 Input   32 Bit        Muxes := 1     
+	   2 Input   32 Bit        Muxes := 32    
+	   4 Input   32 Bit        Muxes := 1     
+	  18 Input   32 Bit        Muxes := 4     
+	  16 Input   32 Bit        Muxes := 4     
+	   2 Input   23 Bit        Muxes := 10    
+	  10 Input   20 Bit        Muxes := 1     
+	   2 Input   20 Bit        Muxes := 4     
+	   2 Input   18 Bit        Muxes := 1     
+	   6 Input   18 Bit        Muxes := 1     
+	   2 Input   17 Bit        Muxes := 2     
+	   8 Input   16 Bit        Muxes := 2     
+	   2 Input   16 Bit        Muxes := 154   
+	  15 Input   16 Bit        Muxes := 2     
+	   6 Input   16 Bit        Muxes := 7     
+	  16 Input   16 Bit        Muxes := 4     
+	   5 Input   16 Bit        Muxes := 3     
+	   3 Input   16 Bit        Muxes := 1     
+	   4 Input   16 Bit        Muxes := 12    
+	   7 Input   16 Bit        Muxes := 1     
+	  10 Input   16 Bit        Muxes := 1     
+	   2 Input   15 Bit        Muxes := 15    
+	   5 Input   15 Bit        Muxes := 10    
+	   2 Input   13 Bit        Muxes := 1     
+	   2 Input   12 Bit        Muxes := 32    
+	  21 Input   12 Bit        Muxes := 2     
+	  19 Input   12 Bit        Muxes := 2     
+	   3 Input   12 Bit        Muxes := 2     
+	   2 Input   11 Bit        Muxes := 9     
+	   2 Input   10 Bit        Muxes := 161   
+	   8 Input   10 Bit        Muxes := 4     
+	  40 Input   10 Bit        Muxes := 1     
+	  21 Input   10 Bit        Muxes := 5     
+	  19 Input   10 Bit        Muxes := 5     
+	   4 Input   10 Bit        Muxes := 1     
+	   6 Input   10 Bit        Muxes := 2     
+	   2 Input    9 Bit        Muxes := 45    
+	   4 Input    8 Bit        Muxes := 16    
+	   2 Input    8 Bit        Muxes := 323   
+	   8 Input    8 Bit        Muxes := 4     
+	   3 Input    8 Bit        Muxes := 4     
+	  15 Input    8 Bit        Muxes := 2     
+	  16 Input    8 Bit        Muxes := 3     
+	   6 Input    8 Bit        Muxes := 2     
+	  19 Input    8 Bit        Muxes := 2     
+	   5 Input    8 Bit        Muxes := 3     
+	  14 Input    8 Bit        Muxes := 1     
+	   2 Input    7 Bit        Muxes := 35    
+	  16 Input    7 Bit        Muxes := 2     
+	  15 Input    7 Bit        Muxes := 2     
+	   4 Input    6 Bit        Muxes := 4     
+	   2 Input    6 Bit        Muxes := 46    
+	  29 Input    6 Bit        Muxes := 1     
+	  40 Input    6 Bit        Muxes := 1     
+	  46 Input    6 Bit        Muxes := 1     
+	   3 Input    6 Bit        Muxes := 1     
+	   2 Input    5 Bit        Muxes := 27    
+	   4 Input    5 Bit        Muxes := 1     
+	   6 Input    5 Bit        Muxes := 4     
+	   2 Input    4 Bit        Muxes := 209   
+	   7 Input    4 Bit        Muxes := 3     
+	   5 Input    4 Bit        Muxes := 2     
+	   4 Input    4 Bit        Muxes := 5     
+	  40 Input    4 Bit        Muxes := 1     
+	   2 Input    3 Bit        Muxes := 91    
+	   4 Input    3 Bit        Muxes := 2     
+	  16 Input    3 Bit        Muxes := 4     
+	  15 Input    3 Bit        Muxes := 2     
+	   5 Input    3 Bit        Muxes := 3     
+	   6 Input    3 Bit        Muxes := 7     
+	   4 Input    2 Bit        Muxes := 7     
+	   2 Input    2 Bit        Muxes := 82    
+	   6 Input    2 Bit        Muxes := 1     
+	   5 Input    2 Bit        Muxes := 3     
+	   3 Input    2 Bit        Muxes := 1     
+	   7 Input    1 Bit        Muxes := 3     
+	   2 Input    1 Bit        Muxes := 1182  
+	   4 Input    1 Bit        Muxes := 54    
+	  16 Input    1 Bit        Muxes := 44    
+	  30 Input    1 Bit        Muxes := 10    
+	  23 Input    1 Bit        Muxes := 2     
+	  15 Input    1 Bit        Muxes := 12    
+	   8 Input    1 Bit        Muxes := 6     
+	   6 Input    1 Bit        Muxes := 22    
+	  19 Input    1 Bit        Muxes := 40    
+	   5 Input    1 Bit        Muxes := 11    
+	   3 Input    1 Bit        Muxes := 2     
+	  29 Input    1 Bit        Muxes := 4     
+	  40 Input    1 Bit        Muxes := 25    
+---------------------------------------------------------------------------------
+Finished RTL Component Statistics 
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Part Resource Summary
+---------------------------------------------------------------------------------
+Part Resources:
+DSPs: 1728 (col length:144)
+BRAMs: 624 (col length: RAMB18 144 RAMB36 72)
+---------------------------------------------------------------------------------
+Finished Part Resource Summary
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Cross Boundary and Area Optimization
+---------------------------------------------------------------------------------
+WARNING: [Synth 8-7080] Parallel synthesis criteria is not met
+WARNING: [Synth 8-7129] Port ena in module tt_um_taehyun9999_protocol_emulator is either unconnected or has no load
+WARNING: [Synth 8-6849] Infeasible attribute ram_style = "block" set for RAM "u_chip/i_2/u_prog1/u_sram/mem_reg",trying to implement using LUTRAM
+WARNING: [Synth 8-6849] Infeasible attribute ram_style = "block" set for RAM "u_chip/i_2/u_prog1/u_sram/mem_reg",trying to implement using LUTRAM
+WARNING: [Synth 8-6849] Infeasible attribute ram_style = "block" set for RAM "u_chip/i_2/u_prog/u_sram/mem_reg",trying to implement using LUTRAM
+WARNING: [Synth 8-6849] Infeasible attribute ram_style = "block" set for RAM "u_chip/i_2/u_prog/u_sram/mem_reg",trying to implement using LUTRAM
+---------------------------------------------------------------------------------
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:02:05 ; elapsed = 00:02:37 . Memory (MB): peak = 3049.422 ; gain = 539.117 ; free physical = 44508 ; free virtual = 81079
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+
+ROM: Preliminary Mapping Report
++------------+------------+---------------+----------------+
+|Module Name | RTL Object | Depth x Width | Implemented As | 
++------------+------------+---------------+----------------+
+|pe_hostif   | prog_addr  | 64x1          | LUT            | 
+|pe_hostif   | prog_addr  | 64x1          | LUT            | 
++------------+------------+---------------+----------------+
+
+
+Distributed RAM: Preliminary Mapping Report (see note below)
++-------------------+-------------------------+-----------+----------------------+-----------------+
+|Module Name        | RTL Object              | Inference | Size (Depth x Width) | Primitives      | 
++-------------------+-------------------------+-----------+----------------------+-----------------+
+|u_chip/i_2/u_shm1  | u_sram/u_sram/mem_reg   | Implied   | 512 x 16             | RAM512X1S x 16  | 
+|u_chip/i_2/u_shm   | u_sram/u_sram/mem_reg   | Implied   | 512 x 16             | RAM512X1S x 16  | 
+|u_chip/i_2/u_prog1 | u_sram/mem_reg          | Implied   | 1 K x 16             | RAM512X1S x 32  | 
+|u_chip/i_2/u_prog  | u_sram/mem_reg          | Implied   | 1 K x 16             | RAM512X1S x 32  | 
+|u_chip             | u_capmem/u_sram/mem_reg | Implied   | 512 x 16             | RAM512X1S x 16  | 
++-------------------+-------------------------+-----------+----------------------+-----------------+
+
+Note: The table above is a preliminary report that shows the Distributed RAMs at the current stage of the synthesis flow. Some Distributed RAMs may be reimplemented as non Distributed RAM primitives later in the synthesis flow. Multiple instantiated RAMs are reported only once.
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying XDC Timing Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Applying XDC Timing Constraints : Time (s): cpu = 00:02:13 ; elapsed = 00:02:46 . Memory (MB): peak = 3452.742 ; gain = 942.438 ; free physical = 43530 ; free virtual = 80303
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Timing Optimization
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Timing Optimization : Time (s): cpu = 00:02:17 ; elapsed = 00:02:52 . Memory (MB): peak = 3494.789 ; gain = 984.484 ; free physical = 43037 ; free virtual = 79839
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+
+Distributed RAM: Final Mapping Report
++-------------------+-------------------------+-----------+----------------------+-----------------+
+|Module Name        | RTL Object              | Inference | Size (Depth x Width) | Primitives      | 
++-------------------+-------------------------+-----------+----------------------+-----------------+
+|u_chip/i_2/u_shm1  | u_sram/u_sram/mem_reg   | Implied   | 512 x 16             | RAM512X1S x 16  | 
+|u_chip/i_2/u_shm   | u_sram/u_sram/mem_reg   | Implied   | 512 x 16             | RAM512X1S x 16  | 
+|u_chip/i_2/u_prog1 | u_sram/mem_reg          | Implied   | 1 K x 16             | RAM512X1S x 32  | 
+|u_chip/i_2/u_prog  | u_sram/mem_reg          | Implied   | 1 K x 16             | RAM512X1S x 32  | 
+|u_chip             | u_capmem/u_sram/mem_reg | Implied   | 512 x 16             | RAM512X1S x 16  | 
++-------------------+-------------------------+-----------+----------------------+-----------------+
+
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Technology Mapping
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Technology Mapping : Time (s): cpu = 00:02:24 ; elapsed = 00:03:01 . Memory (MB): peak = 3628.789 ; gain = 1118.484 ; free physical = 41262 ; free virtual = 78510
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Final Netlist Cleanup
+---------------------------------------------------------------------------------
+INFO: [Synth 8-4163] Replicating register \g_pad[3].g_s1.s1_iff_reg  to handle IOB=TRUE attribute
+---------------------------------------------------------------------------------
+Finished Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished IO Insertion : Time (s): cpu = 00:02:27 ; elapsed = 00:03:04 . Memory (MB): peak = 3628.789 ; gain = 1118.484 ; free physical = 39592 ; free virtual = 76907
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Instances
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Instances : Time (s): cpu = 00:02:27 ; elapsed = 00:03:04 . Memory (MB): peak = 3628.789 ; gain = 1118.484 ; free physical = 39563 ; free virtual = 76879
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Rebuilding User Hierarchy
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Rebuilding User Hierarchy : Time (s): cpu = 00:02:28 ; elapsed = 00:03:05 . Memory (MB): peak = 3628.789 ; gain = 1118.484 ; free physical = 39442 ; free virtual = 76457
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Ports
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Ports : Time (s): cpu = 00:02:28 ; elapsed = 00:03:05 . Memory (MB): peak = 3628.789 ; gain = 1118.484 ; free physical = 39392 ; free virtual = 76408
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:02:29 ; elapsed = 00:03:06 . Memory (MB): peak = 3628.789 ; gain = 1118.484 ; free physical = 39095 ; free virtual = 76113
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Nets
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Nets : Time (s): cpu = 00:02:29 ; elapsed = 00:03:06 . Memory (MB): peak = 3628.789 ; gain = 1118.484 ; free physical = 39044 ; free virtual = 76063
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Writing Synthesis Report
+---------------------------------------------------------------------------------
+
+Report BlackBoxes: 
++------+---------------+----------+
+|      |BlackBox name  |Instances |
++------+---------------+----------+
+|1     |zcu104_demo_ps |         1|
+|2     |ila_demo       |         1|
++------+---------------+----------+
+
+Report Cell Usage: 
++------+---------------+------+
+|      |Cell           |Count |
++------+---------------+------+
+|1     |ila_demo       |     1|
+|2     |zcu104_demo_ps |     1|
+|3     |BUFG           |     1|
+|4     |CARRY8         |   129|
+|5     |LUT1           |    87|
+|6     |LUT2           |  1511|
+|7     |LUT3           |  1212|
+|8     |LUT4           |  1421|
+|9     |LUT5           |  2161|
+|10    |LUT6           |  5222|
+|11    |MMCME4_BASE    |     1|
+|12    |MUXF7          |   218|
+|13    |MUXF8          |    24|
+|14    |RAM512X1S      |   112|
+|15    |FDCE           |  4912|
+|16    |FDPE           |    33|
+|17    |FDRE           |    81|
+|18    |IBUF           |     3|
+|19    |IBUFDS         |     1|
+|20    |IOBUF          |    12|
+|21    |OBUF           |     1|
++------+---------------+------+
+---------------------------------------------------------------------------------
+Finished Writing Synthesis Report : Time (s): cpu = 00:02:29 ; elapsed = 00:03:06 . Memory (MB): peak = 3628.789 ; gain = 1118.484 ; free physical = 39064 ; free virtual = 76083
+---------------------------------------------------------------------------------
+Synthesis finished with 0 errors, 0 critical warnings and 6 warnings.
+Synthesis Optimization Runtime : Time (s): cpu = 00:02:22 ; elapsed = 00:02:56 . Memory (MB): peak = 3628.789 ; gain = 1042.672 ; free physical = 39045 ; free virtual = 76064
+Synthesis Optimization Complete : Time (s): cpu = 00:02:29 ; elapsed = 00:03:06 . Memory (MB): peak = 3628.797 ; gain = 1118.484 ; free physical = 39043 ; free virtual = 76063
+INFO: [Project 1-571] Translating synthesized netlist
+Netlist sorting complete. Time (s): cpu = 00:00:00.09 ; elapsed = 00:00:00.09 . Memory (MB): peak = 3628.797 ; gain = 0.000 ; free physical = 39042 ; free virtual = 76104
+INFO: [Netlist 29-17] Analyzing 501 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-570] Preparing netlist for logic optimization
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+INFO: [Opt 31-326] The CLKFBOUT to CLKFBIN net for instance u_mmcm with COMPENSATION=INTERNAL is optimized away to aid design routability
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 3642.359 ; gain = 0.000 ; free physical = 38451 ; free virtual = 75559
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 130 instances were transformed.
+  BUFG => BUFGCE: 1 instance 
+  IBUF => IBUF (IBUFCTRL, INBUF): 3 instances
+  IBUFDS => IBUFDS (DIFFINBUF, IBUFCTRL): 1 instance 
+  IOBUF => IOBUF (IBUFCTRL, INBUF, OBUFT): 12 instances
+  MMCME4_BASE => MMCME4_ADV: 1 instance 
+  RAM512X1S => RAM512X1S (MUXF7(x4), MUXF8(x2), MUXF9, RAMS64E1(x8)): 112 instances
+
+Synth Design complete | Checksum: eb5f650f
+INFO: [Common 17-83] Releasing license: Synthesis
+115 Infos, 113 Warnings, 0 Critical Warnings and 0 Errors encountered.
+synth_design completed successfully
+synth_design: Time (s): cpu = 00:02:37 ; elapsed = 00:03:14 . Memory (MB): peak = 3642.359 ; gain = 2136.863 ; free physical = 38402 ; free virtual = 75512
+INFO: [Common 17-2834] synth_design peak Physical Memory [PSS] (MB): overall = 3208.093; main = 2889.918; forked = 373.950
+INFO: [Common 17-2834] synth_design peak Virtual Memory [VSS] (MB): overall = 4610.996; main = 3642.363; forked = 982.203
+INFO: [Common 17-600] The following parameters have non-default value.
+general.maxThreads
+INFO: [Common 17-1381] The checkpoint '<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.runs/synth_1/zcu104_demo_top.dcp' has been generated.
+INFO: [runtcl-4] Executing : report_utilization -file zcu104_demo_top_utilization_synth.rpt -pb zcu104_demo_top_utilization_synth.pb
+INFO: [Common 17-206] Exiting Vivado at Fri Dec 25 05:44:19 2026...
+[Fri Dec 25 05:44:23 2026] synth_1 finished
+wait_on_runs: Time (s): cpu = 00:05:11 ; elapsed = 00:05:32 . Memory (MB): peak = 2000.020 ; gain = 0.000 ; free physical = 38771 ; free virtual = 75891
+# if {[get_property PROGRESS [get_runs synth_1]] ne "100%"} { puts "SYNTH FAIL"; exit 1 }
+# set_property STEPS.PLACE_DESIGN.TCL.PRE [file join $HERE scripts pblock_dbg_hub.tcl] [get_runs impl_1]
+WARNING: [Runs 36-537] File <work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/scripts/pblock_dbg_hub.tcl is not part of fileset utils_1, but has specified as a Tcl hook script for run(s) impl_1. This file will not be handled as part of the project for archive and other project based functionality.
+# launch_runs impl_1 -to_step write_bitstream -jobs 2
+INFO: [Vivado 12-4149] The synthesis checkpoint for IP '<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.srcs/sources_1/bd/zcu104_demo_ps/zcu104_demo_ps.bd' is already up-to-date
+[Fri Dec 25 05:44:25 2026] Launched impl_1...
+Run output will be captured here: <work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.runs/impl_1/runme.log
+# wait_on_run impl_1
+[Fri Dec 25 05:44:25 2026] Waiting for impl_1 to finish...
+
+*** Running vivado
+    with args -log zcu104_demo_top.vdi -applog -m64 -product Vivado -messageDb vivado.pb -mode batch -source zcu104_demo_top.tcl -notrace
+
+
+****** Vivado v2023.1.1 (64-bit)
+  **** SW Build 3900603 on Fri Jun 16 19:30:25 MDT 2023
+  **** IP Build 3900379 on Sat Jun 17 05:28:05 MDT 2023
+  **** SharedData Build 3899622 on Fri Jun 16 03:34:24 MDT 2023
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2023 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source zcu104_demo_top.tcl -notrace
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1704] No user IP repositories specified
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository '/tools/Xilinx/Vivado/2023.1/data/ip'.
+Command: link_design -top zcu104_demo_top -part xczu7ev-ffvc1156-2-e
+Design is defaulting to srcset: sources_1
+Design is defaulting to constrset: constrs_1
+INFO: [Device 21-403] Loading part xczu7ev-ffvc1156-2-e
+INFO: [Project 1-454] Reading design checkpoint '<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.gen/sources_1/ip/ila_demo/ila_demo.dcp' for cell 'u_ila'
+INFO: [Project 1-454] Reading design checkpoint '<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.gen/sources_1/bd/zcu104_demo_ps/zcu104_demo_ps.dcp' for cell 'u_bd/zcu104_demo_ps_i'
+Netlist sorting complete. Time (s): cpu = 00:00:00.11 ; elapsed = 00:00:00.1 . Memory (MB): peak = 2511.961 ; gain = 0.000 ; free physical = 32273 ; free virtual = 69765
+INFO: [Netlist 29-17] Analyzing 570 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2023.1.1
+INFO: [Project 1-570] Preparing netlist for logic optimization
+INFO: [Chipscope 16-324] Core: u_ila UUID: c30a8330-47ba-5203-8dbc-7e3e3214d902 
+Parsing XDC File [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.gen/sources_1/bd/zcu104_demo_ps/ip/zcu104_demo_ps_zynq_ultra_ps_e_0_0/zcu104_demo_ps_zynq_ultra_ps_e_0_0.xdc] for cell 'u_bd/zcu104_demo_ps_i/zynq_ultra_ps_e_0/inst'
+Finished Parsing XDC File [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.gen/sources_1/bd/zcu104_demo_ps/ip/zcu104_demo_ps_zynq_ultra_ps_e_0_0/zcu104_demo_ps_zynq_ultra_ps_e_0_0.xdc] for cell 'u_bd/zcu104_demo_ps_i/zynq_ultra_ps_e_0/inst'
+Parsing XDC File [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.gen/sources_1/bd/zcu104_demo_ps/ip/zcu104_demo_ps_smartconnect_0_0/bd_0/ip/ip_1/bd_52e2_psr_aclk_0_board.xdc] for cell 'u_bd/zcu104_demo_ps_i/smartconnect_0/inst/clk_map/psr_aclk/U0'
+Finished Parsing XDC File [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.gen/sources_1/bd/zcu104_demo_ps/ip/zcu104_demo_ps_smartconnect_0_0/bd_0/ip/ip_1/bd_52e2_psr_aclk_0_board.xdc] for cell 'u_bd/zcu104_demo_ps_i/smartconnect_0/inst/clk_map/psr_aclk/U0'
+Parsing XDC File [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.gen/sources_1/bd/zcu104_demo_ps/ip/zcu104_demo_ps_smartconnect_0_0/bd_0/ip/ip_1/bd_52e2_psr_aclk_0.xdc] for cell 'u_bd/zcu104_demo_ps_i/smartconnect_0/inst/clk_map/psr_aclk/U0'
+Finished Parsing XDC File [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.gen/sources_1/bd/zcu104_demo_ps/ip/zcu104_demo_ps_smartconnect_0_0/bd_0/ip/ip_1/bd_52e2_psr_aclk_0.xdc] for cell 'u_bd/zcu104_demo_ps_i/smartconnect_0/inst/clk_map/psr_aclk/U0'
+Parsing XDC File [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.gen/sources_1/ip/ila_demo/ila_v6_2/constraints/ila_impl.xdc] for cell 'u_ila/inst'
+Finished Parsing XDC File [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.gen/sources_1/ip/ila_demo/ila_v6_2/constraints/ila_impl.xdc] for cell 'u_ila/inst'
+Parsing XDC File [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.gen/sources_1/ip/ila_demo/ila_v6_2/constraints/ila.xdc] for cell 'u_ila/inst'
+Finished Parsing XDC File [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.gen/sources_1/ip/ila_demo/ila_v6_2/constraints/ila.xdc] for cell 'u_ila/inst'
+Parsing XDC File [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/xdc/zcu104_demo.xdc]
+Finished Parsing XDC File [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/xdc/zcu104_demo.xdc]
+Parsing XDC File [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/xdc/pblock_board1.xdc]
+Finished Parsing XDC File [<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/xdc/pblock_board1.xdc]
+INFO: [Project 1-1714] 14 XPM XDC files have been applied to the design.
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2717.449 ; gain = 0.000 ; free physical = 38400 ; free virtual = 75953
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 172 instances were transformed.
+  CFGLUT5 => CFGLUT5 (SRL16E, SRLC32E): 44 instances
+  IBUF => IBUF (IBUFCTRL, INBUF): 3 instances
+  IBUFDS => IBUFDS (DIFFINBUF, IBUFCTRL): 1 instance 
+  IOBUF => IOBUF (IBUFCTRL, INBUF, OBUFT): 12 instances
+  RAM512X1S => RAM512X1S (MUXF7(x4), MUXF8(x2), MUXF9, RAMS64E1(x8)): 112 instances
+
+14 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+link_design completed successfully
+link_design: Time (s): cpu = 00:00:10 ; elapsed = 00:00:11 . Memory (MB): peak = 2717.449 ; gain = 1203.297 ; free physical = 38400 ; free virtual = 75953
+INFO: [Common 17-600] The following parameters have non-default value.
+general.maxThreads
+Command: opt_design
+Attempting to get a license for feature 'Implementation' and/or device 'xczu7ev'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xczu7ev'
+Running DRC as a precondition to command opt_design
+
+Starting DRC Task
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Project 1-461] DRC finished with 0 Errors, 1 Warnings
+INFO: [Project 1-462] Please refer to the DRC report (report_drc) for more information.
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:01 . Memory (MB): peak = 2717.449 ; gain = 0.000 ; free physical = 38866 ; free virtual = 76432
+
+Starting Cache Timing Information Task
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Timing 38-2] Deriving generated clocks
+Ending Cache Timing Information Task | Checksum: 95ee38e6
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 2981.902 ; gain = 264.453 ; free physical = 38200 ; free virtual = 75784
+
+Starting Logic Optimization Task
+
+Phase 1 Generate And Synthesize Debug Cores
+INFO: [Chipscope 16-329] Generating Script for core instance : dbg_hub 
+INFO: [IP_Flow 19-3806] Processing IP xilinx.com:ip:xsdbm:3.0 for cell dbg_hub_CV.
+Netlist sorting complete. Time (s): cpu = 00:00:00.02 ; elapsed = 00:00:00.01 . Memory (MB): peak = 3286.637 ; gain = 0.000 ; free physical = 32240 ; free virtual = 71860
+Phase 1 Generate And Synthesize Debug Cores | Checksum: 150fa101e
+
+Time (s): cpu = 00:00:56 ; elapsed = 00:01:05 . Memory (MB): peak = 3286.637 ; gain = 19.844 ; free physical = 32240 ; free virtual = 71860
+
+Phase 2 Retarget
+INFO: [Opt 31-1566] Pulled 19 inverters resulting in an inversion of 189 pins
+INFO: [Opt 31-138] Pushed 42 inverter(s) to 5306 load pin(s).
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[0].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[10].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[11].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[12].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[13].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[14].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[1].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[2].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[3].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[4].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[5].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[6].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[7].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[8].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[9].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-49] Retargeted 0 cell(s).
+Phase 2 Retarget | Checksum: 6228eb7a
+
+Time (s): cpu = 00:00:57 ; elapsed = 00:01:06 . Memory (MB): peak = 3286.637 ; gain = 19.844 ; free physical = 32205 ; free virtual = 71555
+INFO: [Opt 31-389] Phase Retarget created 7 cells and removed 346 cells
+INFO: [Opt 31-1021] In phase Retarget, 86 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+
+Phase 3 Constant propagation
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Phase 3 Constant propagation | Checksum: 131c68ad9
+
+Time (s): cpu = 00:00:57 ; elapsed = 00:01:07 . Memory (MB): peak = 3286.637 ; gain = 19.844 ; free physical = 32611 ; free virtual = 71540
+INFO: [Opt 31-389] Phase Constant propagation created 0 cells and removed 18 cells
+INFO: [Opt 31-1021] In phase Constant propagation, 71 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+
+Phase 4 Sweep
+Phase 4 Sweep | Checksum: 79d8a1c2
+
+Time (s): cpu = 00:00:58 ; elapsed = 00:01:07 . Memory (MB): peak = 3286.637 ; gain = 19.844 ; free physical = 31871 ; free virtual = 71039
+INFO: [Opt 31-389] Phase Sweep created 0 cells and removed 61 cells
+INFO: [Opt 31-1021] In phase Sweep, 932 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+
+Phase 5 BUFG optimization
+INFO: [Opt 31-1077] Phase BUFG optimization inserted 0 global clock buffer(s) for CLOCK_LOW_FANOUT.
+Phase 5 BUFG optimization | Checksum: 79d8a1c2
+
+Time (s): cpu = 00:00:58 ; elapsed = 00:01:07 . Memory (MB): peak = 3302.645 ; gain = 35.852 ; free physical = 31313 ; free virtual = 70766
+INFO: [Opt 31-662] Phase BUFG optimization created 0 cells of which 0 are BUFGs and removed 0 cells.
+
+Phase 6 Shift Register Optimization
+INFO: [Opt 31-1064] SRL Remap converted 0 SRLs to 0 registers and converted 0 registers of register chains to 0 SRLs
+Phase 6 Shift Register Optimization | Checksum: 971ee787
+
+Time (s): cpu = 00:00:58 ; elapsed = 00:01:07 . Memory (MB): peak = 3302.645 ; gain = 35.852 ; free physical = 31357 ; free virtual = 70816
+INFO: [Opt 31-389] Phase Shift Register Optimization created 0 cells and removed 0 cells
+
+Phase 7 Post Processing Netlist
+Phase 7 Post Processing Netlist | Checksum: 971ee787
+
+Time (s): cpu = 00:00:58 ; elapsed = 00:01:07 . Memory (MB): peak = 3302.645 ; gain = 35.852 ; free physical = 31337 ; free virtual = 70795
+INFO: [Opt 31-389] Phase Post Processing Netlist created 0 cells and removed 0 cells
+INFO: [Opt 31-1021] In phase Post Processing Netlist, 78 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+Opt_design Change Summary
+=========================
+
+
+-------------------------------------------------------------------------------------------------------------------------
+|  Phase                        |  #Cells created  |  #Cells Removed  |  #Constrained objects preventing optimizations  |
+-------------------------------------------------------------------------------------------------------------------------
+|  Retarget                     |               7  |             346  |                                             86  |
+|  Constant propagation         |               0  |              18  |                                             71  |
+|  Sweep                        |               0  |              61  |                                            932  |
+|  BUFG optimization            |               0  |               0  |                                              0  |
+|  Shift Register Optimization  |               0  |               0  |                                              0  |
+|  Post Processing Netlist      |               0  |               0  |                                             78  |
+-------------------------------------------------------------------------------------------------------------------------
+
+
+
+Starting Connectivity Check Task
+
+Time (s): cpu = 00:00:00.03 ; elapsed = 00:00:00.03 . Memory (MB): peak = 3302.645 ; gain = 0.000 ; free physical = 31322 ; free virtual = 70781
+Ending Logic Optimization Task | Checksum: 971ee787
+
+Time (s): cpu = 00:00:58 ; elapsed = 00:01:07 . Memory (MB): peak = 3302.645 ; gain = 35.852 ; free physical = 31322 ; free virtual = 70781
+
+Starting Power Optimization Task
+INFO: [Pwropt 34-132] Skipping clock gating for clocks with a period < 2.00 ns.
+INFO: [Pwropt 34-9] Applying IDT optimizations ...
+INFO: [Pwropt 34-10] Applying ODC optimizations ...
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Running Vector-less Activity Propagation...
+
+Finished Running Vector-less Activity Propagation
+
+
+Starting PowerOpt Patch Enables Task
+INFO: [Pwropt 34-162] WRITE_MODE attribute of 0 BRAM(s) out of a total of 15 has been updated to save power. Run report_power_opt to get a complete listing of the BRAMs updated.
+INFO: [Pwropt 34-201] Structural ODC has moved 0 WE to EN ports
+Number of BRAM Ports augmented: 27 newly gated: 0 Total Ports: 30
+Ending PowerOpt Patch Enables Task | Checksum: 141b6c2d6
+
+Time (s): cpu = 00:00:00.17 ; elapsed = 00:00:00.17 . Memory (MB): peak = 3891.070 ; gain = 0.000 ; free physical = 31978 ; free virtual = 71428
+Ending Power Optimization Task | Checksum: 141b6c2d6
+
+Time (s): cpu = 00:00:10 ; elapsed = 00:00:10 . Memory (MB): peak = 3891.070 ; gain = 588.426 ; free physical = 31961 ; free virtual = 71411
+
+Starting Final Cleanup Task
+
+Starting Logic Optimization Task
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Ending Logic Optimization Task | Checksum: 16e355380
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 3891.070 ; gain = 0.000 ; free physical = 31328 ; free virtual = 70836
+Ending Final Cleanup Task | Checksum: 16e355380
+
+Time (s): cpu = 00:00:04 ; elapsed = 00:00:04 . Memory (MB): peak = 3891.070 ; gain = 0.000 ; free physical = 31315 ; free virtual = 70823
+
+Starting Netlist Obfuscation Task
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 3891.070 ; gain = 0.000 ; free physical = 31315 ; free virtual = 70823
+Ending Netlist Obfuscation Task | Checksum: 16e355380
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 3891.070 ; gain = 0.000 ; free physical = 31313 ; free virtual = 70821
+INFO: [Common 17-83] Releasing license: Implementation
+65 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+opt_design completed successfully
+opt_design: Time (s): cpu = 00:01:18 ; elapsed = 00:01:26 . Memory (MB): peak = 3891.070 ; gain = 1173.621 ; free physical = 31313 ; free virtual = 70821
+INFO: [Common 17-600] The following parameters have non-default value.
+general.maxThreads
+INFO: [runtcl-4] Executing : report_drc -file zcu104_demo_top_drc_opted.rpt -pb zcu104_demo_top_drc_opted.pb -rpx zcu104_demo_top_drc_opted.rpx
+Command: report_drc -file zcu104_demo_top_drc_opted.rpt -pb zcu104_demo_top_drc_opted.pb -rpx zcu104_demo_top_drc_opted.rpx
+INFO: [IP_Flow 19-1839] IP Catalog is up to date.
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 2-168] The results of DRC are in file <work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.runs/impl_1/zcu104_demo_top_drc_opted.rpt.
+report_drc completed successfully
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Write XDEF Complete: Time (s): cpu = 00:00:00.41 ; elapsed = 00:00:00.25 . Memory (MB): peak = 3923.086 ; gain = 32.016 ; free physical = 31233 ; free virtual = 70795
+INFO: [Common 17-1381] The checkpoint '<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.runs/impl_1/zcu104_demo_top_opt.dcp' has been generated.
+source <work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/source_scratch/zcu104_demo/scripts/pblock_dbg_hub.tcl
+PBLOCK_BOARD1 dbg_hub added
+WARNING: [Vivado 12-798] Some assigned cells have location constraints outside the pblock: 
+   g_pad[0].g_dead.u_iobuf/IBUFCTRL_INST
+   g_pad[0].g_dead.u_iobuf/INBUF_INST
+   g_pad[0].g_dead.u_iobuf/OBUFT
+   g_pad[1].g_dead.u_iobuf/IBUFCTRL_INST
+   g_pad[1].g_dead.u_iobuf/INBUF_INST
+   and 38 more..
+WARNING: [Constraints 18-4570] A register has an IOB value of TRUE which potentially conflicts with its Pblock assignment. The IOB property takes priority over the Pblock assignment. The register is g_pad[3].g_s1.s1_iff_reg
+INFO: [Vivado 12-3520] Assignment of 'u_ibuf, j87_canrx_IBUF_inst, g_pad[0].g_dead.u_iobuf, g_pad[1].g_dead.u_iobuf, j87_1_IBUF_inst, g_pad[3].g_s1.u_iobuf_j55_7, g_pad[5].g_dp.u_iobuf_j55_4, g_pad[4].g_s3.u_iobuf, g_pad[5].g_dp.u_iobuf, u_iobuf_j87_3, g_pad[6].g_j55.u_iobuf, g_pad[7].g_j55.u_iobuf, u_ibuf_j55_2, gen_endpoint.aw_enable_i_2, s_axi_rdata_i_reg[17], s_axi_rdata_i_reg[19], s_axi_rdata_i_reg[1], s_axi_rdata_i_reg[20], s_axi_rdata_i_reg[22], s_axi_rdata_i_reg[23], s_axi_rdata_i_reg[21], s_axi_rdata_i_reg[25], s_axi_rdata_i_reg[26], s_axi_rdata_i_reg[27], s_axi_rdata_i_reg[28], s_axi_rdata_i_reg[29], s_axi_rdata_i_reg[24], s_axi_rdata_i_reg[2], s_axi_rdata_i_reg[30], s_axi_rdata_i_reg[32], s_axi_rdata_i_reg[33], s_axi_rdata_i_reg[18], s_axi_rdata_i_reg[34], s_axi_rdata_i_reg[35], s_axi_rdata_i_reg[37], s_axi_rdata_i_reg[38], s_axi_rdata_i_reg[36], s_axi_rdata_i_reg[39], s_axi_rdata_i_reg[40], s_axi_rdata_i_reg[41], s_axi_rdata_i_reg[42], s_axi_rdata_i_reg[43], s_axi_rdata_i_reg[3], s_axi_rdata_i_reg[44], s_axi_rdata_i_reg[45], s_axi_rdata_i_reg[47], s_axi_rdata_i_reg[31], s_axi_rdata_i_reg[48], s_axi_rdata_i_reg[49], s_axi_rdata_i_reg[50], s_axi_rdata_i_reg[51], s_axi_rdata_i_reg[4], s_axi_rdata_i_reg[53], s_axi_rdata_i_reg[54], s_axi_rdata_i_reg[55], s_axi_rdata_i_reg[56], s_axi_rdata_i_reg[57], s_axi_rdata_i_reg[52], s_axi_rdata_i_reg[58], s_axi_rdata_i_reg[59], s_axi_rdata_i_reg[60], s_axi_rdata_i_reg[46], s_axi_rdata_i_reg[61], s_axi_rdata_i_reg[62], s_axi_rdata_i_reg[64], s_axi_rdata_i_reg[65], s_axi_rdata_i_reg[63], s_axi_rdata_i_reg[67], s_axi_rdata_i_reg[68], s_axi_rdata_i_reg[69], s_axi_rdata_i_reg[6], s_axi_rdata_i_reg[70], s_axi_rdata_i_reg[66], s_axi_rdata_i_reg[71], s_axi_rdata_i_reg[72], s_axi_rdata_i_reg[74], s_axi_rdata_i_reg[5], s_axi_rdata_i_reg[75], s_axi_rdata_i_reg[76], s_axi_rdata_i_reg[78], s_axi_rdata_i_reg[79], s_axi_rdata_i_reg[77], s_axi_rdata_i_reg[80], s_axi_rdata_i_reg[7], s_axi_rdata_i_reg[82], s_axi_rdata_i_reg[83], s_axi_rdata_i_reg[81], s_axi_rdata_i_reg[84], s_axi_rdata_i_reg[85], s_axi_rdata_i_reg[86], s_axi_rdata_i_reg[88], s_axi_rdata_i_reg[73], s_axi_rdata_i_reg[89], s_axi_rdata_i_reg[8], s_axi_rdata_i_reg[91], s_axi_rdata_i_reg[92], s_axi_rdata_i_reg[90], s_axi_rdata_i_reg[94], s_axi_rdata_i_reg[95], s_axi_rdata_i_reg[96], s_axi_rdata_i_reg[97], s_axi_rdata_i_reg[93], s_axi_rdata_i_reg[98], s_axi_rdata_i_reg[9], s_axi_rdata_i_reg[99], s_axi_rlast_INST_0_i_2, s_axi_rdata_i_reg[87], s_axi_rvalid_i_i_1, s_axi_rvalid_i_i_2, s_axi_wready_i_i_1, s_axi_wready_i_i_2, s_axi_rvalid_i_reg, s_axi_wready_i_i_4, s_axi_wready_i_i_5, s_axi_wready_i_i_6, s_axi_wready_i_i_7, s_axi_wready_i_reg, s_axi_wready_i_i_3, s_r_pointer[0]_i_1, s_r_pointer[1]_i_1, s_r_pointer[2]_i_2, s_axi_rlast_INST_0_i_1, s_r_pointer[2]_i_3, s_r_pointer[2]_i_4, s_r_pointer[3]_i_1, s_r_pointer[3]_i_2, s_r_pointer[2]_i_5, s_r_pointer[3]_i_4, s_r_pointer[3]_i_3, s_r_pointer[3]_i_5, s_r_pointer[3]_i_6, s_r_pointer_reg[1], s_r_pointer_reg[0], s_r_pointer_reg[2], w_cnt[0]_i_1, s_r_pointer_reg[3], w_cnt[10]_i_1, w_cnt[10]_i_3, s_r_pointer[2]_i_1, w_cnt[10]_i_4, w_cnt[1]_i_1, w_cnt[3]_i_1, w_cnt[4]_i_1, w_cnt[2]_i_1, w_cnt[5]_i_2, w_cnt[6]_i_1, w_cnt[7]_i_1, w_cnt[8]_i_1, w_cnt[9]_i_1, w_cnt[5]_i_1, w_cnt[9]_i_2, w_cnt[9]_i_3, w_cnt_reg[10], w_cnt[10]_i_2, w_cnt_reg[1], w_cnt_reg[2], w_cnt_reg[4], w_cnt_reg[5], w_cnt_reg[3], w_cnt_reg[7], w_cnt_reg[6], w_cnt_reg[9], w_done_i_1, w_cnt_reg[8], w_done_reg, w_null_i_1, w_null_i_2, w_pointer[0]_i_1, w_cnt_reg[0], w_pointer[1]_i_1, w_pointer[1]_i_2, w_pointer[2]_i_1, w_pointer[2]_i_2, w_pointer[1]_i_3, w_pointer[3]_i_2, w_pointer[3]_i_3, w_pointer[3]_i_4, w_pointer[3]_i_5, w_pointer_reg[0], w_pointer[3]_i_1, w_pointer_reg[1], w_pointer_reg[2], w_size_mask[0]_i_1, w_size_mask[1]_i_1, w_null_reg, w_size_mask[2]_i_1, w_size_mask[3]_i_1, w_size_mask_reg[0], w_size_mask_reg[1], w_size_mask[3]_i_2, w_size_mask_reg[3], w_size_mask_reg[2], w_pointer_reg[3], gen_endpoint.aw_enable_i_1, state_reg[s_ready_i]_i_1, state_reg[s_ready_i], state_reg[s_stall_d], state_reg[m_valid_i]_i_2, state_
+reg[m_valid_i], state[s_stall_d]_i_8__0, state[s_stall_d]_i_7__0, state[s_stall_d]_i_9__0, state[s_stall_d]_i_6__0, state[s_stall_d]_i_5__0, state[s_stall_d]_i_4, state[s_stall_d]_i_2__0, state[s_stall_d]_i_1, state[s_ready_i]_i_3, state[m_valid_i]_i_7, state[m_valid_i]_i_4__0, state[m_valid_i]_i_3__0, state[m_valid_i]_i_6, state[m_valid_i]_i_1, skid_buffer_reg[1131], skid_buffer_reg[1130], skid_buffer_reg[1129], skid_buffer_reg[1132], skid_buffer_reg[1128], skid_buffer_reg[1126], skid_buffer_reg[1127], skid_buffer_reg[1125], skid_buffer_reg[1065], skid_buffer_reg[1064], state[s_stall_d]_i_3__0, skid_buffer_reg[1063], skid_buffer_reg[1062], skid_buffer_reg[1044], skid_buffer_reg[1043], skid_buffer_reg[1061], skid_buffer_reg[1041], skid_buffer_reg[1042], skid_buffer_reg[1039], skid_buffer_reg[1040], skid_buffer_reg[1038], skid_buffer_reg[1037], skid_buffer_reg[1036], skid_buffer_reg[1034], skid_buffer_reg[1066], skid_buffer_reg[1033], skid_buffer_reg[1032], skid_buffer_reg[1030], skid_buffer_reg[1029], skid_buffer_reg[1031], skid_buffer_reg[1027], skid_buffer_reg[1028], skid_buffer[1132]_i_1, skid2vector_q_reg, skid_buffer_reg[1026], skid2vector_q_i_1, s_axi_arready_INST_0, m_vector_i_reg[1132], m_vector_i_reg[1130], skid_buffer_reg[1035], m_vector_i_reg[1129], m_vector_i_reg[1128], m_vector_i_reg[1126], m_vector_i_reg[1125], m_vector_i_reg[1127], m_vector_i_reg[1065], m_vector_i_reg[1066], m_vector_i_reg[1063], m_vector_i_reg[1062], m_vector_i_reg[1064], m_vector_i_reg[1061], m_vector_i_reg[1044], m_vector_i_reg[1043], m_vector_i_reg[1041], m_vector_i_reg[1131], m_vector_i_reg[1040], m_vector_i_reg[1039], m_vector_i_reg[1037], m_vector_i_reg[1036], m_vector_i_reg[1038], m_vector_i_reg[1034], m_vector_i_reg[1035], m_vector_i_reg[1033], m_vector_i_reg[1032], m_vector_i_reg[1030], m_vector_i_reg[1031], m_vector_i_reg[1029], m_vector_i_reg[1027], m_vector_i_reg[1028], m_vector_i_reg[1026], m_vector_i[1131]_i_1, m_vector_i_reg[1042], m_vector_i[1130]_i_1, m_vector_i[1129]_i_1, m_vector_i[1127]_i_1, m_vector_i[1126]_i_1, m_vector_i[1128]_i_1, m_vector_i[1066]_i_1, m_vector_i[1125]_i_1, m_vector_i[1064]_i_1, m_vector_i[1063]_i_1, m_vector_i[1065]_i_1, m_vector_i[1062]_i_1, m_vector_i[1061]_i_1, m_vector_i[1044]_i_2, m_vector_i[1043]_i_1, m_vector_i[1132]_i_1, m_vector_i[1042]_i_1, m_vector_i[1041]_i_1, m_vector_i[1039]_i_1, m_vector_i[1038]_i_1, m_vector_i[1040]_i_1, m_vector_i[1036]_i_1, m_vector_i[1037]_i_1, m_vector_i[1034]_i_1, m_vector_i[1033]_i_1, m_vector_i[1035]_i_1, m_vector_i[1032]_i_1, m_vector_i[1031]_i_1, m_vector_i[1030]_i_1, m_vector_i[1028]_i_1, m_vector_i[1044]_i_1, m_vector_i[1027]_i_1, m_vector_i[1026]_i_1, gen_endpoint.r_state[1]_i_5, gen_endpoint.r_state[1]_i_1, m_axi_arvalid_INST_0, gen_endpoint.r_state[1]_i_3, gen_endpoint.r_cnt[0]_i_1, gen_endpoint.ar_enable_i_2, gen_endpoint.ar_enable_i_1, gen_axi.gen_read.s_axi_rlast_i_i_4, gen_endpoint.r_cnt[0]_i_2, m_vector_i[1029]_i_1, gen_axi.gen_read.s_axi_rlast_i_i_2, gen_endpoint.r_state[0]_i_1, areset_i_1, g_pad[3].g_s1.u_iobuf, count_r[0]_i_1, count_r_reg[0], gen_single_rank.empty_r_i_1, gen_single_rank.full_r_i_1, is_zero_r_i_1, is_zero_r_reg, gen_single_rank.data[114]_i_1, gen_single_rank.data_reg[111], gen_single_rank.data_reg[112], gen_single_rank.data_reg[113], gen_single_rank.data_reg[114], gen_single_rank.empty_r_reg, gen_single_rank.full_r_reg, areset_r_reg, m_sc_areset_r_reg, arststages_ff_reg[0], arststages_ff_reg[1], arststages_ff_reg[2], mi_handler_m_sc_areset_pipe_inst, s_sc_areset_inst, s_sc_areset_pipe_inferred_i_1, s_sc_areset_reg, arststages_ff_reg[0], arststages_ff_reg[1], m_sc_areset_r_reg, areset_r_reg, gen_single_rank.full_r_reg, gen_single_rank.empty_r_reg, gen_single_rank.data_reg[114], gen_single_rank.data_reg[113], gen_single_rank.data_reg[112], gen_single_rank.data_reg[111], gen_single_rank.data[114]_i_1, is_zero_r_reg, is_zero_r_i_1, gen_single_rank.full_r_i_1, gen_single_rank.empty_r_i_1, count_r_reg[0], count_r[0]_i_1, arststages_ff_reg[2], mi_handler_m_sc_areset_pipe_inst, s_sc_areset_inst, s_sc_areset_pipe_inferred_i_1, s_sc_are
+set_reg, gen_single_rank.full_r_reg, gen_single_rank.empty_r_reg, areset_r_reg, m_sc_areset_r_reg, arststages_ff_reg[0], arststages_ff_reg[1], arststages_ff_reg[2], s_sc_areset_inst, mi_handler_m_sc_areset_pipe_inst, s_sc_areset_pipe_inferred_i_1, s_sc_areset_reg, is_zero_r_reg, is_zero_r_i_1, gen_single_rank.full_r_i_1, gen_single_rank.empty_r_i_1, count_r_reg[0], count_r[0]_i_1, is_zero_r_reg, is_zero_r_i_1, gen_single_rank.full_r_i_1, gen_single_rank.empty_r_i_1, count_r_reg[0], count_r[0]_i_1, gen_single_rank.data[50]_i_1, gen_single_rank.data_reg[19], gen_single_rank.data_reg[20], gen_single_rank.data_reg[21], gen_single_rank.data_reg[22], gen_single_rank.data_reg[25], gen_single_rank.data_reg[23], gen_single_rank.data_reg[24], gen_single_rank.data_reg[26], gen_single_rank.data_reg[27], gen_single_rank.data_reg[28], gen_single_rank.data_reg[29], gen_single_rank.data_reg[30], gen_single_rank.data_reg[31], gen_single_rank.data_reg[32], gen_single_rank.data_reg[33], gen_single_rank.data_reg[34], gen_single_rank.data_reg[35], gen_single_rank.data_reg[36], gen_single_rank.data_reg[37], gen_single_rank.data_reg[38], gen_single_rank.data_reg[39], gen_single_rank.data_reg[40], gen_single_rank.data_reg[41], gen_single_rank.data_reg[42], gen_single_rank.data_reg[43], gen_single_rank.data_reg[44], gen_single_rank.data_reg[45], gen_single_rank.data_reg[46], gen_single_rank.data_reg[47], gen_single_rank.data_reg[48], gen_single_rank.data_reg[49], gen_single_rank.data_reg[50], gen_single_rank.empty_r_reg, gen_single_rank.full_r_reg, areset_r_reg, m_sc_areset_r_reg, arststages_ff_reg[0], arststages_ff_reg[1], arststages_ff_reg[2], s_sc_areset_inst, mi_handler_m_sc_areset_pipe_inst, s_sc_areset_pipe_inferred_i_1, s_sc_areset_reg, count_r[0]_i_1, count_r_reg[0], gen_single_rank.empty_r_i_1, gen_single_rank.full_r_i_1, is_zero_r_i_1, is_zero_r_reg, gen_single_rank.data[42]_i_1, gen_single_rank.data_reg[16], gen_single_rank.data_reg[17], gen_single_rank.data_reg[18], gen_single_rank.data_reg[19], gen_single_rank.data_reg[22], gen_single_rank.data_reg[20], gen_single_rank.data_reg[21], gen_single_rank.data_reg[23], gen_single_rank.data_reg[24], gen_single_rank.data_reg[25], gen_single_rank.data_reg[26], gen_single_rank.data_reg[27], gen_single_rank.data_reg[28], gen_single_rank.data_reg[29], gen_single_rank.data_reg[30], gen_single_rank.data_reg[31], gen_single_rank.data_reg[32], gen_single_rank.data_reg[33], gen_single_rank.data_reg[34], gen_single_rank.data_reg[35], gen_single_rank.data_reg[36], gen_single_rank.data_reg[37], gen_single_rank.data_reg[38], gen_single_rank.data_reg[39], gen_single_rank.data_reg[40], gen_single_rank.data_reg[41], gen_single_rank.data_reg[42], gen_single_rank.empty_r_reg, gen_single_rank.full_r_reg, areset_r_reg, m_sc_areset_r_reg, arststages_ff_reg[0], arststages_ff_reg[1], arststages_ff_reg[2], s_sc_areset_inst, mi_handler_m_sc_areset_pipe_inst, s_sc_areset_pipe_inferred_i_1, s_sc_areset_reg, s_axi_arready_INST_0, m_single_rready, m_axi_arvalid_INST_0, gen_id_reg.s_single_aready_i_reg, gen_id_reg.s_single_aready_i_i_1__0, gen_id_reg.s_rid_i_reg[9], gen_id_reg.s_rid_i_reg[8], gen_id_reg.s_rid_i_reg[7], gen_id_reg.s_rid_i_reg[6], gen_id_reg.s_rid_i_reg[5], gen_id_reg.s_rid_i_reg[4], gen_id_reg.s_rid_i_reg[3], gen_id_reg.s_rid_i_reg[2], gen_id_reg.s_rid_i_reg[1], gen_id_reg.s_rid_i_reg[15], gen_id_reg.s_rid_i_reg[13], gen_id_reg.s_rid_i_reg[12], gen_id_reg.s_rid_i_reg[14], gen_id_reg.s_rid_i_reg[11], gen_id_reg.s_rid_i_reg[10], gen_id_reg.s_rid_i_reg[0], gen_id_reg.s_rid_i[15]_i_1__0, gen_id_reg.aresetn_d_reg[0], FSM_sequential_r_state[0]_i_1, arststages_ff_reg[2], arststages_ff_reg[1], arststages_ff_reg[0], areset_i_1, areset_reg, gen_id_reg.s_rid_i_reg[2], gen_id_reg.s_rid_i[15]_i_1, gen_id_reg.aresetn_d_reg[1], gen_id_reg.s_rid_i_reg[10], gen_id_reg.s_rid_i_reg[0], gen_id_reg.s_rid_i_reg[12], gen_id_reg.s_rid_i_reg[11], gen_id_reg.s_rid_i_reg[14], gen_id_reg.s_rid_i_reg[13], gen_id_reg.s_rid_i_reg[15], gen_id_reg.s_rid_i_reg[1], gen_id_reg.s_rid_i_reg[3], gen_id_reg.s_rid_i_reg[4], gen_id_reg.s_rid_i_r
+eg[5], gen_id_reg.s_rid_i_reg[8], gen_id_reg.s_rid_i_reg[6], gen_id_reg.s_rid_i_reg[7], gen_id_reg.s_single_aready_i_i_2, gen_id_reg.s_rid_i_reg[9], s_axi_awready_INST_0, gen_id_reg.s_single_aready_i_reg, m_axi_awvalid_INST_0, arststages_ff_reg[0], arststages_ff_reg[1], arststages_ff_reg[2], s_axi_rdata[90]_INST_0, areset_reg, s_axi_rdata[99]_INST_0, s_axi_rdata[9]_INST_0, s_axi_rdata[97]_INST_0, s_axi_rdata[98]_INST_0, s_axi_rdata[94]_INST_0, s_axi_rdata[96]_INST_0, s_axi_rdata[95]_INST_0, s_axi_rdata[93]_INST_0, s_axi_rdata[92]_INST_0, s_axi_rdata[77]_INST_0, s_axi_rdata[91]_INST_0, s_axi_rdata[8]_INST_0, s_axi_rdata[89]_INST_0, s_axi_rdata[88]_INST_0, s_axi_rdata[85]_INST_0, s_axi_rdata[87]_INST_0, s_axi_rdata[86]_INST_0, s_axi_rdata[83]_INST_0, s_axi_rdata[84]_INST_0, s_axi_rdata[80]_INST_0, s_axi_rdata[82]_INST_0, s_axi_rdata[81]_INST_0, s_axi_rdata[7]_INST_0, s_axi_rdata[79]_INST_0, s_axi_rdata[63]_INST_0, s_axi_rdata[78]_INST_0, s_axi_rdata[76]_INST_0, s_axi_rdata[75]_INST_0, s_axi_rdata[74]_INST_0, s_axi_rdata[71]_INST_0, s_axi_rdata[73]_INST_0, s_axi_rdata[72]_INST_0, s_axi_rdata[6]_INST_0, s_axi_rdata[70]_INST_0, s_axi_rdata[67]_INST_0, s_axi_rdata[69]_INST_0, s_axi_rdata[68]_INST_0, s_axi_rdata[66]_INST_0, s_axi_rdata[65]_INST_0, s_axi_rdata[4]_INST_0, s_axi_rdata[64]_INST_0, s_axi_rdata[62]_INST_0, s_axi_rdata[61]_INST_0, s_axi_rdata[60]_INST_0, s_axi_rdata[58]_INST_0, s_axi_rdata[5]_INST_0, s_axi_rdata[59]_INST_0, s_axi_rdata[56]_INST_0, s_axi_rdata[57]_INST_0, s_axi_rdata[53]_INST_0, s_axi_rdata[55]_INST_0, s_axi_rdata[54]_INST_0, s_axi_rdata[52]_INST_0, s_axi_rdata[51]_INST_0, s_axi_rdata[36]_INST_0, s_axi_rdata[50]_INST_0, s_axi_rdata[49]_INST_0, s_axi_rdata[48]_INST_0, s_axi_rdata[47]_INST_0, s_axi_rdata[44]_INST_0, s_axi_rdata[46]_INST_0, s_axi_rdata[45]_INST_0, s_axi_rdata[42]_INST_0, s_axi_rdata[43]_INST_0, s_axi_rdata[3]_INST_0, s_axi_rdata[41]_INST_0, s_axi_rdata[40]_INST_0, s_axi_rdata[39]_INST_0, s_axi_rdata[38]_INST_0, s_axi_rdata[22]_INST_0, s_axi_rdata[37]_INST_0, s_axi_rdata[35]_INST_0, s_axi_rdata[34]_INST_0, s_axi_rdata[29]_INST_0, s_axi_rdata[33]_INST_0, s_axi_rdata[32]_INST_0, s_axi_rdata[31]_INST_0, s_axi_rdata[30]_INST_0, s_axi_rdata[2]_INST_0, s_axi_rdata[26]_INST_0, s_axi_rdata[28]_INST_0, s_axi_rdata[27]_INST_0, s_axi_rdata[25]_INST_0, s_axi_rdata[24]_INST_0, s_axi_rdata[123]_INST_0, s_axi_rdata[23]_INST_0, s_axi_rdata[21]_INST_0, s_axi_rdata[20]_INST_0, s_axi_rdata[1]_INST_0, s_axi_rdata[17]_INST_0, s_axi_rdata[19]_INST_0, s_axi_rdata[18]_INST_0, s_axi_rdata[15]_INST_0, s_axi_rdata[16]_INST_0, s_axi_rdata[12]_INST_0, s_axi_rdata[14]_INST_0, s_axi_rdata[13]_INST_0, gen_endpoint.b_cnt[0]_i_2, gen_endpoint.aw_enable_i_3, m_vector_i[1030]_i_1, gen_endpoint.w_push_done_i_1, gen_endpoint.w_state[1]_i_3, m_axi_awvalid_INST_0, gen_endpoint.w_push_done_i_2, gen_endpoint.w_state[1]_i_1, m_vector_i[1026]_i_1, m_vector_i[1027]_i_1, m_vector_i[1044]_i_2, m_vector_i[1028]_i_1, m_vector_i[1029]_i_1, m_vector_i[1031]_i_1, m_vector_i[1032]_i_1, m_vector_i[1038]_i_1, m_vector_i[1033]_i_1, m_vector_i[1034]_i_1, m_vector_i[1035]_i_1, m_vector_i[1036]_i_1, m_vector_i[1037]_i_1, m_vector_i[1041]_i_1, m_vector_i[1039]_i_1, m_vector_i[1040]_i_1, m_vector_i[1042]_i_1, m_vector_i[1043]_i_1, m_vector_i_reg[1034], m_vector_i[1044]_i_1__0, m_vector_i[1061]_i_1, m_vector_i[1062]_i_1, m_vector_i[1063]_i_1, m_vector_i[1066]_i_1, m_vector_i[1064]_i_1, m_vector_i[1065]_i_1, m_vector_i_reg[1027], m_vector_i_reg[1026], m_vector_i_reg[1030], m_vector_i_reg[1028], m_vector_i_reg[1029], m_vector_i_reg[1031], m_vector_i_reg[1032], m_vector_i_reg[1065], m_vector_i_reg[1033], m_vector_i_reg[1035], m_vector_i_reg[1036], m_vector_i_reg[1037], m_vector_i_reg[1040], m_vector_i_reg[1038], m_vector_i_reg[1039], m_vector_i_reg[1042], m_vector_i_reg[1041], m_vector_i_reg[1061], m_vector_i_reg[1043], m_vector_i_reg[1044], m_vector_i_reg[1062], m_vector_i_reg[1063], skid_buffer_reg[1035], m_vector_i_reg[1064], m_vector_i_reg[1066], s_axi_awready_INST_0, skid2vector_q_i_1__0, skid_buffer_reg[1026], skid2vector_q_reg, skid_buffer[1066]
+_i_1, skid_buffer_reg[1028], skid_buffer_reg[1027], skid_buffer_reg[1031], skid_buffer_reg[1029], skid_buffer_reg[1030], skid_buffer_reg[1032], skid_buffer_reg[1033], skid_buffer_reg[1066], skid_buffer_reg[1034], skid_buffer_reg[1036], skid_buffer_reg[1037], skid_buffer_reg[1043], skid_buffer_reg[1038], skid_buffer_reg[1039], skid_buffer_reg[1040], skid_buffer_reg[1041], skid_buffer_reg[1042], skid_buffer_reg[1062], skid_buffer_reg[1044], skid_buffer_reg[1061], skid_buffer_reg[1063], skid_buffer_reg[1064], state_reg[m_valid_i], skid_buffer_reg[1065], state[m_valid_i]_i_1__0, state[m_valid_i]_i_3, state[s_stall_d]_i_1__0, state[m_valid_i]_i_5__0, state[m_valid_i]_i_7__0, state[m_valid_i]_i_8, state[s_ready_i]_i_3__0, state[s_stall_d]_i_2, state[s_stall_d]_i_5, state[s_stall_d]_i_3, state[s_stall_d]_i_4__0, state[s_stall_d]_i_6, state[s_stall_d]_i_7, state[s_stall_d]_i_8, state[s_stall_d]_i_9, state_reg[m_valid_i]_i_2__0, state_reg[s_ready_i], state_reg[s_ready_i]_i_1__0, state_reg[s_stall_d], xfer_cnt_q_reg[6], xfer_cnt_q_reg[7], xfer_cnt_q_reg[5], xfer_cnt_q_reg[4], xfer_cnt_q[7]_i_1, xfer_cnt_q_reg[3], xfer_cnt_q_reg[2], xfer_cnt_q_reg[1], xfer_cnt_q_reg[0], xfer_cnt_q[7]_i_2, xfer_cnt_q[4]_i_1, xfer_cnt_q[6]_i_1, xfer_cnt_q[5]_i_1, xfer_cnt_q[3]_i_1, xfer_cnt_q[2]_i_1, tick_q_reg[8]_i_1, xfer_cnt_q[1]_i_1, xfer_cnt_q[0]_i_1, tx_q_reg[6], tx_q_reg[7], tx_q_reg[5], tx_q_reg[3], tx_q_reg[4], tx_q_reg[2], tx_q_reg[1], tx_q[6]_i_1, tx_q[7]_i_1, tx_q[3]_i_1, tx_q[5]_i_1, tx_q[4]_i_1, tx_q[2]_i_1, q_int[2]_i_1, tick_q_reg[22], tx_q[1]_i_1, tick_q_reg[9], tick_q_reg[8], tick_q_reg[6], tick_q_reg[7], tick_q_reg[5], tick_q_reg[3], tick_q_reg[4], tick_q_reg[31], tick_q_reg[30], tick_q_reg[29], tick_q_reg[2], tick_q_reg[28], tick_q_reg[26], tick_q_reg[27], tick_q_reg[25], tick_q_reg[24]_i_1, tick_q_reg[0]_i_1, tick_q_reg[24], tick_q_reg[23], tick_q_reg[21], tick_q_reg[20], tick_q_reg[1], tick_q_reg[17], tick_q_reg[19], tick_q_reg[18], tick_q_reg[16], tick_q_reg[16]_i_1, tick_q_reg[13], tick_q_reg[15], tick_q_reg[14], tick_q_reg[12], tick_q_reg[11], s_axi_rdata_reg[7], tick_q_reg[10], tick_q_reg[0], tick_q[0]_i_2, sck_o_i_1, sck_o_reg, sck_o_i_5, sck_o_i_4, sck_o_i_3, sck_o_i_2, s_axi_wready_reg, s_axi_rvalid_reg, s_axi_rvalid_i_1, s_axi_rdata_reg[21], s_axi_rdata_reg[9], s_axi_rdata_reg[8], s_axi_rdata_reg[6], s_axi_rdata_reg[5], s_axi_rdata_reg[29], s_axi_rdata_reg[4], s_axi_rdata_reg[3], s_axi_rdata_reg[31], s_axi_rdata_reg[30], s_axi_rdata_reg[2], s_axi_rdata_reg[26], s_axi_rdata_reg[28], s_axi_rdata_reg[27], s_axi_rdata_reg[25], s_axi_rdata_reg[24], s_axi_rdata[9]_i_1, s_axi_rdata_reg[23], s_axi_rdata_reg[22], s_axi_rdata_reg[20], s_axi_rdata_reg[1], s_axi_rdata_reg[19], s_axi_rdata_reg[16], s_axi_rdata_reg[18], s_axi_rdata_reg[17], s_axi_rdata_reg[14], s_axi_rdata_reg[15], s_axi_rdata_reg[11], s_axi_rdata_reg[13], s_axi_rdata_reg[12], s_axi_rdata_reg[10], s_axi_rdata_reg[0], s_axi_rdata[4]_i_1, s_axi_rdata[9]_i_3, s_axi_rdata[9]_i_2, s_axi_rdata[8]_i_3, s_axi_rdata[8]_i_2, s_axi_rdata[8]_i_1, s_axi_rdata[7]_i_1, s_axi_rdata[7]_i_3, s_axi_rdata[7]_i_2, s_axi_rdata[6]_i_2, s_axi_rdata[6]_i_3, s_axi_rdata[5]_i_2, s_axi_rdata[6]_i_1, s_axi_rdata[5]_i_3, s_axi_rdata[5]_i_1, s_axi_rdata[4]_i_3, s_axi_rdata[28]_i_1, s_axi_rdata[4]_i_2, s_axi_rdata[3]_i_3, s_axi_rdata[3]_i_2, s_axi_rdata[30]_i_2, s_axi_rdata[3]_i_1, s_axi_rdata[31]_i_4, s_axi_rdata[31]_i_3, s_axi_rdata[31]_i_2, s_axi_rdata[31]_i_1, s_axi_rdata[2]_i_2, s_axi_rdata[30]_i_1, s_axi_rdata[2]_i_3, s_axi_rdata[2]_i_1, s_axi_rdata[29]_i_1, s_axi_rdata[1]_i_1, s_axi_rdata[28]_i_2, s_axi_rdata[27]_i_1, s_axi_rdata[26]_i_1, s_axi_rdata[25]_i_1, s_axi_rdata[23]_i_1, s_axi_rdata[24]_i_1, s_axi_rdata[23]_i_2, s_axi_rdata[22]_i_1, s_axi_rdata[22]_i_2, s_axi_rdata[20]_i_2, s_axi_rdata[21]_i_2, s_axi_rdata[21]_i_1, s_axi_rdata[20]_i_1, s_axi_rdata[1]_i_3, s_axi_rdata[12]_i_2, s_axi_rdata[1]_i_2, s_axi_rdata[19]_i_1, s_axi_rdata[18]_i_1, s_axi_rdata[17]_i_1, s_axi_rdata[15]_i_3, s_axi_rdata[16]_i_2, s_axi_rdata[16]_i_1, s_axi_rdata[15]_i_1, s_axi_rdata[15]_i_2, s_axi_rdata[14]_i_1, s
+_axi_rdata[14]_i_3, s_axi_rdata[14]_i_2, s_axi_rdata[13]_i_3, s_axi_rdata[13]_i_1, s_axi_awready_i_1, s_axi_rdata[12]_i_3, s_axi_rdata[12]_i_1, s_axi_rdata[11]_i_3, s_axi_rdata[11]_i_2, s_axi_rdata[10]_i_2, s_axi_rdata[11]_i_1, s_axi_rdata[10]_i_3, s_axi_rdata[0]_i_2, s_axi_rdata[0]_i_3, s_axi_rdata[13]_i_2, s_axi_rdata[0]_i_1, s_axi_bvalid_reg, s_axi_bvalid_i_2, pads_q_reg[5], s_axi_awready_reg, rx_q_reg[7], s_axi_arready0, rx_q_reg[6], rx_q_reg[1], rx_q_reg[5], rx_q_reg[4], rx_q_reg[3], rx_q_reg[2], pads_q_reg[9], rx_q_reg[0], rx_q[7]_i_1, pads_q_reg[8], pads_q_reg[7], pads_q_reg[11], pads_q_reg[6], pads_q_reg[4], pads_q_reg[2], pads_q_reg[3], pads_q_reg[23], pads_q_reg[21], pads_q_reg[22], pads_q_reg[20], pads_q_reg[1], pads_q_reg[18], pads_q_reg[19], pads_q_reg[15], pads_q_reg[17], pads_q_reg[16], pads_q_reg[14], pads_q_reg[13], miso_ones_q_reg[0], pads_q_reg[12], pads_q_reg[10], pads_q_reg[0], pads_q[23]_i_1, mosi_o_i_2, pads_q[15]_i_1, mosi_o_reg, miso_ones_q_reg[7], mosi_o_i_1, miso_ones_q_reg[4], miso_ones_q_reg[6], miso_ones_q_reg[5], miso_ones_q_reg[3], miso_ones_q_reg[2], last_tx_q_reg[5], miso_ones_q_reg[1], s_axi_rdata[10]_i_1, miso_ones_q[7]_i_3, miso_ones_q[7]_i_2, miso_ones_q[5]_i_1, miso_ones_q[7]_i_1, miso_ones_q[6]_i_1, miso_ones_q[3]_i_1, miso_ones_q[4]_i_1, miso_ones_q[1]_i_1, s_axi_arready_reg, miso_ones_q[2]_i_1, miso_ones_q[0]_i_1, last_tx_q_reg[7], last_rx_q_reg[0], last_tx_q_reg[6], last_tx_q_reg[4], last_tx_q_reg[3], last_tx_q_reg[2], last_tx_q[7]_i_2, last_tx_q_reg[1], last_tx_q_reg[0], last_rx_q_reg[7], last_tx_q[7]_i_1, last_rx_q_reg[4], last_rx_q_reg[6], last_rx_q_reg[5], last_rx_q_reg[3], last_rx_q_reg[2], ctrl_q_reg[8], last_rx_q_reg[1], last_rx_q[7]_i_1, high_q_reg, pads_q[7]_i_1, div_q_reg[2], high_q_i_1, div_q_reg[3], div_q_reg[0], div_q_reg[1], div_q[2]_i_1, div_q[3]_i_2, div_q[3]_i_1, div_q[1]_i_1, div_q[0]_i_1, ctrl_q[9]_i_1, ctrl_q_reg[9], ctrl_q_reg[7], ctrl_q_reg[6], ctrl_q_reg[5], ctrl_q_reg[2], ctrl_q_reg[4], ctrl_q_reg[3], ctrl_q_reg[15], ctrl_q_reg[1], ctrl_q_reg[11], ctrl_q_reg[13], ctrl_q_reg[12], ctrl_q_reg[10], ctrl_q_reg[14], ctrl_q_reg[0], ctrl_q[0]_i_2, ctrl_q[0]_i_1, bit_q[2]_i_1, busy_q_reg, bit_q_reg[2], bit_q_reg[1], busy_q_i_2, bit_q_reg[0], busy_q_i_1, bit_q[1]_i_1, bit_q[0]_i_1, gen_endpoint.w_enable_reg, gen_endpoint.w_enable_i_2, gen_endpoint.w_enable_i_1, gen_endpoint.r_state_reg[1], gen_endpoint.r_state_reg[0], gen_endpoint.r_state[1]_i_2, crst_sr_reg[0], arst_sr_reg[0], arst_sr_reg[1], crst_sr_reg[1], arst_sr_reg[2], crst_sr_reg[2], g_pad[2].g_s0.u_iobuf, g_pad[2].g_s0.u_iobuf_j55_5, g_pad[2].g_s0.u_iobuf_i_1, g_pad[2].g_s0.u_iobuf_i_2, g_pad[2].g_s0.u_iobuf_i_3, g_pad[2].g_s0.u_iobuf_i_4, g_pad[3].g_s1.s1_iff_reg, g_pad[3].g_s1.u_iobuf_i_1, g_pad[3].g_s1.u_iobuf_i_2, g_pad[3].g_s1.u_iobuf_i_3, g_pad[3].g_s1.u_iobuf_i_4, g_pad[4].g_s3.u_iobuf_i_1, g_pad[4].g_s3.u_iobuf_i_2, g_pad[4].g_s3.u_iobuf_i_3, g_pad[5].g_dp.u_iobuf_i_1, g_pad[5].g_dp.u_iobuf_i_2, g_pad[6].g_j55.u_iobuf_i_1, g_pad[6].g_j55.u_iobuf_i_2, g_pad[7].g_j55.u_iobuf_i_1, g_pad[7].g_j55.u_iobuf_i_2, ila_oe_or_ps_inferred_i_1, ila_oe_or_ps_inferred_i_10, ila_oe_or_ps_inferred_i_11, ila_oe_or_ps_inferred_i_12, ila_oe_or_ps_inferred_i_13, ila_oe_or_ps_inferred_i_14, ila_oe_or_ps_inferred_i_17, ila_oe_or_ps_inferred_i_2, ila_oe_or_ps_inferred_i_3, ila_oe_or_ps_inferred_i_4, ila_oe_or_ps_inferred_i_5, ila_oe_or_ps_inferred_i_6, ila_oe_or_ps_inferred_i_7, ila_oe_or_ps_inferred_i_8, ila_oe_or_ps_inferred_i_9, u_bd_i_2, u_bd_i_3, u_bd_i_4, u_bd_i_5, u_bd_i_6, u_chip_i_1, u_chip_i_10, u_chip_i_11, u_chip_i_12, u_chip_i_13, u_chip_i_14, u_chip_i_15, u_chip_i_16, u_chip_i_17, u_chip_i_18, u_chip_i_19, u_chip_i_2, u_chip_i_20, u_chip_i_21, u_chip_i_22, u_chip_i_23, u_chip_i_24, u_chip_i_25, u_chip_i_26, u_chip_i_27, u_chip_i_28, u_chip_i_29, u_chip_i_3, u_chip_i_30, u_chip_i_31, u_chip_i_32, u_chip_i_33, u_chip_i_34, u_chip_i_35, u_chip_i_36, u_chip_i_37, u_chip_i_38, u_chip_i_39, u_chip_i_4, u_chip_i_5, u_chip_i_6, u_chip_i_7, u_chip_i_8, u_chip_i_9, u_iobuf_j87_3_i_1, u_bd_i_1, j87_cantx_OBUF_inst_i_2,
+ j87_cantx_OBUF_inst_i_1, j87_cantx_OBUF_inst, gen_axi.gen_read.read_cnt[3]_i_1, FSM_onehot_gen_axi.gen_write.write_cs[2]_i_1, FSM_onehot_gen_axi.gen_write.write_cs_reg[0], FSM_onehot_gen_axi.gen_write.write_cs[2]_i_2, gen_endpoint.r_resume_reg, FSM_onehot_gen_axi.gen_write.write_cs_reg[2], FSM_onehot_gen_axi.gen_write.write_cs_reg[1], gen_axi.gen_read.read_cnt[2]_i_1, gen_axi.gen_read.read_cnt_reg[7], gen_axi.gen_read.read_cnt[0]_i_1, gen_axi.gen_read.read_cnt[1]_i_1, gen_axi.gen_read.read_cnt[4]_i_1, gen_axi.gen_read.read_cnt[4]_i_2, gen_axi.gen_read.read_cnt[5]_i_1, gen_axi.gen_read.read_cnt[7]_i_2, gen_axi.gen_read.read_cnt[6]_i_1, gen_axi.gen_read.read_cnt[7]_i_1, gen_axi.gen_read.read_cnt[7]_i_4, gen_axi.gen_read.read_cnt[7]_i_3, gen_axi.gen_read.read_cnt_reg[2], gen_axi.gen_read.read_cnt_reg[0], gen_axi.gen_read.read_cnt_reg[1], gen_axi.gen_read.read_cnt_reg[3], gen_axi.gen_read.read_cnt_reg[4], gen_axi.gen_read.s_axi_rid_i_reg[4], gen_axi.gen_read.read_cnt_reg[5], gen_axi.gen_read.read_cnt_reg[6], gen_axi.gen_read.read_cs[0]_i_1, gen_axi.gen_read.read_cs_reg[0], gen_axi.gen_read.s_axi_arready_i_i_1, gen_axi.gen_read.s_axi_rid_i_reg[0], gen_axi.gen_read.s_axi_arready_i_reg, gen_axi.gen_read.s_axi_rid_i[15]_i_1, gen_axi.gen_read.s_axi_rid_i_reg[10], gen_axi.gen_read.s_axi_rid_i_reg[11], gen_axi.gen_read.s_axi_rid_i_reg[14], gen_axi.gen_read.s_axi_rid_i_reg[12], gen_axi.gen_read.s_axi_rid_i_reg[13], gen_axi.gen_read.s_axi_rid_i_reg[15], gen_axi.gen_read.s_axi_rid_i_reg[1], gen_axi.gen_write.s_axi_bid_i_reg[0], gen_axi.gen_read.s_axi_rid_i_reg[2], gen_axi.gen_read.s_axi_rid_i_reg[3], gen_axi.gen_read.s_axi_rid_i_reg[5], gen_axi.gen_read.s_axi_rid_i_reg[6], gen_axi.gen_read.s_axi_rid_i_reg[7], gen_axi.gen_read.s_axi_rlast_i_i_1, gen_axi.gen_read.s_axi_rid_i_reg[8], gen_axi.gen_read.s_axi_rid_i_reg[9], gen_axi.gen_read.s_axi_rlast_i_i_5, gen_axi.gen_read.s_axi_rlast_i_i_3, gen_axi.gen_write.s_axi_awready_i_i_1, gen_axi.gen_read.s_axi_rlast_i_i_6, gen_axi.gen_read.s_axi_rlast_i_reg, gen_axi.gen_write.s_axi_awready_i_i_2, gen_axi.gen_write.s_axi_awready_i_reg, gen_axi.gen_write.s_axi_bid_i_reg[9], gen_axi.gen_write.s_axi_bid_i[15]_i_1, gen_axi.gen_write.s_axi_bid_i_reg[10], gen_axi.gen_write.s_axi_bid_i_reg[11], gen_axi.gen_write.s_axi_bid_i_reg[12], gen_axi.gen_write.s_axi_bid_i_reg[15], gen_axi.gen_write.s_axi_bid_i_reg[13], gen_axi.gen_write.s_axi_bid_i_reg[14], gen_axi.gen_write.s_axi_bid_i_reg[2], gen_axi.gen_write.s_axi_bid_i_reg[1], gen_axi.gen_write.s_axi_bid_i_reg[5], gen_axi.gen_write.s_axi_bid_i_reg[3], gen_axi.gen_write.s_axi_bid_i_reg[4], gen_axi.gen_write.s_axi_bid_i_reg[6], gen_axi.gen_write.s_axi_bid_i_reg[7], gen_axi.gen_write.s_axi_bid_i_reg[8], gen_axi.gen_write.s_axi_bvalid_i_i_1, gen_axi.gen_write.s_axi_bvalid_i_reg, gen_axi.gen_write.s_axi_wready_i_i_1, gen_endpoint.w_resume_i_1, gen_axi.gen_write.s_axi_wready_i_reg, gen_endpoint.r_state[1]_i_4, gen_endpoint.w_state[1]_i_4, m_vector_i[1044]_i_3, s_axi_bid[11]_INST_0, s_axi_bid[0]_INST_0, s_axi_bid[10]_INST_0, s_axi_bid[12]_INST_0, s_axi_bid[4]_INST_0, s_axi_bid[2]_INST_0, s_axi_bid[15]_INST_0, s_axi_bid[5]_INST_0, s_axi_bid[3]_INST_0, s_axi_bid[1]_INST_0, s_axi_bid[13]_INST_0, s_axi_bid[14]_INST_0, s_axi_bid[6]_INST_0, s_axi_bid[8]_INST_0, s_axi_rid[6]_INST_0, s_axi_bid[7]_INST_0, s_axi_bid[9]_INST_0, s_axi_bresp[0]_INST_0, s_axi_bvalid_INST_0, s_axi_rid[11]_INST_0, s_axi_rid[0]_INST_0, s_axi_rid[10]_INST_0, s_axi_rid[12]_INST_0, s_axi_rid[13]_INST_0, s_axi_rid[1]_INST_0, s_axi_rid[14]_INST_0, s_axi_rid[15]_INST_0, s_axi_rid[2]_INST_0, s_axi_rid[3]_INST_0, s_axi_rid[4]_INST_0, s_axi_rid[5]_INST_0, s_axi_rid[7]_INST_0, s_axi_rdata[127]_INST_0, s_axi_rdata[126]_INST_0, s_axi_rdata[10]_INST_0, s_axi_rdata[125]_INST_0, s_axi_rdata[124]_INST_0, s_axi_rdata[122]_INST_0, s_axi_rdata[121]_INST_0, s_axi_rdata[116]_INST_0, s_axi_rdata[120]_INST_0, s_axi_rdata[11]_INST_0, s_axi_rdata[119]_INST_0, s_axi_rdata[118]_INST_0, s_axi_rdata[117]_INST_0, s_axi_rdata[113]_INST_0, s_axi_rdata[115]_INST_0, s_axi_rdata[114]_INST_0, s_axi_rdata[112]_INST_0, s_axi_rdata[111
+]_INST_0, gen_endpoint.w_state[1]_i_2, s_axi_rdata[110]_INST_0, s_axi_rdata[109]_INST_0, s_axi_rdata[108]_INST_0, s_axi_rdata[102]_INST_0, s_axi_rdata[107]_INST_0, s_axi_rdata[106]_INST_0, s_axi_rdata[105]_INST_0, s_axi_rdata[104]_INST_0, s_axi_rdata[103]_INST_0, s_axi_rdata[0]_INST_0, s_axi_rdata[101]_INST_0, s_axi_rdata[100]_INST_0, m_axi_wvalid_INST_0, gen_endpoint.w_state_reg[1], gen_endpoint.w_state_reg[0], gen_endpoint.w_state[0]_i_1, gen_endpoint.w_push_done_reg, gen_endpoint.w_resume_reg, gen_endpoint.r_cnt_reg[0], gen_endpoint.b_cnt_reg[0], gen_endpoint.b_cnt[0]_i_1, gen_endpoint.aw_enable_reg, aresetn_d_reg, gen_endpoint.ar_enable_reg, areset_i_1, areset_reg, areset_d_reg, gen_endpoint.r_resume_i_1, areset_d_i_1, arststages_ff_reg[2], arststages_ff_reg[1], arststages_ff_reg[0], s_axi_rdata_i_reg[127], s_axi_rdata_i_reg[15], s_axi_rdata_i_reg[16], s_axi_rdata_i_reg[14], s_axi_rdata_i_reg[13], s_axi_rdata_i_reg[112], s_axi_rdata_i_reg[12], s_axi_rdata_i_reg[126], s_axi_rdata_i_reg[125], s_axi_rdata_i_reg[124], s_axi_rdata_i_reg[121], s_axi_rdata_i_reg[123], s_axi_rdata_i_reg[122], s_axi_rdata_i_reg[11], s_axi_rdata_i_reg[120], s_axi_rdata_i_reg[117], s_axi_rdata_i_reg[119], s_axi_rdata_i_reg[118], s_axi_rdata_i_reg[116], s_axi_rdata_i_reg[115], s_axi_rdata_i[99]_i_1, s_axi_rdata_i_reg[114], s_axi_rdata_i_reg[113], s_axi_rdata_i_reg[111], s_axi_rdata_i_reg[110], s_axi_rdata_i_reg[10], s_axi_rdata_i_reg[107], s_axi_rdata_i_reg[109], s_axi_rdata_i_reg[108], s_axi_rdata_i_reg[105], s_axi_rdata_i_reg[106], s_axi_rdata_i_reg[103], s_axi_rdata_i_reg[104], s_axi_rdata_i_reg[102], s_axi_rdata_i_reg[101], s_axi_rdata_i[120]_i_1, s_axi_rdata_i_reg[100], s_axi_rdata_i_reg[0], s_axi_rdata_i[98]_i_1, s_axi_rdata_i[97]_i_1, s_axi_rdata_i[96]_i_1, s_axi_rdata_i[31]_i_1, s_axi_rdata_i[95]_i_1, s_axi_rdata_i[63]_i_1, s_axi_rdata_i[127]_i_3, s_axi_rdata_i[127]_i_2, s_axi_rdata_i[125]_i_1, s_axi_rdata_i[127]_i_1, s_axi_rdata_i[126]_i_1, s_axi_rdata_i[124]_i_1, s_axi_rdata_i[123]_i_1, s_axi_rdata_i[104]_i_1, s_axi_rdata_i[122]_i_1, s_axi_rdata_i[121]_i_1, s_axi_rdata_i[119]_i_1, s_axi_rdata_i[118]_i_1, s_axi_rdata_i[117]_i_1, s_axi_rdata_i[114]_i_1, s_axi_rdata_i[116]_i_1, s_axi_rdata_i[115]_i_1, s_axi_rdata_i[113]_i_1, s_axi_rdata_i[112]_i_1, s_axi_rdata_i[109]_i_1, s_axi_rdata_i[111]_i_1, s_axi_rdata_i[110]_i_1, s_axi_rdata_i[108]_i_1, s_axi_rdata_i[107]_i_1, s_axi_bvalid_i_i_11, s_axi_rdata_i[106]_i_1, s_axi_rdata_i[105]_i_1, s_axi_rdata_i[103]_i_1, s_axi_rdata_i[102]_i_1, s_axi_rdata_i[101]_i_1, s_axi_bvalid_i_i_9, s_axi_rdata_i[100]_i_1, s_axi_bvalid_i_reg, s_axi_bvalid_i_i_8, s_axi_bvalid_i_i_7, s_axi_bvalid_i_i_4, s_axi_bvalid_i_i_6, s_axi_bvalid_i_i_5, s_axi_bvalid_i_i_3, s_axi_bvalid_i_i_2, r_cnt_words_reg[6], s_axi_bvalid_i_i_13, s_axi_bvalid_i_i_12, s_axi_bvalid_i_i_10, s_axi_bvalid_i_i_1, s_axi_awready_i_reg, s_axi_awready_i_i_5, s_axi_awready_i_i_7, s_axi_awready_i_i_6, s_axi_awready_i_i_4, s_axi_awready_i_i_3, s_axi_arready_i_reg, s_axi_awready_i_i_2, s_axi_awready_i_i_1, s_axi_arready_i_i_1, r_cnt_words_reg[9], r_cnt_words[1]_i_1, r_cnt_words_reg[8], r_cnt_words_reg[7], r_cnt_words_reg[5], r_cnt_words_reg[4], r_cnt_words[8]_i_1, r_cnt_words_reg[3], r_cnt_words_reg[2], r_cnt_words_reg[1], r_cnt_words_reg[0], r_cnt_words[9]_i_1, r_cnt_words[5]_i_1, r_cnt_words[7]_i_1, r_cnt_words[6]_i_1, r_cnt_words[4]_i_1, r_cnt_words[3]_i_1, r_cnt_sub[6]_i_1, r_cnt_words[2]_i_1, r_cnt_words[0]_i_1, r_cnt_sub_reg[7], r_cnt_sub_reg[1], r_cnt_sub_reg[6], r_cnt_sub_reg[5], r_cnt_sub_reg[4], r_cnt_sub_reg[3], r_cnt_sub_reg[2], r_cnt_sub[7]_i_2, r_cnt_sub_reg[0], r_cnt_sub[7]_i_3, r_cnt_sub[7]_i_1, r_cnt_sub[6]_i_4, r_cnt_sub[3]_i_3, r_cnt_sub[6]_i_3, r_cnt_sub[6]_i_2, r_cnt_sub[5]_i_7, r_cnt_sub[5]_i_6, r_cnt_sub[4]_i_5, r_cnt_sub[5]_i_5, r_cnt_sub[5]_i_4, r_cnt_sub[5]_i_3, r_cnt_sub[5]_i_2, r_cnt_sub[5]_i_1, r_cnt_sub[4]_i_2, r_cnt_sub[4]_i_4, r_cnt_sub[4]_i_3, r_cnt_sub[4]_i_1, r_cnt_sub[3]_i_5, r_cnt_sub[0]_i_3, r_cnt_sub[3]_i_4, r_cnt_sub[3]_i_2, r_cnt_sub[3]_i_1, r_cnt_sub[2]_i_3, r_cnt_sub[1]_i_6, r_cnt_sub[2]_i_2, r_cnt_sub[2]_i_1, 
+r_cnt_sub[1]_i_4, r_cnt_sub[1]_i_5, r_cnt_sub[1]_i_1, r_cnt_sub[1]_i_3, r_cnt_sub[1]_i_2, r_cnt_sub[0]_i_6, r_cnt_sub[0]_i_5, r_cnt[9]_i_1, r_cnt_sub[0]_i_4, r_cnt_sub[0]_i_2, r_cnt_sub[0]_i_1, r_cnt_reg[9], r_cnt_reg[6], r_cnt_reg[8], r_cnt_reg[7], r_cnt_reg[4], r_cnt_reg[5], r_cnt_reg[1], r_cnt_reg[3], r_cnt_reg[2], r_cnt_reg[10], r_cnt_reg[0], r_cnt[1]_i_1, r_cnt[9]_i_2, r_cnt[8]_i_2, r_cnt[8]_i_1, r_cnt[6]_i_1, r_cnt[7]_i_3, r_cnt[7]_i_2, r_cnt[7]_i_1, r_cnt[6]_i_2, r_cnt[5]_i_2, r_cnt[4]_i_1, r_cnt[5]_i_1, r_cnt[4]_i_2, r_cnt[3]_i_2, r_cnt[3]_i_1, r_beats[5]_i_2, r_cnt[2]_i_2, r_cnt[2]_i_1, r_cnt[10]_i_3, r_cnt[10]_i_2, r_cnt[10]_i_1, r_beats_reg[6], r_cnt[0]_i_1, r_beats_reg[7], r_beats_reg[5], r_beats_reg[4], r_beats_reg[1], r_beats_reg[3], r_beats_reg[2], r_beats_reg[0], r_beats[7]_i_2, m_axi_wvalid_i_i_2, r_beats[7]_i_1, r_beats[6]_i_1, r_beats[5]_i_1, r_beats[4]_i_2, r_beats[4]_i_1, r_beats[1]_i_1, r_beats[3]_i_1, r_beats[2]_i_1, m_r_pointer_reg[1], r_beats[0]_i_1, m_r_pointer[1]_i_2, m_r_pointer_reg[0], m_r_pointer[1]_i_3, m_r_pointer[1]_i_1, m_r_pointer[0]_i_1, m_axi_wdata_i_reg[23], m_axi_wvalid_i_reg, m_axi_wvalid_i_i_1, m_axi_wstrb_i_reg[2], m_axi_wstrb_i_reg[1], m_axi_wstrb_i[1]_i_1, m_axi_wstrb_i_reg[0], m_axi_wstrb_i[2]_i_1, m_axi_wdata_i_reg[9], m_axi_wstrb_i[0]_i_1, m_axi_wdata_i_reg[6], m_axi_wdata_i_reg[8], m_axi_wdata_i_reg[7], m_axi_wdata_i_reg[5], m_axi_wdata_i_reg[4], m_axi_wdata_i[9]_i_1, m_axi_wdata_i_reg[3], m_axi_wdata_i_reg[2], m_axi_wdata_i_reg[22], m_axi_wdata_i_reg[21], m_axi_wdata_i_reg[20], m_axi_wdata_i_reg[18], m_axi_wdata_i_reg[1], m_axi_wdata_i_reg[19], m_axi_wdata_i_reg[16], m_axi_wdata_i_reg[17], m_axi_wdata_i_reg[13], m_axi_wdata_i_reg[15], m_axi_wdata_i_reg[14], m_axi_wdata_i_reg[12], m_axi_wdata_i_reg[11], m_axi_wdata_i[16]_i_1, m_axi_wdata_i_reg[10], m_axi_wdata_i_reg[0], m_axi_wdata_i[8]_i_1, m_axi_wdata_i[7]_i_1, m_axi_wdata_i[6]_i_1, m_axi_wdata_i[4]_i_1, m_axi_wdata_i[5]_i_1, m_axi_wdata_i[3]_i_1, m_axi_wdata_i[2]_i_1, m_axi_wdata_i[22]_i_1, m_axi_wdata_i[23]_i_1, m_axi_wdata_i[1]_i_1, m_axi_wdata_i[21]_i_1, m_axi_wdata_i[20]_i_1, m_axi_wdata_i[19]_i_1, m_axi_wdata_i[18]_i_1, m_axi_rready_i_i_1, m_axi_wdata_i[17]_i_1, m_axi_wdata_i[15]_i_1, m_axi_wdata_i[14]_i_1, m_axi_wdata_i[13]_i_1, m_axi_wdata_i[10]_i_1, m_axi_wdata_i[12]_i_1, m_axi_wdata_i[11]_i_1, m_axi_rready_i_reg, m_axi_wdata_i[0]_i_1, m_axi_rready_i_i_5, m_axi_rready_i_i_7, m_axi_rready_i_i_6, m_axi_rready_i_i_4, m_axi_rready_i_i_3, m_axi_awvalid_i_i_4, m_axi_rready_i_i_2, m_axi_bready_i_reg, m_axi_bready_i_i_9, m_axi_bready_i_i_4, m_axi_bready_i_i_8, m_axi_bready_i_i_7, m_axi_bready_i_i_6, m_axi_bready_i_i_5, m_axi_bready_i_i_3, m_axi_bready_i_i_11, m_axi_bready_i_i_2, m_axi_bready_i_i_12, m_axi_bready_i_i_10, m_axi_bready_i_i_1, b_cnt_reg[2], m_axi_awvalid_i_reg, m_axi_awvalid_i_i_5, m_axi_awvalid_i_i_3, m_axi_awvalid_i_i_2, b_cnt_reg[9], m_axi_awvalid_i_i_1, m_axi_arvalid_i_reg, m_axi_arvalid_i_i_3, m_axi_arvalid_i_i_2, m_axi_arvalid_i_i_1, b_cnt_reg[6], b_cnt_reg[8], b_cnt_reg[7], b_cnt_reg[5], b_cnt_reg[4], b_cnt[10]_i_2, b_cnt_reg[3], b_cnt_reg[1], b_cnt_reg[10], b_cnt_reg[0], b_cnt[7]_i_1, b_cnt[9]_i_1, b_cnt[8]_i_1, b_cnt[5]_i_1, b_cnt[6]_i_1, b_cnt[2]_i_1, b_cnt[4]_i_1, b_cnt[3]_i_1, b_cnt[1]_i_1, b_cnt[10]_i_4, aw_addr_reg[2], b_cnt[10]_i_3, b_cnt[10]_i_1, b_cnt[0]_i_1, aw_incr_reg[2], aw_incr[2]_i_2, aw_incr_reg[1], aw_incr_reg[0], aw_incr[1]_i_1, aw_incr[2]_i_1, aw_done_i_1, aw_incr[0]_i_1, aw_done_reg, aw_addr_reg[5], aw_addr_reg[4], aw_addr[5]_i_10, aw_addr_reg[3], aw_addr_reg[1], aw_addr_reg[0], aw_addr[5]_i_9, aw_addr[5]_i_6, aw_addr[5]_i_8, aw_addr[5]_i_7, aw_addr[5]_i_4, aw_addr[5]_i_5, aw_addr[5]_i_14, aw_addr[5]_i_3, aw_addr[5]_i_2, aw_addr[5]_i_13, aw_addr[5]_i_12, ar_cnt_reg[8], aw_addr[5]_i_11, aw_addr[5]_i_1, aw_addr[4]_i_2, aw_addr[4]_i_1, aw_addr[2]_i_1, aw_addr[3]_i_1, aw_addr[2]_i_2, aw_addr[1]_i_3, aw_addr[1]_i_2, ar_size_d_reg[2], aw_addr[1]_i_1, aw_addr[0]_i_1, ar_size_d_reg[1], ar_size_d_reg[0], ar_cnt[7]_i_1, ar_size_d[2]_i_1, ar_cnt_reg[9], ar_cnt_reg[7], ar_cnt_reg[6], ar_cnt_
+reg[5], ar_cnt_reg[2], ar_cnt_reg[4], ar_cnt_reg[3], ar_cnt_reg[1], ar_cnt_reg[0], ar_cnt[9]_i_2, ar_cnt[9]_i_4, ar_cnt[9]_i_3, ar_cnt[9]_i_1, ar_cnt[8]_i_2, ar_cnt[2]_i_1, ar_cnt[8]_i_1, ar_cnt[7]_i_2, ar_cnt[6]_i_4, ar_cnt[6]_i_3, ar_cnt[6]_i_2, ar_cnt[5]_i_2, ar_cnt[6]_i_1, ar_cnt[5]_i_3, ar_cnt[5]_i_1, ar_cnt[4]_i_2, ar_cnt[3]_i_3, ar_cnt[4]_i_1, ar_cnt[3]_i_4, ar_cnt[3]_i_2, ar_cnt[3]_i_1, FSM_sequential_w_state_reg[2], ar_cnt[2]_i_3, ar_cnt[2]_i_2, ar_cnt[1]_i_3, ar_cnt[1]_i_2, ar_cnt[1]_i_1, ar_cnt[0]_i_1, ar_cnt[0]_i_2, ar_addr_d_reg[5], ar_addr_d_reg[4], ar_addr_d_reg[3], ar_addr_d_reg[2], ar_addr_d[5]_i_1, ar_addr_d[5]_i_3, ar_addr_d[5]_i_2, ar_addr_d[4]_i_1, ar_addr_d[3]_i_1, FSM_sequential_r_state[0]_i_5, ar_addr_d[2]_i_1, FSM_sequential_w_state_reg[1], FSM_sequential_w_state[2]_i_1, FSM_sequential_w_state_reg[0], FSM_sequential_w_state[2]_i_3, FSM_sequential_w_state[2]_i_2, FSM_sequential_w_state[1]_i_1, FSM_sequential_r_state_reg[0], FSM_sequential_w_state[0]_i_2, FSM_sequential_w_state[0]_i_1, FSM_sequential_r_state[1]_i_2, FSM_sequential_r_state_reg[1], FSM_sequential_r_state[1]_i_1, FSM_sequential_r_state[0]_i_6, FSM_sequential_r_state[0]_i_4, FSM_sequential_r_state[0]_i_3, FSM_sequential_r_state[0]_i_2, state[s_ready_i]_i_2__0, state[s_ready_i]_i_2, state[m_valid_i]_i_4, state[m_valid_i]_i_6__0, state[m_valid_i]_i_5, s_axi_rvalid_INST_0, s_axi_wready_INST_0, s_axi_rid[9]_INST_0, s_axi_rresp[0]_INST_0, s_axi_rlast_INST_0, s_axi_rid[8]_INST_0, aresetn_d_reg[0], m_axi_wvalid_INST_0, areset_reg, s_axi_wready_INST_0, arststages_ff_reg[2], arststages_ff_reg[1], arststages_ff_reg[0], gen_r_cmd_reg.s_read_cmd_vacancy_i_i_2, m_axi_awvalid_INST_0, s_axi_awready_INST_0, s_axi_arready_INST_0, gen_w_cmd_reg.s_write_cmd_vacancy_i_i_2, m_axi_arvalid_INST_0, gen_w_cmd_reg.s_write_cmd_vacancy_i_i_3, gen_w_cmd_reg.s_write_cmd_vacancy_i_reg, gen_w_cmd_reg.aresetn_d_reg[0], gen_r_cmd_reg.s_read_cmd_vacancy_i_reg, gen_r_cmd_reg.s_read_cmd_vacancy_i_i_1, gen_r_cmd_reg.aresetn_d_reg[1], ACTIVE_LOW_BSR_OUT_DFF[0].FDRE_BSR_N, bsr_dec[2]_i_1, from_sys_reg, seq_clr_reg, pr_dec0, core_dec_reg[2], from_sys_i_1, core_dec[0]_i_1, core_dec_reg[0], core_dec[2]_i_1, bsr_reg, bsr_i_1, bsr_dec_reg[2], bsr_dec_reg[0], bsr_dec_reg[1], bsr_dec[0]_i_1, areset_i_1, Core_i_1, Core_reg, q_int[5]_i_2, ACTIVE_LOW_BSR_OUT_DFF[0].FDRE_BSR_N_i_1, q_int_reg[4], q_int_reg[5], q_int_reg[3], q_int_reg[1], q_int_reg[0], q_int_reg[2], q_int[4]_i_1, q_int[3]_i_1, q_int[0]_i_1, q_int[1]_i_1, lpf_int_reg, lpf_int_i_1, POR_SRL_I, lpf_asr_reg, GENERATE_LEVEL_P_S_CDC.SINGLE_BIT.CROSS_PLEVEL_IN2SCNDRY_s_level_out_d3, GENERATE_LEVEL_P_S_CDC.SINGLE_BIT.CROSS_PLEVEL_IN2SCNDRY_s_level_out_d4, GENERATE_LEVEL_P_S_CDC.SINGLE_BIT.CROSS_PLEVEL_IN2SCNDRY_s_level_out_d2, GENERATE_LEVEL_P_S_CDC.SINGLE_BIT.CROSS_PLEVEL_IN2SCNDRY_IN_cdc_to_i_1, and GENERATE_LEVEL_P_S_CDC.SINGLE_BIT.CROSS_PLEVEL_IN2SCNDRY_IN_cdc_to' to a pblock 'pb_board1' means that all children of 'SEQ_COUNTER' are in the pblock. Changing the pblock assignment to 'SEQ_COUNTER'.
+PBLOCK_BOARD1 y03 added 1869 more primitives; outside: 3 (BUFGCE MMCME4_ADV PS8)
+PBLOCK_BOARD1 y03 prohibited 358 sites at the Y3 top edge
+INFO: [Chipscope 16-240] Debug cores have already been implemented
+Command: place_design
+Attempting to get a license for feature 'Implementation' and/or device 'xczu7ev'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xczu7ev'
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+Running DRC as a precondition to command place_design
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors, 1 Warnings
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+
+Starting Placer Task
+INFO: [Place 30-611] Multithreading enabled for place_design using a maximum of 2 CPUs
+
+Phase 1 Placer Initialization
+
+Phase 1.1 Placer Initialization Netlist Sorting
+Netlist sorting complete. Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00.01 . Memory (MB): peak = 3923.086 ; gain = 0.000 ; free physical = 29875 ; free virtual = 69794
+Phase 1.1 Placer Initialization Netlist Sorting | Checksum: b44456d7
+
+Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00.03 . Memory (MB): peak = 3923.086 ; gain = 0.000 ; free physical = 29875 ; free virtual = 69794
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 3923.086 ; gain = 0.000 ; free physical = 29871 ; free virtual = 69790
+
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device | Checksum: 178f82fc3
+
+Time (s): cpu = 00:00:19 ; elapsed = 00:00:14 . Memory (MB): peak = 4509.211 ; gain = 586.125 ; free physical = 31614 ; free virtual = 71877
+
+Phase 1.3 Build Placer Netlist Model
+Phase 1.3 Build Placer Netlist Model | Checksum: 2686c48a1
+
+Time (s): cpu = 00:00:24 ; elapsed = 00:00:19 . Memory (MB): peak = 4509.211 ; gain = 586.125 ; free physical = 31295 ; free virtual = 71725
+
+Phase 1.4 Constrain Clocks/Macros
+Phase 1.4 Constrain Clocks/Macros | Checksum: 2686c48a1
+
+Time (s): cpu = 00:00:24 ; elapsed = 00:00:19 . Memory (MB): peak = 4509.211 ; gain = 586.125 ; free physical = 31264 ; free virtual = 71694
+Phase 1 Placer Initialization | Checksum: 2686c48a1
+
+Time (s): cpu = 00:00:24 ; elapsed = 00:00:19 . Memory (MB): peak = 4509.211 ; gain = 586.125 ; free physical = 31278 ; free virtual = 71709
+
+Phase 2 Global Placement
+
+Phase 2.1 Floorplanning
+
+Phase 2.1.1 Partition Driven Placement
+
+Phase 2.1.1.1 PBP: Partition Driven Placement
+Phase 2.1.1.1 PBP: Partition Driven Placement | Checksum: 2429aa5ce
+
+Time (s): cpu = 00:00:31 ; elapsed = 00:00:25 . Memory (MB): peak = 4509.211 ; gain = 586.125 ; free physical = 30895 ; free virtual = 71378
+
+Phase 2.1.1.2 PBP: Clock Region Placement
+INFO: [Place 30-3162] Check ILP status : ILP-based clock placer completed successfully.
+Phase 2.1.1.2 PBP: Clock Region Placement | Checksum: 2429aa5ce
+
+Time (s): cpu = 00:00:31 ; elapsed = 00:00:25 . Memory (MB): peak = 4509.211 ; gain = 586.125 ; free physical = 30797 ; free virtual = 71293
+
+Phase 2.1.1.3 PBP: Compute Congestion
+Phase 2.1.1.3 PBP: Compute Congestion | Checksum: 2429aa5ce
+
+Time (s): cpu = 00:00:41 ; elapsed = 00:00:33 . Memory (MB): peak = 4636.211 ; gain = 713.125 ; free physical = 30277 ; free virtual = 70871
+
+Phase 2.1.1.4 PBP: UpdateTiming
+Phase 2.1.1.4 PBP: UpdateTiming | Checksum: 1fdf62b2b
+
+Time (s): cpu = 00:00:43 ; elapsed = 00:00:34 . Memory (MB): peak = 4636.211 ; gain = 713.125 ; free physical = 30271 ; free virtual = 70878
+
+Phase 2.1.1.5 PBP: Add part constraints
+Phase 2.1.1.5 PBP: Add part constraints | Checksum: 1fdf62b2b
+
+Time (s): cpu = 00:00:43 ; elapsed = 00:00:34 . Memory (MB): peak = 4636.211 ; gain = 713.125 ; free physical = 30270 ; free virtual = 70877
+Phase 2.1.1 Partition Driven Placement | Checksum: 1fdf62b2b
+
+Time (s): cpu = 00:00:43 ; elapsed = 00:00:34 . Memory (MB): peak = 4636.211 ; gain = 713.125 ; free physical = 30270 ; free virtual = 70877
+Phase 2.1 Floorplanning | Checksum: 1f013e0ef
+
+Time (s): cpu = 00:00:43 ; elapsed = 00:00:34 . Memory (MB): peak = 4636.211 ; gain = 713.125 ; free physical = 30276 ; free virtual = 70884
+
+Phase 2.2 Update Timing before SLR Path Opt
+Phase 2.2 Update Timing before SLR Path Opt | Checksum: 1f013e0ef
+
+Time (s): cpu = 00:00:43 ; elapsed = 00:00:34 . Memory (MB): peak = 4636.211 ; gain = 713.125 ; free physical = 30274 ; free virtual = 70882
+
+Phase 2.3 Post-Processing in Floorplanning
+Phase 2.3 Post-Processing in Floorplanning | Checksum: 1f013e0ef
+
+Time (s): cpu = 00:00:43 ; elapsed = 00:00:34 . Memory (MB): peak = 4636.211 ; gain = 713.125 ; free physical = 30264 ; free virtual = 70874
+
+Phase 2.4 Global Placement Core
+
+Phase 2.4.1 UpdateTiming Before Physical Synthesis
+Phase 2.4.1 UpdateTiming Before Physical Synthesis | Checksum: 11e442553
+
+Time (s): cpu = 00:01:16 ; elapsed = 00:01:01 . Memory (MB): peak = 4732.211 ; gain = 809.125 ; free physical = 35420 ; free virtual = 76647
+
+Phase 2.4.2 Physical Synthesis In Placer
+INFO: [Physopt 32-1035] Found 0 LUTNM shape to break, 415 LUT instances to create LUTNM shape
+INFO: [Physopt 32-1044] Break lutnm for timing: one critical 0, two critical 0, total 0, new lutff created 0
+INFO: [Physopt 32-1138] End 1 Pass. Optimized 170 nets or LUTs. Breaked 0 LUT, combined 170 existing LUTs and moved 0 existing LUT
+INFO: [Physopt 32-1030] Pass 1. Identified 8 candidate driver sets for equivalent driver rewiring.
+INFO: [Physopt 32-661] Optimized 8 nets.  Re-placed 24 instances.
+INFO: [Physopt 32-775] End 1 Pass. Optimized 8 nets or cells. Created 0 new cell, deleted 0 existing cell and moved 24 existing cells
+Netlist sorting complete. Time (s): cpu = 00:00:00.02 ; elapsed = 00:00:00.03 . Memory (MB): peak = 4732.211 ; gain = 0.000 ; free physical = 35000 ; free virtual = 76270
+INFO: [Physopt 32-65] No nets found for high-fanout optimization.
+INFO: [Physopt 32-232] Optimized 0 net. Created 0 new instance.
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-670] No setup violation found.  DSP Register Optimization was not performed.
+INFO: [Physopt 32-670] No setup violation found.  Shift Register to Pipeline Optimization was not performed.
+INFO: [Physopt 32-670] No setup violation found.  Shift Register Optimization was not performed.
+INFO: [Physopt 32-670] No setup violation found.  BRAM Register Optimization was not performed.
+INFO: [Physopt 32-670] No setup violation found.  URAM Register Optimization was not performed.
+INFO: [Physopt 32-949] No candidate nets found for dynamic/static region interface net replication
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+Netlist sorting complete. Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00 . Memory (MB): peak = 4732.211 ; gain = 0.000 ; free physical = 34951 ; free virtual = 76232
+
+Summary of Physical Synthesis Optimizations
+============================================
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+|  Optimization                                     |  Added Cells  |  Removed Cells  |  Optimized Cells/Nets  |  Dont Touch  |  Iterations  |  Elapsed   |
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+|  LUT Combining                                    |            0  |            170  |                   170  |           0  |           1  |  00:00:00  |
+|  Retime                                           |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Equivalent Driver Rewiring                       |            0  |              0  |                     8  |           0  |           1  |  00:00:00  |
+|  Very High Fanout                                 |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  DSP Register                                     |            0  |              0  |                     0  |           0  |           0  |  00:00:00  |
+|  Shift Register to Pipeline                       |            0  |              0  |                     0  |           0  |           0  |  00:00:00  |
+|  Shift Register                                   |            0  |              0  |                     0  |           0  |           0  |  00:00:00  |
+|  BRAM Register                                    |            0  |              0  |                     0  |           0  |           0  |  00:00:00  |
+|  URAM Register                                    |            0  |              0  |                     0  |           0  |           0  |  00:00:00  |
+|  Dynamic/Static Region Interface Net Replication  |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Total                                            |            0  |            170  |                   178  |           0  |           5  |  00:00:01  |
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+Phase 2.4.2 Physical Synthesis In Placer | Checksum: 12a7ebf48
+
+Time (s): cpu = 00:01:18 ; elapsed = 00:01:03 . Memory (MB): peak = 4732.211 ; gain = 809.125 ; free physical = 35415 ; free virtual = 76883
+Phase 2.4 Global Placement Core | Checksum: 12972f4ab
+
+Time (s): cpu = 00:01:39 ; elapsed = 00:01:16 . Memory (MB): peak = 4732.211 ; gain = 809.125 ; free physical = 34302 ; free virtual = 76476
+Phase 2 Global Placement | Checksum: 12972f4ab
+
+Time (s): cpu = 00:01:39 ; elapsed = 00:01:16 . Memory (MB): peak = 4732.211 ; gain = 809.125 ; free physical = 34292 ; free virtual = 76466
+
+Phase 3 Detail Placement
+
+Phase 3.1 Commit Multi Column Macros
+Phase 3.1 Commit Multi Column Macros | Checksum: 130a97552
+
+Time (s): cpu = 00:01:50 ; elapsed = 00:01:23 . Memory (MB): peak = 4732.211 ; gain = 809.125 ; free physical = 32334 ; free virtual = 74686
+
+Phase 3.2 Commit Most Macros & LUTRAMs
+Phase 3.2 Commit Most Macros & LUTRAMs | Checksum: 16fa22179
+
+Time (s): cpu = 00:01:52 ; elapsed = 00:01:24 . Memory (MB): peak = 4732.211 ; gain = 809.125 ; free physical = 32049 ; free virtual = 74407
+
+Phase 3.3 Small Shape DP
+
+Phase 3.3.1 Small Shape Clustering
+Phase 3.3.1 Small Shape Clustering | Checksum: 11da3dfb0
+
+Time (s): cpu = 00:02:01 ; elapsed = 00:01:31 . Memory (MB): peak = 4732.211 ; gain = 809.125 ; free physical = 31110 ; free virtual = 73593
+
+Phase 3.3.2 Flow Legalize Slice Clusters
+Phase 3.3.2 Flow Legalize Slice Clusters | Checksum: 1a89ad60a
+
+Time (s): cpu = 00:02:02 ; elapsed = 00:01:31 . Memory (MB): peak = 4732.211 ; gain = 809.125 ; free physical = 31012 ; free virtual = 73501
+
+Phase 3.3.3 Slice Area Swap
+
+Phase 3.3.3.1 Slice Area Swap Initial
+Phase 3.3.3.1 Slice Area Swap Initial | Checksum: 1f20851da
+
+Time (s): cpu = 00:02:02 ; elapsed = 00:01:32 . Memory (MB): peak = 4732.211 ; gain = 809.125 ; free physical = 33802 ; free virtual = 76152
+Phase 3.3.3 Slice Area Swap | Checksum: 1f20851da
+
+Time (s): cpu = 00:02:03 ; elapsed = 00:01:32 . Memory (MB): peak = 4732.211 ; gain = 809.125 ; free physical = 33561 ; free virtual = 75911
+Phase 3.3 Small Shape DP | Checksum: 2728deeda
+
+Time (s): cpu = 00:02:05 ; elapsed = 00:01:34 . Memory (MB): peak = 4732.211 ; gain = 809.125 ; free physical = 32462 ; free virtual = 74926
+
+Phase 3.4 Re-assign LUT pins
+Phase 3.4 Re-assign LUT pins | Checksum: 229f7a8b3
+
+Time (s): cpu = 00:02:06 ; elapsed = 00:01:35 . Memory (MB): peak = 4732.211 ; gain = 809.125 ; free physical = 32273 ; free virtual = 74724
+
+Phase 3.5 Pipeline Register Optimization
+Phase 3.5 Pipeline Register Optimization | Checksum: 1ac38f95d
+
+Time (s): cpu = 00:02:07 ; elapsed = 00:01:35 . Memory (MB): peak = 4732.211 ; gain = 809.125 ; free physical = 32179 ; free virtual = 74614
+Phase 3 Detail Placement | Checksum: 1ac38f95d
+
+Time (s): cpu = 00:02:07 ; elapsed = 00:01:35 . Memory (MB): peak = 4732.211 ; gain = 809.125 ; free physical = 32141 ; free virtual = 74577
+
+Phase 4 Post Placement Optimization and Clean-Up
+
+Phase 4.1 Post Commit Optimization
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+
+Phase 4.1.1 Post Placement Optimization
+Post Placement Optimization Initialization | Checksum: 1a616818c
+
+Phase 4.1.1.1 BUFG Insertion
+
+Starting Physical Synthesis Task
+
+Phase 1 Physical Synthesis Initialization
+INFO: [Physopt 32-721] Multithreading enabled for phys_opt_design using a maximum of 2 CPUs
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=5.621 | TNS=0.000 |
+Phase 1 Physical Synthesis Initialization | Checksum: 12784e592
+
+Time (s): cpu = 00:00:00.94 ; elapsed = 00:00:00.8 . Memory (MB): peak = 4732.211 ; gain = 0.000 ; free physical = 31215 ; free virtual = 73662
+INFO: [Place 46-35] Processed net u_chip/rst_s, inserted BUFG to drive 4937 loads.
+INFO: [Place 46-56] BUFG insertion identified 1 candidate nets. Inserted BUFG: 1, Replicated BUFG Driver: 0, Skipped due to Placement/Routing Conflicts: 0, Skipped due to Timing Degradation: 0, Skipped due to netlist editing failed: 0.
+Ending Physical Synthesis Task | Checksum: 112071756
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 4732.211 ; gain = 0.000 ; free physical = 30932 ; free virtual = 73392
+Phase 4.1.1.1 BUFG Insertion | Checksum: 19dbb3260
+
+Time (s): cpu = 00:02:25 ; elapsed = 00:01:49 . Memory (MB): peak = 4732.211 ; gain = 809.125 ; free physical = 30912 ; free virtual = 73374
+
+Phase 4.1.1.2 Post Placement Timing Optimization
+INFO: [Place 30-746] Post Placement Timing Summary WNS=5.621. For the most accurate timing information please run report_timing.
+Phase 4.1.1.2 Post Placement Timing Optimization | Checksum: 159b53754
+
+Time (s): cpu = 00:02:25 ; elapsed = 00:01:49 . Memory (MB): peak = 4732.211 ; gain = 809.125 ; free physical = 30890 ; free virtual = 73354
+
+Time (s): cpu = 00:02:25 ; elapsed = 00:01:49 . Memory (MB): peak = 4732.211 ; gain = 809.125 ; free physical = 30890 ; free virtual = 73354
+Phase 4.1 Post Commit Optimization | Checksum: 159b53754
+
+Time (s): cpu = 00:02:25 ; elapsed = 00:01:49 . Memory (MB): peak = 4732.211 ; gain = 809.125 ; free physical = 30927 ; free virtual = 73391
+Netlist sorting complete. Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00.01 . Memory (MB): peak = 4810.211 ; gain = 0.000 ; free physical = 30665 ; free virtual = 73427
+
+Phase 4.2 Post Placement Cleanup
+Phase 4.2 Post Placement Cleanup | Checksum: 1db66f708
+
+Time (s): cpu = 00:02:37 ; elapsed = 00:01:58 . Memory (MB): peak = 4810.211 ; gain = 887.125 ; free physical = 30591 ; free virtual = 73354
+
+Phase 4.3 Placer Reporting
+
+Phase 4.3.1 Print Estimated Congestion
+INFO: [Place 30-612] Post-Placement Estimated Congestion 
+ ________________________________________________________________________
+|           | Global Congestion | Long Congestion   | Short Congestion  |
+| Direction | Region Size       | Region Size       | Region Size       |
+|___________|___________________|___________________|___________________|
+|      North|                1x1|                1x1|                1x1|
+|___________|___________________|___________________|___________________|
+|      South|                1x1|                1x1|                1x1|
+|___________|___________________|___________________|___________________|
+|       East|                1x1|                1x1|                1x1|
+|___________|___________________|___________________|___________________|
+|       West|                1x1|                1x1|                1x1|
+|___________|___________________|___________________|___________________|
+
+Phase 4.3.1 Print Estimated Congestion | Checksum: 1db66f708
+
+Time (s): cpu = 00:02:37 ; elapsed = 00:01:58 . Memory (MB): peak = 4810.211 ; gain = 887.125 ; free physical = 30731 ; free virtual = 73494
+Phase 4.3 Placer Reporting | Checksum: 1db66f708
+
+Time (s): cpu = 00:02:37 ; elapsed = 00:01:58 . Memory (MB): peak = 4810.211 ; gain = 887.125 ; free physical = 30693 ; free virtual = 73455
+
+Phase 4.4 Final Placement Cleanup
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 4810.211 ; gain = 0.000 ; free physical = 30682 ; free virtual = 73445
+
+Time (s): cpu = 00:02:37 ; elapsed = 00:01:58 . Memory (MB): peak = 4810.211 ; gain = 887.125 ; free physical = 30682 ; free virtual = 73445
+Phase 4 Post Placement Optimization and Clean-Up | Checksum: 199d49754
+
+Time (s): cpu = 00:02:37 ; elapsed = 00:01:58 . Memory (MB): peak = 4810.211 ; gain = 887.125 ; free physical = 30671 ; free virtual = 73435
+Ending Placer Task | Checksum: 145514d14
+
+Time (s): cpu = 00:02:38 ; elapsed = 00:01:58 . Memory (MB): peak = 4810.211 ; gain = 887.125 ; free physical = 30663 ; free virtual = 73427
+INFO: [Common 17-83] Releasing license: Implementation
+108 Infos, 2 Warnings, 0 Critical Warnings and 0 Errors encountered.
+place_design completed successfully
+place_design: Time (s): cpu = 00:02:41 ; elapsed = 00:02:00 . Memory (MB): peak = 4810.211 ; gain = 887.125 ; free physical = 30676 ; free virtual = 73440
+INFO: [Common 17-600] The following parameters have non-default value.
+general.maxThreads
+INFO: [runtcl-4] Executing : report_io -file zcu104_demo_top_io_placed.rpt
+report_io: Time (s): cpu = 00:00:00.13 ; elapsed = 00:00:00.23 . Memory (MB): peak = 4810.211 ; gain = 0.000 ; free physical = 30609 ; free virtual = 73373
+INFO: [runtcl-4] Executing : report_utilization -file zcu104_demo_top_utilization_placed.rpt -pb zcu104_demo_top_utilization_placed.pb
+INFO: [runtcl-4] Executing : report_control_sets -verbose -file zcu104_demo_top_control_sets_placed.rpt
+report_control_sets: Time (s): cpu = 00:00:00.07 ; elapsed = 00:00:00.18 . Memory (MB): peak = 4810.211 ; gain = 0.000 ; free physical = 30505 ; free virtual = 73270
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Write XDEF Complete: Time (s): cpu = 00:00:02 ; elapsed = 00:00:01 . Memory (MB): peak = 4826.219 ; gain = 8.004 ; free physical = 35292 ; free virtual = 78085
+INFO: [Common 17-1381] The checkpoint '<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.runs/impl_1/zcu104_demo_top_placed.dcp' has been generated.
+Command: phys_opt_design
+Attempting to get a license for feature 'Implementation' and/or device 'xczu7ev'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xczu7ev'
+
+Starting Initial Update Timing Task
+
+Time (s): cpu = 00:00:05 ; elapsed = 00:00:03 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 32528 ; free virtual = 75346
+INFO: [Vivado_Tcl 4-383] Design worst setup slack (WNS) is greater than or equal to 0.000 ns. Skipping all physical synthesis optimizations.
+INFO: [Vivado_Tcl 4-232] No setup violation found. The netlist was not modified.
+INFO: [Common 17-83] Releasing license: Implementation
+118 Infos, 2 Warnings, 0 Critical Warnings and 0 Errors encountered.
+phys_opt_design completed successfully
+INFO: [Common 17-600] The following parameters have non-default value.
+general.maxThreads
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Write XDEF Complete: Time (s): cpu = 00:00:02 ; elapsed = 00:00:01 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 31393 ; free virtual = 74343
+INFO: [Common 17-1381] The checkpoint '<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.runs/impl_1/zcu104_demo_top_physopt.dcp' has been generated.
+Command: route_design
+Attempting to get a license for feature 'Implementation' and/or device 'xczu7ev'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xczu7ev'
+Running DRC as a precondition to command route_design
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+
+
+Starting Routing Task
+INFO: [Route 35-254] Multithreading enabled for route_design using a maximum of 2 CPUs
+
+Phase 1 Build RT Design
+Checksum: PlaceDB: 5b4ad9a6 ConstDB: 0 ShapeSum: 6854b3ba RouteDB: 81b1bfb4
+Nodegraph reading from file.  Time (s): cpu = 00:00:00.61 ; elapsed = 00:00:00.63 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 33374 ; free virtual = 76455
+Post Restoration Checksum: NetGraph: 9c6193ab | NumContArr: ded2b959 | Constraints: 73179039 | Timing: 0
+Phase 1 Build RT Design | Checksum: 1ee4bdd3d
+
+Time (s): cpu = 00:00:09 ; elapsed = 00:00:07 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 32308 ; free virtual = 75505
+
+Phase 2 Router Initialization
+
+Phase 2.1 Fix Topology Constraints
+Phase 2.1 Fix Topology Constraints | Checksum: 1ee4bdd3d
+
+Time (s): cpu = 00:00:09 ; elapsed = 00:00:07 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 32278 ; free virtual = 75474
+
+Phase 2.2 Pre Route Cleanup
+Phase 2.2 Pre Route Cleanup | Checksum: 1ee4bdd3d
+
+Time (s): cpu = 00:00:09 ; elapsed = 00:00:08 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 32226 ; free virtual = 75423
+INFO: [Route 35-445] Local routing congestion detected. At least 112 CLBs have high pin utilization, which can impact runtime and timing closure. Top ten contiguous CLBs with high pin utilization are:
+	[CLEM_X49Y161 -> CLEM_X49Y150]
+	[CLEM_X44Y166 -> CLEM_X44Y156]
+	[CLEM_X43Y153 -> CLEM_X43Y150]
+	[CLEM_X43Y149 -> CLEM_X43Y146]
+	[CLEM_X43Y164 -> CLEM_X43Y162]
+
+Phase 2.3 Global Clock Net Routing
+ Number of Nodes with overlaps = 0
+Phase 2.3 Global Clock Net Routing | Checksum: 18d54c34a
+
+Time (s): cpu = 00:00:11 ; elapsed = 00:00:09 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 32050 ; free virtual = 75279
+
+Phase 2.4 Update Timing
+Phase 2.4 Update Timing | Checksum: 23ae33485
+
+Time (s): cpu = 00:00:16 ; elapsed = 00:00:14 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 32897 ; free virtual = 76470
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=5.723  | TNS=0.000  | WHS=-0.020 | THS=-0.211 |
+
+
+Phase 2.5 Update Timing for Bus Skew
+
+Phase 2.5.1 Update Timing
+Phase 2.5.1 Update Timing | Checksum: 1eeda6c5e
+
+Time (s): cpu = 00:00:25 ; elapsed = 00:00:20 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 32518 ; free virtual = 76118
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=5.723  | TNS=0.000  | WHS=N/A    | THS=N/A    |
+
+Phase 2.5 Update Timing for Bus Skew | Checksum: 2026fdb7b
+
+Time (s): cpu = 00:00:25 ; elapsed = 00:00:20 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 32535 ; free virtual = 76135
+INFO: [Route 35-445] Local routing congestion detected. At least 112 CLBs have high pin utilization, which can impact runtime and timing closure. Top ten contiguous CLBs with high pin utilization are:
+	[CLEM_X49Y161 -> CLEM_X49Y150]
+	[CLEM_X44Y166 -> CLEM_X44Y156]
+	[CLEM_X43Y153 -> CLEM_X43Y150]
+	[CLEM_X43Y149 -> CLEM_X43Y146]
+	[CLEM_X43Y164 -> CLEM_X43Y162]
+
+Router Utilization Summary
+  Global Vertical Routing Utilization    = 0.000617623 %
+  Global Horizontal Routing Utilization  = 0.000545173 %
+  Routable Net Status*
+  *Does not include unroutable nets such as driverless and loadless.
+  Run report_route_status for detailed report.
+  Number of Failed Nets               = 18617
+    (Failed Nets is the sum of unrouted and partially routed nets)
+  Number of Unrouted Nets             = 12667
+  Number of Partially Routed Nets     = 5950
+  Number of Node Overlaps             = 0
+
+Phase 2 Router Initialization | Checksum: 1961aee8b
+
+Time (s): cpu = 00:00:26 ; elapsed = 00:00:21 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 32396 ; free virtual = 76006
+
+Phase 3 Initial Routing
+
+Phase 3.1 Global Routing
+Phase 3.1 Global Routing | Checksum: 1961aee8b
+
+Time (s): cpu = 00:00:26 ; elapsed = 00:00:21 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 32415 ; free virtual = 76028
+Phase 3 Initial Routing | Checksum: d52ec20f
+
+Time (s): cpu = 00:00:32 ; elapsed = 00:00:25 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 32678 ; free virtual = 75621
+
+Phase 4 Rip-up And Reroute
+
+Phase 4.1 Global Iteration 0
+ Number of Nodes with overlaps = 4906
+ Number of Nodes with overlaps = 311
+ Number of Nodes with overlaps = 4
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=5.362  | TNS=0.000  | WHS=0.006  | THS=0.000  |
+
+Phase 4.1 Global Iteration 0 | Checksum: 20e806175
+
+Time (s): cpu = 00:00:59 ; elapsed = 00:00:45 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 29324 ; free virtual = 72895
+
+Phase 4.2 Additional Iteration for Hold
+Phase 4.2 Additional Iteration for Hold | Checksum: 273fb1c1a
+
+Time (s): cpu = 00:00:59 ; elapsed = 00:00:45 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 29343 ; free virtual = 72915
+Phase 4 Rip-up And Reroute | Checksum: 273fb1c1a
+
+Time (s): cpu = 00:00:59 ; elapsed = 00:00:45 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 29328 ; free virtual = 72902
+
+Phase 5 Delay and Skew Optimization
+
+Phase 5.1 Delay CleanUp
+Phase 5.1 Delay CleanUp | Checksum: 263bea171
+
+Time (s): cpu = 00:00:59 ; elapsed = 00:00:45 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 29337 ; free virtual = 72909
+
+Phase 5.2 Clock Skew Optimization
+Phase 5.2 Clock Skew Optimization | Checksum: 263bea171
+
+Time (s): cpu = 00:00:59 ; elapsed = 00:00:46 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 29348 ; free virtual = 72922
+Phase 5 Delay and Skew Optimization | Checksum: 263bea171
+
+Time (s): cpu = 00:01:00 ; elapsed = 00:00:46 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 29347 ; free virtual = 72921
+
+Phase 6 Post Hold Fix
+
+Phase 6.1 Hold Fix Iter
+
+Phase 6.1.1 Update Timing
+Phase 6.1.1 Update Timing | Checksum: 221ebc722
+
+Time (s): cpu = 00:01:04 ; elapsed = 00:00:48 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 30823 ; free virtual = 74418
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=5.362  | TNS=0.000  | WHS=0.006  | THS=0.000  |
+
+Phase 6.1 Hold Fix Iter | Checksum: 1e15ae7e4
+
+Time (s): cpu = 00:01:04 ; elapsed = 00:00:48 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 30848 ; free virtual = 74443
+Phase 6 Post Hold Fix | Checksum: 1e15ae7e4
+
+Time (s): cpu = 00:01:04 ; elapsed = 00:00:49 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 30832 ; free virtual = 74428
+
+Phase 7 Route finalize
+
+Router Utilization Summary
+  Global Vertical Routing Utilization    = 1.05535 %
+  Global Horizontal Routing Utilization  = 1.04294 %
+  Routable Net Status*
+  *Does not include unroutable nets such as driverless and loadless.
+  Run report_route_status for detailed report.
+  Number of Failed Nets               = 0
+    (Failed Nets is the sum of unrouted and partially routed nets)
+  Number of Unrouted Nets             = 0
+  Number of Partially Routed Nets     = 0
+  Number of Node Overlaps             = 0
+
+Phase 7 Route finalize | Checksum: 21b95d1a6
+
+Time (s): cpu = 00:01:04 ; elapsed = 00:00:49 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 30868 ; free virtual = 74466
+
+Phase 8 Verifying routed nets
+
+ Verification completed successfully
+Phase 8 Verifying routed nets | Checksum: 21b95d1a6
+
+Time (s): cpu = 00:01:05 ; elapsed = 00:00:49 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 32296 ; free virtual = 75898
+
+Phase 9 Depositing Routes
+Phase 9 Depositing Routes | Checksum: 21b95d1a6
+
+Time (s): cpu = 00:01:06 ; elapsed = 00:00:50 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 32907 ; free virtual = 76519
+
+Phase 10 Resolve XTalk
+Phase 10 Resolve XTalk | Checksum: 21b95d1a6
+
+Time (s): cpu = 00:01:06 ; elapsed = 00:00:51 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 32879 ; free virtual = 76492
+
+Phase 11 Post Router Timing
+INFO: [Route 35-57] Estimated Timing Summary | WNS=5.362  | TNS=0.000  | WHS=0.006  | THS=0.000  |
+
+INFO: [Route 35-327] The final timing numbers are based on the router estimated timing analysis. For a complete and accurate timing signoff, please run report_timing_summary.
+Phase 11 Post Router Timing | Checksum: 21b95d1a6
+
+Time (s): cpu = 00:01:08 ; elapsed = 00:00:52 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 32809 ; free virtual = 76426
+INFO: [Route 35-16] Router Completed Successfully
+
+Phase 12 Post-Route Event Processing
+Phase 12 Post-Route Event Processing | Checksum: 827300a3
+
+Time (s): cpu = 00:01:08 ; elapsed = 00:00:52 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 32769 ; free virtual = 76388
+
+Time (s): cpu = 00:01:08 ; elapsed = 00:00:52 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 32769 ; free virtual = 76388
+
+Routing Is Done.
+INFO: [Common 17-83] Releasing license: Implementation
+136 Infos, 2 Warnings, 0 Critical Warnings and 0 Errors encountered.
+route_design completed successfully
+route_design: Time (s): cpu = 00:01:12 ; elapsed = 00:00:54 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 32702 ; free virtual = 76321
+INFO: [Common 17-600] The following parameters have non-default value.
+general.maxThreads
+INFO: [runtcl-4] Executing : report_drc -file zcu104_demo_top_drc_routed.rpt -pb zcu104_demo_top_drc_routed.pb -rpx zcu104_demo_top_drc_routed.rpx
+Command: report_drc -file zcu104_demo_top_drc_routed.rpt -pb zcu104_demo_top_drc_routed.pb -rpx zcu104_demo_top_drc_routed.rpx
+INFO: [IP_Flow 19-1839] IP Catalog is up to date.
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 2-168] The results of DRC are in file <work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.runs/impl_1/zcu104_demo_top_drc_routed.rpt.
+report_drc completed successfully
+INFO: [runtcl-4] Executing : report_methodology -file zcu104_demo_top_methodology_drc_routed.rpt -pb zcu104_demo_top_methodology_drc_routed.pb -rpx zcu104_demo_top_methodology_drc_routed.rpx
+Command: report_methodology -file zcu104_demo_top_methodology_drc_routed.rpt -pb zcu104_demo_top_methodology_drc_routed.pb -rpx zcu104_demo_top_methodology_drc_routed.rpx
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [DRC 23-133] Running Methodology with 2 threads
+INFO: [Vivado_Tcl 2-1520] The results of Report Methodology are in file <work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.runs/impl_1/zcu104_demo_top_methodology_drc_routed.rpt.
+report_methodology completed successfully
+report_methodology: Time (s): cpu = 00:00:12 ; elapsed = 00:00:07 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 30585 ; free virtual = 74334
+INFO: [runtcl-4] Executing : report_power -file zcu104_demo_top_power_routed.rpt -pb zcu104_demo_top_power_summary_routed.pb -rpx zcu104_demo_top_power_routed.rpx
+Command: report_power -file zcu104_demo_top_power_routed.rpt -pb zcu104_demo_top_power_summary_routed.pb -rpx zcu104_demo_top_power_routed.rpx
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Running Vector-less Activity Propagation...
+
+Finished Running Vector-less Activity Propagation
+WARNING: [Power 33-332] Found switching activity that implies high-fanout reset nets being asserted for excessive periods of time which may result in inaccurate power analysis.
+Resolution: To review and fix problems, please run Power Constraints Advisor in the GUI from Tools > Power Constraints Advisor or run report_power with the -advisory option to generate a text report.
+147 Infos, 3 Warnings, 0 Critical Warnings and 0 Errors encountered.
+report_power completed successfully
+report_power: Time (s): cpu = 00:00:10 ; elapsed = 00:00:08 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 29616 ; free virtual = 73627
+INFO: [runtcl-4] Executing : report_route_status -file zcu104_demo_top_route_status.rpt -pb zcu104_demo_top_route_status.pb
+INFO: [runtcl-4] Executing : report_timing_summary -max_paths 10 -report_unconstrained -file zcu104_demo_top_timing_summary_routed.rpt -pb zcu104_demo_top_timing_summary_routed.pb -rpx zcu104_demo_top_timing_summary_routed.rpx -warn_on_violation 
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -2, Temperature grade: E, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 2 CPUs
+WARNING: [Timing 38-436] There are set_bus_skew constraint(s) in this design. Please run report_bus_skew to ensure that bus skew requirements are met.
+INFO: [runtcl-4] Executing : report_incremental_reuse -file zcu104_demo_top_incremental_reuse_routed.rpt
+INFO: [Vivado_Tcl 4-1062] Incremental flow is disabled. No incremental reuse Info to report.
+INFO: [runtcl-4] Executing : report_clock_utilization -file zcu104_demo_top_clock_utilization_routed.rpt
+INFO: [runtcl-4] Executing : report_bus_skew -warn_on_violation -file zcu104_demo_top_bus_skew_routed.rpt -pb zcu104_demo_top_bus_skew_routed.pb -rpx zcu104_demo_top_bus_skew_routed.rpx
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -2, Temperature grade: E, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 2 CPUs
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Write XDEF Complete: Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 4826.219 ; gain = 0.000 ; free physical = 27229 ; free virtual = 73059
+INFO: [Common 17-1381] The checkpoint '<work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/prj/prj.runs/impl_1/zcu104_demo_top_routed.dcp' has been generated.
+Command: write_bitstream -force zcu104_demo_top.bit
+Attempting to get a license for feature 'Implementation' and/or device 'xczu7ev'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xczu7ev'
+Running DRC as a precondition to command write_bitstream
+INFO: [IP_Flow 19-1839] IP Catalog is up to date.
+INFO: [DRC 23-27] Running DRC with 2 threads
+WARNING: [DRC BUFC-1] Input Buffer Connections: Input buffer g_pad[2].g_s0.u_iobuf_j55_5/IBUFCTRL_INST has no loads. It is recommended to have an input buffer drive an internal load.
+WARNING: [DRC BUFC-1] Input Buffer Connections: Input buffer g_pad[3].g_s1.u_iobuf_j55_7/IBUFCTRL_INST has no loads. It is recommended to have an input buffer drive an internal load.
+WARNING: [DRC BUFC-1] Input Buffer Connections: Input buffer g_pad[5].g_dp.u_iobuf_j55_4/IBUFCTRL_INST has no loads. It is recommended to have an input buffer drive an internal load.
+WARNING: [DRC BUFC-1] Input Buffer Connections: Input buffer u_ibuf_j55_2/IBUFCTRL_INST has no loads. It is recommended to have an input buffer drive an internal load.
+WARNING: [DRC LOCE-1] Pblock ranges contradict LOC constraints on logic assigned to the Pblock: Pblock pb_board1's ranges fail to contain LOC constraints on assigned instance j87_cantx_OBUF_inst, u_iobuf_j87_3/IBUFCTRL_INST, u_iobuf_j87_3/INBUF_INST, u_iobuf_j87_3/OBUFT, u_ibuf_j55_2/IBUFCTRL_INST, u_ibuf_j55_2/INBUF_INST, j87_canrx_IBUF_inst/IBUFCTRL_INST, j87_canrx_IBUF_inst/INBUF_INST, j87_1_IBUF_inst/IBUFCTRL_INST, j87_1_IBUF_inst/INBUF_INST, g_pad[7].g_j55.u_iobuf/IBUFCTRL_INST, g_pad[7].g_j55.u_iobuf/INBUF_INST, g_pad[7].g_j55.u_iobuf/OBUFT, g_pad[6].g_j55.u_iobuf/IBUFCTRL_INST, g_pad[6].g_j55.u_iobuf/INBUF_INST... and (the first 15 of 43 listed)
+WARNING: [DRC PDCN-1569] LUT equation term check: Used physical LUT pin 'A3' of cell dbg_hub/inst/BSCANID.u_xsdbm_id/SWITCH_N_EXT_BSCAN.bscan_switch/temp_curid[31]_i_1 (pin dbg_hub/inst/BSCANID.u_xsdbm_id/SWITCH_N_EXT_BSCAN.bscan_switch/temp_curid[31]_i_1/I1) is not included in the LUT equation: 'O5=(A2*A4)+(A2*(~A4)*(~A1))+((~A2))'. If this cell is a user instantiated LUT in the design, please remove connectivity to the pin or change the equation and/or INIT string of the LUT to prevent this issue. If the cell is inferred or IP created LUT, please regenerate the IP and/or resynthesize the design to attempt to correct the issue.
+WARNING: [DRC PDCN-1569] LUT equation term check: Used physical LUT pin 'A3' of cell dbg_hub/inst/BSCANID.u_xsdbm_id/SWITCH_N_EXT_BSCAN.id_state[0]_i_1 (pin dbg_hub/inst/BSCANID.u_xsdbm_id/SWITCH_N_EXT_BSCAN.id_state[0]_i_1/I0) is not included in the LUT equation: 'O6=(A6+~A6)*((A2))'. If this cell is a user instantiated LUT in the design, please remove connectivity to the pin or change the equation and/or INIT string of the LUT to prevent this issue. If the cell is inferred or IP created LUT, please regenerate the IP and/or resynthesize the design to attempt to correct the issue.
+WARNING: [DRC PDCN-1569] LUT equation term check: Used physical LUT pin 'A5' of cell dbg_hub/inst/BSCANID.u_xsdbm_id/SWITCH_N_EXT_BSCAN.bscan_switch/temp_curid[31]_i_1 (pin dbg_hub/inst/BSCANID.u_xsdbm_id/SWITCH_N_EXT_BSCAN.bscan_switch/temp_curid[31]_i_1/I0) is not included in the LUT equation: 'O5=(A2*A4)+(A2*(~A4)*(~A1))+((~A2))'. If this cell is a user instantiated LUT in the design, please remove connectivity to the pin or change the equation and/or INIT string of the LUT to prevent this issue. If the cell is inferred or IP created LUT, please regenerate the IP and/or resynthesize the design to attempt to correct the issue.
+WARNING: [DRC RTSTAT-10] No routable loads: 25 net(s) have no routable loads. The problem bus(es) and/or net(s) are dbg_hub/inst/BSCANID.u_xsdbm_id/SWITCH_N_EXT_BSCAN.bscan_inst/TMS, dbg_hub/inst/BSCANID.u_xsdbm_id/CORE_XSDB.UUT_MASTER/U_ICON_INTERFACE/U_CMD6_RD/U_RD_FIFO/SUBCORE_FIFO.xsdbm_v3_0_0_rdfifo_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.rd/gr1.gr1_int.rfwft/aempty_fwft_i, dbg_hub/inst/BSCANID.u_xsdbm_id/CORE_XSDB.UUT_MASTER/U_ICON_INTERFACE/U_CMD7_CTL/ctl_reg[2:0], dbg_hub/inst/BSCANID.u_xsdbm_id/CORE_XSDB.UUT_MASTER/U_ICON_INTERFACE/U_CMD1/ctl_reg_en_2[1], dbg_hub/inst/BSCANID.u_xsdbm_id/CORE_XSDB.UUT_MASTER/U_ICON_INTERFACE/U_CMD7_CTL/ctl_reg_en_2[1], dbg_hub/inst/BSCANID.u_xsdbm_id/SWITCH_N_EXT_BSCAN.bscan_switch/m_bscan_capture[0], dbg_hub/inst/BSCANID.u_xsdbm_id/SWITCH_N_EXT_BSCAN.bscan_switch/m_bscan_drck[0], dbg_hub/inst/BSCANID.u_xsdbm_id/SWITCH_N_EXT_BSCAN.bscan_switch/m_bscan_runtest[0], dbg_hub/inst/BSCANID.u_xsdbm_id/CORE_XSDB.UUT_MASTER/U_ICON_INTERFACE/U_CMD6_WR/U_WR_FIFO/SUBCORE_FIFO.xsdbm_v3_0_0_wrfifo_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/ngwrdrst.grst.rd_rst_reg[0], dbg_hub/inst/BSCANID.u_xsdbm_id/CORE_XSDB.UUT_MASTER/U_ICON_INTERFACE/U_CMD6_RD/U_RD_FIFO/SUBCORE_FIFO.xsdbm_v3_0_0_rdfifo_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/ngwrdrst.grst.wr_rst_reg[2], dbg_hub/inst/BSCANID.u_xsdbm_id/CORE_XSDB.UUT_MASTER/U_ICON_INTERFACE/U_CMD6_WR/U_WR_FIFO/SUBCORE_FIFO.xsdbm_v3_0_0_wrfifo_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/ngwrdrst.grst.wr_rst_reg[2], dbg_hub/inst/BSCANID.u_xsdbm_id/CORE_XSDB.UUT_MASTER/U_ICON_INTERFACE/U_CMD6_RD/U_RD_FIFO/SUBCORE_FIFO.xsdbm_v3_0_0_rdfifo_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.wr/gwhf.whf/overflow, dbg_hub/inst/BSCANID.u_xsdbm_id/CORE_XSDB.UUT_MASTER/U_ICON_INTERFACE/U_CMD6_WR/U_WR_FIFO/SUBCORE_FIFO.xsdbm_v3_0_0_wrfifo_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.wr/gwhf.whf/overflow, dbg_hub/inst/BSCANID.u_xsdbm_id/CORE_XSDB.UUT_MASTER/U_ICON_INTERFACE/U_CMD6_RD/U_RD_FIFO/SUBCORE_FIFO.xsdbm_v3_0_0_rdfifo_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.rd/gras.rsts/ram_empty_i, dbg_hub/inst/BSCANID.u_xsdbm_id/CORE_XSDB.UUT_MASTER/U_ICON_INTERFACE/U_CMD6_WR/U_WR_FIFO/SUBCORE_FIFO.xsdbm_v3_0_0_wrfifo_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.wr/gwas.wsts/ram_full_i... and (the first 15 of 23 listed).
+INFO: [Vivado 12-3199] DRC finished with 0 Errors, 9 Warnings
+INFO: [Vivado 12-3200] Please refer to the DRC report (report_drc) for more information.
+INFO: [Designutils 20-2272] Running write_bitstream with 2 threads.
+Loading data files...
+Loading site data...
+Loading route data...
+Processing options...
+Creating bitmap...
+Creating bitstream...
+Writing bitstream ./zcu104_demo_top.bit...
+INFO: [Vivado 12-1842] Bitgen Completed Successfully.
+INFO: [Project 1-1876] WebTalk data collection is mandatory when using a ULT device. To see the specific WebTalk data collected for your design, open the usage_statistics_webtalk.html or usage_statistics_webtalk.xml file in the implementation directory.
+INFO: [Common 17-83] Releasing license: Implementation
+14 Infos, 9 Warnings, 0 Critical Warnings and 0 Errors encountered.
+write_bitstream completed successfully
+write_bitstream: Time (s): cpu = 00:00:17 ; elapsed = 00:00:15 . Memory (MB): peak = 5194.148 ; gain = 367.930 ; free physical = 26360 ; free virtual = 72353
+INFO: [Common 17-206] Exiting Vivado at Fri Dec 25 05:50:05 2026...
+[Fri Dec 25 05:50:10 2026] impl_1 finished
+wait_on_runs: Time (s): cpu = 00:00:00.6 ; elapsed = 00:05:45 . Memory (MB): peak = 2000.020 ; gain = 0.000 ; free physical = 29884 ; free virtual = 75919
+# if {[get_property PROGRESS [get_runs impl_1]] ne "100%"} { puts "IMPL FAIL"; exit 1 }
+# open_run impl_1
+INFO: [Device 21-403] Loading part xczu7ev-ffvc1156-2-e
+Netlist sorting complete. Time (s): cpu = 00:00:00.1 ; elapsed = 00:00:00.1 . Memory (MB): peak = 2924.445 ; gain = 0.000 ; free physical = 27908 ; free virtual = 74008
+INFO: [Netlist 29-17] Analyzing 583 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2023.1.1
+INFO: [Project 1-570] Preparing netlist for logic optimization
+INFO: [Timing 38-478] Restoring timing data from binary archive.
+INFO: [Timing 38-479] Binary timing data restore complete.
+INFO: [Project 1-856] Restoring constraints from binary archive.
+INFO: [Project 1-853] Binary constraint restore complete.
+Reading XDEF placement.
+Reading placer database...
+Reading XDEF routing.
+Read XDEF Files: Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 3228.312 ; gain = 53.617 ; free physical = 27751 ; free virtual = 73849
+Restored from archive | CPU: 1.350000 secs | Memory: 25.419868 MB |
+Finished XDEF File Restore: Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 3228.312 ; gain = 53.617 ; free physical = 27703 ; free virtual = 73801
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 3595.891 ; gain = 0.000 ; free physical = 29399 ; free virtual = 75540
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 178 instances were transformed.
+  CFGLUT5 => CFGLUT5 (SRL16E, SRLC32E): 44 instances
+  IBUF => IBUF (IBUFCTRL, INBUF): 3 instances
+  IBUFDS => IBUFDS (DIFFINBUF, IBUFCTRL): 1 instance 
+  IOBUF => IOBUF (IBUFCTRL, INBUF, OBUFT): 12 instances
+  RAM32M16 => RAM32M16 (RAMD32(x14), RAMS32(x2)): 2 instances
+  RAM32X1D => RAM32X1D (RAMD32(x2)): 4 instances
+  RAM512X1S => RAM512X1S (MUXF7(x4), MUXF8(x2), MUXF9, RAMS64E1(x8)): 112 instances
+
+open_run: Time (s): cpu = 00:00:15 ; elapsed = 00:00:17 . Memory (MB): peak = 3595.891 ; gain = 1595.871 ; free physical = 29397 ; free virtual = 75538
+# report_timing_summary -file [file join $OUT timing_summary.rpt]
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -2, Temperature grade: E, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 2 CPUs
+WARNING: [Timing 38-436] There are set_bus_skew constraint(s) in this design. Please run report_bus_skew to ensure that bus skew requirements are met.
+report_timing_summary: Time (s): cpu = 00:00:08 ; elapsed = 00:00:06 . Memory (MB): peak = 3715.191 ; gain = 119.301 ; free physical = 28902 ; free virtual = 75087
+# report_utilization    -file [file join $OUT utilization.rpt]
+# write_debug_probes -force [file join $OUT zcu104_demo.ltx]
+# file copy -force [lindex [glob [file join $OUT prj prj.runs impl_1 *.bit]] 0] [file join $OUT zcu104_demo.bit]
+# write_hw_platform -fixed -include_bit -force [file join $OUT zcu104_demo.xsa]
+INFO: [Project 1-1918] Creating Hardware Platform: <work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/zcu104_demo.xsa ...
+INFO: [Project 1-1943] The Hardware Platform can be used for Hardware
+INFO: [Project 1-1941] Successfully created Hardware Platform: <work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/zcu104_demo.xsa
+INFO: [Hsi 55-2053] elapsed time for repository (/tools/Xilinx/Vivado/2023.1/data/embeddedsw) loading 0 seconds
+write_hw_platform: Time (s): cpu = 00:00:05 ; elapsed = 00:00:05 . Memory (MB): peak = 3913.395 ; gain = 198.203 ; free physical = 28068 ; free virtual = 74606
+# set wns [get_property SLACK [get_timing_paths -max_paths 1 -setup]]
+# set whs [get_property SLACK [get_timing_paths -max_paths 1 -hold]]
+# puts "TIMING WNS=$wns WHS=$whs"
+TIMING WNS=5.379 WHS=0.006
+# if {$wns < 0 || $whs < 0} { puts "IMPL FAIL timing"; exit 1 }
+# puts "BUILD_OK [file join $OUT zcu104_demo.bit]"
+BUILD_OK <work>/02_FPGA_BUILD/zcu104_demo_v4ps_8c316b21_y03/zcu104_demo.bit
+# foreach pat {u_chip/* u_ila/* dbg_hub/*} {
+#   array unset cr
+#   foreach c [get_cells -hier -quiet -filter "IS_PRIMITIVE && NAME=~$pat && LOC!=\"\""] { incr cr([get_clock_regions -quiet -of [get_sites -quiet [get_property LOC $c]]]) }
+#   set l "PLACED_REGIONS $pat:"; foreach k [lsort [array names cr]] { append l " $k=$cr($k)" }; puts $l
+# }
+PLACED_REGIONS u_chip/*: X1Y1=2 X1Y2=2483 X1Y3=3048 X2Y2=6982 X2Y3=6176
+PLACED_REGIONS u_ila/*: X1Y0=2309 X2Y0=93 X2Y3=6
+PLACED_REGIONS dbg_hub/*: X1Y0=965 X2Y0=2 X2Y3=1 X3Y2=344
+INFO: [Common 17-206] Exiting Vivado at Fri Dec 25 05:50:41 2026...
