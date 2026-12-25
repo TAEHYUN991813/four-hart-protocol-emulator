@@ -1,0 +1,25 @@
+; 핀 하나(PIN)를 1 과 0 으로 번갈아 구동하는 짧은 펌웨어: 느린 펄스 여덟 번(1 이 320 ns, 0 이 280 ns) 뒤에 빠른 펄스 열여섯 번(1 과 0 이 80 ns 씩, USB full speed 의 비트 길이와 비슷함), 끝에 핀을 놓음
+.equ PIN, 0
+        ldi r0, 8
+slow:   high PIN
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        low PIN
+        nop
+        nop
+        nop
+        nop
+        nop
+        djnz r0, slow
+        ldi r0, 16
+fast:   high PIN
+        nop
+        low PIN
+        djnz r0, fast
+        rel PIN
+end:    jmp end

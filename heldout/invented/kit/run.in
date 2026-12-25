@@ -1,0 +1,42 @@
+#!/bin/bash
+# 지어낸 프로토콜 하나의 시험·펌웨어 세션이 쓰는 실행기: 칩 없는 대화, 칩 시험, 빈 펌웨어 대조, 어셈블, 정적 시간 검사
+# usage: ./run selftalk <module> [test name] the two models against each other, without the chip
+#        ./run model test_<id> [test name]  the tests of the chip on class Node of node_<id>.py, without a chip: every test must pass
+#        ./run sim <module> [test name]     the tests on the chip, with firmware/@ID@.pe and, if there, firmware/@ID@_core1.pe; FW=<file> replaces one of them
+#        ./run null <module>                the tests on the chip with a program that only halts: every test must fail
+#        ./run slow <module> [test name]    like sim, with the slower four-state simulator (Icarus) that judges at the end
+#        ./run asm <file.pe> | ./run petime <file.pe>
+# A module is a .py file of this folder (tests/ or frozen/), named without .py. The log goes to out/.
+# Exit code 0: every test passed, or, for null, every test failed. Anything else is 1.
+set -uo pipefail
+F=@F@; ID=@ID@; B=@BASE@; CORE=@CORE@; cd "$F"; mkdir -p out; VENV=/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin
+P="env PATH=$VENV:$PATH taskset -c $CORE nice -n 15"; OSS=/mnt/ext/60_CONTEST_WORK/61_ISPD2027_CONTEST_20261102/rootfs/opt/oss-cad-suite; c=${1:-}; shift || true
+FAST="env VERILATOR_ROOT=$OSS/share/verilator PATH=$VENV:$OSS/bin:$PATH taskset -c $CORE nice -n 15 make SIM=verilator FST= SIM_BUILD=$B/vbuild"
+here() { for d in frozen tests extra; do [ -d "$d" ] && for f in $d/*.py; do [ -e "$f" ] && cp "$f" "$1/"; done; done; cp "$B/kit/wires.py" "$1/"; }
+report() { echo "log $1"; /usr/bin/grep -E "^ *[A-Za-z]*Error|TESTS=|\*\* +[A-Za-z0-9_.]+ +(PASS|FAIL|SKIP) " "$1" | sed 's/^ *//' | tr -s ' ' | tail -n 60 | cut -c1-240
+  python3 -I - "$1" "$2" <<'PY'
+import re, sys
+m = re.findall(r"TESTS=(\d+) PASS=(\d+) FAIL=(\d+) SKIP=(\d+)", open(sys.argv[1], errors="replace").read())
+n, p, f, s = map(int, m[-1]) if m else (0, 0, 0, 0)
+good = n > 0 and (f == n if sys.argv[2] == "null" else p == n)
+print(("AS WANTED" if good else "NOT AS WANTED") + (f": {p} of {n} tests pass" if n else ": no result, read the log"))
+sys.exit(0 if good else 1)
+PY
+}
+case $c in
+asm) $P python3 -I -c "import sys; sys.path.insert(0,'$B/tools'); import peasm; w,l=peasm.assemble(open('$1').read()); print('words',len(w),'hart1',l.get('hart1',0))" 2>&1 | tail -n 3;;
+petime) $P python3 "$B/tools/petime.py" "$1" 2>&1 | tail -n 12;;
+selftalk) m=$1; t=${2:-}; l=out/$(date -u +%m%dT%H%M%SZ)_selftalk_$m.log; X=$(mktemp -d /dev/shm/inv5_tmp/$ID.XXXX); here "$X"; cp "$B/kit/tb_wires.v" "$X/"
+  printf 'SIM=icarus\nTOPLEVEL_LANG=verilog\nVERILOG_SOURCES=%s/tb_wires.v\nTOPLEVEL=tb_wires\nCOCOTB_TEST_MODULES=%s\ninclude $(shell cocotb-config --makefiles)/Makefile.sim\n' "$X" "$m" > "$X/Makefile"
+  ( cd "$X" && $P make -B ${t:+COCOTB_TESTCASE=$t} ) > "$l" 2>&1; rm -rf "${X:?}"; report "$l" $c;;
+model) m=$1; t=${2:-}; l=out/$(date -u +%m%dT%H%M%SZ)_model_$m.log; X=$(mktemp -d /dev/shm/inv5_tmp/$ID.XXXX); mkdir "$X/t"; ln -s "$B/tools" "$X/tools"; cp "$B"/test/*.py "$B/test/tb.v" "$B/kit/model_chip.v" "$X/t/"; here "$X/t"; cp "$B/kit/node_model.py" "$X/t/node.py"
+  printf 'SIM=icarus\nTOPLEVEL_LANG=verilog\nCOMPILE_ARGS=-DGL_TEST -DNODUMP\nVERILOG_SOURCES=%s/tb.v %s/model_chip.v\nTOPLEVEL=tb\nCOCOTB_TEST_MODULES=%s\ninclude $(shell cocotb-config --makefiles)/Makefile.sim\n' "$X/t" "$X/t" "$m" > "$X/t/Makefile"
+  ( cd "$X/t" && INV_ID=$ID $P make -B ${t:+COCOTB_TESTCASE=$t} ) > "$l" 2>&1; rm -rf "${X:?}"; report "$l" $c;;
+sim|null|slow) m=$1; t=${2:-}; l=out/$(date -u +%m%dT%H%M%SZ)_${c}_$m${t:+_$t}.log; X=$(mktemp -d /dev/shm/inv5_tmp/$ID.XXXX); mkdir "$X/firmware"
+  for x in src macro tools info.yaml; do ln -s "$B/$x" "$X/$x"; done; cp -a "$B/test" "$X/test"; here "$X/test"
+  if [ $c = null ]; then printf 'hart1:\n  halt\n' > "$X/firmware/$ID.pe"; else cp firmware/$ID*.pe "$X/firmware/" 2>/dev/null; [ -n "${FW:-}" ] && case $FW in *_core1*) cp "$FW" "$X/firmware/${ID}_core1.pe";; *) cp "$FW" "$X/firmware/$ID.pe";; esac
+    [ -e "$X/firmware/$ID.pe" ] || { echo "no firmware/$ID.pe"; rm -rf "${X:?}"; exit 3; }; fi
+  if [ $c = slow ]; then ( cd "$X/test" && $P make -B NODUMP=1 COCOTB_TEST_MODULES=$m ${t:+COCOTB_TESTCASE=$t} ) > "$l" 2>&1
+  else ( cd "$X/test" && $FAST COCOTB_TEST_MODULES=$m ${t:+COCOTB_TESTCASE=$t} ) > "$l" 2>&1; fi; rm -rf "${X:?}"; report "$l" $c;;
+*) sed -n 3,11p "$0"; exit 2;;
+esac

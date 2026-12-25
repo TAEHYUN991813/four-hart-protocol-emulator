@@ -97,7 +97,7 @@ Slave output delay (`test_spi_master_miso_delay`): with a slave model that chang
 | MSB or LSB first | Supported (MODE bit 2) |
 | SCK 191 Hz to 3.125 MHz | Supported (HALF 4 to 65535 ticks) |
 | Any length, any data, full or half duplex | Supported: LEN 1 to 256 per command, FILL for reads, NORX for writes, KEEP to chain commands in one CS frame |
-| Faster than 3.125 MHz | Not supported: tick budget (three instructions in one half period, see Speed) |
+| Faster than 3.125 MHz | Not with this firmware: tick budget (three instructions in one half period, see Speed). The Protocol Block sends at 12.5 and 25 MHz ([pblock.md](pblock.md#protocols-and-speeds)) |
 | Word sizes other than 8 bits | Not supported: the bit count is 8 in the code; a setting would cost a load and registers in the per-byte path |
 | Several CS lines | `spi_master_gen.pe`: one CS pin (a pin number is an instruction field, `high CS`). `spi_master_mcs.pe`: five CS lines P3 to P7, the line chosen per transfer by FLAGS bits 2..0 and written with `wrp`; tested in `test_spi_master_mcs.py` (each line alone low in modes 0 and 3 at HALF 10 and 4, KEEP, a slave on another line gets nothing) |
 | CS active high | Not supported |

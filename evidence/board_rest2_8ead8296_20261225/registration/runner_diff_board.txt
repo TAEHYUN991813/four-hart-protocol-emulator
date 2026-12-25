@@ -1,0 +1,34 @@
+2c2
+< # [남은 펌웨어 1 차 사본 12-25, sub2, PREREG_board_rest1.md] run_board_newfw_v4.sh 에서 sed 로 만듦. 폴더, 행 표, 등록 파일 이름, 증거 폴더 이름, 행 실행기 이름만 다름
+---
+> # [남은 펌웨어 2 차 사본 12-25, sub2, PREREG_board_rest2.md] run_board_rest1.sh 에서 만듦. 폴더, 행 표 이름, 등록 파일 이름, 증거 폴더 이름, 행 실행기 이름, 그리고 실행마다 본 판정 뒤의 진단 단계(판정에 들지 않음)만 다름
+10c10
+< J=<work>; V4=$J/GATE/v3v4_20261222/board_rest_v4_20261225/board1; Y03=$J/GATE/v2_20261220/zcu104_g_y03; S=$J/GATE/v2_20261220/soak_v2
+---
+> J=<work>; V4=$J/GATE/v3v4_20261222/board_rest_v4_20261225/board2; Y03=$J/GATE/v2_20261220/zcu104_g_y03; S=$J/GATE/v2_20261220/soak_v2
+16,17c16,17
+< LC_ALL=C sha256sum -c --quiet SHA256SUMS_board_rest1.txt || stop "a registered file changed"
+< [ -f SHA256SUMS_board_rest1.txt.ots ] || stop "the registration is not stamped"
+---
+> LC_ALL=C sha256sum -c --quiet SHA256SUMS_board_rest2.txt || stop "a registered file changed"
+> [ -f SHA256SUMS_board_rest2.txt.ots ] || stop "the registration is not stamped"
+27c27
+< for r in rest1_rows.tsv; do o=$(ROWS=$r PRECHECK_ONLY=1 REPLAY_OUT=$V4/log/precheck_$r bash run_replay_rest1_y03.sh $D 2>&1 | tail -1); echo "$o" | cut -c1-160; case "$o" in PRECHECK_PASS*) ;; *) stop "precheck of $r";; esac; done
+---
+> for r in rest2_rows.tsv rest2_diag_rows.tsv; do o=$(ROWS=$r PRECHECK_ONLY=1 REPLAY_OUT=$V4/log/precheck_$r bash run_replay_rest2_y03.sh $D 2>&1 | tail -1); echo "$o" | cut -c1-160; case "$o" in PRECHECK_PASS*) ;; *) stop "precheck of $r";; esac; done
+32,33c32,33
+< O=$E/board_rest1_v4_${m}_$(date +%Y%m%d_%H%M); mkdir -p $O; cp $0 PREREG_board_rest1.md SHA256SUMS_board_rest1.txt* $O/
+< echo "remaining firmware replay (rest1) on the v4 bit pid $$ start $(date '+%F %T') ($O)" > /tmp/jane_zcu104.owner
+---
+> O=$E/board_rest2_v4_${m}_$(date +%Y%m%d_%H%M); mkdir -p $O; cp $0 PREREG_board_rest2.md SHA256SUMS_board_rest2.txt* $O/
+> echo "remaining firmware replay (rest2) on the v4 bit pid $$ start $(date '+%F %T') ($O)" > /tmp/jane_zcu104.owner
+58,59c58,63
+<   step RUN$n $O/run$n.out env ROWS=rest1_rows.tsv REPLAY_OUT=$O/run$n bash run_replay_rest1_y03.sh $D
+<   python3 -B tools/judge_board_newfw.py $O/run$n replay/rest1_rows.tsv | tee $O/run$n.verdict; grep -q "^NEWFW_RUN PASS" $O/run$n.verdict || fin "NOT_PASS run $n: $(tail -1 $O/run$n.verdict)" 1
+---
+>   step RUN$n $O/run$n.out env ROWS=rest2_rows.tsv REPLAY_OUT=$O/run$n bash run_replay_rest2_y03.sh $D
+>   python3 -B tools/judge_board_newfw.py $O/run$n replay/rest2_rows.tsv | tee $O/run$n.verdict; v=$?
+>   # rest2: the diagnostic rows (not in the verdict): four shared-pin rows for the masked judge, three input controls replayed twice
+>   step DIAG$n $O/run${n}_diag.out env ROWS=rest2_diag_rows.tsv REPLAY_OUT=$O/run${n}_diag bash run_replay_rest2_y03.sh $D
+>   python3 -B tools/judge_diag.py $O/run${n}_diag $V4 | tee $O/run${n}_diag.verdict
+>   grep -q "^NEWFW_RUN PASS" $O/run$n.verdict || fin "NOT_PASS run $n: $(tail -1 $O/run$n.verdict)" 1

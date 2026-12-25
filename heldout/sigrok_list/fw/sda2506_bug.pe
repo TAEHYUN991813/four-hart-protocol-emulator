@@ -1,0 +1,58 @@
+; [심은 오류: 읽기 데이터를 MSB 먼저 냄] Siemens SDA 2506 1 Kbit(128 x 8) 직렬 EEPROM 의 장치 쪽: CE 가 높을 때 명령 비트를 받고 CE 가 떨어질 때 읽기·쓰기·지우기를 하며 읽기는 CLK 에 맞춰 데이터 비트를 내는 펌웨어
+; Source: the full SDA 2506-5 datasheet was not available (the copies found online
+; refused the download); the frame below is that of the sigrok decoder sda2506 (pd.py)
+; together with what the datasheet fragments seen in a search say: three lines (DATA, CE,
+; clock), CE active low (a device with CE high is not selected), the level of DATA at the
+; CE edge selects the operation, reprogramming = erase then write.
+; P0 = CLK (in), P1 = DATA (open drain: the chip drives it only while reading), P2 = CE
+; (in). One hart. The memory is page 1 of the shared SRAM (128 bytes).
+; Command (CE high): one bit per rising CLK edge, LSB first. Read: A0..A6, CB = 0.
+; Erase: A0..A6, CB = 1, and DATA high when CE falls. Write: D0..D7, A0..A6, CB = 1, and
+; DATA low when CE falls. The operation is done when CE falls; CE stays low for the
+; programming time and rises at its end. Erase makes the byte 0x00, write stores D.
+; Read: when CE falls the chip loads the byte; each rising CLK edge puts the next bit on
+; DATA (D0 first), the host takes it at the falling edge; after 8 bits the next address
+; follows (A + 1, modulo 128). CE high ends the read and releases DATA.
+.equ CLK, 0
+.equ DAT, 1
+.equ CE, 2
+
+        rel DAT
+cmd:    waitp CE, 1           ; command mode
+cbit:   waitp2 CLK, 1, CE, 0  ; rising CLK, or CE low (C = 1)
+        jc exec
+        mov r6, r3            ; r2:r3 shift right, the new bit into r3 bit 7
+        shr r6
+        rrc r2
+        shin.lsb r3, DAT
+        waitp2 CLK, 0, CE, 0
+        jc exec
+        jmp cbit
+exec:   mov r1, r3            ; r3 = A0..A6 in bits 0-6, CB in bit 7
+        ldi r0, 0x7F
+        and r1, r0
+        mov r6, r3
+        shl r6                ; C = CB
+        jnc rd0
+        shin r0, DAT          ; Z = 1: DATA low = write
+        jnz erase
+        stx r2, 1:[r1]
+        jmp done
+erase:  ldi r0, 0
+        stx r0, 1:[r1]
+done:   waitp CE, 1
+        jmp cbit
+rd0:    ldx r4, 1:[r1]
+        ldi r6, 8
+rdb:    waitp2 CLK, 1, CE, 1  ; rising CLK, or CE high (C = 1)
+        jc rend
+        shout.od r4, DAT      ; planted bug: MSB first
+        waitp2 CLK, 0, CE, 1
+        jc rend
+        djnz r6, rdb
+        addi r1, 1
+        ldi r0, 0x7F
+        and r1, r0
+        jmp rd0
+rend:   rel DAT
+        jmp cbit

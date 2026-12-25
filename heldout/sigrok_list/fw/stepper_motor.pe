@@ -1,0 +1,32 @@
+; 스텝 모터 구동기(STEP/DIR 입력, 예: Allegro A4988)를 부리는 호스트 펌웨어: 호스트가 준 방향·걸음 수·주기대로 STEP 펄스를 냄
+; Source: Allegro A4988 datasheet, logic timing: STEP high at least 1 us, STEP low at least
+; 1 us, DIR set-up 200 ns before and hold 200 ns after the rising STEP edge; one step per
+; rising STEP edge, the direction is the DIR level at that edge.
+; Pins: P0 = STEP, P1 = DIR (push-pull).
+; Host bytes, 4 per move: DIR (0 = low, else high), N steps (1 to 255; 0 = 256), period
+; high byte, period low byte (ticks of 40 ns, at least 100). The rising STEP edges of a
+; move are exactly one period apart (twait); STEP stays high 32 ticks (1.28 us).
+; DIR changes only between moves, at least a period before the first edge of the move.
+.equ STEP, 0
+.equ DIR, 1
+.equ HW, 30
+
+        low STEP
+        low DIR
+move:   rxb r0
+        test r0, r0
+        jz d0
+        high DIR
+        jmp d1
+d0:     low DIR
+d1:     rxb r1
+        rxb r2
+        rxb r3
+        tsetr r2, r3            ; the wait for the host lies outside the period
+stp:    twait
+        high STEP
+        ldi r4, HW
+hw:     djnz r4, hw
+        low STEP
+        djnz r1, stp
+        jmp move

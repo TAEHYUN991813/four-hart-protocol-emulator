@@ -1,0 +1,102 @@
+; 심은 오류: signature.pe 의 분석 hart 에서 되먹임 탭에 단 12(비트 4)가 빠짐(0x81)
+; Source: signature analysis as introduced by Hewlett-Packard (HP Journal, May 1977,
+; "Signature Analysis: A New Digital Field Service Method"; HP 5004A signature analyzer):
+; a 16-stage shift register, stage 1 = DATA xor stages 7, 9, 12, 16
+; (x^16 + x^12 + x^9 + x^7 + 1), clocked on the selected CLOCK edge while the gate is
+; open; START and STOP are sampled on the same CLOCK edges: the gate opens at the edge
+; where START is seen to have risen (that edge's DATA counts) and closes at the edge where
+; STOP is seen to have risen (that edge's DATA does not count).
+; Pins: P0 = START, P1 = STOP, P2 = CLOCK (data sampled on the falling edge), P3 = DATA.
+; Hart 0 (stimulus): host bytes N (1 to 255; 0 = 256), then N data bytes, MSB first.
+; START rises with the first bit, STOP rises one clock after the last bit, and one more
+; clock with START and STOP low ends the frame. DATA changes one tick before CLOCK rises
+; and holds a whole period around the falling edge. HALF = 20 ticks; a host byte that is
+; late only stretches CLOCK low (tset after each rxb).
+; Hart 1 (analyzer): reads the four pins after each falling CLOCK edge and runs the gate
+; and the register; at the gate's close it sends the register to the host, bits 15:8 then
+; 7:0 (bit 15 = stage 1, bit 0 = stage 16), and clears it.
+.equ START, 0
+.equ STOP, 1
+.equ CLK, 2
+.equ DATA, 3
+.equ HALF, 20
+
+; ---- hart 0: stimulus. r0 data byte, r1 bytes left, r2 bits left.
+        low START
+        low STOP
+        low DATA
+        nop                     ; START and STOP settle before the first CLOCK fall
+        nop
+        low CLK
+frame:  rxb r1
+        rxb r0
+        tset HALF               ; the wait for the host lies outside the period
+        twait
+        high START
+        jmp first
+byte:   rxb r0
+        tset HALF
+        twait
+first:  ldi r2, 8
+bit:    shout r0, DATA
+        high CLK
+        twait
+        low CLK
+        twait
+        djnz r2, bit
+        djnz r1, byte
+        high STOP
+        high CLK
+        twait
+        low CLK
+        twait
+        low START
+        low STOP
+        low DATA
+        high CLK
+        twait
+        low CLK
+        jmp frame
+
+; ---- hart 1: analyzer. r4 pins at the last falling edge, r5 gate open, r6:r7 register.
+hart1:  ldi r4, 0
+        ldi r5, 0
+        ldi r6, 0
+        ldi r7, 0
+h1:     waitp CLK, 1
+        waitp CLK, 0
+        rdp r0
+        mov r1, r4
+        xor r1, r0
+        and r1, r0              ; lines that rose since the last edge
+        mov r4, r0
+        test r5, r5
+        jnz open
+        ldi r2, 1               ; START rose: the gate opens, this bit counts
+        and r1, r2
+        jz h1
+        ldi r5, 1
+        jmp shift
+open:   ldi r2, 2               ; STOP rose: the gate closes, this bit does not count
+        and r1, r2
+        jnz close
+shift:  mov r1, r7              ; stages 16, 12, 9 = bits 0, 4, 7 of the low byte
+        ldi r2, 0x81
+        and r1, r2
+        mov r2, r6              ; stage 7 = bit 9 = bit 1 of the high byte
+        ldi r3, 0x02
+        and r2, r3
+        or r1, r2
+        ldi r3, 0x08            ; DATA on P3
+        and r0, r3
+        or r1, r0
+        par r1                  ; C = feedback
+        rrc r6
+        rrc r7
+        jmp h1
+close:  txb r6
+        txb r7
+        ldi r5, 0
+        ldi r6, 0
+        ldi r7, 0
+        jmp h1

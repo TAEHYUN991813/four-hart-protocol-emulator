@@ -1,0 +1,75 @@
+# The features from which the lottery makes the invented protocols. One protocol per wire shape; every other axis is drawn (draw_features.py). "shapes" lists the wire shapes a feature can go with, * = all of them.
+axis	id	shapes	text
+shape	W1	-	One open-drain wire for both directions. No clock wire.
+shape	W2	-	One push-pull wire in each direction. No clock wire.
+shape	CD	-	A clock wire that the initiator drives, and one data wire that changes direction.
+shape	OD	-	Two open-drain wires, clock and data. Either side may hold the clock low.
+shape	FD	-	A clock, a select wire, and one data wire in each direction. Both directions carry data at the same time.
+shape	DP	-	Two wires that normally have opposite levels, used in both directions in turn. Both low is a state of its own.
+shape	DS	-	Data and strobe: for each bit either the data wire or the strobe wire changes, never both. One such pair in each direction.
+shape	N4	-	A clock and four data wires that change direction.
+shape	Q1	-	Four wires, of which one pulses for each pair of bits, and a fifth wire on which the receiver acknowledges each pulse. No clock.
+shape	RA	-	Four data wires with a request wire and an acknowledge wire. Both signal by changing their level, not by a pulse.
+shape	T3	-	A clock, a frame wire and one data wire in each direction. Bytes travel in fixed time slots.
+shape	CB	-	One wire in each direction that carries bursts of a carrier. The lengths of the bursts or of the gaps tell the bits.
+role	init	*	The chip is the side that starts an exchange.
+role	resp	*	The chip is the side that answers.
+rate	b400	DP,DS	One bit lasts 400 ns.
+rate	b800	W1,W2,DP,DS	One bit lasts 800 ns.
+rate	b1u6	W1,W2,DP,DS	One bit lasts 1.6 us.
+rate	b3u2	W1,W2,DP,DS	One bit lasts 3.2 us.
+rate	b8u	W1,W2,DP,DS	One bit lasts 8 us.
+rate	b26u	W1,W2,DP	One bit lasts 26 us.
+rate	b104u	W1,W2	One bit lasts 104 us.
+rate	c500	CD,FD,N4,T3	The clock period is 500 ns.
+rate	c800	CD,FD,N4,T3	The clock period is 800 ns.
+rate	c1u6	CD,FD,N4,T3,OD	The clock period is 1.6 us.
+rate	c2u5	CD,FD,N4,T3,OD	The clock period is 2.5 us.
+rate	c10u	CD,FD,N4,T3,OD	The clock period is 10 us.
+rate	h1u	Q1,RA	A symbol takes at least 1 us from one request or pulse to the next.
+rate	h2u	Q1,RA	A symbol takes at least 2 us from one request or pulse to the next.
+rate	h5u	Q1,RA	A symbol takes at least 5 us from one request or pulse to the next.
+rate	k36	CB	The carrier has 36 kHz, and the shortest burst has 12 periods.
+rate	k56	CB	The carrier has 56 kHz, and the shortest burst has 10 periods.
+rate	k100	CB	The carrier has 100 kHz, and the shortest burst has 8 periods.
+rate	k455	CB	The carrier has 455 kHz, and the shortest burst has 16 periods.
+code	nrz	W1,W2,DP	Characters with a start bit, 5 to 12 data bits (the author picks the number, not 8) and a stop bit.
+code	manch	W1,W2,DP	Manchester: a change in the middle of each bit, its direction tells the value.
+code	bmc	W1,W2,DP	Biphase mark: a change at the start of each bit, and one more in the middle for a one.
+code	pwm	W1,W2	Pulse width: each bit is a pulse of one third or two thirds of the bit.
+code	pdist	W1,W2,CB	Pulse distance: pulses of one length, and the gap after a pulse tells the bit.
+code	plen	CB	Pulse length: the length of the burst tells the bit, and the gaps are equal.
+code	nrzi	W2,DP	NRZI (a zero changes the level, a one does not) with a stuffed zero after a drawn number of ones.
+code	rise	CD,FD,N4,T3,OD	The receiver takes the data at the rising edge of the clock.
+code	fall	CD,FD,N4,T3	The receiver takes the data at the falling edge of the clock.
+code	both	CD,N4	The receiver takes data at both edges of the clock.
+code	ds	DS	Data and strobe as in the wire shape.
+code	hs	Q1,RA	Symbols as in the wire shape.
+order	msb	*	The most significant bit goes first.
+order	lsb	*	The least significant bit goes first.
+order	mix	*	The header goes most significant bit first, the payload least significant bit first.
+end	len	*	A length field in the header tells where the frame ends.
+end	fix	*	All frames have one fixed length, which the author picks between 4 and 32 bytes.
+end	gap	W1,W2,CD,OD,N4,Q1,RA,CB	The frame ends when the wires stay idle for a stated time.
+end	mark	W1,W2,DP,DS,CB,Q1	The frame ends with a mark that cannot occur in the data.
+end	wire	FD,T3	The select or frame wire ends the frame.
+check	par	*	One parity bit per byte, and an exclusive or of all bytes at the end.
+check	sum	*	The sum of all bytes modulo 255.
+check	pos	*	The exclusive or of all bytes, where each byte is first turned left by its position in the frame.
+check	crc	*	A cyclic redundancy check with a drawn width, polynomial and start value.
+check	two	*	Two checks: the drawn cyclic redundancy check over the header and the sum modulo 255 over the payload.
+twist	ack	W1,OD,CD,DP	After each byte the receiver answers in one bit time that the sender leaves free.
+twist	arb	W1,OD	Two senders may start together. The one that sends a one and reads a zero stops, and sends its frame again later.
+twist	fast	W1,W2,CD,OD,FD,N4,DP,CB	After the header the payload goes at another speed, two or four times faster or slower (the author picks one that stays inside the envelope).
+twist	scr	*	The payload is mixed with the output of a shift register whose length and taps are drawn. The header sets its start value.
+twist	seq	*	Frames carry a sequence bit. A frame that is not acknowledged in a stated time is sent again, three times at most.
+twist	win	*	The answer must start inside a stated window of time after the end of the request.
+twist	beat	*	In idle time each side sends a short sign of life at a stated interval, and each side reports when the other one's is missing.
+twist	learn	W1,W2,DP,CB	The speed of the other side may be off by up to 15 percent. A preamble lets the receiver measure it.
+twist	addr	*	Frames carry an address. A receiver takes its own address, a group of addresses given by a mask, and a broadcast.
+twist	hold	OD,CD,FD,N4	The receiver can stop the sender between two bytes, by a stated state of a wire, for as long as it needs.
+twist	perm	*	The payload bytes are sent in another order: written into a table by rows and sent by columns.
+twist	rle	*	Runs of three or more equal payload bytes are sent as a mark, a count and the value.
+twist	time	*	Each frame carries a 16-bit count of time since the last frame that reset the count.
+twist	fault	*	On a command from its computer the chip sends one frame with a stated fault: a wrong check, a missing end or a bit of wrong length.
+twist	urgent	*	A one-byte urgent message may be put between two bytes of a running frame, and the receiver reports it at once.

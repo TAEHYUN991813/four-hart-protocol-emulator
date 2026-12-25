@@ -1,0 +1,125 @@
+; LPC 호스트의 심은 오류판: 쓰기 데이터를 높은 니블 먼저 냄(규격은 낮은 니블 먼저). 원본: 느린 LCLK 를 내며 메모리 쓰기 한 번과 I/O 읽기 한 번을 Intel LPC 1.1 의 필드 순서(START, CYCTYPE+DIR, ADDR, DATA, TAR, SYNC, TAR)로 수행하는 펌웨어
+; Source: Intel Low Pin Count Interface Specification 1.1 (2002), 4.2 (START, CYCTYPE+DIR,
+; ADDR MSN first, DATA LSN first, TAR two clocks: the owner drives 1111 then floats, SYNC
+; 0000 ready / 0101 short wait / 0110 long wait), 5.2 memory write and 5.1 I/O read cycles.
+; Pins: P0 = LFRAME#, P1 = LCLK, P2..P5 = LAD[0]..LAD[3] (pulled up when nobody drives).
+; Outputs change on falling LCLK (mid-cycle); fields are sampled on rising LCLK.
+; Data memory: bytes 0..3 = memory write address (MSB first), byte 4 = write data,
+; bytes 5..6 = I/O read address (MSB first); the firmware stores the read byte in byte 7.
+; HALF = 16 ticks (640 ns): LCLK 781 kHz (the specification's LCLK is 33 MHz).
+.equ HALF, 16
+
+        ldi r5, 0x3D            ; LFRAME# high, LAD 1111, LCLK low
+        wrp r5
+        ldi r7, 0x3F
+        woe r7
+        ldi r2, 0x3C
+        tset HALF
+        call clk
+        call clk
+        ldi r5, 0x00            ; START 0000, LFRAME# low
+        call clk
+        ldi r5, 0x19            ; CYCTYPE+DIR 0110: memory write
+        call clk
+        ldi r4, 0
+        ldi r3, 4
+wa:     ld r0, [r4]
+        mov r5, r0
+        shr r5
+        shr r5
+        and r5, r2
+        addi r5, 1
+        call clk                ; address, high nibble first
+        mov r5, r0
+        shl r5
+        shl r5
+        and r5, r2
+        addi r5, 1
+        call clk
+        addi r4, 1
+        djnz r3, wa
+        ld r0, 4
+        mov r5, r0
+        shr r5
+        shr r5
+        and r5, r2
+        addi r5, 1
+        call clk                ; data, high nibble first (planted bug)
+        mov r5, r0
+        shl r5
+        shl r5
+        and r5, r2
+        addi r5, 1
+        call clk
+        ldi r5, 0x3D
+        call clk                ; TAR 1: host drives 1111
+        ldi r7, 0x03
+        woe r7                  ; TAR 2: host floats LAD (pull-ups keep 1111)
+        call clk
+sw:     call clk                ; SYNC from the peripheral
+        mov r1, r6
+        and r1, r2
+        jnz sw                  ; 0101 / 0110: wait states
+        call clk                ; TAR 1, 2 of the peripheral
+        call clk
+        call clk
+        ldi r7, 0x3F
+        woe r7
+        ldi r5, 0x00            ; START
+        call clk
+        ldi r5, 0x01            ; CYCTYPE+DIR 0000: I/O read
+        call clk
+        ldi r4, 5
+        ldi r3, 2
+ia:     ld r0, [r4]
+        mov r5, r0
+        shr r5
+        shr r5
+        and r5, r2
+        addi r5, 1
+        call clk
+        mov r5, r0
+        shl r5
+        shl r5
+        and r5, r2
+        addi r5, 1
+        call clk
+        addi r4, 1
+        djnz r3, ia
+        ldi r5, 0x3D
+        call clk                ; TAR 1
+        ldi r7, 0x03
+        woe r7
+        call clk                ; TAR 2
+sr:     call clk                ; SYNC
+        mov r1, r6
+        and r1, r2
+        jnz sr
+        call clk                ; DATA low nibble
+        mov r0, r6
+        shr r0
+        shr r0
+        ldi r1, 0x0F
+        and r0, r1
+        call clk                ; DATA high nibble
+        mov r1, r6
+        shl r1
+        shl r1
+        ldi r3, 0xF0
+        and r1, r3
+        or r0, r1
+        st r0, 7
+        call clk                ; TAR 1, 2 of the peripheral
+        call clk
+        call clk
+        call clk
+        halt
+
+clk:    twait                   ; one LCLK cycle: outputs r5 on the fall, LAD into r6 after the rise
+        wrp r5
+        addi r5, 2
+        twait
+        wrp r5
+        addi r5, -2
+        rdp r6
+        ret

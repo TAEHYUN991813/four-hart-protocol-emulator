@@ -12,4 +12,6 @@ Only the verdict lines, the registrations and the hashes are kept here. The capt
 | Stage B: the v2 replay rows on the v4 bit (reported, not part of the stage A verdict) | 132 rows (130 distinct; the positive controls `000_abz` and `055_jtag_idcode` in both batches): **PASS 131, FAIL 0, NOTRUN 1** (`125_tmp102`, the JTAG cable was not listed by the hardware server when its ILA was to be armed) | `board_v4_8ead8296_B_20261223_0855` |
 | Stage B rerun (ADD2, stamped before it ran): `055_jtag_idcode`, `000_abz`, `125_tmp102` | 3 of 3 PASS | `board_v4_8ead8296_Brerun_20261223_1216` |
 
+How the 130 distinct rows were judged, counted from the `ALLPROTO` lines of `runs/*/B_all.out`, `runs/*/B_2nd.out` and `runs/*/rerun.out` (the last line of a row counts): 94 lines say `sigrok=PASS`, an outside decoder read from the capture what the test expects. The other 36 say `sigrok=none` and `own=PASS`: no decoder fits, and the capture was compared with the simulation at every stored sample, one clock of difference allowed.
+
 Supply: the largest VCCINT in the runs is 5,000 mA (stage B), no alarm. The probes are inside the FPGA: pin voltages and external parts are not seen.

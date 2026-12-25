@@ -33,6 +33,8 @@ A write of one byte to register 0xFE sets the offset by hand and stops the searc
 
 The board program needs the bit with the processing system's I2C controller joined to the pins and the vendor's driver built for it. Both, the runner and the registration are in the evidence: [`evidence/board_i2c_window_27f8cb46_20261225`](../../../evidence/board_i2c_window_27f8cb46_20261225/summary.md).
 
+Over wires the same firmware, with SCL on P0 and SDA on P1, met the I2C controller of an STM32G474: [`evidence/board_i2c_g474_c16c4d8b_20261226`](../../../evidence/board_i2c_g474_c16c4d8b_20261226/summary.md).
+
 ## Limits
 
 Standard and Fast mode. No clock stretching, no general call. A search needs a host that writes back what it read. The launcher needs 33 regular falls of SCL to learn the period, so the first four bytes of every read go out as from any I2C device. Offsets go from -128 to +127 clocks; at SCL rates below 317 kHz the late end lies beyond that, and the chip then gives +127.

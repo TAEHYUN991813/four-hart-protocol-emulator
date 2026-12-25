@@ -95,7 +95,7 @@ def answers(page, rows, x0=76, y0=60, size=400, first=300, last=1300):
     page.line([(x0 + 190, y0 + size - 60), (x0 + 214, y0 + size - 84)])
     page.label(x0 + 224, y0 + size - 88, 172, 30, "exactly right", 15, "left")
     page.line([(x0 + 202, y0 + size - 46), (x0 + 202, y0 + size - 20)], BLUE, 5)
-    page.label(x0 + 224, y0 + size - 58, 172, 46, "the chip's answers,\nin steps of 20 ns", 15, "left")
+    page.label(x0 + 224, y0 + size - 58, 196, 46, "the chip's answers to one\nsecret, lowest to highest", 15, "left")
 
 
 def errors(page, err, base, name, color, x0=570, size=400, limit=50, height=124):

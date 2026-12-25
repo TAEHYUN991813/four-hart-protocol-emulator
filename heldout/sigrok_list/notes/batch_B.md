@@ -1,0 +1,9 @@
+<!-- sigrok 목록 묶음 B(em4100, t55xx, em4305, miller, dsi)를 만든 하위 에이전트의 공통 메모: 공용 실행기·판정기에 대해 본 것과 시간 사정 (2026-12-26) -->
+# 묶음 B 공통 메모
+
+- **`judge_row.py` 의 버그(01:05 발견, 이 묶음은 고치지 않음; 01:36 에 judge_row.py 24 행이 정수 timescale 로 고쳐짐, 묶음 A 보고):** 10 행 `scale = float(e.get("samplerate_scale", 1))` 때문에 24 행이 `unit_ns = 10 * 1.0` 을 넘기고, `tools/sigrok_judge.py` 의 `write_vcd` 가 VCD 머리에 `$timescale 10.0 ns $end` 를 씁니다. sigrok-cli 0.7.2 는 이것을 읽지 못해(`sr: input/vcd: Parsing timescale failed.`) 표본율이 없어지고, 표본율을 쓰는 디코더는 전부 실패합니다(em4100·t55xx·em4305 는 `SamplerateError`, miller 는 `ZeroDivisionError`, 출력 0 개 → DIFFERS). 같은 기록을 `10 ns` 로 쓰면 그대로 읽힙니다. 묶음 C 의 runs/am230x 도 지금 judge_row.py 로 다시 돌리면 "decoded 0 of 22" 로 DIFFERS 입니다(00:47 에 남은 judge.json 은 AGREES).
+  - 이 묶음의 우회: 파일을 고치지 않고, `write_vcd` 에 정수 timescale 을 넘기도록 그 자리에서 바꿔 끼운 판정을 돌렸습니다(`python3 -c "import judge_row as j; ... j.sj.write_vcd = <unit_ns 가 정수값이면 int 로 넘기는 감쌈>; j.main([row])"`, 판정 논리는 그대로). 고칠 곳: `unit_ns=unit * scale` 을 정수일 때 정수로(예: `int(unit * scale) if (unit * scale).is_integer() else unit * scale`). judge_all.py 도 같은 경로를 쓰면 같은 수정이 필요합니다.
+- 그 밖에 `run_row.sh` 는 PASS/FAIL 낱말 대신 `rc` 와 cocotb 의 `TESTS= PASS= FAIL=` 를 한 줄로 냅니다. 이 묶음의 판정은 `FAIL=0`(rc 0) 이면 PASS, `FAIL=1` 이면 FAIL 로 읽었습니다.
+- 시뮬레이션 속도: 이 PC 에서 `taskset -c 4,8` 코어 둘을 세 에이전트가 나눠 쓰니 한 실행이 칩 시간 약 3~25 us/초였습니다. 125 kHz RFID 와 600 bit/s DSI 는 한 명령·한 프레임이 15~35 ms 라, 행마다 명령·프레임 하나로 줄였고(각 notes 에 적음), 시험은 실행 중에 몇 ms 마다 지금까지의 파형을 판정해 심은 오류 실행이 일찍 끝나게 했습니다.
+- 데이터시트: ATA5577C(9187H-RFID-07/14)와 EM4205/4305(4205-4305-DS-01 v6.0)는 제조사 PDF 를 받아 pdftotext 로 읽었습니다. EM4100 원 데이터시트는 EM 사이트에 없어 제3자 설명 문서를 썼고, ISO/IEC 14443-2/-3 은 열어 보지 못해 기억한 값으로 썼고, DSI 는 디코더 소스만 보았습니다. 행마다 notes 에 그대로 적었습니다.
+- 각 디코더의 파형 꼴은 펌웨어를 쓰기 전에 파이썬으로 만든 VCD 를 같은 sigrok-cli 에 넣어 확인했습니다(스크래치 /dev/shm, 남기지 않음). em4305 의 데이터시트 제안값(18/14) 실패와 em4100 의 첫 프레임 미검출이 그때 나온 결과입니다.

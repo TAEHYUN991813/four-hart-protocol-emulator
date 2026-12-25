@@ -1,0 +1,24 @@
+# run 1 diagnosis of the five FAIL rows and the dmx input control (sub2, 12-25); simulations rerun on the e2efae78 tree with -DSYNTHESIS, same tests
+== 093_rffe
+SAMPLES 65536; uio_oe differs from the simulation (+-1 clock) in 0
+PAD mismatches 1050, by who drove the pin in the simulation: bit 1 both 1050
+== 095_sbw
+SAMPLES 65536; uio_oe differs from the simulation (+-1 clock) in 0
+PAD mismatches 56829, by who drove the pin in the simulation: bit 0 both 56829
+== 129_usb_dev
+SAMPLES 65536; uio_oe differs from the simulation (+-1 clock) in 0
+PAD mismatches 0, by who drove the pin in the simulation: 
+== 131_usb_ls
+SAMPLES 65536; uio_oe differs from the simulation (+-1 clock) in 0
+PAD mismatches 682, by who drove the pin in the simulation: bit 0 both 682
+== 132_usb_ls_h
+SAMPLES 65536; uio_oe differs from the simulation (+-1 clock) in 0
+PAD mismatches 1367, by who drove the pin in the simulation: bit 0 both 1367
+== overlap (overlap_check.py, simulation only)
+OVERLAP 093_rffe clocks 14706 differ 6194 bits {1: 6194}
+OVERLAP 095_sbw clocks 17725 differ 10921 bits {0: 10921}
+OVERLAP 129_usb_dev clocks 16692 differ 8068 bits {0: 6550, 1: 8068}
+OVERLAP 131_usb_ls clocks 11404 differ 5802 bits {0: 5470, 1: 5802}
+OVERLAP 132_usb_ls_h clocks 22824 differ 11607 bits {0: 10942, 1: 11607}
+== 018_dmx__in: RTL replay of the changed table with -DSYNTHESIS (dmx_syn/)
+REPLAY 018_dmx__in DIFF (same as without -DSYNTHESIS); mock capture judged: first mismatch [110428, 00ff, 00fe], the same as the registered prediction; the board gave 104417

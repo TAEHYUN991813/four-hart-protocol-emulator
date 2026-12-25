@@ -20,7 +20,9 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SUMMARY = "evidence/regression_r6_8c316b21_20261225/summary.tsv"
-REPLAY = ("evidence/board_v4_8ead8296_20261223/runs/*/*", "evidence/board_newfw_8ead8296_20261224/attempt2_0129/run*")
+REPLAY = ("evidence/board_v4_8ead8296_20261223/runs/*/*", "evidence/board_newfw_8ead8296_20261224/attempt2_0129/run*",
+          "evidence/board_rest1_8ead8296_20261225/run1", "evidence/board_rest2_8ead8296_20261225/runs/run[12]",
+          "evidence/board_rest3_8ead8296_20261226/runs/run[12]")   # rest: the first set (run 1), the second and the third set (two runs each); not the diagnostic steps
 OUT = "docs/protocols.md"
 V1 = "evidence/board_submitted_45bdd3f5_20261208"
 RETEST = "evidence/board_retest_submitted_0eeefc8d_20261123"
@@ -41,6 +43,7 @@ BOARD = {
     "eeprom93.md": [("`333edc3a`: emulated against an STM32G474 SPI1 master driven as a Microwire master", "evidence/board_mw_g474_0eeefc8d_20261123")],
     "ethernet_pb.md": [("v1: transmit only, ILA at the pads, nothing on the wire", V1)],
     "i2c.md": [("v4: the search for the moment the host reads, against the hard I2C controller of the Zynq device around the FPGA with the vendor's driver, 7,200 searches at 72 SCL rates", "evidence/board_i2c_window_27f8cb46_20261225/summary.md"),
+                ("v4: the same search over wires with pull-ups, against the I2C controller of an STM32G474, 2,880 searches at 72 settings", "evidence/board_i2c_g474_c16c4d8b_20261226/summary.md"),
                ("512-word RTL: FPGA self test against a KD240 peer; the target against Xilinx AXI IIC under Linux (256-word RTL)", "evidence/board_1110e_selftest")],
     "jtag.md": [("v1: an STM32F446; the debug TAP's IDCODE right, the judge DIFFERS (the boundary-scan TAP's IDCODE is not the manual's) and JTAG-DP INCOMPLETE", V1)],
     "net.md": [("`333edc3a`: 10BASE-T transmit of frames made by the host to a PC network card, on the line unit removed since; `net.pe` not run", RETEST),
@@ -144,6 +147,7 @@ def table():
             "\"Board run\" names the RTL ([revisions.md](revisions.md); v4 is the submitted one) and the other side of each run. \\\n"
             "\"Replay\" is not such a run: a replayer in the same FPGA plays the inputs recorded in the simulation into the submitted RTL (v4, bit `8ead8296`), and the outputs are judged by a sigrok decoder, or only by our own comparison with the simulation (\"own judge\"); no other device takes part ([evidence](../evidence/board_v4_8ead8296_20261223/summary.md), [the functions new in v4](../evidence/board_newfw_8ead8296_20261224/README.md)). \\\n"
             "Four rows, of `psi5.pe`, `rffe.pe` and `sbw.pe`, were left out of these runs: with the v2 RTL their first judgement was SHORT, twice, and a rejudgement of the same capture passes ([evidence](../evidence/board_v2_b9921653_20261222/summary.md)). \\\n"
+            "The column also holds the later replays of firmware the first one did not cover, on the same bit ([first set](../evidence/board_rest1_8ead8296_20261225/README.md), NOT_PASS; [second set](../evidence/board_rest2_8ead8296_20261225/README.md), PASS 2 of 2; [third set](../evidence/board_rest3_8ead8296_20261226/README.md), PASS 2 of 2): \"not passed\" there marks rows that failed because the chip and the test side drive one pin at once, which this replayer does not resolve as the simulation does. \\\n"
             "A page that says \"not on a board\" does not count this replay. \\\n"
             "Written by `python3 tools/protocol_table.py write`; `check` compares this page with what it would write. \\\n"
             "A page counts as a protocol page when the ledger entry `docs_protocol_pages` does not exclude it (%d pages); the other pages are listed in [README.md](README.md).\n\n"

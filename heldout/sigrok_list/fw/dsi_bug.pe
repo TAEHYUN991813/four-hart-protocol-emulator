@@ -1,0 +1,55 @@
+; dsi.pe 의 심은 오류 사본: 데이터 비트를 LSB 부터 보냄(최상위 비트가 먼저여야 함)
+; Source: the DSI specification (Tridonic) was not at hand; the frame is the one the sigrok
+; dsi decoder reads (libsigrokdecode 0.5.3, decoders/dsi/pd.py): one bit = 1666.7 us, two
+; halves; idle low; a start bit (low, then high); 8 data bits, most significant first,
+; 1 = high then low, 0 = low then high; then the line stays low (stop).
+; Role: the controller (sender of the dimming level). Pin DSI is the line.
+; Timing: the fractional tick generator gives a tick every half bit, 41666 + 2/3 clocks
+; (1/1200 s, exact on average). Every edge is the third instruction after its twait.f.
+; Each frame starts with 2 bit times low and ends with 2 bit times low.
+; Host: one byte per frame (the level).
+.equ DSI, 0
+
+        low DSI
+cmd:    rxb r3
+        ldi r1, 0x00            ; k = 2
+        ldi r0, 2
+        tfk r1, r0
+        ldi r0, 3               ; M = 3
+        tfm r1, r0
+        ldi r1, 0xA2            ; N = 41666: the half-bit grid starts here
+        ldi r0, 0xC2
+        tfn r1, r0
+        ldi r4, 0
+        ldi r2, 4               ; 2 bit times low
+pre:    call hb
+        djnz r2, pre
+        ldi r4, 0               ; start bit: low, then high
+        call hb
+        ldi r4, 1
+        call hb
+        ldi r2, 8
+db:     ldi r4, 0
+        shr r3                  ; PLANTED BUG: least significant bit first
+        rlc r4                  ; first half = the bit
+        call hb
+        ldi r0, 1
+        xor r4, r0              ; second half = its inverse
+        call hb
+        djnz r2, db
+        ldi r4, 0
+        ldi r2, 4               ; stop: 2 bit times low
+st:     call hb
+        djnz r2, st
+        ldi r0, 0
+        tfn r0, r0              ; stop the grid
+        jmp cmd
+
+; One half bit at level r4, from the next tick.
+hb:     twait.f
+        test r4, r4
+        jz hl
+        high DSI
+        ret
+hl:     low DSI
+        ret

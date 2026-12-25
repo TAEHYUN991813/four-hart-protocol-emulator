@@ -47,10 +47,27 @@ jobs:
       - name: Build the site
         run: bash tools/make_site.sh layout/tt_submission site
 
+      # the name has the number of the attempt: a second attempt of the same run would find two uploads and stop
       - name: Upload the site
         uses: actions/upload-pages-artifact@v5
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: site
 
       - name: Deploy to GitHub Pages
+        id: first
+        continue-on-error: true
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+
+      # GitHub's list of uploads can lag behind an upload by some seconds, and the deployment then finds nothing
+      - name: Wait before the second try
+        if: steps.first.outcome == 'failure'
+        run: sleep 30
+
+      - name: Deploy to GitHub Pages, second try
+        if: steps.first.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}

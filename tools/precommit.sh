@@ -3,9 +3,9 @@
 # usage: tools/precommit.sh   (from anywhere in the tree; tools/githooks/pre-commit calls it)
 # The checks read the working tree, not only what is staged, so a file another session left
 # unstaged and broken stops the commit too. Every check of .github/workflows/docs.yaml is here but
-# doc_controls.py (about 10 minutes, and two of its controls need the development history), so a
+# doc_controls.py (about 10 minutes in one process, and two of its controls need the development history), so a
 # commit that passes here does not stop the docs workflow at its start.
-# Run once before a push (not on every commit): python3 tools/doc_controls.py (about 10 minutes;
+# Run once before a push (not on every commit): python3 tools/doc_controls.py --jobs 4 (2 minutes;
 # in a clone with the full history all its controls run).
 cd "$(git rev-parse --show-toplevel)" || exit 1
 fail=0

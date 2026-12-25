@@ -1,0 +1,89 @@
+; em4100.pe 의 심은 오류 사본: 행 패리티를 홀수로 만듦(EM4100 은 짝수)
+; Frame (EM4100 64-bit read-only memory map): 9 header bits 1, then 10 rows of 4 data
+; bits (8 bits version/customer ID, then 32 data bits, most significant first) each with an
+; even row parity bit, 4 even column parity bits, a stop bit 0.
+; Role: the tag. Pin MOD is the load modulator switch (high = modulator on, coil damped).
+; Bit time RF/64 = 64 periods of the 125 kHz field = 512 us = 25600 clocks; a half bit is
+; 6400 ticks (12800 clocks). Manchester: logic 1 = modulator on in the first half, off in the second
+; (the field amplitude a reader sees goes low -> high in the middle of the bit), logic 0 the
+; opposite. Every edge is the third instruction after a twait.
+; Host: n (frames, 1 to 255), then 5 ID bytes (customer ID first). The frames follow each
+; other without a pause, as a tag in the field repeats its memory; then MOD stays low.
+; A tag in the field sends its 64 bits again and again from wherever it is: here the output
+; starts with the last 5 bits of the frame (column parity, stop bit), so the first header
+; comes after a 0, which fixes the bit phase for a reader.
+.equ MOD, 0
+.equ BUF, 0x20          ; one byte per frame bit, 0x20 to 0x5F
+.equ NFR, 0x10
+
+        low MOD
+cmd:    rxb r7
+        st r7, NFR
+        ldi r1, BUF             ; r1 write pointer
+        ldi r0, 1
+        ldi r2, 9
+hd:     st r0, [r1]             ; header: nine 1
+        addi r1, 1
+        djnz r2, hd
+        ldi r5, 5               ; ID bytes
+byt:    rxb r3
+        ldi r4, 2               ; two rows per byte
+row:    ldi r2, 4
+        ldi r0, 1               ; PLANTED BUG: odd row parity
+bt:     ldi r7, 0
+        shl r3                  ; C = next bit, most significant first
+        rlc r7
+        st r7, [r1]
+        addi r1, 1
+        xor r0, r7
+        djnz r2, bt
+        st r0, [r1]
+        addi r1, 1
+        djnz r4, row
+        djnz r5, byt
+        ldi r4, BUF+9           ; column parity: data bit c of rows 0..9 (stride 5)
+        ldi r5, 4
+col:    mov r2, r4
+        ldi r0, 0
+        ldi r6, 10
+cl:     ld r7, [r2]
+        xor r0, r7
+        addi r2, 5
+        djnz r6, cl
+        st r0, [r1]
+        addi r1, 1
+        addi r4, 1
+        djnz r5, col
+        ldi r0, 0               ; stop bit
+        st r0, [r1]
+        ld r7, NFR              ; frames, plus the lead-in
+        addi r7, 1
+        ldi r5, 0x19            ; half bit: 6400 ticks = 256 us
+        ldi r6, 0x00
+        tsetr r5, r6
+        ldi r1, BUF+59          ; lead-in: the last 5 bits (column parity, stop bit)
+        ldi r2, 5
+        jmp tb
+fr:     ldi r1, BUF
+        ldi r2, 64
+tb:     ld r0, [r1]
+        addi r1, 1
+        twait                   ; first half
+        test r0, r0
+        jz z1
+        high MOD
+        jmp h2
+z1:     low MOD
+h2:     twait                   ; second half
+        test r0, r0
+        jz z2
+        low MOD
+        jmp h3
+z2:     high MOD
+h3:     djnz r2, tb
+        djnz r7, fr
+        twait                   ; the end of the last bit: MOD low, also the third instruction
+        nop
+        nop
+        low MOD
+        jmp cmd

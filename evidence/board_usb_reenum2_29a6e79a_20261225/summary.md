@@ -40,7 +40,7 @@ On D- the rise comes later than the fall of the same pin in the same bit, so a l
 
 Which bits these are came from nine small test bits that differ only in the drive strength or the slew rate of one of the two pins (`cause/drive/run.tcl`, `cause/drive/drive_bits.tsv`). The two pins show the same pattern, 36 words apart.
 
-**What this does not show.** That these bits make the pin slow is our inference. It has not been tested on its own. The connector was also unplugged and plugged in again on 2026-12-22, between the runs that passed and this one. A run with D- on a pin whose settings read back right would decide it; it needs one wire moved and a new bit.
+**What this does not show.** That these bits make the pin slow is our inference. It had not been tested on its own when this page was written; [a later test](../board_pin_late_29a6e79a_20261226/summary.md) looked at another pin of the damaged part (NOT_LATE). The connector was also unplugged and plugged in again on 2026-12-22, between the runs that passed and this one. A run with D- on a pin whose settings read back right would decide it; it needs one wire moved and a new bit.
 
 ## What this run lacked
 

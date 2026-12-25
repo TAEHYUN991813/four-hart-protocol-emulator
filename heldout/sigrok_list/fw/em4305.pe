@@ -1,0 +1,137 @@
+; EM4205/EM4305 리더 송신: hart 1 이 호스트 명령(Login·Write Word·Read Word 등)을 데이터시트의 비트 구조로 만들고, hart 0 이 125 kHz 반송파와 첫 필드 멈춤·OOK 비트로 코일 구동 핀에 내는 펌웨어
+; Source: EM Microelectronic 4205-4305-DS-01 Version 6.0 (5-Dec-18): reader to tag
+; communication (bit timing of 32 RF periods, MOD_OFF 16 then MOD_ON 16; logic 1 = field
+; on for 32 periods; logic 0 = the field stopped while the chip is in MOD_ON, proposed 18
+; periods on and 14 off, field stops up to 23 periods; first field stop of 55 RF clocks),
+; Table 11.a (cc0 cc1 cc2 and an even parity bit), Table 11.b (A0 to A3, two 0, even
+; parity), Table 12 (4 rows of 8 data bits with even parity, 8 column parity bits, a 0),
+; Figure 11 (Login 001, Write Word 010, Read Word 100, Protect 110, Disable 101), and the
+; first bit "0" after the first field stop.
+; Role: the reader. Pin COIL is the coil drive: a 125 kHz square wave while the field is
+; on (8 us = 200 clocks, half a period 100 ticks), held low while the field is off.
+; Timing used: first field stop 55 periods; logic 0 = 17 periods on, 15 off (inside the
+; datasheet's MOD_ON window and its 14 to 23 period stops; the sigrok decoder needs a stop
+; longer than 15 periods after a run of 1s, so the proposed 18 / 14 is not used); logic 1
+; = 32 periods on. The field stays on afterwards (default read of the tag).
+; Host (hart 1): the command code as cc0 cc1 cc2 in bits 2..0 (Login 1, Write Word 2,
+; Read Word 4, Disable 5, Protect 6), then the address (Write Word, Read Word), then the
+; 32-bit argument (all but Read Word) as 4 bytes, D0 to D7 first, each byte LSB first.
+.equ COIL, 0
+.equ HALF, 100          ; ticks per half carrier period
+.equ BUF, 0x20          ; one byte per command bit (up to 57)
+.equ NB, 0x10           ; number of bits ready in BUF (hart 1 writes it last, hart 0 clears)
+
+; ---- hart 0: field and timing
+        low COIL
+        tset HALF
+        ldi r6, 2               ; power-up: 2 x 200 periods (3.2 ms) of field
+pw1:    ldi r5, 200
+pw2:    twait.t COIL
+        twait.t COIL
+        djnz r5, pw2
+        djnz r6, pw1
+idle:   twait.t COIL            ; field on, one period per turn (ends low)
+        twait.t COIL
+        ld r0, NB
+        test r0, r0
+        jz idle
+        ldi r5, 110             ; first field stop: 55 periods
+        call gap
+        ldi r1, BUF
+bit:    ld r4, [r1]
+        addi r1, 1
+        test r4, r4
+        jz zero
+        ldi r5, 64              ; logic 1: 32 periods on
+        call on
+        jmp nx
+zero:   ldi r5, 34              ; logic 0: 17 periods on
+        call on
+        ldi r5, 30              ; and 15 periods off
+        call gap
+nx:     djnz r0, bit
+        ldi r0, 0
+        st r0, NB
+        jmp idle
+
+; Field on for r5 half periods (r5 even: starts and ends low).
+on:     twait.t COIL
+        djnz r5, on
+        ret
+; Field off (COIL held low) for r5 half periods.
+gap:    twait
+        djnz r5, gap
+        ret
+
+; ---- hart 1: the command bits from the host. r1 write pointer, r4 bit, r5 parity.
+hart1:  rxb r3                  ; command code
+h1w:    ld r0, NB               ; the command before must be sent
+        test r0, r0
+        jnz h1w
+        ldi r1, BUF
+        ldi r4, 0               ; the first bit: 0
+        call emit
+        mov r2, r3              ; cc0 = bit 2 of the code, to bit 7
+        shl r2
+        shl r2
+        shl r2
+        shl r2
+        shl r2
+        ldi r5, 0               ; command parity: even
+        ldi r7, 3
+cc:     ldi r4, 0
+        shl r2
+        rlc r4
+        call emit
+        djnz r7, cc
+        mov r4, r5
+        call emit
+        cmpi r3, 2              ; an address for Write Word and Read Word
+        jz ad
+        cmpi r3, 4
+        jnz noad
+ad:     rxb r2
+        ldi r5, 0
+        ldi r7, 4
+a1:     ldi r4, 0               ; A0 first
+        shr r2
+        rlc r4
+        call emit
+        djnz r7, a1
+        ldi r4, 0               ; two 0, then the parity
+        call emit
+        call emit
+        mov r4, r5
+        call emit
+noad:   cmpi r3, 4              ; Read Word has no data
+        jz done
+        ldi r6, 0               ; column parity
+        ldi r0, 4
+d0:     rxb r2
+        xor r6, r2
+        ldi r5, 0
+        ldi r7, 8
+d1:     ldi r4, 0               ; D0 first: LSB of the byte
+        shr r2
+        rlc r4
+        call emit
+        djnz r7, d1
+        mov r4, r5
+        call emit
+        djnz r0, d0
+        ldi r7, 8
+d2:     ldi r4, 0
+        shr r6
+        rlc r4
+        call emit
+        djnz r7, d2
+        ldi r4, 0               ; the closing 0
+        call emit
+done:   mov r0, r1
+        addi r0, -0x20          ; minus BUF
+        st r0, NB
+        jmp hart1
+emit:   st r4, [r1]
+        addi r1, 1
+        xor r5, r4
+        ret

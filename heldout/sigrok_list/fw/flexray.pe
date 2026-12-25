@@ -1,0 +1,97 @@
+; FlexRay 노드 송신기: 호스트가 준 헤더 CRC 로 헤더를 꾸리고 프레임 CRC(24 비트, 채널 A)를 계산해 TSS/FSS/BSS/FES 를 붙인 정적 프레임을 2.5 Mbit/s 로 TxD 에 내보내는 펌웨어
+; Frame format (FlexRay Protocol Specification 2.1 Rev A, 4 frame format and
+; 3.2.1.1 frame encoding): header = reserved, payload preamble, null frame, sync, startup bits,
+; frame ID (11), payload length (7, in 2-byte words), header CRC (11), cycle count (6);
+; payload; trailer = 24-bit CRC. The header CRC is not computed by the transmitting controller
+; (spec 2.1 Rev A 4.2.8); the host gives it (x^11+x^9+x^8+x^7+x^2+1, init 0x01A, over sync,
+; startup, frame ID and payload length). Frame CRC (4.5.3): polynomial 0x5D6DCB, init
+; 0xFEDCBA (channel A), over header and payload. Coding: TSS (LOW, here 5 bits), FSS (one
+; HIGH bit), every byte as BSS (HIGH, LOW) and 8 bits MSB first, FES (LOW, HIGH), then idle
+; HIGH. P0 = TxD (idle HIGH).
+; Data memory: byte 0 = payload length (words, at most 4), byte 1 = cycle count, bytes 2..3 =
+; header CRC << 5 (big endian), byte 8 = first header
+; byte (indicators, ID[10:8]), byte 9 = ID[7:0], payload from byte 13. The firmware writes
+; bytes 10..12 and the 3 CRC bytes after the payload.
+; BIT = 10 ticks (400 ns): 2.5 Mbit/s.
+.equ TXD, 0
+.equ BIT, 10
+
+        high TXD
+        ld r1, 2                ; header CRC from the host, left aligned in 16 bits:
+        ld r2, 3                ; HCRC[10:3], HCRC[2:0] in bits 7..5 (spec 4.2.8: computed offline)
+        ld r3, 0                ; payload length
+        mov r4, r3
+        mov r0, r1
+        shl r0
+        rlc r4                  ; = length << 1 | HCRC10 (C from shl r0)
+        st r4, 10
+        mov r0, r2
+        shl r0                  ; C = HCRC2
+        rlc r1                  ; HCRC[9:2]
+        st r1, 11
+        ldi r4, 0xC0
+        and r0, r4              ; HCRC[1:0] in bits 7..6
+        ld r4, 1
+        or r0, r4
+        st r0, 12
+        mov r5, r3              ; bytes under the frame CRC: 5 + 2 x length
+        add r5, r3
+        addi r5, 5
+        ldi r6, 8
+        ldi r1, 0xFE
+        ldi r2, 0xDC
+        ldi r3, 0xBA
+crcb:   ld r0, [r6]
+        xor r1, r0
+        ldi r4, 8
+cb:     shl r3
+        rlc r2
+        rlc r1
+        jnc cb1
+        ldi r0, 0x5D
+        xor r1, r0
+        ldi r0, 0x6D
+        xor r2, r0
+        ldi r0, 0xCB
+        xor r3, r0
+cb1:    djnz r4, cb
+        addi r6, 1
+        djnz r5, crcb
+        st r1, [r6]
+        addi r6, 1
+        st r2, [r6]
+        addi r6, 1
+        st r3, [r6]
+        ld r5, 0                ; bytes to send: 5 + 2 x length + 3
+        add r5, r5
+        addi r5, 8
+        ldi r6, 8
+        tset BIT                ; every edge is the first instruction after its twait
+        twait
+        low TXD                 ; TSS, 5 bits
+        twait
+        twait
+        twait
+        twait
+        twait
+        high TXD                ; FSS
+        ld r0, [r6]
+        addi r6, 1
+        ldi r4, 8
+byte:   twait
+        high TXD                ; BSS
+        twait
+        low TXD
+bit:    twait
+        shout r0, TXD
+        djnz r4, bit
+        ld r0, [r6]             ; next byte, during the last bit of this one
+        addi r6, 1
+        ldi r4, 8
+        djnz r5, byte
+        twait
+        low TXD                 ; FES
+        twait
+        high TXD
+        twait
+        halt

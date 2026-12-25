@@ -1,0 +1,142 @@
+; AVR XMEGA PDI 프로그래머(호스트): PDI_CLK 를 계속 내면서 호스트가 준 바이트를 PDI 프레임(시작, 8 비트 LSB 먼저, 짝수 패리티, 정지 2)으로 보내고 대상의 응답 프레임을 받아 돌려주는 펌웨어
+; Source: Atmel AVR XMEGA AU manual, chapter "PDI - Program and Debug Interface": PDI_DATA
+; is sampled on the rising edge of PDI_CLK and changed on the falling edge; a frame is a
+; start bit (0), 8 data bits LSB first, an even parity bit and two stop bits (1); idle
+; bits (1) may come between frames; the interface is enabled by keeping PDI_DATA high
+; while PDI_CLK runs (at least 16 cycles) and stays enabled while the clock keeps running;
+; the device answers an LDS, LD or LDCS after a guard time of idle bits.
+; P0 = PDI_CLK (RESET pin of the device), push-pull. P1 = PDI_DATA: driven while the chip
+; sends, released (pull-up) while the device answers. One hart. Half a clock period is H
+; ticks (H = 12: 480 ns, PDI_CLK 1.04 MHz). The clock never stops, also while the chip
+; waits for the host: an idle bit is sent for every clock cycle without a byte.
+; Host to chip (FIFO), one command at a time: T, R, then T bytes. The chip sends the T
+; bytes as frames, then releases PDI_DATA and receives R frames from the device; each
+; received byte goes to the host. Errors (parity or a stop bit of a received frame, no
+; start bit within 255 cycles) set bits 0 and 1 of data memory 0x10 (write 0 first).
+.equ CLK, 0
+.equ DAT, 1
+.equ H, 12
+.equ ERR, 0x10
+
+        high CLK
+        high DAT
+        tset H
+        ldi r6, 20            ; enable: PDI_DATA high for 20 clock cycles
+en:     twait
+        low CLK
+        twait
+        high CLK
+        djnz r6, en
+cmd:    call getb
+        mov r3, r0            ; T
+        call getb
+        mov r4, r0            ; R
+        test r3, r3
+        jz rx
+txl:    call getb
+        par r0                ; C = 1 when r0 has an odd number of ones
+        ldi r5, 0
+        rlc r5                ; even parity bit
+        twait
+        low CLK
+        low DAT               ; start bit
+        twait
+        high CLK
+        ldi r6, 8
+txd:    twait
+        low CLK
+        shout.lsb r0, DAT     ; data bits, LSB first
+        twait
+        high CLK
+        djnz r6, txd
+        twait
+        low CLK
+        shout.lsb r5, DAT     ; parity
+        twait
+        high CLK
+        twait
+        low CLK
+        high DAT              ; stop bit 1
+        twait
+        high CLK
+        twait                 ; stop bit 2
+        low CLK
+        twait
+        high CLK
+        djnz r3, txl
+rx:     test r4, r4
+        jz cmd
+        rel DAT               ; the device drives after its guard time
+rxl:    ldi r6, 255
+rxw:    twait
+        low CLK
+        twait
+        high CLK
+        shin r1, DAT          ; Z = 1: start bit
+        jz rxs
+        djnz r6, rxw
+        ld r0, ERR            ; no answer
+        ldi r1, 2
+        or r0, r1
+        st r0, ERR
+        jmp rxe
+rxs:    ldi r6, 8
+rxd:    twait
+        low CLK
+        twait
+        high CLK
+        shin.lsb r0, DAT      ; data bits, LSB first
+        djnz r6, rxd
+        twait
+        low CLK
+        ldi r5, 0
+        twait
+        high CLK
+        shin r5, DAT          ; parity bit
+        par r0
+        ldi r1, 0
+        rlc r1
+        twait
+        low CLK
+        cmp r1, r5
+        jnz rxbad
+        twait
+        high CLK
+        shin r1, DAT          ; stop bit 1
+        jz rxbad2
+        twait
+        low CLK
+        twait
+        high CLK
+        shin r1, DAT          ; stop bit 2
+        jz rxbad3
+        txb.nb r0
+        djnz r4, rxl
+rxe:    twait
+        low CLK
+        high DAT              ; the chip drives again
+        twait
+        high CLK
+        jmp cmd
+rxbad:  twait
+        high CLK
+rxbad2: twait
+        low CLK
+        twait
+        high CLK
+rxbad3: txb.nb r0
+        ld r0, ERR
+        ldi r1, 1
+        or r0, r1
+        st r0, ERR
+        jmp rxe
+
+; One idle clock cycle (PDI_DATA as it is: high), then a host byte in r0 if there is one,
+; else another idle cycle.
+getb:   twait
+        low CLK
+        twait
+        high CLK
+        rxb.nb r0
+        jz getb
+        ret

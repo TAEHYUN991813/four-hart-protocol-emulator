@@ -1,0 +1,74 @@
+; t55xx.pe 의 심은 오류 사본: 쓰기 틈을 22 Tc 로 늘림(데이터시트 최대 20 Tc 초과, 디코더는 그대로 읽음)
+; Source: Atmel ATA5577C datasheet 9187H-RFID-07/14, 5.12 Reader to Tag Communication,
+; Table 5-9 (Sgap 8..50 Tc, Wgap 8..20 Tc), 5.12.3 / Table 5-10 fixed-bit-length protocol
+; (d0 16..32 Tc typ 24, d1 48..64 Tc typ 56: the field-on time between two gaps), 5.12.1 (a
+; start gap is accepted >= 3 ms after field on), Figure 5-10 command formats.
+; Role: the reader. Pin COIL is the coil drive: a 125 kHz square wave while the field is
+; on (Tc = 8 us = 200 clocks, half a period 100 ticks), held low while the field is off.
+; Timing used: start gap 30 Tc, write gap 20 Tc (the datasheet maximum: the sigrok decoder's
+; default w_gap is 20 Tc as a minimum, so 20 missing carrier cycles is the only value both
+; allow; the decoder sees an edge distance of 20.5 Tc), d0 24 Tc, d1 56 Tc (typical).
+; Every bit is followed by a write gap; after the last one the field stays on, so the tag
+; leaves the downlink mode after 64 Tc without a gap.
+; Host: n (number of bits, 1 to 70), then ceil(n / 8) bytes, first bit = bit 7 of the
+; first byte. The firmware first keeps the field on for POWER cycles (power-up of the tag,
+; at least 3 ms), then keeps it on while idle and between commands.
+.equ COIL, 0
+.equ HALF, 100          ; ticks per half carrier period: 8 us / 2
+.equ SGAP2, 60          ; half periods: start gap 30 carrier cycles
+.equ WGAP2, 44            ; PLANTED BUG: write gap 22 Tc, above the datasheet maximum 20
+.equ D0H, 48            ; half periods: d0 24 cycles
+.equ D1H, 112           ; half periods: d1 56 cycles
+.equ BUF, 0x10          ; command bits, data memory 0x10 to 0x18
+
+        low COIL
+        tset HALF
+        ldi r6, 2               ; power-up: 2 x 200 cycles = 3.2 ms
+pw1:    ldi r5, 200
+pw2:    twait.t COIL
+        twait.t COIL
+        djnz r5, pw2
+        djnz r6, pw1
+idle:   twait.t COIL            ; field on, one carrier cycle per turn (ends low)
+        twait.t COIL
+        rxb.nb r0               ; Z = 1: no byte
+        jz idle
+        mov r1, r0              ; r1 = bytes to take: (n + 7) / 8
+        addi r1, 7
+        shr r1
+        shr r1
+        shr r1
+        ldi r2, BUF
+get:    twait.t COIL
+        twait.t COIL
+        rxb.nb r3
+        jz get
+        st r3, [r2]
+        addi r2, 1
+        djnz r1, get
+        ldi r2, BUF             ; r2 next byte, r3 current byte, r4 bits left in it
+        ldi r4, 1
+        ldi r5, SGAP2        ; start gap
+        call gap
+bit:    djnz r4, b1
+        ld r3, [r2]
+        addi r2, 1
+        ldi r4, 8
+b1:     shl r3                  ; C = the bit, first bit = bit 7
+        ldi r5, D0H
+        jnc b2
+        ldi r5, D1H
+b2:     call on                 ; field on for d0 or d1
+        ldi r5, WGAP2        ; and a write gap after every bit
+        call gap
+        djnz r0, bit
+        jmp idle
+
+; Field on for r5 / 2 cycles (r5 even: starts and ends low).
+on:     twait.t COIL
+        djnz r5, on
+        ret
+; Field off (COIL held low) for r5 half periods.
+gap:    twait
+        djnz r5, gap
+        ret

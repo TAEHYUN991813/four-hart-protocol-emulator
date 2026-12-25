@@ -1,0 +1,79 @@
+; SEGA Dreamcast Maple 버스 호스트 송신: 동기 패턴, 두 선이 번갈아 클록·데이터가 되는 phase 1/2 비트, XOR 체크섬, 종료 패턴으로 명령 프레임을 내보내는 펌웨어
+; Source: Marcus Comstedt, "Maple bus wire protocol" (mc.pp.se/dc/maplewire.html): idle both
+; lines high; sync = SDCKA (pin 1) low, SDCKB (pin 5) pulled low and high 4 times, SDCKA high,
+; SDCKB low; phase 1: SDCKA clock, SDCKB data (SDCKA high and SDCKB low at its start; data on
+; SDCKB, then SDCKA low, then SDCKB high); phase 2 the same with the lines swapped; bits MSB
+; first; checksum = XOR of the frame bytes, sent after them; end = phase 2, 1, 1 (bits 1 0 0).
+; Frame bytes as on the wire: size (words), sender AP, recipient AP, command, data words.
+; Pins: P0 = SDCKA, P1 = SDCKB.
+; Data memory: byte 0 = number of frames, frames from 0xA0 one after the other, each followed
+; by a free byte where the firmware puts its checksum.
+; HALF = 7 ticks (280 ns) per step, 3 steps per phase: 840 ns per bit, 1.19 Mbit/s.
+.equ SA, 0
+.equ SB, 1
+.equ HALF, 7
+
+        high SA
+        high SB
+        ld r3, 0
+        ldi r6, 0xA0
+frame:  ld r5, [r6]             ; size in words
+        shl r5
+        shl r5
+        addi r5, 4              ; bytes before the checksum
+        mov r4, r5
+        mov r1, r6
+        ldi r7, 0
+ck:     ld r0, [r1]
+        xor r7, r0
+        addi r1, 1
+        djnz r4, ck
+        st r7, [r1]
+        addi r5, 1              ; with the checksum
+        tset HALF
+        twait
+        low SA                  ; sync
+        ldi r4, 4
+sp:     twait
+        low SB
+        twait
+        high SB
+        djnz r4, sp
+        twait
+        high SA
+        twait
+        low SB                  ; set-up of the first phase 1
+byte:   ld r0, [r6]
+        addi r6, 1
+        ldi r2, 4
+bit:    twait
+        shout r0, SB            ; phase 1: data on SDCKB
+        twait
+        low SA                  ; clock
+        twait
+        high SB
+        twait
+        shout r0, SA            ; phase 2: data on SDCKA
+        twait
+        low SB                  ; clock
+        twait
+        high SA
+        djnz r2, bit
+        djnz r5, byte
+        twait                   ; end: phase 2 with 1
+        high SB
+        twait
+        low SB
+        twait                   ; phase 1 with 0
+        low SA
+        twait
+        high SA
+        twait                   ; phase 1 with 0
+        low SA
+        twait
+        high SA
+        twait
+        high SB                 ; idle
+        twait
+        djnz r3, frame
+        halt

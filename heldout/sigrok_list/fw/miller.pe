@@ -1,0 +1,96 @@
+; ISO/IEC 14443 A 리더(PCD) 송신: 호스트가 준 짧은 프레임·표준 프레임(홀수 패리티)을 수정 밀러 부호로 106 kbit/s 반송파 포락선 핀에 내는 펌웨어
+; Source: ISO/IEC 14443-2 (Type A, PCD to PICC, 106 kbit/s): 100 % ASK, modified Miller,
+; bit duration 128 / fc (fc = 13.56 MHz), sequence X = pause after half the bit, Y = no
+; pause, Z = pause at the start; logic 1 = X, logic 0 = Y except after a 0 (or at the
+; start) where it is Z; start of communication = Z, end = logic 0 followed by Y.
+; ISO/IEC 14443-3: short frame = 7 bits, LSB first, no parity; standard frame = bytes LSB
+; first, each followed by an odd parity bit.
+; Role: the reader. Pin RF is the field envelope (high = field on, low = pause).
+; Timing: the fractional tick generator gives a tick every half bit, 64 / fc =
+; 235 + 335/339 clocks (160000/339 clocks a bit = 9.4395 us, exact on average). A pause is
+; 59 ticks = 118 clocks = 2.36 us = 32 / fc (ISO 14443-2 t1: 28 / fc to 40.5 / fc).
+; Every pause starts at the fourth instruction after its twait.f.
+; Host: a header byte, then the frame. Header 0x80 + n: a short frame of n bits (1 to 7)
+; from the next byte, LSB first. Header n (1 to 15): n bytes, each sent with odd parity.
+.equ RF, 0
+.equ BUF, 0x20          ; one byte per bit: start 0, frame bits, end 0
+
+        high RF
+cmd:    rxb r0
+        ldi r1, BUF
+        ldi r4, 0               ; the start of communication: a logic 0 (sent as Z)
+        st r4, [r1]
+        addi r1, 1
+        mov r2, r0
+        ldi r3, 0x80
+        and r2, r3
+        jz std
+        ldi r3, 0x7F            ; short frame
+        and r0, r3
+        rxb r3
+sh1:    ldi r4, 0
+        shr r3                  ; C = next bit, LSB first
+        rlc r4
+        st r4, [r1]
+        addi r1, 1
+        djnz r0, sh1
+        jmp send
+std:    rxb r3                  ; standard frame: r0 bytes
+        ldi r2, 8
+        ldi r5, 1               ; odd parity
+sb:     ldi r4, 0
+        shr r3
+        rlc r4
+        st r4, [r1]
+        addi r1, 1
+        xor r5, r4
+        djnz r2, sb
+        st r5, [r1]
+        addi r1, 1
+        djnz r0, std
+send:   ldi r4, 0               ; the end of communication: a logic 0
+        st r4, [r1]
+        addi r1, 1
+        mov r6, r1              ; r6 = bits to send
+        addi r6, -0x20          ; minus BUF
+        ldi r1, 0x01            ; k = 335
+        ldi r0, 0x4F
+        tfk r1, r0
+        ldi r1, 0x01            ; M = 339
+        ldi r0, 0x53
+        tfm r1, r0
+        ldi r1, 0x00            ; N = 235: the half-bit grid starts here
+        ldi r0, 235
+        tfn r1, r0
+        ldi r1, BUF
+        ldi r7, 1               ; r7 = 1: the bit before was a logic 0
+bl:     ld r4, [r1]
+        addi r1, 1
+        ldi r5, 0               ; r5 = 1: a pause at the start (Z)
+        test r4, r4
+        jnz b1
+        mov r5, r7
+b1:     ldi r7, 1
+        test r4, r4
+        jz b2
+        ldi r7, 0
+b2:     twait.f                 ; the start of the bit
+        test r5, r5
+        jz b3
+        call pause
+b3:     twait.f                 ; the middle of the bit
+        test r4, r4
+        jz b4
+        call pause
+b4:     djnz r6, bl
+        twait.f                 ; then one Y: no pause for a whole bit
+        twait.f
+        ldi r0, 0
+        tfn r0, r0              ; stop the grid
+        jmp cmd
+
+pause:  low RF
+        ldi r5, 57
+pl:     djnz r5, pl
+        high RF
+        ret

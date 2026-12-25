@@ -1,0 +1,62 @@
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /usr/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798219690
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/.local/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /home/th/.local/lib/python3.10/site-packages/dash/testing/plugin.py:104: PytestRemovedIn10Warning: The hookimpl pytest_addhooks uses old-style configuration options (marks or attributes).
+                                                        Please use the pytest.hookimpl(tryfirst=True) decorator instead
+                                                         to configure the hooks.
+                                                         See https://docs.pytest.org/en/latest/deprecations.html#configuring-hook-specs-impls-using-markers
+                                                          @pytest.mark.tryfirst
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_iec.test_iec_session (1/1)
+                                                            The chip goes through open, name, read and close of a channel with the Commodore 64 model;
+     0.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/cbm_iec_bug_tv.pe sha256=7c73ca24095e100a words=205 defines=0
+22948610.00ns INFO     cocotb.tb                          IEC session: us TAT 0.00..0.19 TH 0.47..250.83 TF 0.51..0.51 TYE 251.00..251.00 TEI 100.24..100.24 TDC 0.47..0.47 TDA 101.48..101.48 TNE 40.23..40.23 TS 71.60..71.64 TV 50.04..50.04 TBB 111.71..111.71 TRY 30.31..30.31
+22948610.00ns INFO     cocotb.tb                          IEC session: bus 28c F2c 48 49e 3Fc 48c 62c 4F 4B 0De 5Fc 28c E2c 3Fc
+22948610.00ns WARNING  ..est_iec_session.test_iec_session 24 errors: ['11671.64 us: TV = 50.04 us, G p. 365 allows 60 to inf us byte 7 on the bus, bit 0', '11793.28 us: TV = 50.04 us, G p. 365 allows 60 to inf us byte 7 on the bus, bit 1', '11914.92 us: TV = 50.04 us, G p. 365 allows 60 to inf us byte 7 on the bus, bit 2', '12036.56 us: TV = 50.04 us, G p. 365 allows 60 to inf us byte 7 on the bus, bit 3', '12158.20 us: TV = 50.04 us, G p. 365 allows 60 to inf us byte 7 on the bus, bit 4', '12279.84 us: TV = 50.04 us, G p. 365 allows 60 to inf us byte 7 on the bus, bit 5']
+                                                          assert not ['11671.64 us: TV = 50.04 us, G p. 365 allows 60 to inf us byte 7 on the bus, bit 0', '11793.28 us: TV = 50.04 us, G p...us byte 7 on the bus, bit 4', '12279.84 us: TV = 50.04 us, G p. 365 allows 60 to inf us byte 7 on the bus, bit 5', ...]
+                                                           +  where ['11671.64 us: TV = 50.04 us, G p. 365 allows 60 to inf us byte 7 on the bus, bit 0', '11793.28 us: TV = 50.04 us, G p...us byte 7 on the bus, bit 4', '12279.84 us: TV = 50.04 us, G p. 365 allows 60 to inf us byte 7 on the bus, bit 5', ...] = <cbm_iec_model.Controller object at 0x773eae118ee0>.errors
+                                                           +    where <cbm_iec_model.Controller object at 0x773eae118ee0> = <test_cbm_iec.ChipRig object at 0x773eae118700>.ctl
+                                                          Traceback (most recent call last):
+                                                            File "/home/th/.local/lib/python3.10/site-packages/cocotb/regression.py", line 378, in func
+                                                              await with_timeout(f(*args, **kwargs), timeout, self._test.timeout_unit)
+                                                            File "/home/th/.local/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 411, in with_timeout
+                                                              res = await First(timeout_timer, trigger)
+                                                            File "/home/th/.local/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 203, in _wait
+                                                              return completed[0].result()
+                                                            File "/home/th/.local/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                              return cast("Outcome[ResultType]", self._outcome).get()
+                                                            File "/home/th/.local/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                              raise self.error
+                                                            File "/home/th/.local/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 73, in _wait_callback
+                                                              return await trigger
+                                                            File "/home/th/.local/lib/python3.10/site-packages/cocotb/task.py", line 493, in __await__
+                                                              return self.result()
+                                                            File "/home/th/.local/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                              return cast("Outcome[ResultType]", self._outcome).get()
+                                                            File "/home/th/.local/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                              raise self.error
+                                                            File "/dev/shm/sigrok_clean_27e9ec60_1276816_iec_iec_bug/test/late_check.py", line 77, in run
+                                                              await fn(dut, *args, **kwargs)
+                                                            File "/dev/shm/sigrok_clean_27e9ec60_1276816_iec_iec_bug/test/test_iec.py", line 58, in test_iec_session
+                                                              await rig.finish("session")
+                                                            File "/dev/shm/sigrok_clean_27e9ec60_1276816_iec_iec_bug/test/test_cbm_iec.py", line 272, in finish
+                                                              await super().finish(name)
+                                                            File "/dev/shm/sigrok_clean_27e9ec60_1276816_iec_iec_bug/test/test_cbm_iec.py", line 158, in finish
+                                                              assert not self.ctl.errors, f"{len(self.ctl.errors)} errors: {self.ctl.errors[:6]}"
+                                                          AssertionError: 24 errors: ['11671.64 us: TV = 50.04 us, G p. 365 allows 60 to inf us byte 7 on the bus, bit 0', '11793.28 us: TV = 50.04 us, G p. 365 allows 60 to inf us byte 7 on the bus, bit 1', '11914.92 us: TV = 50.04 us, G p. 365 allows 60 to inf us byte 7 on the bus, bit 2', '12036.56 us: TV = 50.04 us, G p. 365 allows 60 to inf us byte 7 on the bus, bit 3', '12158.20 us: TV = 50.04 us, G p. 365 allows 60 to inf us byte 7 on the bus, bit 4', '12279.84 us: TV = 50.04 us, G p. 365 allows 60 to inf us byte 7 on the bus, bit 5']
+                                                          assert not ['11671.64 us: TV = 50.04 us, G p. 365 allows 60 to inf us byte 7 on the bus, bit 0', '11793.28 us: TV = 50.04 us, G p...us byte 7 on the bus, bit 4', '12279.84 us: TV = 50.04 us, G p. 365 allows 60 to inf us byte 7 on the bus, bit 5', ...]
+                                                           +  where ['11671.64 us: TV = 50.04 us, G p. 365 allows 60 to inf us byte 7 on the bus, bit 0', '11793.28 us: TV = 50.04 us, G p...us byte 7 on the bus, bit 4', '12279.84 us: TV = 50.04 us, G p. 365 allows 60 to inf us byte 7 on the bus, bit 5', ...] = <cbm_iec_model.Controller object at 0x773eae118ee0>.errors
+                                                           +    where <cbm_iec_model.Controller object at 0x773eae118ee0> = <test_cbm_iec.ChipRig object at 0x773eae118700>.ctl
+22948610.00ns WARNING  cocotb.regression                  test_iec.test_iec_session failed
+22948610.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                          ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **************************************************************************************
+                                                          ** test_iec.test_iec_session      FAIL    22948610.00         640.66      35820.50  **
+                                                          **************************************************************************************
+                                                          ** TESTS=1 PASS=0 FAIL=1 SKIP=0           22948610.00         640.66      35820.10  **
+                                                          **************************************************************************************
+make[1]: *** [/home/th/.local/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/sigrok_list_sub3_20261226/heldout/sigrok_list/runs_judge_all/iec_iec_bug/results.xml] 오류 1
+make: *** [/home/th/.local/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] 오류 2

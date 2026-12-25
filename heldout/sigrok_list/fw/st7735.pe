@@ -1,0 +1,42 @@
+; Sitronix ST7735 TFT 제어기를 4선 직렬(CSX, SCL, SDA, D/CX)로 부리는 호스트 펌웨어: 호스트가 준 명령과 파라미터 바이트를 MSB 먼저 SCL 상승에 맞춰 냄
+; Source: Sitronix ST7735 datasheet V2.1 (2010-02-01), 9.3 serial interface and Table
+; 8.3.1 (4-line serial): SDA sampled on the rising SCL edge, MSB first; D/CX sampled at the
+; 8th rising edge (0 = command, 1 = parameter or RAM data); CSX low enables the interface
+; and may stay low across bytes. Write timing minimums: TSCYCW 66 ns, TSHW 30 ns, TSLW
+; 30 ns, TCSS 15 ns, TCSH 15 ns, TCHW 40 ns, TDCH 10 ns, TSDS 10 ns, TSDH 10 ns.
+; Pins: P0 = CSX, P1 = SCL (idles low), P2 = SDA, P3 = D/CX (push-pull).
+; Host bytes: command, N (number of parameter bytes, 0 to 255), then the N bytes. One CSX
+; low stretch per command; D/CX low for the command byte, high for its parameters.
+; Bit timing: SDA set one tick before SCL rises, SCL high 1 tick (40 ns), low 3 ticks:
+; SCL cycle 160 ns (6.25 MHz); SDA set-up 40 ns, hold 80 ns. A host byte that is late only
+; stretches SCL low (no timer is used).
+.equ CSX, 0
+.equ SCL, 1
+.equ SDA, 2
+.equ DCX, 3
+
+        high CSX
+        low SCL
+        low SDA
+        high DCX
+next:   rxb r0
+        low DCX
+        low CSX
+        call byte
+        rxb r1
+        test r1, r1
+        jz end
+        high DCX
+dat:    rxb r0
+        call byte
+        djnz r1, dat
+end:    high CSX
+        jmp next
+
+; Eight bits of r0, MSB first.
+byte:   ldi r2, 8
+bt:     shout r0, SDA
+        high SCL
+        low SCL
+        djnz r2, bt
+        ret

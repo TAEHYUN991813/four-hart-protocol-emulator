@@ -1,6 +1,6 @@
 # Architecture
 
-![Block diagram of the whole chip. The host link, an SPI device, loads core 0 and core 1. Each core has a program memory, a shared memory, two harts and a Protocol Block, the one of core 1 smaller; two 4-byte queues join the cores. In green, the way out: both cores and the edge launcher meet in a wired AND, then delay lines on P0 to P3, then the eight pins. In blue, the way in: pins, delay lines, a synchronizer of two flip-flops, and from there both cores, the edge launcher and the capture, which the host reads.](fig/chip0_full.png)
+![Block diagram of the whole chip. Your PC or microcontroller reaches it through the host link, an SPI device, which loads the programs and moves bytes to and from the queues of the two cores. Each core has a program memory, a shared memory, byte queues, two harts and a Protocol Block, the one of core 1 smaller; two 4-byte queues join the cores. In green, the way out: both cores and the edge launcher, which a hart arms, meet in a wired AND, then delay lines on P0 to P3, then the eight pins. In blue, the way in: pins, delay lines, a synchronizer of two flip-flops, and from there both cores, the edge launcher and the capture, which the host link reads.](fig/chip0_full.png)
 
 *The whole chip. Green is the way out to the pins, blue the way in. Every hart reaches all eight pins, and where two of them drive the same pin, a 0 wins, as on an open-drain bus. Not drawn: the byte queues between the host and each core, and the general inputs and outputs.*
 

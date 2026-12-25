@@ -1,0 +1,28 @@
+1a2
+> # [남은 펌웨어 1 차 사본 12-25, sub2, PREREG_board_rest1.md] run_board_newfw_v4.sh 에서 sed 로 만듦. 폴더, 행 표, 등록 파일 이름, 증거 폴더 이름, 행 실행기 이름만 다름
+9c10
+< J=<work>; V4=$J/GATE/v3v4_20261222/board_newfw_v4; Y03=$J/GATE/v2_20261220/zcu104_g_y03; S=$J/GATE/v2_20261220/soak_v2
+---
+> J=<work>; V4=$J/GATE/v3v4_20261222/board_rest_v4_20261225/board1; Y03=$J/GATE/v2_20261220/zcu104_g_y03; S=$J/GATE/v2_20261220/soak_v2
+15,16c16,17
+< LC_ALL=C sha256sum -c --quiet SHA256SUMS_board_newfw_v4.txt || stop "a registered file changed"
+< [ -f SHA256SUMS_board_newfw_v4.txt.ots ] || stop "the registration is not stamped"
+---
+> LC_ALL=C sha256sum -c --quiet SHA256SUMS_board_rest1.txt || stop "a registered file changed"
+> [ -f SHA256SUMS_board_rest1.txt.ots ] || stop "the registration is not stamped"
+26c27
+< for r in newfw_rows.tsv; do o=$(ROWS=$r PRECHECK_ONLY=1 REPLAY_OUT=$V4/log/precheck_$r bash run_replay_newfw_v4_y03.sh $D 2>&1 | tail -1); echo "$o" | cut -c1-160; case "$o" in PRECHECK_PASS*) ;; *) stop "precheck of $r";; esac; done
+---
+> for r in rest1_rows.tsv; do o=$(ROWS=$r PRECHECK_ONLY=1 REPLAY_OUT=$V4/log/precheck_$r bash run_replay_rest1_y03.sh $D 2>&1 | tail -1); echo "$o" | cut -c1-160; case "$o" in PRECHECK_PASS*) ;; *) stop "precheck of $r";; esac; done
+31,32c32,33
+< O=$E/board_newfw_v4_${m}_$(date +%Y%m%d_%H%M); mkdir -p $O; cp $0 PREREG_board_newfw_v4.md SHA256SUMS_board_newfw_v4.txt* $O/
+< echo "new firmware replay on the v4 bit pid $$ start $(date '+%F %T') ($O)" > /tmp/jane_zcu104.owner
+---
+> O=$E/board_rest1_v4_${m}_$(date +%Y%m%d_%H%M); mkdir -p $O; cp $0 PREREG_board_rest1.md SHA256SUMS_board_rest1.txt* $O/
+> echo "remaining firmware replay (rest1) on the v4 bit pid $$ start $(date '+%F %T') ($O)" > /tmp/jane_zcu104.owner
+57,58c58,59
+<   step RUN$n $O/run$n.out env ROWS=newfw_rows.tsv REPLAY_OUT=$O/run$n bash run_replay_newfw_v4_y03.sh $D
+<   python3 -B tools/judge_board_newfw.py $O/run$n replay/newfw_rows.tsv | tee $O/run$n.verdict; grep -q "^NEWFW_RUN PASS" $O/run$n.verdict || fin "NOT_PASS run $n: $(tail -1 $O/run$n.verdict)" 1
+---
+>   step RUN$n $O/run$n.out env ROWS=rest1_rows.tsv REPLAY_OUT=$O/run$n bash run_replay_rest1_y03.sh $D
+>   python3 -B tools/judge_board_newfw.py $O/run$n replay/rest1_rows.tsv | tee $O/run$n.verdict; grep -q "^NEWFW_RUN PASS" $O/run$n.verdict || fin "NOT_PASS run $n: $(tail -1 $O/run$n.verdict)" 1

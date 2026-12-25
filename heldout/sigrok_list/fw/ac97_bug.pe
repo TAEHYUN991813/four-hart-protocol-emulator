@@ -1,0 +1,77 @@
+; AC'97 컨트롤러 출력의 심은 오류판: SYNC 를 17 BIT_CLK 동안 둠(태그 뒤 첫 비트에서 내림). 원본: 코덱이 주는 BIT_CLK 의 상승마다 SYNC 와 SDATA_OUT 을 내어 태그 슬롯과 20 비트 슬롯 12 개(256 비트) 프레임을 보내는 펌웨어(느린 BIT_CLK 에서만)
+; Source: National Semiconductor LM4550 (AC '97 rev 2.1 codec) datasheet, "AC Link Serial
+; Interface Protocol": frame = 256 BIT_CLK periods, Tag slot (16 bits) then twelve 20-bit
+; slots, MSB first; the controller clocks SYNC and SDATA_OUT on rising BIT_CLK, the codec
+; samples SDATA_OUT on the next falling edge; SYNC high for 16 BIT_CLKs (6.25 %), the first
+; tag bit ("Valid Frame") clocked by the rising edge after the one that raised SYNC.
+; Slot 0: bit 15 valid frame, 14..3 slot 1..12 valid, 1..0 codec ID. Slot 1: bit 19 read,
+; 18..12 register address, 11..0 zero. Slot 2: 19..4 data, 3..0 zero. Slots 3/4: PCM.
+; Pins: P0 = SYNC, P1 = BIT_CLK (input, from the codec), P2 = SDATA_OUT.
+; Data memory: per frame 10 bytes from 0: tag (2), then slots 1..4 as 2 bytes each (their
+; 16 upper bits; the firmware adds 4 zero bits); slots 5..12 are sent as zeros. Two frames.
+; BIT_CLK must leave at least about 400 ns per half period (the firmware reacts through
+; waitp); the test runs it at 1 MHz, the specification's BIT_CLK is 12.288 MHz.
+.equ SYNC, 0
+.equ CLK, 1
+.equ SDO, 2
+
+        low SYNC
+        low SDO
+        ldi r3, 2               ; frames
+        ldi r6, 0
+        waitp CLK, 0
+        waitp CLK, 1
+        high SYNC               ; lead bit: SYNC rises one BIT_CLK before the tag
+frame:  waitp CLK, 0
+        ld r0, [r6]
+        addi r6, 1
+        ldi r2, 8
+t1:     waitp CLK, 1
+        shout r0, SDO
+        waitp CLK, 0
+        djnz r2, t1
+        ld r0, [r6]
+        addi r6, 1
+        ldi r2, 7
+t2:     waitp CLK, 1
+        shout r0, SDO
+        waitp CLK, 0
+        djnz r2, t2
+        waitp CLK, 1
+        shout r0, SDO           ; tag bit 0
+        waitp CLK, 0
+        ldi r4, 4
+sl:     ld r0, [r6]
+        addi r6, 1
+        ldi r2, 8
+s1:     waitp CLK, 1
+        shout r0, SDO
+        low SYNC                ; planted bug: SYNC falls one BIT_CLK late (and again later, no effect)
+        waitp CLK, 0
+        djnz r2, s1
+        ld r0, [r6]
+        addi r6, 1
+        ldi r2, 8
+s2:     waitp CLK, 1
+        shout r0, SDO
+        waitp CLK, 0
+        djnz r2, s2
+        ldi r2, 4
+s3:     waitp CLK, 1
+        low SDO
+        waitp CLK, 0
+        djnz r2, s3
+        djnz r4, sl
+        ldi r2, 159             ; slots 5..12 but the last bit
+z:      waitp CLK, 1
+        low SDO
+        waitp CLK, 0
+        djnz r2, z
+        waitp CLK, 1
+        low SDO                 ; last bit of slot 12
+        cmpi r3, 1
+        jz nos
+        high SYNC               ; next frame
+nos:    djnz r3, frame
+        waitp CLK, 0
+        halt

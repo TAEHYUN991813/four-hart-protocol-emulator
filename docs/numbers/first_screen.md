@@ -17,14 +17,16 @@ States:
 | ledger mention (derived) | 95 |
 | marked | 115 |
 | not generated: ledger `in_repo` | 2 |
-| not generated: no ledger entry | 773 |
+| not generated: no ledger entry | 827 |
 
 | Where | Number | State | Ledger entry | Context |
 |---|---|---|---|---|
 | `README.md:10` | 40 | not generated: no ledger entry |  |  threads), set or read eight pins every 40 ns. A protocol is a program l |
-| `README.md:12` | 10,000 | not generated: no ledger entry |  | are, hid that moment in a sealed record 10,000 times; the chip's answer was  |
-| `README.md:12` | 6 | not generated: no ledger entry |  | 000 times; the chip's answer was off by 6 ns on average and 29 ns at wo |
-| `README.md:12` | 29 | not generated: no ledger entry |  | s answer was off by 6 ns on average and 29 ns at worst. The same search  |
+| `README.md:10` | 14 | not generated: no ledger entry |  |  UART to USB and 10BASE-T Ethernet, and 14 more that a public lottery pi |
+| `README.md:12` | 10,000 | not generated: no ledger entry |  | are, hid that moment in a sealed record 10,000 times. The chip's answer was  |
+| `README.md:12` | 6 | not generated: no ledger entry |  | 000 times. The chip's answer was off by 6 ns on average and 29 ns at wo |
+| `README.md:12` | 29 | not generated: no ledger entry |  | s answer was off by 6 ns on average and 29 ns at worst. That run left ou |
+| `README.md:12` | 5,000 | not generated: no ledger entry |  | close to the rise of the host's clock; [5,000 more trials](#the-host-hid-it |
 | `README.md:14` | 1 | not generated: no ledger entry |  | g at another moment. The host reads bit 1 and then bit 2. A reply that  |
 | `README.md:14` | 2 | not generated: no ledger entry |  | ment. The host reads bit 1 and then bit 2. A reply that changes between |
 | `README.md:16` | 20 | not generated: no ledger entry |  | earlier or later each time, in steps of 20 ns, one clock of the chip at  |
@@ -62,94 +64,124 @@ States:
 | `README.md:33` | 5 | not generated: no ledger entry |  |  appear beside the secret numbers, each 5 ns off.](docs/demo/search.gif |
 | `README.md:41` | 20 | not generated: no ledger entry |  | ontroller had found, within one step of 20 ns, at two clock speeds ([evi |
 | `README.md:42` | 7,200 | not generated: no ledger entry |  | / its reply / sends back what it read / 7,200 searches at 72 speeds from 10 |
-| `README.md:42` | 72 | not generated: no ledger entry |  | s back what it read / 7,200 searches at 72 speeds from 101 to 379 kHz, a |
-| `README.md:42` | 101 | not generated: no ledger entry |  | read / 7,200 searches at 72 speeds from 101 to 379 kHz, all within one st |
-| `README.md:42` | 379 | not generated: no ledger entry |  | 7,200 searches at 72 speeds from 101 to 379 kHz, all within one step of t |
+| `README.md:42` | 72 | not generated: no ledger entry |  | s back what it read / 7,200 searches at 72 speeds from 101 to 379 kHz. T |
+| `README.md:42` | 101 | not generated: no ledger entry |  | read / 7,200 searches at 72 speeds from 101 to 379 kHz. The early end, wh |
+| `README.md:42` | 379 | not generated: no ledger entry |  | 7,200 searches at 72 speeds from 101 to 379 kHz. The early end, which tel |
 | `README.md:43` | 40 | not generated: no ledger entry |  |  that every receiver sends, in steps of 40 ns / nothing for the chip: a  |
 | `README.md:43` | 7,200 | not generated: no ledger entry |  | again, and that tells the chip enough / 7,200 searches at 72 settings from  |
 | `README.md:43` | 72 | not generated: no ledger entry |  | lls the chip enough / 7,200 searches at 72 settings from 103 to 335 kbit |
 | `README.md:43` | 103 | not generated: no ledger entry |  | gh / 7,200 searches at 72 settings from 103 to 335 kbit/s. Told only the  |
 | `README.md:43` | 335 | not generated: no ledger entry |  | 200 searches at 72 settings from 103 to 335 kbit/s. Told only the length  |
 | `README.md:43` | 56 | not generated: no ledger entry |  | hip found the moment of the read within 56 ns of the one set in the cont |
+| `README.md:43` | 100 | not generated: no ledger entry |  | t other settings. From the means of the 100 searches at a setting, all fo |
+| `README.md:43` | 7,062 | not generated: no ledger entry |  | y setting; a single search gave them in 7,062 of 7,200 cases ([picture](doc |
+| `README.md:43` | 7,200 | not generated: no ledger entry |  | ; a single search gave them in 7,062 of 7,200 cases ([picture](docs/board/R |
 | `README.md:45` | 72 | not generated: no ledger entry |  | ed, and the frame is sent again. Right: 72 settings of the controller; t |
 | `README.md:45` | 1.6 | not generated: no ledger entry |  | nst the one set in the controller, from 1.6 to 8 microseconds, all on the |
 | `README.md:45` | 8 | not generated: no ledger entry |  |  one set in the controller, from 1.6 to 8 microseconds, all on the line |
-| `README.md:51` | 1.125 | not generated: no ledger entry |  | ntroller's own SPI unit as the host, at 1.125 MHz, one bit lasts 44.4 steps |
-| `README.md:51` | 44.4 | not generated: no ledger entry |  | s the host, at 1.125 MHz, one bit lasts 44.4 steps of 20 ns. The reply may |
-| `README.md:51` | 20 | not generated: no ledger entry |  |  1.125 MHz, one bit lasts 44.4 steps of 20 ns. The reply may switch at 4 |
-| `README.md:51` | 40 | ledger mention (derived) | `k3b_v4_br6_positions` | steps of 20 ns. The reply may switch at 40 of them, from 24 steps before |
-| `README.md:51` | 24 | ledger mention (derived) | `k3b_v4_br6_before` | he reply may switch at 40 of them, from 24 steps before the fall of the  |
-| `README.md:51` | 15 | ledger mention (derived) | `k3b_v4_br6_after` | 4 steps before the fall of the clock to 15 after it; at the other 4, aro |
-| `README.md:51` | 4 | not generated: no ledger entry |  |  the clock to 15 after it; at the other 4, around the moment of the rea |
-| `README.md:51` | 47,063 | not generated: no ledger entry |  |  clock and at half of it, the chip made 47,063 searches, and both ends were  |
-| `README.md:51` | 459 | not generated: no ledger entry |  | m what the host itself had measured; in 459 more searches the host return |
-| `README.md:51` | 1.1 | not generated: no ledger entry |  | the search has run at host clocks up to 1.1 MHz; in simulation the same p |
-| `README.md:51` | 1.4 | not generated: no ledger entry |  | simulation the same program works up to 1.4 MHz, where its subroutine cal |
-| `README.md:51` | 3.5 | not generated: no ledger entry |  | ake too long, and our fastest one up to 3.5 MHz ([speeds](evidence/sim_wi |
-| `README.md:57` | 1 | not generated: no ledger entry |  | hree numbered steps from left to right. 1: a host, a PC or a microcontr |
-| `README.md:57` | 2 | not generated: no ledger entry |  | PI into the program memory of the chip. 2: four harts, tiny CPUs, run i |
-| `README.md:57` | 40 | not generated: no ledger entry |  | PUs, run it and set or read eight pins, 40 ns per step. 3: the other dev |
-| `README.md:57` | 3 | not generated: no ledger entry |  | set or read eight pins, 40 ns per step. 3: the other device on those pi |
-| `README.md:78` | 2 | not generated: no ledger entry |  | st first, and a stop bit. One bit lasts 2 microseconds.](docs/fig/wave_ |
-| `README.md:80` | 16 | not generated: no ledger entry |  | , with comments added. Each line is one 16-bit instruction and takes one |
-| `README.md:80` | 40 | not generated: no ledger entry |  | 6-bit instruction and takes one step of 40 ns. `twait` ends at an exact  |
-| `README.md:84` | 0 | not generated: no ledger entry |  | he host link, an SPI device, loads core 0 and core 1. Each core has a p |
-| `README.md:84` | 1 | not generated: no ledger entry |  | k, an SPI device, loads core 0 and core 1. Each core has a program memo |
-| `README.md:84` | 1 | not generated: no ledger entry |  | s and a Protocol Block, the one of core 1 smaller; two 4-byte queues jo |
-| `README.md:84` | 4 | not generated: no ledger entry |  | l Block, the one of core 1 smaller; two 4-byte queues join the cores. I |
-| `README.md:86` | 0 | not generated: no ledger entry |  | where two of them drive the same pin, a 0 wins, as on an open-drain bus |
-| `README.md:86` | 1 | not generated: no ledger entry |  | y lines move a change in steps of about 1 ns. **The edge launcher** ! |
-| `README.md:90` | 20 | not generated: no ledger entry |  | he next edge, add an offset in steps of 20 ns, change the pin, the other |
-| `README.md:92` | 20 | not generated: no ledger entry |  | eply on that edge or a chosen number of 20 ns steps before or after it.  |
-| `README.md:96` | 1.72 | not generated: no ledger entry |  | ![The final layout, 1.72 mm by 0.71 mm: five memories  |
-| `README.md:96` | 0.71 | not generated: no ledger entry |  | ![The final layout, 1.72 mm by 0.71 mm: five memories along the l |
-| `README.md:98` | 106 | ledger mention (derived) | `die_flops_launcher` |  that finds the moment of a read, takes 106 of the 5,081 flip-flops.* Pr |
-| `README.md:98` | 5,081 | ledger mention (derived) | `die_flops` |  the moment of a read, takes 106 of the 5,081 flip-flops.* Process IHP sg1 |
-| `README.md:100` | 50 | ledger mention (derived) | `clock_mhz` | Process IHP sg13cmos5l, 8x4 tiles, 50 MHz, top module `tt_um_taehyu |
-| `README.md:107` | 99 | marked | `docs_protocol_pages` | / What does it run? / 99 protocol pages; all but one,  |
-| `README.md:107` | 25 | not generated: no ledger entry |  | o Morse code. In simulation SPI reaches 25 MHz, USB 12 Mb/s and Ethernet |
-| `README.md:107` | 12 | not generated: no ledger entry |  | . In simulation SPI reaches 25 MHz, USB 12 Mb/s and Ethernet 10 Mb/s / [ |
-| `README.md:107` | 10 | not generated: no ledger entry |  | eaches 25 MHz, USB 12 Mb/s and Ethernet 10 Mb/s / [protocols](docs/proto |
-| `README.md:108` | 751 | not generated: no ledger entry |  | the speeds of our board tests. It needs 751 words on two harts; with the  |
-| `README.md:108` | 274 | not generated: no ledger entry |  | s on two harts; with the launcher it is 274 words on one ([evidence](evid |
-| `README.md:109` | 28 | marked | `heldout_candidates` | and) picked protocols from our lists of 28 and of 20 candidates, 14 in a |
-| `README.md:109` | 20 | ledger mention (derived) | `heldout_candidates_r4` | d protocols from our lists of 28 and of 20 candidates, 14 in all. All 14 |
-| `README.md:109` | 14 | ledger mention (derived) | `heldout_drawn_r3_r4` | m our lists of 28 and of 20 candidates, 14 in all. All 14 run in simulat |
-| `README.md:109` | 14 | ledger mention (derived) | `heldout_drawn_r3_r4` | 28 and of 20 candidates, 14 in all. All 14 run in simulation without a c |
-| `README.md:109` | 14 | ledger mention (derived) | `heldout_drawn_r3_r4` | tted version, a later one. Seven of the 14 failed at first: three becaus |
-| `README.md:110` | 239 | marked | `sub_reg_runs` | / Does it pass its tests? / 239 simulation runs with 1473 tes |
-| `README.md:110` | 1473 | marked | `sub_reg_tests` | s its tests? / 239 simulation runs with 1473 tests: none fail, 38 are skip |
-| `README.md:110` | 38 | marked | `sub_reg_skip` | lation runs with 1473 tests: none fail, 38 are skipped for stated reason |
-| `README.md:111` | 477 | marked | `sub_controls_caught` | the tests notice a mistake? / We put in 477 errors, one at a time, into c |
-| `README.md:111` | 30 | not generated: no ledger entry |  | e the firmware was written, they caught 30 of 46 planted errors; tests t |
-| `README.md:111` | 46 | not generated: no ledger entry |  | firmware was written, they caught 30 of 46 planted errors; tests that ca |
-| `README.md:111` | 16 | not generated: no ledger entry |  | came with the firmware caught the other 16 ([list](heldout/planted_bugs_ |
-| `README.md:112` | 130 | not generated: no ledger entry |  | oes it run in hardware? / The inputs of 130 simulated tests were played i |
-| `README.md:112` | 94 | not generated: no ledger entry |  | played into the circuit in an FPGA. For 94 of them an outside decoder, s |
-| `README.md:112` | 36 | not generated: no ledger entry |  | utputs what the test expects. The other 36 have no such decoder; their o |
-| `README.md:113` | 63 | marked | `nonint_controls` | the circuit. The first proof caught all 63, seven other proof scripts al |
-| `README.md:113` | 77 | marked | `sub_formal_planted` | t all 63, seven other proof scripts all 77, and the netlist proof 12 of  |
-| `README.md:113` | 12 | not generated: no ledger entry |  | f scripts all 77, and the netlist proof 12 of 14; inputs that show the l |
-| `README.md:113` | 14 | not generated: no ledger entry |  | pts all 77, and the netlist proof 12 of 14; inputs that show the last tw |
-| `README.md:114` | 50 | not generated: no ledger entry |  | oes it fit? / 8x4 Tiny Tapeout tiles at 50 MHz, 81 % of the area filled. |
-| `README.md:114` | 81 | ledger mention (derived) | `fin_utilization_pct` | it? / 8x4 Tiny Tapeout tiles at 50 MHz, 81 % of the area filled. Timing  |
-| `README.md:115` | 226 | marked | `ots_proofs` | e plans written before the runs? / Yes: 226 files carry an OpenTimestamps |
-| `README.md:124` | 80 | not generated: no ledger entry |  | ide the Zynq device. It also exchanged [80 frames](evidence/board_ps_can |
-| `README.md:124` | 256 | not generated: no ledger entry |  | or, and served the I2C controller as a [256-byte EEPROM](evidence/board_p |
-| `README.md:124` | 100 | not generated: no ledger entry |  | 2_add1_27f8cb46_20261225/summary.md) at 100 and 400 kHz. Its other protoc |
-| `README.md:124` | 400 | not generated: no ledger entry |  | 7f8cb46_20261225/summary.md) at 100 and 400 kHz. Its other protocols ran  |
-| `README.md:129` | 8 | not generated: no ledger entry |  | - An 8-hour board run of an earlier  |
-| `README.md:129` | 31 | marked | `sub_soak_fail_min` | run of an earlier version stopped after 31 minutes: a read of an STM32F4 |
-| `README.md:129` | 8 | not generated: no ledger entry |  |  cause. The submitted version passed an 8-hour run of six tests in a lo |
-| `README.md:130` | 20 | not generated: no ledger entry |  | e of the two USB pins of the board rose 20 to 40 ns late, where one bit  |
-| `README.md:130` | 40 | not generated: no ledger entry |  | he two USB pins of the board rose 20 to 40 ns late, where one bit lasts  |
-| `README.md:130` | 83 | not generated: no ledger entry |  | e 20 to 40 ns late, where one bit lasts 83 ns ([record](evidence/board_u |
-| `README.md:131` | 1.22 | ledger mention (derived) | `fin_sdf_usbpb_slow_next_ns` |  edge, placed by the delay lines, lands 1.22 ns from its ideal time, and o |
-| `README.md:131` | 1.0 | not generated: no ledger entry |  | s from its ideal time, and our limit is 1.0 ns. The USB standard allows 3 |
-| `README.md:131` | 3.5 | not generated: no ledger entry |  | imit is 1.0 ns. The USB standard allows 3.5 ns for a full-speed device ([ |
-| `README.md:132` | 2 | not generated: no ledger entry |  |  made from another wiring, was wrong by 2 to 6 steps at its ends ([reco |
-| `README.md:132` | 6 | not generated: no ledger entry |  |  from another wiring, was wrong by 2 to 6 steps at its ends ([record](e |
-| `README.md:168` | 2.0 | not generated: no ledger entry |  |  repository is under the Apache License 2.0 (the file `LICENSE`). \ Third |
+| `README.md:49` | 0.26 | not generated: no ledger entry |  | e the clock is high, except in the last 0.26 to 0.28 us before the clock f |
+| `README.md:49` | 0.28 | not generated: no ledger entry |  | ock is high, except in the last 0.26 to 0.28 us before the clock falls. Th |
+| `README.md:49` | 72 | not generated: no ledger entry |  | same firmware found that window too, at 72 speeds from 115 to 355 kHz. I |
+| `README.md:49` | 115 | not generated: no ledger entry |  | ound that window too, at 72 speeds from 115 to 355 kHz. In 2,863 of 2,880 |
+| `README.md:49` | 355 | not generated: no ledger entry |  | at window too, at 72 speeds from 115 to 355 kHz. In 2,863 of 2,880 search |
+| `README.md:49` | 2,863 | not generated: no ledger entry |  | o, at 72 speeds from 115 to 355 kHz. In 2,863 of 2,880 searches its ends we |
+| `README.md:49` | 2,880 | not generated: no ledger entry |  | speeds from 115 to 355 kHz. In 2,863 of 2,880 searches its ends were within |
+| `README.md:49` | 17 | not generated: no ledger entry |  |  the host's own sweep, and in the other 17 within two; the late end is w |
+| `README.md:49` | 36 | not generated: no ledger entry |  |  late end is within the chip's reach at 36 of the speeds. This plan was  |
+| `README.md:53` | 1.125 | not generated: no ledger entry |  | ntroller's own SPI unit as the host, at 1.125 MHz, one bit lasts 44.4 steps |
+| `README.md:53` | 44.4 | not generated: no ledger entry |  | s the host, at 1.125 MHz, one bit lasts 44.4 steps of 20 ns. The reply may |
+| `README.md:53` | 20 | not generated: no ledger entry |  |  1.125 MHz, one bit lasts 44.4 steps of 20 ns. The reply may switch at 4 |
+| `README.md:53` | 40 | ledger mention (derived) | `k3b_v4_br6_positions` | steps of 20 ns. The reply may switch at 40 of them, from 24 steps before |
+| `README.md:53` | 24 | ledger mention (derived) | `k3b_v4_br6_before` | he reply may switch at 40 of them, from 24 steps before the fall of the  |
+| `README.md:53` | 15 | ledger mention (derived) | `k3b_v4_br6_after` | 4 steps before the fall of the clock to 15 after it; at the other 4, aro |
+| `README.md:53` | 4 | not generated: no ledger entry |  |  the clock to 15 after it; at the other 4, around the moment of the rea |
+| `README.md:53` | 47,063 | not generated: no ledger entry |  |  clock and at half of it, the chip made 47,063 searches, and both ends were  |
+| `README.md:53` | 459 | not generated: no ledger entry |  | m what the host itself had measured; in 459 more searches the host return |
+| `README.md:53` | 1.1 | not generated: no ledger entry |  | the search has run at host clocks up to 1.1 MHz; in simulation the same p |
+| `README.md:53` | 1.4 | not generated: no ledger entry |  | simulation the same program works up to 1.4 MHz, where its subroutine cal |
+| `README.md:53` | 3.5 | not generated: no ledger entry |  | ake too long, and our fastest one up to 3.5 MHz ([speeds](evidence/sim_wi |
+| `README.md:59` | 1 | not generated: no ledger entry |  | hree numbered steps from left to right. 1: a host, a PC or a microcontr |
+| `README.md:59` | 2 | not generated: no ledger entry |  | PI into the program memory of the chip. 2: four harts, tiny CPUs, run i |
+| `README.md:59` | 40 | not generated: no ledger entry |  | PUs, run it and set or read eight pins, 40 ns per step. 3: the other dev |
+| `README.md:59` | 3 | not generated: no ledger entry |  | set or read eight pins, 40 ns per step. 3: the other device on those pi |
+| `README.md:61` | 40 | not generated: no ledger entry |  | ons, or does what one instruction every 40 ns cannot: / Helper / What i |
+| `README.md:65` | 12 | not generated: no ledger entry |  | ware sets. In simulation it runs USB at 12 Mb/s, 10BASE-T Ethernet, and  |
+| `README.md:65` | 25 | not generated: no ledger entry |  |  12 Mb/s, 10BASE-T Ethernet, and SPI at 25 MHz, where a hart alone reach |
+| `README.md:65` | 3.125 | not generated: no ledger entry |  | I at 25 MHz, where a hart alone reaches 3.125 MHz / / Edge launcher / chang |
+| `README.md:66` | 274 | not generated: no ledger entry |  | er side. With it the search above takes 274 instructions on one hart; wit |
+| `README.md:66` | 751 | not generated: no ledger entry |  | 4 instructions on one hart; without it, 751 on two / / Delay lines / move |
+| `README.md:67` | 1 | not generated: no ledger entry |  | e on four of the pins in steps of about 1 ns instead of 20 ns / / Captu |
+| `README.md:67` | 20 | not generated: no ledger entry |  |  pins in steps of about 1 ns instead of 20 ns / / Capture memory / recor |
+| `README.md:68` | 512 | not generated: no ledger entry |  | / Capture memory / records up to 512 changes of the pins and the t |
+| `README.md:87` | 2 | not generated: no ledger entry |  | st first, and a stop bit. One bit lasts 2 microseconds.](docs/fig/wave_ |
+| `README.md:89` | 16 | not generated: no ledger entry |  | , with comments added. Each line is one 16-bit instruction and takes one |
+| `README.md:89` | 40 | not generated: no ledger entry |  | 6-bit instruction and takes one step of 40 ns. `twait` ends at an exact  |
+| `README.md:93` | 1 | not generated: no ledger entry |  | s and a Protocol Block, the one of core 1 smaller; two 4-byte queues jo |
+| `README.md:93` | 4 | not generated: no ledger entry |  | l Block, the one of core 1 smaller; two 4-byte queues join the cores. I |
+| `README.md:95` | 0 | not generated: no ledger entry |  | where two of them drive the same pin, a 0 wins, as on an open-drain bus |
+| `README.md:95` | 40 | not generated: no ledger entry |  | n bus. Each hart has its own turn every 40 ns, so a program that works a |
+| `README.md:99` | 20 | not generated: no ledger entry |  | he next edge, add an offset in steps of 20 ns, change the pin, the other |
+| `README.md:101` | 20 | not generated: no ledger entry |  | eply on that edge or a chosen number of 20 ns steps before or after it.  |
+| `README.md:105` | 1.72 | not generated: no ledger entry |  | ![The final layout, 1.72 mm by 0.71 mm: five memories  |
+| `README.md:105` | 0.71 | not generated: no ledger entry |  | ![The final layout, 1.72 mm by 0.71 mm: five memories along the l |
+| `README.md:107` | 106 | ledger mention (derived) | `die_flops_launcher` | y in the searches on SPI and I2C, takes 106 of the 5,081 flip-flops.* Pr |
+| `README.md:107` | 5,081 | ledger mention (derived) | `die_flops` | arches on SPI and I2C, takes 106 of the 5,081 flip-flops.* Process IHP sg1 |
+| `README.md:109` | 50 | ledger mention (derived) | `clock_mhz` | Process IHP sg13cmos5l, 8x4 tiles, 50 MHz, top module `tt_um_taehyu |
+| `README.md:116` | 99 | marked | `docs_protocol_pages` | / What does it run? / 99 protocol pages; all but one,  |
+| `README.md:116` | 25 | not generated: no ledger entry |  | n simulation the Protocol Block reaches 25 MHz on SPI, 12 Mb/s on USB an |
+| `README.md:116` | 12 | not generated: no ledger entry |  | e Protocol Block reaches 25 MHz on SPI, 12 Mb/s on USB and 10 Mb/s on Et |
+| `README.md:116` | 10 | not generated: no ledger entry |  | aches 25 MHz on SPI, 12 Mb/s on USB and 10 Mb/s on Ethernet / [protocols |
+| `README.md:117` | 751 | not generated: no ledger entry |  | t the speeds of our board tests, but in 751 words on two harts instead of |
+| `README.md:117` | 274 | not generated: no ledger entry |  | ut in 751 words on two harts instead of 274 on one ([evidence](evidence/b |
+| `README.md:118` | 28 | marked | `heldout_candidates` | rand) picked protocols from our list of 28 candidates: 8, and later 6 of |
+| `README.md:118` | 8 | not generated: no ledger entry |  | otocols from our list of 28 candidates: 8, and later 6 of the 20 that w |
+| `README.md:118` | 6 | not generated: no ledger entry |  | our list of 28 candidates: 8, and later 6 of the 20 that were left, 14  |
+| `README.md:118` | 20 | ledger mention (derived) | `heldout_candidates_r4` | of 28 candidates: 8, and later 6 of the 20 that were left, 14 in all. Al |
+| `README.md:118` | 14 | ledger mention (derived) | `heldout_drawn_r3_r4` | , and later 6 of the 20 that were left, 14 in all. All 14 run in simulat |
+| `README.md:118` | 14 | ledger mention (derived) | `heldout_drawn_r3_r4` | f the 20 that were left, 14 in all. All 14 run in simulation without a c |
+| `README.md:118` | 14 | ledger mention (derived) | `heldout_drawn_r3_r4` | than parts of the circuit. Seven of the 14 failed at first: three becaus |
+| `README.md:118` | 60 | not generated: no ledger entry |  | at is not ours we took sigrok's: of its 60 decoders that read wires dire |
+| `README.md:118` | 48 | not generated: no ledger entry |  | s 60 decoders that read wires directly, 48 read what the chip sends ([al |
+| `README.md:118` | 60 | not generated: no ledger entry |  | ctly, 48 read what the chip sends ([all 60](heldout/sigrok_list/README.m |
+| `README.md:119` | 239 | marked | `sub_reg_runs` | / Does it pass its tests? / 239 simulation runs with 1473 tes |
+| `README.md:119` | 1473 | marked | `sub_reg_tests` | s its tests? / 239 simulation runs with 1473 tests: none fail, 38 are skip |
+| `README.md:119` | 38 | marked | `sub_reg_skip` | lation runs with 1473 tests: none fail, 38 are skipped for stated reason |
+| `README.md:120` | 477 | marked | `sub_controls_caught` | ld the tests notice a mistake? / We put 477 errors, one at a time, into c |
+| `README.md:120` | 30 | not generated: no ledger entry |  | e the firmware was written: they caught 30 of 46 planted errors, and tes |
+| `README.md:120` | 46 | not generated: no ledger entry |  | firmware was written: they caught 30 of 46 planted errors, and tests tha |
+| `README.md:120` | 16 | not generated: no ledger entry |  | came with the firmware caught the other 16 ([list](heldout/planted_bugs_ |
+| `README.md:121` | 130 | not generated: no ledger entry |  | oes it run in hardware? / The inputs of 130 simulated tests were played i |
+| `README.md:121` | 94 | not generated: no ledger entry |  | played into the circuit in an FPGA. For 94 of them an outside decoder, s |
+| `README.md:121` | 36 | not generated: no ledger entry |  | utputs what the test expects. The other 36 have no such decoder; their o |
+| `README.md:121` | 50 | not generated: no ledger entry |  |  edge was more than one clock off. Then 50 more firmware tests were repl |
+| `README.md:121` | 45 | not generated: no ledger entry |  | mware tests were replayed the same way: 45 gave the simulated outputs in |
+| `README.md:121` | 5 | not generated: no ledger entry |  | lated outputs in two runs. In the other 5 the chip and the test side dr |
+| `README.md:122` | 63 | marked | `nonint_controls` |  the proofs: the first proof caught all 63 (51 of 57 in [its first run]( |
+| `README.md:122` | 51 | not generated: no ledger entry |  |  proofs: the first proof caught all 63 (51 of 57 in [its first run](evid |
+| `README.md:122` | 57 | not generated: no ledger entry |  | s: the first proof caught all 63 (51 of 57 in [its first run](evidence/n |
+| `README.md:122` | 77 | marked | `sub_formal_planted` | -fault)), seven other proof scripts all 77, and the netlist proof 12 of  |
+| `README.md:122` | 12 | not generated: no ledger entry |  | f scripts all 77, and the netlist proof 12 of 14 ([the last two](docs/ve |
+| `README.md:122` | 14 | not generated: no ledger entry |  | pts all 77, and the netlist proof 12 of 14 ([the last two](docs/verifica |
+| `README.md:123` | 50 | not generated: no ledger entry |  | oes it fit? / 8x4 Tiny Tapeout tiles at 50 MHz, 81 % of the area filled. |
+| `README.md:123` | 81 | ledger mention (derived) | `fin_utilization_pct` | it? / 8x4 Tiny Tapeout tiles at 50 MHz, 81 % of the area filled. Timing  |
+| `README.md:124` | 236 | marked | `ots_proofs` | e plans written before the runs? / Yes: 236 files carry an OpenTimestamps |
+| `README.md:133` | 80 | not generated: no ledger entry |  | ide the Zynq device. It also exchanged [80 frames](evidence/board_ps_can |
+| `README.md:133` | 256 | not generated: no ledger entry |  | or, and served the I2C controller as a [256-byte EEPROM](evidence/board_p |
+| `README.md:133` | 100 | not generated: no ledger entry |  | 2_add1_27f8cb46_20261225/summary.md) at 100 and 400 kHz. Its other protoc |
+| `README.md:133` | 400 | not generated: no ledger entry |  | 7f8cb46_20261225/summary.md) at 100 and 400 kHz. Its other protocols ran  |
+| `README.md:138` | 8 | not generated: no ledger entry |  | - An 8-hour board run of an earlier  |
+| `README.md:138` | 31 | marked | `sub_soak_fail_min` | run of an earlier version stopped after 31 minutes: a read of an STM32F4 |
+| `README.md:138` | 8 | not generated: no ledger entry |  |  cause. The submitted version passed an 8-hour run of six tests in a lo |
+| `README.md:139` | 20 | not generated: no ledger entry |  | e of the two USB pins of the board rose 20 to 40 ns late, where one bit  |
+| `README.md:139` | 40 | not generated: no ledger entry |  | he two USB pins of the board rose 20 to 40 ns late, where one bit lasts  |
+| `README.md:139` | 83 | not generated: no ledger entry |  | e 20 to 40 ns late, where one bit lasts 83 ns ([record](evidence/board_u |
+| `README.md:140` | 1.22 | ledger mention (derived) | `fin_sdf_usbpb_slow_next_ns` |  edge, placed by the delay lines, lands 1.22 ns from its ideal time, and o |
+| `README.md:140` | 1.0 | not generated: no ledger entry |  | s from its ideal time, and our limit is 1.0 ns. The USB standard allows 3 |
+| `README.md:140` | 3.5 | not generated: no ledger entry |  | imit is 1.0 ns. The USB standard allows 3.5 ns for a full-speed device ([ |
+| `README.md:141` | 2 | not generated: no ledger entry |  |  made from another wiring, was wrong by 2 to 6 steps at its ends ([reco |
+| `README.md:141` | 6 | not generated: no ledger entry |  |  from another wiring, was wrong by 2 to 6 steps at its ends ([record](e |
+| `README.md:142` | 0.35 | not generated: no ledger entry |  | on, a clock that now and then stops for 0.35 us inside a transfer gave a w |
+| `README.md:178` | 2.0 | not generated: no ledger entry |  |  repository is under the Apache License 2.0 (the file `LICENSE`). \ Third |
 | `docs/overview.md:83` | 239 | not generated: no ledger entry |  | ` of v4) every run of this tree passes: 239 runs, 1,473 tests, 1,435 pass |
 | `docs/overview.md:83` | 1,473 | not generated: no ledger entry |  | very run of this tree passes: 239 runs, 1,473 tests, 1,435 pass, none fail, |
 | `docs/overview.md:83` | 1,435 | not generated: no ledger entry |  | his tree passes: 239 runs, 1,473 tests, 1,435 pass, none fail, 38 skipped,  |
@@ -185,6 +217,7 @@ States:
 | `docs/overview.md:86` | 751 | not generated: no ledger entry |  | he launcher gave the same answers, with 751 words instead of 274 ([eviden |
 | `docs/overview.md:86` | 274 | not generated: no ledger entry |  | same answers, with 751 words instead of 274 ([evidence](../evidence/board |
 | `docs/overview.md:86` | 72 | not generated: no ledger entry |  | d_ps_spi_v2_27f8cb46_20261225)), I2C at 72 SCL rates ([evidence](../evid |
+| `docs/overview.md:86` | 72 | not generated: no ledger entry |  | gainst an STM32G474's I2C controller at 72 settings, [evidence](../evide |
 | `docs/overview.md:86` | 72 | not generated: no ledger entry |  |  from the acknowledge bit alone, CAN at 72 settings: the read point, the |
 | `docs/overview.md:87` | 40 | not generated: no ledger entry |  |  the same hard controllers: CAN frames, 40 of 40 at 125 and at 250 kbit/ |
 | `docs/overview.md:87` | 40 | not generated: no ledger entry |  | ame hard controllers: CAN frames, 40 of 40 at 125 and at 250 kbit/s ([ev |
@@ -242,13 +275,19 @@ States:
 | `docs/submission.md:17` | 612 | marked | `ka_false_noticed` | ed before in open trials); in the other 612 the host had sealed false num |
 | `docs/submission.md:17` | 72 | not generated: no ledger entry |  | vendor's controller and driver read, at 72 clock speeds from 101 to 379  |
 | `docs/submission.md:17` | 101 | not generated: no ledger entry |  | nd driver read, at 72 clock speeds from 101 to 379 kHz: all 7,200 answers |
-| `docs/submission.md:17` | 379 | not generated: no ledger entry |  | er read, at 72 clock speeds from 101 to 379 kHz: all 7,200 answers were w |
-| `docs/submission.md:17` | 7,200 | not generated: no ledger entry |  | 2 clock speeds from 101 to 379 kHz: all 7,200 answers were within 20 ns of  |
-| `docs/submission.md:17` | 20 | not generated: no ledger entry |  |  379 kHz: all 7,200 answers were within 20 ns of the controller's own sw |
+| `docs/submission.md:17` | 379 | not generated: no ledger entry |  | er read, at 72 clock speeds from 101 to 379 kHz: all 7,200 answers for th |
+| `docs/submission.md:17` | 7,200 | not generated: no ledger entry |  | 2 clock speeds from 101 to 379 kHz: all 7,200 answers for the early end of  |
+| `docs/submission.md:17` | 20 | not generated: no ledger entry |  | lls the moment of the read, were within 20 ns of the controller's own sw |
+| `docs/submission.md:17` | 72 | not generated: no ledger entry |  |  the two ends of a different window, at 72 settings from 115 to 355 kHz  |
+| `docs/submission.md:17` | 115 | not generated: no ledger entry |  | a different window, at 72 settings from 115 to 355 kHz ([evidence](../evi |
+| `docs/submission.md:17` | 355 | not generated: no ledger entry |  | rent window, at 72 settings from 115 to 355 kHz ([evidence](../evidence/b |
 | `docs/submission.md:17` | 72 | not generated: no ledger entry |  | nd when a vendor's controller reads, at 72 settings from 103 to 335 kbit |
 | `docs/submission.md:17` | 103 | not generated: no ledger entry |  | s controller reads, at 72 settings from 103 to 335 kbit/s ([evidence](../ |
 | `docs/submission.md:17` | 335 | not generated: no ledger entry |  | oller reads, at 72 settings from 103 to 335 kbit/s ([evidence](../evidenc |
 | `docs/submission.md:18` | 14 | marked | `heldout_drawn_r3_r4` | s a new program, not new hardware / The 14 protocols of two draws by lot |
+| `docs/submission.md:18` | 60 | not generated: no ledger entry |  | ware. From a list that is not ours, the 60 decoders of sigrok that read  |
+| `docs/submission.md:18` | 48 | not generated: no ledger entry |  | ers of sigrok that read wires directly, 48 read what the chip sends. / [ |
+| `docs/submission.md:18` | 60 | not generated: no ledger entry |  | /README.md](../heldout/README.md), [the 60 decoders](../heldout/sigrok_l |
 | `docs/submission.md:20` | 63 | marked | `nonint_controls` | t a depth bound for all four harts; its 63 controls were all caught. / [ |
 | `docs/submission.md:22` | 10 | not generated: no ledger entry |  | ly, and its layout passes too: precheck 10 of 10, gate-level test 19 of  |
 | `docs/submission.md:22` | 10 | not generated: no ledger entry |  | d its layout passes too: precheck 10 of 10, gate-level test 19 of 19. /  |
@@ -274,9 +313,14 @@ States:
 | `docs/submission.md:47` | 78.8 | marked | `cov_toggle_pct` | gression of record: line 90.5 %, toggle 78.8 % of the RTL in `src/`, and n |
 | `docs/submission_details.md:17` | 50 | not generated: no ledger entry |  | ormal, every input), **board** (FPGA at 50 MHz), **gate level** (simulat |
 | `docs/submission_details.md:21` | 14 | not generated: no ledger entry |  | col is a new program, not new hardware: 14 protocols, drawn by lot from  |
-| `docs/submission_details.md:21` | 28 | not generated: no ledger entry |  | 4 protocols, drawn by lot from lists of 28 and 20 candidates after the R |
-| `docs/submission_details.md:21` | 20 | ledger mention (derived) | `heldout_candidates_r4` | cols, drawn by lot from lists of 28 and 20 candidates after the RTL was  |
-| `docs/submission_details.md:21` | 110 | not generated: no ledger entry |  | ors in the firmware). Before the draws, 110 firmware files were added wit |
+| `docs/submission_details.md:21` | 28 | not generated: no ledger entry |  | cols, drawn by lot from our own list of 28 candidates after the RTL was  |
+| `docs/submission_details.md:21` | 8 | not generated: no ledger entry |  | 28 candidates after the RTL was frozen (8 at first, later 6 of the 20 t |
+| `docs/submission_details.md:21` | 6 | not generated: no ledger entry |  | r the RTL was frozen (8 at first, later 6 of the 20 that were left), we |
+| `docs/submission_details.md:21` | 20 | ledger mention (derived) | `heldout_candidates_r4` |  was frozen (8 at first, later 6 of the 20 that were left), were all wri |
+| `docs/submission_details.md:21` | 60 | not generated: no ledger entry |  | through errors in the firmware). Of the 60 wire-level decoders of sigrok |
+| `docs/submission_details.md:21` | 48 | not generated: no ledger entry |  | ers of sigrok, a list that is not ours, 48 read what the chip sends ([al |
+| `docs/submission_details.md:21` | 60 | not generated: no ledger entry |  | ours, 48 read what the chip sends ([all 60](../heldout/sigrok_list/READM |
+| `docs/submission_details.md:21` | 110 | not generated: no ledger entry |  | rok_list/README.md)). Before the draws, 110 firmware files were added wit |
 | `docs/submission_details.md:21` | 110 | not generated: no ledger entry |  | .v` unchanged / RTL simulation; for the 110 files, history / the draws: v |
 | `docs/submission_details.md:21` | 110 | not generated: no ledger entry |  | nd v2, and again the RTL in `src/`; the 110 files: the 512-word design /  |
 | `docs/submission_details.md:21` | 512 | not generated: no ledger entry |  | n the RTL in `src/`; the 110 files: the 512-word design / [flexibility.md |
@@ -312,6 +356,12 @@ States:
 | `docs/submission_details.md:24` | 72 | not generated: no ledger entry |  | I2C controller, 100 searches at each of 72 SCL rates from 101 to 379 kHz |
 | `docs/submission_details.md:24` | 101 | not generated: no ledger entry |  | 0 searches at each of 72 SCL rates from 101 to 379 kHz, every end within  |
 | `docs/submission_details.md:24` | 379 | not generated: no ledger entry |  | hes at each of 72 SCL rates from 101 to 379 kHz, every end within one clo |
+| `docs/submission_details.md:24` | 72 | not generated: no ledger entry |  |  of an STM32G474 under our own program, 72 settings from 115 to 355 kHz: |
+| `docs/submission_details.md:24` | 115 | not generated: no ledger entry |  | under our own program, 72 settings from 115 to 355 kHz: in 2,863 of 2,880 |
+| `docs/submission_details.md:24` | 355 | not generated: no ledger entry |  | ur own program, 72 settings from 115 to 355 kHz: in 2,863 of 2,880 search |
+| `docs/submission_details.md:24` | 2,863 | not generated: no ledger entry |  | am, 72 settings from 115 to 355 kHz: in 2,863 of 2,880 searches the ends we |
+| `docs/submission_details.md:24` | 2,880 | not generated: no ledger entry |  | ttings from 115 to 355 kHz: in 2,863 of 2,880 searches the ends were within |
+| `docs/submission_details.md:24` | 17 | not generated: no ledger entry |  |  the host's own sweep, and in the other 17 within two ([evidence](../evi |
 | `docs/submission_details.md:24` | 100 | not generated: no ledger entry |  | N controller reads the acknowledge bit, 100 searches at each of 72 settin |
 | `docs/submission_details.md:24` | 72 | not generated: no ledger entry |  | cknowledge bit, 100 searches at each of 72 settings from 103 to 335 kbit |
 | `docs/submission_details.md:24` | 103 | not generated: no ledger entry |  | 00 searches at each of 72 settings from 103 to 335 kbit/s, every answer w |
@@ -486,6 +536,7 @@ States:
 | `docs/submission_details.md:55` | 1.220 | not generated: no ledger entry |  | edge test exceeds its own 1.0 ns bound (1.220 ns, [the last verification of |
 | `docs/submission_details.md:55` | 51045212783 | not generated: no ledger entry |  | -of-v4-16-items)). v2: the official run 51045212783 made the same layout as its l |
 | `docs/submission_details.md:56` | 72 | not generated: no ledger entry |  | I2C, against its hard I2C controller at 72 SCL rates (`I2C_WINDOW_JUDGE  |
+| `docs/submission_details.md:56` | 72 | not generated: no ledger entry |  | gainst an STM32G474's I2C controller at 72 settings (bit `c16c4d8b`, `I2 |
 | `docs/submission_details.md:56` | 72 | not generated: no ledger entry |  | f that device's hard CAN controller, at 72 settings (`CAN_SP_JUDGE PASS` |
 | `docs/submission_details.md:56` | 40 | not generated: no ledger entry |  | 261225)), and exchanged frames with it, 40 of 40 at 125 and at 250 kbit/ |
 | `docs/submission_details.md:56` | 40 | not generated: no ledger entry |  | )), and exchanged frames with it, 40 of 40 at 125 and at 250 kbit/s ([ev |
@@ -602,6 +653,9 @@ States:
 | `docs/submission_details.md:69` | 73 | not generated: no ledger entry |  | d all 6 pass by their final runs (73 of 73 frozen tests, on the v2 RTL); |
 | `docs/submission_details.md:69` | 16 | not generated: no ledger entry |  | (73 of 73 frozen tests, on the v2 RTL); 16 of its 46 planted-bug copies  |
 | `docs/submission_details.md:69` | 46 | not generated: no ledger entry |  | frozen tests, on the v2 RTL); 16 of its 46 planted-bug copies were caugh |
+| `docs/submission_details.md:69` | 60 | not generated: no ledger entry |  | he list of both draws is ours. sigrok's 60 wire-level decoders are not:  |
+| `docs/submission_details.md:69` | 48 | not generated: no ledger entry |  | igrok's 60 wire-level decoders are not: 48 of them read what the chip se |
+| `docs/submission_details.md:69` | 60 | not generated: no ledger entry |  | n and one with its time shortened ([all 60](../heldout/sigrok_list/READM |
 | `docs/submission_details.md:70` | 44219377734 | not generated: no ledger entry |  | w ran on the two-core RTL: F5t-d66 (run 44219377734), `2ad37f2` (run 44310801964) |
 | `docs/submission_details.md:70` | 44310801964 | not generated: no ledger entry |  | t-d66 (run 44219377734), `2ad37f2` (run 44310801964), `c74b3267` (run 44417614871 |
 | `docs/submission_details.md:70` | 44417614871 | not generated: no ledger entry |  | 7f2` (run 44310801964), `c74b3267` (run 44417614871) and `333edc3a` (run 44564070 |

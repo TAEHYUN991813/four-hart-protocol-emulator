@@ -1,0 +1,62 @@
+; 심은 오류: tlc5620.pe 에서 8비트 코드를 LSB 먼저 보냄(데이터시트는 MSB 먼저)
+; Source: Texas Instruments TLC5620 datasheet SLAS081E (rev. 11/2001), data interface:
+; with LOAD high, DATA shifts in on each falling CLK edge, MSB first: A1, A0, RNG, D7..D0;
+; LOAD pulsed low moves the word to the DAC A1 A0; with LDAC low the output updates when
+; LOAD goes low, with LDAC high later when LDAC is pulsed low. CLK at most 1 MHz,
+; tsu(DATA-CLK) 50 ns, tv(DATA-CLK) 50 ns, tsu(CLK-LOAD) 50 ns, tsu(LOAD-CLK) 50 ns,
+; tw(LOAD) 250 ns, tw(LDAC) 250 ns.
+; Pins: P0 = CLK (idles high), P1 = DATA, P2 = LOAD (idles high), P3 = LDAC (idles low).
+; Host bytes: a command byte, bits 7:5 = A1 A0 RNG, bit 0 = 1: keep LDAC high (register
+; only), bit 1 = 1: no word, pulse LDAC (high, then low: all outputs update); a word
+; command is followed by the 8-bit code.
+; Timing: HALF = 13 ticks (520 ns) per CLK half: 961.5 kHz; LOAD low 520 ns, LDAC high
+; 1040 ns before its falling edge.
+.equ CLK, 0
+.equ DATA, 1
+.equ LOAD, 2
+.equ LDAC, 3
+.equ HALF, 13
+
+        low LDAC
+        low DATA
+        high LOAD
+        high CLK
+next:   rxb r0
+        tset HALF               ; the wait for the host lies outside the period
+        mov r1, r0
+        ldi r2, 2
+        and r1, r2
+        jz word
+        high LDAC
+        twait
+        twait
+        low LDAC
+        jmp next
+word:   rxb r3
+        tset HALF
+        mov r1, r0
+        ldi r2, 1
+        and r1, r2
+        jz w1
+        high LDAC
+        jmp w2
+w1:     low LDAC
+w2:     ldi r1, 3
+b1:     shout r0, DATA
+        twait
+        low CLK
+        twait
+        high CLK
+        djnz r1, b1
+        ldi r1, 8
+b2:     shout.lsb r3, DATA
+        twait
+        low CLK
+        twait
+        high CLK
+        djnz r1, b2
+        twait
+        low LOAD
+        twait
+        high LOAD
+        jmp next

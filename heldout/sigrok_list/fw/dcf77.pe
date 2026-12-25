@@ -1,0 +1,165 @@
+; DCF77 시각 부호 송신: 매 초 시작에 100 ms(0) 또는 200 ms(1) 펄스를 내고 59 초에는 펄스를 빼 분 표시를 하며, 분마다 BCD 시각과 짝수 패리티로 프레임을 새로 만드는 펌웨어
+; Source: PTB, "DCF77 time code" description (time code bits 0 to 58): every second
+; begins with a reduction of the carrier of 0.1 s (bit 0) or 0.2 s (bit 1); second 59 has
+; no reduction (minute mark). Bit 0 = 0 (start of minute), 1-14 civil warning/weather
+; bits, 15 call bit, 16 A1 (summer time announcement), 17 Z1 (CEST), 18 Z2 (CET), 19 A2
+; (leap second announcement), 20 = 1 (start of time), 21-27 minute BCD (1, 2, 4, 8, 10, 20,
+; 40), 28 P1 even parity over 21-28, 29-34 hour BCD, 35 P2 over 29-35, 36-41 day of month,
+; 42-44 day of week (1 = Monday), 45-49 month, 50-57 year in century, 58 P3 even parity
+; over 36-58; every field LSB first. The frame sent in minute M carries the time M.
+; P0 = DCF output, push-pull: high = carrier reduced (the output of a receiver module).
+; Data memory (DATA_W before the run, BCD): 0x00 minute, 0x01 hour, 0x02 day, 0x03 day of
+; week, 0x04 month, 0x05 year, 0x06 bits 15-19 in bits 0-4, 0x07 READY and 0x08 NEED
+; (write 0). Hart 0 sends, hart 1 builds the 59 bits of the frame into 0xA0-0xDA (one
+; byte per bit) and, when hart 0 asks during second 58/59, adds one minute (minute and
+; hour; the date is not advanced at midnight) and builds the next frame.
+; Time base: a second is UPS units of U ticks x 2^TPRE. Real time: U = 31250, TPRE = 4,
+; UPS = 50 (20 ms units). The default (U = 20, TPRE = 0) runs 25000 times faster than
+; real time: a second is 40 us, a reduction of 0.1 s is 4 us.
+; Hart 0 starts with the pulse of second 58 of the minute before (its bit 58 = this
+; frame's bit 58, the date being the same), so that a receiver sees the minute mark
+; before the first whole frame.
+.equ DCF, 0
+.equ U, 20
+.equ TPRE, 0
+.equ UPS, 50              ; units per second
+.equ NP0, 5               ; units of a 0 (0.1 s)
+.equ NP1, 10              ; units of a 1 (0.2 s)
+.equ MIN, 0x00
+.equ HOUR, 0x01
+.equ DAY, 0x02
+.equ DOW, 0x03
+.equ MON, 0x04
+.equ YEAR, 0x05
+.equ FLAGS, 0x06
+.equ READY, 0x07
+.equ NEED, 0x08
+.equ BUF, 0xA0
+
+; ---- hart 0: send. r1 bit pointer, r3 bits left, r5 units of the pulse, r6 counter,
+; r7 units left of the second before.
+        low DCF
+w0:     ld r0, READY          ; wait for the first frame
+        test r0, r0
+        jz w0
+        tpre TPRE
+        tset U
+        ldi r1, BUF+58        ; second 58 of the minute before
+        ldi r3, 1
+        ldi r7, 1
+        call tx
+        jmp mark
+frame:  ldi r1, BUF
+        ldi r3, 59
+        call tx
+        ldi r0, 1             ; hart 1: the next minute
+        st r0, NEED
+mark:   mov r6, r7            ; the rest of second 58
+m1:     twait
+        djnz r6, m1
+        ldi r7, UPS           ; second 59: no pulse
+        jmp frame
+
+; Send r3 bits from r1. Every edge is 2 instructions after the twait that ends a unit.
+tx:     ld r0, [r1]
+        ldi r5, NP0
+        test r0, r0
+        jz t0
+        ldi r5, NP1
+t0:     mov r6, r7
+t1:     twait
+        djnz r6, t1
+        high DCF
+        mov r6, r5
+t2:     twait
+        djnz r6, t2
+        low DCF
+        ldi r7, UPS
+        sub r7, r5
+        addi r1, 1
+        djnz r3, tx
+        ret
+
+; ---- hart 1: build. r1 write pointer, r2 bit count, r4 field, r6 parity.
+hart1:  ldi r1, BUF
+        ldi r4, 0             ; bit 0 and bits 1-14
+        ldi r2, 15
+        call put
+        ld r4, FLAGS          ; bits 15-19
+        ldi r2, 5
+        call put
+        ldi r4, 1             ; bit 20
+        ldi r2, 1
+        call put
+        ldi r6, 0
+        ld r4, MIN
+        ldi r2, 7
+        call put
+        mov r4, r6            ; P1
+        ldi r2, 1
+        call put
+        ldi r6, 0
+        ld r4, HOUR
+        ldi r2, 6
+        call put
+        mov r4, r6            ; P2
+        ldi r2, 1
+        call put
+        ldi r6, 0
+        ld r4, DAY
+        ldi r2, 6
+        call put
+        ld r4, DOW
+        ldi r2, 3
+        call put
+        ld r4, MON
+        ldi r2, 5
+        call put
+        ld r4, YEAR
+        ldi r2, 8
+        call put
+        mov r4, r6            ; P3
+        ldi r2, 1
+        call put
+        ldi r0, 0
+        st r0, NEED
+        ldi r0, 1
+        st r0, READY
+h1w:    ld r0, NEED
+        test r0, r0
+        jz h1w
+        ld r0, MIN            ; one minute later, BCD
+        call inc
+        cmpi r0, 0x60
+        jnz h1m
+        ldi r0, 0
+        st r0, MIN
+        ld r0, HOUR
+        call inc
+        cmpi r0, 0x24
+        jnz h1h
+        ldi r0, 0
+h1h:    st r0, HOUR
+        jmp hart1
+h1m:    st r0, MIN
+        jmp hart1
+
+; Append the low r2 bits of r4, LSB first, one byte per bit; r6 ^= each bit.
+put:    ldi r0, 0
+        shr r4
+        rlc r0
+        st r0, [r1]
+        addi r1, 1
+        xor r6, r0
+        djnz r2, put
+        ret
+
+; r0 = r0 + 1 in BCD (two digits).
+inc:    addi r0, 1
+        mov r2, r0
+        ldi r4, 0x0F
+        and r2, r4
+        cmpi r2, 10
+        jnz inc1
+        addi r0, 6
+inc1:   ret

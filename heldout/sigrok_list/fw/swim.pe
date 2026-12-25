@@ -1,0 +1,250 @@
+; STM8 SWIM 디버거(호스트) 쪽: 진입 순서와 동기 프레임 확인, 저속 비트(22 SWIM 클럭)로 명령·데이터 프레임을 보내고 대상의 ACK 와 읽기 바이트를 받아 호스트에 돌려주는 펌웨어
+; Source: ST UM0470 "STM8 SWIM communication protocol and debug module" (from memory of the
+; document; it was not at hand in this session): entry sequence = pulses at 1 kHz then at
+; 2 kHz on the SWIM line, after which the device sends a synchronization frame (low for
+; 128 SWIM clocks, 16 us at HSI/2 = 8 MHz); low-speed bit = 22 SWIM clocks: "0" = low 20,
+; high 2, "1" = low 2, high 20, every bit started by a falling edge of its sender; a
+; frame = start bit (0 from the host, 1 from the device), the bits MSB first (3 for a
+; command: SRST 000, ROTF 001, WOTF 010; 8 for a byte), an even parity bit over those
+; bits, then the receiver's acknowledge bit (1 = ACK, 0 = NACK).
+; P0 = SWIM, open drain (low or released; pull-up). One hart. A bit is 69 ticks (2.76 us):
+; low 63 ticks + high 6 for a 0, low 6 + high 63 for a 1 (20.2 / 1.9 SWIM clocks).
+; Host to chip (FIFO), each answered by the chip:
+;   0xE0        entry: 16 us low, 4 periods of 1 kHz (high 500 us, low 500 us), 4 of 2 kHz,
+;               release; answers 1 when the device's sync low lasts 8 to 32 us, else 0
+;   0x10 + c    command frame c (0 to 7); answers the device's acknowledge (1, 0; 2 none)
+;   0x20 b      byte frame b; answers the acknowledge
+;   0x30        receive a byte frame from the device, send ACK; answers the byte, then 1
+;               (start bit 1 and parity right) or 0
+;   0x28 b n    byte frame b (the last address byte of a ROTF), then at once n byte frames
+;               from the device as 0x30: answers the acknowledge, then n pairs
+.equ SW, 0
+.equ NRX, 0x00            ; device frames still to receive
+.equ CMDB, 0x01           ; the command byte of the frame being sent
+.equ A0, 59               ; tset values of the bit segments (see sbits)
+.equ B0, 2
+.equ A1, 2
+.equ B1, 59
+
+        rel SW
+cmd:    rxb r0
+        cmpi r0, 0xE0
+        jz entry
+        ldi r1, 1
+        st r1, NRX
+        cmpi r0, 0x30
+        jz rbyte
+        mov r1, r0
+        ldi r6, 0xF0
+        and r1, r6
+        cmpi r1, 0x10
+        jz ccmd
+        cmpi r1, 0x20
+        jnz cmd
+        st r0, CMDB
+        rxb r1                ; byte frame: start 0, b7..b0, parity
+        cmpi r0, 0x28
+        jnz cb1
+        rxb r0
+        st r0, NRX
+cb1:    mov r0, r1
+        par r0
+        ldi r6, 0
+        rrc r6                ; parity in bit 7
+        shr r6                ; bit 6
+        shr r0                ; r4 = {0, b7..b1}, C = b0
+        mov r4, r0
+        ldi r5, 0
+        rrc r5                ; r5 = {b0, 0..}
+        or r5, r6             ; r5 = {b0, p, 0..}
+        ldi r2, 10
+        jmp send
+ccmd:   ldi r6, 7             ; command frame: start 0, c2 c1 c0, parity
+        and r0, r6
+        par r0
+        ldi r6, 0
+        rlc r6                ; parity
+        shl r0
+        or r0, r6             ; {c2 c1 c0 p}
+        shl r0
+        shl r0
+        shl r0                ; {0 c2 c1 c0 p 0 0 0}
+        mov r4, r0
+        ldi r5, 0
+        ldi r2, 5
+        st r2, CMDB
+send:   call sbits
+        call rack
+        txb r3
+        ld r0, CMDB
+        cmpi r0, 0x28
+        jz rbyte
+        jmp cmd
+
+; Receive one byte frame of the device and acknowledge it.
+rbyte:  ldi r4, 0
+        ldi r5, 0
+        ldi r2, 10
+        tset 4095             ; up to 164 us for the start bit
+        waitp.to SW, 0
+        jz rnone
+rb1:    tset 31               ; sample 1.25 us after the fall
+        twait
+        shl r5
+        rlc r4
+        shin r6, SW
+        jz rb0
+        addi r5, 1
+rb0:    waitp SW, 1
+        djnz r2, rb2
+        jmp rb3
+rb2:    waitp SW, 0
+        jmp rb1
+rb3:    shr r4                ; r4 bit 0 = start bit, r5 = byte, C = parity bit
+        rrc r5
+        ldi r6, 0
+        rlc r6
+        mov r7, r4            ; start bit must be 1
+        par r5
+        ldi r1, 0
+        rlc r1
+        tset 40               ; the ACK starts after the parity bit (2.75 us)
+        twait
+        mov r3, r5
+        low SW                ; ACK = a 1: low 6 ticks, then released; the rest of
+        tset 4                ; the bit is not waited for, so the chip is ready for
+        twait                 ; the device's next start bit (a short low) at once
+        rel SW
+        txb r3
+        ldi r3, 0
+        cmpi r7, 1
+        jnz rb4
+        cmp r1, r6
+        jnz rb4
+        ldi r3, 1
+rb4:    txb r3
+        jmp rnext
+rnone:  ldi r3, 0
+        txb r3
+        txb r3
+rnext:  ld r0, NRX
+        addi r0, -1
+        st r0, NRX
+        jnz rbyte
+        jmp cmd
+
+; Send r2 bits from r4:r5, MSB first. Each bit: the low edge, the shift of the next bit
+; (2 ticks), tset/twait of the low part, the release, tset/twait of the high part,
+; djnz and jc: low = A + 4 ticks, high = B + 4 ticks, 69 ticks in all.
+sbits:  shl r5
+        rlc r4                ; C = first bit
+sbl:    jc sb1
+        low SW
+        shl r5
+        rlc r4
+        tset A0
+        twait
+        rel SW
+        tset B0
+        twait
+        djnz r2, sbl
+        ret
+sb1:    low SW
+        shl r5
+        rlc r4
+        tset A1
+        twait
+        rel SW
+        tset B1
+        twait
+        djnz r2, sbl
+        ret
+
+; The receiver's acknowledge bit into r3: 1 ACK, 0 NACK, 2 none within 164 us.
+rack:   tset 4095
+        waitp.to SW, 0
+        jz rk2
+        tset 31
+        twait
+        ldi r3, 0
+        shin r6, SW
+        jz rk1
+        ldi r3, 1
+rk1:    waitp SW, 1
+        ret
+rk2:    ldi r3, 2
+        ret
+
+; Entry sequence on a 2 us grid; every edge 3 instructions after the twait that ends its
+; wait (twait, djnz, ret), so the periods are exact.
+entry:  low SW
+        tset 50
+        ldi r5, 8             ; 16 us
+        call wu
+        rel SW
+        ldi r5, 250
+        call wu
+        low SW
+        ldi r5, 250
+        call wu
+        rel SW
+        ldi r5, 250
+        call wu
+        low SW
+        ldi r5, 250
+        call wu
+        rel SW
+        ldi r5, 250
+        call wu
+        low SW
+        ldi r5, 250
+        call wu
+        rel SW
+        ldi r5, 250
+        call wu
+        low SW
+        ldi r5, 250
+        call wu
+        rel SW                ; 2 kHz
+        ldi r5, 125
+        call wu
+        low SW
+        ldi r5, 125
+        call wu
+        rel SW
+        ldi r5, 125
+        call wu
+        low SW
+        ldi r5, 125
+        call wu
+        rel SW
+        ldi r5, 125
+        call wu
+        low SW
+        ldi r5, 125
+        call wu
+        rel SW
+        ldi r5, 125
+        call wu
+        low SW
+        ldi r5, 125
+        call wu
+        rel SW
+        ldi r3, 0             ; the sync frame: low for 8 to 32 us
+        tset 4095
+        waitp.to SW, 0
+        jz en1
+        tset 200
+        waitp.to SW, 1
+        jnz en1               ; high again before 8 us
+        tset 600
+        waitp.to SW, 1
+        jz en1                ; still low after 32 us
+        ldi r3, 1
+en1:    txb r3
+        jmp cmd
+
+; Wait r5 periods of 2 us.
+wu:     twait
+        djnz r5, wu
+        ret

@@ -1,0 +1,104 @@
+; Renesas AUD 분기 추적 출력 흉내: 분기 목적 주소를 앞 주소와 달라진 아래 비트만(4/8/16/32 비트) AUDATA 니블로 내보내는 펌웨어
+; Pins: P0 = AUDCK (runs all the time), P1 = nAUDSYNC, P2..P5 = AUDATA0..AUDATA3.
+; Branch trace output (AUD of the SH-2E/SH-3/H8S hardware manuals): while idle, AUDSYNC = 1 and
+; AUDATA = 0011. For a branch, one AUDCK cycle with AUDSYNC = 1 carries the output command
+; 1000 / 1001 / 1010 / 1011 (4, 8, 16 or 32 address bits follow), then AUDSYNC = 0 and the
+; destination address nibbles, lowest first. Only the lower bits that differ from the
+; previous destination are sent (the debugger keeps the upper bits).
+; Data and AUDSYNC change after falling AUDCK; the debugger samples on rising AUDCK.
+; Data memory: byte 0 = number of addresses, from byte 1 four bytes each, low byte first;
+; bytes 28..31 = the previous fully output address (0 at the start; at most 6 addresses).
+; HALF = 14 ticks (560 ns): AUDCK 893 kHz.
+.equ HALF, 14
+
+        ldi r5, 0x0E            ; idle: AUDSYNC 1, AUDATA 0011, AUDCK low
+        wrp r5
+        ldi r0, 0x3F
+        woe r0
+        ld r0, 0
+        ldi r6, 1
+        ldi r4, 0x3C
+        tset HALF
+rec:    ldi r5, 0x0E
+        call out
+        mov r2, r6
+        addi r2, 3
+        ld r1, [r2]
+        ld r3, 31
+        cmp r1, r3
+        jnz n8
+        call out
+        addi r2, -1
+        ld r1, [r2]
+        ld r3, 30
+        cmp r1, r3
+        jnz n8
+        call out
+        addi r2, -1
+        ld r1, [r2]
+        ld r3, 29
+        cmp r1, r3
+        jnz n4
+        call out
+        ld r1, [r6]
+        ld r3, 28
+        xor r1, r3
+        ldi r3, 0xF0
+        and r1, r3
+        jnz n2
+        ldi r7, 1
+        ldi r5, 0x22            ; command 1000, AUDSYNC 1
+        jmp cmd
+n2:     ldi r7, 2
+        ldi r5, 0x26            ; 1001
+        jmp cmd
+n4:     ldi r7, 4
+        ldi r5, 0x2A            ; 1010
+        jmp cmd
+n8:     ldi r7, 8
+        ldi r5, 0x2E            ; 1011
+cmd:    call out
+        mov r2, r6
+nib:    ld r1, [r2]
+        mov r5, r1
+        shl r5
+        shl r5
+        and r5, r4              ; low nibble on P2..P5, AUDSYNC 0
+        call out
+        djnz r7, hn
+        jmp done
+hn:     shr r1
+        shr r1
+        and r1, r4              ; high nibble
+        mov r5, r1
+        call out
+        addi r2, 1
+        djnz r7, nib
+done:   ldi r5, 0x0E
+        call out
+        ld r1, [r6]
+        st r1, 28
+        addi r6, 1
+        ld r1, [r6]
+        st r1, 29
+        addi r6, 1
+        call out
+        ld r1, [r6]
+        st r1, 30
+        addi r6, 1
+        ld r1, [r6]
+        st r1, 31
+        addi r6, 1
+        call out
+        djnz r0, rec
+        call out
+        call out
+        halt
+
+out:    twait                   ; one AUDCK cycle with the port value r5
+        wrp r5
+        addi r5, 1
+        twait
+        wrp r5
+        addi r5, -1
+        ret

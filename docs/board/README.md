@@ -53,11 +53,27 @@ The launcher is not what makes this possible. Later the same day two chip firmwa
 SPI is not the only bus on which this works. On 2026-12-25 the chip took the place of an I2C device. The host was the hard I2C controller of the Zynq device that holds the FPGA, run by the vendor's driver as it is; both were made without any knowledge of this chip. The program on the host reads eight registers and writes them back, 48 times.
 
 - **The run:** the 72 clock speeds between 101 and 379 kHz that the driver can set and that we had not used before, 100 searches at each. The speeds, the predicted ends and the judge were time-stamped before it.
-- **The result:** all 7,200 answers were within one clock (20 ns) of what the host found when it swept the offsets itself, after the chip had answered. The host's sweep was within 0.83 clock of the rule. In 816,552 transfers none was left unacknowledged.
+- **The result:** all 7,200 answers for the early end, which tells when the controller reads, were within one clock (20 ns) of what the host found when it swept the offsets itself, after the chip had answered. The host's sweep was within 0.83 clock of the rule. The late end is within the chip's reach at the seven fastest speeds only; there both gave the same number, and at the others the chip reported it as out of reach. In 816,552 transfers none was left unacknowledged.
 - **Can it fail?** In 100 searches the host spoiled some of the values it wrote back; the chip's upper end moved to the place that this gives, each time. With the launcher left unused, the chip is an ordinary I2C device and finds no end.
-- **What it does not show:** the bus stayed inside the device, so there was no wire, no pull-up and no slow rise. Faster I2C (1 MHz) was not tried. The rule describes this controller as we measured it; we did not find it in a manual.
+- **What it does not show:** the bus stayed inside the device, so there was no wire, no pull-up and no slow rise (the next section has them). Faster I2C (1 MHz) was not tried. The rule describes this controller as we measured it; we did not find it in a manual.
 
 Evidence: [`evidence/board_i2c_window_27f8cb46_20261225`](../../evidence/board_i2c_window_27f8cb46_20261225). Firmware, simulation and board program: [`fpga/zcu104_demo/i2c_auto`](../../fpga/zcu104_demo/i2c_auto/README.md).
+
+### Another I2C host, over real wires
+
+![Left: SCL and, for two hosts, the time in which the reply may change. For the controller of the Zynq it is from the moment of one read, in the high part of SCL, to the next read. For the STM32 it is from just before the fall of SCL to its rise. Right: the early end of that time at 72 clock speeds for each host. For the Zynq it grows with the period, from 520 to 1,840 ns before the fall; for the STM32 it stays at 260 to 280 ns.](fig_i2c_two_hosts_en.png)
+
+*The same firmware on two hosts. Each square stands for all answers of the chip at one clock speed.*
+
+On 2026-12-26 the host was outside: the I2C controller of an STM32G474 microcontroller, run by our own program, with SCL and SDA on a breadboard and 1.5 kOhm pull-ups. The chip's firmware is the same but for the two pin numbers.
+
+- **The result:** 72 settings of the host's clock from 115 to 355 kHz, 40 searches at each. In 2,863 of 2,880 searches the ends were within one clock of the host's own sweep, and in the other 17 within two. The late end is within the chip's reach at 36 settings; at the others the chip reported it as out of reach in 1,440 of 1,440 searches.
+- **Another host, another window:** the Zynq's controller reads SDA once while SCL is high, and nothing else matters. This one takes no change of SDA while SCL is high: it reports a bus error and spoils the byte. It no longer does so in the last 0.26 to 0.28 us before the fall. So here the early end does not tell when the bit is read; it tells how early this host allows a change.
+- **What went wrong first:** the prediction taken over from the Zynq did not fit this host. Two short measurements showed how it behaves. Then the settings, the predicted ends and the judge were time-stamped, and the run was made once.
+- **Can it fail?** In 20 searches the host spoiled some of the values it wrote back, and the upper end moved to the place that this gives, each time. With the launcher left unused the chip finds no end.
+- **What it does not show:** no speed above 400 kHz, no Linux driver and no clock stretching. The program on the host is ours.
+
+Evidence: [`evidence/board_i2c_g474_c16c4d8b_20261226`](../../evidence/board_i2c_g474_c16c4d8b_20261226/summary.md).
 
 ## On CAN the other side needs no program
 

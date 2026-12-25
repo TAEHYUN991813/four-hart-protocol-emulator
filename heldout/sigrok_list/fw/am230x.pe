@@ -1,0 +1,83 @@
+; AM2302(DHT22) 온습도 센서의 장치 쪽: 호스트의 시작 신호를 보고 응답과 40 비트(습도, 온도, 합계)를 단선으로 내는 펌웨어
+; Source: Aosong AM2302 datasheet, single-bus communication: host start low Tbe 0.8 to 20 ms
+; (typ 1 ms), host release Tgo 20 to 200 us (typ 30) before the sensor answers, response
+; low Trel 80 us and high Treh 80 us, each bit low TLOW 50 us then high TH0 26 us (0) or
+; TH1 70 us (1), MSB first, 40 bits = humidity x10 (16 bits), temperature x10 (16 bits,
+; bit 15 = below zero), checksum = low 8 bits of the sum of the 4 bytes; end: low Ten 50 us,
+; then the line is released.
+; P0 = SDA, open drain (low or released; the host has the pull-up). One hart.
+; Data: data memory 0x00-0x03 = RH high, RH low, T high, T low (DATA_W before the run).
+; Host bytes that arrive while the bus is idle replace them in that order (4 per reading).
+; The answer is timed on a 2 us grid (tset 50 ticks): every edge comes 3 to 7 instructions
+; (120 to 280 ns) after the twait that ends its wait, so each length is a multiple of 2 us
+; within 160 ns, far inside the datasheet ranges.
+.equ SDA, 0
+.equ D0, 0x00
+.equ TSH, 0x30            ; 12500 ticks = 500 us: a shorter low is not a start
+.equ TSL, 0xD4
+
+        rel SDA
+        ldi r7, D0            ; next data byte a host byte goes to
+idle:   rxb.nb r0
+        jz look
+        st r0, [r7]
+        addi r7, 1
+        ldi r1, 3
+        and r7, r1
+        jmp idle
+look:   shin r0, SDA
+        jnz idle
+        ldi r2, TSH           ; the host pulled low: is it at least 500 us?
+        ldi r3, TSL
+        tsetr r2, r3
+        waitp.to SDA, 1
+        jnz idle              ; high again before 500 us: not a start
+        waitp SDA, 1          ; wait for the host to release
+        tset 50               ; the 2 us grid starts at the release
+        ldi r5, 15            ; Tgo 30 us
+        call wu
+        low SDA
+        ldi r5, 40            ; Trel 80 us
+        call wu
+        rel SDA
+        ldi r5, 40            ; Treh 80 us
+        ldi r1, D0
+        ld r6, [r1]           ; checksum = sum of the 4 bytes
+        addi r1, 1
+        ld r0, [r1]
+        add r6, r0
+        addi r1, 1
+        ld r0, [r1]
+        add r6, r0
+        addi r1, 1
+        ld r0, [r1]
+        add r6, r0
+        st r6, 0x04
+        call wu
+        ldi r1, D0
+        ldi r3, 5             ; 5 bytes
+byte:   ld r4, [r1]
+        ldi r2, 8
+bit:    low SDA
+        ldi r5, 25            ; TLOW 50 us
+        call wu
+        rel SDA
+        ldi r5, 13            ; TH0 26 us
+        shl r4
+        jnc b0
+        ldi r5, 35            ; TH1 70 us
+b0:     call wu
+        djnz r2, bit
+        addi r1, 1
+        djnz r3, byte
+        low SDA
+        ldi r5, 25            ; Ten 50 us
+        call wu
+        rel SDA
+        ldi r7, D0
+        jmp idle
+
+; Wait r5 periods of 2 us.
+wu:     twait
+        djnz r5, wu
+        ret

@@ -1,0 +1,56 @@
+; TDM 송신기의 심은 오류판: 데이터 바이트를 LSB 먼저 내보냄(시험이 잡아야 함)
+; Source: TI PCM3168A datasheet SBAS452A, Figure 52 (24-bit TDM format, I2S mode: the MSB
+; of Ch 1 one BCK after the LRCK rising edge; 8 slots of 32 BCKs, data MSB first, 24 bits
+; left in each slot), 8.10 (slave mode: LRCK high at least one BCK cycle, LRCK and DIN
+; set-up and hold 10 ns to rising BCK, BCKDA high and low at least 15 ns).
+; Pins: P0 = BCK (idles low), P1 = LRCK (frame sync), P2 = DIN. DIN and LRCK change one
+; tick after falling BCK; the codec samples on rising BCK. The 8 bits after each 24-bit
+; word are 0. Between frames the LRCK bit lies on the last bit of slot 8.
+; Data memory bytes 0xA0..0xCF (load/store addresses): two frames x eight slots x three bytes, high byte first.
+; HALF = 8 ticks (320 ns): BCK 1.5625 MHz, 256 BCK per frame (6.1 kHz frames).
+.equ BCLK, 0
+.equ FS, 1
+.equ DATA, 2
+.equ HALF, 8
+
+        low BCLK
+        low FS
+        low DATA
+        ldi r6, 0xA0
+        ldi r7, 16              ; slots left (2 frames x 8)
+        tset HALF
+        twait
+        high FS                 ; lead bit: frame sync of frame 1, data 0
+        twait
+        high BCLK
+slot:   ldi r4, 3
+byte:   ld r0, [r6]
+        addi r6, 1
+        ldi r2, 8
+bit:    twait
+        low BCLK
+        shout.lsb r0, DATA
+        low FS
+        twait
+        high BCLK
+        djnz r2, bit
+        djnz r4, byte
+        ldi r2, 7
+pad:    twait
+        low BCLK
+        low DATA
+        twait
+        high BCLK
+        djnz r2, pad
+        cmpi r7, 9              ; slot 8 of frame 1: sync of frame 2 on the last bit
+        twait                   ; last bit of the slot
+        low BCLK
+        jnz nofs
+        high FS                 ; third instruction after twait, as low FS below: 640 ns high
+nofs:   low DATA
+        twait
+        high BCLK
+        djnz r7, slot
+        twait
+        low BCLK
+        halt

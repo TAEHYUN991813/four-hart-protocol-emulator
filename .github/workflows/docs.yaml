@@ -42,7 +42,7 @@ jobs:
         run: python3 tools/readme_numbers.py check -q
 
       - name: Controls of the three document checkers (planted errors in a copy of README, docs and a raw file must fail)
-        run: python3 tools/doc_controls.py
+        run: python3 tools/doc_controls.py --jobs 4
 
       - name: Evidence hashes and regression summaries
         run: python3 tools/evidence_check.py check

@@ -3,6 +3,7 @@
 """Controls for the document checkers: planted errors in a copy of the real documents.
 
     doc_controls.py            run every control, exit 1 if one is not caught
+    doc_controls.py --jobs N   the same with N copies of the tree side by side
 
 The two controls in NEED_HISTORY plant errors that tools/doclinks.py can only see with the
 development history (doclinks.history_complete). Before any control runs, that function is
@@ -22,6 +23,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from queue import Queue
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -128,38 +131,58 @@ def run(checker, root):
     return p.returncode == 0, last
 
 
+def put(path, text):
+    """Write a new file in place of the old one: the copies share their files by hard links."""
+    os.remove(path)
+    open(path, "w", encoding="utf8").write(text)
+
+
+def control(item, copies):
+    """Plant one error in a free copy, run its checker, put the document back: (line to print, missed)."""
+    name, rel, old, new, checker = item
+    root = copies.get()
+    try:
+        path = os.path.join(root, rel)
+        text = open(path, encoding="utf8").read()
+        planted = plant(text, old, new)
+        if planted is None:
+            return f"NOT APPLIED  {name}: '{old}' does not occur exactly once in {rel}", 1
+        put(path, planted)
+        passed, last = run(checker, root)
+        put(path, text)
+        return f"{'caught' if not passed else 'MISSED'}  {name} ({checker}: {last})", int(passed)
+    finally:
+        copies.put(root)
+
+
 def main():
+    jobs = int(sys.argv[sys.argv.index("--jobs") + 1]) if "--jobs" in sys.argv else 1
     tmp = tempfile.mkdtemp(prefix="doc_controls_")
     try:
         clean = os.path.join(tmp, "clean")
         tree_copy(clean)
         ok = True
-        for checker in ("ledger", "doclinks", "numbers"):
-            passed, last = run(checker, clean)
-            print(f"clean copy, {checker}: {'PASS' if passed else 'FAIL'} ({last})")
-            ok &= passed
+        with ThreadPoolExecutor(jobs) as pool:
+            checkers = ("ledger", "doclinks", "numbers")
+            for checker, (passed, last) in zip(checkers, pool.map(lambda c: run(c, clean), checkers)):
+                print(f"clean copy, {checker}: {'PASS' if passed else 'FAIL'} ({last})")
+                ok &= passed
         if not ok:
             print("DOC_CONTROLS FAIL (the clean copy does not pass)")
             return 1
+        copies = Queue()
+        copies.put(clean)
+        for k in range(1, jobs):
+            copies.put(shutil.copytree(clean, os.path.join(tmp, f"copy{k}"), symlinks=True, copy_function=os.link))
         missed = 0
         history = doclinks.history_complete(ROOT)          # decided before any control runs
         not_run = [] if history else list(NEED_HISTORY)
-        for name, rel, old, new, checker in CONTROLS:
-            if name in not_run:
-                print(f"NOT RUN  {name}: needs the development history (doclinks.history_complete is False here)")
-                continue
-            path = os.path.join(clean, rel)
-            text = open(path, encoding="utf8").read()
-            planted = plant(text, old, new)
-            if planted is None:
-                print(f"NOT APPLIED  {name}: '{old}' does not occur exactly once in {rel}")
-                missed += 1
-                continue
-            open(path, "w", encoding="utf8").write(planted)
-            passed, last = run(checker, clean)
-            open(path, "w", encoding="utf8").write(text)
-            print(f"{'caught' if not passed else 'MISSED'}  {name} ({checker}: {last})")
-            missed += passed
+        for name in not_run:
+            print(f"NOT RUN  {name}: needs the development history (doclinks.history_complete is False here)")
+        with ThreadPoolExecutor(jobs) as pool:
+            for line, miss in pool.map(lambda c: control(c, copies), [c for c in CONTROLS if c[0] not in not_run]):
+                print(line, flush=True)
+                missed += miss
         n = len(CONTROLS) - len(not_run)
         tail = f"; {len(not_run)} need the development history, not run" if not_run else ""
         print(f"DOC_CONTROLS {'PASS' if missed == 0 else 'FAIL'} ({n - missed} of {n} planted errors caught{tail})")
