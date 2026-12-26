@@ -774,6 +774,13 @@ wrapper [calculated: about 6.25 MHz standard and 12.5 MHz `early` instead of the
 chip clock: the next bit 62 to 80 ns after the sample edge, both directions right at 9 MHz
 with `early`, MISO one bit late at 18 MHz [measured, `fpga/zcu104_demo/su_spi_slave`]; on the
 FPGA board 9 MHz with `early` right 260 of 260 times ([evidence](../evidence/board_su_spi_device_0eeefc8d_20261122)).
+The submitted RTL met the SPI unit of the same microcontroller on 2026-12-26, with 220 Ohm in the lines:
+modes 0 to 3 with `early`, right in 960 transfers at 1.125 and 2.25 MHz, each closed by a CRC-8 that
+the unit checked in hardware ([evidence](../evidence/board_g474_units_c16c4d8b_20261226/summary.md)). At 4.5 MHz, in a run before the registration, modes 0 and 3 were
+right, and in modes 1 and 2 the microcontroller read 8 of 60 answers wrong. As controller the Protocol Block sent 8,000 transfers
+of 16 bytes in modes 2 and 3 at 500 kHz and 1 MHz to the serial unit of that microcontroller, and
+every byte was right in both directions. With a clock that rests low (modes 0 and 1) this bench cannot
+tell: our board script reloads the chip between two transfers, and the released clock line then rises.
 
 ### Chip tests (`test/test_su_chip.py`)
 
@@ -1066,14 +1073,10 @@ With RS_WR off, a period shorter than the count so far gives its first pulse onl
 
 
 
-Between frames (after `t_end`, not `act`) pe_pblock drives the lanes with `p_val` instead of
-`pv_end` while `p_drv` is high (the pad rule stays in pe_pblock), and holds a frame start
-(`start_m`) while `p_hold` is high. The old transmitter's count was 0 in the first clock of
-the fixed-lane tail after a frame; with RS_TX this module's count is 0 in the clock after
-`tx_end`. If `tx_end` is the last clock of the tail (T clocks long), the first pulse after a
-frame comes T clocks later than before; to keep the old clock exactly, either pe_pblock gives
-`tx_end` in the clock before the tail (and the gap then counts from there), or the old
-timing is accepted as T clocks later (300 ns in 16 ms for the old setting).
+Between frames (not `act`) pe_pblock drives the two lanes with `p_val` while `p_drv` is high, and
+no frame starts while `p_hold` is high. `tx_end` is the last clock of a sent frame, its tail
+included. With RS_TX the count is 0 in the clock after it, so the first pulse after a frame comes
+P + 1 clocks after the last clock of the tail.
 
 ### Verification
 

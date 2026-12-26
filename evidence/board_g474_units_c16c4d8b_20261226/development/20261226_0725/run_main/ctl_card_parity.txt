@@ -1,0 +1,38 @@
+START card seed=29 rounds=1 rst_us=500 psc=17 scarcnt=2 2026-12-26 07:27:26
+CMD kstat
+ANS K_STAT cfg=0 brr=0 cr1=0x00000000 cr2=0x00000000 cr3=0x00000000 gtpr=0x00000000 isr=0x000000C0 rx=72 bit7=30 pe=0 fe=0 ne=0 ore=0 txfe=0 timeouts=0
+CMD kcfg 12856 17 2 2
+ANS K_CFG ok brr=12856 psc=17 gt=2 scarcnt=2 ck_hz=4235294 cr1=0x0000140D cr2=0x00003800 cr3=0x00040030 gtpr=0x00000211 isr=0x02600090
+WANT atr atr=3b951180014a5345303158 tck=ok hist=4a53453031 file_before=4baf44890f459baa9c78db39e76a6296 file_after=4baf44890f459baa5285db39e76a6296
+CMD kreset 500
+ANS K_ATR ok n=11 atr=3b951180014a5345303158 tck=ok hist=4a53453031 ts_ck=3004 pe=2 fe=0
+WANT case1_ins44 sw=6D00 procs=6d00 n=0 data=-
+CMD kapdu 0044000000
+ANS K_APDU ok sw=6D00 procs=6d00 n=0 data=- pe=0 fe=0
+WANT case2_read sw=9000 procs=b09000 n=4 data=aa9c78db
+CMD kapdu 00b0000704
+ANS K_APDU ok sw=9000 procs=b09000 n=4 data=aa9c78db pe=5 fe=0
+WANT case2_6c sw=9000 procs=6c03b09000 n=3 data=6a6296
+CMD kapdu 00b0000d06
+ANS K_APDU ok sw=9000 procs=6c03b09000 n=3 data=6a6296 pe=3 fe=0
+WANT case3_update sw=9000 procs=29d6609000 n=0 data=-
+CMD kapdu 00d60008025285
+ANS K_APDU ok sw=9000 procs=29d6609000 n=0 data=- pe=2 fe=0
+WANT case2_readback sw=9000 procs=b09000 n=2 data=5285
+CMD kapdu 00b0000802
+ANS K_APDU ok sw=9000 procs=b09000 n=2 data=5285 pe=3 fe=0
+WANT case4_61 sw=9000 procs=886101c09000 n=1 data=79
+CMD kapdu 008800000186
+ANS K_APDU ok sw=9000 procs=886101c09000 n=1 data=79 pe=3 fe=0
+WANT case2_get_none sw=6985 procs=6985 n=0 data=-
+CMD kapdu 00c0000004
+ANS K_APDU ok sw=6985 procs=6985 n=0 data=- pe=1 fe=0
+CMD kstat
+ANS K_STAT cfg=1 brr=12856 cr1=0x0000140D cr2=0x00003800 cr3=0x00040030 gtpr=0x00000211 isr=0x026210D0 rx=47 bit7=19 pe=19 fe=0 ne=0 ore=0 txfe=0 timeouts=0
+CMD kreset 300
+ANS K_ATR ok n=11 atr=3b951180014a5345303158 tck=ok hist=4a53453031 ts_ck=2988 pe=2 fe=0
+CMD kstat
+ANS K_STAT cfg=1 brr=12856 cr1=0x0000140D cr2=0x00003800 cr3=0x00040030 gtpr=0x00000211 isr=0x026210D0 rx=58 bit7=21 pe=21 fe=0 ne=0 ore=0 txfe=0 timeouts=0
+CMD koff
+ANS K_OFF ok
+DONE card steps 14 answers 14 missing 0

@@ -37,6 +37,8 @@ Counted again from the raw lines by a script that shares no code with the judge 
 - TSV recount/rows.tsv: 72 rows
 - RECOUNT_CAN_SP PASS J1=ok J2=ok J3=ok J4=ok J5=ok C1=ok C2=ok
 
+The two counts of single searches differ, 7062 in the judge and 7087 in the recount, because the two decoders fit the five values in different ways: the judge counts the jump width and the quantum twice and tries 8 to 25 quanta a bit, and the recount counts all five values alike and tries 4 to 25. Neither count is judged; the judged decode from the means is 72 of 72 in both.
+
 - `CURRENT before_load: VCCINT/3.3V/PLtemp/regtemp 4375 750 42065 46000 (mA, mA, raw, mC)`
 - `CURRENT after_load: VCCINT/3.3V/PLtemp/regtemp 4625 750 42109 46000 (mA, mA, raw, mC)`
 - `CLK can0_ref 46875000 Hz`

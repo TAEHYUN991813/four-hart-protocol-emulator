@@ -11,7 +11,7 @@ What was checked on this version:
 - 239 regression runs with 1,473 tests: none fail, 38 are skipped for stated reasons ([evidence](../evidence/regression_r6_8c316b21_20261225)).
 - Eight proof scripts: seven pass. The eighth checks that the two cores cannot disturb each other, but only for a limited number of clocks. A separate proof covers any number of clocks ([evidence](../evidence/noninterference_8c316b21_20261225)).
 - The netlist of the final layout is proved equivalent to these files ([overview, section 10](overview.md#10-verification)).
-- Tiny Tapeout's official flow passes on them ([evidence](../evidence/official_ci_v4_51475500121)).
+- Tiny Tapeout's official flow passes on them ([runs](../evidence/official_ci_submission_20261226)).
 
 What shows flexibility:
 
@@ -56,9 +56,9 @@ Limits:
 
 **The submitted version met outside controllers on SPI, I2C and CAN, and about two thirds of its protocols ran in FPGA tests. Every hardware result is from an FPGA; there is no silicon.**
 
-- **Controllers that are not ours.** The hard [SPI](../evidence/board_ps_spi_v2_27f8cb46_20261225/summary.md), [I2C](../evidence/board_ps_i2c_v2_add1_27f8cb46_20261225/summary.md) and [CAN](../evidence/board_ps_can_v2_27f8cb46_20261225/summary.md) controllers of the Zynq device that holds the FPGA, each run by the vendor's driver. No wire leaves the device.
-- **Real wires.** An STM32G474 with our own firmware, as SPI host ([evidence](../evidence/board_k3b_v4_c16c4d8b_20261224)) and as I2C host ([evidence](../evidence/board_i2c_g474_c16c4d8b_20261226/summary.md)).
-- **Replays.** The recorded inputs of simulated tests were played into the chip. The first 130 tests agree with the decoder or with the simulation ([evidence](../evidence/board_v4_8ead8296_20261223/summary.md)). Of 50 more, 45 gave the simulated outputs, and 5 count as failed ([README](../README.md#what-stands-behind-the-submitted-design)).
+- **Controllers that are not ours, built into the Zynq device as fixed circuits.** The [SPI](../evidence/board_ps_spi_v2_27f8cb46_20261225/summary.md), [I2C](../evidence/board_ps_i2c_v2_add1_27f8cb46_20261225/summary.md) and [CAN](../evidence/board_ps_can_v2_27f8cb46_20261225/summary.md) controllers of the Zynq device that holds the FPGA, each run by the vendor's driver. No wire leaves the device.
+- **Real wires.** An STM32G474 with our own firmware, as SPI host ([evidence](../evidence/board_k3b_v4_c16c4d8b_20261224)) and as I2C host ([evidence](../evidence/board_i2c_g474_c16c4d8b_20261226/summary.md)). Its hardware units also judged eleven protocols of the chip: UART, CAN, I2C, SMBus, SPI, LIN, smart card, DMX512, Modbus, encoder signals and a servo pulse ([evidence](../evidence/board_g474_units_c16c4d8b_20261226/summary.md)).
+- **Replays.** The recorded inputs of simulated tests were played into the chip. The first 130 tests agree with the decoder or with the simulation ([evidence](../evidence/board_v4_8ead8296_20261223/summary.md)). Of 50 more, 45 gave the simulated outputs, and 5 count as failed ([README](../README.md#how-it-was-tested)).
 - **Failed.** USB with the submitted version, twice: a PC noticed the chip as a new device and could not read it. With an earlier version, an 8-hour run stopped after 31 minutes, because a read of an STM32F446 over SWD failed. Neither cause is proved ([README](../README.md#not-done-and-what-failed)).
 - **Earlier versions** met a PC over USB, a KD240 board over CAN, a PC network card over 10BASE-T, and an STM32 over SWD and SPI ([setups](board/README.md#setups-and-screens-of-earlier-versions)).
 
@@ -67,7 +67,7 @@ No LED, sensor or PS/2 device has been attached. [protocols.md](protocols.md) sa
 Can the results be reproduced?
 
 - **Simulation:** yes, with the commands in the README. On GitHub's machines the workflow `test_all` gave the same result for every test (238 of the 239 runs, [evidence](../evidence/ci_test_all_51777783606)).
-- **Layout:** yes. Tiny Tapeout's `gds` action built the GDS and passed the precheck (10 of 10) and the gate-level test (19 of 19) on a GitHub machine, from this source; only the viewer job failed, because GitHub Pages was off (run 51475500121, [evidence](../evidence/official_ci_v4_51475500121)).
+- **Layout:** yes. Tiny Tapeout's `gds` action built the GDS and passed the precheck (10 of 10) and the gate-level test (19 of 19) on a GitHub machine, from this source; only the viewer job failed, because GitHub Pages was off (run 51475500121, [evidence](../evidence/official_ci_v4_51475500121)). On four commits of the branch that is entered every job passed, with the same layout ([runs](../evidence/official_ci_submission_20261226)).
 - **Board runs** need the board. `evidence/` holds the verdicts and judges of the runs that we cite, and [claims.md](claims.md) names the command that checks each claim; the 15,000 trials of the main measurement can be counted again one by one. Some captures and logs are not in the repository; [verification.md](verification.md) marks them.
 
 ## 5. How do you know the test models do not share the firmware's misreading of a specification?
@@ -137,9 +137,9 @@ No hart can change another one except through [what they share](architecture.md#
 
 ## 11. What does the measurement need from the host?
 
-The chip has to learn what the host read. In our runs a small program on the host sends each reading back in the next transfer; the search itself runs on the chip. Nothing else of the host has to change: the hard SPI and I2C controllers of the Zynq device ran with their vendor's drivers as they are ([SPI](../evidence/board_ps_spi_v2_27f8cb46_20261225/summary.md), [I2C](../evidence/board_i2c_window_27f8cb46_20261225/summary.md)).
+The chip has to learn what the host read. In our runs a small program on the host sends each reading back in the next transfer; the search itself runs on the chip. Nothing else of the host has to change: the built-in SPI and I2C controllers of the Zynq device ran with their vendor's drivers as they are ([SPI](../evidence/board_ps_spi_v2_27f8cb46_20261225/summary.md), [I2C](../evidence/board_i2c_window_27f8cb46_20261225/summary.md)).
 
-A host that cannot be given such a program, and shows in no other way what it read, cannot be measured like this. On some buses the other side shows it by itself. A CAN controller that does not read the acknowledge bit of a receiver raises an error and sends the frame again; from that alone the chip found the read point of a hard CAN controller whose program only sent frames ([picture](board/README.md#on-can-the-other-side-needs-no-program), [evidence](../evidence/board_can_sp_27f8cb46_20261225/summary.md)). A USB host acknowledges a packet only when its check sum is right; we have not measured one. In the other direction, with the chip as the host, no program is needed on the device: an I2C device acknowledges a byte or does not, and [`margin_i2c.pe`](margin.md) finds the device's limits from that, in simulation so far.
+A host that cannot be given such a program, and shows in no other way what it read, cannot be measured like this. On some buses the other side shows it by itself. A CAN controller that does not read the acknowledge bit of a receiver raises an error and sends the frame again; from that alone the chip found the read point of a built-in CAN controller whose program only sent frames ([picture](board/README.md#on-can-the-other-side-needs-no-program), [evidence](../evidence/board_can_sp_27f8cb46_20261225/summary.md)). A USB host acknowledges a packet only when its check sum is right; we have not measured one. In the other direction, with the chip as the host, no program is needed on the device: an I2C device acknowledges a byte or does not, and [`margin_i2c.pe`](margin.md) finds the device's limits from that, in simulation so far.
 
 ## 12. How good is the answer without the 64 trials with known settings?
 

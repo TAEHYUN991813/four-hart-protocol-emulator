@@ -1,0 +1,457 @@
+; 결함 사본(smbus_host.pe 에서 한 줄): PEC 다항식을 0x05 로 바꾼 SMBus 호스트
+; P0=SCL, P1=SDA, open drain (the chip only pulls low or releases). One hart.
+;
+; Settings, written by the host with DATA_W before the run (16-bit, high byte first,
+; in ticks of 40 ns). 0 means the default below; the firmware writes the default back.
+;   0x00,0x01 T_LOW   SCL low phase. Also used for tBUF (bus free before START) and
+;                     tSU;STA (SCL high before a repeated START).
+;   0x02,0x03 T_HIGH  SCL high phase, counted from the rise the chip sees. Also used
+;                     for tHD;STA and tSU;STO.
+;   0x04,0x05 T_TO    clock stretching timeout: longest wait for SCL to rise.
+;   0x06      T_REP   T_TO is waited T_REP times (default 10: 10 x 65535 ticks =
+;                     26.2 ms, inside the SMBus tTIMEOUT of 25 to 35 ms).
+;
+; Commands through the FIFO (host to chip):
+;   0x01 A WL RL d1..dWL       7-bit address A (0..127)
+;   0x02 AH AL WL RL d1..dWL   10-bit address AH (A9..A8) AL (A7..A0)
+;      WL > 0: S, address W, WL bytes. RL > 0: then Sr (S if WL = 0 and 7-bit),
+;      address R, RL bytes (ACK all but the last, NACK the last). Then P.
+;      WL = RL = 0: S, address W, P. A 10-bit address always sends 1111 0XX W and AL
+;      first and uses Sr, 1111 0XX R for the read (UM10204 3.1.11).
+;      Reply: RL bytes (0xFF for bytes not read because of an error), then STATUS.
+;   0x03 F L                   scan 7-bit addresses F..L with S, address W, P.
+;      Reply: each address that ACKs, then STATUS.
+;   0x04                       bus clear (UM10204 3.1.16): nine SCL pulses with SDA
+;      released, then P, without a bus free check. Reply: STATUS.
+;   Command bytes are not checked further: 0 runs as 0x01, 5 and up as 0x04.
+;   Bit 6 of command 0x01 or 0x02 makes the read a Block Read (SMBus 3.2, 6.5.7,
+;   Figures 37 and 38; with WL > 1 also the Block Write-Block Read Process Call of
+;   6.5.8): after Sr and address R the first byte read is the byte count N (0 to 255)
+;   and N data bytes follow; RL is then the most data bytes the host accepts. N > RL:
+;   the count is NACKed and the transfer ends with status 0xA8. N = 0 without PEC: the
+;   count is the last byte and is NACKed. Reply to a block read: K, K bytes, STATUS,
+;   where K = N (0 when the count was not read or was refused); data bytes not read
+;   because of an error are sent as 0xFF.
+;   Bit 7 of command 0x01 or 0x02 adds the SMBus PEC (SMBus 3.2, 6.4): a CRC-8
+;   (x^8 + x^2 + x + 1) over every byte of the message from the START, addresses
+;   included. WL > 0, RL = 0: the PEC is sent after the last byte. RL > 0: all RL bytes
+;   are ACKed, one more byte (the target's PEC) is read with NACK and checked; it is
+;   not given to the host. WL = RL = 0 (quick command) has no PEC.
+; STATUS: 0xA0 ok, 0xA1 address NACK, 0xA2 data NACK, 0xA3 arbitration lost,
+;   0xA4 clock stretching timeout, 0xA5 bus busy (no START sent), 0xA6 NACK on the PEC
+;   byte sent, 0xA7 the PEC read is wrong (the RL bytes before it were given),
+;   0xA8 block count over RL.
+;   On 0xA1/0xA2 the chip sends P; on 0xA3/0xA4 it releases both lines.
+.equ SCL, 0
+.equ SDA, 1
+.equ S_TLH, 0
+.equ S_TLL, 1
+.equ S_THH, 2
+.equ S_THL, 3
+.equ S_TOH, 4
+.equ S_TOL, 5
+.equ D_TL, 120          ; default 100 kHz, see docs/i2c.md
+.equ D_TH, 122
+.equ D_TO, 0xFF         ; both bytes: 65535 ticks = 2.6 ms
+.equ S_REP, 6
+.equ D_REP, 10          ; 10 x 2.6 ms = 26.2 ms
+.equ M_PEC, 7           ; nonzero: this transaction has a PEC
+; Work bytes in the data memory.
+.equ M_HDR, 8           ; first address byte, write form
+.equ M_LO, 9            ; 10-bit: A7..A0
+.equ M_TEN, 10          ; nonzero: 10-bit address
+.equ M_W, 11            ; write bytes still in the FIFO
+.equ M_R, 12            ; read bytes still owed to the host
+.equ M_ST, 13           ; status of the failed transaction
+.equ M_CUR, 14          ; scan: current address
+.equ M_END, 15          ; scan: last address
+.equ M_BLK, 16          ; block read: 0x40 count not given to the host yet, 0x41 count
+                        ; read (given after the byte), 2 given, 0 not a block read
+.equ M_LIM, 17          ; block read: the most data bytes accepted (RL)
+.equ M_BAD, 18          ; block read: nonzero when the count was refused
+
+        rel SCL
+        rel SDA
+        ld r0, S_TLH
+        ld r1, S_TLL
+        or r0, r1
+        jnz i_th
+        ldi r0, D_TL
+        st r0, S_TLL
+i_th:   ld r0, S_THH
+        ld r1, S_THL
+        or r0, r1
+        jnz i_to
+        ldi r0, D_TH
+        st r0, S_THL
+i_to:   ld r0, S_TOH
+        ld r1, S_TOL
+        or r0, r1
+        jnz i_rep
+        ldi r0, D_TO
+        st r0, S_TOH
+        st r0, S_TOL
+i_rep:  ld r0, S_REP
+        cmpi r0, 0
+        jnz i_crc
+        ldi r0, D_REP
+        st r0, S_REP
+i_crc:  ldi r0, 0x05              ; PLANTED BUG (one line): was 0x07, CRC-8 polynomial x^8 + x^2 + 1, every PEC wrong
+        ldi r1, 0
+        crcpoly r0, r1          ; CRC-8 x^8 + x^2 + x + 1, left aligned, MSB first
+
+main:   rxb r0                  ; command, bit 7: PEC, bit 6: block read
+        ldi r3, 0x80
+        and r3, r0
+        st r3, M_PEC
+        xor r0, r3
+        ldi r3, 0x40
+        and r3, r0
+        st r3, M_BLK
+        xor r0, r3
+        ldi r3, 0
+        st r3, M_BAD
+        cmpi r0, 3
+        jnc other               ; 3 and up
+        ldi r5, 0
+        st r5, M_TEN
+        rxb r4                  ; A, or AH
+        cmpi r0, 2
+        jnz t_7
+        st r0, M_TEN
+        shl r4
+        ldi r3, 0xF0
+        or r4, r3               ; 1111 0 A9 A8 0
+        rxb r3
+        st r3, M_LO
+        jmp t_l
+t_7:    shl r4                  ; A6..A0 0
+t_l:    st r4, M_HDR
+        rxb r5
+        st r5, M_W
+        rxb r3
+        st r3, M_R
+        ld r1, M_BLK
+        cmpi r1, 0
+        jz t_q
+        st r3, M_LIM
+        ldi r3, 1               ; block read: the count byte is owed first
+        st r3, M_R
+t_q:    or r5, r3
+        jnz t_s
+        st r5, M_PEC            ; WL = RL = 0: quick command, no PEC
+t_s:    call start
+        ld r0, M_HDR
+        ld r5, M_TEN
+        cmpi r5, 0
+        jnz t_10
+        ld r5, M_W
+        cmpi r5, 0
+        jnz t_w
+        ld r5, M_R
+        cmpi r5, 0
+        jnz t_r1                ; 7-bit read only: read address right after S
+t_w:    call wbyte
+        jnz e_an
+        jmp t_wd
+t_10:   call wbyte              ; 1111 0XX W, then AL
+        jnz e_an
+        ld r0, M_LO
+        jmp t_w
+t_wd:   ld r5, M_W              ; write data
+        cmpi r5, 0
+        jz t_rd
+        addi r5, -1
+        st r5, M_W
+        rxb.nb r0
+        jnz t_wb
+        rxb r0                  ; FIFO empty: SCL stays low until the host sends,
+        ld r6, S_TLH            ; then a full low phase again (keeps tSU;DAT)
+        ld r7, S_TLL
+        tsetr r6, r7
+t_wb:   call wbyte
+        jnz e_dn
+        jmp t_wd
+t_rd:   ld r5, M_R
+        cmpi r5, 0
+        jnz t_rs
+        ld r5, M_PEC
+        cmpi r5, 0
+        jz t_ok
+        crcgh r0                ; the PEC after the last byte written
+        call wbyte
+        jnz e_pn
+        jmp t_ok
+t_rs:   call rstart
+        ld r0, M_HDR
+t_r1:   ldi r3, 1
+        or r0, r3               ; R/W = 1
+        call wbyte
+        jnz e_an
+t_rb:   ldi r4, 0               ; ACK
+        ld r5, M_R
+        cmpi r5, 1
+        jnz t_ra
+        ld r5, M_PEC
+        cmpi r5, 0
+        jnz t_ra                ; with a PEC the last data byte is ACKed too
+        ldi r4, 0xFF            ; NACK the last byte
+t_ra:   call rbyte
+        txb r2
+        ld r5, M_BLK
+        cmpi r5, 0x41
+        jnz t_rc
+        ldi r5, 2               ; the count is with the host now
+        st r5, M_BLK
+t_rc:   ld r5, M_R
+        addi r5, -1
+        st r5, M_R
+        jnz t_rb
+        ld r5, M_BAD
+        cmpi r5, 0
+        jnz e_bc
+        ld r5, M_PEC
+        cmpi r5, 0
+        jz t_ok
+        ldi r4, 0xFF
+        call rbyte              ; the target's PEC, NACKed
+        crcgh r5                ; CRC over the message and its PEC: 0 when right
+        cmpi r5, 0
+        jnz e_pr
+t_ok:   call stop
+s_d:    ldi r0, 0xA0
+        txb r0
+        jmp main
+
+other:  ldi r5, 0
+        st r5, M_W
+        st r5, M_R
+        st r5, M_BLK
+        cmpi r0, 3
+        jz scan
+        ld r6, S_TLH            ; bus clear: SCL low, nine clocks, P
+        ld r7, S_TLL
+        low SCL
+        tsetr r6, r7
+        ldi r4, 0xFF
+        call rbyte
+        jmp t_ok
+scan:   rxb r5
+        st r5, M_CUR
+        rxb r5
+        st r5, M_END
+s_l:    call start
+        ld r0, M_CUR
+        shl r0
+        call wbyte
+        jnz s_n                 ; NACK: nobody at this address
+        ld r0, M_CUR
+        txb r0
+s_n:    call stop
+        ld r5, M_CUR
+        ld r4, M_END
+        cmp r5, r4
+        jz s_d
+        addi r5, 1
+        st r5, M_CUR
+        jmp s_l
+
+; Errors. Drop the write bytes still in the FIFO, send filler for the read bytes not
+; done, then the status.
+e_an:   ldi r0, 0xA1
+        jmp e_p
+e_pn:   ldi r0, 0xA6
+        jmp e_p
+e_pr:   ldi r0, 0xA7
+        jmp e_p
+e_bc:   ldi r0, 0xA8
+        jmp e_p
+e_dn:   ldi r0, 0xA2
+e_p:    st r0, M_ST
+        call stop
+        jmp e_fin
+e_arb:  ldi r0, 0xA3
+        jmp e_x
+e_to:   ldi r0, 0xA4
+        jmp e_x
+e_busy: ldi r0, 0xA5
+e_x:    st r0, M_ST
+        rel SDA
+        rel SCL
+e_fin:  ld r5, M_W
+        cmpi r5, 0
+        jz f_b
+f_w:    rxb r0
+        djnz r5, f_w
+f_b:    ld r5, M_BLK            ; block read before its count reached the host: K = 0
+        ldi r0, 0x40
+        test r5, r0
+        jz f_r
+        ldi r0, 0
+        txb r0
+        st r0, M_R
+f_r:    ld r5, M_R
+        cmpi r5, 0
+        jz f_s
+        ldi r0, 0xFF
+f_rl:   txb r0
+        djnz r5, f_rl
+f_s:    ld r0, M_ST
+        txb r0
+        jmp main
+
+; START on a free bus: SDA high, SCL high for T_LOW (tBUF), SDA still high.
+start:  rel SDA
+        rel SCL
+        ldi r6, 0
+        crcset r6, r6           ; PEC over the whole message from this START
+        ld r6, S_TLH
+        ld r7, S_TLL
+        tsetr r6, r7
+        shin r3, SDA
+        jz e_busy
+        waitp.to SCL, 0         ; Z=1: SCL stayed high for T_LOW
+        jnz e_busy
+        shin r3, SDA
+        jz e_busy
+        jmp st_s
+; Repeated START. Called with SCL low and the T_LOW timer running since its fall.
+rstart: rel SDA
+        ld r6, S_TOH
+        ld r7, S_TOL
+        twait
+        rel SCL
+        tsetr r6, r7
+        ld r5, S_REP
+rs_w:   waitp.to SCL, 1
+        jnz rs_u
+        tsetr r6, r7
+        djnz r5, rs_w
+        jmp e_to
+rs_u:   ld r6, S_TLH            ; tSU;STA
+        ld r7, S_TLL
+        tsetr r6, r7
+        twait
+        shin r3, SDA
+        jz e_arb                ; SDA held low by someone else
+st_s:   low SDA                 ; S or Sr: SDA falls while SCL is high
+        ld r6, S_THH            ; tHD;STA
+        ld r7, S_THL
+        tsetr r6, r7
+        ld r6, S_TLH
+        ld r7, S_TLL
+        twait
+        low SCL
+        tsetr r6, r7            ; first low phase
+        ret
+
+; STOP. Called with SCL low and the T_LOW timer running since its fall.
+stop:   low SDA
+        ld r6, S_TOH
+        ld r7, S_TOL
+        twait
+        rel SCL
+        tsetr r6, r7
+        ld r5, S_REP
+sp_w:   waitp.to SCL, 1
+        jnz sp_u
+        tsetr r6, r7
+        djnz r5, sp_w
+        jmp e_to
+sp_u:   ld r6, S_THH            ; tSU;STO
+        ld r7, S_THL
+        tsetr r6, r7
+        twait
+        rel SDA                 ; P: SDA rises while SCL is high
+        ret
+
+; One byte and its ACK clock. Called with SCL low and the T_LOW timer running.
+; r0 = byte sent MSB first (0xFF to read), r3 = 1 checks arbitration on every bit,
+; r4 = 9th bit driven by the chip (0 ACK, 0xFF release). Returns r2 = byte on the bus,
+; Z = 1 if SDA was low in the 9th clock (ACK).
+wbyte:  ldi r3, 1
+        ldi r4, 0xFF
+        jmp xbyte
+rbyte:  ldi r0, 0xFF
+        ldi r3, 0
+xbyte:  ldi r1, 8
+x_bit:  shout.od r0, SDA
+        ld r6, S_TOH
+        ld r7, S_TOL
+        twait                   ; end of the low phase
+        rel SCL
+        tsetr r6, r7
+        ld r5, S_REP
+xb_w:   waitp.to SCL, 1         ; a target may hold SCL low (stretching)
+        jnz xb_u
+        tsetr r6, r7
+        djnz r5, xb_w
+        jmp e_to
+xb_u:   ld r6, S_THH
+        ld r7, S_THL
+        tsetr r6, r7            ; high phase counted from the seen rise
+        shin r2, SDA            ; Z=1: SDA low
+        jnz x_hi
+        test r0, r3             ; we released SDA but it is low: lost
+        jnz e_arb
+x_hi:   ld r6, S_TLH
+        ld r7, S_TLL
+        waitp.to SCL, 0         ; end of the high phase, or another master pulls SCL low
+        low SCL
+        tsetr r6, r7
+        djnz r1, x_bit
+        cmpi r3, 0
+        jnz x9                  ; written bytes: ACK from the target
+        ld r5, M_BLK
+        cmpi r5, 0x40
+        jz x_cnt                ; the count byte of a block read
+x9:     shout.od r4, SDA        ; 9th bit
+        ld r6, S_TOH
+        ld r7, S_TOL
+        twait
+        rel SCL
+        tsetr r6, r7
+        ld r5, S_REP
+x9_w:   waitp.to SCL, 1
+        jnz x9_u
+        tsetr r6, r7
+        djnz r5, x9_w
+        jmp e_to
+x9_u:   ld r6, S_THH
+        ld r7, S_THL
+        tsetr r6, r7
+        shin r1, SDA            ; r1 was 0: r1 = SDA
+        ld r6, S_TLH
+        ld r7, S_TLL
+        waitp.to SCL, 0
+        low SCL
+        tsetr r6, r7
+        rel SDA
+        crc r2, 8               ; the byte on the bus into the PEC
+        cmpi r1, 0              ; Z = ACK
+        ret
+
+; Block read: r2 = byte count N, still in the low phase after its 8th bit. Decide the
+; ACK of the count: N data bytes follow (M_R = N + 1, the caller counts the count byte).
+x_cnt:  ldi r5, 0x41
+        st r5, M_BLK
+        ld r5, M_LIM
+        cmp r5, r2              ; C: RL < N
+        jc x_cb
+        mov r5, r2
+        addi r5, 1
+        st r5, M_R
+        ldi r4, 0               ; ACK
+        cmpi r2, 0
+        jnz x9
+        ld r5, M_PEC
+        cmpi r5, 0
+        jnz x9                  ; N = 0 with PEC: the PEC follows
+        ldi r4, 0xFF            ; N = 0, no PEC: the count is the last byte
+        jmp x9
+x_cb:   ldi r5, 1               ; refused: NACK, K = 0, status 0xA8 after the STOP
+        st r5, M_BAD
+        st r5, M_R
+        ldi r4, 0xFF
+        ldi r2, 0
+        jmp x9

@@ -1,0 +1,230 @@
+; 보드 판 3 배선용 사본: smbus_target.pe 의 핀 번호만 바꿈(SCL P0 = S0 = PA9, SDA P1 = S1 = PA8, PADS bit 18)
+; SMBus 3.2 target: i2c_target_gen.pe 의 수신 골격에 16개 word 레지스터와 16개 byte 레지스터, PEC(CRC-8) 검사와 생성, 25~35 ms clock low timeout 을 더한 펌웨어
+; Pins: P0 = SCL, P1 = SDA, open drain. One hart (docs/smbus.md).
+;
+; Settings in the data memory (DATA_W before the run; 0 means the default, written back):
+;   0x00 ADDR   own 7-bit address (default 0x42)
+;   0x01 REP    timeout: SCL low longer than REP x 65535 ticks (default 10: 26.2 ms)
+; Results: 0x08 values written, 0x09 writes refused for a wrong PEC, 0x0A timeouts.
+; Registers, by command code (the device defines the protocol of each command, 6.5):
+;   0x00 to 0x0F  word registers at 0xA0 + 2 x command, low byte first: Write Word and
+;                 Read Word (6.5.4, 6.5.5)
+;   0x10 to 0x1F  byte registers at 0xB0 + command (0xC0 to 0xCF): Write Byte and
+;                 Read Byte (6.5.4, 6.5.5)
+;   0x20 and up   NACKed
+; Write: S A+W cmd data [PEC] P with one data byte (byte command) or two, low first
+;   (word command). Without PEC the value is written at the STOP; with a PEC it is
+;   written when the PEC is right, and a wrong PEC is NACKed. Other lengths write nothing.
+; Read: S A+W cmd Sr A+R data [PEC] P: the data byte or bytes, then the PEC if the
+;   controller ACKs the last one, then 0xFF.
+; The PEC (6.4) is a CRC-8, x^8 + x^2 + x + 1, over every byte from the START, both
+; address bytes included.
+; Timeout (4.2.2): any SCL low longer than REP x 65535 ticks during a transfer: the
+; target lets go of SDA and waits for the next START.
+.equ SCL, 0
+.equ SDA, 1
+.equ S_ADDR, 0
+.equ S_REP, 1
+.equ S_AW, 2            ; own address byte, write form (work byte)
+.equ M_PTR, 3           ; command of the last write: the register read next
+.equ M_LO, 4
+.equ M_HI, 5
+.equ C_WR, 8
+.equ C_PEC, 9
+.equ C_TO, 10
+.equ REG, 0xA0          ; word registers
+.equ BREG, 0xB0         ; byte registers: BREG + command (16 to 31)
+.equ ADDR, 0x42
+.equ REP, 10
+
+; r0 byte, r1 bit count, r2 bytes after the command (0xFF: none), r3 r4 temp,
+; r5 timeout count, r6 = 0xFF
+        rel SCL
+        rel SDA
+        ld r3, S_ADDR
+        cmpi r3, 0
+        jnz i_a
+        ldi r3, ADDR
+        st r3, S_ADDR
+i_a:    shl r3
+        st r3, S_AW
+        ld r3, S_REP
+        cmpi r3, 0
+        jnz i_r
+        ldi r3, REP
+        st r3, S_REP
+i_r:    ldi r3, 0x07
+        ldi r4, 0
+        crcpoly r3, r4          ; CRC-8, left aligned, MSB first
+        ldi r6, 0xFF
+        tset 0                  ; expired timer: waitp.to polls once
+idle:   rel SDA
+        ldi r2, 0xFF
+idl1:   waitp SDA, 1
+        waitp SDA, 0
+        waitp.to SCL, 1         ; SDA fell while SCL high: START
+        jz idl1
+        ldi r3, 0
+        crcset r3, r3           ; the PEC counts from this START
+start:  waitp SCL, 0
+        call rxbyte             ; returns after the 8th SCL fall
+        crc r0, 8
+        ld r3, S_AW
+        xor r3, r0
+        shr r3                  ; Z: own address, C: read
+        jnz idle
+        jc read
+        ldi r2, 0               ; the command byte comes next
+ack:    low SDA
+        call wsh
+        waitp SCL, 0
+        rel SDA
+        call rxbyte
+        crc r0, 8
+        cmpi r2, 0
+        jnz w1
+        cmpi r0, 32
+        jnc idle                ; unknown command: NACK
+        st r0, M_PTR
+        ldi r2, 1
+        jmp ack
+w1:     cmpi r2, 1
+        jnz w2
+        st r0, M_LO
+        ld r3, M_PTR
+        cmpi r3, 16
+        ldi r2, 2               ; word: the high byte comes next
+        jc ack
+        ldi r2, 3               ; byte: a STOP now writes it, a further byte is the PEC
+        jmp ack
+w2:     cmpi r2, 2
+        jnz w3
+        st r0, M_HI
+        ldi r2, 3               ; a STOP now writes the word
+        jmp ack
+w3:     cmpi r2, 3
+        jnz idle                ; a byte after the PEC: NACK
+        crcgh r3                ; CRC over the message and its PEC is 0 when right
+        cmpi r3, 0
+        jnz wbad
+        call commit
+        ldi r2, 4
+        jmp ack
+wbad:   ld r3, C_PEC
+        addi r3, 1
+        st r3, C_PEC
+        jmp idle                ; NACK the wrong PEC
+
+; Read: ACK the address, then the data byte or the low and high byte, the PEC, then
+; 0xFF while ACKed. A START or STOP inside a byte sent (in a bit sent as 1; a bit sent
+; as 0 holds SDA low) or in the clock of the controller's ACK ends the read.
+read:   low SDA
+        call wsh
+        ld r4, M_PTR
+        cmpi r4, 16
+        jc rdw
+        addi r4, BREG           ; byte register: one data byte
+        ldi r2, 2
+        jmp rd_b
+rdw:    add r4, r4
+        addi r4, REG
+        ldi r2, 3
+rd_b:   waitp2 SDA, 1, SCL, 0   ; C = 1: SCL fell. SDA rose while SCL high: STOP
+        jnc idle
+        cmpi r2, 1
+        jz rd_p
+        jc rd_f
+        ld r0, [r4]
+        addi r4, 1
+        crc r0, 8
+        jmp rd_s
+rd_p:   crcgh r0
+        jmp rd_s
+rd_f:   ldi r0, 0xFF
+        ldi r2, 1
+rd_s:   addi r2, -1
+        ldi r1, 8
+rd_1:   shout.od r0, SDA
+        call wsh
+        shin r3, SDA            ; Z = SDA low: a 0 sent, or the host on its way to a STOP
+        jz rd_lo
+        waitp2 SDA, 0, SCL, 0   ; C = 1: SCL fell
+        jnc start               ; SDA fell while SCL high: repeated START
+rd_nx:  djnz r1, rd_1
+        rel SDA                 ; the controller's ACK
+        call wsh
+        shin r3, SDA
+        jz rd_b
+        waitp2 SDA, 0, SCL, 0   ; NACK: a START can still come in this clock
+        jnc start
+        jmp idle
+rd_lo:  waitp2 SDA, 1, SCL, 0
+        jc rd_nx
+        jmp idle                ; SDA rose while SCL high: STOP (not pstop: r2 counts bytes here)
+
+; STOP inside rxbyte: a Write Word without PEC is complete.
+pstop:  cmpi r2, 3
+        jnz idle
+        call commit
+        jmp idle
+
+commit: ld r3, M_PTR
+        ld r4, M_LO
+        cmpi r3, 16
+        jc cmw
+        addi r3, BREG
+        st r4, [r3]
+        jmp cmc
+cmw:    add r3, r3
+        addi r3, REG
+        st r4, [r3]
+        addi r3, 1
+        ld r4, M_HI
+        st r4, [r3]
+cmc:    ld r3, C_WR
+        addi r3, 1
+        st r3, C_WR
+        ret
+
+; Wait for SCL to rise, at most REP x 65535 ticks.
+wsh:    ld r5, S_REP
+        tsetr r6, r6
+ws1:    waitp.to SCL, 1
+        jnz ws2
+        tsetr r6, r6
+        djnz r5, ws1
+        jmp tout
+ws2:    tset 0
+        ret
+tout:   rel SDA
+        tset 0
+        ld r3, C_TO
+        addi r3, 1
+        st r3, C_TO
+        jmp idle
+
+; One byte into r0, MSB first; returns after its 8th SCL fall. A START inside the byte
+; goes to start, a STOP to pstop.
+rxbyte: ldi r1, 8
+rb:     ld r5, S_REP
+        tsetr r6, r6
+rbw:    waitp.to SCL, 1
+        jnz rbu
+        tsetr r6, r6
+        djnz r5, rbw
+        jmp tout
+rbu:    tset 0
+        shin r0, SDA
+        jz rb0
+rb1:    waitp.to SCL, 0
+        jnz rbf
+        waitp.to SDA, 0
+        jnz start               ; repeated START
+        jmp rb1
+rb0:    waitp.to SCL, 0
+        jnz rbf
+        waitp.to SDA, 1
+        jnz pstop               ; STOP
+        jmp rb0
+rbf:    djnz r1, rb
+        ret

@@ -1,0 +1,252 @@
+; UART 되돌림: 받은 글자를 칩 안에서 바로 되보내고(hart 1 수신, 코어 1 의 hart 3 중계, hart 0 송신) 오류 글자는 버리며 종류마다 세는 펌웨어 (uart_gen.pe 에서)
+; P0=TX, P1=RX. The same words go into both cores: core 0 runs harts 0 and 1 (START1 = hart1),
+; core 1 runs hart 3 only (START3 = hart3). No host in the loop: hart 1 -> peer queue -> hart 3
+; -> peer queue -> hart 0, 9 characters deep (4 + 1 + 4).
+; Settings and defaults as uart_gen.pe (data memory of core 0, DATA_W before the run):
+;   0x00 BITH, 0x01 BITL  bit time in ticks (one tick = 2 clocks), 0 = BIT below
+;   0x02 NBITS            data bits 5 to 8, 0 = 8
+;   0x03 PAR              0 none, 1 odd, 2 even
+;   0x04 STOP             stop bits sent: 1 or 2, 0 = 1 (the receiver checks the first)
+;   0x05 AUTO             1: measure the bit time from a training character first
+;   0x06 READY            firmware: 1 once the bit time is known
+;   0x08                  firmware scratch
+; Counters, cleared at the start, stop at 255. None of these characters is sent back:
+;   0x07 OVR              good characters lost because the queue was full
+;   0x09 framing error, 0x0A parity error, 0x0B both, 0x0C break (CNT + 1 to CNT + 4)
+.equ TX, 0
+.equ RX, 1
+.equ BIT, 50
+.equ BITH, 0
+.equ BITL, 1
+.equ NBITS, 2
+.equ PAR, 3
+.equ STOP, 4
+.equ AUTO, 5
+.equ READY, 6
+.equ OVR, 7
+.equ PODD7, 8
+.equ CNT, 8
+
+; ---- hart 0: transmitter
+; r0 byte, r1 count (0 between frames), r2:r3 bit time, r4 PAR, r5 STOP, r6 odd, r7 NBITS
+        ldi r1, 0
+        st r1, READY          ; hart 1 sets it once the settings are final
+        high TX
+txw:    ld r7, READY
+        test r7, r7
+        jz txw
+        ld r2, BITH
+        ld r3, BITL
+        ld r4, PAR
+        ld r5, STOP
+        ld r7, NBITS
+        ldi r6, 1
+        crcpoly r1, r6        ; CRC bit 0 is the parity accumulator
+        and r6, r4            ; 1 for odd parity
+tx:     rxp r0
+        tsetr r2, r3
+        jmp txgo
+txgo:   low TX                ; start bit
+        crcset r1, r6
+        mov r1, r7
+txbit:  twait
+        crc.lsb r0, 1
+        shout.lsb r0, TX      ; data bits, LSB first
+        djnz r1, txbit
+        test r4, r4
+        jz txstop
+        twait
+        crcgl r1
+        shout.lsb r1, TX      ; parity bit
+txstop: twait
+        mov r1, r5
+        high TX               ; stop bits
+txs:    djnz r1, txs2
+        rxp.nb r0             ; next byte: its start bit follows the stop bit
+        jz txidle
+        twait
+        jmp txgo
+txs2:   twait
+        jmp txs
+txidle: twait
+        jmp tx
+
+; ---- hart 1: receiver
+; r0 data, r1 count, r2:r3 bit time, r4:r5 first sample delay, r6 parity or E, r7 temp
+hart1:  ld r2, BITH
+        ld r3, BITL
+        mov r7, r2
+        or r7, r3
+        jnz rxi1
+        ldi r3, BIT
+        st r3, BITL
+rxi1:   ld r7, STOP
+        test r7, r7
+        jnz rxi2
+        ldi r7, 1
+        st r7, STOP
+rxi2:   ld r7, NBITS
+        test r7, r7
+        jnz rxi3
+        ldi r7, 8
+        st r7, NBITS
+rxi3:   ldi r6, 1             ; CRC polynomial 1 << (NBITS + 7): the CRC register
+rxi4:   addi r7, -1           ; becomes a shifter that right-aligns the data bits
+        jz rxi5
+        shl r6
+        jmp rxi4
+rxi5:   ldi r1, 0
+        crcpoly r6, r1
+        st r1, OVR
+        st r1, CNT+1
+        st r1, CNT+2
+        st r1, CNT+3
+        st r1, CNT+4
+        ld r7, PAR
+        ldi r6, 1
+        and r6, r7
+        jz rxi6
+        ldi r6, 0x80
+rxi6:   st r6, PODD7          ; odd parity flag in bit 7
+        ld r7, AUTO
+        test r7, r7
+        jnz rxab
+        call half
+rxrdy:  ldi r7, 1
+        st r7, READY
+rxhunt: waitp RX, 1
+        waitp RX, 0
+        jmp rxfr
+
+rxfr:   tsetr r4, r5          ; to the middle of data bit 0
+        ldi r0, 0
+        ld r1, NBITS
+        ld r7, PAR
+        test r7, r7
+        jnz rxfp
+        twait
+        tsetr r2, r3
+        crcset r0, r0
+rxd0:   shin.lsb r0, RX
+        djnz r1, rxn0
+        crc.lsb r0, 8         ; right-align
+        crcgh r0
+rxstop: twait
+        shin r1, RX           ; stop bit, Z=1 when low
+        jz rxferr
+        txp.nb r0             ; to hart 3, which sends it on to hart 0
+        jz rxovr
+        waitp RX, 0
+        jmp rxfr
+rxn0:   twait
+        jmp rxd0
+
+rxfp:   ld r6, PODD7
+        twait
+        tsetr r2, r3
+        crcset r0, r0
+rxd1:   shin.lsb r0, RX
+        xor r6, r0            ; bit 7 accumulates the parity
+        djnz r1, rxn1
+        crc.lsb r0, 8
+        crcgh r0
+        twait
+        ldi r7, 0
+        shin.lsb r7, RX       ; parity bit in bit 7
+        xor r6, r7
+        shl r6                ; C = parity error
+        jc rxslp
+        jmp rxstop
+rxn1:   twait
+        jmp rxd1
+
+rxferr: ldi r6, CNT
+        jmp rxfe
+rxslp:  ld r6, CNT+2          ; parity error: count it before the stop bit, so that the
+        addi r6, 1            ; next start edge is not missed; C = 1: it stays at 255
+        twait
+        shin r1, RX           ; stop bit
+        jz rxslf
+        jc rxpe
+        st r6, CNT+2
+rxpe:   waitp RX, 0
+        jmp rxfr
+rxslf:  ldi r6, CNT+2
+rxfe:   mov r1, r0            ; stop bit low: break if data and parity bit are 0
+        or r1, r7
+        jz rxbrk
+        addi r6, 1
+        jmp rxrep
+rxbrk:  ldi r6, CNT+4
+rxrep:  ld r1, [r6]
+        addi r1, 1
+        jz rxhunt
+        st r1, [r6]
+        jmp rxhunt
+rxovr:  ld r1, OVR
+        addi r1, 1
+        jz rxov1
+        st r1, OVR
+rxov1:  waitp RX, 0
+        jmp rxfr
+
+; Autobaud: the training character must have data bits 0 to 3 = 1, 0, 1, 0 (0x55 'U').
+; The time from its start edge to the falling edge of data bit 3 is 4 bit times.
+rxab:   ldi r6, 0xFF
+        waitp RX, 1
+        waitp RX, 0
+        tsetr r6, r6          ; count down from 0xFFFF
+        waitp RX, 1
+        waitp RX, 0
+        waitp RX, 1
+        waitp.frz RX, 0
+        tgeth r2
+        tgetl r3
+        xor r2, r6
+        xor r3, r6            ; elapsed = 4 B - 1
+        addi r3, 3
+        jnc rxab1
+        addi r2, 1
+rxab1:  ldi r1, 2             ; B = (elapsed + 3) / 4
+rxab2:  shr r3
+        shr r2
+        jnc rxab3
+        ldi r7, 0x80
+        or r3, r7
+rxab3:  djnz r1, rxab2
+        st r2, BITH
+        st r3, BITL
+        call half
+        mov r0, r2            ; r0:r1 = 2 B
+        mov r1, r3
+        shl r0
+        shl r1
+        jnc rxab4
+        addi r0, 1
+rxab4:  tsetr r0, r1          ; skip the rest of the training character: wait until
+        waitp.to RX, 0        ; the line has been high for 2 bit times
+        jz rxrdy
+        waitp RX, 1
+        jmp rxab4
+
+; r4:r5 = B + B / 2 - 5: delay from the start edge to the first data sample
+half:   mov r4, r2
+        mov r5, r3
+        shr r5
+        shr r4
+        jnc hf1
+        ldi r7, 0x80
+        or r5, r7
+hf1:    add r5, r3
+        jnc hf2
+        addi r4, 1
+hf2:    add r4, r2
+        addi r5, -5
+        jc hf3
+        addi r4, -1
+hf3:    ret
+
+; ---- core 1, hart 3: sends every character of hart 1 back to hart 0
+hart3:  rxp r0
+        txp r0
+        jmp hart3

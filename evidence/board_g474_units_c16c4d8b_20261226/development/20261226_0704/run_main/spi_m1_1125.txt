@@ -1,0 +1,16 @@
+G474 S_STAT cr1=0x0000 cr2=0x0700 sr=0x0002 on=0
+ARGS mode=1 br=6 sck_hz=1125000 seed=5a17c0de
+CFG8 S_CFG ok mode=1 br=6 crc=8 cr1=0x2375 cr2=0x1700 sr=0x0002
+READ8 S_READ n=16 cmd=00 bad=0 first_bad=-1 crc=ea crcerr=0 ovr=0 modf=0 rxcrc=0x00EA txcrc=0x0015 data=d8767814f01b04ad6808135723e5157c
+READBAD S_READ n=16 cmd=00 bad=16 first_bad=0 crc=cc crcerr=1 ovr=0 modf=0 rxcrc=0x00B9 txcrc=0x00C0 data=106783de6cf0030e19f0f9983fe0f399
+WRITE8 S_WRITE n=16 miso_nonzero=0 crcerr=0 ovr=0 modf=0 rxcrc=0x0000 txcrc=0x0098
+SUM READ8 n=200 bytes=3200 bad=0 crcerr=0 ovr=0 modf=0 miso_nonzero=0 cmd=0
+SUM READBAD n=200 bytes=3200 bad=3199 crcerr=199 ovr=0 modf=0 miso_nonzero=0 cmd=0
+SUM WRITE8 n=200 bytes=3200 bad=0 crcerr=0 ovr=0 modf=0 miso_nonzero=0 cmd=0
+CFG16 S_CFG ok mode=1 br=6 crc=16 cr1=0x2B75 cr2=0x1700 sr=0x0002
+READ16 S_READ n=16 cmd=00 bad=0 first_bad=-1 crc=9e2c crcerr=0 ovr=0 modf=0 rxcrc=0x9E2C txcrc=0xED5D data=f977bd5b21cb1e1f4d7cd860a94be0cd
+WRITE16 S_WRITE n=16 miso_nonzero=0 crcerr=0 ovr=0 modf=0 rxcrc=0x0000 txcrc=0xDE46
+SUM READ16 n=200 bytes=3200 bad=0 crcerr=0 ovr=0 modf=0 miso_nonzero=0 cmd=0
+SUM WRITE16 n=200 bytes=3200 bad=0 crcerr=0 ovr=0 modf=0 miso_nonzero=0 cmd=0
+OFF S_OFF ok
+DONE spi 1000

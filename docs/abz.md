@@ -75,3 +75,4 @@ Each control is a copy of `abz.pe` with one planted bug, run with `ABZ_FW=<path>
 - No glitch filter; a change of both lines at once is skipped and counted, and the counter goes on from the new state.
 - The count is 16 bits and is written to data memory after every change as two bytes; a host read between the two stores can see a mixed value.
 - On the board (bit `0eeefc8d`, 2026-11-23) A, B and Z were counted by an STM32G474's TIM3 encoder interface and TIM2, and by the chip's own counter, as predicted in all six moves, up to 806 k states/s ([evidence](../evidence/board_abz_g474_0eeefc8d_20261123)); no real encoder or motor; no gate-level run.
+- With the submitted RTL (bit `c16c4d8b`, 2026-12-26) the same timer counted A and B again, as set in all moves ([evidence](../evidence/board_g474_units_c16c4d8b_20261226/summary.md)).

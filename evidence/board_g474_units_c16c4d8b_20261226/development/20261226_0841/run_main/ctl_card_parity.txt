@@ -1,0 +1,38 @@
+START card seed=3828afa rounds=1 rst_us=500 psc=17 scarcnt=2 2026-12-26 09:07:55
+CMD kstat
+ANS K_STAT cfg=0 brr=0 cr1=0x00000000 cr2=0x00000000 cr3=0x00000000 gtpr=0x00000000 isr=0x000000C0 rx=5334 bit7=2304 pe=0 fe=0 ne=0 ore=0 txfe=0 timeouts=0
+CMD kcfg 12856 17 2 2
+ANS K_CFG ok brr=12856 psc=17 gt=2 scarcnt=2 ck_hz=4235294 cr1=0x0000140D cr2=0x00003800 cr3=0x00040030 gtpr=0x00000211 isr=0x02600090
+WANT atr atr=3b951180014a5345303158 tck=ok hist=4a53453031 file_before=1415859eb66b91baf08de50db6161ee1 file_after=1415859eb66b91baf075a10db6161ee1
+CMD kreset 500
+ANS K_ATR ok n=11 atr=3b951180014a5345303158 tck=ok hist=4a53453031 ts_ck=2985 pe=2 fe=0
+WANT case1_ins44 sw=6D00 procs=6d00 n=0 data=-
+CMD kapdu 0044000000
+ANS K_APDU ok sw=6D00 procs=6d00 n=0 data=- pe=0 fe=0
+WANT case2_read sw=9000 procs=b09000 n=3 data=f08de5
+CMD kapdu 00b0000803
+ANS K_APDU ok sw=9000 procs=b09000 n=3 data=f08de5 pe=5 fe=0
+WANT case2_6c sw=9000 procs=6c06b09000 n=6 data=e50db6161ee1
+CMD kapdu 00b0000a09
+ANS K_APDU ok sw=9000 procs=6c06b09000 n=6 data=e50db6161ee1 pe=5 fe=0
+WANT case3_update sw=9000 procs=29d6609000 n=0 data=-
+CMD kapdu 00d600090275a1
+ANS K_APDU ok sw=9000 procs=29d6609000 n=0 data=- pe=2 fe=0
+WANT case2_readback sw=9000 procs=b09000 n=2 data=75a1
+CMD kapdu 00b0000902
+ANS K_APDU ok sw=9000 procs=b09000 n=2 data=75a1 pe=3 fe=0
+WANT case4_61 sw=9000 procs=886104c09000 n=4 data=a1a659f0
+CMD kapdu 00880000045e59a60f
+ANS K_APDU ok sw=9000 procs=886104c09000 n=4 data=a1a659f0 pe=6 fe=0
+WANT case2_get_none sw=6985 procs=6985 n=0 data=-
+CMD kapdu 00c0000004
+ANS K_APDU ok sw=6985 procs=6985 n=0 data=- pe=1 fe=0
+CMD kstat
+ANS K_STAT cfg=1 brr=12856 cr1=0x0000140D cr2=0x00003800 cr3=0x00040030 gtpr=0x00000211 isr=0x026210D0 rx=52 bit7=24 pe=24 fe=0 ne=0 ore=0 txfe=0 timeouts=0
+CMD kreset 300
+ANS K_ATR ok n=11 atr=3b951180014a5345303158 tck=ok hist=4a53453031 ts_ck=2984 pe=2 fe=0
+CMD kstat
+ANS K_STAT cfg=1 brr=12856 cr1=0x0000140D cr2=0x00003800 cr3=0x00040030 gtpr=0x00000211 isr=0x026210D0 rx=63 bit7=26 pe=26 fe=0 ne=0 ore=0 txfe=0 timeouts=0
+CMD koff
+ANS K_OFF ok
+DONE card steps 14 answers 14 missing 0

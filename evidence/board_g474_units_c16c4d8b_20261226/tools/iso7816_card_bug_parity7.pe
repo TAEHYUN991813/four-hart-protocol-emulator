@@ -1,0 +1,519 @@
+; iso7816_card.pe 의 결함 사본: 카드가 보내는 글자의 parity 를 bit 0..6 으로만 계산해 bit 7 이 1 인 글자마다 parity 가 틀림
+; ISO/IEC 7816-3 asynchronous card interface, protocol T=0 (docs/iso7816.md).
+; Hart 0 drives CLK: 6 ticks a period (4.17 MHz, 50 % duty), so one etu = 372 clocks
+; = 2232 ticks (Fi 372, Di 1, the default without TA1). Hart 1 is the card (MODE 0) or
+; the terminal (MODE 1) on RST and I/O; I/O is open drain, high when nobody pulls it.
+; Characters: start bit, 8 data bits LSB first (direct convention), even parity; the
+; receiver samples at (n + 0.5) etu and pulls I/O low from 10.5 etu for 1.5 etu on a
+; parity error; the sender looks at I/O at 11 etu and sends the character again from
+; 13 etu (at most 4 times). Consecutive start bits are 13 etu apart.
+; Settings and results (data memory):
+;   0x00 MODE 0 card, 1 terminal
+;   0x01 ATRN card: ATR length to send (bytes at 0xE0); terminal: ATR length received
+;   0x02 WT   terminal: waiting time in units of 120000 ticks (0: 180, 9677 etu)
+;   0x03 characters received with a wrong parity, 0x04 characters sent again,
+;   0x05 characters given up after 4 attempts
+;   0xA0 card: the 16-byte file; terminal: data received
+;   0xC0 card: command and response data; terminal: data to send
+; Card commands (header CLA INS P1 P2 P3): B0 READ BINARY (P2 offset, P3 length; a wrong
+;   length gives 6C xx), D6 UPDATE BINARY (the first byte under ~INS, the rest under INS,
+;   a NULL byte, 90 00), 88 (case 4: P3 bytes in, their complements out by 61 xx and
+;   GET RESPONSE C0), others 6D 00.
+; Terminal: activation (RST low 1000 clocks), ATR (the first character within 40 000
+;   clocks), ATR parsing (T0, TDi, historical bytes, TCK when a T other than 0 is
+;   offered); the ATR length goes to the host (bit 7: TCK wrong, bit 6: the ATR broke
+;   off, 0: no ATR). Host
+;   command: D (0 to 32: data bytes to send; 0x80: warm reset), CLA INS P1 P2 P3, D data
+;   bytes. The terminal handles INS, ~INS, 60, 61 xx (GET RESPONSE), 6C xx (header again)
+;   and answers the host with NRX SW1 SW2 (SW1 0: no answer, or SW2 = a byte that is no
+;   procedure byte).
+.equ CLK, 2             ; G474 board: P2 is read-only for the chip (preset 0), so this clock reaches no line
+.equ RST, 3             ; G474 board: RST from PA4 on S3
+.equ IO, 0              ; G474 board: I/O on S0 with PA9 (USART1 TX, open drain)
+.equ CKH, 3             ; CLK half period in ticks
+.equ ETU, 2232          ; 372 clocks
+.equ HETU, 1116
+.equ S_MODE, 0x00
+.equ S_ATRN, 0x01
+.equ S_WT, 0x02
+.equ C_PERR, 0x03
+.equ C_REP, 0x04
+.equ C_FAIL, 0x05
+.equ PEND, 0x06         ; card: response bytes for GET RESPONSE
+.equ APH, 0x07          ; terminal ATR parser: 0 T0 next, 1 TDi, 2 historical, 3 TCK
+.equ AK, 0x08
+.equ ATCK, 0x09
+.equ DIR, 0x0A          ; terminal: 1 data to the card
+.equ REM, 0x0B          ; terminal: data bytes not yet moved
+.equ TXP, 0x0C
+.equ RXP, 0x0D
+.equ NRX, 0x0E
+.equ SW1, 0x0F
+.equ HDR, 0x10          ; CLA INS P1 P2 P3
+.equ FILE, 0xA0
+.equ FLEN, 16
+.equ BUF, 0xC0
+.equ ATRB, 0xE0
+
+; ---------------- hart 0: CLK ----------------
+        tset CKH
+ck:     twait
+        high CLK
+        twait
+        low CLK
+        jmp ck
+
+; ---------------- hart 1: card or terminal ----------------
+hart1:  ldi r0, 0x80
+        ldi r1, 0
+        crcpoly r0, r1          ; x + 1, left aligned: the register's bit 15 is the parity
+        rel IO
+        ld r7, S_MODE
+        cmpi r7, 0
+        jz  crst
+        jmp term
+
+; ---------------- card ----------------
+crst:   rel IO
+        waitp RST, 0
+        waitp RST, 1            ; the end of a reset
+        tset 4000
+        twait
+        twait
+        twait                   ; 2000 clocks; the ATR's start bit follows 2 etu later
+        ldi r4, ATRB
+        ld r6, S_ATRN
+catr:   ld r0, [r4]
+        addi r4, 1
+        call txc
+        djnz r6, catr
+cmd:    ldi r4, HDR
+        ldi r6, 5
+chd:    call rxc
+        st r0, [r4]
+        addi r4, 1
+        djnz r6, chd
+        ld r4, HDR+3            ; P2
+        ld r6, HDR+4            ; P3
+        ld r0, HDR+1
+        cmpi r0, 0xB0
+        jz  cread
+        cmpi r0, 0xD6
+        jz  cupd
+        cmpi r0, 0x88
+        jz  cint
+        cmpi r0, 0xC0
+        jz  cget
+        ldi r0, 0x6D            ; INS not supported
+        ldi r6, 0
+sw:     call txc                ; SW1 in r0, SW2 in r6
+        mov r0, r6
+        call txc
+        jmp cmd
+
+; P2 + P3 inside the file and P3 > 0: C = 0
+crange: cmpi r4, FLEN
+        jnc crbad
+        cmpi r6, 0
+        jz  crbad
+        mov r5, r4
+        add r5, r6
+        jc  crbad
+        cmpi r5, FLEN+1
+        jnc crbad
+        cmpi r5, 0              ; C = 0
+        ret
+crbad:  ldi r5, 0
+        cmpi r5, 1              ; C = 1
+        ret
+
+cread:  call crange
+        jnc crok
+        cmpi r4, FLEN
+        jnc cp2
+        ldi r6, FLEN
+        sub r6, r4
+        ldi r0, 0x6C            ; wrong Le: the right one in SW2
+        jmp sw
+cp2:    ldi r0, 0x6B            ; wrong P1-P2
+        ldi r6, 0
+        jmp sw
+crok:   ld r0, HDR+1
+        call txc                ; ACK: all bytes follow
+        addi r4, FILE
+crl:    ld r0, [r4]
+        addi r4, 1
+        call txc
+        djnz r6, crl
+cok:    ldi r0, 0x90
+        ldi r6, 0
+        jmp sw
+
+cupd:   call crange
+        jnc cuok
+cwl:    ldi r0, 0x67            ; wrong length
+        ldi r6, 0
+        jmp sw
+cuok:   ld r0, HDR+1
+        ldi r5, 0xFF
+        xor r0, r5
+        call txc                ; ~INS: one byte
+        addi r4, FILE
+        call rxc
+        st r0, [r4]
+        addi r4, 1
+        addi r6, -1
+        jz  cu2
+        ld r0, HDR+1
+        call txc                ; INS: the rest
+cu1:    call rxc
+        st r0, [r4]
+        addi r4, 1
+        djnz r6, cu1
+cu2:    ldi r0, 0x60            ; NULL: more time
+        call txc
+        jmp cok
+
+cint:   cmpi r6, 0
+        jz  cwl
+        cmpi r6, 17
+        jnc cwl
+        ld r0, HDR+1
+        call txc
+        ldi r4, BUF
+ci1:    call rxc
+        ldi r1, 0xFF
+        xor r0, r1
+        st r0, [r4]
+        addi r4, 1
+        djnz r6, ci1
+        ld r6, HDR+4
+        st r6, PEND
+        ldi r0, 0x61            ; 61 xx: xx bytes for GET RESPONSE
+        jmp sw
+
+cget:   ld r5, PEND
+        cmpi r5, 0
+        jz  cg0
+        cmp r6, r5
+        jz  cg1
+        mov r6, r5
+        ldi r0, 0x6C
+        jmp sw
+cg0:    ldi r0, 0x69            ; conditions of use not satisfied
+        ldi r6, 0x85
+        jmp sw
+cg1:    ld r0, HDR+1
+        call txc
+        ldi r4, BUF
+cg2:    ld r0, [r4]
+        addi r4, 1
+        call txc
+        djnz r6, cg2
+        ldi r0, 0
+        st r0, PEND
+        jmp cok
+
+; ---------------- terminal ----------------
+term:   low RST
+        ld r0, S_WT
+        cmpi r0, 0
+        jnz tw1
+        ldi r0, 180
+        st r0, S_WT
+tw1:    tset 3000
+        twait
+        twait                   ; RST low for 1000 clocks
+        high RST
+        ldi r4, ATRB
+        ldi r5, 2               ; the first character within 40 000 clocks
+        call rxt
+        ldi r1, 0
+        cmpi r5, 0
+        jz  tatr
+        st r0, [r4]             ; TS
+        addi r4, 1
+        ldi r0, 0
+        st r0, APH
+        st r0, ATCK
+        ldi r6, 1
+aloop:  ld r5, S_WT
+        call rxt
+        cmpi r5, 0
+        jz  ainc
+        st r0, [r4]
+        addi r4, 1
+        djnz r6, aloop
+        ld r1, APH
+        cmpi r1, 2
+        jnc aend
+        mov r2, r0
+        ldi r3, 0x0F
+        and r2, r3              ; T0: K; TDi: the protocol T
+        cmpi r1, 0
+        jnz atd
+        st r2, AK
+        jmp ay
+atd:    cmpi r2, 0
+        jz  ay
+        ldi r2, 1
+        st r2, ATCK             ; a T other than 0: TCK follows
+ay:     mov r2, r0
+        ldi r1, 4
+        ldi r6, 0
+ay1:    shl r2                  ; TD, TC, TB, TA present
+        jnc ay2
+        addi r6, 1
+ay2:    djnz r1, ay1
+        ldi r1, 1
+        st r1, APH
+        cmpi r0, 0x80
+        jnc aloop               ; TDi follows: it ends this group
+        ld r1, AK
+        add r6, r1              ; interface bytes, then the historical bytes
+        ldi r1, 2
+        st r1, APH
+        cmpi r6, 0
+        jnz aloop
+aend:   jnz adone               ; APH 3: TCK read
+        ldi r1, 3
+        st r1, APH
+        ldi r6, 1
+        ld r1, ATCK
+        cmpi r1, 0
+        jnz aloop
+adone:  ldi r0, ATRB
+        mov r1, r4
+        sub r1, r0              ; ATR length
+        ld r2, ATCK
+        cmpi r2, 0
+        jz  tatr
+        ldi r2, 0               ; T0 to TCK XOR to 0
+        ldi r3, ATRB+1
+ax:     ld r0, [r3]
+        xor r2, r0
+        addi r3, 1
+        cmp r3, r4
+        jnz ax
+        cmpi r2, 0
+        jz  tatr
+        ldi r0, 0x80
+        or r1, r0
+tatr:   st r1, S_ATRN           ; r1 = 0 when nothing came
+        txb r1
+        jmp hcmd
+ainc:   ldi r0, ATRB            ; the ATR broke off: length + 40h
+        mov r1, r4
+        sub r1, r0
+        ldi r0, 0x40
+        or r1, r0
+        jmp tatr
+
+hcmd:   rxb r6                  ; D
+        cmpi r6, 0x80
+        jz  term                ; warm reset
+        ldi r4, HDR
+        ldi r1, 5
+hc1:    rxb r0
+        st r0, [r4]
+        addi r4, 1
+        djnz r1, hc1
+        ldi r1, 0
+        cmpi r6, 0
+        jz  hc3
+        ldi r4, BUF
+        mov r1, r6
+hc2:    rxb r0
+        st r0, [r4]
+        addi r4, 1
+        djnz r1, hc2
+        ldi r1, 1
+hc3:    st r1, DIR
+        ld r0, HDR+4
+        st r0, REM
+        ldi r0, BUF
+        st r0, TXP
+        ldi r0, FILE
+        st r0, RXP
+        ldi r0, 0
+        st r0, NRX
+xhdr:   ldi r4, HDR
+        ldi r6, 5
+xh1:    ld r0, [r4]
+        addi r4, 1
+        call txc
+        djnz r6, xh1
+proc:   ld r5, S_WT
+        call rxt
+        cmpi r5, 0
+        jz  pto
+        cmpi r0, 0x60
+        jz  proc                ; NULL
+        ld r1, HDR+1
+        cmp r0, r1
+        jz  pins
+        ldi r2, 0xFF
+        xor r1, r2
+        cmp r0, r1
+        jz  pnot
+        mov r1, r0
+        ldi r2, 0xF0
+        and r1, r2
+        cmpi r1, 0x60
+        jz  psw
+        cmpi r1, 0x90
+        jz  psw
+        mov r6, r0              ; not a procedure byte
+        ldi r0, 0
+        jmp prep
+pto:    ldi r0, 0
+        ldi r6, 0
+prep:   ld r1, NRX
+        txb r1
+        txb r0
+        txb r6
+        jmp hcmd
+pins:   ld r6, REM              ; ACK: all remaining bytes
+        ldi r0, 0
+        st r0, REM
+        jmp pxf
+pnot:   ld r6, REM              ; ~INS: one byte
+        cmpi r6, 0
+        jz  proc
+        addi r6, -1
+        st r6, REM
+        ldi r6, 1
+pxf:    cmpi r6, 0
+        jz  proc
+        ld r0, DIR
+        cmpi r0, 0
+        jz  prx
+        ld r4, TXP
+ptx:    ld r0, [r4]
+        addi r4, 1
+        call txc
+        djnz r6, ptx
+        st r4, TXP
+        jmp proc
+prx:    ld r4, RXP
+prx1:   ld r5, S_WT
+        call rxt
+        cmpi r5, 0
+        jz  pto
+        st r0, [r4]
+        addi r4, 1
+        st r4, RXP
+        ld r0, NRX
+        addi r0, 1
+        st r0, NRX
+        djnz r6, prx1
+        jmp proc
+psw:    st r0, SW1
+        ld r5, S_WT
+        call rxt
+        cmpi r5, 0
+        jz  pto
+        mov r6, r0              ; SW2
+        ld r0, SW1
+        cmpi r0, 0x61
+        jz  p61
+        cmpi r0, 0x6C
+        jnz prep
+        st r6, HDR+4            ; 6C xx: the same header, P3 = xx
+        st r6, REM
+        jmp xhdr
+p61:    st r6, HDR+4            ; 61 xx: GET RESPONSE of xx bytes
+        st r6, REM
+        ldi r0, 0xC0
+        st r0, HDR+1
+        ldi r0, 0
+        st r0, HDR+2
+        st r0, HDR+3
+        st r0, DIR
+        jmp xhdr
+
+; ---------------- characters ----------------
+; Send r0: 2 etu of guard time, start bit, 8 bits LSB first, even parity, release at
+; 10 etu, look for an error signal at 11 etu; again from 13 etu, at most 4 attempts.
+; Uses r0..r3; returns at 11 etu.
+txc:    ldi r3, 4
+tx0:    ldi r1, 0
+        crcset r1, r1
+        crc r0, 7               ; BUG (planted): parity of bits 6..0 only, wrong whenever bit 7 is 1
+        crcgh r2                ; bit 7: the parity bit
+        tset ETU
+        twait
+        twait
+        low IO                  ; start bit
+        ldi r1, 8
+tx1:    twait
+        shout.lsb.od r0, IO
+        djnz r1, tx1
+        twait
+        shout.od r2, IO         ; parity
+        twait
+        rel IO                  ; 10 etu
+        twait
+        shin r1, IO             ; 11 etu: low is an error signal
+        jz  txe
+        ret
+txe:    ld r1, C_REP
+        addi r1, 1
+        st r1, C_REP
+        djnz r3, tx0
+        ld r1, C_FAIL
+        addi r1, 1
+        st r1, C_FAIL
+        ret
+
+; Receive into r0. Card: wait for a start bit, go to crst if RST falls. Terminal (rxt):
+; wait at most r5 x 120000 ticks; r5 = 0 on return means nothing came. A wrong parity
+; is signalled (I/O low from 10.5 to 12 etu) and the character awaited again. Returns at
+; 10.5 etu. Uses r0..r3, r5.
+rxc:    shin r1, IO
+        jz  rxs
+        shin r1, RST
+        jnz rxc
+        jmp crst
+rxt:    ldi r1, 0xEA            ; 60000 ticks
+        ldi r2, 0x60
+rt1:    tsetr r1, r2
+        waitp.to IO, 0
+        jnz rxs
+        tsetr r1, r2
+        waitp.to IO, 0
+        jnz rxs
+        djnz r5, rt1
+        ret
+rxs:    tset HETU
+        twait
+        shin r1, IO             ; 0.5 etu: still a start bit?
+        jnz rxag
+        tset ETU
+        ldi r2, 8
+rx1:    twait
+        shin.lsb r0, IO
+        djnz r2, rx1
+        twait
+        shin r1, IO             ; parity at 9.5 etu
+        ldi r2, 0
+        crcset r2, r2
+        crc r0, 8
+        crc r1, 1
+        crcgh r2
+        twait                   ; 10.5 etu
+        shl r2
+        jc  rxer
+        ret
+rxer:   low IO                  ; error signal
+        ld r1, C_PERR
+        addi r1, 1
+        st r1, C_PERR
+        twait
+        tset HETU
+        twait
+        rel IO                  ; 1.5 etu later
+rxag:   cmpi r7, 0
+        jz  rxc
+        ldi r5, 1
+        jmp rxt

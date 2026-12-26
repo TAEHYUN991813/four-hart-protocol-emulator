@@ -4,7 +4,7 @@
 |---|---|---|
 | `firmware/servo.pe` | Hart 0: RC servo controller, 1 to 6 channels on `uo[2]`..`uo[7]`, one pulse per channel per frame, widths changed by the host while it runs, clamped to a range. Hart 1: PWM for 4-wire fans on P0 (25 kHz by default, open drain or push-pull), high time changed by the host through hart 0. Each runs alone, or both at once. | 339 of 512 (hart 1 starts at word 200) |
 
-Word counts are from `tools/peasm.py`. This firmware uses only existing instructions (`tsetr`/`twait` timing, `gpo`, `woe`/`wrp`, `ld`/`st`, host FIFO with `rxb.nb`/`txb.nb`); the RTL is unchanged. Checked in simulation only, not on a board.
+Word counts are from `tools/peasm.py`. This firmware uses only existing instructions (`tsetr`/`twait` timing, `gpo`, `woe`/`wrp`, `ld`/`st`, host FIFO with `rxb.nb`/`txb.nb`); the RTL is unchanged. Checked in simulation, and the PWM on a board as said under Limits.
 
 ## Source
 
@@ -147,4 +147,4 @@ The first runs of `m1` and `m2` did not apply their change (the text left out th
 - The fan's high time is 8 ticks to PER - 80 ticks, or always low or always high: at 25 kHz 0.8 % to 92 %, 0 % and 100 %. [FAN] does not ask for the range in between, but a controller that should send 95 % cannot.
 - The fan's tachometer output is not read.
 - The servo outputs are 3.3 V push-pull and the fan output must not see the fan's 5 V pull-up directly (see Pins).
-- Checked in simulation only, not on a board, with no servo or fan attached.
+- On the FPGA board, on 2026-12-26, against the timer of an STM32G474, which measured 60,000 pulses of the PWM: period within 3 steps of 6.94 ns ([evidence](../evidence/board_g474_units_c16c4d8b_20261226/summary.md)). No servo or fan was attached; the rest was checked in simulation only.

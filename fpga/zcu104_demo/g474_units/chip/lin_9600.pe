@@ -1,0 +1,524 @@
+; 9600 bit/s 용 lin.pe 사본: slave 의 break 문턱, 반 bit, sync byte 허용 창만 두 배 (핀은 원본 그대로 P0 한 선)
+; LIN 2.2A master(hart 0)와 sync byte 로 bit 시간을 맞추는 auto-baud slave(hart 1): header, 응답, PID parity, checksum, byte 에 겹친 break, sleep 과 wake up, 한 선(P0) 또는 transceiver 의 TXD/RXD 두 핀
+; Section numbers refer to the LIN Specification Package Revision 2.2A.
+; Pins, chosen by two assembler constants (docs/lin.md):
+;   TXD = RXD = 0 (default): P0 is the LIN bus as one open-drain line, dominant = driven
+;     low, recessive = released (external pull-up).
+;   TXD = 0, RXD = 1 (assemble with {"RXD": 1}): for a LIN transceiver such as the
+;     TJA1021, P0 drives its TXD input (open drain: needs a pull-up) and P1 reads its RXD
+;     output. Everything the firmware reads (edges, bit samples, readback) is RXD.
+; Both harts use the same pins. Only one node sends at a time (one publisher per frame,
+; 2.3.3.1), and every write is a one-bit read-modify-write (low, rel, shout.od), so the
+; two harts never undo each other's changes. Nothing drives TXD high.
+; 19200 bit/s: one bit is 1302 ticks of 40 ns (19201.2 bit/s, +0.006 %).
+;
+; Hart 0, master. Host to chip (FIFO): c, n, then the n data bytes if the master publishes.
+;   c bits 5..0  frame identifier, 0 to 63
+;   c bit 6      1: the master publishes the response, 0: a slave publishes it
+;   c bit 7      1: classic checksum (LIN 1.x, and identifiers 0x3C, 0x3D), 0: enhanced
+;   n            data bytes, 1 to 8. n = 0 with c = 0: send a wake-up signal (2.6.2).
+;                Any other value: the command is ignored.
+; The go to sleep command (2.6.3) is an ordinary frame: c = 0xFC, n = 8, data 0x00 and
+; seven 0xFF. The master sends the header (break 13 bits, delimiter 2 bits, sync 0x55,
+; protected identifier) and then sends or receives the response. It answers one status
+; byte:
+;   0 ok, followed by the n data bytes when a slave published; also after a wake-up signal
+;   1 no response: no start bit within 65535 ticks (2.6 ms, 50 bits) after the header
+;   2 response too short: the same after at least one byte of the response
+;   3 framing error: a stop bit was dominant
+;   4 checksum error
+;   5 bit error: a bit the master sent read back different; sending stops after that byte
+;   6 sent unasked while idle: a wake-up signal on the bus (dominant longer than 150 us)
+; After status 3 or 5 the master waits until the bus has been recessive for 65535 ticks,
+; so the rest of a response that another node is still sending is not taken for a
+; wake-up signal.
+;
+; Hart 1, slave. Frame table written by the host (DATA_W) before the run: SNUM entries
+; (1 to 9) of ESZ bytes from TAB:
+;   +0  bits 5..0 frame identifier, bit 6: 1 publish, 0 subscribe, bit 7: 1 classic
+;       checksum, 0 enhanced
+;   +1  n, 1 to 8
+;   +2  n data bytes: sent when publishing; when subscribing, replaced by a response
+;       whose checksum is right
+; Other identifiers, and a protected identifier with wrong parity, are ignored (Figure
+; 2.14: unknown PID), except 0x3C: a master request frame is always received (classic,
+; 8 bytes), and one whose first data byte is 0 is the go to sleep command. The slave
+; measures the bit time on every sync byte and uses it for the rest of that frame
+; (auto-baud, 6.4.2). A break that starts inside a byte it is receiving is caught
+; (2.3.1.2). Bus sleep (2.6): after go to sleep, or after IDLH x IDLL periods of 65538
+; ticks without a falling edge (5.0 s; 2.6.3: 4 to 10 s). In bus sleep it answers
+; nothing; a dominant pulse longer than 150 us ended by a rising edge wakes it (a wake-up
+; signal or a break), and so does ui[3] high (gpi bit WAKEIN), on which it sends up to
+; three wake-up signals 199 ms apart until bus activity comes, then stays quiet for 1.6 s
+; in all and sleeps again (2.6.2, one block of three). Counters for the host (DATA_R):
+; SHDR, SOK, SERR, SWK, SWS; SSLP is 1 in bus sleep; STH:STL is the last bit time.
+.equ TXD, 0               ; pin the firmware drives
+.equ RXD, 0               ; pin the firmware reads
+.equ BIT, 1302            ; ticks per bit
+.equ HALF, 649            ; half a bit, less the start edge detection delay
+.equ NHB, 1302            ; half a nominal bit (9600 bit/s)
+.equ BRKH, 0x42           ; 16930 ticks of break, 13 nominal bits are 16927.1 (2.3.1.1)
+.equ BRKL, 0x22
+.equ DETH, 0x6F           ; 28646 ticks = 11 nominal bits at 9600: break detection threshold
+.equ DETL, 0xE6
+.equ WDET, 3750           ; 150 us: wake-up signal detection (2.6.2)
+.equ WUPH, 0x61           ; 25000 ticks = 1 ms: wake-up signal (2.6.2: 250 us to 5 ms)
+.equ WUPL, 0xA8
+.equ WAKEIN, 0x01         ; gpi bit of ui[3]: local reason for the slave to wake the bus
+.equ IDLH, 9              ; bus idle timeout: 9 x 212 periods = 5.0 s (2.6.3: 4 to 10 s)
+.equ IDLL, 212
+.equ W2H, 1               ; silence after a wake-up signal: 76 periods = 199 ms (150 to
+.equ W2L, 76              ; 250 ms, 2.6.2)
+.equ W3H, 3               ; after the third: 534 periods more, 1.6 s in all (at least 1.5 s)
+.equ W3L, 178
+
+; data memory
+.equ MBUF, 0x00           ; master: 8 data bytes
+.equ MCMD, 0x08           ; master: c of the frame in progress
+.equ MLEN, 0x09           ; master: n
+.equ STH, 0x0A            ; slave: bit time measured on the last sync byte, ticks
+.equ STL, 0x0B
+.equ SHH, 0x0C            ; slave: half of it
+.equ SHL, 0x0D
+.equ SHDR, 0x0E           ; slave: headers seen (break and a sync byte of plausible length)
+.equ SOK, 0x0F            ; slave: frames published or received without error
+.equ SERR, 0x10           ; slave: frames with an error in the response (2.7.3)
+.equ SRSP, 0x11           ; slave: nonzero once a byte of the response has arrived
+.equ SLEN, 0x12           ; slave: n of the frame in progress
+.equ SNUM, 0x13           ; host: table entries in use
+.equ SSLP, 0x14           ; slave: 1 in bus sleep, 0 operational
+.equ SWK, 0x15            ; slave: wake-up signals (or breaks) that woke it from bus sleep
+.equ SWS, 0x16            ; slave: wake-up signals sent
+.equ SFID, 0x17           ; slave: frame identifier of the frame in progress
+.equ SCR, 0x18            ; slave: 8 bytes, a response being received
+.equ TAB, 0xA0            ; host: the frame table
+.equ ESZ, 10
+
+; ---------------- hart 0: master ----------------
+        rel TXD
+mcmd:   rxb.nb r2             ; c
+        jz mwk                ; nothing from the host: watch the bus
+        rxb r3                ; n
+        cmpi r3, 9
+        jnc mcmd              ; n > 8
+        test r3, r3
+        jz mbus               ; n = 0
+        st r2, MCMD
+        st r3, MLEN
+        mov r6, r2
+        shl r6
+        shl r6                ; C = c bit 6: the master publishes
+        jnc mhdr
+        ldi r6, MBUF
+mfill:  rxb r0                ; take the data first, so the line never waits for the host
+        st r0, [r6]
+        addi r6, 1
+        djnz r3, mfill
+mhdr:   ldi r0, 0x3F
+        and r0, r2
+        call pid
+        mov r2, r0            ; r2 = protected identifier
+        ldi r6, BRKH
+        ldi r7, BRKL
+        tsetr r6, r7
+        low TXD               ; break
+        twait
+        rel TXD               ; break delimiter, 2 bits (txbyte waits for the second)
+        tset BIT
+        twait
+        ldi r0, 0x55          ; sync byte field (2.3.1.2)
+        call txbyte
+        jnz mbit
+        mov r0, r2            ; protected identifier field (2.3.1.3)
+        call txbyte
+        jnz mbit
+        mov r5, r2            ; checksum (2.3.1.5): enhanced starts with the PID
+        ld r6, MCMD
+        ld r3, MLEN
+        ldi r2, MBUF
+        shl r6                ; C = c bit 7: classic
+        jnc mh1
+        ldi r5, 0
+mh1:    shl r6                ; C = c bit 6
+        jnc mrw
+mpl:    ld r0, [r2]           ; the master publishes, right after the PID
+        addi r2, 1
+        add r5, r0            ; eight bit sum with carry
+        jnc mp1
+        addi r5, 1
+mp1:    call txbyte
+        jnz mbit
+        djnz r3, mpl
+        ldi r7, 0xFF
+        xor r5, r7            ; inverted
+        mov r0, r5
+        call txbyte
+        jnz mbit
+        twait                 ; end of the checksum's stop bit
+        ldi r0, 0
+        txb r0
+        jmp mcmd
+mrw:    twait                 ; end of the PID's stop bit: the header is complete
+mrl:    call mrx              ; a slave publishes
+        jz mfe
+        st r0, [r2]
+        addi r2, 1
+        add r5, r0
+        jnc mr1
+        addi r5, 1
+mr1:    djnz r3, mrl
+        call mrx              ; checksum
+        jz mfe
+        ldi r7, 0xFF
+        xor r5, r7
+        cmp r5, r0            ; exact compare: adding it with carry would also pass
+        jnz mcs               ; 0xFF where 0x00 is due
+        ldi r0, 0
+        txb r0
+        ld r3, MLEN
+        ldi r2, MBUF
+mr2:    ld r0, [r2]
+        txb r0
+        addi r2, 1
+        djnz r3, mr2
+        jmp mcmd
+mto:    ldi r0, 1             ; from mrx: no start bit in time
+        cmpi r2, MBUF
+        jz mst                ; nothing received
+        ldi r0, 2
+        jmp mst
+mfe:    ldi r0, 3
+        jmp mqt
+mcs:    ldi r0, 4
+        jmp mst
+mbus:   test r2, r2
+        jnz mcmd              ; c != 0: ignored
+        call wakeup           ; c = 0: wake-up signal
+        ldi r0, 0
+        jmp mst
+mbit:   ldi r0, 5
+mqt:    txb r0                ; another node may still be sending: wait until the bus has
+mq1:    waitp RXD, 1          ; been recessive for 65535 ticks before watching it again
+        ldi r6, 0xFF
+        tsetr r6, r6
+        waitp.to RXD, 0
+        jnz mq1
+        jmp mcmd
+mwk:    tset 0                ; idle: a dominant pulse longer than 150 us is a wake-up
+        waitp.to RXD, 0       ; signal (2.6.2)
+        jz mcmd               ; recessive: ask the host again
+        tset WDET
+        waitp.to RXD, 1
+        jnz mcmd              ; recessive again within 150 us
+        waitp RXD, 1          ; the signal ends with the rising edge
+        ldi r0, 6
+mst:    txb r0
+        jmp mcmd
+
+; Master: receive one byte field at the nominal bit time, each bit sampled in its middle
+; counted from the falling edge of the start bit (6.4.3). r0 = byte, Z = 1 when the stop
+; bit is dominant. No start bit within 65535 ticks: goes to mto.
+mrx:    ldi r6, 0xFF
+        tsetr r6, r6
+        waitp.to RXD, 0
+        jz mto
+        tset HALF
+        twait
+        tset BIT
+        ldi r1, 8
+mrx1:   twait
+        shin.lsb r0, RXD
+        djnz r1, mrx1
+        twait
+        shin r1, RXD          ; stop bit
+        ret
+
+; ---------------- shared by both harts (each has its own registers and CRC unit) ----
+; Send r0 as one byte field on the running twait grid (period one bit): start bit, data
+; LSB first, stop bit (Figure 2.4). Every edge comes two ticks after a period boundary,
+; so each bit is exactly one period. Call it inside the period before the start bit (the
+; break delimiter, the response space or the stop bit of the byte before): it waits for
+; that period to end. It returns inside the stop bit; a twait ends the stop bit. Each
+; bit is read back at the end of its bit time; Z = 1 when the bus carried all eight data
+; bits as sent (readback, 2.5.2.2). r0 is kept (eight rotations); r1 and r4 are used.
+txbyte: twait
+        ldi r1, 8
+        low TXD               ; start bit
+txb1:   twait
+        shin.lsb r4, RXD      ; the bit before (first the start bit, shifted out later)
+        shout.lsb.od r0, TXD
+        djnz r1, txb1
+        twait
+        shin.lsb r4, RXD      ; data bit 7
+        rel TXD               ; stop bit
+        cmp r4, r0
+        ret
+
+; r0 = frame identifier (bits 7, 6 zero) -> r0 = protected identifier (2.3.1.3).
+; The CRC unit gives both parity bits in one instruction: with polynomial 0x0F74 and
+; start value 0xFFFF, seven LSB-first steps leave P0 = ID0^ID1^ID2^ID4 in bit 6 and
+; P1 = NOT(ID1^ID3^ID4^ID5) in bit 7 of the register (the register is an affine map of
+; the bits fed in; test_lin.py checks all 64 identifiers against Table 2.4). Uses r6, r7.
+pid:    ldi r6, 0x0F
+        ldi r7, 0x74
+        crcpoly r6, r7
+        ldi r6, 0xFF
+        crcset r6, r6
+        crc.lsb r0, 7
+        crcgl r6
+        ldi r7, 0xC0
+        and r6, r7
+        or r0, r6
+        ret
+
+; Wake-up signal (2.6.2): TXD dominant for 25000 ticks (1 ms), then released. Uses r6, r7.
+wakeup: ldi r6, WUPH
+        ldi r7, WUPL
+        tsetr r6, r7
+        low TXD
+        twait
+        rel TXD
+        ret
+
+; ---------------- hart 1: slave ----------------
+hart1:  rel TXD
+sidle:  ldi r1, 0
+        st r1, SSLP           ; operational (Figure 2.15)
+        waitp RXD, 1
+sbrk:   ldi r2, IDLH          ; wait for a falling edge; none for IDLH x IDLL periods is
+        ldi r3, IDLL          ; bus inactivity (2.6.3)
+        call swait
+        jz ssleep
+sbk2:   ldi r6, DETH
+        ldi r7, DETL
+        tsetr r6, r7
+        waitp.to RXD, 1
+        jnz sbrk              ; recessive again within 11 bits: not a break
+        jmp sgot
+sbreak: ld r1, SRSP           ; srx found a break where it expected a byte (2.3.1.2)
+        test r1, r1
+        jz sgot
+        ld r1, SERR           ; the response before it was too short (Figure 2.14)
+        addi r1, 1
+        st r1, SERR
+sgot:   ldi r1, 0
+        st r1, SRSP
+        ldi r6, 0xFF
+        waitp RXD, 1          ; break delimiter
+        waitp RXD, 0          ; start bit of the sync byte
+        tsetr r6, r6          ; count down from 0xFFFF
+        ldi r1, 3
+ssy:    waitp.to RXD, 1
+        waitp.to RXD, 0
+        djnz r1, ssy
+        waitp.to RXD, 1
+        waitp.to.frz RXD, 0   ; falling edge of bit 7, 8 bits after the start edge (6.4.2)
+        tgeth r2
+        tgetl r3
+        xor r2, r6
+        xor r3, r6            ; r2:r3 = ticks between the two edges, less one
+        cmpi r2, 0x40          ; 9600: 16384 ticks
+        jc sidle              ; below 8192 ticks: not a sync byte
+        cmpi r2, 0x68          ; 9600: 26624 ticks
+        jnc sidle             ; 13312 ticks or more: not a sync byte
+        addi r3, 5
+        jnc ss1
+        addi r2, 1
+ss1:    ldi r7, 0x80
+        ldi r1, 3
+ss2:    shr r3
+        shr r2
+        jnc ss3
+        or r3, r7
+ss3:    djnz r1, ss2          ; r2:r3 = bit time, rounded
+        st r2, STH
+        st r3, STL
+        shr r3
+        shr r2
+        jnc ss4
+        or r3, r7
+ss4:    st r2, SHH
+        st r3, SHL
+        ld r1, SHDR
+        addi r1, 1
+        st r1, SHDR
+        call srx              ; protected identifier
+        jz sidle              ; framing error: quit
+        mov r5, r0            ; r5 = PID, also where the enhanced checksum starts
+        ldi r7, 0x3F
+        and r0, r7
+        mov r4, r0            ; r4 = frame identifier
+        st r4, SFID
+        call pid
+        cmp r0, r5
+        jnz sidle             ; parity error: quit
+        ld r3, SNUM
+        test r3, r3
+        jz snot
+        ldi r2, TAB
+        ldi r7, 0x3F
+slk:    ld r0, [r2]
+        xor r0, r4
+        and r0, r7
+        jz sfnd
+        addi r2, ESZ
+        djnz r3, slk
+snot:   cmpi r4, 0x3C         ; not in the table: ignore the frame, unless it is a master
+        jnz sidle             ; request frame, which every slave reads for go to sleep
+        ldi r6, 0x80          ; classic, subscribe, 8 bytes, kept in SCR only
+        ldi r3, 8
+        ldi r2, SCR
+        jmp sf0
+sfnd:   ld r6, [r2]
+        addi r2, 1
+        ld r3, [r2]           ; n
+        addi r2, 1            ; r2 = data
+sf0:    st r3, SLEN
+        shl r6                ; C = classic
+        jnc sf1
+        ldi r5, 0
+sf1:    shl r6                ; C = publish
+        jc spub
+        ldi r4, SCR           ; subscribe
+ssl:    call srx
+        jz serr               ; framing error in the response
+        st r0, [r4]
+        st r4, SRSP
+        addi r4, 1
+        add r5, r0
+        jnc ss5
+        addi r5, 1
+ss5:    djnz r3, ssl
+        call srx              ; checksum
+        jz serr
+        ldi r7, 0xFF
+        xor r5, r7
+        cmp r5, r0
+        jnz serr              ; checksum error: the old data stays (2.2.4)
+        ld r3, SLEN
+        ldi r4, SCR
+scp:    ld r0, [r4]
+        st r0, [r2]
+        addi r4, 1
+        addi r2, 1
+        djnz r3, scp
+        jmp sok
+spub:                         ; response space: txbyte starts the first byte half a bit
+spl:    ld r0, [r2]           ; after the PID's stop bit (one period after its sample)
+        addi r2, 1
+        add r5, r0
+        jnc sp1
+        addi r5, 1
+sp1:    call txbyte
+        jnz serr              ; read back different: stop sending (2.5.2.2)
+        djnz r3, spl
+        ldi r7, 0xFF
+        xor r5, r7
+        mov r0, r5
+        call txbyte
+        jnz serr
+sok:    ld r1, SOK
+        addi r1, 1
+        st r1, SOK
+        ld r1, SFID
+        cmpi r1, 0x3C
+        jnz sidle
+        ld r1, SCR            ; master request frame: first data byte 0 is go to sleep
+        test r1, r1
+        jnz sidle
+ssleep: ldi r1, 1             ; bus sleep (2.6.1): nothing but a wake-up
+        st r1, SSLP
+        ldi r7, WAKEIN
+sl1:    tset 0
+        waitp.to RXD, 0
+        jnz sl2               ; dominant
+        gpi r1
+        test r1, r7
+        jz sl1
+        ldi r4, 3             ; local reason to wake up: one block of three wake-up
+swu:    call wakeup           ; signals (2.6.2)
+        ld r1, SWS
+        addi r1, 1
+        st r1, SWS
+        tset BIT              ; the bus follows TXD within a bit
+        waitp.to RXD, 1
+        jz swbrk              ; still dominant: another node, e.g. the master's break
+        ldi r2, W2H           ; 150 to 250 ms of silence; any edge ends it
+        ldi r3, W2L
+        call swait
+        jnz swk2
+        djnz r4, swu
+        ldi r2, W3H           ; three failed: at least 1.5 s before another one
+        ldi r3, W3L
+        call swait
+        jz ssleep
+swk2:   ldi r1, 0             ; bus activity: operational, and the edge may start a break
+        st r1, SSLP
+        jmp sbk2
+swbrk:  ldi r1, 0
+        st r1, SSLP
+        jmp sgot
+sl2:    tset WDET
+        waitp.to RXD, 1
+        jnz sl1               ; recessive within 150 us: not a wake-up signal
+        waitp RXD, 1          ; valid with the rising edge
+        ld r1, SWK
+        addi r1, 1
+        st r1, SWK
+        jmp sidle             ; ready at once (2.6.2 allows 100 ms)
+serr:   ld r1, SERR
+        addi r1, 1
+        st r1, SERR
+        jmp sidle
+
+; Slave: wait for a falling edge on RXD for at most r2 x r3 periods of 65538 ticks (r2,
+; r3 at least 1). Z = 0 at the edge, Z = 1 when the time is up. Uses r1, r2, r6.
+swait:  ldi r6, 0xFF
+swt1:   mov r1, r3
+swt2:   tsetr r6, r6
+        waitp.to RXD, 0
+        jnz swt3              ; edge
+        djnz r1, swt2
+        djnz r2, swt1         ; time up: Z = 1 from the last waitp.to
+swt3:   ret
+
+; Slave: receive one byte field at the measured bit time, each bit sampled in its middle
+; counted from the falling edge of the start bit. r0 = byte, Z = 1 when the stop bit is
+; dominant (framing error). A break that started in this byte goes to sbreak.
+srx:    ld r6, SHH
+        ld r7, SHL
+        waitp RXD, 1
+        waitp RXD, 0
+        tsetr r6, r7
+        ld r6, STH
+        ld r7, STL
+        twait
+        tsetr r6, r7
+        ldi r1, 8
+srx1:   twait
+        shin.lsb r0, RXD
+        djnz r1, srx1
+        twait
+        shin r1, RXD          ; stop bit
+        jz srx2
+        ret
+; The stop bit is dominant: a framing error, or a break that began in this byte
+; (2.3.1.2: desired, not required). The bus has been dominant since the start bit for a 0
+; byte (9.5 bits at the stop bit sample), otherwise since the end of the last recessive
+; data bit: z + 0.5 bits for z zero bits above it. A break is 11 bits: 21 - 2z half
+; bits more (3 for a 0 byte), counted in nominal half bits.
+srx2:   ldi r1, 3
+        test r0, r0
+        jz srx5
+        ldi r1, 21
+srx4:   shl r0                ; C = data bit 7, then 6, ...
+        jc srx5
+        addi r1, -2
+        jmp srx4
+srx5:   tset NHB
+        waitp.to RXD, 1
+        jnz srx3              ; recessive in time: no break
+        djnz r1, srx5
+        jmp sbreak
+srx3:   cmp r0, r0            ; Z = 1: framing error
+        ret

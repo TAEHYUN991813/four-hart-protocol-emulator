@@ -1,0 +1,87 @@
+; 결함 사본(i2c_master.pe 에서 한 줄): 읽은 byte 마다 ACK 대신 NACK 을 보내는 I2C 마스터
+; P0=SCL, P1=SDA. Host sends: address byte, length, then data for a write.
+; Reply: 0xA0 on ACK or 0xEE on NACK, then read bytes.
+.equ HALF, 30
+.equ SCL, 0
+.equ SDA, 1
+
+        rel SCL
+        rel SDA
+        tset HALF
+main:   rxb r4
+        rxb r5
+        ldi r6, 1
+        rel SDA
+        rel SCL
+        twait
+        low SDA
+        twait
+        low SCL
+        twait
+        mov r0, r4
+        call wbyte
+        jnz nack
+        test r4, r6
+        jnz read
+wdata:  rxb r0
+        call wbyte
+        jnz nack
+        djnz r5, wdata
+        jmp ok
+read:   ldi r0, 0xA0
+        txb r0
+rloop:  call rbyte
+        txb r3
+        cmpi r5, 1
+        jz rnack
+        rel SDA                 ; PLANTED BUG (one line): was 'low SDA', the chip NACKs every byte it reads
+        jmp rack
+rnack:  rel SDA
+rack:   twait
+        rel SCL
+        twait
+        low SCL
+        twait
+        djnz r5, rloop
+        jmp stop
+ok:     ldi r0, 0xA0
+        txb r0
+        jmp stop
+nack:   ldi r0, 0xEE
+        txb r0
+stop:   low SDA
+        twait
+        rel SCL
+        waitp SCL, 1
+        twait
+        rel SDA
+        twait
+        jmp main
+
+wbyte:  ldi r1, 8
+wbit:   shout.od r0, SDA
+        twait
+        rel SCL
+        waitp SCL, 1
+        twait
+        low SCL
+        djnz r1, wbit
+        rel SDA
+        twait
+        rel SCL
+        waitp SCL, 1
+        shin r2, SDA
+        twait
+        low SCL
+        ret
+
+rbyte:  rel SDA
+        ldi r1, 8
+rbit:   twait
+        rel SCL
+        waitp SCL, 1
+        shin r3, SDA
+        twait
+        low SCL
+        djnz r1, rbit
+        ret

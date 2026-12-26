@@ -162,6 +162,10 @@ Symmetric SCK, N = 0, at both hart phases, 4-byte writes and reads at random add
 
 Fastest SCK: **2.50 MHz for writes, 2.27 MHz for reads** (N = 0), for a master that samples MISO at the very end of the low phase.
 
+Over the wires of our board less is left. Against the SPI unit of an STM32G474 `spi_device_mode.pe` was right in all four modes at 1.125 MHz (40,000 transfers, [evidence](../evidence/board_g474_units_c16c4d8b_20261226/summary.md)). At 2.25 MHz the microcontroller read each answer one bit late, in all four modes, while its writes arrived right.
+
+As controller, `spi_master_gen.pe` with two pin numbers exchanged met the serial unit of the same microcontroller, which works as a synchronous slave without a select line: 16,000 transfers of 16 bytes in the four modes at 500 kHz and 1.04 MHz, every byte right in both directions ([evidence](../evidence/board_g474_units_c16c4d8b_20261226/summary.md)).
+
 Where the limits come from:
 
 - Reads: from the SCK fall to the MISO change takes 8.5 to 9.5 clocks at N = 0 (two synchronizer flip-flops, the hart phase, `jz`, one `djnz` delay tick and the `shout`), measured on every MISO edge of a 4-byte read. The master samples half a period after the fall, so the half period must exceed this. Each further N adds exactly 2 clocks (measured for N = 0, 1, 7, 16, 31: shift 2N, the same on every edge, both modes, both hart phases). With N = 31 the latency is 70.5 to 71.5 clocks; reads pass at a half period of 100 clocks.

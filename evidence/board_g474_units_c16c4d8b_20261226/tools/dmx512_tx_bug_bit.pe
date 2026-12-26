@@ -1,0 +1,181 @@
+; DMX512 controller, slot 512개까지: hart 0 송신(P0), hart 1 은 호스트 FIFO 의 slot 을 stx 로 공유 SRAM page 2, 3 에 저장
+; Hart 0: controller, as in dmx.pe, with 1 to 512 slots. Hart 1 (label hart1): loader, takes
+; the slots from the host FIFO. Run both (CTRL 3); the receiver is dmx512_rx.pe, on the
+; other core or another chip. 250 kbit/s: one bit is 100 ticks (4 us).
+; Line: idle and mark high, break low; slots are 1 start bit (low), 8 data bits LSB
+; first, 2 stop bits (high). P0 is driven push-pull (to the DI pin of an RS-485
+; transceiver).
+;
+; Slot n (1..512) is byte 0x1FF + n of the shared SRAM: pages 2 and 3. Slots 1..128 are the
+; frame buffer, which the host also writes with FRAME_W (core 0), as with dmx.pe.
+; Data memory (host DATA_W before the run; the controller writes back the values it uses):
+;   0x00 NSLOT, 0x04 NSLOTH  slots after the start code, 1..512; 0 or more than 512: 512
+;   0x01 BRK    break, bit times; 0: 44 (176 us); 1..22: 23 (92 us)
+;   0x02 MAB    mark after break, bit times; 0: 4 (16 us); 1..2: 3 (12 us)
+;   0x03 MBB    written by the controller: mark before break, bit times, at least 1, so that
+;               a packet (break to break) lasts at least 301 bit times (1204 us)
+;   0x05 HOLD   messages the loader has to take before the first packet; 0: none. Counts down
+;   0x1F        start code (slot 0), default 0
+; Host FIFO messages: nh nl len v1 .. vlen: byte n = {nh, nl} of the universe (0 = start code,
+;   1..512 = slot) becomes v1, the next one v2, ...; len 0 is 256. Bytes beyond 512 are taken
+;   and dropped.
+.equ TX, 0
+.equ BIT, 110             ; PLANTED BUG: 4.4 us a bit (was 100, 4 us)
+.equ NSLOT, 0x00
+.equ BRK, 0x01
+.equ MAB, 0x02
+.equ MBB, 0x03
+.equ NSLOTH, 0x04
+.equ HOLD, 0x05
+.equ SC, 0x1F
+
+; ================= hart 0: controller
+; r0 slot byte, r1 count, r3:r2 address of the slot in the shared SRAM, r5:r4 slots left,
+; r6, r7 temp
+        high TX
+        ld r4, NSLOT
+        ld r5, NSLOTH
+        cmpi r5, 2
+        jc c_n0               ; below 512
+        ldi r4, 0             ; 512, or more: 512
+        ldi r5, 2
+c_n0:   mov r6, r4
+        or r6, r5
+        jnz c_n1
+        ldi r5, 2             ; 0: 512
+c_n1:   st r4, NSLOT
+        st r5, NSLOTH
+        ld r0, BRK
+        test r0, r0
+        jnz c_b1
+        ldi r0, 44
+c_b1:   cmpi r0, 23
+        jnc c_b2
+        ldi r0, 23
+c_b2:   st r0, BRK
+        ld r1, MAB
+        test r1, r1
+        jnz c_m1
+        ldi r1, 4
+c_m1:   cmpi r1, 3
+        jnc c_m2
+        ldi r1, 3
+c_m2:   st r1, MAB
+; MBB = 301 - BRK - MAB - 11 * (NSLOT + 1), in r6:r7; 1 if that is below 1
+        test r5, r5
+        jnz c_p5              ; 256 slots or more
+        ldi r6, 1
+        ldi r7, 0x2D          ; 301
+        sub r7, r0
+        jnc c_p1
+        addi r6, -1
+c_p1:   sub r7, r1
+        jnc c_p2
+        addi r6, -1
+c_p2:   mov r3, r4
+        cmpi r3, 27
+        jnc c_p5              ; 11 * 28 bits are more than 301
+        addi r3, 1
+        ldi r0, 11
+c_p3:   sub r7, r0
+        jnc c_p4
+        addi r6, -1
+c_p4:   djnz r3, c_p3
+        test r6, r6           ; negative (or 0 and r7 = 0): the packet is long enough
+        jnz c_p5
+        test r7, r7
+        jnz c_p6
+c_p5:   ldi r7, 1
+c_p6:   st r7, MBB
+c_hold: ld r1, HOLD
+        test r1, r1
+        jnz c_hold
+        tset BIT              ; every line change below is 2 ticks after a twait
+        ld r1, MBB
+c_mbb:  twait                 ; mark before break
+        djnz r1, c_mbb
+        low TX                ; break
+        ld r1, BRK
+c_brk:  twait
+        djnz r1, c_brk
+        high TX               ; mark after break
+        ld r1, MAB
+        ldi r2, 0xFF          ; the byte before slot 1: the start code
+        ldi r3, 1
+        ld r4, NSLOT
+        ld r5, NSLOTH
+        ld r0, SC
+c_mab:  twait
+        djnz r1, c_mab
+c_slot: low TX                ; start bit
+        twait
+        ldi r1, 8
+c_bit:  shout.lsb r0, TX
+        twait
+        djnz r1, c_bit
+        high TX               ; two stop bits; the next slot is read during the first
+        addi r2, 1
+        jnc c_a1
+        addi r3, 1
+c_a1:   cmpi r3, 2
+        jnz c_a3
+        ldx r0, 2:[r2]
+        jmp c_st
+c_a3:   ldx r0, 3:[r2]
+c_st:   twait
+        mov r6, r4
+        or r6, r5
+        jz c_end
+        addi r4, -1           ; one slot less to go
+        jc c_s2
+        addi r5, -1
+c_s2:   twait
+        jmp c_slot
+c_end:  twait
+        ld r1, MBB
+        jmp c_mbb
+
+; ================= hart 1: loader
+; r0 value, r3:r2 address in the shared SRAM, r4 bytes left in the message
+; The SRAM behind the frame buffer starts unknown after power-up: slots 129..512 to 0. That
+; takes 46 us, less than a break and its mark.
+hart1:  ldi r0, 0
+        ldi r2, 0x80
+l_c2:   stx r0, 2:[r2]
+        addi r2, 1
+        jnz l_c2
+l_c3:   stx r0, 3:[r2]
+        addi r2, 1
+        jnz l_c3
+l_msg:  rxb r3
+        rxb r2
+        rxb r4
+        cmpi r3, 3
+        jc l_n1
+        ldi r3, 0x10          ; far beyond 512
+l_n1:   addi r2, -1           ; address 0x1FF + n
+        jc l_n2
+        addi r3, -1
+l_n2:   addi r3, 2
+l_byte: rxb r0
+        cmpi r3, 2
+        jz l_p2
+        cmpi r3, 3
+        jz l_p3
+        cmpi r3, 1
+        jnz l_next
+        st r0, SC             ; n = 0
+        jmp l_next
+l_p2:   stx r0, 2:[r2]
+        jmp l_next
+l_p3:   stx r0, 3:[r2]
+l_next: addi r2, 1
+        jnc l_n3
+        addi r3, 1
+l_n3:   djnz r4, l_byte
+        ld r0, HOLD
+        test r0, r0
+        jz l_msg
+        addi r0, -1
+        st r0, HOLD
+        jmp l_msg

@@ -12,6 +12,8 @@
 
 `uart_gen.pe` is checked on the FPGA board self test (ZCU104 chip, KD240 peer, bit 1110d, 2026-11-10: 508 passes, 0 fails): sections 10 to 12 run 8N1, 7E1 and 6O1 against the peer UART, with parity errors, a break and the late flag.
 
+A UART program that sends back what it receives (`fpga/zcu104_demo/g474_units/chip/uart_echo.pe`) met the USART of an STM32G474 at 115,200 bit/s, 1 and 3.125 Mbaud, without parity and with odd and even parity: 18,400,000 characters, none wrong ([evidence](../evidence/board_g474_units_c16c4d8b_20261226/summary.md)).
+
 Start both harts together (CTRL `0x01` with value 3): the transmitter clears `READY` in its first instruction and waits for the receiver to set it.
 
 ## Pins

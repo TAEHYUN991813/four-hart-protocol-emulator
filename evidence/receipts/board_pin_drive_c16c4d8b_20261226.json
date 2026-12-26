@@ -1,0 +1,43 @@
+{
+ "run": "board_pin_drive_c16c4d8b_20261226",
+ "claims": [
+  "C7"
+ ],
+ "proves": "Three pins of our FPGA board pull a line down properly but raise it to about 1.4 V only; a pull-up has to do the rest. So on this board the chip cannot send a clock over the two lines without a pull-up resistor (J55-8, J87-4). A diagnosis, not registered.",
+ "date": "2026-12-26",
+ "commit": {
+  "id": "8c316b21",
+  "note": "src/ tree of the submitted RTL; the bit is an FPGA emulation of it"
+ },
+ "artifact": {
+  "kind": "FPGA board run",
+  "bit": "c16c4d8b098dc1e285909fd7fddefe12"
+ },
+ "result": {
+  "summary": "volts at the microcontroller 6 to 9.5 us after the chip's output turned to 1: J87-2 (1.5 kOhm pull-up) 3.28, J55-8 2.32, J87-4 1.30; rising edges of 5,000 sent that a timer counted at 50 kHz: J55-8 5,001, J87-4 0"
+ },
+ "reproduce": "python3 tools/pin_drive.py raw . --png",
+ "outside": [],
+ "files": {
+  "board_pin_drive_c16c4d8b_20261226/bitstream.sha256": "a75d4ffc2d539831f0694b7c34c1980d5869577af6ec52e8c47b66fb0f0822e0",
+  "board_pin_drive_c16c4d8b_20261226/levels.txt": "ea10a311c68e91ae65e34c93c929c40ec796c85084034056054a2d87a8302fdc",
+  "board_pin_drive_c16c4d8b_20261226/pin_drive.png": "20f01beaedb6530307db74edea5daba1e07ba16d77f74dd40ac9d962a098c1fc",
+  "board_pin_drive_c16c4d8b_20261226/raw/board_lines_half10.txt": "85da352fe5947e3d5d3ea9e5652fb11025fc97177167a3dd9f3b136e9e0a34a3",
+  "board_pin_drive_c16c4d8b_20261226/raw/board_lines_half25.txt": "1f4def818478416034f29a6fafb455512f9e7d11c87cb7dbdcb3e91b4cd1247a",
+  "board_pin_drive_c16c4d8b_20261226/raw/board_lines_half250.txt": "f06bbf9f4baa5d279d1907cd6b35507c07b37d2e64a2e468b7f97007481c6435",
+  "board_pin_drive_c16c4d8b_20261226/raw/board_lines_half2500.txt": "4794113cff2170ac7a68025a107cc4962b26f04f5132243776a85988953201a0",
+  "board_pin_drive_c16c4d8b_20261226/raw/lines_half10.txt": "96b6c16d2d1ef8c1f46395f619abaab567a6858d22da546ed2f499cb3051e3e1",
+  "board_pin_drive_c16c4d8b_20261226/raw/lines_half25.txt": "ad98c52d1555b557a921c9a42c8f04b9b7e80fa2f43611fa5deb780913afc53a",
+  "board_pin_drive_c16c4d8b_20261226/raw/lines_half250.txt": "043d3afa9230e396fe8dfeca5acd886678536abe6dbffb433bbf3ae0a49cf2b4",
+  "board_pin_drive_c16c4d8b_20261226/raw/lines_half2500.txt": "eb50e0e1f8fccc6f52ed3f8e61ea537c0c9c15aefcc64202eb11cd3f8e642fbd",
+  "board_pin_drive_c16c4d8b_20261226/summary.md": "b01efc88974032cc68ba31ef19d7c032b7675ae0beafa2b3bbf6bada6c5a70d9",
+  "board_pin_drive_c16c4d8b_20261226/tools/common.h": "96393d9252b2e3d3e3edafb88a0a13174db5d979372666829d83a70e6c919b9e",
+  "board_pin_drive_c16c4d8b_20261226/tools/g474_lines_unit.c": "37111b0599378f935e762bbb00ba17843776ac68ee8689d6030f1681fdbca256",
+  "board_pin_drive_c16c4d8b_20261226/tools/images_lines.json": "dfa8263be005152996577331abd27ace3bdd7d35319e86c6aba068f228044e2b",
+  "board_pin_drive_c16c4d8b_20261226/tools/lines_board.py": "2a5e8dea1ef27b8b48d06ada7c923c43105e60856de94bd89817609ba43a19a3",
+  "board_pin_drive_c16c4d8b_20261226/tools/lines_pc.py": "64c0dd1d8e15f07c673a16ef83a67fbaef18e2fece4ad67caaeb7a7411be5fcd",
+  "board_pin_drive_c16c4d8b_20261226/tools/lines_plan.tsv": "627ab3a9b4e78e333c5ef86872ce473fff8df0f13fd20b59616029f99133bb9d",
+  "board_pin_drive_c16c4d8b_20261226/tools/pin_drive.py": "bd89e2cec5120db7f2d85afdd7a51bf1ea3cf7b178641857f3aac722f912a067",
+  "board_pin_drive_c16c4d8b_20261226/tools/toggle3.pe": "d7000bf7398f6eb7f65942564026c727f4ac191174fd06286d284a3fd13fec02"
+ }
+}

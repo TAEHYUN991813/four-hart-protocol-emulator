@@ -189,7 +189,7 @@ def inventory(root, by_id):
             if why:
                 continue
             line = t.count("\n", 0, s) + 1
-            ctxt = re.sub(r"\s+", " ", t[max(line_start, s - 40):e + 30]).replace("|", "/")
+            ctxt = re.sub(r"\s+", " ", t[max(line_start, s - 40):e + 30]).replace("|", "/").replace("](", "] (")
             mk = [x for x in mpos if x[0] <= s and e <= x[1]]
             if mk:
                 state, ent = "marked", mk[0][2]

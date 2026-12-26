@@ -1,9 +1,9 @@
 # OpenTimestamps proofs of this repository, checked against their files and against Bitcoin
 
-274 proofs (`*.ots`) stamp 236 different files: registrations, predictions, hash lists of scripts and tests, and the held-out commitments. (A file whose copy stands in more than one evidence folder counts once.) `ots_check.py` read them all from this repository's tree:
+280 proofs (`*.ots`) stamp 242 different files: registrations, predictions, hash lists of scripts and tests, and the held-out commitments. (A file whose copy stands in more than one evidence folder counts once.) `ots_check.py` read them all from this repository's tree:
 
-- **234 of the 236 files are here with the stamped bytes.** 3 were changed later for other work and their stamped bytes are kept in `evidence/ots_verify_20261210/stamped_originals/`. Two of them are here with something taken out, so the proof fits only the original: `evidence/board_k3b_v2_504654b1_20261223/registration/PREREG_k3b_v2_sub2.md` (the serial number of a debug probe) and `evidence/gl_sdf_official_4ea9936d_20261225/registration/PREREG_sdf_official_v4.md` (the name of an account and the address of a PC).
-- **234 of the 236 reach a Bitcoin block whose merkle root is the one the blockstream.info explorer gives** (124 blocks, `blocks.json`); 2 were not in a block yet when this was made. 204 proofs in the tree still hold only the promise of the calendar servers; the copies that reach a block are in `upgraded/`, named by the first 16 digits of the file's SHA-256, and the proofs in the tree are unchanged.
+- **240 of the 242 files are here with the stamped bytes.** 3 were changed later for other work and their stamped bytes are kept in `evidence/ots_verify_20261210/stamped_originals/`. Two of them are here with something taken out, so the proof fits only the original: `evidence/board_k3b_v2_504654b1_20261223/registration/PREREG_k3b_v2_sub2.md` (the serial number of a debug probe) and `evidence/gl_sdf_official_4ea9936d_20261225/registration/PREREG_sdf_official_v4.md` (the name of an account and the address of a PC).
+- **242 of the 242 reach a Bitcoin block whose merkle root is the one the blockstream.info explorer gives** (131 blocks, `blocks.json`). 212 proofs in the tree still hold only the promise of the calendar servers; the copies that reach a block are in `upgraded/`, named by the first 16 digits of the file's SHA-256, and the proofs in the tree are unchanged.
 
 ## What a proof shows, and what it does not
 
@@ -47,7 +47,7 @@ It shows that the file existed before the time of its block. The block comes som
 | A pin of the damaged part of the FPGA against two good pins | 12-26 00:46 | 12-26 01:56 | 12-26 01:59 | the first run, by 70 minutes |
 | Replay of simulation runs on the board, third part | 12-26 02:08 | 12-26 02:13 | 12-26 02:58 | the first run, by 5 minutes |
 | All 60 wire-level decoders of sigrok, the new rows | 12-26 00:46 | 12-26 00:28 | 12-26 02:53 | the end of the runs, not their start (18 minutes after it) |
-| The I2C search over wires against an STM32G474 | - | 12-26 03:14 | 12-26 03:41 | nothing yet: not in a block |
+| The I2C search over wires against an STM32G474 | 12-26 03:19 | 12-26 03:14 | 12-26 03:41 | the end of the runs, not their start (5 minutes after it) |
 
 In the sealed trials the order inside a run does not rest on the time stamp: the host printed the SHA-256 of its numbers before the chip answered, and the log holds every seal, answer and opened envelope.
 

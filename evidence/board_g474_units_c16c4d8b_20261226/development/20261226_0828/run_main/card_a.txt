@@ -1,0 +1,494 @@
+START card seed=6846e7bc rounds=20 rst_us=500 psc=17 scarcnt=2 2026-12-26 08:31:08
+CMD kstat
+ANS K_STAT cfg=0 brr=0 cr1=0x00000000 cr2=0x00000000 cr3=0x00000000 gtpr=0x00000000 isr=0x000000C0 rx=0 bit7=0 pe=0 fe=0 ne=0 ore=0 txfe=0 timeouts=0
+CMD kcfg 12856 17 2 2
+ANS K_CFG ok brr=12856 psc=17 gt=2 scarcnt=2 ck_hz=4235294 cr1=0x0000140D cr2=0x00003800 cr3=0x00040030 gtpr=0x00000211 isr=0x02600090
+WANT atr atr=3b951180014a5345303158 tck=ok hist=4a53453031 file_before=6419529989cc7b29e0310c917f418aba file_after=6419529989cc7bbe8ef10c917f418aba
+CMD kreset 500
+ANS K_ATR ok n=11 atr=3b951180014a5345303158 tck=ok hist=4a53453031 ts_ck=2996 pe=0 fe=0
+WANT case1_ins44 sw=6D00 procs=6d00 n=0 data=-
+CMD kapdu 0044000000
+ANS K_APDU ok sw=6D00 procs=6d00 n=0 data=- pe=0 fe=0
+WANT case2_read sw=9000 procs=b09000 n=3 data=29e031
+CMD kapdu 00b0000703
+ANS K_APDU ok sw=9000 procs=b09000 n=3 data=29e031 pe=0 fe=0
+WANT case2_6c sw=9000 procs=6c08b09000 n=8 data=e0310c917f418aba
+CMD kapdu 00b000080b
+ANS K_APDU ok sw=9000 procs=6c08b09000 n=8 data=e0310c917f418aba pe=0 fe=0
+WANT case3_update sw=9000 procs=29d6609000 n=0 data=-
+CMD kapdu 00d6000703be8ef1
+ANS K_APDU ok sw=9000 procs=29d6609000 n=0 data=- pe=0 fe=0
+WANT case2_readback sw=9000 procs=b09000 n=3 data=be8ef1
+CMD kapdu 00b0000703
+ANS K_APDU ok sw=9000 procs=b09000 n=3 data=be8ef1 pe=0 fe=0
+WANT case4_61 sw=9000 procs=886101c09000 n=1 data=72
+CMD kapdu 00880000018d
+ANS K_APDU ok sw=9000 procs=886101c09000 n=1 data=72 pe=0 fe=0
+WANT case2_get_none sw=6985 procs=6985 n=0 data=-
+CMD kapdu 00c0000004
+ANS K_APDU ok sw=6985 procs=6985 n=0 data=- pe=0 fe=0
+WANT atr atr=3b951180014a5345303158 tck=ok hist=4a53453031 file_before=6419529989cc7bbe8ef10c917f418aba file_after=64190765beec235c8ef10c917f418aba
+CMD kreset 500
+ANS K_ATR ok n=11 atr=3b951180014a5345303158 tck=ok hist=4a53453031 ts_ck=2983 pe=0 fe=0
+WANT case1_ins44 sw=6D00 procs=6d00 n=0 data=-
+CMD kapdu 0044000000
+ANS K_APDU ok sw=6D00 procs=6d00 n=0 data=- pe=0 fe=0
+WANT case2_read sw=9000 procs=b09000 n=5 data=9989cc7bbe
+CMD kapdu 00b0000305
+ANS K_APDU ok sw=9000 procs=b09000 n=5 data=9989cc7bbe pe=0 fe=0
+WANT case2_6c sw=9000 procs=6c05b09000 n=5 data=917f418aba
+CMD kapdu 00b0000b08
+ANS K_APDU ok sw=9000 procs=6c05b09000 n=5 data=917f418aba pe=0 fe=0
+WANT case3_update sw=9000 procs=29d6609000 n=0 data=-
+CMD kapdu 00d60002060765beec235c
+ANS K_APDU ok sw=9000 procs=29d6609000 n=0 data=- pe=0 fe=0
+WANT case2_readback sw=9000 procs=b09000 n=6 data=0765beec235c
+CMD kapdu 00b0000206
+ANS K_APDU ok sw=9000 procs=b09000 n=6 data=0765beec235c pe=0 fe=0
+WANT case4_61 sw=9000 procs=886101c09000 n=1 data=a9
+CMD kapdu 008800000156
+ANS K_APDU ok sw=9000 procs=886101c09000 n=1 data=a9 pe=0 fe=0
+WANT case2_get_none sw=6985 procs=6985 n=0 data=-
+CMD kapdu 00c0000004
+ANS K_APDU ok sw=6985 procs=6985 n=0 data=- pe=0 fe=0
+WANT atr atr=3b951180014a5345303158 tck=ok hist=4a53453031 file_before=64190765beec235c8ef10c917f418aba file_after=64190765beec235c560468917f418aba
+CMD kreset 500
+ANS K_ATR ok n=11 atr=3b951180014a5345303158 tck=ok hist=4a53453031 ts_ck=3001 pe=0 fe=0
+WANT case1_ins44 sw=6D00 procs=6d00 n=0 data=-
+CMD kapdu 0044000000
+ANS K_APDU ok sw=6D00 procs=6d00 n=0 data=- pe=0 fe=0
+WANT case2_read sw=9000 procs=b09000 n=2 data=beec
+CMD kapdu 00b0000402
+ANS K_APDU ok sw=9000 procs=b09000 n=2 data=beec pe=0 fe=0
+WANT case2_6c sw=9000 procs=6c05b09000 n=5 data=917f418aba
+CMD kapdu 00b0000b08
+ANS K_APDU ok sw=9000 procs=6c05b09000 n=5 data=917f418aba pe=0 fe=0
+WANT case3_update sw=9000 procs=29d6609000 n=0 data=-
+CMD kapdu 00d6000803560468
+ANS K_APDU ok sw=9000 procs=29d6609000 n=0 data=- pe=0 fe=0
+WANT case2_readback sw=9000 procs=b09000 n=3 data=560468
+CMD kapdu 00b0000803
+ANS K_APDU ok sw=9000 procs=b09000 n=3 data=560468 pe=0 fe=0
+WANT case4_61 sw=9000 procs=886104c09000 n=4 data=52cb8797
+CMD kapdu 0088000004ad347868
+ANS K_APDU ok sw=9000 procs=886104c09000 n=4 data=52cb8797 pe=0 fe=0
+WANT case2_get_none sw=6985 procs=6985 n=0 data=-
+CMD kapdu 00c0000004
+ANS K_APDU ok sw=6985 procs=6985 n=0 data=- pe=0 fe=0
+WANT atr atr=3b951180014a5345303158 tck=ok hist=4a53453031 file_before=64190765beec235c560468917f418aba file_after=641907efef270b47580468917f418aba
+CMD kreset 500
+ANS K_ATR ok n=11 atr=3b951180014a5345303158 tck=ok hist=4a53453031 ts_ck=2989 pe=0 fe=0
+WANT case1_ins44 sw=6D00 procs=6d00 n=0 data=-
+CMD kapdu 0044000000
+ANS K_APDU ok sw=6D00 procs=6d00 n=0 data=- pe=0 fe=0
+WANT case2_read sw=9000 procs=b09000 n=6 data=560468917f41
+CMD kapdu 00b0000806
+ANS K_APDU ok sw=9000 procs=b09000 n=6 data=560468917f41 pe=0 fe=0
+WANT case2_6c sw=9000 procs=6c06b09000 n=6 data=68917f418aba
+CMD kapdu 00b0000a09
+ANS K_APDU ok sw=9000 procs=6c06b09000 n=6 data=68917f418aba pe=0 fe=0
+WANT case3_update sw=9000 procs=29d6609000 n=0 data=-
+CMD kapdu 00d6000306efef270b4758
+ANS K_APDU ok sw=9000 procs=29d6609000 n=0 data=- pe=0 fe=0
+WANT case2_readback sw=9000 procs=b09000 n=6 data=efef270b4758
+CMD kapdu 00b0000306
+ANS K_APDU ok sw=9000 procs=b09000 n=6 data=efef270b4758 pe=0 fe=0
+WANT case4_61 sw=9000 procs=886104c09000 n=4 data=89f5d083
+CMD kapdu 0088000004760a2f7c
+ANS K_APDU ok sw=9000 procs=886104c09000 n=4 data=89f5d083 pe=0 fe=0
+WANT case2_get_none sw=6985 procs=6985 n=0 data=-
+CMD kapdu 00c0000004
+ANS K_APDU ok sw=6985 procs=6985 n=0 data=- pe=0 fe=0
+WANT atr atr=3b951180014a5345303158 tck=ok hist=4a53453031 file_before=641907efef270b47580468917f418aba file_after=641956451e270b47580468917f418aba
+CMD kreset 500
+ANS K_ATR ok n=11 atr=3b951180014a5345303158 tck=ok hist=4a53453031 ts_ck=2987 pe=0 fe=0
+WANT case1_ins44 sw=6D00 procs=6d00 n=0 data=-
+CMD kapdu 0044000000
+ANS K_APDU ok sw=6D00 procs=6d00 n=0 data=- pe=0 fe=0
+WANT case2_read sw=9000 procs=b09000 n=6 data=270b47580468
+CMD kapdu 00b0000506
+ANS K_APDU ok sw=9000 procs=b09000 n=6 data=270b47580468 pe=0 fe=0
+WANT case2_6c sw=9000 procs=6c04b09000 n=4 data=7f418aba
+CMD kapdu 00b0000c07
+ANS K_APDU ok sw=9000 procs=6c04b09000 n=4 data=7f418aba pe=0 fe=0
+WANT case3_update sw=9000 procs=29d6609000 n=0 data=-
+CMD kapdu 00d600020356451e
+ANS K_APDU ok sw=9000 procs=29d6609000 n=0 data=- pe=0 fe=0
+WANT case2_readback sw=9000 procs=b09000 n=3 data=56451e
+CMD kapdu 00b0000203
+ANS K_APDU ok sw=9000 procs=b09000 n=3 data=56451e pe=0 fe=0
+WANT case4_61 sw=9000 procs=886106c09000 n=6 data=b774fb81c89e
+CMD kapdu 0088000006488b047e3761
+ANS K_APDU ok sw=9000 procs=886106c09000 n=6 data=b774fb81c89e pe=0 fe=0
+WANT case2_get_none sw=6985 procs=6985 n=0 data=-
+CMD kapdu 00c0000004
+ANS K_APDU ok sw=6985 procs=6985 n=0 data=- pe=0 fe=0
+WANT atr atr=3b951180014a5345303158 tck=ok hist=4a53453031 file_before=641956451e270b47580468917f418aba file_after=641956451e270befae5117774e418aba
+CMD kreset 500
+ANS K_ATR ok n=11 atr=3b951180014a5345303158 tck=ok hist=4a53453031 ts_ck=2990 pe=0 fe=0
+WANT case1_ins44 sw=6D00 procs=6d00 n=0 data=-
+CMD kapdu 0044000000
+ANS K_APDU ok sw=6D00 procs=6d00 n=0 data=- pe=0 fe=0
+WANT case2_read sw=9000 procs=b09000 n=4 data=0468917f
+CMD kapdu 00b0000904
+ANS K_APDU ok sw=9000 procs=b09000 n=4 data=0468917f pe=0 fe=0
+WANT case2_6c sw=9000 procs=6c07b09000 n=7 data=0468917f418aba
+CMD kapdu 00b000090a
+ANS K_APDU ok sw=9000 procs=6c07b09000 n=7 data=0468917f418aba pe=0 fe=0
+WANT case3_update sw=9000 procs=29d6609000 n=0 data=-
+CMD kapdu 00d6000706efae5117774e
+ANS K_APDU ok sw=9000 procs=29d6609000 n=0 data=- pe=0 fe=0
+WANT case2_readback sw=9000 procs=b09000 n=6 data=efae5117774e
+CMD kapdu 00b0000706
+ANS K_APDU ok sw=9000 procs=b09000 n=6 data=efae5117774e pe=0 fe=0
+WANT case4_61 sw=9000 procs=886104c09000 n=4 data=6c4aac95
+CMD kapdu 008800000493b5536a
+ANS K_APDU ok sw=9000 procs=886104c09000 n=4 data=6c4aac95 pe=0 fe=0
+WANT case2_get_none sw=6985 procs=6985 n=0 data=-
+CMD kapdu 00c0000004
+ANS K_APDU ok sw=6985 procs=6985 n=0 data=- pe=0 fe=0
+WANT atr atr=3b951180014a5345303158 tck=ok hist=4a53453031 file_before=641956451e270befae5117774e418aba file_after=64becf871e270befae5117774e418aba
+CMD kreset 500
+ANS K_ATR ok n=11 atr=3b951180014a5345303158 tck=ok hist=4a53453031 ts_ck=2995 pe=0 fe=0
+WANT case1_ins44 sw=6D00 procs=6d00 n=0 data=-
+CMD kapdu 0044000000
+ANS K_APDU ok sw=6D00 procs=6d00 n=0 data=- pe=0 fe=0
+WANT case2_read sw=9000 procs=b09000 n=5 data=0befae5117
+CMD kapdu 00b0000605
+ANS K_APDU ok sw=9000 procs=b09000 n=5 data=0befae5117 pe=0 fe=0
+WANT case2_6c sw=9000 procs=6c05b09000 n=5 data=774e418aba
+CMD kapdu 00b0000b08
+ANS K_APDU ok sw=9000 procs=6c05b09000 n=5 data=774e418aba pe=0 fe=0
+WANT case3_update sw=9000 procs=29d6609000 n=0 data=-
+CMD kapdu 00d6000103becf87
+ANS K_APDU ok sw=9000 procs=29d6609000 n=0 data=- pe=0 fe=0
+WANT case2_readback sw=9000 procs=b09000 n=3 data=becf87
+CMD kapdu 00b0000103
+ANS K_APDU ok sw=9000 procs=b09000 n=3 data=becf87 pe=0 fe=0
+WANT case4_61 sw=9000 procs=886101c09000 n=1 data=97
+CMD kapdu 008800000168
+ANS K_APDU ok sw=9000 procs=886101c09000 n=1 data=97 pe=0 fe=0
+WANT case2_get_none sw=6985 procs=6985 n=0 data=-
+CMD kapdu 00c0000004
+ANS K_APDU ok sw=6985 procs=6985 n=0 data=- pe=0 fe=0
+WANT atr atr=3b951180014a5345303158 tck=ok hist=4a53453031 file_before=64becf871e270befae5117774e418aba file_after=64becf871e270724c8f0134a4e418aba
+CMD kreset 500
+ANS K_ATR ok n=11 atr=3b951180014a5345303158 tck=ok hist=4a53453031 ts_ck=2996 pe=0 fe=0
+WANT case1_ins44 sw=6D00 procs=6d00 n=0 data=-
+CMD kapdu 0044000000
+ANS K_APDU ok sw=6D00 procs=6d00 n=0 data=- pe=0 fe=0
+WANT case2_read sw=9000 procs=b09000 n=1 data=cf
+CMD kapdu 00b0000201
+ANS K_APDU ok sw=9000 procs=b09000 n=1 data=cf pe=0 fe=0
+WANT case2_6c sw=9000 procs=6c06b09000 n=6 data=17774e418aba
+CMD kapdu 00b0000a09
+ANS K_APDU ok sw=9000 procs=6c06b09000 n=6 data=17774e418aba pe=0 fe=0
+WANT case3_update sw=9000 procs=29d6609000 n=0 data=-
+CMD kapdu 00d60006060724c8f0134a
+ANS K_APDU ok sw=9000 procs=29d6609000 n=0 data=- pe=0 fe=0
+WANT case2_readback sw=9000 procs=b09000 n=6 data=0724c8f0134a
+CMD kapdu 00b0000606
+ANS K_APDU ok sw=9000 procs=b09000 n=6 data=0724c8f0134a pe=0 fe=0
+WANT case4_61 sw=9000 procs=886105c09000 n=5 data=4c936fe218
+CMD kapdu 0088000005b36c901de7
+ANS K_APDU ok sw=9000 procs=886105c09000 n=5 data=4c936fe218 pe=0 fe=0
+WANT case2_get_none sw=6985 procs=6985 n=0 data=-
+CMD kapdu 00c0000004
+ANS K_APDU ok sw=6985 procs=6985 n=0 data=- pe=0 fe=0
+WANT atr atr=3b951180014a5345303158 tck=ok hist=4a53453031 file_before=64becf871e270724c8f0134a4e418aba file_after=64becf871e7777106cf0134a4e418aba
+CMD kreset 500
+ANS K_ATR ok n=11 atr=3b951180014a5345303158 tck=ok hist=4a53453031 ts_ck=3004 pe=0 fe=0
+WANT case1_ins44 sw=6D00 procs=6d00 n=0 data=-
+CMD kapdu 0044000000
+ANS K_APDU ok sw=6D00 procs=6d00 n=0 data=- pe=0 fe=0
+WANT case2_read sw=9000 procs=b09000 n=1 data=24
+CMD kapdu 00b0000701
+ANS K_APDU ok sw=9000 procs=b09000 n=1 data=24 pe=0 fe=0
+WANT case2_6c sw=9000 procs=6c04b09000 n=4 data=4e418aba
+CMD kapdu 00b0000c07
+ANS K_APDU ok sw=9000 procs=6c04b09000 n=4 data=4e418aba pe=0 fe=0
+WANT case3_update sw=9000 procs=29d6609000 n=0 data=-
+CMD kapdu 00d60005047777106c
+ANS K_APDU ok sw=9000 procs=29d6609000 n=0 data=- pe=0 fe=0
+WANT case2_readback sw=9000 procs=b09000 n=4 data=7777106c
+CMD kapdu 00b0000504
+ANS K_APDU ok sw=9000 procs=b09000 n=4 data=7777106c pe=0 fe=0
+WANT case4_61 sw=9000 procs=886102c09000 n=2 data=b632
+CMD kapdu 008800000249cd
+ANS K_APDU ok sw=9000 procs=886102c09000 n=2 data=b632 pe=0 fe=0
+WANT case2_get_none sw=6985 procs=6985 n=0 data=-
+CMD kapdu 00c0000004
+ANS K_APDU ok sw=6985 procs=6985 n=0 data=- pe=0 fe=0
+WANT atr atr=3b951180014a5345303158 tck=ok hist=4a53453031 file_before=64becf871e7777106cf0134a4e418aba file_after=64bece9c5f9e7f106cf0134a4e418aba
+CMD kreset 500
+ANS K_ATR ok n=11 atr=3b951180014a5345303158 tck=ok hist=4a53453031 ts_ck=2984 pe=0 fe=0
+WANT case1_ins44 sw=6D00 procs=6d00 n=0 data=-
+CMD kapdu 0044000000
+ANS K_APDU ok sw=6D00 procs=6d00 n=0 data=- pe=0 fe=0
+WANT case2_read sw=9000 procs=b09000 n=3 data=871e77
+CMD kapdu 00b0000303
+ANS K_APDU ok sw=9000 procs=b09000 n=3 data=871e77 pe=0 fe=0
+WANT case2_6c sw=9000 procs=6c05b09000 n=5 data=4a4e418aba
+CMD kapdu 00b0000b08
+ANS K_APDU ok sw=9000 procs=6c05b09000 n=5 data=4a4e418aba pe=0 fe=0
+WANT case3_update sw=9000 procs=29d6609000 n=0 data=-
+CMD kapdu 00d6000205ce9c5f9e7f
+ANS K_APDU ok sw=9000 procs=29d6609000 n=0 data=- pe=0 fe=0
+WANT case2_readback sw=9000 procs=b09000 n=5 data=ce9c5f9e7f
+CMD kapdu 00b0000205
+ANS K_APDU ok sw=9000 procs=b09000 n=5 data=ce9c5f9e7f pe=0 fe=0
+WANT case4_61 sw=9000 procs=886106c09000 n=6 data=6d0c0d61b394
+CMD kapdu 008800000692f3f29e4c6b
+ANS K_APDU ok sw=9000 procs=886106c09000 n=6 data=6d0c0d61b394 pe=0 fe=0
+WANT case2_get_none sw=6985 procs=6985 n=0 data=-
+CMD kapdu 00c0000004
+ANS K_APDU ok sw=6985 procs=6985 n=0 data=- pe=0 fe=0
+WANT atr atr=3b951180014a5345303158 tck=ok hist=4a53453031 file_before=64bece9c5f9e7f106cf0134a4e418aba file_after=64be9ffd898b7f106cf0134a4e418aba
+CMD kreset 500
+ANS K_ATR ok n=11 atr=3b951180014a5345303158 tck=ok hist=4a53453031 ts_ck=2983 pe=0 fe=0
+WANT case1_ins44 sw=6D00 procs=6d00 n=0 data=-
+CMD kapdu 0044000000
+ANS K_APDU ok sw=6D00 procs=6d00 n=0 data=- pe=0 fe=0
+WANT case2_read sw=9000 procs=b09000 n=4 data=64bece9c
+CMD kapdu 00b0000004
+ANS K_APDU ok sw=9000 procs=b09000 n=4 data=64bece9c pe=0 fe=0
+WANT case2_6c sw=9000 procs=6c07b09000 n=7 data=f0134a4e418aba
+CMD kapdu 00b000090a
+ANS K_APDU ok sw=9000 procs=6c07b09000 n=7 data=f0134a4e418aba pe=0 fe=0
+WANT case3_update sw=9000 procs=29d6609000 n=0 data=-
+CMD kapdu 00d60002049ffd898b
+ANS K_APDU ok sw=9000 procs=29d6609000 n=0 data=- pe=0 fe=0
+WANT case2_readback sw=9000 procs=b09000 n=4 data=9ffd898b
+CMD kapdu 00b0000204
+ANS K_APDU ok sw=9000 procs=b09000 n=4 data=9ffd898b pe=0 fe=0
+WANT case4_61 sw=9000 procs=886101c09000 n=1 data=96
+CMD kapdu 008800000169
+ANS K_APDU ok sw=9000 procs=886101c09000 n=1 data=96 pe=0 fe=0
+WANT case2_get_none sw=6985 procs=6985 n=0 data=-
+CMD kapdu 00c0000004
+ANS K_APDU ok sw=6985 procs=6985 n=0 data=- pe=0 fe=0
+WANT atr atr=3b951180014a5345303158 tck=ok hist=4a53453031 file_before=64be9ffd898b7f106cf0134a4e418aba file_after=64be9ffd892616c6791b134a4e418aba
+CMD kreset 500
+ANS K_ATR ok n=11 atr=3b951180014a5345303158 tck=ok hist=4a53453031 ts_ck=2996 pe=0 fe=0
+WANT case1_ins44 sw=6D00 procs=6d00 n=0 data=-
+CMD kapdu 0044000000
+ANS K_APDU ok sw=6D00 procs=6d00 n=0 data=- pe=0 fe=0
+WANT case2_read sw=9000 procs=b09000 n=2 data=898b
+CMD kapdu 00b0000402
+ANS K_APDU ok sw=9000 procs=b09000 n=2 data=898b pe=0 fe=0
+WANT case2_6c sw=9000 procs=6c08b09000 n=8 data=6cf0134a4e418aba
+CMD kapdu 00b000080b
+ANS K_APDU ok sw=9000 procs=6c08b09000 n=8 data=6cf0134a4e418aba pe=0 fe=0
+WANT case3_update sw=9000 procs=29d6609000 n=0 data=-
+CMD kapdu 00d60005052616c6791b
+ANS K_APDU ok sw=9000 procs=29d6609000 n=0 data=- pe=0 fe=0
+WANT case2_readback sw=9000 procs=b09000 n=5 data=2616c6791b
+CMD kapdu 00b0000505
+ANS K_APDU ok sw=9000 procs=b09000 n=5 data=2616c6791b pe=0 fe=0
+WANT case4_61 sw=9000 procs=886103c09000 n=3 data=4dd5ce
+CMD kapdu 0088000003b22a31
+ANS K_APDU ok sw=9000 procs=886103c09000 n=3 data=4dd5ce pe=0 fe=0
+WANT case2_get_none sw=6985 procs=6985 n=0 data=-
+CMD kapdu 00c0000004
+ANS K_APDU ok sw=6985 procs=6985 n=0 data=- pe=0 fe=0
+WANT atr atr=3b951180014a5345303158 tck=ok hist=4a53453031 file_before=64be9ffd892616c6791b134a4e418aba file_after=64be9ffd892616c67955d84a4e418aba
+CMD kreset 500
+ANS K_ATR ok n=11 atr=3b951180014a5345303158 tck=ok hist=4a53453031 ts_ck=2992 pe=0 fe=0
+WANT case1_ins44 sw=6D00 procs=6d00 n=0 data=-
+CMD kapdu 0044000000
+ANS K_APDU ok sw=6D00 procs=6d00 n=0 data=- pe=0 fe=0
+WANT case2_read sw=9000 procs=b09000 n=3 data=2616c6
+CMD kapdu 00b0000503
+ANS K_APDU ok sw=9000 procs=b09000 n=3 data=2616c6 pe=0 fe=0
+WANT case2_6c sw=9000 procs=6c05b09000 n=5 data=4a4e418aba
+CMD kapdu 00b0000b08
+ANS K_APDU ok sw=9000 procs=6c05b09000 n=5 data=4a4e418aba pe=0 fe=0
+WANT case3_update sw=9000 procs=29d6609000 n=0 data=-
+CMD kapdu 00d600090255d8
+ANS K_APDU ok sw=9000 procs=29d6609000 n=0 data=- pe=0 fe=0
+WANT case2_readback sw=9000 procs=b09000 n=2 data=55d8
+CMD kapdu 00b0000902
+ANS K_APDU ok sw=9000 procs=b09000 n=2 data=55d8 pe=0 fe=0
+WANT case4_61 sw=9000 procs=886103c09000 n=3 data=4ac1d0
+CMD kapdu 0088000003b53e2f
+ANS K_APDU ok sw=9000 procs=886103c09000 n=3 data=4ac1d0 pe=0 fe=0
+WANT case2_get_none sw=6985 procs=6985 n=0 data=-
+CMD kapdu 00c0000004
+ANS K_APDU ok sw=6985 procs=6985 n=0 data=- pe=0 fe=0
+WANT atr atr=3b951180014a5345303158 tck=ok hist=4a53453031 file_before=64be9ffd892616c67955d84a4e418aba file_after=64be9ffd8926ec337231624a4e418aba
+CMD kreset 500
+ANS K_ATR ok n=11 atr=3b951180014a5345303158 tck=ok hist=4a53453031 ts_ck=2992 pe=0 fe=0
+WANT case1_ins44 sw=6D00 procs=6d00 n=0 data=-
+CMD kapdu 0044000000
+ANS K_APDU ok sw=6D00 procs=6d00 n=0 data=- pe=0 fe=0
+WANT case2_read sw=9000 procs=b09000 n=1 data=55
+CMD kapdu 00b0000901
+ANS K_APDU ok sw=9000 procs=b09000 n=1 data=55 pe=0 fe=0
+WANT case2_6c sw=9000 procs=6c04b09000 n=4 data=4e418aba
+CMD kapdu 00b0000c07
+ANS K_APDU ok sw=9000 procs=6c04b09000 n=4 data=4e418aba pe=0 fe=0
+WANT case3_update sw=9000 procs=29d6609000 n=0 data=-
+CMD kapdu 00d6000605ec33723162
+ANS K_APDU ok sw=9000 procs=29d6609000 n=0 data=- pe=0 fe=0
+WANT case2_readback sw=9000 procs=b09000 n=5 data=ec33723162
+CMD kapdu 00b0000605
+ANS K_APDU ok sw=9000 procs=b09000 n=5 data=ec33723162 pe=0 fe=0
+WANT case4_61 sw=9000 procs=886101c09000 n=1 data=91
+CMD kapdu 00880000016e
+ANS K_APDU ok sw=9000 procs=886101c09000 n=1 data=91 pe=0 fe=0
+WANT case2_get_none sw=6985 procs=6985 n=0 data=-
+CMD kapdu 00c0000004
+ANS K_APDU ok sw=6985 procs=6985 n=0 data=- pe=0 fe=0
+WANT atr atr=3b951180014a5345303158 tck=ok hist=4a53453031 file_before=64be9ffd8926ec337231624a4e418aba file_after=64bebd52a4242f017231624a4e418aba
+CMD kreset 500
+ANS K_ATR ok n=11 atr=3b951180014a5345303158 tck=ok hist=4a53453031 ts_ck=2987 pe=0 fe=0
+WANT case1_ins44 sw=6D00 procs=6d00 n=0 data=-
+CMD kapdu 0044000000
+ANS K_APDU ok sw=6D00 procs=6d00 n=0 data=- pe=0 fe=0
+WANT case2_read sw=9000 procs=b09000 n=2 data=9ffd
+CMD kapdu 00b0000202
+ANS K_APDU ok sw=9000 procs=b09000 n=2 data=9ffd pe=0 fe=0
+WANT case2_6c sw=9000 procs=6c08b09000 n=8 data=7231624a4e418aba
+CMD kapdu 00b000080b
+ANS K_APDU ok sw=9000 procs=6c08b09000 n=8 data=7231624a4e418aba pe=0 fe=0
+WANT case3_update sw=9000 procs=29d6609000 n=0 data=-
+CMD kapdu 00d6000206bd52a4242f01
+ANS K_APDU ok sw=9000 procs=29d6609000 n=0 data=- pe=0 fe=0
+WANT case2_readback sw=9000 procs=b09000 n=6 data=bd52a4242f01
+CMD kapdu 00b0000206
+ANS K_APDU ok sw=9000 procs=b09000 n=6 data=bd52a4242f01 pe=0 fe=0
+WANT case4_61 sw=9000 procs=886106c09000 n=6 data=6a181313011a
+CMD kapdu 008800000695e7ececfee5
+ANS K_APDU ok sw=9000 procs=886106c09000 n=6 data=6a181313011a pe=0 fe=0
+WANT case2_get_none sw=6985 procs=6985 n=0 data=-
+CMD kapdu 00c0000004
+ANS K_APDU ok sw=6985 procs=6985 n=0 data=- pe=0 fe=0
+WANT atr atr=3b951180014a5345303158 tck=ok hist=4a53453031 file_before=64bebd52a4242f017231624a4e418aba file_after=64bebd52a404b9ebd631624a4e418aba
+CMD kreset 500
+ANS K_ATR ok n=11 atr=3b951180014a5345303158 tck=ok hist=4a53453031 ts_ck=2996 pe=0 fe=0
+WANT case1_ins44 sw=6D00 procs=6d00 n=0 data=-
+CMD kapdu 0044000000
+ANS K_APDU ok sw=6D00 procs=6d00 n=0 data=- pe=0 fe=0
+WANT case2_read sw=9000 procs=b09000 n=4 data=624a4e41
+CMD kapdu 00b0000a04
+ANS K_APDU ok sw=9000 procs=b09000 n=4 data=624a4e41 pe=0 fe=0
+WANT case2_6c sw=9000 procs=6c07b09000 n=7 data=31624a4e418aba
+CMD kapdu 00b000090a
+ANS K_APDU ok sw=9000 procs=6c07b09000 n=7 data=31624a4e418aba pe=0 fe=0
+WANT case3_update sw=9000 procs=29d6609000 n=0 data=-
+CMD kapdu 00d600050404b9ebd6
+ANS K_APDU ok sw=9000 procs=29d6609000 n=0 data=- pe=0 fe=0
+WANT case2_readback sw=9000 procs=b09000 n=4 data=04b9ebd6
+CMD kapdu 00b0000504
+ANS K_APDU ok sw=9000 procs=b09000 n=4 data=04b9ebd6 pe=0 fe=0
+WANT case4_61 sw=9000 procs=886104c09000 n=4 data=b1264407
+CMD kapdu 00880000044ed9bbf8
+ANS K_APDU ok sw=9000 procs=886104c09000 n=4 data=b1264407 pe=0 fe=0
+WANT case2_get_none sw=6985 procs=6985 n=0 data=-
+CMD kapdu 00c0000004
+ANS K_APDU ok sw=6985 procs=6985 n=0 data=- pe=0 fe=0
+WANT atr atr=3b951180014a5345303158 tck=ok hist=4a53453031 file_before=64bebd52a404b9ebd631624a4e418aba file_after=74ea334a4304b9ebd631624a4e418aba
+CMD kreset 500
+ANS K_ATR ok n=11 atr=3b951180014a5345303158 tck=ok hist=4a53453031 ts_ck=2998 pe=0 fe=0
+WANT case1_ins44 sw=6D00 procs=6d00 n=0 data=-
+CMD kapdu 0044000000
+ANS K_APDU ok sw=6D00 procs=6d00 n=0 data=- pe=0 fe=0
+WANT case2_read sw=9000 procs=b09000 n=4 data=52a404b9
+CMD kapdu 00b0000304
+ANS K_APDU ok sw=9000 procs=b09000 n=4 data=52a404b9 pe=0 fe=0
+WANT case2_6c sw=9000 procs=6c07b09000 n=7 data=31624a4e418aba
+CMD kapdu 00b000090a
+ANS K_APDU ok sw=9000 procs=6c07b09000 n=7 data=31624a4e418aba pe=0 fe=0
+WANT case3_update sw=9000 procs=29d6609000 n=0 data=-
+CMD kapdu 00d600000574ea334a43
+ANS K_APDU ok sw=9000 procs=29d6609000 n=0 data=- pe=0 fe=0
+WANT case2_readback sw=9000 procs=b09000 n=5 data=74ea334a43
+CMD kapdu 00b0000005
+ANS K_APDU ok sw=9000 procs=b09000 n=5 data=74ea334a43 pe=0 fe=0
+WANT case4_61 sw=9000 procs=886103c09000 n=3 data=4b8771
+CMD kapdu 0088000003b4788e
+ANS K_APDU ok sw=9000 procs=886103c09000 n=3 data=4b8771 pe=0 fe=0
+WANT case2_get_none sw=6985 procs=6985 n=0 data=-
+CMD kapdu 00c0000004
+ANS K_APDU ok sw=6985 procs=6985 n=0 data=- pe=0 fe=0
+WANT atr atr=3b951180014a5345303158 tck=ok hist=4a53453031 file_before=74ea334a4304b9ebd631624a4e418aba file_after=74ea334a43cd017cb86a624a4e418aba
+CMD kreset 500
+ANS K_ATR ok n=11 atr=3b951180014a5345303158 tck=ok hist=4a53453031 ts_ck=2991 pe=0 fe=0
+WANT case1_ins44 sw=6D00 procs=6d00 n=0 data=-
+CMD kapdu 0044000000
+ANS K_APDU ok sw=6D00 procs=6d00 n=0 data=- pe=0 fe=0
+WANT case2_read sw=9000 procs=b09000 n=3 data=4a4e41
+CMD kapdu 00b0000b03
+ANS K_APDU ok sw=9000 procs=b09000 n=3 data=4a4e41 pe=0 fe=0
+WANT case2_6c sw=9000 procs=6c04b09000 n=4 data=4e418aba
+CMD kapdu 00b0000c07
+ANS K_APDU ok sw=9000 procs=6c04b09000 n=4 data=4e418aba pe=0 fe=0
+WANT case3_update sw=9000 procs=29d6609000 n=0 data=-
+CMD kapdu 00d6000505cd017cb86a
+ANS K_APDU ok sw=9000 procs=29d6609000 n=0 data=- pe=0 fe=0
+WANT case2_readback sw=9000 procs=b09000 n=5 data=cd017cb86a
+CMD kapdu 00b0000505
+ANS K_APDU ok sw=9000 procs=b09000 n=5 data=cd017cb86a pe=0 fe=0
+WANT case4_61 sw=9000 procs=886105c09000 n=5 data=90b92684ab
+CMD kapdu 00880000056f46d97b54
+ANS K_APDU ok sw=9000 procs=886105c09000 n=5 data=90b92684ab pe=0 fe=0
+WANT case2_get_none sw=6985 procs=6985 n=0 data=-
+CMD kapdu 00c0000004
+ANS K_APDU ok sw=6985 procs=6985 n=0 data=- pe=0 fe=0
+WANT atr atr=3b951180014a5345303158 tck=ok hist=4a53453031 file_before=74ea334a43cd017cb86a624a4e418aba file_after=74ea334a439c60aaad27344a4e418aba
+CMD kreset 500
+ANS K_ATR ok n=11 atr=3b951180014a5345303158 tck=ok hist=4a53453031 ts_ck=2988 pe=0 fe=0
+WANT case1_ins44 sw=6D00 procs=6d00 n=0 data=-
+CMD kapdu 0044000000
+ANS K_APDU ok sw=6D00 procs=6d00 n=0 data=- pe=0 fe=0
+WANT case2_read sw=9000 procs=b09000 n=1 data=b8
+CMD kapdu 00b0000801
+ANS K_APDU ok sw=9000 procs=b09000 n=1 data=b8 pe=0 fe=0
+WANT case2_6c sw=9000 procs=6c06b09000 n=6 data=624a4e418aba
+CMD kapdu 00b0000a09
+ANS K_APDU ok sw=9000 procs=6c06b09000 n=6 data=624a4e418aba pe=0 fe=0
+WANT case3_update sw=9000 procs=29d6609000 n=0 data=-
+CMD kapdu 00d60005069c60aaad2734
+ANS K_APDU ok sw=9000 procs=29d6609000 n=0 data=- pe=0 fe=0
+WANT case2_readback sw=9000 procs=b09000 n=6 data=9c60aaad2734
+CMD kapdu 00b0000506
+ANS K_APDU ok sw=9000 procs=b09000 n=6 data=9c60aaad2734 pe=0 fe=0
+WANT case4_61 sw=9000 procs=886102c09000 n=2 data=6b5e
+CMD kapdu 008800000294a1
+ANS K_APDU ok sw=9000 procs=886102c09000 n=2 data=6b5e pe=0 fe=0
+WANT case2_get_none sw=6985 procs=6985 n=0 data=-
+CMD kapdu 00c0000004
+ANS K_APDU ok sw=6985 procs=6985 n=0 data=- pe=0 fe=0
+WANT atr atr=3b951180014a5345303158 tck=ok hist=4a53453031 file_before=74ea334a439c60aaad27344a4e418aba file_after=258be55f0e9160aaad27344a4e418aba
+CMD kreset 500
+ANS K_ATR ok n=11 atr=3b951180014a5345303158 tck=ok hist=4a53453031 ts_ck=3003 pe=0 fe=0
+WANT case1_ins44 sw=6D00 procs=6d00 n=0 data=-
+CMD kapdu 0044000000
+ANS K_APDU ok sw=6D00 procs=6d00 n=0 data=- pe=0 fe=0
+WANT case2_read sw=9000 procs=b09000 n=5 data=74ea334a43
+CMD kapdu 00b0000005
+ANS K_APDU ok sw=9000 procs=b09000 n=5 data=74ea334a43 pe=0 fe=0
+WANT case2_6c sw=9000 procs=6c05b09000 n=5 data=4a4e418aba
+CMD kapdu 00b0000b08
+ANS K_APDU ok sw=9000 procs=6c05b09000 n=5 data=4a4e418aba pe=0 fe=0
+WANT case3_update sw=9000 procs=29d6609000 n=0 data=-
+CMD kapdu 00d6000006258be55f0e91
+ANS K_APDU ok sw=9000 procs=29d6609000 n=0 data=- pe=0 fe=0
+WANT case2_readback sw=9000 procs=b09000 n=6 data=258be55f0e91
+CMD kapdu 00b0000006
+ANS K_APDU ok sw=9000 procs=b09000 n=6 data=258be55f0e91 pe=0 fe=0
+WANT case4_61 sw=9000 procs=886106c09000 n=6 data=b060e5f37a10
+CMD kapdu 00880000064f9f1a0c85ef
+ANS K_APDU ok sw=9000 procs=886106c09000 n=6 data=b060e5f37a10 pe=0 fe=0
+WANT case2_get_none sw=6985 procs=6985 n=0 data=-
+CMD kapdu 00c0000004
+ANS K_APDU ok sw=6985 procs=6985 n=0 data=- pe=0 fe=0
+CMD kstat
+ANS K_STAT cfg=1 brr=12856 cr1=0x0000140D cr2=0x00003800 cr3=0x00040030 gtpr=0x00000211 isr=0x026210D0 rx=1082 bit7=427 pe=0 fe=0 ne=0 ore=0 txfe=0 timeouts=0
+CMD kreset 300
+ANS K_ATR ok n=11 atr=3b951180014a5345303158 tck=ok hist=4a53453031 ts_ck=2988 pe=0 fe=0
+CMD kstat
+ANS K_STAT cfg=1 brr=12856 cr1=0x0000140D cr2=0x00003800 cr3=0x00040030 gtpr=0x00000211 isr=0x026210D0 rx=1093 bit7=429 pe=0 fe=0 ne=0 ore=0 txfe=0 timeouts=0
+CMD koff
+ANS K_OFF ok
+DONE card steps 166 answers 166 missing 0

@@ -5,7 +5,7 @@
 *The chip sends a frame with identifier 0x123 and the four bytes DE AD BE EF at 125 kbit/s. At the ACK bit the chip sends recessive (1) and the bus is dominant (0): another node received the frame. The bus line is drawn green where it follows the chip and blue where only the other node can make it low. Recorded on an FPGA that holds the submitted RTL: the inputs of the simulated test were played into the chip, and its pins were recorded ([the data](fig/src/README.md#the-waveforms)).*
 
 Two firmwares use the same pins: `firmware/can_gen.pe` (CAN 2.0A and 2.0B, the general
-one, simulation only) and `firmware/can.pe` (the first CAN 2.0A version, unchanged, with
+one) and `firmware/can.pe` (the first CAN 2.0A version, unchanged, with
 its own test). This file first describes `can_gen.pe`; the part from
 "CAN 2.0A firmware (`firmware/can.pe`)" on describes `can.pe`.
 A third one, `can_ack_auto.pe`, is a receiver that finds the bit timing of the node that sends;
@@ -353,6 +353,27 @@ left is a SOF in the second intermission bit (`rwt` re-arms its timer each bit,
 5 instructions, and its path is 2 longer): 10.8 and 9.2 ticks, 3 to 4 ticks below those
 limits; no case of the race failed. The race and the phases pass at RXD delays of 0, 120
 and 240 ns (a delay moves the SOF and the samples alike).
+
+### A node that starts first (2026-12-26)
+
+A CAN controller with a frame ready starts it exactly three bits after the end of the frame before, as the
+standard asks (Bosch CAN 2.0 Part A, 3.1.5). So two nodes that wait start together, and the lower identifier wins.
+`can_gen.pe` needs a little longer: 3.67 bits at 125 kbit/s, 5.3 at 500 (the table above). A controller that sends
+without a pause therefore always starts first, and `can_gen.pe` then receives that frame and tries again after it.
+It never takes part in an arbitration against such a node, and its own frames go out only when the other side pauses.
+Nothing is lost, but an urgent frame waits for all the others.
+
+Our simulations had not shown this, because there the chip and the model were made to start together. The CAN
+controller of an STM32G474 on a full bus showed it. [`can_gen_join.pe`](../fpga/zcu104_demo/g474_units/chip/can_gen_join.pe)
+is a copy that starts together with the other node: 32 words more, no change to the chip. When that node starts first and
+a frame is waiting, the chip sends its own start in the same bit, and the arbitration decides. The copy also counts the frames that won against it.
+
+- **In simulation** the copy passes 23 of the 25 cases that the repository has for `can_gen.pe`. The other two ask for the
+  giving way itself; changed copies of them pass ([tests](../fpga/zcu104_demo/g474_units/sim)).
+- **On the board**, against that controller: on a CAN bus without a pause both sides often start together, and the lower identifier has to win. In these contests the chip lost 913, 2,410 and 1,062 times at 125, 250 and 500 kbit/s, and it won at least 248, 175 and 303 times. The lower identifier won each time: the microcontroller checked that for the frames of the chip, and our host for the losses that it saw. No frame was wrong or lost, and no
+  error was counted on either side. With `can_gen.pe` on the same frames the chip competed not once ([evidence](../evidence/board_g474_units_c16c4d8b_20261226/summary.md)).
+
+`can_gen.pe` itself stays as it is, because the results of this page were measured with it. On a bus that is never quiet, use the copy.
 
 ### Receive: the ACK from the slot start (2026-11-18)
 

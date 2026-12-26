@@ -129,4 +129,4 @@ Each change was made in a copy of the firmware and run with `SMBUS_HOST_FW` or `
 - tLOW:SEXT and tLOW:MEXT (cumulative clock extension, Table 2) are not counted. The controller holds SCL low while the host is late with write bytes; a host that is slower than 10 ms per byte breaks tLOW:MEXT.
 - The target does no clock stretching, so it needs the controller's SCL low phase to be at least about 1 us (its decision on the PEC byte comes within that); the 100 kHz class gives 4.7 us.
 - 16 word and 16 byte registers; the target ignores the general call, has no skew knob and no 10-bit address (`i2c_target_gen.pe` keeps those).
-- Simulation only: no board, no gate-level run.
+- On the FPGA board, on 2026-12-26, against the I2C unit of an STM32G474 with its hardware packet error code, as host and as device: 11,000 messages, none wrong ([evidence](../evidence/board_g474_units_c16c4d8b_20261226/summary.md)). No gate-level run.

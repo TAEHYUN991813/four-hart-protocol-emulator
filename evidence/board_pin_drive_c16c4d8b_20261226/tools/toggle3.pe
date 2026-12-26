@@ -1,0 +1,15 @@
+; 진단용: P3, P2, P0 을 같은 순간에 HALF tick 마다 뒤집음 (데이터 메모리 1, 2 = HALF 상위, 하위 byte)
+        low 3
+        low 2
+        low 0
+        ld r1, 1
+        ld r3, 2
+        ldi r4, 0x55
+        ldi r5, 0x55
+        ldi r6, 0x55
+        tsetr r1, r3
+lp:     twait
+        shout r4, 3
+        shout r5, 2
+        shout r6, 0
+        jmp lp

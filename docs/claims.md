@@ -76,6 +76,8 @@ python3 evidence/board_launcher_compare_c16c4d8b_20261225/recount/recount_cmp.py
 python3 evidence/board_i2c_window_27f8cb46_20261225/tools/recount_i2c_window.py evidence/board_i2c_window_27f8cb46_20261225/run
 python3 evidence/board_i2c_g474_c16c4d8b_20261226/tools/recount_i2c_g474.py evidence/board_i2c_g474_c16c4d8b_20261226      # over wires, against an STM32G474: 2,880 searches
 python3 evidence/board_can_sp_27f8cb46_20261225/tools/recount_can_sp.py evidence/board_can_sp_27f8cb46_20261225/run
+# eleven protocols against the hardware units of an STM32G474
+(cd evidence/board_g474_units_c16c4d8b_20261226 && python3 tools/recount_units.py tools/plan_main.tsv run/run_main run/03_logs)      # UNITS_RECOUNT PASS, with the corrected rule for one control
 ```
 
 What they print is in the `recount/` folder of each run. An older record, of the v1 RTL:

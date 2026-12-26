@@ -1,0 +1,17 @@
+; 코어 1 의 두 hart 로 P2(G474 TX)와 P0(칩 CAN 노드 TXD)를 P1 한 줄 버스에 low/rel 로 옮기는 중계 펌웨어
+; Core 1 only (PROG_W 0x14, START3 = label hart3, CTRL bits 3 and 4). P1 is the bus (S1, open
+; drain with pull-up). A pin is low while any hart of either core drives it low
+; (src/pe_core.v 999-1006, src/project.v 485-487), so P1 = AND(P2, P0) when both relays run.
+.equ BUS, 1
+.equ GTX, 2                     ; S2 = PA15, FDCAN3 TX of the G474 (read only for the chip)
+.equ CTX, 0                     ; P0 = TXD of can_gen.pe (hart 1 of core 0)
+hart2:  waitp GTX, 0
+        low BUS
+        waitp GTX, 1
+        rel BUS
+        jmp hart2
+hart3:  waitp CTX, 0
+        low BUS
+        waitp CTX, 1
+        rel BUS
+        jmp hart3

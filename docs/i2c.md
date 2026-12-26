@@ -6,7 +6,7 @@
 
 | File | Role | Words | Checked on a board |
 |---|---|---|---|
-| `firmware/i2c_master.pe` | First master: one address and one length per command | 78 of 512 | no |
+| `firmware/i2c_master.pe` | First master: one address and one length per command | 78 of 512 | yes: against the I2C unit of an STM32G474 as target, which stretches the clock at random, 7,000 messages at 100 and 417 kHz ([evidence](../evidence/board_g474_units_c16c4d8b_20261226/summary.md)) |
 | `firmware/i2c_master_gen.pe` | General master (this page, G4) | 254 of 512 | yes: FPGA board self test (ZCU104 chip, KD240 peer, bit 1110d, 2026-11-10: 508 passes, 0 fails), section 13, Fast-mode write, read, write then Sr read, address NACK and scan against the peer target 0x42 (pins moved to P6/P7 with `.equ`) |
 | `firmware/i2c_target.pe` | Target 0x42, 4 registers, skew knob | 134 of 512 | yes |
 | `firmware/i2c_target_gen.pe` | General target (this page, G5) | 157 of 512 | **no, simulation only** |

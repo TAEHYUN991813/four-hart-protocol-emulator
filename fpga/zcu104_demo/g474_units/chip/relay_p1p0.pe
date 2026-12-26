@@ -1,0 +1,10 @@
+; 코어 1 hart 2 가 P1(G474 TX, S1)을 P0(S0, G474 RX 가 붙은 선)에 low/rel 로 옮기는 LIN 중계 펌웨어
+; Core 1 only (PROG_W 0x14, CTRL bit 3). A pin is low while any hart of either core drives
+; it low (src/pe_core.v 999-1005), so S0 = AND(G474 TX relayed, the chip's TXD on P0).
+.equ SRC, 1                     ; S1 = PA10, USART1 TX of the G474 (SWAP)
+.equ DST, 0                     ; S0 = PA9, USART1 RX of the G474, and TXD of lin.pe
+hart2:  waitp SRC, 0
+        low DST
+        waitp SRC, 1
+        rel DST
+        jmp hart2

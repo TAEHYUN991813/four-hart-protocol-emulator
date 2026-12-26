@@ -36,7 +36,7 @@ python3 tools/freeze_anchor.py selftest
 
 `record.json` is the draw of `commitment_v4.json`: round 6723326, randomness `9e65dd74d28c447a`, picks `pocsag tcp_echo seatalk1 psx_pad sbw tm1638 hx711 rcmm`, with the freeze anchor above in `freeze.anchor`. `draw_v4/` holds what the draw script read and wrote beside it: the round and the chain information from both hosts (`round_api.json`, `round_cf.json`, `info_api.json`, `info_cf.json`; the two agree in every field used), its log `drawday.log`, `LATE_RUN_NOTE.md` on why the script ran 12 hours after the round (the round value alone fixes the picks), and `ASSIGN_blind3_20261214.md`, which assigns the test model and the firmware of each pick to different sessions. `record.json.ots` and `draw_v4/ASSIGN_blind3_20261214.md.ots` are their OpenTimestamps proofs, submitted on 2026-12-13T15:10Z.
 
-`record.json` is kept as it was stamped on the day of the draw, so its result entries say `not started`. The results are in [docs/flexibility.md](../docs/flexibility.md#results-of-the-third-blind-round) and in `result_<pick>.md`.
+`record.json` is kept as it was stamped on the day of the draw, so its result entries say `not started`. The results are in [docs/flexibility.md](../docs/flexibility.md#first-draw-round-3-in-the-records) and in `result_<pick>.md`.
 
 ```sh
 python3 tools/heldout.py verify heldout/record.json

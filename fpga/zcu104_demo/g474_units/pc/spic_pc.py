@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+# PC 쪽: VCP 로 G474 프로그램(g474_spic_unit)에 SPI 장치 역할을 한 번 시키고 그 세기 줄을 파일에 적는 스크립트(판정 없음)
+"""usage: python3 -B spic_pc.py <vcp tty> <out file> <mode 0..3> <n> <seed hex> <max_ms> <quiet_ms>
+Commands sent, one answer line each: ystat, yserve <mode> <n> <seed> <max_ms> <quiet_ms> 1 (MISO on), ystat, yoff.
+Every answer line is appended to the out file as it came; the file ends with 'DONE spic_pc ...'. No verdict."""
+import sys
+import time
+
+import serial
+
+tty, path, mode, n, seed, max_ms, quiet_ms = sys.argv[1:8]
+f = open(path, "a")
+
+
+def note(s):
+    f.write(s + "\n")
+    f.flush()
+
+
+def ask(s, cmd, tag, wait_s):
+    """One command, the first line that starts with tag (or Y_ERR) within wait_s seconds; None on time out."""
+    s.reset_input_buffer()
+    s.write((cmd + "\n").encode())
+    note("CMD %.3f %s" % (time.time(), cmd))
+    t = time.time()
+    while time.time() - t < wait_s:
+        r = s.readline().decode(errors="replace").strip()
+        if not r:
+            continue
+        note("ANS %.3f %s" % (time.time(), r))
+        if r.startswith(tag) or r.startswith("Y_ERR"):
+            return r
+    note("ANS %.3f NONE %s (after %.0f s)" % (time.time(), cmd, wait_s))
+    return None
+
+
+ok = 0
+try:
+    s = serial.Serial(tty, 115200, timeout=0.5)
+    time.sleep(0.2)
+    ok += ask(s, "ystat", "Y_STAT", 3) is not None
+    ok += bool((ask(s, "yserve %s %s %s %s %s 1" % (mode, n, seed, max_ms, quiet_ms), "Y_SERVE", int(max_ms) / 1000.0 + 10) or "").startswith("Y_SERVE ms="))
+    ok += ask(s, "ystat", "Y_STAT", 3) is not None
+    ok += ask(s, "yoff", "Y_OFF", 3) is not None
+    s.close()
+except Exception as e:
+    note("ERROR %r" % (e,))
+note("DONE spic_pc mode=%s n=%s seed=%s answers=%d/4" % (mode, n, seed, ok))
+f.close()

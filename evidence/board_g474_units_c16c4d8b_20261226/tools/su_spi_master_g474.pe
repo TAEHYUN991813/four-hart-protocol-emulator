@@ -1,0 +1,43 @@
+; 이 보드 배선용 사본: test/test_su_chip.py 의 SPI_FW(Protocol Block 이 SPI 제어기)에서 핀만 바꿈, PINS 0x01 -> 0x02(MISO P2), PIN2 0x0A -> 0x09(SCK P1)
+; Pins: MOSI P0 = S0, SCK P1 = S1 (driven by the unit), MISO P2 = S2, CS_N P3 (hart; P3 is not driven out with PADS bit 18).
+; Data memory: 0x00 CLKC, 0x01 DIVI, 0x02 SMP, 0x03 byte count (2 or more); bytes sent from 0xA0, received bytes stored from 0xC0.
+        ldi r0, 0x02
+        pbwrite PINS, r0        ; MOSI P0, MISO P2
+        ldi r0, 0x09
+        pbwrite PIN2, r0        ; SCK on P1, driven
+        ld r0, 0
+        pbwrite CLKC, r0
+        ld r0, 1
+        pbwrite DIVI, r0
+        ld r0, 2
+        pbwrite SMP, r0
+        ldi r0, 0x00
+        pbwrite LEN, r0
+        ldi r0, 0x80
+        pbwrite CTRL, r0        ; on, clocked, one lane, MSB first
+        low 3               ; CS
+        ldi r2, 0xA0
+        ldi r4, 0xC0
+        ld r5, 3
+        addi r5, -2
+        ld r1, [r2]
+        addi r2, 1
+        pbwrite TXD, r1
+        ld r1, [r2]
+        addi r2, 1
+        pbwrite TXD, r1
+loop:   ld r1, [r2]
+        addi r2, 1
+        pbwrite TXD, r1         ; waits for room
+        pbread r1, RXD         ; waits for the byte
+        st r1, [r4]
+        addi r4, 1
+        djnz r5, loop
+        pbread r1, RXD
+        st r1, [r4]
+        addi r4, 1
+        pbread r1, RXD
+        st r1, [r4]
+        pbread r0, SYNC
+        high 3
+        halt

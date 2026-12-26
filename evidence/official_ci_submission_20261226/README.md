@@ -1,0 +1,24 @@
+# The official GDS action on commits of the branch that is entered
+
+4 runs of the official Tiny Tapeout GDS action (`gds` workflow, `TinyTapeout/tt-gds-action@ttihp27a`, GitHub-hosted runners) on the public branch `submission`. The `src/` (tree `8c316b21`), `macro/` (tree `76c290df`) and `info.yaml` (blob `82190b69`) of each commit are those of this repository; the commits differ in documents and evidence.
+
+| Run | Commit | Day | `gds` (UTC) | `precheck` | `gl_test` | `viewer` | Layout against run 51475500121 | Whole run |
+|---|---|---|---|---|---|---|---|---|
+| [51777222437](https://github.com/TAEHYUN991813/four-hart-protocol-emulator/actions/runs/51777222437) | `b8e96e0d` | 2026-12-25 | success, 11:22:50 to 15:28:46 | success, 15:28:48 to 15:36:56: 10 of 10 | success, 15:28:48 to 16:08:58: 19 of 19 | success, 15:28:49 to 15:29:21 | the same | success |
+| [51795385344](https://github.com/TAEHYUN991813/four-hart-protocol-emulator/actions/runs/51795385344) | `41336831` | 2026-12-25 | success, 13:53:20 to 19:14:59 | success, 19:15:01 to 19:26:04: 10 of 10 | success, 19:15:02 to 20:00:42: 19 of 19 | success, 19:15:01 to 19:15:35 | the same | success |
+| [51832215953](https://github.com/TAEHYUN991813/four-hart-protocol-emulator/actions/runs/51832215953) | `5bb7a1ce` | 2026-12-25 | success, 18:52:48 to 23:04:27 | success, 23:04:29 to 23:15:02: 10 of 10 | success, 23:04:30 to 23:44:45: 19 of 19 | success, 23:04:29 to 23:05:01 | the same | success |
+| [51855823013](https://github.com/TAEHYUN991813/four-hart-protocol-emulator/actions/runs/51855823013) | `6a0e86d3` | 2026-12-25 | success, 22:13:42 to 03:31:46 | success, 03:31:49 to 03:39:44: 10 of 10 | success, 03:31:49 to 04:13:31: 19 of 19 | success, 03:31:49 to 03:32:16 | the same | success |
+
+"The same" means that `CMP_CI PASS` ends `run_*/cmp_previous.txt`: the GDS with its time fields blanked, the OAS, the LEF, the placed and routed netlist, the SPEF without its date line, and all 260 metrics but the 10 run times are those of [run 51475500121](../official_ci_v4_51475500121/README.md), which built the same source on another branch two days before. `cmp_ci.py` in that folder makes the comparison. So the official flow gives one layout for this source, not a new one each time.
+
+The entry form links the run of the commit that is entered. A later commit of documents has its own run, which is not in this folder.
+
+| File in `run_*/` | From |
+|---|---|
+| `jobs.tsv` | the jobs of the run from the GitHub API (GET) |
+| `artifacts.sha256` | SHA-256 of the downloaded artifact zips; each equals the digest that GitHub shows |
+| `cmp_previous.txt` | the comparison above |
+| `md5.txt` | MD5 of the GDS, the LEF and the netlist of the run; the time fields of the GDS are in its MD5, so it differs from run to run |
+| `precheck_results.md`, `gl_test_results.xml` | `results.md` of the artifact `precheck_reports` and `results.xml` of `gatelevel_test_results`, unchanged |
+
+Not copied: the GDS, OAS, SPEF and netlist (in the artifact `tt_submission`), the waveforms, the reports of the KLayout checks and the artifact `GDS_logs`.

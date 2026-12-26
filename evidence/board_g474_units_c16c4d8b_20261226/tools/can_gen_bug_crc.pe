@@ -1,0 +1,653 @@
+; CAN 2.0A/2.0B 송수신 엔진(hart 1)과 호스트 요청 적재, 기록 전달, 수신 ID 필터(hart 0)를 나눈 두 hart 펌웨어
+; Simulation only, not checked on a board. Pins: P0 = TXD to the transceiver, P1 = RXD.
+; Dominant = 0. Run both harts (CTRL = 3, START1 = label hart1). docs/can.md has the
+; settings layout, the host framing and the timing formulas.
+;
+; Hart 1 is the bus engine. It receives every frame on the bus (own frames too) and sends
+; the request hart 0 stored when the bus is idle. Per bus bit: sample, resync, destuff,
+; CRC-15 with the crc instruction, field tracking (11 or 29-bit identifier, RTR, DLC),
+; byte store into the record buffer. Transmit inserts stuff bits, sends the CRC field from
+; the CRC register and reads every bit back at the sample point; the bookkeeping of a bit
+; runs before its readback, on the bit as sent. It ACKs good frames of other nodes, checks
+; the ACK and the fixed-form bits, sends an error flag on an error and retransmits until
+; the frame is acknowledged. Hart 0 is the host side: it stores a request for hart 1,
+; copies each finished record and frees the record buffer at once, then forwards the copy
+; through the receive ID filter. The harts talk only through memory.
+; Fault confinement (Bosch CAN 2.0 Part A section 7): hart 1 keeps the transmit and
+; receive error counts and the state (error active, error passive, bus off) in the data
+; memory, sends passive error flags while error passive, suspends transmission for 8 bits
+; after its own frames while error passive, and leaves the bus alone while bus off until
+; 128 times 11 consecutive recessive bits have been seen.
+.equ TXD, 0
+.equ RXD, 1
+; Settings (DATA_W before the run; 16-bit values high byte first, in ticks of 40 ns
+; with the path delays of this firmware subtracted, formulas in docs/can.md)
+.equ TS1H, 0                    ; edge or SOF -> sample
+.equ TS1L, 1
+.equ WINH, 2                    ; sample -> end of the resync window
+.equ WINL, 3
+.equ RSTH, 4                    ; end of the window -> sample
+.equ RSTL, 5
+.equ TT1H, 6                    ; TX bit start -> readback at the sample point
+.equ TT1L, 7
+.equ BITH, 8                    ; one bit time (idle, EOF and error flag waits)
+.equ BITL, 9
+.equ FILT, 10                   ; 8 bytes: value, mask for record data bytes 0..3
+.equ TXREQ, 18                  ; nonzero = request stored (hart 0 sets, hart 1 clears)
+; Fault confinement, written by hart 1 (the host reads them with DATA_R at any time)
+.equ TECL, 19                   ; transmit error count, low byte
+.equ TECH, 20                   ; 1: the count reached 256 (bus off)
+.equ RXEC, 21                   ; receive error count, stops at 255
+.equ STATE, 22                  ; 0 error active, 1 error passive, 2 bus off
+.equ OVR, 23                    ; records dropped (hart 0 still owned the record buffer), stops at 255
+.equ TT2H, 24                   ; setting: TX readback -> next bit start
+.equ TT2L, 25
+; Frame buffer RAM (Ethernet and capture unused)
+.equ PTR, 0x21                  ; record write pointer
+.equ MODE, 0x22                 ; 0x80 own frame, 0x20 lost arbitration, 0 receive
+.equ RECB, 0x23                 ; base of the record being written
+.equ NXT, 0x24                  ; TX: the stuff bit to send next (bit 7)
+.equ TXBUF, 0x30                ; request: frame bits SOF..data, up to 13 bytes
+.equ REC, 0x40                  ; record: end, bits left, status, 15 data bytes
+.equ RECD, 0x60                 ; drop buffer (record not yet taken by hart 0)
+.equ OUT, 0x74                  ; hart 0's copy of the record being forwarded
+.equ TXOFF, 0x2D                ; TXBUF - 3
+
+; ===================================================================== hart 0
+; ---- copy a finished record to OUT and free it at once (hart 1 may start the next
+; frame 3 bits later), then forward it; good frames of other nodes pass the filter first
+fwd:    ld r1, REC+2            ; status, 0 = empty
+        test r1, r1
+        jz tin
+        ldi r2, REC
+        ldi r3, OUT
+        ldi r4, 18
+fc1:    ld r5, [r2]
+        st r5, [r3]
+        addi r2, 1
+        addi r3, 1
+        djnz r4, fc1
+        st r4, REC+2            ; r4 = 0: record buffer free
+        cmpi r1, 1
+        jnz fsd
+        ldi r3, FILT
+        ldi r4, OUT+3
+flt:    ld r5, [r4]
+        ld r6, [r3]
+        xor r5, r6
+        addi r3, 1
+        ld r6, [r3]
+        and r5, r6
+        jnz tin                 ; filtered out
+        addi r3, 1
+        addi r4, 1
+        cmpi r3, FILT+8
+        jnz flt
+fsd:    ldi r2, OUT
+        ldi r3, 18
+fs1:    ld r4, [r2]
+        txb r4
+        addi r2, 1
+        djnz r3, fs1
+; ---- store a request when none is in flight: n, then n bytes of frame bits SOF..data
+tin:    ld r1, TXREQ
+        test r1, r1
+        jnz fwd
+        rxb.nb r1
+        jz fwd
+        ldi r2, TXBUF
+in1:    rxb r3
+        st r3, [r2]
+        addi r2, 1
+        djnz r1, in1
+        st r2, TXREQ
+        jmp fwd
+
+; ===================================================================== hart 1
+; r0 bits left in the byte, r1 bits to the next field event, r2 bus bits (newest bit 7),
+; r3 byte (newest bit 0), r4 field (0 identifier, 1 after IDE, 2 data, 3 CRC, 4 CRC
+; delimiter, 5 ACK) or counter, r5 r6 temporary, r7 TX byte or result code
+hart1:  ldi r5, 0x8B            ; CRC-15/CAN: poly 0x4599 << 1, init 0
+        ldi r6, 0x32
+        crcpoly r5, r6
+        ldi r4, 0
+        st r4, OVR
+h1i:    ldi r4, 11              ; bus integration: 11 recessive bits
+        call rwt
+        jnz h1i
+clr:    st r4, TECL             ; r4 = 0: counts 0, error active (also after bus off)
+        st r4, TECH
+        st r4, RXEC
+        st r4, STATE
+idle:   ldi r4, 1               ; bus idle: SOF of another node, or send
+ifs:    call rwt                ; r4 bits; rwt returns at the end of its last bit (count 0)
+        jnz sof
+        tsetr r5, r6            ; one more bit, r5:r6 = BIT from rwt: a .to timeout leaves
+                                ; the timer at its end (src/pe_core.v), so without this the
+                                ; waits of idl and txw below would end at once
+; idl: the first pass waits that bit, with RXD watched by waitp: the last intermission bit
+; (the callers of ifs count one bit less than the bus needs). From the second pass on the
+; count is at its end and each waitp.to looks at RXD once; between two looks only the
+; request test runs (4 instructions), so a SOF is not taken more than about 4 ticks late.
+; A request found in the first pass goes at the end of that bit (txw), a later one at once.
+idl:    ld r4, TXREQ
+        test r4, r4
+        jnz txw
+        waitp.to RXD, 0
+        jz idl
+sof:    ld r5, TS1H             ; hard sync
+        ld r6, TS1L
+        tsetr r5, r6
+        call nrec
+
+; ---- receive: sample, resync window after a recessive bit, process
+rxs:    call smp
+rxl:    ld r5, RSTH
+        ld r6, RSTL
+        jz rxd
+        waitp.to RXD, 0         ; resync on a recessive to dominant edge
+        jz rxn
+rxe:    ld r5, TS1H             ; edge: restart the bit time
+        ld r6, TS1L
+rxn:    tsetr r5, r6
+        call proc
+        jmp rxs
+rxd:    twait                   ; dominant: no edge to look for
+        jmp rxn
+; smp: sample the bus, timer to the end of the window, Z = dominant
+smp:    twait
+        shin.lsb r2, RXD        ; bus bits, newest bit 7
+        shin r3, RXD            ; byte, newest bit 0
+        ld r5, WINH
+        ld r6, WINL
+        tsetr r5, r6
+        ret
+
+; ---- one bus bit: r2 bit 7 = r3 bit 0, C = it is a stuff bit. Returns C = the next
+; bus bit is a stuff bit (the five bus bits up to this one are equal). pda: a bit that is
+; not a stuff bit (transmit).
+proc:   jc pst
+pda:    crc r3, 1
+        djnz r0, pev
+        ld r5, PTR              ; byte complete: store it, next TX byte
+        st r3, [r5]
+        addi r5, 1
+        st r5, PTR
+        ld r6, RECB
+        sub r5, r6
+        addi r5, TXOFF
+        ld r7, [r5]
+        ldi r0, 8
+pev:    djnz r1, pnx
+        addi r4, 1
+        cmpi r4, 2
+        jz ev2
+        jc ev1
+        cmpi r4, 4
+        jc ev3
+        jnz ev5
+        ldi r7, 0x80            ; end of the CRC: own frame sends the delimiter
+        ldi r1, 1
+        ld r5, MODE
+        shl r5
+        jc pnx                  ; own frame
+; a receiver takes the CRC delimiter here (rcd) and, with a good CRC and a recessive
+; delimiter, drives the ACK from the slot start; pst comes back to rcc after a stuff bit
+rcc:    mov r6, r2              ; a stuff bit first? (C, as in pnx) then the loop takes it
+        addi r6, 8
+        cmpi r6, 0x10
+        jc rxs
+        crcgh r5                ; a good CRC leaves the register 0 after the last CRC bit
+        crcgl r6
+        or r5, r6
+        jnz rxs                 ; CRC error: the loop, ev5 (no ACK, flag after the slot)
+rcd:    call smp                ; the delimiter; Z = dominant
+        jz rxl                  ; dominant: the loop (a CRC error, as before)
+        ld r5, TT2H
+        ld r6, TT2L
+        tsetr r5, r6            ; to the slot start (TT2 = BIT - SP - 8, as for a TX bit)
+        twait
+        low TXD                 ; ACK until the end of the slot (ev5a)
+        ldi r7, 0x81            ; ev5: ACK on
+        jmp rxe                 ; the delimiter's bookkeeping, as after an edge
+ev1:    ldi r1, 5               ; after IDE (bit 13): header ends after bit 18 or 38
+        mov r6, r3
+        shr r6
+        jnc pnx
+        ldi r1, 25
+        jmp pnx
+ev2:    ldi r1, 0x40            ; end of the header: r3 = ID0 RTR x r0 DLC3..0
+        and r1, r3
+        jnz ev3b                ; remote frame: no data
+        ldi r1, 15
+        and r1, r3
+        cmpi r1, 9
+        jc ev2a
+        ldi r1, 8
+ev2a:   shl r1
+        shl r1
+        shl r1                  ; data bits
+        jnz pnx
+ev3b:   addi r4, 1
+ev3:    ldi r1, 15              ; CRC field
+pnx:    mov r6, r2
+        addi r6, 8
+        cmpi r6, 0x10
+prt:    ret
+pst:    shr r3                  ; drop the stuff bit
+        mov r6, r2
+        addi r6, 4
+        cmpi r6, 8              ; six equal bus bits: stuff error
+        jnc ps2                 ; C = 0: the next bit is not a stuff bit
+        ldi r7, 2
+        jmp efl
+ps2:    cmpi r4, 4              ; the stuff bit after the CRC (field 4): the delimiter
+        jz rcc                  ; is next, rcc
+        jmp pnx                 ; (C = 0 after a stuff bit)
+
+; ---- after the CRC delimiter (r3 bit 0, also fed to the CRC): ACK, ACK delimiter, EOF
+ev5:    cmpi r7, 0x80           ; own frame rotated the delimiter out of r7 (0 or 1); a
+        jc ttl                  ; receiver 0x81 when rcd drives the ACK, else 0x80 (Z = 1):
+        ldi r7, 3               ; a CRC error or a dominant delimiter, no ACK
+ev5a:   twait                   ; (Z kept)
+        ld r5, WINH
+        ld r6, WINL
+        tsetr r5, r6
+        twait
+        high TXD                ; end of the ACK
+        jz efl                  ; CRC error: flag from the ACK delimiter on
+        call rdec               ; ACK sent: receive error count rule 8
+        ldi r4, 7               ; ACK delimiter, EOF (the last bit is not checked)
+        jmp tt4
+ttl:    twait                   ; own frame: readback of the CRC delimiter (bookkeeping done)
+        shin r5, RXD
+        ldi r4, 1
+        jz tsj                  ; dominant: bit error (tsj falls into tbe)
+        call rwt                ; the ACK slot must turn dominant
+        ldi r7, 6
+        jz efl                  ; no ACK
+        waitp RXD, 1            ; end of the ACK
+        ldi r4, 8
+tt4:    call rwt
+        ldi r7, 4
+        jnz efl                 ; dominant in ACK delimiter or EOF: form error
+        ldi r7, 1
+        call fin
+        call ovc
+        ldi r4, 3               ; received frame: the last EOF bit (not checked, rwt of 7
+                                ; above) and 2 intermission bits; the third in idl or txw
+        cmpi r7, 0x81
+        jnz ifs                 ; received frame: the count changed at the ACK
+        addi r4, -1             ; own frame: its rwt of 8 had all 7 EOF bits, 2 intermission bits
+        ld r5, TECL             ; own frame sent: transmit count - 1 unless 0 (rule 7)
+        test r5, r5
+        jz tt5
+        addi r5, -1
+        st r5, TECL
+tt5:    call state
+; sus: after an own frame, an error passive node waits 8 more bits (suspend transmission)
+sus:    test r6, r6             ; r6 = STATE (state was just called)
+        jz ifs
+        addi r4, 8
+        jmp ifs
+
+; ---- transmit. A bit is driven at its start (shout), read from TXD as sent, counted and
+; fed to the CRC (pda), and the next bit is chosen, all before the readback at the sample
+; point; after the readback only the compare and the timer to the next bit start are left.
+; The next bit waits in r7 bit 7 (data, CRC, CRC delimiter; shout rotates r7) or in NXT (a
+; stuff bit). Each readback tail serves one kind of bit, so a difference needs no further
+; test: trH, a bit of the arbitration field (SOF, identifier, RTR; SRR and IDE of an
+; extended frame), where dominant read for recessive sent is a lost arbitration; trD, any
+; other bit and every stuff bit, where any difference is a bit error; trSH and trSD, the
+; same two with a stuff bit next. A lost arbitration (tlo) corrects the bookkeeping to the
+; dominant bit; a bit error takes the bit out of the record again (bun). Path lengths and
+; the settings TT1 = SP - 3, TT2 = BIT - SP - 8: docs/can.md, Timing.
+trSD:   twait                   ; readback, a stuff bit next: a difference is a bit error
+        rdp r5
+        ldi r6, 3
+        par r5, r6              ; C = TXD xor RXD
+        jc tbe
+trS2:   ld r5, TT2H
+        ld r6, TT2L
+        tsetr r5, r6            ; next bit start
+        ld r6, NXT
+tsb:    twait                   ; stuff bit start
+        shout r6, TXD
+        ld r5, TT1H
+        ld r6, TT1L
+        tsetr r5, r6
+        shin.lsb r2, TXD        ; only the bus bits take it (not counted, no CRC)
+        ldi r6, 3               ; next a data or CRC bit or the CRC delimiter. A difference
+        xor r6, r4              ; at a stuff bit is a bit error in every field (Bosch's
+        jnz trD                 ; exception 2 is not done)
+tcr:    crcgl r7                ; PLANTED BUG (was crcgh r7): the CRC field is sent from the low byte of the CRC register
+trD:    twait                   ; readback: a difference is a bit error
+        rdp r5
+        ldi r6, 3
+        par r5, r6
+        jc tbe
+        ld r5, TT2H
+        ld r6, TT2L
+        tsetr r5, r6
+tdb:    twait                   ; bit start
+        shout r7, TXD
+        ld r5, TT1H
+        ld r6, TT1L
+        tsetr r5, r6            ; readback SP + 1 ticks after the shout
+tbc:    shin.lsb r2, TXD        ; the bit as sent, into the bus bits
+        shin r3, TXD            ; and into the byte
+        call pda                ; C = the next bit is a stuff bit
+        jc tst
+        jtab r4                 ; the next bit, and this bit's tail, by field
+        jmp trH                 ; 0 SOF, identifier, RTR or SRR
+        jmp tf1                 ; 1 after IDE
+        jmp trD                 ; 2 data
+        jmp tcr                 ; 3 CRC
+tf1:    cmpi r1, 6              ; 4 CRC delimiter (r1 = 1: trD). Field 1: the extended
+        jc trD                  ; identifier and RTR (6 or more bits left) are arbitration
+trH:    twait                   ; readback: dominant for recessive is a lost arbitration
+        shin r5, RXD
+        jnz trH1
+        shin r5, TXD            ; read dominant: Z = sent dominant
+        jz trH2
+        jmp tlo
+trH1:   shin r5, TXD            ; read recessive: Z = sent dominant
+        jz tbe
+trH2:   ld r5, TT2H
+        ld r6, TT2L
+        tsetr r5, r6
+        jmp tdb
+; lost arbitration: the rest of the frame is received on this bit grid
+tlo:    ld r5, TT2H
+        ld r6, TT2L
+        tsetr r5, r6
+        twait                   ; one tick after the next bit start
+        ldi r5, 0x20
+        st r5, MODE
+        ld r5, TS1H             ; receive sample where the readback was
+        ld r6, TS1L
+        tsetr r5, r6
+tlf:    addi r2, -128           ; the bookkeeping took the bit as recessive, it was dominant:
+        addi r3, -1             ; bus bits, byte,
+        crcgh r5                ; CRC (fed with 1 for 0: the results differ by the generator),
+        ldi r6, 0x8B
+        xor r5, r6
+        crcgl r6
+        ldi r7, 0x32
+        xor r6, r7
+        crcset r5, r6
+        cmpi r0, 8              ; the byte if this bit completed it,
+        jnz tl1
+        ld r5, PTR
+        addi r5, -1
+        st r3, [r5]
+tl1:    cmpi r1, 25             ; the header length after IDE (dominant: standard frame)
+        jnz tl2
+        ldi r1, 5
+tl2:    call pnx                ; C = the next bit is a stuff bit
+        jmp rxs
+; a stuff bit next: complement of this (the fifth equal) bit
+tst:    ldi r6, 0xFF
+        xor r6, r2
+        st r6, NXT
+        cmpi r4, 2              ; this bit's tail by field, as at tbc
+        jnc trSD
+        test r4, r4
+        jz trSH
+        cmpi r1, 6
+        jc trSD
+trSH:   twait                   ; readback, arbitration field
+        shin r5, RXD
+        jnz trSH1
+        shin r5, TXD            ; read dominant: Z = sent dominant
+        jz trS2
+        jmp tlo
+trSH1:  shin r5, TXD            ; read recessive: Z = sent dominant
+tsj:    jnz trS2
+
+; ---- error flag: active (six dominant bits) or passive (six equal bits seen), the
+; error counts, the dominant bits after the flag, delimiter, intermission
+tbe:    ld r5, TT2H             ; bit error: flag from the next bit start
+        ld r6, TT2L
+        tsetr r5, r6
+        ldi r7, 5
+        twait
+efl:    ld r5, STATE
+        test r5, r5
+        jnz pfl                 ; error passive: passive error flag
+        low TXD
+        ld r5, BITH
+        ld r6, BITL
+        tsetr r5, r6
+        call bun                ; a bit error of an own frame: its bit out of the record
+        ldi r4, 6
+ef1:    twait
+        djnz r4, ef1
+        high TXD
+        ld r5, TS1H             ; timer to the sample point of the first bit after the flag
+        ld r6, TS1L
+        tsetr r5, r6
+        ldi r1, 1               ; (exception 1 is for a passive flag only)
+eff:    call fin                ; r7 = status, bit 7 = own frame (transmitter)
+        ld r3, BITL             ; r2:r3 = BIT - 1, the sample spacing of the loop below
+        ld r2, BITH
+        addi r3, -1
+        jc ef2
+        addi r2, -1
+ef2:    ldi r6, 1               ; receiver: receive count + 1 (rule 1)
+        mov r5, r7
+        shl r5
+        jnc ef3
+        ldi r6, 8               ; transmitter: transmit count + 8 (rule 3)
+        cmpi r7, 0x86
+        jnz ef3
+        test r1, r1
+        jz ef4                  ; exception 1: passive, ACK error, no dominant bit in the flag
+ef3:    call cinc
+ef4:    ldi r4, 0               ; dominant bits sampled after the flag
+ef5:    waitp.to RXD, 1         ; recessive before the sample point: the flags are over
+        tsetr r2, r3
+        jnz ef7
+        addi r4, 1
+        ldi r6, 8
+        cmpi r4, 1
+        jnz ef6
+        mov r5, r7
+        shl r5
+        jc ef6
+        call cinc               ; receiver, first bit after its flag dominant: + 8 (rule 2)
+ef6:    mov r5, r4
+        ldi r6, 7
+        and r5, r6
+        jnz ef5
+        ldi r6, 8
+        call cinc               ; 8th, 16th, ... dominant bit after the flag: + 8 (rule 6)
+        jmp ef5
+ef7:    call ovc
+        call state
+        cmpi r6, 2
+        jz boff                 ; transmit count 256 or more (rule 10)
+        ldi r4, 10              ; delimiter (this first recessive bit and 7 more), intermission
+                                ; (its last bit in idl or txw)
+        mov r5, r7
+        shl r5
+        jc sus                  ; own frame: suspend transmission while error passive
+        jmp ifs
+
+; pfl: passive error flag. The chip does not drive; the flag is complete when six bits in
+; a row, sampled from the flag start, have the same level. r1 = 1 once one was dominant.
+pfl:    ld r5, TS1H
+        ld r6, TS1L
+        tsetr r5, r6
+        call bun                ; (before r2 is used below)
+        ldi r1, 0
+        ldi r2, 0               ; previous sample
+        ldi r4, 0               ; equal samples in a row
+        twait
+        ld r5, BITH
+        ld r6, BITL
+        tsetr r5, r6
+pf1:    ldi r5, 0
+        shin r5, RXD            ; r5 = RXD, Z = dominant
+        jnz pf2
+        ldi r1, 1
+pf2:    cmp r5, r2
+        jz pf3
+        ldi r4, 0
+pf3:    mov r2, r5
+        addi r4, 1
+        cmpi r4, 6
+        jz eff                  ; the next timer end is the first sample after the flag
+        twait
+        jmp pf1
+
+; boff: bus off. TXD stays recessive: no ACK, no flag, no frame. Error active again with
+; both counts 0 after 128 sequences of 11 recessive bits, one sample per bit (rule 12).
+boff:   ld r5, BITH
+        ld r6, BITL
+        tsetr r5, r6
+        ldi r0, 128
+bo1:    ldi r4, 11
+bo2:    twait
+        shin r5, RXD
+        jz bo1                  ; dominant: this sequence starts again
+        djnz r4, bo2
+        djnz r0, bo1
+        jmp clr                 ; r4 = 0
+
+; cinc: add r6 to the transmit count (r7 bit 7 = own frame) or to the receive count. A
+; carry out of the transmit count means 256 or more (TECH = 1); the receive count stops
+; at 255.
+cinc:   mov r5, r7
+        shl r5
+        jnc ci1
+        ld r5, TECL
+        add r5, r6
+        st r5, TECL
+        jnc ci2
+        ldi r5, 1
+        st r5, TECH
+ci2:    ret
+ci1:    ld r5, RXEC
+        add r5, r6
+        jnc ci3
+        ldi r5, 255
+ci3:    st r5, RXEC
+        ret
+
+; bun: after a bit error of an own frame (r7 = 5), take the bit back out of the record:
+; the transmit bookkeeping counted it before its readback, unless it was a stuff bit (the
+; five bus bits before it equal), which is never counted. The record then ends after the
+; bits before the bit in error. Uses r5.
+bun:    cmpi r7, 5
+        jnz bu3
+        shl r2                  ; (r2 is not used after the flag)
+        addi r2, 8
+        cmpi r2, 0x10
+        jc bu3                  ; a stuff bit
+        shr r3
+        cmpi r0, 8
+        jnz bu2
+        ld r5, PTR              ; it completed a byte: back into that byte
+        addi r5, -1
+        st r5, PTR
+        ldi r0, 0
+bu2:    addi r0, 1
+bu3:    ret
+
+; rdec: a frame received and acknowledged (rule 8): receive count 1..127 down by one,
+; above 127 back to 127 (the rule allows 119 to 127). Ends in state.
+rdec:   ld r5, RXEC
+        cmpi r5, 128
+        jc rd1                  ; below 128
+        ldi r5, 128
+rd1:    test r5, r5
+        jz state
+        addi r5, -1
+        st r5, RXEC
+
+; state: STATE and r6 = 2 bus off, 1 error passive (a count at 128 or more), 0 error active
+state:  ldi r6, 2
+        ld r5, TECH
+        test r5, r5
+        jnz st1
+        ld r5, TECL
+        ld r6, RXEC
+        or r5, r6
+        ldi r6, 0
+        shl r5                  ; C = one of the counts has bit 7 set
+        adc r6, r6
+st1:    st r6, STATE
+        ret
+
+; rwt: wait r4 recessive bit times; Z = 0 as soon as the bus is dominant
+rwt:    ld r5, BITH
+        ld r6, BITL
+        tsetr r5, r6
+        waitp.to RXD, 0
+        jnz rwr
+        djnz r4, rwt
+rwr:    ret
+
+; txw: send the request at the end of this bit unless another node's SOF comes first;
+; RXD is watched until 2 ticks before the chip's SOF
+txw:    ld r7, TXBUF            ; bit 7 = SOF, then the identifier
+        waitp.to RXD, 0
+        jnz sof
+        shout r7, TXD           ; SOF (r7 rotates: bit 7 = first identifier bit)
+        ld r5, TT1H
+        ld r6, TT1L
+        tsetr r5, r6            ; readback at the sample point
+        call nrec
+        ldi r6, 0x80
+        st r6, MODE
+        jmp tbc                 ; SOF as sent, then the first identifier bit
+
+; nrec: new frame state; the record buffer, or the drop buffer while hart 0 owns it
+nrec:   ldi r0, 8
+        ldi r1, 14
+        ldi r2, 0xAA
+        ldi r4, 0
+        crcset r4, r4
+        st r4, MODE
+        ldi r5, REC
+        ld r6, REC+2
+        test r6, r6
+        jz nr1
+        ldi r5, RECD
+nr1:    st r5, RECB
+        addi r5, 3
+        st r5, PTR
+        ret
+
+; fin: close the record. r7 = 1 good, 2 stuff, 3 CRC, 4 form, 5 bit, 6 ACK error
+fin:    ld r6, MODE
+        or r7, r6
+        cmpi r7, 0x81
+        jnz fn2
+        st r4, TXREQ            ; own frame acknowledged: request done (r4 = 0 here)
+fn2:    ld r5, PTR
+        st r3, [r5]             ; last byte: 8 - bits left, in the low bits
+        ld r6, RECB
+        st r5, [r6]             ; end = REC + 3 + full bytes
+        addi r6, 1
+        st r0, [r6]             ; bits left in the last byte
+        addi r6, 1
+        st r7, [r6]             ; status last: hart 0 takes the record
+        ret
+
+; ---- segment 1 (words 512 and up; call ovc is assembled as lcall, one word; ret returns
+; with all 10 bits of lr). ovc moved here for the word of the tsetr in ifs (2026-12-23).
+.org 512
+; ovc: count the frame's record in OVR if it went to the drop buffer (nrec chose it because
+; hart 0 still owned the record buffer at the frame start); OVR stops at 255. Called once per
+; frame, at its end (after fin) or after its error flags (ef7), not in the SOF path, whose
+; time to the first readback is short. Uses r6.
+ovc:    ld r6, RECB
+        cmpi r6, RECD
+        jnz ov1
+        ld r6, OVR
+        addi r6, 1
+        jz ov1
+        st r6, OVR
+ov1:    ret

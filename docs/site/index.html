@@ -81,6 +81,7 @@ tbody th{font-weight:700}
 .runs th:first-child{width:27%}.runs td{width:36%}
 .checks th:first-child{width:24%}.checks td:last-child{width:11%}
 .part{margin-top:clamp(40px,4.4vw,64px)}
+.units td:last-child{width:32%}
 .side h3{font-size:24px}
 
 .lanes{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:14px 18px;margin:30px 0}
@@ -234,7 +235,7 @@ th,td{padding-right:12px}
 
 <div class="part side">
 <h3>The same search on three buses</h3>
-<p>The chip also met three controllers that are not ours: the hard SPI, I2C and CAN controllers of the Zynq device that holds the FPGA. Each ran its vendor's driver as it is. No wire leaves the device in these runs.</p>
+<p>The chip also met three controllers that are not ours: the SPI, I2C and CAN controllers that AMD built into the Zynq chip around the FPGA. AMD's own drivers ran them, unchanged. No wire leaves the Zynq in these runs.</p>
 </div>
 <div class="three buses">
 <div><h3>SPI</h3><div class="card"><img src="assets/bus_spi_en.png" width="387" height="211" alt="SPI waveform: the change of MISO between two reads of the host is moved in 20 ns steps."></div>
@@ -264,7 +265,7 @@ txbit:  twait             <i>; wait for the bit's end</i>
         jmp tx</pre>
 <div>
 <h3>This is a protocol</h3>
-<p>It is the sending half of a UART. Each line is one instruction and takes 40 ns. <code>twait</code> ends at an exact moment, however many instructions came before it, so all bits have the same length to the clock.</p>
+<p>It is the sending half of a UART. Each line is one instruction. It takes 40 ns, except the two that wait: <code>rxb</code> for a byte, and <code>twait</code> for the end of a bit. <code>twait</code> ends at an exact moment, however many instructions came before it, so all bits have the same length to the clock.</p>
 <p>Another processor runs the receiving half at the same time. The first picture below shows this program on the pins.</p>
 <p>Change a line in your browser. The page runs the program in the chip, translated from its Verilog, and shows the wires and what the other side reads: a terminal, an LED strip, a sensor or a flash memory.</p>
 <p><a class="btn first" href="demo/program.html">Change a program</a></p>
@@ -301,6 +302,26 @@ txbit:  twait             <i>; wait for the bit's end</i>
 <figcaption>The chip sends a frame with four data bytes. Another node confirms it with the acknowledge bit. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/firmware/can.pe">The program</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/can.md">notes</a></span></figcaption></figure>
 </div>
 <p class="soft">Seven of these pictures are recordings: the inputs of a test were played into the FPGA, and its pins were recorded (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_v4_8ead8296_20261223/summary.md">record</a>). USB and Ethernet are taken from the simulation. There, SPI reaches 25 MHz, USB 12 Mb/s and Ethernet 10 Mb/s. In all, the repository has 99 protocol pages, from SpaceWire to Morse code; all but one, CAN FD, have firmware and tests (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/protocols.md">list</a>).</p>
+
+<div class="part" id="units">
+<h2>Eleven protocols met hardware that is not ours</h2>
+<p>A test that we write can share a mistake with the program that we write. So the chip, in the FPGA, exchanged data over wires with a microcontroller, an STM32G474. Its hardware units find errors by themselves. Our program beside them compares the data.</p>
+<table class="checks units">
+<thead><tr><th>The chip as</th><th>Checked in hardware</th><th>Amount</th></tr></thead>
+<tbody>
+<tr><th>UART</th><td>parity, stop bit</td><td>18,400,000 characters</td></tr>
+<tr><th>CAN</th><td>bit stuffing, CRC, acknowledge</td><td>35,100 frames</td></tr>
+<tr><th>SPI, device and controller</th><td>as a device: the CRC of each transfer</td><td>64,960 transfers</td></tr>
+<tr><th>I2C and SMBus</th><td>address, acknowledge, packet code</td><td>18,000 messages</td></tr>
+<tr><th>Smart card</th><td>parity; it asks again for a wrong byte</td><td>1,602 commands</td></tr>
+<tr><th>LIN</th><td>break, stop bit</td><td>2,800 frames</td></tr>
+<tr><th>DMX512, stage lights</th><td>break, stop bit</td><td>601 packets</td></tr>
+<tr><th>Modbus</th><td>parity, CRC</td><td>910 requests</td></tr>
+<tr><th>Encoder signals</th><td>each edge, up or down</td><td>26,241 edges</td></tr>
+<tr><th>Servo signal</th><td>period and pulse length</td><td>60,000 pulses</td></tr>
+</tbody></table>
+<p><b>In all 55 settings nothing was wrong.</b> In 22 more runs something was wrong on purpose, and it showed each time. The amounts and rules were time-stamped before the run. One of our rules was wrong, so one of these 22 runs counts as failed, and we corrected the rule before the next run (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_g474_units_c16c4d8b_20261226/summary.md">record</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/board/README.md#judged-by-hardware-that-is-not-ours">speeds and limits</a>).</p>
+</div>
 
 <div class="part" id="lottery">
 <h2>We froze the circuit. Then a lottery chose the protocols.</h2>
@@ -339,10 +360,10 @@ txbit:  twait             <i>; wait for the bit's end</i>
 <tbody>
 <tr><th>Regression tests</th><td>239 simulation runs with 1,473 tests. None fail. 38 are skipped for stated reasons.</td><td><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/regression_r6_8c316b21_20261225/README.md">record</a></td></tr>
 <tr><th>Errors planted on purpose</th><td>We put 477 errors, one at a time, into copies of the circuit, the firmware and the test settings. The test named for each error failed every time. In the second lottery the tests had been fixed before the firmware was written. They caught 30 of 46 errors, and tests that came with the firmware caught the other 16 (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/heldout/planted_bugs_r4.md">list</a>).</td><td><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/controls_e80d7aa8_20261225/README.md">record</a></td></tr>
-<tr><th>Proof: harts do not disturb each other</th><td>Whatever one hart runs, it cannot change what another one does, or when, except through what they share, such as the pins. This is proved for every program and for any length of time. The proof also caught all 63 errors planted to test it (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/submission.md#claims-and-evidence">claim 4</a>).</td><td><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/noninterference_8c316b21_20261225/README.md">record</a></td></tr>
-<tr><th>Proof: the layout matches the source</th><td>The netlist of the final layout behaves like the source. This proof caught 12 of 14 planted changes. Inputs that show the other two were found in another way, and the rule that counts them came after that result.</td><td><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/gl_equiv_4ea9936d_20261223/README.md">record</a></td></tr>
-<tr><th>Official GitHub run</th><td>Tiny Tapeout's GitHub action built the layout from a public copy of the submitted source. The precheck passed 10 of 10, and the gate-level test 19 of 19. Only the viewer job failed, because GitHub Pages was off.</td><td><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/official_ci_v4_51475500121/README.md">record</a></td></tr>
-<tr><th>Replay in the FPGA</th><td>The inputs of 130 simulated tests were played into the FPGA. For 94 of them an outside decoder, sigrok, read what the test expects. The other 36 matched the simulation at every sample, within one clock (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/submission.md#claims-and-evidence">claim 8</a>).</td><td><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_v4_8ead8296_20261223/summary.md">record</a></td></tr>
+<tr><th>Proof: harts do not disturb each other</th><td>Whatever one hart runs, it cannot change what another one does, or when, except through what they share, such as the pins. This is proved for every program and for any length of time. The proof also caught all 63 errors planted to test it; its first run had caught 51 of 57 (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/submission.md#claims-and-evidence">claim 4</a>).</td><td><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/noninterference_8c316b21_20261225/README.md">record</a></td></tr>
+<tr><th>Proof: the layout matches the source</th><td>The netlist of the final layout behaves like the source. This proof caught 12 of 15 planted changes in the time it had. A replay of recorded inputs shows the other three.</td><td><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/gl_equiv_4ea9936d_20261223/README.md">record</a></td></tr>
+<tr><th>Official GitHub run</th><td>Tiny Tapeout's GitHub action built the layout of this source five times, and it was the same each time. The precheck passed 10 of 10, and the gate-level test 19 of 19.</td><td><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/official_ci_submission_20261226/README.md">record</a></td></tr>
+<tr><th>Replay in the FPGA</th><td>The inputs of 130 simulated tests were played into the FPGA. For 94 of them an outside decoder, sigrok, read what the test expects. The other 36 have no such decoder; there no edge was more than one clock off the simulation (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/submission.md#claims-and-evidence">claim 8</a>).</td><td><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_v4_8ead8296_20261223/summary.md">record</a></td></tr>
 </tbody></table>
 </div></section>
 
@@ -350,8 +371,8 @@ txbit:  twait             <i>; wait for the bit's end</i>
 <h2>What is not shown yet</h2>
 <div class="three">
 <div><h3>No silicon</h3><p>Every hardware result on this page comes from the circuit in an FPGA, not from a made chip.</p></div>
-<div><h3>One outside partner</h3><p>The submitted version has worked with one device outside the FPGA board, the STM32G474, and it ran our own firmware. Earlier versions met more (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/README.md#real-devices">real devices</a>).</p></div>
-<div><h3>USB on the board</h3><p>Two USB tests of the submitted version failed on our board. A PC noticed a new device, but could not read it. In the second test the chip's answer started in time, but one of the two USB pins of the board rose 20 to 40 ns late. The settings of that pin lie in a damaged part of the FPGA. On 2026-12-26 another pin of the damaged part, with a light load, was not late, so the cause is not proved. Before the damage, an earlier version passed on the same pins (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_usb_reenum2_29a6e79a_20261225/summary.md">record</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_pin_late_29a6e79a_20261226/summary.md">pin test</a>).</p></div>
+<div><h3>One outside partner</h3><p>The submitted version has worked with one device outside the FPGA board, the STM32G474. Our own program runs in it and starts its hardware units. Earlier versions met more (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/README.md#real-devices">real devices</a>).</p></div>
+<div><h3>USB on the board</h3><p>Two USB tests of the submitted version failed on our board. A PC noticed a new device, but could not read it. In the second test the chip's answer started in time, but one of the two USB pins of the board rose 20 to 40 ns late. The FPGA was damaged on 2026-12-22 or before, and three other pins of it raise a line to about 1.4 V only. We have not measured the USB pins, so the cause is not proved. Before the damage, an earlier version passed on the same pins (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_usb_reenum2_29a6e79a_20261225/summary.md">record</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_pin_drive_c16c4d8b_20261226/summary.md">pin test</a>).</p></div>
 </div>
 <p style="margin-top:28px"><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/overview.md#12-limits-and-known-issues">Every known limit</a></p>
 </div></section>
