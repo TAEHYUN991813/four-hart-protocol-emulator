@@ -39,6 +39,7 @@ How the chip works, block by block.
 | [mbist.md](mbist.md) | SRAM self test (MBIST) |
 | [debug.md](debug.md) | Debug unit: breakpoints, single steps and injected instructions (branch `int6`) |
 | [tickgen.md](tickgen.md) | Fractional tick generator (R7) and `twait.f` |
+| [errata.md](errata.md) | Errata: two known defects of the submitted circuit, and how to avoid them |
 | [isa3.md](isa3.md) | ISA additions of branch `int6`: edges on every clock, waits on patterns and events |
 | [dual_role.md](dual_role.md) | Same pins, two roles |
 | [reset_clock.md](reset_clock.md) | Clock duty and reset release |

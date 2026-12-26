@@ -1,0 +1,22 @@
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798304679
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_erratum_cont_r.test_erratum_is_present (1/2)
+                                                            PASS = the erratum is present: the contentions that begin and end while the flag byte is on its
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=0fbf0038d8590316 words=2 defines=0
+448980.00ns INFO     cocotb.tb                          ERRATUM CONT_R: a contention of 8 clocks begins 0 to 288 clocks after CS low, a read of one byte, then a second read; in neither read: [120, 132, 144, 156, 168, 180, 192, 204, 216, 228]; flags after a contention and the command alone: 0x00
+473600.00ns INFO     cocotb.regression                  test_erratum_cont_r.test_erratum_is_present passed
+473600.00ns INFO     cocotb.regression                  running test_erratum_cont_r.test_workaround (2/2)
+                                                            The host reads while the pins are quiet: each of 25 contentions is in the next read, whenever it
+874000.00ns INFO     cocotb.tb                          ERRATUM CONT_R: 25 contentions before a read, each reported; one from clock 130 to 530, over the end of a read: 0x00, 0x04
+898620.00ns INFO     cocotb.regression                  test_erratum_cont_r.test_workaround passed
+898620.00ns INFO     cocotb.regression                  *****************************************************************************************************
+                                                        ** TEST                                         STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        *****************************************************************************************************
+                                                        ** test_erratum_cont_r.test_erratum_is_present   PASS      473600.00          11.65      40655.99  **
+                                                        ** test_erratum_cont_r.test_workaround           PASS      425020.00           6.78      62659.73  **
+                                                        *****************************************************************************************************
+                                                        ** TESTS=2 PASS=2 FAIL=0 SKIP=0                            898620.00          18.46      48687.41  **
+                                                        *****************************************************************************************************

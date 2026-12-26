@@ -98,6 +98,7 @@ python3 tools/doclinks.py                 # every link and cited path of the doc
 ## What is not shown
 
 - **No silicon.** Every hardware result is the circuit in an FPGA.
+- **Two known defects.** A `.h` pin write in the very clock of an open-drain launch undoes the launch after 20 ns, and a short pin conflict during a read of the conflict flags can go unreported. No program here is affected ([errata](errata.md)).
 - **Few outside devices met the submitted RTL.** One did over real wires: an STM32G474. Its units ran under our own program and, for the SD card, under Zephyr. As SPI controller the chip sent only clock and data there, at up to 1 MHz. The three pins of our FPGA that we measured raise a line to about 1.4 V only, and only two lines had a pull-up resistor. The SPI, I2C and CAN controllers built into the Zynq chip ran AMD's drivers, but no wire left that chip. USB, Ethernet and SWD met earlier RTL.
 - **USB with the submitted RTL failed on our board.** Twice a PC noticed the chip and could not read it.
   - The chip's first answer started in time, but one of the two USB pins of the FPGA rises 20 to 40 ns late, where a bit lasts 83 ns.

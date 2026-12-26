@@ -1,0 +1,71 @@
+--- a/src/pe_hostif.v
++++ d/src/pe_hostif.v
+@@ -175,6 +175,7 @@
+     // v2 C2: pin contention flags; CONT_R (0x35) sends them, each sent byte clears them
+     input  wire [7:0]  cont_in,
+     output wire        cont_take,
++    output wire [7:0]  cont_ret,
+     // Debug unit registers (pe_dbg): DBG_W writes register dbg_addr, DBG_R reads it.
+     output wire        dbg_we,
+     output wire [3:0]  dbg_addr,
+@@ -253,6 +254,7 @@
+   reg       cap_vq;      // the word now addressed holds an entry: read the SRAM
+   reg       arm_r, stop_r;
+   reg       out_sent;
++  reg [7:0] cont_h;      // flags in the send register, not yet shifted out
+   reg       eth_start_r;
+   reg       rx_arm_r, rx_cancel_r;
+   reg       wdrop;       // sticky: a PROG_W or DATA_W write was dropped (hart running)
+@@ -357,6 +359,7 @@
+   assign mb_idx     = stat_idx;
+   // v2 C2: the flags go into the send register at load; they are cleared in that clock
+   assign cont_take  = load && (state == S_CONT);
++  assign cont_ret   = selected ? 8'd0 : cont_h;
+ 
+   reg [7:0] tx_next;
+   always @* begin
+@@ -416,6 +419,7 @@
+       arm_r        <= 1'b0;
+       stop_r       <= 1'b0;
+       out_sent     <= 1'b0;
++      cont_h       <= 8'd0;
+       eth_start_r  <= 1'b0;
+       rx_arm_r     <= 1'b0;
+       rx_cancel_r  <= 1'b0;
+@@ -446,6 +450,8 @@
+       mosi_s     <= {mosi_s[0], mosi};
+       byte_valid <= 1'b0;
+       load       <= byte_valid;
++      if (!selected || byte_valid) cont_h <= 8'd0;
++      else if (cont_take) cont_h <= cont_in;
+       cap_vq     <= cap_view;
+       soft_rst   <= 1'b0;
+       arm_r      <= 1'b0;
+--- a/src/project.v
++++ d/src/project.v
+@@ -235,7 +235,7 @@
+   wire        pel_fire, pel_fire_val, pel_busy, pel_locked, pel_err;
+   wire        pel_fire_oe, pel_ref_oe, c1_sel_oe, c1_ref_oe;   // v2 C1
+   wire        cont_take;                                       // v2 C2: host CONT_R read
+-  wire [7:0]  cont_q;
++  wire [7:0]  cont_q, cont_ret;
+   wire [1:0]  pel_fire_hart;
+   wire        pel_arm, pel_arm_val, pel_ref_pol;
+   wire [1:0]  pel_arm_hart;
+@@ -1240,6 +1240,7 @@
+       .pel_period  (pel_period[15:0]),
+       .cont_in     (cont_q),
+       .cont_take   (cont_take),
++      .cont_ret    (cont_ret),
+       .dbg_we      (dbg_we),
+       .dbg_addr    (dbg_addr),
+       .dbg_wdata   (dbg_wdata),
+@@ -1275,7 +1276,7 @@
+       hi_d1  <= pad_oe & pad_out;
+       hi_d2  <= hi_d1;
+       hi_d3  <= hi_d2;
+-      cont_r <= (cont_r & ~{8{cont_take}}) | (hi_d2 & hi_d3 & ~pins_s);
++      cont_r <= (cont_r & ~{8{cont_take}}) | (hi_d2 & hi_d3 & ~pins_s) | cont_ret;
+     end
+   end
+   assign cont_q = cont_r;

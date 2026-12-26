@@ -1,0 +1,33 @@
+{
+ "run": "errata_8c316b21_20261227",
+ "claims": [
+  "C2"
+ ],
+ "proves": "The submitted RTL (src/ 8c316b21) has two known defects. A .h pin write that the arming hart executes in the clock in which its pelsel.oe launch fires undoes the launch after one clock. A pin conflict that begins and ends while the last byte of a CONT_R is on its way to the host is reported by no read. The ways around them given in docs/errata.md work.",
+ "date": "2026-12-27",
+ "commit": {
+  "id": "8c316b21",
+  "note": "src/ tree of the submitted RTL"
+ },
+ "artifact": {
+  "kind": "RTL simulation",
+  "simulator": "Icarus Verilog 11.0 with cocotb 2.0.1, functional, no gate delays"
+ },
+ "result": {
+  "summary": "submitted circuit: both tests test_erratum_is_present PASS (the defects are there), the three tests of a way around them PASS; corrected copies: both tests test_erratum_is_present FAIL, the other three PASS"
+ },
+ "reproduce": "the two commands in summary.md",
+ "notes": "Found while writing tests for mutants that had survived the fifth mutation campaign. The RTL is frozen and was not changed.",
+ "outside": [],
+ "files": {
+  "errata_8c316b21_20261227/corrected_cont_r.diff": "292a8d6981bbe2c79f00658116a8ef2fa520b75eaceaa4d94c245a4ede8af9ed",
+  "errata_8c316b21_20261227/corrected_pel_h.diff": "065fc2a2ba3fa564528ce3f15b74d99edad89210b239d38dc695d12edf9a4e20",
+  "errata_8c316b21_20261227/log_cont_r_corrected.txt": "9a8ccf8dfd513634a23778f6b10c902b134d786567e39aec3ec62901d1a89ce6",
+  "errata_8c316b21_20261227/log_cont_r_submitted.txt": "bbe90bf5571d36cefdc1f0073b06d31b3a7cdfa2a7e83caf95a6c92e7fe828bb",
+  "errata_8c316b21_20261227/log_pel_h_corrected.txt": "d75569018acb7a3f887dc892427760f6f8f8fff09c44d41add4db67ed0e4e4ba",
+  "errata_8c316b21_20261227/log_pel_h_submitted.txt": "4a92e9a27efd77a04ff835278d0bf54e136b62d7e3f152205347bd3c2e14eaf1",
+  "errata_8c316b21_20261227/summary.md": "0376d88236f7716a3fc7912f3a4b3fb2a77cf84a0d449729fbf488a687295de8",
+  "errata_8c316b21_20261227/test_erratum_cont_r.py": "ae41c6478838984e855ea1f8a5ca3d566c68e970bb5e6dcea197b662d890f6b9",
+  "errata_8c316b21_20261227/test_erratum_pel_h.py": "417afd9d3ec729bde3b42cc231ff0f11dd58115c34b60eea19a8c1e88724d25f"
+ }
+}

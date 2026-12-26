@@ -15,7 +15,7 @@ Without this firmware the timing knob of the launcher (`plaunch` offset) is judg
 | Pin | Use |
 |---|---|
 | P0 (`uio[0]`) | SCL, open drain (`low` / `rel`), driven by hart 1 |
-| P1 (`uio[1]`) | SDA. Push-pull from the START to the end of the address byte, because the launcher writes only the output bit of a pin (`docs/architecture.md`, Predictive launcher); open drain (released) from the ACK on, and open drain for the STOP |
+| P1 (`uio[1]`) | SDA. Push-pull from the START to the end of the address byte, because this firmware launches the output bit; it was written before `pelsel.oe`; open drain (released) from the ACK on, and open drain for the STOP |
 
 Pull-ups on both lines. Driving SDA push-pull during the address byte is safe on a real bus only because no other device drives SDA during the controller's address bits; it is not a general I2C controller.
 

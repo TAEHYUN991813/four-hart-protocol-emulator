@@ -152,7 +152,9 @@ below are of the 27-assert version):
    strobe fires and no request reaches a block unless the host made it; in the next clock
    `uio_oe`, `gpo` and `pel_ref` keep their values, `uio_out` keeps its value except the
    one bit a pending launch fires, all of them 0 after a soft reset, and `uo_out[1]` does
-   not rise. Since branch `int3` a pad in the staged state of the pad timing rule
+   not rise. Since v2 a launch armed with `pelsel.oe` changes one bit of
+   `uio_oe` instead, and the property allows it there; since branch `int6` a `.h` pin write
+   lands one clock after its instruction, and the claims about the pins leave that clock out. Since branch `int3` a pad in the staged state of the pad timing rule
    (released with output 1, `docs/dual_role.md`) completes its move in that clock, and
    after a soft reset `uio_out` is 1 for one clock at the pins that were driven high.
 

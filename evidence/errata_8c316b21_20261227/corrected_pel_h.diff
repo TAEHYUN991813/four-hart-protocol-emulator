@@ -1,0 +1,36 @@
+--- a/src/pe_core.v
++++ b/src/pe_core.v
+@@ -952,7 +952,7 @@
+   // writing hart can stage another, and that clock is the other hart's (hp_v), so the
+   // write belongs to hart !slot when it lands.
+   reg       hp_v;
+-  reg [7:0] hp_out, hp_oe;
++  reg [7:0] hp_out, hp_oe, hp_me;
+   // The bits a .h write lands. A one-pin form (low, high, rel, shout) lands its pin, so it
+   // wins over a launch (PEL) on that pin in the clock between (the later write wins). A port
+   // form (wrp, woe) lands only the bits it changes. Either way a launch on another output
+@@ -970,7 +970,7 @@
+     oeB_n  = oeB;
+     if (hp_v) begin
+       outB_n = (outB & ~hp_mo) | (hp_out & hp_mo);
+-      oeB_n  = hp_oe;
++      oeB_n  = (oeB & ~hp_me) | (hp_oe & hp_me);
+     end
+     if (exec && !half_w) begin
+       outA_n = out_d;
+@@ -1031,6 +1031,7 @@
+       hp_v    <= 1'b0;
+       hp_out  <= 8'd0;
+       hp_oe   <= 8'd0;
++      hp_me   <= 8'd0;
+       hp_mo   <= 8'd0;
+       evf     <= 4'd0;
+     end else if (soft_rst) begin
+@@ -1041,6 +1042,7 @@
+       if (exec && half_w) begin
+         hp_out  <= out_d;
+         hp_oe   <= oe_d;
++        hp_me   <= oe_d ^ oe_q;
+         hp_mo   <= h_mo;
+       end
+       // evs n, evc n with n = 4 to 7 (one hart runs per clock, so one write at a time).

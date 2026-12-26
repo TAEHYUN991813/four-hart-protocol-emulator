@@ -1,0 +1,45 @@
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798304534
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_erratum_pel_h.test_erratum_is_present (1/3)
+                                                            PASS = the erratum is present. Each hart arms and writes high.h 5: of its 24 pulls and of its 24
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=71f31a4dc8fe05af words=44 defines=0
+501005.00ns WARNING  py.warnings                        /dev/shm/jane_tmp/erratum/new/test_erratum_pel_h.py:86: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(b.line(p))
+643085.00ns INFO     cocotb.tb                          ERRATUM PEL .h: harts 0001, high.h 5: 48 launches (value, offset, moment); write in the clock of the launch [(1, 11, 4), (0, 11, 4)]; launch that did not last, with its clocks [((1, 11, 4), 1), ((0, 11, 4), 1)]
+833585.00ns INFO     cocotb.tb                          ERRATUM PEL .h: harts 0010, high.h 5: 48 launches (value, offset, moment); write in the clock of the launch [(1, 10, 4), (0, 10, 4)]; launch that did not last, with its clocks [((1, 10, 4), 1), ((0, 10, 4), 1)]
+1024085.00ns INFO     cocotb.tb                          ERRATUM PEL .h: harts 0100, high.h 5: 48 launches (value, offset, moment); write in the clock of the launch [(1, 11, 4), (0, 11, 4)]; launch that did not last, with its clocks [((1, 11, 4), 1), ((0, 11, 4), 1)]
+1214585.00ns INFO     cocotb.tb                          ERRATUM PEL .h: harts 1000, high.h 5: 48 launches (value, offset, moment); write in the clock of the launch [(1, 10, 4), (0, 10, 4)]; launch that did not last, with its clocks [((1, 10, 4), 1), ((0, 10, 4), 1)]
+1239200.00ns INFO     cocotb.regression                  test_erratum_pel_h.test_erratum_is_present passed
+1239200.00ns INFO     cocotb.regression                  running test_erratum_pel_h.test_workaround_plain_write (2/3)
+                                                             The hart that arms the launch writes with the plain form, high 5: every launch lasts.
+1239400.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=dc768f937301db55 words=44 defines=0
+1882305.00ns INFO     cocotb.tb                          ERRATUM PEL .h: harts 0001, high 5: 48 launches (value, offset, moment); write in the clock of the launch [(1, 11, 4), (0, 11, 4)]; launch that did not last, with its clocks []
+2072805.00ns INFO     cocotb.tb                          ERRATUM PEL .h: harts 0010, high 5: 48 launches (value, offset, moment); write in the clock of the launch [(1, 10, 4), (0, 10, 4)]; launch that did not last, with its clocks []
+2263305.00ns INFO     cocotb.tb                          ERRATUM PEL .h: harts 0100, high 5: 48 launches (value, offset, moment); write in the clock of the launch [(1, 11, 4), (0, 11, 4)]; launch that did not last, with its clocks []
+2453805.00ns INFO     cocotb.tb                          ERRATUM PEL .h: harts 1000, high 5: 48 launches (value, offset, moment); write in the clock of the launch [(1, 10, 4), (0, 10, 4)]; launch that did not last, with its clocks []
+2478420.00ns INFO     cocotb.regression                  test_erratum_pel_h.test_workaround_plain_write passed
+2478420.00ns INFO     cocotb.regression                  running test_erratum_pel_h.test_workaround_other_hart (3/3)
+                                                             Another hart arms the launch, of the same core or of the other one, and the .h write stays:
+2478620.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=08bf436266c0c7f2 words=88 defines=0
+2916020.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=60c263df9e87e97a words=88 defines=0
+3543925.00ns INFO     cocotb.tb                          ERRATUM PEL .h: harts 0011, high.h 5: 48 launches (value, offset, moment); write in the clock of the launch [(1, 10, 4), (0, 10, 4)]; launch that did not last, with its clocks []
+3734425.00ns INFO     cocotb.tb                          ERRATUM PEL .h: harts 0101, high.h 5: 48 launches (value, offset, moment); write in the clock of the launch [(1, 11, 4), (0, 11, 4)]; launch that did not last, with its clocks []
+3924925.00ns INFO     cocotb.tb                          ERRATUM PEL .h: harts 1010, high.h 5: 48 launches (value, offset, moment); write in the clock of the launch [(1, 10, 4), (0, 10, 4)]; launch that did not last, with its clocks []
+4115425.00ns INFO     cocotb.tb                          ERRATUM PEL .h: harts 1100, high.h 5: 48 launches (value, offset, moment); write in the clock of the launch [(1, 11, 4), (0, 11, 4)]; launch that did not last, with its clocks []
+5180725.00ns INFO     cocotb.tb                          ERRATUM PEL .h: harts 0011, high.h 5: 48 launches (value, offset, moment); write in the clock of the launch [(1, 11, 4), (0, 11, 4)]; launch that did not last, with its clocks []
+5371225.00ns INFO     cocotb.tb                          ERRATUM PEL .h: harts 1010, high.h 5: 48 launches (value, offset, moment); write in the clock of the launch [(1, 10, 4), (0, 10, 4)]; launch that did not last, with its clocks []
+5561725.00ns INFO     cocotb.tb                          ERRATUM PEL .h: harts 0101, high.h 5: 48 launches (value, offset, moment); write in the clock of the launch [(1, 11, 4), (0, 11, 4)]; launch that did not last, with its clocks []
+5752225.00ns INFO     cocotb.tb                          ERRATUM PEL .h: harts 1100, high.h 5: 48 launches (value, offset, moment); write in the clock of the launch [(1, 10, 4), (0, 10, 4)]; launch that did not last, with its clocks []
+5776840.00ns INFO     cocotb.regression                  test_erratum_pel_h.test_workaround_other_hart passed
+5776840.00ns INFO     cocotb.regression                  ********************************************************************************************************
+                                                         ** TEST                                            STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         ********************************************************************************************************
+                                                         ** test_erratum_pel_h.test_erratum_is_present       PASS     1239200.00          25.83      47972.54  **
+                                                         ** test_erratum_pel_h.test_workaround_plain_write   PASS     1239220.00          33.67      36804.26  **
+                                                         ** test_erratum_pel_h.test_workaround_other_hart    PASS     3298420.00         117.09      28170.77  **
+                                                         ********************************************************************************************************
+                                                         ** TESTS=3 PASS=3 FAIL=0 SKIP=0                              5776840.00         176.60      32711.31  **
+                                                         ********************************************************************************************************

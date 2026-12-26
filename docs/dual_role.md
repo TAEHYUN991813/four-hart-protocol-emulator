@@ -28,7 +28,7 @@ Other drivers of the protocol pins and their priority:
 | Source | Effect on the pins |
 |---|---|
 | Firmware of hart N (`low`, `high`, `rel`, `shout`, `wrp`, `woe`) | Hart N's own output/enable registers |
-| Predictive launcher fire (`plaunch`) | One output bit of the hart that armed it (`pe_pel` keeps the arming hart with the pin and value). In the clock it fires, it wins over that hart's own write to the same bit. The enable is left to the program |
+| Predictive launcher fire (`plaunch`) | One bit of the hart that armed it: the output bit, or with `pelsel.oe` the enable bit (`pe_pel` keeps the arming hart with the pin, the value and the kind). In the clock it fires, it wins over that hart's own plain write to the same bit |
 | Soft reset | Clears both harts' registers: all pins released |
 | Host SPI | Never drives `uio` |
 | Protocol Block | One more driver of the wired AND |
@@ -120,7 +120,7 @@ The pulse starts 180 ns plus D ticks after the SCL fall in both tests (two synch
 - Weakened RTL copies (`test/controls.sh`, each made in a temporary folder): one shared register pair (the old behavior), hart 1's enable left out of the pad enable, "high wins" instead of "low wins", and the launcher writing the other hart's register. Each makes its test fail.
 - Hart isolation proof (`formal/run_formal_iso.sh`): hart 0's output and enable registers are part of the claim, so hart 1 provably cannot change hart 0's drive. Two planted bugs couple the pin registers of the harts and are caught.
 - Launcher proof (`formal/run_formal_pel.sh`): a fire carries the hart that armed it; a planted bug that drops it is caught.
-- Power-on and stop proof (`formal/run_formal_por.sh`): before START all four pin registers and the pads are 0; a hart that may not act keeps its own pin registers (but for a launch it armed); with neither hart acting the pad enable keeps its value and the pad output changes at most at the pin of a launch.
+- Power-on and stop proof (`formal/run_formal_por.sh`): before START all four pin registers and the pads are 0; a hart that may not act keeps its own pin registers (but for a launch it armed, and its own `.h` write of the clock before); with neither hart acting and no `.h` write waiting, the pads change at most at the pin of a launch, the enable only for a launch armed with `pelsel.oe`.
 - Reference model in lockstep (`test/test_iss_diff.py`, `docs/iss.md`): the model keeps each hart's pin registers and forms the pads as the wired AND; random programs on both harts drive the same pins in all nine pairs of (release, low, high) and the RTL agrees with the model at every clock edge. The controls "high wins" and "hart 1 starts from hart 0's enables" make it fail.
 
 ## Compatibility

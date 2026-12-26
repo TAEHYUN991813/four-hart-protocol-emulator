@@ -38,12 +38,12 @@ The flags belong to one core: harts 0 and 1 share four, harts 2 and 3 another fo
 
 ## How `.h` is built
 
-The write goes into a holding register of the hart instead of its output and enable registers, and from there into those registers one clock later. The holding register keeps a mask of the bits that land, and the mask depends on the form:
+The write goes into a holding register of the hart instead of its output and enable registers, and from there into those registers one clock later. The holding register keeps a mask of the output bits that land, and the mask depends on the form (the enable bits land as a whole, see below):
 
 - One-pin forms (`low.h`, `high.h`, `rel.h`, `shout.h` and its variants) land their pin, whether or not the instruction changed it. A launch of the predictive launcher that fires on that pin in the clock between is overwritten by the held write (the later write wins), also when the pin already had the written level (`test_int6_cross.test_h_same_bit_pel`).
-- Port forms (`wrp.h`, `woe.h`) land only the bits the instruction changes. A launch that fires in the clock between on a bit the instruction leaves as it was keeps its value; on a bit the instruction changes, the held write wins.
+- Port forms (`wrp.h`, `woe.h`) land only the bits the instruction changes. A launch of an output bit that fires in the clock between on a bit the instruction leaves as it was keeps its value; on a bit the instruction changes, the held write wins.
 
-Either way a launch on another output bit of the hart keeps its bit (`test_int6_cross.test_h_write_keeps_pel_bit`, harts 0 to 3). That clock is the other hart's, which writes its own pair, so the two never meet. The launcher writes output bits only, so nothing writes the hart's enable bits in the clock between: the enable mask (`hp*_me`) is logically redundant and kept only so that the out and enable paths have the same form. The reference model applies the same masks (`tools/peiss/isa.py`, `test_isa3.test_isa3_model_h_masks`); it has no launcher, so the lockstep cannot show the difference. The pads are still registered from the next values of the hart registers, and the pad rule (no pad changes its output and its enable at the same edge on the way from released to driven high and back) is applied behind them as before.
+Either way a launch on another output bit of the hart keeps its bit (`test_int6_cross.test_h_write_keeps_pel_bit`, harts 0 to 3). That clock is the other hart's, which writes its own pair, so the two never meet. The enable bits have no mask: all eight land as they were when the instruction ran. So a launch of an enable bit (`pelsel.oe`, since v2) that fires in the clock of the `.h` write lasts one clock and is then undone, on any pin ([erratum 1](errata.md#1-a-h-pin-write-can-undo-an-open-drain-launch)). The enable mask was removed on 2026-11-18, when launches wrote output bits only. The reference model still has both masks (`tools/peiss/isa.py`, `test_isa3.test_isa3_model_h_masks`); it has no launcher, so the lockstep cannot show the difference. The pads are still registered from the next values of the hart registers, and the pad rule (no pad changes its output and its enable at the same edge on the way from released to driven high and back) is applied behind them as before.
 
 ## Verification
 
@@ -77,6 +77,7 @@ from outside a limit to inside it.
 ## Limits
 
 - `.h` moves a write by one clock, not by less: the grid is 20 ns.
+- A `.h` write can undo a launch made with `pelsel.oe` ([erratum 1](errata.md#1-a-h-pin-write-can-undo-an-open-drain-launch)).
 - `twait.t` toggles; it does not set a level. The firmware sets the starting level once.
 - The event flags do not cross between the two cores (the peer FIFOs do).
 - `twait.t` and the event flags of `waite` are not used by a protocol firmware yet; `.h` and `waitm` are (above). The I2S and S/PDIF rates use the tick generator instead (docs/tickgen.md).

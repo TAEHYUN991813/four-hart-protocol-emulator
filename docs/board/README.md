@@ -13,6 +13,7 @@ Here the chip runs in an FPGA at its 50 MHz, joined to hardware that was not mad
 | [Judged by hardware that is not ours](#judged-by-hardware-that-is-not-ours) | the serial, CAN, I2C, SPI, CRC and timer units of the STM32G474 | eleven protocols, nine of them in both directions, 55 settings: the units found no error; in 22 control runs they noticed what was wrong on purpose |
 | [Two protocols that the chip only received](#two-protocols-that-the-chip-only-received) | the trace unit and the SAI audio unit of the STM32G474, which send | SWO and I2S, 14 settings: no error; in 7 control runs the error showed |
 | [Protocols from the lottery, and PS/2](#protocols-from-the-lottery-and-ps2) | the UART, SPI, timer and DMA units of the STM32G474, and public code run unchanged on it or on the PC | M-Bus, SeaTalk 1, DS1302, HDQ, PlayStation pad and PS/2: every row passed; every control noticed |
+| [The submitted version, seen in Vivado](#the-submitted-version-seen-in-vivado) | the SPI controller built into the Zynq chip, for the second screen | the circuit inside the FPGA with its timing, and the moment at which the edge launcher has learned a clock |
 | [Setups and screens of earlier versions](#setups-and-screens-of-earlier-versions) | a PC over USB, a KD240 board over CAN, a PC network card over 10BASE-T, an STM32 over SWD and SPI | pictures of the wiring, and of the signals as the FPGA saw them |
 
 The other board runs are in [section 9 of verification.md](../verification.md#9-fpga-boards), and the wiring of the bench is in [wiring.md](wiring.md).
@@ -200,6 +201,25 @@ In 12 more runs something was wrong on purpose; it showed each time.
 **What this run does not show.** No meter, boat instrument, clock chip, battery, console or keyboard of a maker took part: the other side was one microcontroller, at 3.3 V. The chip as PS/2 host did not run, the acknowledge line of the pad was not connected, and no SeaTalk collision was made on the wire. The chip is the submitted design in an FPGA, not silicon. The rows, their amounts and the rules were time-stamped before the run.
 
 Evidence: [`evidence/board_g474_lottery_c16c4d8b_20261226`](../../evidence/board_g474_lottery_c16c4d8b_20261226/summary.md).
+
+## The submitted version, seen in Vivado
+
+![The Vivado window with the submitted version inside the FPGA. On the left the list of its blocks. In the middle the FPGA, with the blocks of the chip in color: the two cores, their two Protocol Blocks, the memories and, small and red, the launcher; beside them Vivado's own logic analyzer. Below, the timing summary: all timing constraints are met, with 4.019 ns to spare at 50 MHz.](vivado_v4_device.png)
+
+This is Vivado 2023.1 with the finished design of bit `c16c4d8b`, the one that ran against the STM32G474. The chip is the block `u_chip`. Its parts have the colors of [the layout](../fig/fig17_die.png); gray is the rest of the chip. The logic analyzer belongs to Vivado, not to the chip. The timing summary covers the whole design; the 4.019 ns belong to the chip's 50 MHz clock.
+
+![The Vivado window with a recording of one SPI transfer of 40 clocks: chip select, clock and data of the host, and the data of the chip. Two parts are enlarged. In the first, the data of the chip changes 100 ns after the falling clock edge. In the second, near the end, it changes 20 ns after it.](vivado_v4_launcher.png)
+
+In the second screen the chip is an SPI device in bit `27f8cb46`. The host is the SPI controller built into the Zynq chip, at 977 kHz ([the run](../../evidence/board_ps_spi_v2_27f8cb46_20261225/summary.md)). One sample is 20 ns.
+
+This is the read before the ones that count: in it the launcher learns the clock. Until then its edges are held back, and only the first bit of each byte, which the program places by itself, reaches the pin. So the chip sends `00 ff 00 ff 0c` here; the right reply, `00 a5 5a c3 3c`, comes in the reads after it. These are all edges of the chip during the clock:
+
+| After falling clock edge | The data changes | Who places the edge |
+|---|---|---|
+| 8, 16, 24, 32 and 40 | 5 samples later, 100 ns | the program |
+| 36 and 38 | 1 sample later, 20 ns | the launcher, told to aim at the clock edge itself |
+
+The samples are in [sck_edges.csv](../../evidence/board_ps_spi_v2_27f8cb46_20261225/run/04_capture_data/sck_edges.csv). The names and colors of the four rows were set in Vivado. The name tags, red boxes, titles and time marks were added by [a script](src/make_vivado_v4.py) to [the unchanged screens](src/vivado_v4).
 
 ## Setups and screens of earlier versions
 
