@@ -1,0 +1,114 @@
+; F446 시험용 사본: TCK 를 high 로 쉬게 하고 low 를 한 tick(40 ns)만 두는 jtag (비트 순서와 주기는 원본 그대로)
+; Copy of firmware/jtag.pe made by make_images.py: TCK rests high and is low for one tick (40 ns); the period stays
+; 2 x HALF, TMS and TDI change half a period before the falling edge, TDO is read half a period after the rising edge.
+; P0=TCK, P1=TMS, P2=TDI, P3=TDO (input). One hart (CTRL = 1).
+; Data memory (host DATA_W before the run):
+;   0x00 HALFH, 0x01 HALFL  TCK half period in ticks (one tick = 2 clocks), 0 = HALF
+;   0x02 ERR                firmware: an unknown command byte, stored before it halts
+; Commands (host FIFO_W):
+;   0x01 n t...       n TCK cycles (1 to 255, 0 = none) with TMS bits t, LSB first,
+;                     ceil(n/8) bytes. TDI keeps its level. No reply.
+;   0x02 nl nh d...   shift n = nl + 256 nh bits (1 to 65535, 0 = none): TDI bits d, LSB
+;                     first, ceil(n/8) bytes; TMS 0, and 1 on the last bit (Shift-xR to
+;                     Exit1-xR). Reply: ceil(n/8) TDO bytes, LSB first, the last byte
+;                     right aligned.
+;   0x03 nl nh d...   the same, but TMS 0 on every bit (stays in Shift-xR)
+; TDI and TMS change only while TCK is low; TDO is sampled one tick before TCK rises.
+.equ TCK, 0
+.equ TMS, 1
+.equ TDI, 2
+.equ TDO, 3
+.equ HALF, 10
+.equ HALFH, 0
+.equ HALFL, 1
+.equ ERR, 2
+
+; r0 TDI/TMS byte, r1 bit count, r2:r3 half period, r4 TDO byte, r5:r6 bits left, r7 command
+        high TCK                ; short low: TCK rests high
+        low TDI
+        high TMS
+        ld r2, HALFH
+        ld r3, HALFL
+        mov r7, r2
+        or r7, r3
+        jnz main
+        ldi r3, HALF
+        st r3, HALFL
+main:   rxb r7
+        cmpi r7, 1
+        jz ctms
+        cmpi r7, 2
+        jz csh
+        cmpi r7, 3
+        jz csh
+        st r7, ERR
+        halt
+
+ctms:   rxb r5
+ctms1:  test r5, r5
+        jz main
+        rxb r0
+        ldi r1, 8
+        cmpi r5, 8
+        jnc ctms2
+        mov r1, r5
+ctms2:  sub r5, r1
+        call tbits
+        jmp ctms1
+
+csh:    rxb r5
+        rxb r6
+        low TMS
+csh1:   test r6, r6           ; more than 8 bits left: a full byte
+        jnz csh2
+        cmpi r5, 9
+        jc csh3
+csh2:   rxb r0
+        ldi r1, 8
+        call sbits
+        txb r4
+        addi r5, -8
+        jc csh1
+        addi r6, -1
+        jmp csh1
+csh3:   test r5, r5           ; last 1 to 8 bits
+        jz main
+        rxb r0
+        mov r1, r5
+        addi r1, -1
+        jz csh4
+        call sbits
+csh4:   cmpi r7, 2
+        jnz csh5
+        high TMS              ; the last bit leaves Shift-xR
+csh5:   ldi r1, 1
+        call sbits
+        ldi r1, 8
+        sub r1, r5
+        jz csh7
+csh6:   shr r4                ; right-align the last TDO byte
+        djnz r1, csh6
+csh7:   txb r4
+        jmp main
+
+; Shift r1 bits: TDI from r0, TDO into r4, LSB first. The first low phase lasts at least
+; HALF ticks, so a pause between bytes only stretches TCK low.
+sbits:  tsetr r2, r3
+sb1:    shout.lsb r0, TDI
+        twait
+        low TCK
+        high TCK
+        twait
+        shin.lsb r4, TDO
+        djnz r1, sb1
+        ret
+
+; Clock r1 bits of TMS from r0, LSB first.
+tbits:  tsetr r2, r3
+tb1:    shout.lsb r0, TMS
+        twait
+        low TCK
+        high TCK
+        twait
+        djnz r1, tb1
+        ret

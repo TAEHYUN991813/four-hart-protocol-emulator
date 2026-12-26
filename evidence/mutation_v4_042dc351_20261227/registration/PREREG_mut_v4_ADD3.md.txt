@@ -1,0 +1,64 @@
+<!-- PREREG_mut_v4.md 의 덧붙임 3: first 의 합치기가 거부된 까닭과 처리. 느린 PC(linux-mini)에서 벽시계 한도로 끝난 결과는 쓰지 않고 다른 PC 에서 다시 돌림 -->
+# PREREG_mut_v4 덧붙임 3: linux-mini 의 시간 초과로 끝난 결과를 다시 돌림
+
+작성과 확정: 2026-12-26 03:59:21 KST, 지휘. 원 등록문과 덧붙임 1, 2 는 고치지 않습니다. 덧붙임 2 의 '두 PC 의 결과가 다르거나 겹침이 모자랄 때' 가 정한 대로, 합치기가 거부된 뒤 까닭을 조사하고 첫 결과와 함께 처리를 적습니다. 다시 돌린 결과는 아직 하나도 없습니다.
+
+## 첫 결과 (지금까지 본 것)
+
+- first 의 pool 이 2026-12-26 03:55:06 에 `END left 0, no result []` 로 끝났습니다. 변이 700 개와 겹침 10 개, 합 710 번입니다(rows.jsonl sha256 77e5b27f75aecf7be76527f6f61b920378c84d4277e62dde48e387acbd985ade).
+- 03:55 에 부른 합치기가 거부했습니다. 본 records 에는 아무것도 쓰이지 않았습니다.
+  - `ERROR main stamp differs from the pool's: mutrun.py`
+  - `ERROR pe_core_147: outcomes differ between seats {'linux-mini:18': ('final', 'killed', 'test_symmetry.test_sym_crc'), 'window-mini:22': ('parked',)}`
+- PC 별 결과(710 번):
+
+| PC | 실패로 잡힘 | 시간 초과로 잡힘 | first 를 모두 지나감(parked) |
+|---|---|---|---|
+| linux-mini | 102 | 22 | 122 |
+| fpga-work | 159 | 13 | 136 |
+| taehyun | 25 | 2 | 51 |
+| window-mini | 39 | 0 | 39 |
+
+- 겹침 10 개 가운데 9 개는 두 PC 의 결과가 같습니다. 다른 하나가 pe_core_147 입니다.
+
+## 까닭
+
+1. 본 실행의 `mutrun.py` 는 2026-12-25 18:00 에 네 줄을 고친 판입니다(577d09ee…). 컴파일하다 Icarus 가 스스로 멈추는 변이 하나(pe_pblock_408)를 invalid 로 세게 한 것이고, NOTE_mut_director.md 에 적어 두었습니다. pool 은 kit 의 등록된 판(cc94aafa…)으로 돌았습니다. pool 의 변이 700 개는 모두 컴파일되었으므로(실패 0) 두 판의 차이가 닿은 결과는 없습니다.
+2. pe_core_147 은 linux-mini 에서 `test_symmetry.test_sym_crc` 가 한도 130 s 를 넘겨 잡힘이 되었고, window-mini 에서는 같은 case 가 28 s 에 통과했습니다. linux-mini 가 느린 것이 까닭입니다. 같은 case 의 시간:
+
+| PC | 통과한 번수 | 통과한 시간(최소, 중앙값, 최대) | 한도 130 s 에 걸린 번수 |
+|---|---|---|---|
+| linux-mini | 15 | 53, 92, 109 s | 17 |
+| fpga-work | 170 | 16, 25, 47 s | 0 |
+| taehyun | 58 | 18, 22, 34 s | 0 |
+| window-mini | 51 | 28, 34, 48 s | 0 |
+
+한도는 등록된 식(기준의 4 배 + 60 s)이고 이 case 의 기준은 17.4 s 입니다. linux-mini 는 밤 동안 24 스레드에 부하가 40 을 넘었고, 통과한 case 도 기준의 8.7 배까지 걸렸습니다(다른 PC 는 fpga-work 7.8 배, taehyun 2.0 배, window-mini 2.8 배).
+
+## 처리
+
+1. 본 실행의 `tree/tools/mutation/mutrun.py` 를 kit 의 등록된 판으로 되돌립니다. 고친 판이 필요했던 변이는 이미 invalid 로 닫혀 다시 컴파일하지 않습니다.
+2. linux-mini 에서 나온 결과 가운데 잡은 case 의 판정이 `timeout` 이나 `error` 인 것은 쓰지 않습니다. 그 변이를 linux-mini 가 아닌 PC 에서 같은 고정 도구, 같은 인수, 같은 한도로 처음부터 다시 돌립니다.
+   - 규칙에 드는 것은 22 개이고(`add3_tools/redo_first.tsv`), 결과가 무엇이든 새 결과를 씁니다.
+   - pe_core_147 은 fpga-work 에서 돌려 window-mini 의 결과와 견줍니다. 다시 다르면 합치지 않고 멈춥니다.
+3. linux-mini 의 나머지 결과(실패로 잡힌 102, parked 122)는 그대로 씁니다. 시뮬레이션은 난수 씨앗이 고정되어 있어 case 의 실패와 통과가 PC 의 속도에 따라 달라지지 않고, 벽시계는 한도에만 쓰입니다. 느린 PC 에서 한도 안에 통과한 case 는 다른 PC 에서도 통과입니다. 겹침에 든 linux-mini 의 다른 여섯 개는 모두 다른 PC 와 같았습니다.
+4. 다른 PC 의 시간 초과 15 개는 원 등록문대로 20 배 + 600 s 로 다시 확인합니다(verify-timeouts). 바뀌는 것이 없습니다.
+5. 합치기는 덧붙임 2 의 `mut_split.py merge-mut` 그대로입니다. 넣는 줄은 pool 의 rows.jsonl 에서 22 번의 줄을 빼고 새 줄을 더한 것이고, 뺀 줄은 `rows_not_used.jsonl` 에 남깁니다(`add3_tools/first_redo.py join`).
+6. 뒤의 weak 와 cheap 을 pool 로 돌릴 때도 같습니다. linux-mini 에서 벽시계 한도로 끝난 줄은 쓰지 않고 다른 PC 에서 다시 돌립니다.
+
+보고에는 이 거부와 22 번의 첫 결과를 함께 적습니다.
+
+## 왜 이렇게 하는가
+
+- 원 등록문의 규칙만 따르면 이 22 개는 verify-timeouts 에서 다시 돌고, 통과하면 undecided 로 남습니다. PC 가 느려서 생긴 일이 변이의 판정이 되지 않게 하려는 것입니다. 다시 돌린 결과가 살아남음이면 살아남은 것으로 셉니다.
+- linux-mini 의 몫 246 번을 모두 버리는 안도 보았습니다. 위 3 의 까닭으로 시간 초과가 아닌 결과는 바뀌지 않으므로, 규칙에 드는 것만 다시 돌립니다.
+
+## 도구와 시험
+
+- `add3_tools/first_redo.py` b220800dad1e545a45b2cb2a32ed06105afe2f29c0f7fe8ab4720f6b05d1faae
+- `add3_tools/redo_first.tsv` e4422b0e0fd05c7ba626fc67d3051b7f25bd7db2926d8a2746389d4a2b5f32e5
+- `add3_tools/tests/t_first_redo.sh` b261b24584ef5b4548fbb825a062371fda30b594b7ad602291fc63a20fa407d9: 사본에서 5 경우 모두 기대대로(T_FIRST_REDO PASS 5 of 5). 첫 실행 그대로는 두 까닭으로 거부, 처리한 뒤 합쳐짐, 고친 mutrun.py 가 남으면 거부, 새 결과가 window-mini 와 다르면 거부, 다시 돌리지 않은 변이가 하나 있으면 거부. 다시 돌린 줄은 지어낸 것입니다.
+- 시험의 첫 실행은 4 of 5 였습니다. 합쳐진 변이의 수를 701 로 잘못 적었기 때문이고(실제 700), 도구는 바꾸지 않았습니다.
+
+## 한계
+
+- linux-mini 의 실패와 parked 224 개는 다시 돌리지 않습니다. 속도와 무관하다는 것은 위의 까닭과 겹침 여섯 개로만 봅니다.

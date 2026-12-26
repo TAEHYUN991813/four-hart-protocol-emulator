@@ -1,0 +1,64 @@
+{
+ "run": "search_beside_three_20261226",
+ "claims": [
+  "C2"
+ ],
+ "proves": "In simulation of the submitted RTL (src/ 8c316b21) the search for a host's sampling window takes one hart, and three other protocols (UART, I2C, DShot600) run on the other three harts at the same time without either side moving the other by a clock.",
+ "date": "2026-12-26",
+ "commit": {
+  "id": "8c316b21",
+  "note": "src/ tree of the submitted RTL"
+ },
+ "artifact": {
+  "kind": "RTL simulation",
+  "simulator": "Verilator model of the submitted Verilog with a C++ host, functional, no gate delays"
+ },
+ "result": {
+  "summary": "137 of 137 settings of the host (37 of an earlier simulation, 100 new random ones): the bitmap and both ends of the search, every reply edge, and every edge of the other three protocols are the same as when each side runs without the other; the UART, I2C and DShot receivers got all their data; controls seen in 24 of 24"
+ },
+ "reproduce": "bench/run_again.sh <repository> <empty work folder> [core] [commit]",
+ "notes": "The plan (PLAN.md) was written before the runs; its file has no outside time stamp. The UART sends one burst every 100 us, not two as the plan says (README, changes made before the judged runs).",
+ "outside": [],
+ "files": {
+  "search_beside_three_20261226/PLAN.md": "3711a9f32bb87cd309b251e60ad4411a39e39d3560bb2355a549ba28896fb312",
+  "search_beside_three_20261226/PLAN_frozen.txt": "1bad62025a09fa051a28693c10fe8d718859a7973fca41207020150dc4a27061",
+  "search_beside_three_20261226/README.md": "f45c26b54c6bcc6c5614bb729060062a19ff43d3938d0bb8650cc031b865780e",
+  "search_beside_three_20261226/bench/build.sh": "5ae35667da351ba7335fd52f6a7ac4aca415eb8e885e89e0ae7918ad15e0a842",
+  "search_beside_three_20261226/bench/judge.py": "64fefd28bbec6ea06965ce2804bd5b0682139da21091c0eeedb054ee3d831ea7",
+  "search_beside_three_20261226/bench/make_images.py": "8e0d536f9f88c998486b68d1c4cf5a7076e248f2ee3433dbd6ef433b3f0f191a",
+  "search_beside_three_20261226/bench/nl_top.v": "1b6c7f7b2d95890cb19792d8b1cdaac052b7aec1a424acc076b770a32ba08393",
+  "search_beside_three_20261226/bench/run.py": "92b8d3422c67af645e09f89593cd3ffdf9949d6b5bbaf5eb69abecc3dfd89aa7",
+  "search_beside_three_20261226/bench/run_again.sh": "c85bd0471b1604506139eb7913fa5380f8eeed929fd13443f196b37d3d5ffb2e",
+  "search_beside_three_20261226/bench/sb_main.cpp": "9373b709fd0b573f4bbc0731075fa2cf3e56dc04a51d6f9f96ce23bea82144df",
+  "search_beside_three_20261226/fig/gen_fig.py": "48dad3ce2df0cbf5d3b79cdbad20c63e7aad99e80a5258a9e59a7a623e97e164",
+  "search_beside_three_20261226/fig/search_beside_three_en.drawio": "403ab4e2d205ba9a63ac6b435547a2f06558d51cbc47b11a62c1f334fd239da7",
+  "search_beside_three_20261226/fig/search_beside_three_en.png": "9df46a860782439b6347bff96a64e345e7cb3f1e8d8dcadb525c2fe9d9a97564",
+  "search_beside_three_20261226/fig/search_beside_three_ko.drawio": "ca729ec87b11532b3f63ecf6969a56bec038c87a162263d3070ac73f1b86ef26",
+  "search_beside_three_20261226/fig/search_beside_three_ko.png": "53d0a92a6d3d487ac7196e7139623d773ac4a61287335066fdd586766b1601d9",
+  "search_beside_three_20261226/raw/ctl.txt": "e1b5e809d9340ff5c73ffc39c53dd497bdd8d5b315d57e2c8afaea60da68e942",
+  "search_beside_three_20261226/raw/edges.tar.xz": "7de7306155e008eee21d77e1bc4f6e72cf440be839144b9b7dfae9c211b3d178",
+  "search_beside_three_20261226/raw/images/img_base/core0.hex": "7f6c75530087083e3d8248348b8ef2177f1143a948a8ea376eaf790624f58655",
+  "search_beside_three_20261226/raw/images/img_base/core1.hex": "19d702a8eccec5e6ddc6dc271aa0d4f444cdf211fde2e7e41746a7fc5c5635b5",
+  "search_beside_three_20261226/raw/images/img_base/starts.txt": "e0cb773fa51fbcd82ec69f8bf7ae68e595612a64f00e837ffd105a427108ec04",
+  "search_beside_three_20261226/raw/images/img_nop_dshot/core0.hex": "7f6c75530087083e3d8248348b8ef2177f1143a948a8ea376eaf790624f58655",
+  "search_beside_three_20261226/raw/images/img_nop_dshot/core1.hex": "3784a2d6eacb971642045cab730f2574022e8acf9692e9e95cc7f8a49aeae9f4",
+  "search_beside_three_20261226/raw/images/img_nop_dshot/starts.txt": "e0cb773fa51fbcd82ec69f8bf7ae68e595612a64f00e837ffd105a427108ec04",
+  "search_beside_three_20261226/raw/images/img_nop_pel/core0.hex": "c38ff4bdb7d5ebf9207bc6162367056eb1a478a033d0f36d1ec0dce56446c5b8",
+  "search_beside_three_20261226/raw/images/img_nop_pel/core1.hex": "19d702a8eccec5e6ddc6dc271aa0d4f444cdf211fde2e7e41746a7fc5c5635b5",
+  "search_beside_three_20261226/raw/images/img_nop_pel/starts.txt": "a65ca711c395370fa795642c253e14f35f77d1ac6e3f86384367a7dc0be3cc92",
+  "search_beside_three_20261226/raw/nack.txt": "18d23d5dd8e33d274e55119e4daf557e96394db4a209ec62b5303a9ed447b897",
+  "search_beside_three_20261226/raw/others.txt": "7f6040ec6827af1af72f152e9abc9aae7563a1e9dd67b6dd84e7c1af04fa2847",
+  "search_beside_three_20261226/raw/rand100.txt": "dc9eabf4c9d86ed0efd3ebd074e9ceb55f0c89e770372f1b9f8f1858e305b1e9",
+  "search_beside_three_20261226/raw/run_end.txt": "051daeab9c5a8eb7dd7eb2f25358c5a5820f78c21c693e533ae709abbe5f9a44",
+  "search_beside_three_20261226/raw/run_start.txt": "42e082686fffa5e7b526ee913e7ae159328727ad8e4c4340a1a9787efa304bf5",
+  "search_beside_three_20261226/raw/s37.txt": "eb3131edf344e7426ff6ffcecf16eab632947f9ee139fbfae07483b14f32c4ee",
+  "search_beside_three_20261226/raw/s8.txt": "8e009d6393b3e05f5781fbe7e8d31cbd4171f49aad1a1fe42af7284419b0f7ed",
+  "search_beside_three_20261226/raw/unpack_edges.sh": "97f14fedd7d6a32ae3466bc76f681cc4074b57240c6c1b7c92841ccf37f096b1",
+  "search_beside_three_20261226/sets/rand100.txt": "f3ded0646467b94aa529f3a0d0981202d8107e2bdcd760fc0f1a3993b583aec5",
+  "search_beside_three_20261226/sets/s37.txt": "47ff775d80083cd685e994443aee7b27b937e9175c000f9c94102cb97d50e6fb",
+  "search_beside_three_20261226/sets/s8.txt": "dacd7268ddc54b02882015f2ddac4ba193cea99c3b3ecd1214397bd99d4bda00",
+  "search_beside_three_20261226/tables/alone_vs_earlier_sim.txt": "ec78cb0240b9d40c503722241b35e30c691d5cb9319e58ed4d997affcea64752",
+  "search_beside_three_20261226/tables/per_setting.tsv": "82da241007f479e4863cc3b49e7a30395a619ce2b6d1c62641411a7b6c96fab6",
+  "search_beside_three_20261226/tables/summary.txt": "fa12a6d4cf134de0de7550de4f9b0a9e60db632526418cc198406b176951eb5f"
+ }
+}

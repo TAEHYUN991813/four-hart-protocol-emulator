@@ -1,0 +1,97 @@
+<!-- PREREG_mut_v4.md 의 덧붙임 2: weak 와 first(와 cheap) 단계를 여러 PC 의 자리에서 돌리고(pool), 본 실행의 PC 를 바꿀 수 있게 함. 실행 장소만 바꿈 -->
+# PREREG_mut_v4 덧붙임 2: weak·first 단계의 여러 PC 실행과 본 실행의 PC 바꾸기
+
+작성: 2026-12-24 KST, sub3. 확정: 지휘. 본 실행의 상태는 2026-12-24 19:52:36 에 지휘가 다시 읽었습니다. 원 등록문과 덧붙임 1 은 고치지 않습니다.
+
+## 지금 상태 (확정한 시점까지 본 결과)
+
+- 등록 실행은 linux-mini 에서 2026-12-24 15:28:40 에 다시 불려 baseline 단계를 돌고 있습니다(19:52:36 의 `run.log` 마지막 줄 `2026-12-24 15:28:40 start baseline`, `mut/work/records.jsonl` 없음, `done_baseline` 없음, `mut/ctrl` 없음). 대조군, quick, first, equiv, weak 의 결과는 하나도 없습니다.
+- 이 덧붙임은 그 결과를 하나도 보기 전에 씁니다. 도구 시험에서 본 것은 아래 '도구 시험' 의 축소판뿐입니다: pe_core 변이 10 개(모두 표본 1,652 개에 듦)와 관문 대조군 4 개를 case 6 개로만 돌린 결과입니다. 그 가운데 pe_core_000 ~ 003 은 이 6 case 에서 살아남았습니다. 등록한 단계(quick 부터)의 결과가 아니며, 본 실행의 기록에 넣지 않습니다.
+
+## 바꾸는 것 1: weak 단계를 자리마다 돌림 (weak_pool)
+
+- 본 실행의 `run.log` 에 `start weak` 가 찍히고 records 에 weakgroup 줄(모든 기준 case 를 담은 것)이 생기면, 지휘가 본 실행을 원 등록문 18 행의 멈춤 규칙대로 멈춥니다(TERM, NOTE 에 시각·이유·명령).
+- `weak_pool.py init` 이 그 records 와 baseline.json 으로 단위를 만듭니다.
+  - 기준 시간을 fpga-work 초로 환산합니다: case 의 기준 시간 x 그 시험 모듈의 계수. 계수는 r5 회귀 대기열(`r5_full/q/jobs.tsv`)의 run 별 est_fw_s 합을 그 모듈 case 의 기준 시간 합으로 나눈 값이며, 0.15 ~ 1.5 로 묶습니다. 자기 bench 의 짧은 case 처럼 기준 시간이 거의 0 이면 비가 튀기 때문입니다(실측: 중앙값 0.25, 최댓값 600). 대기열에 없는 모듈은 1.0 입니다.
+  - 환산 300 s 를 넘는 case 는 하나씩, 짧은 것은 합이 약 600 s 가 되게, 묶음 하나에 60 case 까지 묶습니다(끊겼을 때 잃는 양을 줄임; 상한이 없으면 실제 기준 시간 1,265 case 에서 묶음 하나가 328 case 였음, 지휘 측정). 본 records 에 이미 줄이 있는 case 는 뺍니다.
+- `weak_pool.py run` 은 자리 표(workers.txt: PC, 코어, long|short, 자리 폴더, 환경 명령)를 20 초마다 다시 읽습니다. long 자리는 긴 단위부터, short 자리(linux-mini)는 짧은 단위부터 가져갑니다. 자리마다 커밋 사본 하나와 flock 이 있고, 자리를 열 때 한 번 stamp(도구 네 파일, baseline.json, mutants.json, 커밋)를 본 실행의 것과 대조하고, 그 자리의 환경에서 `iverilog -V` 의 첫 줄, cocotb 판, Python 판을 읽어 등록한 판(Icarus 11.0, cocotb 2.0.1, Python 3.10)과 대조합니다. (Python 은 3.10.x 허용, 아래 표 12 행) 하나라도 다르면 SEAT_BAD 이고 그 자리는 돌지 않습니다. 자리마다 읽은 값은 stamps/<PC>_<코어>.json 에 남습니다. 결과가 없는 단위는 한 번 다시 넣고, STOP 파일이 있으면 모든 자리가 돌던 단위를 끝내고 멈추며, 같은 out 으로 다시 부르면 이어 돕니다.
+- 단위 하나는 그 자리의 폴더에 '그 단위의 case 만 남긴' records 사본(weakgroup 줄 + 다른 case 마다 verdict 없는 `split_other` 줄)을 만들고, 고정 도구를 그대로 부릅니다: `mutrun.py weak --resume <group> --jobs 1`. 도구는 표시 줄이 있는 case 를 건너뛰므로 그 단위만 돕니다. 진짜 weakcase 줄만 pool 의 rows.jsonl 로 모읍니다. case 목록은 명령 문자열이 아니라 stdin 으로 보냅니다(window-mini 는 명령을 base64 로 싸서 cmd.exe 를 거치므로 8,191 자를 넘으면 실패함). 시뮬레이션은 자리의 잠금을 쥔 채 따로 된 세션(setsid)에서 돌고, 끝나면 그 단위의 결과 줄을 자리의 done_<단위>.jsonl 에 남깁니다. ssh 가 끊겨도 시뮬레이션은 끝까지 돌고, 같은 단위가 그 자리에 다시 오면 잠금이 풀리기를 기다린 뒤 남은 결과를 먼저 내보냅니다(case 목록이 다르면 다른 단위로 셈).
+- 겹침: 결과를 보기 전에 규칙으로 고른 짧은 case 10 개(환산 60 s 이하 가운데 이름의 sha256 이 가장 작은 10 개)를 서로 다른 두 PC 에서 한 번씩 더 돌립니다.
+- 합치기: `mut_split.py merge-pool` 이 rows.jsonl 을 본 records.jsonl 에 case 마다 한 줄씩 덧붙입니다(먼저 백업). 두 PC 에서 돈 case 는 먼저 기록된 줄을 넣고, 모든 줄은 pool 의 rows.jsonl 에 남습니다. 아래 중 하나라도 있으면 아무것도 쓰지 않고 멈춥니다: stamp(본 실행의 tree, mutants.json, work 로 계산 — 셋 다 필수)가 pool 의 것과 다름, 자리의 stamp 가 다름, 잘린 줄, weakcase 가 아닌 줄, 다른 group, verdict 나 infected 가 없음, pool 에 없는 case, 같은 case 의 두 PC 결과(또는 본 records 의 결과)가 다름, 줄이 없는 case, 두 PC 에서 돈 case 가 10 개 미만, 본 실행이 run.lock 을 쥠. case 마다 돈 PC 는 `mut/work/split_hosts_<group>.tsv` 에 남고, 각 자리의 stamp 와 pool.log, units.tsv(시각, 자리, 단위, 걸린 시간)를 결과 폴더로 가져옵니다.
+- 그 뒤 본 실행을 같은 명령으로 다시 부르면 `stage weak-group` 이 done 을 내어 weak 를 건너뛰고(`weak already complete`) cheap 부터 이어갑니다.
+
+## 바꾸는 것 2: 본 실행의 PC 바꾸기 (mut_move)
+
+- 어느 단계에서든 지휘는 본 실행을 멈춘 뒤(TERM, NOTE) `mut_move.sh <원래 폴더> <[host:]대상 경로> <까닭>` 으로 출력 폴더를 옮기고, 대상 PC 에서 같은 kit 의 같은 명령(`run_mut_v4.sh <커밋> <코어> <동시 수> <대상 경로>`)으로 다시 부를 수 있습니다. 12-25 09:00 뒤 quick/first 가 아직 돌고 있을 때와, weak 뒤의 cheap, timeouts2, weakcheck 를 fpga-work 에서 돌릴 때 씁니다.
+- 옮겨도 되는 근거(코드에서 확인): records.jsonl 의 줄에는 경로가 없고(compile 실패 로그 문자열 제외), 표지(done_*, tools_checked)는 빈 파일, COMMIT 은 커밋 번호뿐입니다. 도구의 저장소 경로는 mutrun.py 가 놓인 곳에서 정해지므로 tree 와 함께 옮겨지며, 샌드박스(sb_*)는 부를 때마다 새로 만듭니다. 그래서 sb_* 와 run.pid 는 옮기지 않습니다. 멈출 때 돌던 case 는 기록이 없어 다시 부를 때 처음부터 돕니다(원 등록문의 멈춤과 같음).
+- 두 곳에서 도는 것을 막는 표지: mut_move 는 본 실행이 run.lock 을 쥐고 있으면 거부합니다. 옮긴 뒤 원래 폴더의 COMMIT 을 COMMIT.moved 로 옮기고 COMMIT 에 `MOVED <시각> to <host>:<경로> (<까닭>)` 를 써 둡니다. kit 의 prepare_out 이 "다른 커밋으로 만든 폴더" 로 멈추므로 원래 폴더에서는 다시 돌 수 없습니다(kit 은 고치지 않음). 옮긴 records.jsonl 의 해시가 원래 것과 다르면 표지를 쓰지 않고 멈춥니다.
+- 단계마다 돈 PC: run_mut_v4.sh 는 부를 때마다 `run.log` 에 commit, cores, jobs, host 줄을 씁니다. mut_move 는 대상의 run.log 에 `moved from <host>:<경로> (<까닭>)`, 원래 폴더의 run.log 에 `moved to …` 를 덧붙입니다. 그래서 run.log 하나로 단계마다 어느 PC 에서 돌았는지 읽을 수 있습니다.
+
+## 바꾸는 것 3: first 단계(와 cheap 단계)를 변이 단위로 자리마다 돌림
+
+- 본 실행은 `stage first` 가 mut/first_<g>.ids 와 first_<g>.rx(g = su, host, core, rest)를 쓰고 run.log 에 `start first` 가 찍힌 뒤 원 등록문 18 행의 규칙대로 멈춥니다(TERM, NOTE).
+- `weak_pool.py init-mut <mut 폴더> <mutants.json> <kit mut_tools> <커밋> <jobs.tsv> <pool> first`:
+  - 각 묶음의 변이마다, 본 records 의 그 변이 줄로 kit 의 Mutant 클래스(본 실행이 이어 돌 때 쓰는 것)에 상태를 다시 만들고, 남은 일(first 정규식에 든 case 가운데 아직 돌지 않은 것)을 셉니다. verdict 가 있거나 first 까지 마치고 parked 인 변이는 끝난 것으로 뺍니다.
+  - 단위: 환산 300 s 를 넘는 변이는 하나씩, 나머지는 같은 묶음 안에서 약 600 s, 20 변이까지 묶습니다. 환산은 '바꾸는 것 1' 과 같은 계수입니다.
+  - 겹침: 결과를 보기 전에 규칙으로 고른 10 변이(id 의 sha256 이 가장 작은 것)를 서로 다른 두 PC 에서 한 번씩 더 돌립니다.
+- 단위 하나: 자리의 폴더에 그 변이들의 본 records 줄(quick 의 case, compile, parked 줄)만 든 records 사본을 만들고, 고정 도구를 s_first 와 같은 인수로 부릅니다: `mutrun.py run --no-rest --no-formal --jobs 1 --first <그 묶음의 rx> --only <ids>`. 새로 생긴 줄(사본의 처음 줄 수 뒤)만 모읍니다. 그 밖의 자리 규칙(자리 표, long/short, flock, 자리를 열 때 stamp 와 판 대조, stdin, setsid 와 자리 결과 보관, 한 번 다시, STOP, 이어 돌기)은 위 '바꾸는 것 1' 의 weak_pool 과 같습니다.
+- 합치기 `mut_split.py merge-mut`: 변이마다 한 자리의 새 줄만 본 records.jsonl 에 덧붙입니다(먼저 백업). 두 PC 에서 돈 변이는 자리 이름 순으로 첫 자리의 줄을 넣고, 한 자리가 같은 변이를 두 번 돌렸으면 마지막 시도의 줄만 넣습니다. 모든 줄은 pool 의 rows.jsonl 에 남습니다. 아래 중 하나라도 있으면 아무것도 쓰지 않고 멈춥니다: 본 실행 stamp(tree, mutants.json, work 셋 다 필수)가 pool 의 것과 다름, 자리의 stamp 나 판이 다름, 잘린 줄, pool 에 없는 변이의 줄, parked 나 final 줄이 없는 변이, 두 PC 의 결과(final 의 verdict 와 killer, 또는 parked)가 다름, 두 PC 에서 돈 변이가 10 개 미만, 본 실행이 run.lock 을 쥠. 변이마다 돈 PC 는 `mut/work/split_hosts_first.tsv` 에 남습니다.
+- 그 뒤 본 실행을 같은 명령으로 다시 부르면 s_first 의 run 이 남은 일 없이 끝나고(합친 변이는 parked 이거나 final), 다음 단계로 넘어갑니다.
+- cheap 단계도 같은 틀로 돌릴 수 있습니다: `init-mut … cheap` 은 mut/cheap.txt 의 변이를 s_cheap 과 같은 인수(`--medium 10 --only <ids>`)로 부르고, 합치기 결과는 `split_hosts_cheap.tsv` 에 남습니다. cheap 을 pool 로 돌릴지는 그 단계가 오기 전에 지휘가 정하고 NOTE 에 적습니다(정하지 않으면 본 실행이 그대로 돎).
+
+### first 를 나누는 까닭
+
+- 지휘가 고정 도구의 선택 규칙으로 다시 센 분량(cov_mut_v4_20261224/mut_eta_director/est.py, est2.py): first 는 증거 시간 132 h, fpga-work 환산 50 h 입니다(상한 287 h 에 앞 캠페인의 비율 0.46). linux-mini 는 60 s 이하 case 에서 증거 시간의 약 2 배이므로(다시 잰 24 개) 12 개 동시로 약 22 시간이 걸립니다. 회귀가 끝나는 12-25 06:06 무렵 window-mini 8, taehyun 2, fpga-work 3 자리가 비므로, first 를 그 자리로 나누면 끝이 몇 시간 빨라집니다.
+
+## 바꾸지 않는 것
+
+- 표본(seed 7, 1,652 개), 단계와 그 순서, first 의 묶음과 정규식(stage first 가 쓴 파일을 그대로 씀), 판정 1 ~ 4, 잡힘의 정의, 시간 초과와 오류의 재확인 규칙, cheap·weak-check 의 고르는 규칙.
+- quick 의 결과는 이 덧붙임의 도장 전까지 열지 않습니다(끝난 수만 봄).
+- 시간 제한: 모든 제한은 기준 시간의 배수입니다(잡힘 4 배 + 60 s, 재확인 20 배 + 600 s, weak 3 x (4 배 + 60 s)). 기준 시간은 linux-mini 와 v4 회귀 증거의 값이므로, 빠른 PC(같은 대조군 235 개를 두 PC 에서 돌린 비의 중앙값이 4.2, 10 ~ 90 % 구간 2.0 ~ 7.2 배; linux-mini 는 여러 개를 동시에, fpga-work 는 하나씩, controls_rerun_e80d7aa8_1224/out/units.tsv 와 unit_times.tsv, 지휘가 2026-12-24 19:40:56 에 측정)에서는 같은 제한이 느슨한 쪽입니다. 그 결과 시간 초과로 잡히는 변이 수는 줄어드는 쪽이고(잡힘이 아니면 생존 쪽으로 세어짐), weak 에서는 로그가 잘리지 않아 감염이 더 기록되는 쪽입니다. 보고에 PC 별로 시간 초과 수를 적습니다.
+- 다른 PC 의 판: Icarus 11.0 과 cocotb 2.0.1 은 원 등록문 12 행과 같아야 합니다. Python 은 원 등록문 12 행이 3.10.12 라고 적으며, 이 덧붙임은 3.10.x 를 허용합니다(아래 표 12 행). pool 은 자리를 열 때, 본 실행을 옮겨 부를 때는 kit 의 common_v4.sh 가 점검합니다. 예행에서 읽은 값: 세 PC 모두 Icarus 11.0 (stable), cocotb 2.0.1, Python 은 fpga-work 와 linux-mini 3.10.12, taehyun 3.10.20. weak 는 yosys 를 부르지 않습니다(equiv 단계만 씀). 본 실행을 옮겨 부르는 PC 에는 run_mut_v4.sh 의 시작 점검대로 yowasp-yosys 가 있어야 합니다. fpga-work 에서는 단계가 모두 끝난 것으로 표시한 빈 폴더로 불러 시작 점검이 통과하는 것을 확인했습니다(지휘, 2026-12-24 19:51:52, 시뮬레이션 없음).
+
+## 원 등록문에서 바뀌는 줄
+
+| 원 등록문 | 지금 문구(요지) | 덧붙임 2 뒤 |
+|---|---|---|
+| 10 행 PC 와 코어 | linux-mini, 코어 8,10,12,14,16-23, 동시 12 | 본 실행은 linux-mini 에서 시작하고, 멈춘 뒤 다른 PC(fpga-work 등)로 옮겨 이어 부를 수 있음(바꾸는 것 2). weak 단계는 여러 PC 의 자리에서 돎(바꾸는 것 1) |
+| 11 행 같은 PC 의 다른 작업 | coverage 와 다른 팀이 함께 돎 | 옮긴 PC 와 자리마다 코어를 지휘가 정하고 NOTE 에 적음 |
+| 12 행 도구의 판 | linux-mini 에서 읽은 판(Icarus 11.0, Python 3.10.12, cocotb 2.0.1, yowasp-yosys 0.55) | Icarus 11.0, cocotb 2.0.1 은 그대로. Python 3.10.12 -> 3.10.x 허용(taehyun 3.10.20). 까닭: 시험이 쓰는 언어 판(3.10)은 같고 부판만 다르며, PC 사이의 일치는 겹침 대조(두 PC 의 결과 비교)로 봄. 자리를 열 때 판을 읽어 다르면 SEAT_BAD. 본 실행을 옮기는 PC 의 yosys 는 0.55(60f126cd0)로 같음(지휘 확인) |
+| 18 행 멈춤 | 다시 부를 때 코어와 동시 수를 바꿀 수 있음 | 더해서 다른 경로·PC 에서 다시 부를 수 있음(mut_move 와 그 표지) |
+| 22 행 시간 초과 기준 | PC 부하의 영향을 받음, 재확인 규칙 | 같은 규칙. 빠른 PC 에서는 느슨한 쪽이며 PC 별 시간 초과 수를 보고에 적음 |
+| 27 행 단계 | first(강한 시험 묶음), weak(기준에 든 모든 case 를 감염 감시와 함께 한 번), cheap | weak 는 case 단위로, first(와 cheap)는 같은 인수의 run 을 변이 단위로 나눠 pool 의 자리에서 같은 도구로 돎. weak 는 짧은 case 10 개, first 는 10 변이를 두 PC 에서 한 번씩 더 |
+| 164 행 결과 위치 | linux-mini 의 출력 폴더 | 본 실행이 옮겨지면 대상 폴더가 정본이고, 원래 폴더는 MOVED 표지로 닫힘. pool 의 rows.jsonl, stamps, units.tsv 도 결과에 넣음 |
+
+## 두 PC 의 결과가 다르거나 겹침이 모자랄 때
+
+- merge-pool(weak)이나 merge-mut(first, cheap)이 거부하면(같은 case 나 변이의 두 PC 결과가 다름, 겹침이 10 개 미만, 자리의 stamp 나 판이 다름, 줄이 없는 case 나 변이) 결과를 골라 쓰지 않습니다. 어느 쪽 결과도 본 records 에 넣지 않고 그 단계를 그 자리에서 멈춥니다(본 실행은 다시 부르지 않음).
+- 까닭을 조사합니다: 두 PC 의 로그(그 단위를 같은 자리에서 다시 돌려 남긴 weak.log 나 run.log), 시간 초과 여부, 판과 stamp. 조사 결과와 처리(예: 한 PC 를 빼고 그 PC 의 몫을 다시 돌림)는 새 덧붙임에 쓰고, 그 덧붙임은 그때까지의 첫 결과(다른 case 나 변이의 결과)와 함께 적습니다. 새 덧붙임에 도장을 찍기 전에는 합치지 않습니다.
+- 겹침이 모자란 까닭이 자리 표에 PC 가 하나만 남은 것뿐이면, 다른 PC 의 자리를 열어 겹침 단위만 마저 돌린 뒤 합치기를 다시 부릅니다(결과를 보고 고르는 것이 아니므로 덧붙임이 필요 없음).
+
+## 한계
+
+- 겹침 10 개 말고는 PC 사이의 일치를 직접 보지 않습니다. 같은 도구, 같은 입력(stamp), 같은 판이라는 점과 축소판 시험이 근거입니다.
+- 환산 계수는 모듈 단위의 어림입니다. 어긋나면 단위의 크기가 고르지 않을 뿐 결과에는 영향이 없습니다.
+- 자리 표에 PC 가 하나만 남으면 겹침 단위는 둘째 PC 를 기다립니다(pool.log 의 WAIT). STOP 으로 끝낼 수 있고, 그때 합치기는 겹침이 10 개 미만이라 거부합니다(위 절).
+
+## 도구 시험
+
+동결한 판(아래 '기록' 의 sha256, 2026-12-24 19:38 동결)으로 돌린 결과입니다. 모두 fpga-work 코어 9(세 PC 예행은 linux-mini 15, taehyun 10 을 더함), nice 19 입니다. 출력은 `tests/out_*.txt` 이고, 끝난 뒤 도구의 sha256 이 동결 값과 같은 것을 확인했습니다.
+
+- `tests/t_merge_controls.py`: 16 개 모두 PASS(시뮬레이션 없음). 한 번 자르기 merge 의 정상 합치기와 거부 여덟 경우(다른 결과의 겹침, 다른 group, 잘린 줄, 몫 밖, verdict 없음, 같은 case 두 줄, run.lock, stamp 차이). 같은 검사가 merge-pool·merge-mut 에 들어 있습니다.
+- `tests/t_pool.sh`: PASS(2026-12-24 19:43:27 ~ 19:45:51). case 6 개 x pe_core 변이 10 개, 시험용으로 단위를 작게(`WEAK_POOL_TEST=300,6,2`). (a) 두 자리 pool 의 결과가 한 번에 돈 weak 와 6 case 모두 같고, 합친 뒤 본 쪽 weak 를 다시 부르면 남은 case 0. (b) 첫 단위 뒤 자리 하나를 빼고 pool 을 죽였다가 같은 out 으로 다시 불러도 같음. (c) 겹침 줄 하나를 바꾸면 merge-pool 이 'results differ' 로 거부.
+- `tests/t_pool_xpc.sh`(세 PC 예행): PASS(19:45:52 ~ 19:47:46). fpga-work 9(long), linux-mini 15(short), taehyun 10(long) 의 자리로 같은 6 case 를 돌려 merge-pool 뒤 한 번에 돈 weak 와 같음, 겹친 2 case 도 같음. 자리 판: 세 PC 모두 Icarus 11.0 (stable), cocotb 2.0.1, Python 은 fpga-work·linux-mini 3.10.12, taehyun 3.10.20. 원격 자리 폴더는 지웠습니다.
+- `tests/t_first.sh`: PASS(19:38:54 ~ 19:43:27). 변이 8 개(pe_core 4 + 관문 대조군 c_su_fast_kind_unchecked, c_su_fast_tail_as_raw, c_su_pdbl_never_set, c_su_pinchk_unit2_const) x case 6 개. 시험용으로 대조군을 잡는 unit case 셋의 기준 시간을 70 s 로 두어(실측 0.05 s) quick 에 하나만 들고 나머지가 first 에서 잡히게 했습니다(기준 시간은 순서와 시간 제한에만 쓰임). quick 뒤 final 1 개, first 대상 7 개. first 를 (a) 한 번에 (b) 두 자리 pool 로 나눠 merge-mut 으로 합친 결과의 final verdict·killer 가 7 개 모두 같고(first 에서 killed 3, killer 는 test_su_fast_raw_mid 둘과 test_su_pair_double_flag), 합친 뒤 본 쪽 run 을 다시 부르면 새 줄 0, 겹침 변이 하나의 결과를 바꾸면 merge-mut 이 'outcomes differ' 로 거부.
+- `tests/t_move.sh`: PASS(19:27 ~ 19:34:28, mut_move.sh 는 그 뒤 바뀌지 않음). 변이 8 개(위와 같은 넷 포함)의 run 단계를 (a) 한 번에 (b) final 3 줄 뒤 멈추고 다른 경로로 옮겨 이어 돌린 결과의 verdict·killer 가 8 개 모두 같음(killed 4). 본 실행이 run.lock 을 쥔 동안 mut_move 거부, 옮긴 뒤 원래 폴더를 kit 의 run_mut_v4.sh 로 부르면 '다른 커밋으로 만든 폴더입니다' 로 멈춤(rc 2).
+- `tests/out_t_move_xpc.txt`: linux-mini 에서 fpga-work 로의 실제 이동(19:13:31, 작은 가짜 출력 폴더): records 해시 일치, 샌드박스와 run.pid 는 옮기지 않음, 대상 run.log 에 `moved from linux-mini:…`, 원래 폴더를 linux-mini 의 kit 으로 부르면 멈춤.
+- 앞선 판의 시험(`tests/t_sim_split.sh`, 한 번 자르기 방식)과, 고치기 전의 실패한 시도들(시험 스크립트의 폴더 순서, 잠금 흉내, 변이 수와 시간)은 `tests/out_*` 와 README.md 에 남겼고 판정에 쓰지 않습니다.
+
+## 기록
+
+- 도구(동결, 이 판으로 아래 시험을 다시 돌림; FROZEN_tools.sha256):
+  - weak_pool.py `00ad336cac1910dbcad5eb1bf2cf0c68e2a532fa1380df214db1920287fa0543`
+  - mut_split.py `8cb967c6cd6b6d8c70de20e4bdc78ae06a6516e9b3580bc0a83679e915f73154`
+  - mut_move.sh `605b5b359d98e7d376e01d99f424d1d9c9e6ef389e0733591299ff61627ab5f8`
+- 실제로 부르는 것은 위 세 파일의 고정 사본 `cov_mut_v4_20261224/add2_tools/` 입니다(sha256 같음, 쓰기 금지).
+- 실행 순서표 RUNBOOK_mut_night.md 와 자리 표는 등록 대상이 아닙니다(코어와 폴더만 정함). 본 실행은 옮긴 뒤에도 원 등록문 10 행대로 `nice -n 19` 아래에서 부릅니다.
+- 실행 중에 덧붙일 것: pool 마다 units.json 과 expected_stamp.json 의 sha256, workers 파일이 바뀐 시각, 본 실행을 멈추고 옮기고 다시 부른 시각과 명령(NOTE).

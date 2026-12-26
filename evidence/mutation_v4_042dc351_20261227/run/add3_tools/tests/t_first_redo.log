@@ -1,0 +1,20 @@
+REDO_LIST 22 mutants
+--- a: the first run as it is, main tree as it is: refused for both reasons
+ERROR main stamp differs from the pool's: mutrun.py
+ERROR pe_core_147: outcomes differ between seats {'linux-mini:18': ('final', 'killed', 'test_symmetry.test_sym_crc'), 'window-mini:22': ('parked',)}
+MERGE REFUSED: 2 problems, nothing written
+--- b: joined, registered mutrun.py: merged
+REDO_JOIN kept 55316 rows, not used 925 rows of 22 runs, new 971 rows of 22 mutants; listed without a new run: []
+MERGE_MUT first: 700 mutants, 55741 rows appended, overlap 10 agree, seats 30; backup records.jsonl.bak_first_20261226_035851
+--- c: joined, but the patched mutrun.py stays: refused
+ERROR main stamp differs from the pool's: mutrun.py
+MERGE REFUSED: 1 problems, nothing written
+--- d: the new run of pe_core_147 differs from window-mini: refused
+REDO_JOIN kept 55316 rows, not used 925 rows of 22 runs, new 971 rows of 22 mutants; listed without a new run: []
+ERROR pe_core_147: outcomes differ between seats {'window-mini:22': ('parked',), 'local:1': ('final', 'killed', 'test.test_uart_full_duplex')}
+MERGE REFUSED: 1 problems, nothing written
+--- e: one mutant was not run again: refused
+REDO_JOIN kept 55316 rows, not used 925 rows of 22 runs, new 930 rows of 21 mutants; listed without a new run: ['project_097']
+ERROR project_097: no parked or final row from any seat
+MERGE REFUSED: 1 problems, nothing written
+T_FIRST_REDO PASS 5 of 5

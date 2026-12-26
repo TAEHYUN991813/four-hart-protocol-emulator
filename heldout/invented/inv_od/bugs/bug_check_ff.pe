@@ -1,0 +1,375 @@
+; inv_od 버스의 노드 펌웨어: hart 0 은 CLK/DATA 두 선(요청 수신, 답 송신), hart 1 은 컴퓨터(명령, 보고)
+; Pins: P0 = CLK, P1 = DATA, both open drain, touched by hart 0 only. A tick is 40 ns. (n.n) is a section of spec.md.
+;
+;   hart 0   busy -> ready -> request -> answer -> busy        hart 1   command -> build the answer -> LOADED
+;                      ^--- rejected ---'                                  ^--- end of the answer <- reports <- ring
+;
+; Flag 4 (LOADED): hart 1 has built an answer. Ring, page 1 of the shared SRAM: what hart 0 tells hart 1, one byte each:
+; 1 to 4 = request rejected with this code, 81 = request accepted, 90 + S = the answer is over and CLK is low.
+
+.equ CLK, 0
+.equ DATA, 1
+.equ MARK, 0x7D
+
+; ---- times in ticks; the code around each wait adds a few more
+.equ BUSY, 300                  ; 12 us: CLK stays low for 10 us at least (5.2)
+.equ GAP, 300                   ; 12 us without a rise are a missing end: 8 us are not, 16 us are (6)
+.equ TMARK, 178                 ; last rise of a request to the start mark: 7.5 us (5.3)
+.equ REJPULL, 373               ; the same rise to the pull of a rejection: 22.5 us (6)
+.equ MISSPULL, 254              ; the same after a missing end, which has taken 12 us already
+.equ REJLOW, 622                ; that pull to the release: 25 us (6)
+.equ TFALL, 29                  ; start mark to the first fall: 1.24 us (5.1)
+.equ TDATA, 14                  ; fall to DATA: 0.64 us
+.equ TREL, 13                   ; fall to the release of CLK: 1.24 us
+.equ THIGH, 26                  ; rise to the next fall: 1.24 us
+.equ TLONG, 87                  ; the same after bit 12 with F = 03: 3.76 us (7.2)
+.equ THOLD, 2716                ; fall to the abort: 110 us (5.4)
+.equ TPULL, 529                 ; last rise of an answer to the pull of CLK: 22.5 us (5.3)
+
+; ---- data memory
+.equ TBUF, 0x00                 ; the 16 bytes of the answer, for sending LSB first: header and check are turned round
+.equ ACNT, 0x10                 ; how many of them are sent: 16, or 15 with F = 02
+.equ ALONG, 0x11                ; the bit with the long high time: 12 with F = 03, 0 = none
+.equ AFLT, 0x12                 ; F of the loaded answer, 0 = none
+.equ RLEN, 0x13                 ; LEN of the request
+.equ RTOT, 0x14                 ; length of its payload
+.equ RERR, 0x15                 ; its first error in the header (3) or in the run code (4), 0 = none
+.equ CERR, 0x16                 ; the error of a command, 0 = none
+.equ WR, 0x17                   ; the ring: where hart 0 writes next
+.equ RBUF, 0xA0                 ; the 14 bytes of the payload field of the request
+
+; ================ hart 0: the bus
+        low CLK                 ; busy from the first instruction on
+        ldi r0, 0
+        st  r0, WR
+busy:   tset BUSY
+        twait
+        ldi r0, 0x10
+        waite r0                ; LOADED
+        evc 4
+
+ready:  rel CLK
+        ldi r6, 3
+idle:   waitm r6, r6            ; both wires are high ...
+        waitm.ne r6, r6         ; ... and one of them falls
+        rdp r0
+        and r0, r6
+        cmpi r0, 1              ; a start mark only if CLK is still high
+        jnz idle
+
+; ---- request. r3 sum modulo 255 (FF stands for 00), r4 place in RBUF, r5 coded bytes to come, r7 payload length,
+;      r6 run code: 0 = a plain byte or a mark comes next, FF = a count, 1 to 64 = the value of a run of that length
+        tset GAP                ; the first rise counts from the start mark
+        ldi r6, 0
+        ldi r7, 0
+        st  r7, RERR
+        call getbyte
+        mov r3, r0
+        mov r5, r0
+        st  r5, RLEN
+        cmpi r0, 15
+        jc  hdrok
+        ldi r0, 3               ; bit 7, a bit of 6 to 4, or LEN 15
+        st  r0, RERR
+hdrok:  ldi r4, RBUF
+field:  call getbyte            ; from its last rise to the next getbyte at most 37 ticks; the next rise comes after 59
+        st  r1, [r4]
+        addi r4, 1
+        ldi r0, 0
+        add r3, r1
+        adc r3, r0              ; the carry goes round
+        cmpi r5, 0
+        jz  fnext               ; padding counts in the sum only
+        addi r5, -1
+        cmpi r6, 0
+        jz  plain
+        cmpi r6, 0xFF
+        jz  count
+        cmpi r6, 3
+        jnc run
+        cmpi r1, MARK
+        jnz badrun              ; count 1 or 2 with another value than 7D
+run:    add r7, r6
+        ldi r6, 0
+        jmp total
+plain:  cmpi r1, MARK
+        jz  mark
+        addi r7, 1
+total:  cmpi r7, 65             ; after every step: four runs of 64 would pass 255
+        jc  fnext
+badrun: ld  r0, RERR
+        cmpi r0, 0
+        jnz fnext               ; the header counts first
+        ldi r0, 4
+        st  r0, RERR
+        jmp fnext
+mark:   ldi r6, 0xFF
+        jmp fnext
+count:  mov r6, r1
+        jz  badrun              ; count 0
+        cmpi r6, 65
+        jnc badrun
+fnext:  cmpi r4, RBUF+14
+        jnz field
+
+        call getbyte            ; the check
+        tset TMARK
+        cmpi r3, 0xFF
+        jnz sumok
+        ldi r3, 0
+sumok:  cmp r0, r3
+        ldi r0, 2               ; wrong check (ldi keeps the flags)
+        jnz reject
+        ld  r0, RERR
+        cmpi r0, 0
+        jnz reject
+        cmpi r6, 0
+        ldi r0, 4               ; LEN ends between a mark and its value
+        jnz reject
+        st  r7, RTOT
+        ldi r0, 0x81
+        call post
+
+; ---- answer. r0 byte, r2 bits left, r4 place in TBUF, r5 bytes left, r6 bits to the long high time
+        ldi r4, TBUF
+        ld  r5, ACNT
+        ld  r6, ALONG
+        twait
+        low DATA                ; start mark
+        tset TFALL
+byte:   ld  r0, [r4]
+        addi r4, 1
+        ldi r2, 8
+bit:    twait
+        low CLK
+        tset TDATA
+        twait
+        shout.lsb.od r0, DATA
+        tset TREL
+        twait
+        rel CLK
+        tset THOLD
+        waitp.to CLK, 1         ; at once, or when the partner ends its hold
+        jz  abort
+        tset THIGH
+        djnz r6, same
+        tset TLONG
+same:   djnz r2, bit
+        djnz r5, byte
+        twait
+        rel DATA
+        tset TPULL
+        twait
+        low CLK
+        ld  r0, AFLT
+        addi r0, 0x90
+        call post
+        jmp busy
+
+abort:  rel DATA
+        low CLK
+        ldi r0, 0x94
+        call post
+        jmp busy
+
+; ---- rejection. r0 code. The timer still runs from the last rise, or has run out after a missing end
+missing: ldi r0, 1
+        tset MISSPULL
+        jmp pull
+reject: twait
+        tset REJPULL
+pull:   twait
+        low CLK
+        tset REJLOW
+        call post
+        twait
+        jmp ready
+
+; ---- 8 bits, each taken at the rise of CLK: r0 = MSB first, r1 = LSB first. Leaves for `missing` after a gap
+getbyte: ldi r2, 8
+gbit:   waitp.to CLK, 0
+        jz  missing
+        waitp.to CLK, 1
+        jz  missing
+        tset GAP
+        shin r0, DATA
+        shin.lsb r1, DATA
+        djnz r2, gbit
+        ret
+
+; ---- r0 into the ring
+post:   ld  r1, WR
+        stx r0, 1:[r1]
+        addi r1, 1
+        st  r1, WR
+        ret
+
+; ================ hart 1: the computer. r7 = where it reads the ring next
+hart1:  ldi r7, 0
+
+; ---- command. r1 bytes to come, r2 place in TBUF, r3 value and r4 length of the run, r5 = 1: no more bytes, r6 new byte
+cmd:    rxb r0
+        ldi r3, 0               ; F
+        ldi r4, 0               ; error
+        cmpi r0, 1
+        jz  getn
+        cmpi r0, 2
+        ldi r0, 1
+        jnz badcmd              ; unknown first byte
+        rxb r3
+        mov r0, r3
+        addi r0, -1
+        cmpi r0, 3
+        jc  getn
+        ldi r4, 3               ; F is not 1 to 3
+getn:   st  r3, AFLT
+        rxb r1
+        cmpi r1, 65
+        jc  nok
+        ldi r4, 2               ; N above 64 counts before F
+nok:    st  r4, CERR
+        ldi r2, TBUF+1
+        ldi r4, 0
+next:   ldi r5, 1
+        cmpi r1, 0
+        jz  close
+        rxb r6
+        addi r1, -1
+        cmp r6, r3
+        jnz differ
+        addi r4, 1
+        jmp next
+differ: ldi r5, 0
+close:  cmpi r4, 0              ; the run is over: code it
+        jz  opened
+        cmpi r3, MARK
+        jz  coded
+        cmpi r4, 3
+        jnc coded
+single: mov r0, r3
+        call emit
+        djnz r4, single
+        jmp opened
+coded:  ldi r0, MARK
+        call emit
+        mov r0, r4
+        call emit
+        mov r0, r3
+        call emit
+opened: mov r3, r6
+        ldi r4, 1
+        cmpi r5, 0
+        jz  next
+        ld  r0, CERR
+        cmpi r0, 0
+        jz  build
+badcmd: ldi r1, 0xE1
+        txb r1
+        txb r0
+        jmp cmd
+
+; ---- the frame of the answer. r3 sum modulo 255
+build:  mov r3, r2
+        addi r3, 0x7F           ; r2 = TBUF + 1 + LEN: header 80 + LEN
+        ldi r5, 0
+pad:    cmpi r2, TBUF+15
+        jz  padded
+        st  r5, [r2]
+        addi r2, 1
+        jmp pad
+padded: mov r0, r3
+        call turn
+        st  r4, TBUF
+        ldi r5, 0
+        ldi r2, TBUF+1
+sum:    ld  r0, [r2]
+        add r3, r0
+        adc r3, r5
+        addi r2, 1
+        cmpi r2, TBUF+15
+        jnz sum
+        ld  r1, AFLT
+        cmpi r1, 1
+        jnz right
+        addi r3, 1              ; F = 01: one more, modulo 255 too
+        adc r3, r5
+right:  cmpi r3, 0xFF
+        jnz notff
+        ldi r3, 0xFF            ; BUG: the check 00 is sent as FF, for a sum that is a multiple of 255
+notff:  mov r0, r3
+        call turn
+        st  r4, TBUF+15
+        ldi r2, 16
+        ldi r3, 0
+        cmpi r1, 2
+        jnz notf2
+        ldi r2, 15              ; F = 02: the check is never sent
+notf2:  cmpi r1, 3
+        jnz notf3
+        ldi r3, 12              ; F = 03: a long high time after bit 12
+notf3:  st  r2, ACNT
+        st  r3, ALONG
+        evs 4                   ; LOADED
+
+; ---- reports, in the order of the ring
+report: ld  r0, WR
+        cmp r0, r7
+        jz  report
+        ldx r0, 1:[r7]
+        addi r7, 1
+        cmpi r0, 0x81
+        jz  good
+        jnc over
+        ldi r1, 0xE0
+        txb r1
+        txb r0
+        jmp report
+
+good:   txb r0                  ; 81, M and the payload, decoded on the way out
+        ld  r1, RTOT
+        txb r1
+        ld  r1, RLEN
+        ldi r2, RBUF
+decode: cmpi r1, 0
+        jz  report
+        ld  r0, [r2]
+        addi r2, 1
+        addi r1, -1
+        cmpi r0, MARK
+        jz  expand
+        txb r0
+        jmp decode
+expand: ld  r3, [r2]
+        addi r2, 1
+        ld  r0, [r2]
+        addi r2, 1
+        addi r1, -2
+again:  txb r0
+        djnz r3, again
+        jmp decode
+
+over:   ldi r1, 0x82            ; the answer is used up: S, then the next command
+        txb r1
+        addi r0, 0x70           ; - 90
+        txb r0
+        jmp cmd
+
+; ---- r0 into the payload field; the 15th byte is an error, unless there is a lower one
+emit:   cmpi r2, TBUF+15
+        jz  full
+        st  r0, [r2]
+        addi r2, 1
+        ret
+full:   ld  r0, CERR
+        cmpi r0, 0
+        jnz known
+        ldi r0, 4
+        st  r0, CERR
+known:  ret
+
+; ---- r4 = r0 with its bits turned round
+turn:   ldi r5, 8
+tbit:   shr r0
+        rlc r4
+        djnz r5, tbit
+        ret

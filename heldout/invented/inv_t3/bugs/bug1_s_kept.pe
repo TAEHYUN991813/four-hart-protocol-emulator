@@ -1,0 +1,431 @@
+; SlotCall(inv_t3) 노드: 컴퓨터의 명령을 요청 프레임으로 보내고, 상대의 부름 뒤에 응답을 읽어 판정, 재전송, 보고하는 펌웨어
+; Pins: P0 = CLK, P1 = FRM, P2 = DO (high or low), P3 = DI (never driven).
+; Hart 0: commands of the computer, both frames, the node's signs. Hart 1: the partner's signs, 4C, the way of the reports.
+; One tick is 40 ns: 1 us = 25 ticks. "r+5" in a comment: 5 ticks after the instruction that raises CLK.
+.equ CLK, 0
+.equ FRM, 1
+.equ DO, 2
+.equ DI, 3
+
+; data memory (page 0), shared by the harts
+.equ RD, 0                      ; ring: next byte for the computer (written by hart 1)
+.equ WR, 1                      ; ring: end of the complete reports (written by hart 0)
+.equ ZERO, 2                    ; 1: a good response came, the timer for the partner's sign returns to zero
+.equ STEP, 3                    ; 1: in step
+.equ SEQ, 4                     ; S, as it stands in CTL: 0x00 or 0x80
+.equ LEFT, 5                    ; attempts left for this frame
+.equ N, 6                       ; payload bytes of the command
+.equ EXPECT, 7                  ; CTL of the request
+.equ FPTR, 8                    ; first byte of the request in page 0
+.equ SLOTS, 9                   ; its number of slots
+.equ RLEN, 10                   ; LEN of the response
+.equ DIAT, 11                   ; DI at the last FRM fall: 1: a pulse just before it had ended in time
+.equ BUF, 0x80                  ; the data request, up to 68 bytes: CTL, LEN, payload, check
+.equ RST, 0xC8                  ; the reset request: 40 00 07 48
+; page 1 is the ring of the reports, each with its length in front: 02 46 01 is the report 46 01
+
+.equ SIGNH, 0xC3                ; 0xC350 = 50000 clocks: 1000 us from one sign to the next
+.equ SIGNL, 0x50
+.equ PAUSE, 3750                ; 150 us from an FRM rise or a missed call to the next FRM fall
+.equ PATIENCE, 3000             ; 120 us from the FRM rise to the end of the wait for a call
+
+; ---- hart 0 ------------------------------------------------------------------------------------------------------------
+        high CLK
+        high FRM
+        high DO
+        ldi r0, 0
+        st  r0, RD
+        st  r0, WR
+        st  r0, ZERO
+        st  r0, STEP
+        ldi r0, SIGNH           ; the first sign counts from here
+        ldi r1, SIGNL
+        tfn r0, r1
+        tset 1                  ; the timer: FRM may fall when it has ended
+        ldi r0, 0x86            ; check polynomial 0x86D, left aligned
+        ldi r1, 0xD0
+        crcpoly r0, r1
+        ldi r4, RST
+        ldi r0, 0x40
+        stx r0, 0:[r4]
+        addi r4, 1
+        ldi r0, 0x00
+        stx r0, 0:[r4]
+        addi r4, 1
+        ldi r0, 0x07
+        stx r0, 0:[r4]
+        addi r4, 1
+        ldi r0, 0x48
+        stx r0, 0:[r4]
+
+; a command: 53, n, n bytes
+idle:   call getb
+        cmpi r0, 0x53
+        jnz bad
+        call getb
+        st  r0, N
+        ldi r4, BUF+1
+        stx r0, 0:[r4]          ; LEN
+        mov r5, r0
+        jz  full                ; no payload
+        cmpi r0, 65
+        jnc skip                ; n above 64
+data:   call getb
+        addi r4, 1
+        stx r0, 0:[r4]
+        djnz r5, data
+        jmp full
+skip:   call getb
+        djnz r5, skip
+bad:    ld  r4, WR              ; report 42
+        ldi r0, 1
+        stx r0, 1:[r4]
+        addi r4, 1
+        ldi r0, 0x42
+        stx r0, 1:[r4]
+        addi r4, 1
+        st  r4, WR
+        jmp idle
+
+; the command is complete
+full:   ld  r0, STEP
+        cmpi r0, 0
+        jnz dframe
+        ldi r0, 0x40            ; not in step: the reset frame first
+        st  r0, EXPECT
+        ldi r0, RST
+        st  r0, FPTR
+        ldi r0, 4
+        st  r0, SLOTS
+        jmp four
+
+dframe: ld  r0, SEQ             ; the data frame: CTL, and the check behind the payload
+        st  r0, EXPECT
+        ldi r4, BUF
+        st  r4, FPTR
+        stx r0, 0:[r4]
+        ld  r5, N
+        addi r5, 4
+        st  r5, SLOTS
+        addi r5, -2
+        ldi r0, 0xFF
+        ldi r1, 0xF0
+        crcset r0, r1
+sum:    ldx r0, 0:[r4]
+        addi r4, 1
+        call crcb
+        djnz r5, sum
+        crcgh r0                ; check bits 11 to 4
+        crcgl r1                ; check bits 3 to 0, then 0000
+        shr r0
+        rrc r1
+        shr r0
+        rrc r1
+        shr r0
+        rrc r1
+        shr r0
+        rrc r1
+        stx r0, 0:[r4]
+        addi r4, 1
+        stx r1, 0:[r4]
+
+four:   ldi r0, 4
+        st  r0, LEFT
+
+; one attempt: the request
+try:    ldi r0, 8
+        waite r0                ; until FRM may fall
+        ldi r0, 0
+        tfn r0, r0              ; no sign while FRM is low
+        ld  r4, FPTR
+        ld  r5, SLOTS
+        ldx r0, 0:[r4]
+        ldi r1, 0
+        tset 49
+        low FRM
+        shin r1, DI
+        st  r1, DIAT
+txbyte: ldi r1, 8
+txbit:  twait
+        tset 19
+        low CLK
+        nop
+        nop
+        nop
+        nop
+        nop
+        nop
+        shout r0, DO            ; 280 ns after the fall
+        twait
+        tset 19
+        high CLK
+        djnz r1, txbit
+        addi r5, -1             ; r+2
+        jz  txend
+        tset 94                 ; r+4: the next fall at r+100
+        addi r4, 1
+        ldx r0, 0:[r4]
+        jmp txbyte
+txend:  tset 14                 ; r+4
+        twait
+        tset 19
+        high DO                 ; r+20
+        twait
+        tset PATIENCE
+        high FRM                ; r+40
+        ldi r0, SIGNH
+        ldi r1, SIGNL
+        tfn r0, r1
+        waitp.to DI, 0          ; the call
+        jz  nocall
+
+; the response
+        tset 150                ; FRM falls 6 us after the call
+        ldi r0, 0
+        tfn r0, r0
+        ldi r0, 0xFF
+        ldi r1, 0xF0
+        crcset r0, r1
+        ldi r3, 0               ; r3: the cause, 0 as long as nothing is wrong
+        ld  r4, WR              ; the report grows behind the complete ones and counts only when WR moves
+        addi r4, 1
+        twait
+        tset 49
+        low FRM
+        shin r1, DI             ; r1 was 0xF0: only bit 0 matters
+        st  r1, DIAT
+        call rxbyte             ; CTL
+        mov r6, r0
+        call crcb
+        ldi r1, 0x20
+        test r6, r1
+        jz  nom
+        ldi r0, 0x4D            ; M = 1
+        stx r0, 1:[r4]
+        addi r4, 1
+nom:    ldi r0, 0x52
+        stx r0, 1:[r4]
+        addi r4, 1
+        call rxbyte             ; LEN
+        stx r0, 1:[r4]          ; r+5
+        addi r4, 1
+        st  r0, RLEN
+        cmpi r0, 65
+        jnc long
+        mov r5, r0
+        call crcb
+        cmpi r5, 0
+        jz  rxchk
+rxdata: call rxbyte             ; payload
+        stx r0, 1:[r4]
+        addi r4, 1
+        call crcb
+        djnz r5, rxdata
+rxchk:  call rxbyte             ; CHK high
+        mov r7, r0
+        crc r0, 4
+        call rxbyte             ; CHK low
+        tset 33                 ; r+5
+        crc r0, 8
+        jmp rxend
+long:   tset 28                 ; r+10: LEN is above 64
+        ldi r3, 3
+rxend:  twait
+        tset PAUSE
+        high FRM                ; r+40
+        ldi r0, SIGNH
+        ldi r1, SIGNL
+        tfn r0, r1
+
+; the judgement
+        cmpi r3, 0
+        jnz fail
+        crcgh r0                ; nothing is left if the check is right
+        crcgl r1
+        or  r0, r1
+        ldi r1, 0xF0            ; CHK high bits 7 to 4 are zero
+        and r7, r1
+        or  r0, r7
+        jz  sumok
+        ldi r3, 2
+        jmp fail
+sumok:  ldi r3, 3
+        ld  r2, EXPECT
+        mov r0, r6
+        xor r0, r2
+        ldi r1, 0xDF            ; all of CTL but M
+        and r0, r1
+        jnz fail
+        cmpi r2, 0x40
+        jz  rgood
+
+        ld  r1, WR              ; a good data response: hand over its report
+        mov r0, r4
+        sub r0, r1
+        addi r0, -1
+        stx r0, 1:[r1]
+        st  r4, WR
+        ldi r0, 1
+        st  r0, ZERO
+        ldi r1, 0x80
+        xor r2, r1
+        st  r2, SEQ
+        jmp idle
+
+rgood:  ld  r0, RLEN            ; a reset response has no payload
+        cmpi r0, 0
+        jnz fail
+        ldi r0, 1
+        st  r0, ZERO
+        st  r0, STEP
+        ldi r1, 0x20
+        test r6, r1
+        jz  rstep
+        ld  r1, WR              ; M = 1: the 4D is there already, its length is 1
+        stx r0, 1:[r1]
+        addi r1, 2
+        st  r1, WR
+rstep:  ldi r0, 0
+        nop                     ; BUG 1 (was: st  r0, SEQ): a reset does not return S to 0
+        jmp dframe
+
+nocall: tset PAUSE
+        ldi r3, 1
+fail:   ld  r0, LEFT
+        addi r0, -1
+        st  r0, LEFT
+        jnz try
+        st  r0, STEP            ; the fourth failure: not in step any more, report 46 and the cause
+        ld  r4, WR
+        ldi r0, 2
+        stx r0, 1:[r4]
+        addi r4, 1
+        ldi r0, 0x46
+        stx r0, 1:[r4]
+        addi r4, 1
+        stx r3, 1:[r4]
+        addi r4, 1
+        st  r4, WR
+        jmp idle
+
+; r0 = the next byte of the computer, taken only when every report is on its way. Meanwhile the signs go on. Uses r1, r2
+getb:   twait.f.nb
+        jz  getb1
+        tset 99
+        low DO                  ; a sign of 4.0 us
+        twait
+        tset 135                ; FRM stays high for 5.4 us after it
+        high DO
+getb1:  ld  r1, RD
+        ld  r2, WR
+        cmp r1, r2
+        jnz getb
+        rxb.nb r0
+        jz  getb
+        ret
+
+; r0 into the check, bit 0 first. r0 is lost
+crcb:   crc r0, 1
+        shr r0
+        crc r0, 1
+        shr r0
+        crc r0, 1
+        shr r0
+        crc r0, 1
+        shr r0
+        crc r0, 1
+        shr r0
+        crc r0, 1
+        shr r0
+        crc r0, 1
+        shr r0
+        crc r0, 1
+        ret
+
+; r0 = the next byte on DI. Comes back at r+5; the timer runs for a CLK fall at r+100. Uses r1
+rxbyte: ldi r1, 8
+rxbit:  twait
+        tset 19
+        low CLK
+        twait
+        tset 19
+        high CLK
+        shin r0, DI             ; the level at the CLK rise
+        djnz r1, rxbit
+        tset 95                 ; r+3
+        ret
+
+; ---- hart 1: one turn is 1 us --------------------------------------------------------------------------------------------
+; r1: looks at DI that were low in a row, 0x40 = this pulse does not count. r2, r3: what is left of the 3500 us, r3 = 0: over
+; r4: next byte of the ring, r5: bytes left of this report, r7: 4C that wait
+hart1:  ldi r1, 0x40
+        ldi r2, 84              ; 172 + 13 * 256 = 3500 turns
+        ldi r3, 14
+        ldi r4, 0
+        ldi r5, 0
+        ldi r7, 0
+        tset 25
+turn:   twait
+        shin r0, FRM
+        jz  flow
+        shin r0, DI
+        jz  dlow
+        addi r1, -3
+        jnc nosign              ; 0 to 2 looks: no pulse, or one that is too short
+        cmpi r1, 5
+        jc  sign                ; 3 to 7
+nosign: ldi r1, 0
+count:  addi r2, 1
+        jnc report
+        cmpi r3, 0
+        jz  turn                ; it has reported already
+        addi r3, -1
+        jnz turn
+        addi r7, 1              ; 3500 us without a sign: 4C
+        jmp turn
+flow:   addi r1, -3             ; FRM is low: the timer stands, and a pulse that touches this time does not count
+        jnc flow1
+        cmpi r1, 5
+        jnc flow1
+        ld  r6, DIAT            ; 3 to 7 looks, and FRM fell since the last one: which came first?
+        shr r6
+        jc  sign                ; DI was high again when FRM fell
+flow1:  ldi r1, 0x40
+        jmp report
+dlow:   cmpi r1, 0x40
+        jnc count
+        addi r1, 1
+        jmp count
+sign:   ldi r1, 0
+restart: ldi r2, 84
+        ldi r3, 14
+        jmp turn
+
+report: ld  r6, ZERO
+        cmpi r6, 0
+        jnz good
+        cmpi r5, 0
+        jz  next
+        ldx r0, 1:[r4]
+        txb.nb r0
+        jz  turn                ; the computer does not read now
+        addi r4, 1
+        addi r5, -1
+        st  r4, RD
+        jmp turn
+next:   cmpi r7, 0
+        jnz alarm
+        ld  r6, WR
+        cmp r6, r4
+        jz  turn
+        ldx r5, 1:[r4]
+        addi r4, 1
+        jmp turn
+alarm:  ldi r0, 0x4C
+        txb.nb r0
+        jz  turn
+        addi r7, -1
+        jmp turn
+good:   ldi r6, 0
+        st  r6, ZERO
+        jmp restart

@@ -169,7 +169,7 @@ th,td{padding-right:12px}
 
 <div class="brief"><div class="in three">
 <div><h2>A new protocol is a new program</h2>
-<p>We froze the circuit, and then a lottery picked 14 protocols. All 14 run in simulation with new firmware and the same circuit. <a href="#lottery">The lottery</a></p></div>
+<p>We froze the circuit, and then a lottery picked 14 protocols. All 14 run in simulation with new firmware and the same circuit. Five of them also ran over wires against a microcontroller, checked by hardware units and public code that are not ours. (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_g474_lottery_c16c4d8b_20261226/summary.md">record</a>) <a href="#lottery">The lottery</a></p></div>
 <div><h2>Its answers were checked against hidden numbers</h2>
 <p>10,000 times the host hid its timing before the chip searched. 612 times it hid false numbers on purpose. The chip's answers matched all 9,388 true ones within 50 ns, and none of the false ones. <a href="#results">The results</a></p></div>
 <div><h2>Every number has a record</h2>
@@ -304,10 +304,10 @@ txbit:  twait             <i>; wait for the bit's end</i>
 <p class="soft">Seven of these pictures are recordings: the inputs of a test were played into the FPGA, and its pins were recorded (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_v4_8ead8296_20261223/summary.md">record</a>). USB and Ethernet are taken from the simulation. There, SPI reaches 25 MHz, USB 12 Mb/s and Ethernet 10 Mb/s. In all, the repository has 99 protocol pages, from SpaceWire to Morse code; all but one, CAN FD, have firmware and tests (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/protocols.md">list</a>).</p>
 
 <div class="part" id="units">
-<h2>Eleven protocols met hardware that is not ours</h2>
+<h2>Thirteen protocols met hardware that is not ours</h2>
 <p>A test that we write can share a mistake with the program that we write. So the chip, in the FPGA, exchanged data over wires with a microcontroller, an STM32G474. Its hardware units find errors by themselves. Our program beside them compares the data.</p>
 <table class="checks units">
-<thead><tr><th>The chip as</th><th>Checked in hardware</th><th>Amount</th></tr></thead>
+<thead><tr><th>The chip as</th><th>Checked or sent in hardware</th><th>Amount</th></tr></thead>
 <tbody>
 <tr><th>UART</th><td>parity, stop bit</td><td>18,400,000 characters</td></tr>
 <tr><th>CAN</th><td>bit stuffing, CRC, acknowledge</td><td>35,100 frames</td></tr>
@@ -319,8 +319,11 @@ txbit:  twait             <i>; wait for the bit's end</i>
 <tr><th>Modbus</th><td>parity, CRC</td><td>910 requests</td></tr>
 <tr><th>Encoder signals</th><td>each edge, up or down</td><td>26,241 edges</td></tr>
 <tr><th>Servo signal</th><td>period and pulse length</td><td>60,000 pulses</td></tr>
+<tr><th>SWO, received only</th><td>the trace unit sends packets on PB3: NRZ at 125, 250 and 500 kbit/s, Manchester at 125 and 250 kbit/s</td><td>20,000 packets</td></tr>
+<tr><th>I2S, received only</th><td>the audio unit sends the bit clock, the word select and the data</td><td>694,690 frames checked</td></tr>
 </tbody></table>
 <p><b>In all 55 settings nothing was wrong.</b> In 22 more runs something was wrong on purpose, and it showed each time. The amounts and rules were time-stamped before the run. One of our rules was wrong, so one of these 22 runs counts as failed, and we corrected the rule before the next run (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_g474_units_c16c4d8b_20261226/summary.md">record</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/board/README.md#judged-by-hardware-that-is-not-ours">speeds and limits</a>).</p>
+<p>For SWO and I2S the microcontroller sent and the chip only received. In 14 settings nothing was wrong, and in 7 more runs with something wrong on purpose it showed each time. Not tested: SWO in Manchester code at 500 kbit/s, SWO in NRZ at 1 Mbit/s and the chip's own SWO and I2S transmitters. The chip here is the submitted design in an FPGA, not silicon (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_g474_swo_i2s_c16c4d8b_20261226/summary.md">record</a>).</p>
 </div>
 
 <div class="part" id="lottery">
@@ -371,7 +374,7 @@ txbit:  twait             <i>; wait for the bit's end</i>
 <h2>What is not shown yet</h2>
 <div class="three">
 <div><h3>No silicon</h3><p>Every hardware result on this page comes from the circuit in an FPGA, not from a made chip.</p></div>
-<div><h3>One outside partner</h3><p>The submitted version has worked with one device outside the FPGA board, the STM32G474. Our own program runs in it and starts its hardware units. Earlier versions met more (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/README.md#real-devices">real devices</a>).</p></div>
+<div><h3>One outside partner</h3><p>The submitted version has worked with one device outside the FPGA board, the STM32G474. Our own program runs in it and starts its hardware units. Earlier versions met more (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/tour.md#real-devices">real devices</a>).</p></div>
 <div><h3>USB on the board</h3><p>Two USB tests of the submitted version failed on our board. A PC noticed a new device, but could not read it. In the second test the chip's answer started in time, but one of the two USB pins of the board rose 20 to 40 ns late. The FPGA was damaged on 2026-12-22 or before, and three other pins of it raise a line to about 1.4 V only. We have not measured the USB pins, so the cause is not proved. Before the damage, an earlier version passed on the same pins (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_usb_reenum2_29a6e79a_20261225/summary.md">record</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_pin_drive_c16c4d8b_20261226/summary.md">pin test</a>).</p></div>
 </div>
 <p style="margin-top:28px"><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/overview.md#12-limits-and-known-issues">Every known limit</a></p>

@@ -49,7 +49,7 @@ bash evidence/noninterference_8c316b21_20261225/tool/run_all.sh src /tmp/noninte
 | `loop` | `LOOP_CHECK PASS (0 logic loops; …)` | 3.2 s | no combinational loop | `python3 tools/loop_check.py` | Python, YoWASP Yosys |
 | `ctl_apply` | `CTL_APPLY PASS` | 19.8 s | the planted bugs of the proofs still apply to `src/` | `bash tools/ctl_apply.sh . && echo CTL_APPLY PASS` | shell |
 
-Claim 3 (the isolation and power-on proofs) and the other formal scripts: logged runs in [formal/README.md](../formal/README.md), commands and times in [submission.md, Rechecking](submission_details.md#rechecking-claims-3-5-6-and-8). The eight formal scripts were run again on 2026-12-10 on the v1 RTL (commit 1507748c, 14400 s per script): [evidence/formal_tree_1507748c_20261210](../evidence/formal_tree_1507748c_20261210), 8 of 8 pass and 83 of 83 planted bugs caught; core isolation is bounded: BMC from reset, 44 frames (reference run of 2026-12-08: 45; the 14400 s limit stopped it 1 frame shallower), no unbounded proof (`summary.md`). Core isolation run again with a 25000 s limit (2026-12-10 to 2026-12-11, `rerun_20261211/`): BMC from reset to 45 frames, the same as the reference run, and 6 of 6 planted bugs caught, MUTANT 1 to 5 in that run and MUTANT 6 in a separate run of the same script lines after the remote machine restarted. On the RTL in `src/` the isolation of all four harts is proved without a depth bound: [evidence/noninterference_8c316b21_20261225](../evidence/noninterference_8c316b21_20261225), with the command to run it again. Claims 5 and 6 at gate level with SDF need the netlist's SDF files, which are in [evidence/sdf_final_d5e01a4c_20261209](../evidence/sdf_final_d5e01a4c_20261209) for this netlist (for the v4 netlist: [evidence/sdf_final_4ea9936d_20261224](../evidence/sdf_final_4ea9936d_20261224)); the same table gives the command, the inputs and the logged times. Run again from the same commit on 2026-12-10 with the netlist and SDF files of the v1 final netlist (MD5 `d5e01a4c`), Icarus Verilog 13 and cocotb 2.0.1 on one remote Linux machine: [evidence/gl_tree_1507748c_20261210](../evidence/gl_tree_1507748c_20261210), `test/test.py` 19 of 19 without delays, `test_dly_sdf` 2 of 2 in each of fast, typ and slow, and `test_usb_fs_fw_fine_sdf_pb` passing in fast and typ and failing in slow (1.072 ns against the test's 1.0 ns limit), each verdict and measured value as in the runs of 2026-12-09 (`compare.txt`).
+Claim 3 (the isolation and power-on proofs) and the other formal scripts: logged runs in [formal/README.md](../formal/README.md), commands and times in [submission_details.md, Rechecking](submission_details.md#rechecking-claims-3-5-6-and-8). The eight formal scripts were run again on 2026-12-10 on the v1 RTL (commit 1507748c, 14400 s per script): [evidence/formal_tree_1507748c_20261210](../evidence/formal_tree_1507748c_20261210), 8 of 8 pass and 83 of 83 planted bugs caught; core isolation is bounded: BMC from reset, 44 frames (reference run of 2026-12-08: 45; the 14400 s limit stopped it 1 frame shallower), no unbounded proof (`summary.md`). Core isolation run again with a 25000 s limit (2026-12-10 to 2026-12-11, `rerun_20261211/`): BMC from reset to 45 frames, the same as the reference run, and 6 of 6 planted bugs caught, MUTANT 1 to 5 in that run and MUTANT 6 in a separate run of the same script lines after the remote machine restarted. On the RTL in `src/` the isolation of all four harts is proved without a depth bound: [evidence/noninterference_8c316b21_20261225](../evidence/noninterference_8c316b21_20261225), with the command to run it again. Claims 5 and 6 at gate level with SDF need the netlist's SDF files, which are in [evidence/sdf_final_d5e01a4c_20261209](../evidence/sdf_final_d5e01a4c_20261209) for this netlist (for the v4 netlist: [evidence/sdf_final_4ea9936d_20261224](../evidence/sdf_final_4ea9936d_20261224)); the same table gives the command, the inputs and the logged times. Run again from the same commit on 2026-12-10 with the netlist and SDF files of the v1 final netlist (MD5 `d5e01a4c`), Icarus Verilog 13 and cocotb 2.0.1 on one remote Linux machine: [evidence/gl_tree_1507748c_20261210](../evidence/gl_tree_1507748c_20261210), `test/test.py` 19 of 19 without delays, `test_dly_sdf` 2 of 2 in each of fast, typ and slow, and `test_usb_fs_fw_fine_sdf_pb` passing in fast and typ and failing in slow (1.072 ns against the test's 1.0 ns limit), each verdict and measured value as in the runs of 2026-12-09 (`compare.txt`).
 
 ## Hardening input and freeze
 
@@ -63,7 +63,7 @@ Claim 3 (the isolation and power-on proofs) and the other formal scripts: logged
 
 A board run needs the bench ([overview, Board demonstration](overview.md#board-demonstration-earlier-rtl-against-real-devices)); from this tree the recorded verdicts are read again.
 
-The main measurement can be counted again from what the host printed during the runs. These programs share no code with the judge of the runs, need only Python, and take less than three seconds each:
+The main measurement can be counted again from what the host printed during the runs. These programs share no code with the judge of the runs, need only Python (one needs Perl), and take less than three seconds of computing time each:
 
 ```sh
 # the host hides its timing: 10,000 trials, then 5,000 (opens every seal, counts the trials, works out the errors)
@@ -72,18 +72,31 @@ python3 evidence/board_known_answer_zone_c16c4d8b_20261225/tools/recount_zone.py
 # eight hours of repeated searches; the search with and without the launcher (the last line of both: RECOUNT OK)
 R=evidence/board_k3b_v4_repeat_c16c4d8b_20261225; python3 $R/recount/recount_rep.py $R/run1 $R/run2 $R/run3 $R/run4 $R/run5
 python3 evidence/board_launcher_compare_c16c4d8b_20261225/recount/recount_cmp.py evidence/board_launcher_compare_c16c4d8b_20261225/run
+# the search while three other harts run UART and I2C: the captures clock by clock and the host's raw text
+(cd evidence/board_search_beside_c16c4d8b_20261226 && cat run/run_main/vcp.txt.gz.?? > /tmp/beside_vcp.txt.gz && python3 tools/count2_beside.py tools/prediction_beside_board.json run/04_capture_data/beside_together.jsonl run/run_solo/vcp.txt.gz /tmp/beside_vcp.txt.gz run/run_main/judge.txt run/04_capture_data/beside_cap_*.jsonl)      # COUNT2 AGREES 13 of 13
 # when a vendor's I2C controller and a vendor's CAN controller read: 7,200 searches each
 python3 evidence/board_i2c_window_27f8cb46_20261225/tools/recount_i2c_window.py evidence/board_i2c_window_27f8cb46_20261225/run
 python3 evidence/board_i2c_g474_c16c4d8b_20261226/tools/recount_i2c_g474.py evidence/board_i2c_g474_c16c4d8b_20261226      # over wires, against an STM32G474: 2,880 searches
 python3 evidence/board_can_sp_27f8cb46_20261225/tools/recount_can_sp.py evidence/board_can_sp_27f8cb46_20261225/run
 # eleven protocols against the hardware units of an STM32G474
 (cd evidence/board_g474_units_c16c4d8b_20261226 && python3 tools/recount_units.py tools/plan_main.tsv run/run_main run/03_logs)      # UNITS_RECOUNT PASS, with the corrected rule for one control
+# the same list for eight hours, with the rows that failed
+python3 evidence/board_g474_soak_c16c4d8b_20261226/tools/check_rounds.py evidence/board_g474_soak_c16c4d8b_20261226      # CHECK_ROUNDS AGREE
+# an SD card and Zephyr's unchanged SD driver: the counts again, from the bytes as they came from the port
+(cd evidence/board_sdcard_c16c4d8b_20261226 && perl tools/board/recount_sdcard.pl tools/board/plan_main.tsv run/run_main)      # RECOUNT_END trouble 0
+# an SPI device that sets its reply to its host, against the SPI unit of an STM32G474 (needs Perl)
+(cd evidence/board_selftune_c16c4d8b_20261226 && perl tools/board/recount_tune.pl tools/board/plan_tune.tsv run/run_main)      # RECOUNT_END trouble 0
+# five protocols from the lottery, and PS/2, against an STM32G474 and public code
+(cd evidence/board_g474_lottery_c16c4d8b_20261226 && python3 tools/recount_lottery.py tools/plan_main.tsv run)      # RECOUNT_DONE rows=31 pass=26 fail=0 missing=0 not_ruled=5
+# two protocols that the chip only received, SWO and I2S, from units of an STM32G474
+(cd evidence/board_g474_swo_i2s_c16c4d8b_20261226 && python3 tools/recount_swo_i2s.py tools/plan_main.tsv run)      # RECOUNT_DONE rows=16 pass=16 fail=0 missing=0
 ```
 
-What they print is in the `recount/` folder of each run. An older record, of the v1 RTL:
+What they print is in the `recount/` folder of each run. The SRAM self test on the board, with the submitted RTL and in an older record of the v1 RTL:
 
 | Id | Last line printed | Time | Claim | Command | Tools |
 |---|---|---|---|---|---|
+| `board_selftest_v4` | `SELFTEST_JUDGE PASS 3 of 3 rounds` | 1.5 s | claim 9: the SRAM self test and the bring-up on the board, 3 of 3 rounds, on the submitted RTL (bit `27f8cb46`) | `(cd evidence/board_selftest_v4_27f8cb46_20261225 && python3 tools/judge_selftest.py run/03_logs)` | Python |
 | `board_mbist` | `3 mbist rc 0: RESULT mbist PASS` | 0.0 s | the SRAM self test on the board, 3 of 3, on the v1 RTL (bit `45bdd3f5`; the v2 board runs have no SRAM self test) | `grep -h "RESULT" evidence/board_submitted_45bdd3f5_20261208/run/mbist_*.out \| sort \| uniq -c` | shell |
 
 ## Time evidence and the blind round

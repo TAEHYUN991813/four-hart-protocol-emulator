@@ -1,0 +1,61 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/invented.ewTZ5n/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/dev/shm/inv5_tmp/invented.ewTZ5n/test/../src -f sim_build/rtl/cmds.f  /dev/shm/inv5_tmp/invented.ewTZ5n/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /dev/shm/inv5_tmp/invented.ewTZ5n/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /dev/shm/inv5_tmp/invented.ewTZ5n/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /dev/shm/inv5_tmp/invented.ewTZ5n/test/../src/project.v /dev/shm/inv5_tmp/invented.ewTZ5n/test/../src/pe_core.v /dev/shm/inv5_tmp/invented.ewTZ5n/test/../src/pe_pad.v /dev/shm/inv5_tmp/invented.ewTZ5n/test/../src/pe_tickgen.v /dev/shm/inv5_tmp/invented.ewTZ5n/test/../src/pe_hart_regs.v /dev/shm/inv5_tmp/invented.ewTZ5n/test/../src/pe_ffmem.v /dev/shm/inv5_tmp/invented.ewTZ5n/test/../src/pe_rf.v /dev/shm/inv5_tmp/invented.ewTZ5n/test/../src/pe_shm.v /dev/shm/inv5_tmp/invented.ewTZ5n/test/../src/pe_progmem.v /dev/shm/inv5_tmp/invented.ewTZ5n/test/../src/pe_progmem1k.v /dev/shm/inv5_tmp/invented.ewTZ5n/test/../src/pe_fifo.v /dev/shm/inv5_tmp/invented.ewTZ5n/test/../src/pe_capture.v /dev/shm/inv5_tmp/invented.ewTZ5n/test/../src/pe_hostif.v /dev/shm/inv5_tmp/invented.ewTZ5n/test/../src/pe_pel.v /dev/shm/inv5_tmp/invented.ewTZ5n/test/../src/pe_dly.v /dev/shm/inv5_tmp/invented.ewTZ5n/test/../src/pe_dbg.v /dev/shm/inv5_tmp/invented.ewTZ5n/test/../src/pe_mbist.v /dev/shm/inv5_tmp/invented.ewTZ5n/test/../src/pe_mbist_col.v /dev/shm/inv5_tmp/invented.ewTZ5n/test/../src/pe_pblock.v /dev/shm/inv5_tmp/invented.ewTZ5n/test/../src/pe_pulse.v /dev/shm/inv5_tmp/invented.ewTZ5n/test/../src/pe_frule.v /dev/shm/inv5_tmp/invented.ewTZ5n/test/../src/pe_sym.v /dev/shm/inv5_tmp/invented.ewTZ5n/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_n4 COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798264097
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_n4.test_both_examples (1/9)
+                                                            R4 to R7, R9, R10, R12, R13, R14, R16, R18: slot by slot and byte by byte as in section 9.
+   180.00ns WARNING  py.warnings                        /dev/shm/inv5_tmp/invented.ewTZ5n/test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/inv5_tmp/invented.ewTZ5n/test/../firmware/inv_n4.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_n4.pe sha256=780e8cfafa3980ca words=122 defines=0
+2935980.00ns INFO     cocotb.regression                  test_inv_n4.test_both_examples passed
+2935980.00ns INFO     cocotb.regression                  running test_inv_n4.test_random_frames_answered_in_every_window_slot (2/9)
+                                                             R9, and R4 to R7 with random contents: 20 commands from a fast computer that keeps the queue full, answered in W1 to W20
+17681780.00ns INFO     cocotb.regression                  test_inv_n4.test_random_frames_answered_in_every_window_slot passed
+17681780.00ns INFO     cocotb.regression                  running test_inv_n4.test_longest_frame_and_sums (3/9)
+                                                              R5, R6, R7, R14: 64 bytes, sent twice because the first answer is wrong, then short frames whose sums lie at the turn of
+23673580.00ns INFO     cocotb.regression                  test_inv_n4.test_longest_frame_and_sums passed
+23673580.00ns INFO     cocotb.regression                  running test_inv_n4.test_every_wrong_nibble (4/9)
+                                                              R9 to R12, R14, R16: each of the 14 wrong nibbles for SEQ 0 and for SEQ 1 fails one attempt, and there is one in each of
+34305780.00ns INFO     cocotb.regression                  test_inv_n4.test_every_wrong_nibble passed
+34305780.00ns INFO     cocotb.regression                  running test_inv_n4.test_gives_up_after_four_attempts (5/9)
+                                                              R13, R15, R17, R18, R19, R22, R23: four lost answers, then four wrong ones, the last of them in W20, then four wrong ones
+42433180.00ns INFO     cocotb.regression                  test_inv_n4.test_gives_up_after_four_attempts passed
+42433180.00ns INFO     cocotb.regression                  running test_inv_n4.test_every_bad_length (6/9)
+                                                              R20: N = 0 and N = 65 to 255, each of them once (0 twice); R18, R19, R22: they change neither SEQ nor G.
+48121980.01ns INFO     cocotb.regression                  test_inv_n4.test_every_bad_length passed
+48121980.01ns INFO     cocotb.regression                  running test_inv_n4.test_every_unknown_command (7/9)
+                                                              R21: every first byte other than 0x01, each of them once; R18, R19, R22: they change neither SEQ nor G.
+53932780.01ns INFO     cocotb.regression                  test_inv_n4.test_every_unknown_command passed
+53932780.01ns INFO     cocotb.regression                  running test_inv_n4.test_slow_computer (8/9)
+                                                              R1, R16, R21 to R23: the bytes of a command come with long pauses, during which nothing may happen on the wires. Then the
+60530760.01ns INFO     cocotb.regression                  test_inv_n4.test_slow_computer passed
+60530760.01ns INFO     cocotb.regression                  running test_inv_n4.test_answers_outside_the_window (9/9)
+                                                              R9 to R13 with a wrong partner: nobody reads the turn slot, the first value of the window decides and not a later one,
+63896160.01ns INFO     cocotb.regression                  test_inv_n4.test_answers_outside_the_window passed
+63896160.01ns INFO     cocotb.regression                  **********************************************************************************************************************
+                                                          ** TEST                                                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **********************************************************************************************************************
+                                                          ** test_inv_n4.test_both_examples                                 PASS     2935980.00         372.10       7890.30  **
+                                                          ** test_inv_n4.test_random_frames_answered_in_every_window_slot   PASS    14745800.00         789.32      18681.61  **
+                                                          ** test_inv_n4.test_longest_frame_and_sums                        PASS     5991800.00         719.51       8327.59  **
+                                                          ** test_inv_n4.test_every_wrong_nibble                            PASS    10632200.00        1394.45       7624.64  **
+                                                          ** test_inv_n4.test_gives_up_after_four_attempts                  PASS     8127400.00        1251.72       6492.97  **
+                                                          ** test_inv_n4.test_every_bad_length                              PASS     5688800.00         166.34      34198.95  **
+                                                          ** test_inv_n4.test_every_unknown_command                         PASS     5810800.00         237.47      24469.62  **
+                                                          ** test_inv_n4.test_slow_computer                                 PASS     6597980.00         137.25      48071.16  **
+                                                          ** test_inv_n4.test_answers_outside_the_window                    PASS     3365400.00          77.67      43329.83  **
+                                                          **********************************************************************************************************************
+                                                          ** TESTS=9 PASS=9 FAIL=0 SKIP=0                                           63896160.01        5146.00      12416.67  **
+                                                          **********************************************************************************************************************
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/invented.ewTZ5n/test' 나감

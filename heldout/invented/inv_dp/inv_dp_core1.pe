@@ -1,0 +1,13 @@
+; inv_dp 노드(코어 1, 하트 2): 두 선이 함께 35 us 동안 low 이면 low gap 으로 보고 코어 0 의 하트 0 에 한 바이트로 알림
+; Pins: P0 = wire A, P1 = wire B, only read. 30 us or less must be no low gap, 42 us or more must be one.
+.equ LOWGAP, 875        ; 35 us in ticks of 40 ns
+
+        ldi r0, 3               ; mask of A and B
+        ldi r1, 0
+watch:  waitm r0, r1            ; both wires are low
+        tset LOWGAP
+        waitm.ne.to r0, r1
+        jnz watch               ; one of them rose too early
+        txp r1
+        waitm.ne r0, r1         ; one byte for each low gap
+        jmp watch

@@ -1,0 +1,65 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/invented.D4ZQpk/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/dev/shm/inv5_tmp/invented.D4ZQpk/test/../src -f sim_build/rtl/cmds.f  /dev/shm/inv5_tmp/invented.D4ZQpk/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /dev/shm/inv5_tmp/invented.D4ZQpk/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /dev/shm/inv5_tmp/invented.D4ZQpk/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /dev/shm/inv5_tmp/invented.D4ZQpk/test/../src/project.v /dev/shm/inv5_tmp/invented.D4ZQpk/test/../src/pe_core.v /dev/shm/inv5_tmp/invented.D4ZQpk/test/../src/pe_pad.v /dev/shm/inv5_tmp/invented.D4ZQpk/test/../src/pe_tickgen.v /dev/shm/inv5_tmp/invented.D4ZQpk/test/../src/pe_hart_regs.v /dev/shm/inv5_tmp/invented.D4ZQpk/test/../src/pe_ffmem.v /dev/shm/inv5_tmp/invented.D4ZQpk/test/../src/pe_rf.v /dev/shm/inv5_tmp/invented.D4ZQpk/test/../src/pe_shm.v /dev/shm/inv5_tmp/invented.D4ZQpk/test/../src/pe_progmem.v /dev/shm/inv5_tmp/invented.D4ZQpk/test/../src/pe_progmem1k.v /dev/shm/inv5_tmp/invented.D4ZQpk/test/../src/pe_fifo.v /dev/shm/inv5_tmp/invented.D4ZQpk/test/../src/pe_capture.v /dev/shm/inv5_tmp/invented.D4ZQpk/test/../src/pe_hostif.v /dev/shm/inv5_tmp/invented.D4ZQpk/test/../src/pe_pel.v /dev/shm/inv5_tmp/invented.D4ZQpk/test/../src/pe_dly.v /dev/shm/inv5_tmp/invented.D4ZQpk/test/../src/pe_dbg.v /dev/shm/inv5_tmp/invented.D4ZQpk/test/../src/pe_mbist.v /dev/shm/inv5_tmp/invented.D4ZQpk/test/../src/pe_mbist_col.v /dev/shm/inv5_tmp/invented.D4ZQpk/test/../src/pe_pblock.v /dev/shm/inv5_tmp/invented.D4ZQpk/test/../src/pe_pulse.v /dev/shm/inv5_tmp/invented.D4ZQpk/test/../src/pe_frule.v /dev/shm/inv5_tmp/invented.D4ZQpk/test/../src/pe_sym.v /dev/shm/inv5_tmp/invented.D4ZQpk/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_q1 COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798264311
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_q1.test_example_1 (1/10)
+                                                            Section 8: D0 is low from the reset on, and the node ignores the wires until all five have been high for 100 us; no
+   180.00ns WARNING  py.warnings                        /dev/shm/inv5_tmp/invented.D4ZQpk/test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/inv5_tmp/invented.D4ZQpk/test/../firmware/inv_q1.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_q1.pe sha256=a6f56356acbdcbd8 words=429 defines=0
+4159580.00ns INFO     cocotb.regression                  test_inv_q1.test_example_1 passed
+4159580.00ns INFO     cocotb.regression                  running test_inv_q1.test_example_2 (2/10)
+                                                             While the computer loads the payload of example 2: two parts of a frame, 150 us apart, are two frames (R5), and three or
+12262580.00ns INFO     cocotb.regression                  test_inv_q1.test_example_2 passed
+12262580.00ns INFO     cocotb.regression                  running test_inv_q1.test_doubled_wires (3/10)
+                                                              R14: any two D wires low together, as the first pulse of a frame or later. After such a fault the node ignores the wires
+15762180.00ns INFO     cocotb.regression                  test_inv_q1.test_doubled_wires passed
+15762180.00ns INFO     cocotb.regression                  running test_inv_q1.test_wrong_shape_and_longest_frames (4/10)
+                                                              While the computer loads 64 bytes: R13, the conditions of code 03 (but the wrong headers are in the test of the slow
+22863180.00ns INFO     cocotb.regression                  test_inv_q1.test_wrong_shape_and_longest_frames passed
+22863180.00ns INFO     cocotb.regression                  running test_inv_q1.test_wrong_parity_and_check (5/10)
+                                                              R11 and R12 with nothing open; then bad frames of all four codes in an open exchange, which get no answer and change
+29489780.00ns INFO     cocotb.regression                  test_inv_q1.test_wrong_parity_and_check passed
+29489780.00ns INFO     cocotb.regression                  running test_inv_q1.test_ends_of_the_time_ranges (6/10)
+                                                              R2 to R5 with a partner at the ends of its ranges: its slowest and its fastest steps, pauses of 89 us in a frame, steps
+34993980.01ns INFO     cocotb.regression                  test_inv_q1.test_ends_of_the_time_ranges passed
+34993980.01ns INFO     cocotb.regression                  running test_inv_q1.test_stuck_wires_and_giving_up (7/10)
+                                                              R14 for every wait: each D wire stuck, A never released, A never low. R16: the timer runs from the last frame, be it a bad
+52722380.01ns INFO     cocotb.regression                  test_inv_q1.test_stuck_wires_and_giving_up passed
+52722380.01ns INFO     cocotb.regression                  running test_inv_q1.test_acknowledges_repeats_and_new_requests (8/10)
+                                                              R18: only the right acknowledge closes an exchange. R10: with none open the same s is a new request. R15, R17: a repeat
+60266380.01ns INFO     cocotb.regression                  test_inv_q1.test_acknowledges_repeats_and_new_requests passed
+60266380.01ns INFO     cocotb.regression                  running test_inv_q1.test_commands_of_a_slow_computer (9/10)
+                                                              The computer stops in a command. A request comes, and A is low when the reply to it is due (R14). The rest of the command
+70423140.01ns INFO     cocotb.regression                  test_inv_q1.test_commands_of_a_slow_computer passed
+70423140.01ns INFO     cocotb.regression                  running test_inv_q1.test_random_frames (10/10)
+                                                              Requests and replies with random contents, lengths and times of the partner, and damaged frames between them: all of R1
+80203940.01ns INFO     cocotb.regression                  test_inv_q1.test_random_frames passed
+80203940.01ns INFO     cocotb.regression                  ****************************************************************************************************************
+                                                          ** TEST                                                    STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ****************************************************************************************************************
+                                                          ** test_inv_q1.test_example_1                               PASS     4159580.00         151.04      27539.82  **
+                                                          ** test_inv_q1.test_example_2                               PASS     8103000.00         919.25       8814.76  **
+                                                          ** test_inv_q1.test_doubled_wires                           PASS     3499600.00         105.31      33230.59  **
+                                                          ** test_inv_q1.test_wrong_shape_and_longest_frames          PASS     7101000.00         582.67      12187.05  **
+                                                          ** test_inv_q1.test_wrong_parity_and_check                  PASS     6626600.00         256.47      25837.29  **
+                                                          ** test_inv_q1.test_ends_of_the_time_ranges                 PASS     5504200.00          62.41      88199.30  **
+                                                          ** test_inv_q1.test_stuck_wires_and_giving_up               PASS    17728400.00        3002.82       5903.91  **
+                                                          ** test_inv_q1.test_acknowledges_repeats_and_new_requests   PASS     7544000.00         158.39      47629.18  **
+                                                          ** test_inv_q1.test_commands_of_a_slow_computer             PASS    10156760.00         229.37      44281.60  **
+                                                          ** test_inv_q1.test_random_frames                           PASS     9780800.00         150.30      65076.25  **
+                                                          ****************************************************************************************************************
+                                                          ** TESTS=10 PASS=10 FAIL=0 SKIP=0                                   80203940.01        5618.06      14276.10  **
+                                                          ****************************************************************************************************************
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/invented.D4ZQpk/test' 나감

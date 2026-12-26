@@ -160,7 +160,7 @@ Symmetric SCK, N = 0, at both hart phases, 4-byte writes and reads at random add
 | 10 clocks | 2.50 MHz | pass | FAIL (framing error `0xE5`: edges missed) |
 | 9 clocks | 2.78 MHz | FAIL (framing error `0xE5`) | |
 
-Fastest SCK: **2.50 MHz for writes, 2.27 MHz for reads** (N = 0), for a master that samples MISO at the very end of the low phase.
+Fastest SCK: **2.50 MHz for writes, 2.27 MHz for reads** (N = 0), for a master that samples MISO at the very end of the low phase. A device that finds the moment of the read first can answer before the clock edge: `spi_device_selftune.pe` had no wrong read up to 5.99 MHz in simulation and up to 5.5 MHz, the highest clock tried, over the wires of our board ([evidence](../evidence/board_selftune_c16c4d8b_20261226/README.md)).
 
 Over the wires of our board less is left. Against the SPI unit of an STM32G474 `spi_device_mode.pe` was right in all four modes at 1.125 MHz (40,000 transfers, [evidence](../evidence/board_g474_units_c16c4d8b_20261226/summary.md)). At 2.25 MHz the microcontroller read each answer one bit late, in all four modes, while its writes arrived right.
 

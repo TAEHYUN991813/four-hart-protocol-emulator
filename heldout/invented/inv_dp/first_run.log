@@ -1,0 +1,234 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/inv_dp.VPAR/test' 들어감
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_dp COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /dev/shm/inv5_base/vbuild/Vtop     
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.053 devel
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798256091
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_dp.example_1_write_with_urgent_byte (1/14)
+                                                            Section 9, example 1: every level and every byte. R2 to R6, R9, R18, R23.
+   180.00ns WARNING  py.warnings                        /dev/shm/inv5_tmp/inv_dp.VPAR/test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/inv5_tmp/inv_dp.VPAR/test/../firmware/inv_dp.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_dp.pe sha256=f732848ed6d2bf13 words=414 defines=0
+1999780.00ns WARNING  py.warnings                        /dev/shm/inv5_tmp/inv_dp.VPAR/test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/inv5_tmp/inv_dp.VPAR/test/../firmware/inv_dp_core1.pe' mode='r' encoding='utf8'>
+                                                           words, labels = assemble(open(path, encoding="utf8").read(), None)
+1999780.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_dp_core1.pe sha256=f116fdaf83947094 words=9 defines=0
+2883180.00ns WARNING  ..example_1_write_with_urgent_byte R9: the report 45 04 came at 2867.38 us, 57 02 was due (cause at 2860.18 us)
+                                                         Traceback (most recent call last):
+                                                           File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/test_inv_dp.py", line 38, in example_1_write_with_urgent_byte
+                                                             wave, f = await talk.write([0x31, 0xA5], {1: 0x7E}, T=23.0)
+                                                           File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 623, in write
+                                                             await self.partner.play(wave, self.desk.judge)
+                                                           File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 232, in play
+                                                             look()
+                                                           File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 548, in judge
+                                                             raise AssertionError(f"{'R23, ' if turned else ''}{m.rule}{order}: the report {hexa(data)} came at {us(first)}, {m} was due "
+                                                         AssertionError: R9: the report 45 04 came at 2867.38 us, 57 02 was due (cause at 2860.18 us)
+2883180.00ns WARNING  cocotb.regression                  test_inv_dp.example_1_write_with_urgent_byte failed
+2883180.00ns INFO     cocotb.regression                  running test_inv_dp.example_2_ask_with_urgent_byte (2/14)
+                                                             Section 9, example 2: every level and every byte. R2 to R6, R11, R19, R23.
+6926360.00ns WARNING  ..e.example_2_ask_with_urgent_byte R11: the report 45 04 came at 6900.56 us, 41 was due (cause at 7303.36 us)
+                                                         Traceback (most recent call last):
+                                                           File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/test_inv_dp.py", line 54, in example_2_ask_with_urgent_byte
+                                                             wave, f = await talk.ask(T=29.0, wait=1010)
+                                                           File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 645, in ask
+                                                             await self.partner.play(wave, desk.judge)
+                                                           File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 232, in play
+                                                             look()
+                                                           File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 548, in judge
+                                                             raise AssertionError(f"{'R23, ' if turned else ''}{m.rule}{order}: the report {hexa(data)} came at {us(first)}, {m} was due "
+                                                         AssertionError: R11: the report 45 04 came at 6900.56 us, 41 was due (cause at 7303.36 us)
+6926360.00ns WARNING  cocotb.regression                  test_inv_dp.example_2_ask_with_urgent_byte failed
+6926360.00ns INFO     cocotb.regression                  running test_inv_dp.released_from_reset_on (3/14)
+                                                             R1 from the reset on, at rest and after an answer, which is never repeated (neither are those of the two examples); R10.
+10084540.00ns WARNING  .._reset_on.released_from_reset_on R10: the report 45 04 came at 10066.74 us, 41 was due (cause at 10422.54 us)
+                                                          Traceback (most recent call last):
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/test_inv_dp.py", line 79, in released_from_reset_on
+                                                              await talk.ask(T=26.0)
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 645, in ask
+                                                              await self.partner.play(wave, desk.judge)
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 232, in play
+                                                              look()
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 548, in judge
+                                                              raise AssertionError(f"{'R23, ' if turned else ''}{m.rule}{order}: the report {hexa(data)} came at {us(first)}, {m} was due "
+                                                          AssertionError: R10: the report 45 04 came at 10066.74 us, 41 was due (cause at 10422.54 us)
+10084540.00ns WARNING  cocotb.regression                  test_inv_dp.released_from_reset_on failed
+10084540.00ns INFO     cocotb.regression                  running test_inv_dp.ends_of_the_partner_times (4/14)
+                                                              R7, R8: both ends of the bit time with both ends of the low gap, pauses of 0 to 3 T, every change 1 us off to the worst
+12943020.00ns WARNING  .._times.ends_of_the_partner_times R7, R8, R9: the report 45 04 came at 12930.92 us, 57 03 was due (cause at 12920.92 us)
+                                                          Traceback (most recent call last):
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/test_inv_dp.py", line 92, in ends_of_the_partner_times
+                                                              await talk.write(rng.sample(range(256), 3), T=FAST, low=42.0, space=(14, 15, 16, 17), hold=26, rule="R7, R8, R9",
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 623, in write
+                                                              await self.partner.play(wave, self.desk.judge)
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 232, in play
+                                                              look()
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 548, in judge
+                                                              raise AssertionError(f"{'R23, ' if turned else ''}{m.rule}{order}: the report {hexa(data)} came at {us(first)}, {m} was due "
+                                                          AssertionError: R7, R8, R9: the report 45 04 came at 12930.92 us, 57 03 was due (cause at 12920.92 us)
+12943020.00ns WARNING  cocotb.regression                  test_inv_dp.ends_of_the_partner_times failed
+12943020.00ns INFO     cocotb.regression                  running test_inv_dp.longest_frames (5/14)
+                                                              R9 with N = 64 at the highest speed, while the computer gives an answer of 64 bytes; R11 with these 64 bytes, while the
+15892100.00ns WARNING  ..st longest_frames.longest_frames R9: the report 45 04 came at 15817.78 us, 57 40 was due (cause at 15781.60 us)
+                                                          Traceback (most recent call last):
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/test_inv_dp.py", line 119, in longest_frames
+                                                              await talk.write(rng.sample(range(256), 64), T=FAST, during=[(-0.8 * size, lambda: desk.load(answer, keep=1))], exact=exact)
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 623, in write
+                                                              await self.partner.play(wave, self.desk.judge)
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 232, in play
+                                                              look()
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 548, in judge
+                                                              raise AssertionError(f"{'R23, ' if turned else ''}{m.rule}{order}: the report {hexa(data)} came at {us(first)}, {m} was due "
+                                                          AssertionError: R9: the report 45 04 came at 15817.78 us, 57 40 was due (cause at 15781.60 us)
+15892100.00ns WARNING  cocotb.regression                  test_inv_dp.longest_frames failed
+15892100.00ns INFO     cocotb.regression                  running test_inv_dp.answer_store (6/14)
+                                                              R11, R12, R21: a second L waits for the end of the first DATA frame and holds back everything behind it, a U and a wrong
+18800280.00ns WARNING  ..b.Test answer_store.answer_store R11: the report 45 04 came at 18788.88 us, 41 was due (cause at 19112.28 us)
+                                                          Traceback (most recent call last):
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/test_inv_dp.py", line 153, in answer_store
+                                                              await talk.ask(T=24.0)
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 645, in ask
+                                                              await self.partner.play(wave, desk.judge)
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 232, in play
+                                                              look()
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 548, in judge
+                                                              raise AssertionError(f"{'R23, ' if turned else ''}{m.rule}{order}: the report {hexa(data)} came at {us(first)}, {m} was due "
+                                                          AssertionError: R11: the report 45 04 came at 18788.88 us, 41 was due (cause at 19112.28 us)
+18800280.00ns WARNING  cocotb.regression                  test_inv_dp.answer_store failed
+18800280.00ns INFO     cocotb.regression                  running test_inv_dp.urgent_bytes (7/14)
+                                                              R18: urgent bytes at every allowed place of a WRITE. R20: a waiting urgent byte changes no ACK. R19: it goes right behind the
+21693460.01ns WARNING  ..b.Test urgent_bytes.urgent_bytes R9: the report 45 04 came at 21673.66 us, 57 03 was due (cause at 21648.46 us)
+                                                          Traceback (most recent call last):
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/test_inv_dp.py", line 171, in urgent_bytes
+                                                              await talk.write([0x00, 0xFF, 0x2C], {0: 0xFF, 1: 0x00, 2: 0x71}, T=22.5, during=[(SENDS, lambda: desk.load([0x56]))])
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 623, in write
+                                                              await self.partner.play(wave, self.desk.judge)
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 232, in play
+                                                              look()
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 548, in judge
+                                                              raise AssertionError(f"{'R23, ' if turned else ''}{m.rule}{order}: the report {hexa(data)} came at {us(first)}, {m} was due "
+                                                          AssertionError: R9: the report 45 04 came at 21673.66 us, 57 03 was due (cause at 21648.46 us)
+21693460.01ns WARNING  cocotb.regression                  test_inv_dp.urgent_bytes failed
+21693460.01ns INFO     cocotb.regression                  running test_inv_dp.wrong_check_and_missing_end (8/14)
+                                                              R13: each of the 12 bits of the check wrong, an urgent character in the place of the check, a wrong check behind an urgent
+24554140.01ns WARNING  .._end.wrong_check_and_missing_end R9: the report 45 04 came at 24547.84 us, 57 00 was due (cause at 24532.04 us)
+                                                          Traceback (most recent call last):
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/test_inv_dp.py", line 241, in wrong_check_and_missing_end
+                                                              await refuse(talk, chars, 1, "R13", 1, 0, 14, last=bit > 9)
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/test_inv_dp.py", line 190, in refuse
+                                                              await talk.wrong(wave, code, wave.at(i, lo), wave.at(i, hi), rule, bad=i, loose=loose, follow=not last)
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 701, in wrong
+                                                              await self.partner.play(wave, self.desk.judge)
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 232, in play
+                                                              look()
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 548, in judge
+                                                              raise AssertionError(f"{'R23, ' if turned else ''}{m.rule}{order}: the report {hexa(data)} came at {us(first)}, {m} was due "
+                                                          AssertionError: R9: the report 45 04 came at 24547.84 us, 57 00 was due (cause at 24532.04 us)
+24554140.01ns WARNING  cocotb.regression                  test_inv_dp.wrong_check_and_missing_end failed
+24554140.01ns INFO     cocotb.regression                  running test_inv_dp.low_gap_inside_a_frame (9/14)
+                                                              R15: a low gap inside each kind of character, right behind one and later, in the mark and in the preamble; each time the frame
+29825160.01ns WARNING  ..e_a_frame.low_gap_inside_a_frame R9: the report 45 04 came at 29818.92 us, 57 02 was due (cause at 29803.06 us)
+                                                          Traceback (most recent call last):
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/test_inv_dp.py", line 268, in low_gap_inside_a_frame
+                                                              await cut_in(talk, chars, i, bits, space=(16,))
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/test_inv_dp.py", line 212, in cut_in
+                                                              await talk.wrong(wave, 2, wave.end + 30 * US, wave.end + 42 * US, "R15", bad=i + 1 if bits >= 14 else i, follow=True)
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 701, in wrong
+                                                              await self.partner.play(wave, self.desk.judge)
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 232, in play
+                                                              look()
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 548, in judge
+                                                              raise AssertionError(f"{'R23, ' if turned else ''}{m.rule}{order}: the report {hexa(data)} came at {us(first)}, {m} was due "
+                                                          AssertionError: R9: the report 45 04 came at 29818.92 us, 57 02 was due (cause at 29803.06 us)
+29825160.01ns WARNING  cocotb.regression                  test_inv_dp.low_gap_inside_a_frame failed
+29825160.01ns INFO     cocotb.regression                  running test_inv_dp.bad_characters (10/14)
+                                                              R16 and the other causes of code 03: the stop bit 0 in each kind of character; the start bit 1 at its look; A and B equal, both
+32685840.01ns WARNING  ..st bad_characters.bad_characters R16: the report 45 04 came at 32671.54 us, 45 03 was due (cause at 32663.74 us)
+                                                          Traceback (most recent call last):
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/test_inv_dp.py", line 289, in bad_characters
+                                                              await refuse(talk, spoilt(chars, i, 13, "0"), 3, "R16", i, 13, 13.7, loose=chars[i].what != "C", last=chars is ask)
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/test_inv_dp.py", line 190, in refuse
+                                                              await talk.wrong(wave, code, wave.at(i, lo), wave.at(i, hi), rule, bad=i, loose=loose, follow=not last)
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 701, in wrong
+                                                              await self.partner.play(wave, self.desk.judge)
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 232, in play
+                                                              look()
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 548, in judge
+                                                              raise AssertionError(f"{'R23, ' if turned else ''}{m.rule}{order}: the report {hexa(data)} came at {us(first)}, {m} was due "
+                                                          AssertionError: R16: the report 45 04 came at 32671.54 us, 45 03 was due (cause at 32663.74 us)
+32685840.01ns WARNING  cocotb.regression                  test_inv_dp.bad_characters failed
+32685840.01ns INFO     cocotb.regression                  running test_inv_dp.bad_header (11/14)
+                                                              R17 and the other causes of code 04: all 30 types that are not 1 or 2, N above 64 (no W), ASK with N not 0.
+59709820.01ns INFO     cocotb.regression                  test_inv_dp.bad_header passed
+59709820.01ns INFO     cocotb.regression                  running test_inv_dp.bad_preamble (12/14)
+                                                              Code 05: each of the edges 1 to 7 and the header's start edge too early and too late after the change before it; M too short
+74815384.01ns WARNING  ..b.Test bad_preamble.bad_preamble R9, section 6 (edge 0 98 us after the low gap, edges 20.5 and 32.5 us apart are right): the report 45 04 came at 74809.62 us, 57 01 was due (cause at 74788.96 us)
+                                                          Traceback (most recent call last):
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/test_inv_dp.py", line 359, in bad_preamble
+                                                              await talk.write([0x24], T=sum(steps[:7]) / 7, high=98.0, steps=steps,
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 623, in write
+                                                              await self.partner.play(wave, self.desk.judge)
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 232, in play
+                                                              look()
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 548, in judge
+                                                              raise AssertionError(f"{'R23, ' if turned else ''}{m.rule}{order}: the report {hexa(data)} came at {us(first)}, {m} was due "
+                                                          AssertionError: R9, section 6 (edge 0 98 us after the low gap, edges 20.5 and 32.5 us apart are right): the report 45 04 came at 74809.62 us, 57 01 was due (cause at 74788.96 us)
+74815384.01ns WARNING  cocotb.regression                  test_inv_dp.bad_preamble failed
+74815384.01ns INFO     cocotb.regression                  running test_inv_dp.wrong_commands_and_slow_computer (13/14)
+                                                              R22 and the other causes of code 06: each first byte that is not 4C or 55, n = 0 and n above 64; what follows is read as new
+85779084.01ns WARNING  ..wrong_commands_and_slow_computer R10: the report 45 04 came at 85773.98 us, 41 was due (cause at 86066.38 us)
+                                                          Traceback (most recent call last):
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/test_inv_dp.py", line 380, in wrong_commands_and_slow_computer
+                                                              _, f = await talk.ask(T=FAST)
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 645, in ask
+                                                              await self.partner.play(wave, desk.judge)
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 232, in play
+                                                              look()
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 548, in judge
+                                                              raise AssertionError(f"{'R23, ' if turned else ''}{m.rule}{order}: the report {hexa(data)} came at {us(first)}, {m} was due "
+                                                          AssertionError: R10: the report 45 04 came at 85773.98 us, 41 was due (cause at 86066.38 us)
+85779084.01ns WARNING  cocotb.regression                  test_inv_dp.wrong_commands_and_slow_computer failed
+85779084.01ns INFO     cocotb.regression                  running test_inv_dp.random_frames (14/14)
+                                                              24 frames with random contents and random times inside the allowed ranges: 4 good writes, 16 frames broken in a random place, 4
+88684199.01ns WARNING  ..Test random_frames.random_frames R11: the report 45 04 came at 88676.46 us, 41 was due (cause at 88995.90 us)
+                                                          Traceback (most recent call last):
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/test_inv_dp.py", line 426, in random_frames
+                                                              await talk.ask(**turn, **times)
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 645, in ask
+                                                              await self.partner.play(wave, desk.judge)
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 232, in play
+                                                              look()
+                                                            File "/dev/shm/inv5_tmp/inv_dp.VPAR/test/partner_inv_dp.py", line 548, in judge
+                                                              raise AssertionError(f"{'R23, ' if turned else ''}{m.rule}{order}: the report {hexa(data)} came at {us(first)}, {m} was due "
+                                                          AssertionError: R11: the report 45 04 came at 88676.46 us, 41 was due (cause at 88995.90 us)
+88684199.01ns WARNING  cocotb.regression                  test_inv_dp.random_frames failed
+88684199.01ns INFO     cocotb.regression                  ******************************************************************************************************
+                                                          ** TEST                                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ******************************************************************************************************
+                                                          ** test_inv_dp.example_1_write_with_urgent_byte   FAIL     2883180.00           8.92     323063.41  **
+                                                          ** test_inv_dp.example_2_ask_with_urgent_byte     FAIL     4043180.00          13.01     310740.60  **
+                                                          ** test_inv_dp.released_from_reset_on             FAIL     3158180.00          10.16     310964.33  **
+                                                          ** test_inv_dp.ends_of_the_partner_times          FAIL     2858480.00           9.51     300657.54  **
+                                                          ** test_inv_dp.longest_frames                     FAIL     2949080.00           9.13     323174.33  **
+                                                          ** test_inv_dp.answer_store                       FAIL     2908180.00           9.03     322037.60  **
+                                                          ** test_inv_dp.urgent_bytes                       FAIL     2893180.00           9.24     312982.91  **
+                                                          ** test_inv_dp.wrong_check_and_missing_end        FAIL     2860680.00           8.81     324619.67  **
+                                                          ** test_inv_dp.low_gap_inside_a_frame             FAIL     5271020.00          17.69     298007.26  **
+                                                          ** test_inv_dp.bad_characters                     FAIL     2860680.00           9.04     316295.47  **
+                                                          ** test_inv_dp.bad_header                         PASS    27023980.00          95.03     284373.74  **
+                                                          ** test_inv_dp.bad_preamble                       FAIL    15105564.00          52.02     290399.19  **
+                                                          ** test_inv_dp.wrong_commands_and_slow_computer   FAIL    10963700.00          38.07     287971.22  **
+                                                          ** test_inv_dp.random_frames                      FAIL     2905115.00           9.04     321526.22  **
+                                                          ******************************************************************************************************
+                                                          ** TESTS=14 PASS=1 FAIL=13 SKIP=0                         88684199.01         298.72     296880.50  **
+                                                          ******************************************************************************************************
+-Info: /dev/shm/inv5_tmp/vb.qSaU/test/tb.v:14: $dumpvar ignored, as Verilated without --trace
+- :0: Verilog $finish
+make[1]: *** [/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.verilator:70: results.xml] 오류 13
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/inv_dp.VPAR/test' 나감
+make: *** [/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] 오류 2

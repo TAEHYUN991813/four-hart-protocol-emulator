@@ -1,0 +1,60 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/inv_n4.65q9/test' 들어감
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_n4 COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /dev/shm/inv5_base/vbuild/Vtop     
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.053 devel
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798255621
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_n4.test_both_examples (1/9)
+                                                            R4 to R7, R9, R10, R12, R13, R14, R16, R18: slot by slot and byte by byte as in section 9.
+   180.00ns WARNING  py.warnings                        /dev/shm/inv5_tmp/inv_n4.65q9/test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/inv5_tmp/inv_n4.65q9/test/../firmware/inv_n4.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_n4.pe sha256=b41dd5d099ed58c9 words=122 defines=0
+2935980.00ns INFO     cocotb.regression                  test_inv_n4.test_both_examples passed
+2935980.00ns INFO     cocotb.regression                  running test_inv_n4.test_random_frames_answered_in_every_window_slot (2/9)
+                                                             R9, and R4 to R7 with random contents: 20 commands from a fast computer that keeps the queue full, answered in W1 to W20
+17681780.00ns INFO     cocotb.regression                  test_inv_n4.test_random_frames_answered_in_every_window_slot passed
+17681780.00ns INFO     cocotb.regression                  running test_inv_n4.test_longest_frame_and_sums (3/9)
+                                                              R5, R6, R7, R14: 64 bytes, sent twice because the first answer is wrong, then short frames whose sums lie at the turn of
+23673580.00ns INFO     cocotb.regression                  test_inv_n4.test_longest_frame_and_sums passed
+23673580.00ns INFO     cocotb.regression                  running test_inv_n4.test_every_wrong_nibble (4/9)
+                                                              R9 to R12, R14, R16: each of the 14 wrong nibbles for SEQ 0 and for SEQ 1 fails one attempt, and there is one in each of
+34305780.00ns INFO     cocotb.regression                  test_inv_n4.test_every_wrong_nibble passed
+34305780.00ns INFO     cocotb.regression                  running test_inv_n4.test_gives_up_after_four_attempts (5/9)
+                                                              R13, R15, R17, R18, R19, R22, R23: four lost answers, then four wrong ones, the last of them in W20, then four wrong ones
+42433180.00ns INFO     cocotb.regression                  test_inv_n4.test_gives_up_after_four_attempts passed
+42433180.00ns INFO     cocotb.regression                  running test_inv_n4.test_every_bad_length (6/9)
+                                                              R20: N = 0 and N = 65 to 255, each of them once (0 twice); R18, R19, R22: they change neither SEQ nor G.
+48121980.01ns INFO     cocotb.regression                  test_inv_n4.test_every_bad_length passed
+48121980.01ns INFO     cocotb.regression                  running test_inv_n4.test_every_unknown_command (7/9)
+                                                              R21: every first byte other than 0x01, each of them once; R18, R19, R22: they change neither SEQ nor G.
+53932780.01ns INFO     cocotb.regression                  test_inv_n4.test_every_unknown_command passed
+53932780.01ns INFO     cocotb.regression                  running test_inv_n4.test_slow_computer (8/9)
+                                                              R1, R16, R21 to R23: the bytes of a command come with long pauses, during which nothing may happen on the wires. Then the
+60530760.01ns INFO     cocotb.regression                  test_inv_n4.test_slow_computer passed
+60530760.01ns INFO     cocotb.regression                  running test_inv_n4.test_answers_outside_the_window (9/9)
+                                                              R9 to R13 with a wrong partner: nobody reads the turn slot, the first value of the window decides and not a later one,
+63896160.01ns INFO     cocotb.regression                  test_inv_n4.test_answers_outside_the_window passed
+63896160.01ns INFO     cocotb.regression                  **********************************************************************************************************************
+                                                          ** TEST                                                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **********************************************************************************************************************
+                                                          ** test_inv_n4.test_both_examples                                 PASS     2935980.00          24.47     119975.03  **
+                                                          ** test_inv_n4.test_random_frames_answered_in_every_window_slot   PASS    14745800.00         128.98     114324.74  **
+                                                          ** test_inv_n4.test_longest_frame_and_sums                        PASS     5991800.00          56.07     106864.77  **
+                                                          ** test_inv_n4.test_every_wrong_nibble                            PASS    10632200.00         167.06      63643.79  **
+                                                          ** test_inv_n4.test_gives_up_after_four_attempts                  PASS     8127400.00         203.03      40029.80  **
+                                                          ** test_inv_n4.test_every_bad_length                              PASS     5688800.00         149.14      38144.25  **
+                                                          ** test_inv_n4.test_every_unknown_command                         PASS     5810800.00         136.29      42636.91  **
+                                                          ** test_inv_n4.test_slow_computer                                 PASS     6597980.00         165.87      39777.58  **
+                                                          ** test_inv_n4.test_answers_outside_the_window                    PASS     3365400.00          90.48      37194.76  **
+                                                          **********************************************************************************************************************
+                                                          ** TESTS=9 PASS=9 FAIL=0 SKIP=0                                           63896160.01        1121.47      56975.52  **
+                                                          **********************************************************************************************************************
+-Info: /dev/shm/inv5_tmp/vb.qSaU/test/tb.v:14: $dumpvar ignored, as Verilated without --trace
+- :0: Verilog $finish
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/inv_n4.65q9/test' 나감

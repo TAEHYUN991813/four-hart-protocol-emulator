@@ -1,0 +1,497 @@
+; FourDrop 노드: hart 0 은 선 다섯 개의 받기, 판정, 응답, 시간을, hart 1 은 컴퓨터 쪽 명령과 보고를 맡음
+;
+; FourDrop node (frozen/spec.md). D0 to D3 are P0 to P3, A is P4.
+; Hart 0 owns the wires and never waits for the computer. Hart 1 hands over the reports and takes the commands.
+; The output bits stay 0: a wire is pulled low by its enable bit alone, so the node cannot drive high.
+
+.equ AK, 4              ; the pin of A
+.equ DS, 0x0F           ; the D wires
+.equ ALL, 0x1F          ; all five wires
+
+; Times in timer units of 16 ticks = 0.64 us (tpre 4)
+.equ STEP, 78           ; 49.9 us: the other side has not made its step (45 to 55)
+.equ PAUSE, 156         ; 99.8 us: the frame has ended (90 to 110)
+.equ QUIET, 150         ; PLANTED FAULT: 96.0 us, so the node listens again before all wires were high for 100 us
+.equ TOLD, 540          ; 345.6 us, from the end of a frame to 445 us after its t0
+.equ SENT, 696          ; 445.4 us, from the t0 of a reply to the same time
+.equ AGAIN, 3716        ; 2378 us, from there to 2823 us after t0
+.equ LAST, 481          ; 307.8 us, from there to 3131 us after t0
+
+; Shared memory, page 0. ld and st reach the first 32 bytes at the same addresses.
+.equ MASK, 0            ; 4 bytes 1, 2, 4, 8: the wire for the value 0 to 3
+.equ OPEN, 4            ; 1: an exchange is open
+.equ SEQ, 5             ; its sequence bit
+.equ SENDS, 6           ; how many sends of its reply have begun
+.equ RLEN, 7            ; the length of its reply payload (0: nothing was loaded)
+.equ LOADED, 8          ; the length of the loaded payload (0: none is complete)
+.equ WPTR, 9            ; report ring: behind the last report. Only hart 0 writes it
+.equ RPTR, 10           ; report ring: the next byte for the computer. Only hart 1 writes it
+.equ PAY, 0x40          ; the loaded payload, 64 bytes
+.equ RXB, 0x80          ; the received frame in the order of the wires, 66 bytes
+.equ BADQ, 0xE0         ; bad commands: for each the WPTR of its moment, 32 places up to 0xFF
+; Page 1 is the report ring, 256 bytes.
+
+; ======== hart 0: the wires. r6 = DS all the time
+        ldi r0, 0
+        wrp r0
+        woe r0
+        tpre 4
+        st r0, OPEN
+        st r0, LOADED
+        st r0, WPTR
+        st r0, RPTR
+        ldi r1, 1
+        st r1, MASK
+        shl r1
+        st r1, MASK+1
+        shl r1
+        st r1, MASK+2
+        shl r1
+        st r1, MASK+3
+        ldi r6, DS
+        evs 4                   ; hart 1 may look at the memory now
+        jmp quiet
+
+; ---- a wire fault: release, report, ignore the wires until all five have been high for 100 us
+fault:  ldi r0, 0
+        woe r0
+        ldi r1, 0x84
+        ldi r2, 4
+        call put2
+quiet:  ldi r7, ALL
+quiet1: waitm r7, r7
+        tset QUIET
+        waitm.ne.to r7, r7
+        jnz quiet1              ; one went low too early
+        tset TOLD
+
+; ---- between two frames. The timer ends about 445 us after the last t0
+rest:   ld r0, OPEN
+        test r0, r0
+        jnz open
+        waitm.ne r6, r6         ; nothing to send: sleep until a D wire goes low
+        jmp rx
+open:   waitm.ne.to r6, r6
+        jnz rx
+        tset AGAIN
+        waitm.ne.to r6, r6
+        jnz rx
+        ld r0, SENDS            ; 2823 us after t0
+        cmpi r0, 4
+        jz giveup
+        tset LAST
+
+; ---- begin the reply when all five wires were high for 150 us and the computer has all reports, or, without the computer,
+; ---- when the timer has ended. When it has ended and A is low, the reply cannot begin in time.
+begin:  ldi r7, ALL
+b0:     ldi r2, 3               ; 3 x 251 x 5 ticks = 150.8 us
+b1:     ldi r1, 251
+b2:     rdp r0
+        and r0, r7
+        cmp r0, r7
+        jnz blow
+        djnz r1, b2
+        djnz r2, b1
+b3:     tgeth r0
+        tgetl r1
+        or r0, r1
+        jz go
+        ld r0, RPTR
+        ld r1, WPTR
+        cmp r0, r1
+        jz go
+        rdp r0
+        and r0, r7
+        cmp r0, r7
+        jz b3
+blow:   and r0, r6
+        cmp r0, r6
+        jnz rx                  ; a D wire is low: a frame comes, this send is cancelled
+        tgeth r0                ; A is low
+        tgetl r1
+        or r0, r1
+        jnz b0                  ; there is time for another 150 us
+        jmp fault
+
+giveup: ld r0, RLEN
+        test r0, r0
+        jz g1
+        ldi r0, 0
+        st r0, LOADED           ; the payload goes with its exchange
+g1:     ldi r1, 0x83
+        call put1
+        ldi r0, 0
+        st r0, OPEN
+        jmp rest
+
+; ---- send the reply. r1 the bits still to send, r2 pulses left in the byte, r3 number of the payload byte,
+; ---- r4 exclusive or of the bytes, r5 the byte
+go:     ld r1, SEQ
+        ldi r0, 2
+        or r1, r0               ; the header 02 or 03, and its first pulse is on D2 or D3
+        ld r2, [r1]
+        rdp r0                  ; the last look at the wires
+        and r0, r7
+        cmp r0, r7
+        jnz blow
+        woe r2                  ; step 1 of the first pulse: from here on the send counts
+        ld r0, SENDS
+        addi r0, 1
+        st r0, SENDS
+        mov r5, r1
+        mov r4, r1
+        ldi r3, 0xFC            ; so that the next byte is number 0
+        ldi r2, 5
+        jmp tx1
+
+txnext: cmpi r3, 0x80           ; the check byte was the last one
+        jz open
+        ld r0, RLEN
+        ldi r7, 3
+        addi r3, 4              ; the next row of this column
+        cmp r3, r0
+        jc txpay
+        and r3, r7              ; the top of the next column
+        addi r3, 1
+        cmpi r3, 4
+        jz txchk
+        cmp r3, r0
+        jc txpay
+txchk:  mov r1, r4
+        ldi r3, 0x80
+        jmp txbyte
+txpay:  mov r0, r3
+        addi r0, PAY
+        ldx r1, 0:[r0]
+        xor r4, r1
+txbyte: mov r5, r1
+        ldi r2, 5
+txbit:  mov r0, r1
+        ldi r7, 3
+        and r0, r7
+txk:    ld r0, [r0]             ; MASK is at address 0
+        woe r0                  ; step 1
+tx1:    tset STEP
+        waitp.to AK, 0          ; step 2
+        jz fault
+        shr r1
+        shr r1
+        ldi r0, 10
+tx2:    djnz r0, tx2            ; 0.64 us
+        ldi r0, 0
+        woe r0                  ; step 3
+        tset STEP
+        waitp.to AK, 1          ; step 4
+        jz fault
+        tset SENT               ; from t0, if this was the last pulse
+        ldi r0, 4
+tx3:    djnz r0, tx3            ; 0.64 us up to the next step 1
+        addi r2, -1
+        jz txnext
+        cmpi r2, 1
+        jnz txbit
+        par r5                  ; the fifth pulse
+        ldi r0, 0
+        adc r0, r0
+        jmp txk
+
+; ---- receive a frame. r1 byte, r2 pulses left in the byte, r3 where the byte goes, r4 exclusive or of the bytes,
+; ---- r5 bit 0: a parity bit is wrong, bit 1: the shape is wrong
+rx:     ldi r2, 5
+        ldi r3, RXB
+        ldi r4, 0
+        ldi r5, 0
+pulse:  ldi r0, 6
+rx1:    djnz r0, rx1
+        rdp r0
+        xor r0, r6
+        and r0, r6              ; the D wires that are low
+        jz gap                  ; a spike and no pulse
+        mov r7, r0
+        addi r7, -1
+        and r7, r0
+        jnz fault               ; two or more
+        low AK                  ; step 2, 0.7 us after step 1
+        tset STEP
+        addi r2, -1
+        jz rxpar
+        ldi r7, 0x0A
+        par r0, r7              ; D1 or D3: the lower bit
+        rrc r1
+        ldi r7, 0x0C
+        par r0, r7              ; D2 or D3: the upper bit
+        rrc r1
+        jmp rxrel
+rxpar:  ldi r2, 5
+        cmpi r0, 4
+        jc rx2
+        ldi r7, 2
+        or r5, r7               ; a parity pulse on D2 or D3
+rx2:    mov r7, r0
+        shr r7                  ; the parity bit
+        xor r7, r1
+        par r7
+        jnc rx3
+        ldi r7, 1
+        or r5, r7
+rx3:    xor r4, r1
+        cmpi r3, RXB+66
+        jz rx4
+        stx r1, 0:[r3]
+        addi r3, 1
+        jmp rxrel
+rx4:    ldi r7, 2
+        or r5, r7               ; more than 66 bytes
+rxrel:  waitm.to r0, r0         ; step 3
+        jz fault
+        ldi r7, 12
+rx5:    djnz r7, rx5
+        rel AK                  ; step 4, 0.6 us after step 3
+gap:    tset PAUSE
+        waitm.ne.to r6, r6
+        jnz pulse
+
+; ---- the end of a frame, 100 us after its t0. The first code that applies
+        tset TOLD
+        cmpi r2, 5
+        jnz bad3                ; not a multiple of five pulses
+        cmpi r3, RXB+2
+        jc bad3
+        ldi r7, 2
+        test r5, r7
+        jnz bad3
+        ldi r0, RXB
+        ldx r0, 0:[r0]          ; the header
+        ldi r7, 0xFA
+        test r0, r7
+        jnz bad3                ; not 00, 01, 04, 05
+        ldi r1, 4
+        test r0, r1
+        jz fe1
+        cmpi r3, RXB+2
+        jnz bad3                ; an acknowledge with payload
+fe1:    test r5, r5
+        jnz bad1
+        test r4, r4
+        jnz bad2
+        ldi r7, 1
+        and r7, r0              ; s
+        test r0, r1
+        jnz ackn
+
+; ---- a good request
+        ld r0, OPEN
+        test r0, r0
+        jz new
+        ld r0, SEQ
+        cmp r0, r7
+        jnz other
+        ld r0, SENDS            ; a repeat
+        cmpi r0, 4
+        jnz begin
+        jmp open
+other:  ldi r1, 0x82            ; the other s closes the old exchange
+        call close
+new:    ldi r0, 1
+        st r0, OPEN             ; from now on hart 1 takes no byte; 81 follows more than 20 ticks later
+        st r7, SEQ
+        ldi r0, 0
+        st r0, SENDS
+        ld r0, LOADED
+        st r0, RLEN
+        addi r3, 0x7E           ; - (RXB + 2): the length of the payload
+        ld r5, WPTR
+        ld r0, RPTR
+        sub r0, r5
+        addi r0, -1             ; free places in the ring
+        mov r7, r3
+        addi r7, 2
+        cmp r0, r7
+        jc begin                ; the computer has taken nothing for long: this report is lost
+        ldi r0, 0x81
+        stx r0, 1:[r5]
+        addi r5, 1
+        stx r3, 1:[r5]
+        addi r5, 1
+        mov r7, r3
+        jz pub
+        ldi r1, RXB+1           ; column 0 begins here, and has (n + 3) / 4 rows
+        mov r0, r7
+        addi r0, 3
+        shr r0
+        shr r0
+        mov r2, r1
+        add r2, r0              ; column 1, (n + 2) / 4 rows
+        mov r0, r7
+        addi r0, 2
+        shr r0
+        shr r0
+        mov r3, r2
+        add r3, r0              ; column 2, (n + 1) / 4 rows
+        mov r0, r7
+        addi r0, 1
+        shr r0
+        shr r0
+        mov r4, r3
+        add r4, r0              ; column 3
+row:    ldx r0, 0:[r1]
+        addi r1, 1
+        stx r0, 1:[r5]
+        addi r5, 1
+        djnz r7, row1
+        jmp pub
+row1:   ldx r0, 0:[r2]
+        addi r2, 1
+        stx r0, 1:[r5]
+        addi r5, 1
+        djnz r7, row2
+        jmp pub
+row2:   ldx r0, 0:[r3]
+        addi r3, 1
+        stx r0, 1:[r5]
+        addi r5, 1
+        djnz r7, row3
+        jmp pub
+row3:   ldx r0, 0:[r4]
+        addi r4, 1
+        stx r0, 1:[r5]
+        addi r5, 1
+        djnz r7, row
+pub:    st r5, WPTR
+        jmp begin
+
+; ---- a good acknowledge
+ackn:   ld r0, OPEN
+        test r0, r0
+        jz rest
+        ld r0, SEQ
+        cmp r0, r7
+        jnz open                ; the wrong s
+        ldi r1, 0x82
+        call close
+        ldi r0, 0
+        st r0, OPEN
+        jmp rest
+
+; ---- a bad frame: only a report, and the timer runs from its t0
+bad1:   ldi r2, 1
+        jmp bad
+bad2:   ldi r2, 2
+        jmp bad
+bad3:   ldi r2, 3
+bad:    ldi r1, 0x84
+        call put2
+        jmp rest
+
+; ---- close: report 82 with the number of sends; the payload is used up. put2: report r1, r2. put1: report r1.
+; ---- They change r0, r2, r5. A report without room in the ring is lost as a whole.
+close:  ld r0, RLEN
+        test r0, r0
+        jz cl1
+        ldi r0, 0
+        st r0, LOADED
+cl1:    ld r2, SENDS
+put2:   ld r5, WPTR
+        ld r0, RPTR
+        sub r0, r5
+        addi r0, -1
+        cmpi r0, 2
+        jc putx
+        stx r1, 1:[r5]
+        addi r5, 1
+        stx r2, 1:[r5]
+        addi r5, 1
+        st r5, WPTR
+putx:   ret
+put1:   ld r5, WPTR
+        ld r0, RPTR
+        sub r0, r5
+        addi r0, -1
+        jz putx
+        stx r1, 1:[r5]
+        addi r5, 1
+        st r5, WPTR
+        ret
+
+; ======== hart 1: the computer. r1 = RPTR, r2 and r3 the first and the next free place of BADQ
+hart1:  ldi r0, 0x10
+        waite r0                ; event flag 4: the memory is ready
+        ldi r1, 0
+        ldi r2, BADQ
+        ldi r3, BADQ
+cmd:    call out
+        call in
+        jz cmd
+        ldi r4, 0               ; nothing to discard
+        cmpi r0, 1
+        jnz badc
+len:    call out
+        call in
+        jz len
+        mov r4, r0              ; N, and the bytes still to come
+        jz badc
+        cmpi r0, 0x41
+        jnc badc
+        mov r6, r0
+        ldi r5, PAY
+pay:    call out
+        call in
+        jz pay
+        stx r0, 0:[r5]
+        addi r5, 1
+        djnz r4, pay
+        st r6, LOADED           ; complete
+        jmp cmd
+
+; ---- a bad byte: 85 comes after the reports that are in the ring now. Then r4 bytes are discarded
+badc:   ld r6, WPTR
+bc1:    mov r7, r3
+        addi r7, 1
+        jnz bc2
+        ldi r7, BADQ
+bc2:    cmp r7, r2
+        jnz bc3
+        call out                ; no place: take no byte until the computer has taken an 85
+        jmp bc1
+bc3:    stx r6, 0:[r3]
+        mov r3, r7
+        test r4, r4
+        jz cmd
+bc4:    call out
+        call in
+        jz bc4
+        djnz r4, bc4
+        jmp cmd
+
+; ---- out: give the link one byte, if there is one and it has room. Changes r0
+out:    cmp r2, r3
+        jz out1
+        ldx r0, 0:[r2]
+        cmp r0, r1
+        jnz out1                ; reports with an earlier cause first
+        ldi r0, 0x85
+        txb.nb r0
+        jz outx
+        addi r2, 1
+        jnz outx
+        ldi r2, BADQ
+outx:   ret
+out1:   ld r0, WPTR
+        cmp r0, r1
+        jz outx
+        ldx r0, 1:[r1]
+        txb.nb r0
+        jz outx
+        addi r1, 1
+        st r1, RPTR
+        ret
+
+; ---- in: Z = 0 and a byte in r0, or Z = 1. No byte is taken in an open exchange or while a payload waits. Changes r7
+in:     ld r0, OPEN
+        ld r7, LOADED
+        or r0, r7
+        jnz in1
+        rxb.nb r0
+        ret
+in1:    sub r7, r7
+        ret

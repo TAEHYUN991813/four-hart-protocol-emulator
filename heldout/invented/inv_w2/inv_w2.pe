@@ -1,0 +1,392 @@
+; Slowtail 노드: P2N 의 요청을 읽어 N2P 로 한 번 답하고, 컴퓨터의 명령을 받아 보고를 보내는 펌웨어
+; Pins: P0 = P2N (partner to node, only read), P1 = N2P (node to partner, always driven). One tick = 40 ns.
+;
+; hart 0   the wires: receives a request, judges it, answers, writes the report into the ring
+; hart 1   the computer and the clock: takes commands, sends the ring, counts the 100 us steps
+;
+; Shared bytes. Hart 1 writes HELD and WP only while BUSY is 0, hart 0 only while it is 1; the few ticks
+; that hart 1 needs to finish a byte after BUSY has risen are over long before hart 0 comes to them (4.6 us).
+.equ P2N, 0
+.equ N2P, 1
+
+.equ BUSY, 0x00                 ; 1 from a start change to the end of the exchange (hart 0)
+.equ ZERO, 0x01                 ; 1: that request was good and of kind 1 (hart 0 sets it, hart 1 clears it)
+.equ WP, 0x02                   ; the ring of the reports is page 1 of the shared memory; WP = next free byte
+.equ HELD, 0x03                 ; length of the loaded data, 0 to 24; FF = none held
+.equ NONE, 0xFF
+; hart 1 alone
+.equ HAVE, 0x04                 ; 1: r0 has a command byte that is not used yet
+.equ LOADN, 0x05                ; N of the load that is coming in
+.equ STEPL, 0x06                ; whole 100 us steps since the zero point; FFFF = no zero point, or too many
+.equ STEPH, 0x07
+.equ HALF, 0x08                 ; 1: half a step more
+.equ SINCE, 0x09                ; half steps since the last start change
+
+.equ REP, 0xA0                  ; report: 90, K, PL, PH, NL, NH, U, N, payload (24), check of the request
+.equ MREP9, 0x57                ; -(REP+9), modulo 256
+.equ TXB, 0xC8                  ; answer with data: kind, NL, NH, data (24, written by hart 1), check
+.equ NOB, 0xE8                  ; answer without data: kind, NL, NH, check (a load may be half done in TXB)
+
+.equ MOST, 24                   ; bytes of a payload
+.equ TSH, 11                    ; from a middle change to the sample, header: 560 to 600 ns
+.equ TS24, 3                    ;   after the 24th data bit: 800 to 840 ns (this one is set 16 ticks after the change)
+.equ TSP, 26                    ;   later: 1160 to 1200 ns
+.equ QUIET, 100                 ; 4 us
+.equ TANS, 240                  ; from the end of a request to its answer
+.equ TX, 10                     ; half a header cell, a quarter of a later one
+
+; ==================================================================== hart 0: the wires
+        high N2P
+        ldi  r3, 0              ; r3 = 0 everywhere but in the answer
+        ldi  r4, 0x80
+        crcpoly r3, r4          ; crc.lsb of 8 bits and of one 0: c = (c xor byte) rotated right by 1
+        ldi  r4, 0x90
+        ldi  r5, REP
+        st   r4, [r5]
+
+frame:  ldi  r7, TSH
+        ldi  r6, 3              ; bytes until the speed changes, then until the frame is full
+        ldi  r1, 8              ; bits until the byte is full
+        ldi  r2, REP+1
+        ldi  r5, 1
+        crcset r3, r3
+idle:   waitp P2N, 1            ; a start bit counts only after 4 us of high
+        tset QUIET
+        waitp.to P2N, 0
+        jnz  idle
+        waitp P2N, 0            ; the start change
+        st   r5, BUSY
+        tsetr r3, r7
+        jmp  sample
+
+; ---- One turn per bit. The timer runs from the middle change on. Between the border change and the next middle
+;      change the wire has the inverse of the next bit, so the next middle change is the change to the other level.
+level1: tset QUIET
+        waitp.to P2N, 0
+        jz   endhi              ; 4 us without a change
+middle: tsetr r3, r7
+        shin.lsb r0, P2N        ; the wire has the bit now
+        djnz r1, sample
+        st   r0, [r2]
+        crc.lsb r0, 8
+        crc.lsb r3, 1
+        addi r2, 1
+        ldi  r1, 8
+        djnz r6, sample         ; the 8th instruction after tsetr, 10 fit
+        cmpi r7, TSP
+        jz   full
+        ldi  r7, TSP            ; the header is complete
+        ldi  r6, MOST+1
+        addi r2, 4              ; room for NL, NH, U, N
+        tset TS24
+sample: twait
+        shin r4, P2N            ; Z = 1: low
+        jnz  level1
+        tset QUIET
+        waitp.to P2N, 1
+        jnz  middle
+        ldi  r4, 5              ; the frame has ended low
+        jmp  bad
+
+full:   twait                   ; 28 bytes: one more bit is too many
+        shin r4, P2N
+        jz   full0
+        tset QUIET
+        waitp.to P2N, 0
+        jz   endhi
+        jmp  long
+full0:  tset QUIET
+        waitp.to P2N, 1
+        ldi  r4, 5
+        jz   bad
+long:   ldi  r4, 2
+        call tell2              ; at once
+more:   tset QUIET              ; the frame ends when the wire has not changed for 4 us, high or low
+        shin r4, P2N
+        jz   more0
+        waitp.to P2N, 0
+        jnz  more
+        jmp  over
+more0:  waitp.to P2N, 1
+        jnz  more
+        jmp  over
+
+; ---- The frame has ended high.
+endhi:  tset TANS               ; the answer goes out when this period ends
+        cmpi r1, 8
+        jnz  bad1               ; not a whole byte
+        cmpi r2, REP+9
+        jc   bad1               ; fewer than 4 bytes
+        crcgl r4                ; r0 = the check byte: take it out of the sum again
+        shl  r4
+        adc  r4, r3
+        xor  r4, r0
+        mov  r5, r2             ; bytes before the check, mod 8 (REP is a multiple of 8): so many rotations left
+        addi r5, 2
+        ldi  r6, 7
+        and  r5, r6
+        jz   compar
+turn:   shl  r4
+        adc  r4, r3
+        djnz r5, turn
+compar: cmp  r4, r0
+        jnz  bad3
+        ldi  r5, REP+1
+        ld   r4, [r5]
+        cmpi r4, 2
+        jnc  bad4               ; the kind is neither 0 nor 1
+
+; ---- A good request: its report and the answer. r2 = the answer, r5 = N of the answer
+        addi r2, MREP9          ; bytes of the payload
+        ldi  r5, REP+7
+        st   r2, [r5]           ; N of the report
+        ldi  r2, TXB
+        ldi  r4, 0x81
+        ld   r5, HELD
+        cmpi r5, MOST+1
+        jc   answer
+        ldi  r2, NOB
+        ldi  r4, 0x80
+        ldi  r5, 0
+answer: st   r4, [r2]
+        addi r4, 0x80           ; U
+        ldi  r1, REP+6
+        st   r4, [r1]
+        ldi  r4, NONE           ; the data is used once
+        st   r4, HELD
+        ldi  r1, REP+4          ; hart 1 has put the count there after the start change
+        ld   r4, [r1]
+        addi r2, 1
+        st   r4, [r2]
+        addi r1, 1
+        ld   r4, [r1]
+        addi r2, 1
+        st   r4, [r2]
+        add  r2, r5             ; the check, from the last byte back to the first: rotate left, then xor
+        mov  r1, r5
+        addi r1, 3
+        ldi  r7, 0
+sum:    shl  r7
+        adc  r7, r3
+        ld   r4, [r2]
+        xor  r7, r4
+        addi r2, -1
+        djnz r1, sum
+        mov  r1, r2
+        add  r1, r5
+        addi r1, 4
+        st   r7, [r1]
+        addi r2, 1
+        mov  r3, r5
+        addi r3, 1              ; payload and check
+        ldi  r5, 3              ; header
+        ldi  r6, 0xFF
+        twait
+
+; ---- Every change of N2P comes one tick after the end of a twait: all of them lie on one grid of 10 ticks.
+        tset TX
+        ld   r0, [r2]
+        addi r2, 1
+        mov  r4, r0
+        xor  r4, r6
+        ldi  r1, 8
+        twait
+        low  N2P                ; the start change
+txhead: twait
+        shout.lsb r4, N2P       ; first half: the inverse
+        twait
+        shout.lsb r0, N2P       ; second half: the bit
+        djnz r1, txhead
+        ld   r0, [r2]
+        addi r2, 1
+        mov  r4, r0
+        xor  r4, r6
+        ldi  r1, 8
+        djnz r5, txhead         ; the 8th instruction after twait, 9 fit
+txpay:  twait
+        shout.lsb r4, N2P
+        twait
+        twait
+        shout.lsb r0, N2P
+        twait
+        djnz r1, txpay
+        ld   r0, [r2]
+        addi r2, 1
+        mov  r4, r0
+        xor  r4, r6
+        ldi  r1, 8
+        djnz r3, txpay          ; r3 is 0 again after this loop
+        twait
+        high N2P                ; the return; no change after a 1
+        tset QUIET
+        twait                   ; so long the node does not look at P2N
+
+; ---- The report: 8 + N bytes from REP on
+        ldi  r2, REP+1
+        ld   r4, [r2]
+        st   r4, ZERO           ; kind 1: a new zero point
+        ldi  r2, REP+7
+        ld   r1, [r2]
+        addi r1, 8
+        ldi  r2, REP
+        ld   r5, WP
+copy:   ld   r4, [r2]
+        addi r2, 1
+        stx  r4, 1:[r5]
+        addi r5, 1
+        djnz r1, copy
+        st   r5, WP
+over:   st   r3, BUSY
+        jmp  frame
+
+; ---- A bad frame: r4 = its code
+bad1:   ldi  r4, 1
+        jmp  bad
+bad3:   ldi  r4, 3
+        jmp  bad
+bad4:   ldi  r4, 4
+bad:    call tell2
+        jmp  over
+
+tell2:  ld   r5, WP             ; report E2, r4
+        ldi  r6, 0xE2
+        stx  r6, 1:[r5]
+        addi r5, 1
+        stx  r4, 1:[r5]
+        addi r5, 1
+        st   r5, WP
+        ret
+
+; ==================================================================== hart 1: the computer and the clock
+; r0 command byte, r1 what it is (0 the first of a command, 1 the length N, 2 data), r2 where data goes,
+; r3 data bytes to come, r6 read pointer of the ring, r7 BUSY as seen last. Nothing here waits.
+hart1:  ldi  r4, 0
+        st   r4, BUSY
+        st   r4, ZERO
+        st   r4, WP
+        st   r4, HAVE
+        st   r4, HALF
+        st   r4, SINCE
+        mov  r1, r4
+        mov  r6, r4
+        mov  r7, r4
+        ldi  r5, NONE
+        st   r5, HELD
+        st   r5, STEPL          ; no zero point yet
+        st   r5, STEPH
+        ldi  r4, 0x09           ; a tick every 2500 clocks = 50 us
+        ldi  r5, 0xC4
+        tfn  r4, r5
+
+; ---- The clock. Its grid stands still, only half steps are counted: any two start changes are then
+;      measured to less than one step, and the count is right or one step beside it.
+main:   twait.f.nb
+        jz   flag               ; no tick
+        ld   r4, SINCE
+        addi r4, 1
+        st   r4, SINCE
+        ld   r4, HALF
+        ldi  r5, 1
+        xor  r4, r5
+        st   r4, HALF
+        jnz  flag
+        ld   r5, STEPH
+        ld   r4, STEPL
+        addi r4, 1
+        jnc  low8
+        addi r5, 1
+        jc   flag               ; FFFF stays
+        st   r5, STEPH
+low8:   st   r4, STEPL
+
+; ---- Has an exchange begun or ended?
+flag:   ld   r4, BUSY
+        cmp  r4, r7
+        jz   ring
+        mov  r7, r4
+        jz   ended
+        ldi  r5, REP+4          ; begun: this is the count of the request
+        ld   r4, STEPL
+        st   r4, [r5]
+        addi r5, 1
+        ld   r4, STEPH
+        st   r4, [r5]
+        ldi  r4, 0
+        st   r4, SINCE
+        jmp  ring
+ended:  ld   r4, ZERO
+        cmpi r4, 1
+        jnz  ring
+        ldi  r4, 0              ; the start change of that request is the new zero point
+        st   r4, ZERO
+        st   r4, STEPH
+        ld   r5, SINCE
+        shr  r5
+        st   r5, STEPL
+        adc  r4, r4
+        st   r4, HALF
+
+; ---- Reports first: one byte per turn. While the ring is not empty no command is taken.
+ring:   ld   r4, WP
+        cmp  r4, r6
+        jz   command
+        ldx  r5, 1:[r6]
+        txb.nb r5
+        jz   main               ; the computer is slow
+        addi r6, 1
+        jmp  main
+
+; ---- Commands, only between exchanges. A byte is used one turn after it was taken: if a start change has come
+;      before that byte, BUSY shows it by then, and the byte waits for the end of the exchange.
+command: cmpi r7, 0
+        jnz  main
+        ld   r4, HAVE
+        cmpi r4, 0
+        jnz  use
+        ld   r4, BUSY
+        cmpi r4, 0
+        jnz  main
+        rxb.nb r0
+        jz   main
+        ldi  r4, 1
+        st   r4, HAVE
+        jmp  main
+
+use:    ldi  r4, 0
+        st   r4, HAVE
+        cmpi r1, 1
+        jc   first
+        jz   length
+        st   r0, [r2]
+        addi r2, 1
+        djnz r3, main
+loaded: ld   r5, LOADN          ; the load is complete
+        st   r5, HELD
+        ldi  r4, 0x81
+        jmp  tell
+first:  cmpi r0, 1
+        jz   load
+        ldi  r4, 0xE0
+        jmp  wrong
+load:   ldi  r1, 1
+        jmp  main
+length: cmpi r0, MOST+1
+        ldi  r4, 0xE1
+        jnc  wrong
+        ldi  r4, NONE           ; N drops the data held before
+        st   r4, HELD
+        st   r0, LOADN
+        ldi  r2, TXB+3
+        ldi  r1, 2
+        mov  r3, r0
+        jz   loaded
+        jmp  main
+wrong:  mov  r5, r0
+tell:   ld   r3, WP             ; report r4, r5
+        stx  r4, 1:[r3]
+        addi r3, 1
+        stx  r5, 1:[r3]
+        addi r3, 1
+        st   r3, WP
+        ldi  r1, 0
+        jmp  main

@@ -1,0 +1,7 @@
+# 변이 시험 등록(PREREG_mut_v4.md, .ots 13:48:38) 뒤의 기록. 본 실행을 시작할 때 linux-mini 의 출력 폴더 옆 NOTE 로 옮겨 이어 씀
+- 2026-12-24 13:52:18 kit 복사와 대조: linux-mini ~/jane_covmut_v4_prep/kit 의 run_mut_v4.sh 와 mut_tools 11 개를 최종 도구로 바꿈(옛 것은 kit_mut_before_1349/). 등록문의 sha256 12 줄과 sha256sum -c 일치, coverage 등록 파일 6 개도 등록 값 그대로.
+- 13:49:34 ~ 13:49:52 prep, monitors(코어 14,15, 동시 2, MUT_STOP_AFTER=monitors): rc 0. 감시본 1,624 개가 칩 bench 와 자기 bench 12 개에서 컴파일됨, 감시 없는 변이 28 개. 출력 폴더 ~/jane_covmut_v4_prep/mut_v4_042dc351
+- 등록문의 문장 하나에 대한 보충(등록문은 고치지 않음): 'rxs_end_sample_data 의 무늬는 본래 emode 3 줄을 노렸습니다' 는 이름에서 읽은 뜻임. git 으로 본 사실은, 12-04(5ef6c02e) 전에는 그 무늬가 두 줄(emode 3 가지와 emode 2 가지)에 모두 걸렸고 그 뒤로는 emode 2 줄에만 걸림. 근거 llm-wiki raw/jane/director_20261224/stale_controls_su_fb566984_1349.txt 21 ~ 26 행
+- 2026-12-24 13:56:36 시작이 늦어짐: sub2 의 증명 재현 끝 어림 15:00 -> 16:20 무렵. 그동안 fpga-work 코어 8,9 에서 대조군 관문만 동시 2 로 미리 돌림(gate_par_check_1224.sh, 등록 실행 아님, 표본 변이 없음, 다시 잴 108 case 는 기준에서 빠짐)
+- 2026-12-24 14:22:02 coverage(ADD1)의 실행 명령 앞에 taskset -c 7,8,9 를 붙임: ISPD 의 조용한 구간(12-25 04:00 ~ 14:30 사이)에 묶지 않은 집계를 돌리지 않기로 했고, 실행기 끝의 집계(cov_report_v4.py)는 실행기 셸에서 돌기 때문. 측정 방법과 도구는 그대로
+- 2026-12-24 15:29:13 본 실행을 시작해 이 기록을 linux-mini 의 ~/jane_covmut_v4_prep/NOTE_mut_v4_042dc351.txt 로 옮겨 이어 씀. 이 파일에는 더 적지 않음.

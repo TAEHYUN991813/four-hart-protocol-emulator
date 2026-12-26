@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 # 정답을 숨긴 보드 시험 두 번의 원문에서 README 의 그림(답과 오차 분포)을 다시 그리고 그 숫자를 계산하는 도구
-"""Draw docs/fig/src/fig_known_answer.drawio from the logs of the two known-answer board runs.
+"""Draw docs/fig/src/fig_known_answer.drawio and fig_two_sealed_runs.drawio from the logs of the two known-answer board runs.
 
     python3 tools/known_answer_fig.py            write the draw.io source and print the numbers
     python3 tools/known_answer_fig.py --check    print the numbers and compare with the file in the repository
 
 Left: the moment of the read that the host really used against the chip's answer (first run).
 Right: answer minus that moment, for all trials of both runs, those with a false seal too.
+The second picture has the same left part. Its right part takes the answer of both runs from the
+last switch, as the chip has to when nobody tells it the length of the bit.
 
 The chip gives the first and the last switch that work, lo and hi, in its clocks of 20 ns from the
 fall of the host's clock. With the two constants measured before the hidden trials (the CONST line):
@@ -23,7 +25,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = ROOT + "/docs/fig/src/fig_known_answer.drawio"
+OUT, OUT2 = ROOT + "/docs/fig/src/fig_known_answer.drawio", ROOT + "/docs/fig/src/fig_two_sealed_runs.drawio"
 RUNS = ["evidence/board_known_answer_c16c4d8b_20261225", "evidence/board_known_answer_zone_c16c4d8b_20261225"]
 TICK, CLOCK, BIN = 1000 / 144, 20.0, 5.0        # ns: the host's timer, the chip's clock, a bar of the histogram
 CONST = re.compile(r"^# [0-9.]+ PC CONST c_lo (-?[0-9.]+) c_hi (-?[0-9.]+) ")
@@ -49,8 +51,8 @@ def trials(run):
 class Page:
     """The few draw.io cells this figure needs: a label, a line, a two-headed arrow."""
 
-    def __init__(self):
-        self.cells = []
+    def __init__(self, name="fig_known_answer"):
+        self.name, self.cells = name, []
 
     def add(self, style, value, kind, geometry):
         self.cells.append(f'<mxCell id="c{len(self.cells) + 2}" value="{value}" style="{style}" {kind}="1" parent="1">{geometry}</mxCell>')
@@ -69,7 +71,7 @@ class Page:
                  + (f'<Array as="points">{between}</Array>' if between else "") + "</mxGeometry>")
 
     def xml(self):
-        return ('<mxfile host="known_answer_fig.py"><diagram name="fig_known_answer" id="fig_known_answer"><mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" page="1" '
+        return (f'<mxfile host="known_answer_fig.py"><diagram name="{self.name}" id="{self.name}"><mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" page="1" '
                 'pageWidth="1100" pageHeight="850" math="0" shadow="0"><root><mxCell id="0"/><mxCell id="1" parent="0"/>\n' + "\n".join(self.cells) + "\n</root></mxGraphModel></diagram></mxfile>\n")
 
 
@@ -98,7 +100,7 @@ def answers(page, rows, x0=76, y0=60, size=400, first=300, last=1300):
     page.label(x0 + 224, y0 + size - 58, 196, 46, "the chip's answers to one\nsecret, lowest to highest", 15, "left")
 
 
-def errors(page, err, base, name, color, x0=570, size=400, limit=50, height=124):
+def errors(page, err, base, name, color, x0=570, size=400, limit=50, height=124, share=True):
     """right: the share of the trials in each 5 ns of error"""
     def pos(v):
         return round(x0 + (v + limit) / (2 * limit) * size, 1)
@@ -106,12 +108,13 @@ def errors(page, err, base, name, color, x0=570, size=400, limit=50, height=124)
     page.label(x0, base - 176, size, 50, name, 16)
     for b, n in sorted(bars.items()):
         x = pos((b + 0.5) * BIN)
-        page.line([(x, base), (x, round(base - max(n / max(bars.values()) * height, 1.5), 1))], color, 17)
-    page.label(x0 - 6, base - 64, 118, 46, "%.1f %% within\n20 ns" % (100 * sum(abs(e) <= 20 for e in err) / len(err)), 15)
+        page.line([(x, base), (x, round(base - max(n / max(bars.values()) * height, 1.5), 1))], color, round(850 / limit))
+    page.label(x0 - 6, base - 64, 118, 46, "%.1f %% within\n20 ns" % (100 * sum(abs(e) <= 20 for e in err) / len(err)) if share else
+               "%.0f ns off\non average" % (sum(map(abs, err)) / len(err)), 15)
     page.line([(x0, base), (x0 + size, base)], width=2)
     page.line([(pos(0), base), (pos(0), base - height - 4)])
-    for v in (-40, -20, 0, 20, 40):
-        page.line([(pos(v), base), (pos(v), base + 7)])
+    for v in (-2, -1, 0, 1, 2):
+        page.line([(pos(v * limit * 0.4), base), (pos(v * limit * 0.4), base + 7)])
     return pos
 
 
@@ -131,12 +134,23 @@ def main():
     page.label(570, 494, 400, 28, "answer minus secret (ns)", 17)
     page.line([(pos(24), 186), (pos(44), 186)], width=2.5, arrow=True)
     page.label(pos(34) - 70, 134, 140, 46, "one step\nof the chip", 15)
+    two, late2 = Page("fig_two_sealed_runs"), [late - s for _, s, _, late in second]
+    print("second run, from the last switch: |answer - secret| mean %.1f ns, worst %.1f ns" % (sum(map(abs, late2)) / len(late2), max(map(abs, late2))))
+    answers(two, first)
+    two.label(530, 6, 480, 34, "How far off the answers were", 19)
+    pos = errors(two, err[0], 236, f"First run: {len(err[0]):,} trials,\nreads away from the rise of the host's clock", BLUE, limit=100, share=False)
+    errors(two, late2, 460, f"Second run: {len(late2):,} trials,\nreads close to the rise of the host's clock", GREEN, limit=100, share=False)
+    for v in (-80, -40, 0, 40, 80):
+        two.label(pos(v) - 30, 468, 60, 24, f"{v:+d}" if v else "0", 15)
+    two.label(570, 494, 400, 28, "answer minus secret (ns)", 17)
+    pages = [(OUT, page), (OUT2, two)]
     if "--check" in sys.argv[1:]:
-        same = open(OUT, encoding="utf8").read() == page.xml()
-        print("KNOWN_ANSWER_FIG " + ("PASS: docs/fig/src/fig_known_answer.drawio comes from these logs" if same else "FAIL: the file in docs/fig/src is another one"))
+        same = all(open(o, encoding="utf8").read() == p.xml() for o, p in pages)
+        print("KNOWN_ANSWER_FIG " + ("PASS: both draw.io files in docs/fig/src come from these logs" if same else "FAIL: a file in docs/fig/src is another one"))
         return not same
-    open(OUT, "w", encoding="utf8").write(page.xml())
-    print("wrote docs/fig/src/fig_known_answer.drawio")
+    for o, p in pages:
+        open(o, "w", encoding="utf8").write(p.xml())
+        print("wrote " + os.path.relpath(o, ROOT))
     return 0
 
 

@@ -1,0 +1,84 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/invented.pCV4Nz/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/dev/shm/inv5_tmp/invented.pCV4Nz/test/../src -f sim_build/rtl/cmds.f  /dev/shm/inv5_tmp/invented.pCV4Nz/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /dev/shm/inv5_tmp/invented.pCV4Nz/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /dev/shm/inv5_tmp/invented.pCV4Nz/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /dev/shm/inv5_tmp/invented.pCV4Nz/test/../src/project.v /dev/shm/inv5_tmp/invented.pCV4Nz/test/../src/pe_core.v /dev/shm/inv5_tmp/invented.pCV4Nz/test/../src/pe_pad.v /dev/shm/inv5_tmp/invented.pCV4Nz/test/../src/pe_tickgen.v /dev/shm/inv5_tmp/invented.pCV4Nz/test/../src/pe_hart_regs.v /dev/shm/inv5_tmp/invented.pCV4Nz/test/../src/pe_ffmem.v /dev/shm/inv5_tmp/invented.pCV4Nz/test/../src/pe_rf.v /dev/shm/inv5_tmp/invented.pCV4Nz/test/../src/pe_shm.v /dev/shm/inv5_tmp/invented.pCV4Nz/test/../src/pe_progmem.v /dev/shm/inv5_tmp/invented.pCV4Nz/test/../src/pe_progmem1k.v /dev/shm/inv5_tmp/invented.pCV4Nz/test/../src/pe_fifo.v /dev/shm/inv5_tmp/invented.pCV4Nz/test/../src/pe_capture.v /dev/shm/inv5_tmp/invented.pCV4Nz/test/../src/pe_hostif.v /dev/shm/inv5_tmp/invented.pCV4Nz/test/../src/pe_pel.v /dev/shm/inv5_tmp/invented.pCV4Nz/test/../src/pe_dly.v /dev/shm/inv5_tmp/invented.pCV4Nz/test/../src/pe_dbg.v /dev/shm/inv5_tmp/invented.pCV4Nz/test/../src/pe_mbist.v /dev/shm/inv5_tmp/invented.pCV4Nz/test/../src/pe_mbist_col.v /dev/shm/inv5_tmp/invented.pCV4Nz/test/../src/pe_pblock.v /dev/shm/inv5_tmp/invented.pCV4Nz/test/../src/pe_pulse.v /dev/shm/inv5_tmp/invented.pCV4Nz/test/../src/pe_frule.v /dev/shm/inv5_tmp/invented.pCV4Nz/test/../src/pe_sym.v /dev/shm/inv5_tmp/invented.pCV4Nz/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_dp COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798267699
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_dp.example_1_write_with_urgent_byte (1/14)
+                                                            Section 9, example 1: every level and every byte. R2 to R6, R9, R18, R23.
+   180.00ns WARNING  py.warnings                        /dev/shm/inv5_tmp/invented.pCV4Nz/test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/inv5_tmp/invented.pCV4Nz/test/../firmware/inv_dp.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_dp.pe sha256=9c5236e5863f319c words=414 defines=0
+1999780.00ns WARNING  py.warnings                        /dev/shm/inv5_tmp/invented.pCV4Nz/test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/inv5_tmp/invented.pCV4Nz/test/../firmware/inv_dp_core1.pe' mode='r' encoding='utf8'>
+                                                           words, labels = assemble(open(path, encoding="utf8").read(), None)
+1999780.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_dp_core1.pe sha256=f116fdaf83947094 words=9 defines=0
+6514980.00ns INFO     cocotb.regression                  test_inv_dp.example_1_write_with_urgent_byte passed
+6514980.00ns INFO     cocotb.regression                  running test_inv_dp.example_2_ask_with_urgent_byte (2/14)
+                                                             Section 9, example 2: every level and every byte. R2 to R6, R11, R19, R23.
+14756380.00ns INFO     cocotb.regression                  test_inv_dp.example_2_ask_with_urgent_byte passed
+14756380.00ns INFO     cocotb.regression                  running test_inv_dp.released_from_reset_on (3/14)
+                                                              R1 from the reset on, at rest and after an answer, which is never repeated (neither are those of the two examples); R10.
+20627780.00ns INFO     cocotb.regression                  test_inv_dp.released_from_reset_on passed
+20627780.00ns INFO     cocotb.regression                  running test_inv_dp.ends_of_the_partner_times (4/14)
+                                                              R7, R8: both ends of the bit time with both ends of the low gap, pauses of 0 to 3 T, every change 1 us off to the worst
+36725580.00ns INFO     cocotb.regression                  test_inv_dp.ends_of_the_partner_times passed
+36725580.00ns INFO     cocotb.regression                  running test_inv_dp.longest_frames (5/14)
+                                                              R9 with N = 64 at the highest speed, while the computer gives an answer of 64 bytes; R11 with these 64 bytes, while the
+90551620.00ns INFO     cocotb.regression                  test_inv_dp.longest_frames passed
+90551620.00ns INFO     cocotb.regression                  running test_inv_dp.answer_store (6/14)
+                                                              R11, R12, R21: a second L waits for the end of the first DATA frame and holds back everything behind it, a U and a wrong
+105251140.00ns INFO     cocotb.regression                  test_inv_dp.answer_store passed
+105251140.00ns INFO     cocotb.regression                  running test_inv_dp.urgent_bytes (7/14)
+                                                               R18: urgent bytes at every allowed place of a WRITE. R20: a waiting urgent byte changes no ACK. R19: it goes right behind the
+119424940.01ns INFO     cocotb.regression                  test_inv_dp.urgent_bytes passed
+119424940.01ns INFO     cocotb.regression                  running test_inv_dp.wrong_check_and_missing_end (8/14)
+                                                               R13: each of the 12 bits of the check wrong, an urgent character in the place of the check, a wrong check behind an urgent
+150881140.01ns INFO     cocotb.regression                  test_inv_dp.wrong_check_and_missing_end passed
+150881140.01ns INFO     cocotb.regression                  running test_inv_dp.low_gap_inside_a_frame (9/14)
+                                                               R15: a low gap inside each kind of character, right behind one and later, in the mark and in the preamble; each time the frame
+164975940.01ns INFO     cocotb.regression                  test_inv_dp.low_gap_inside_a_frame passed
+164975940.01ns INFO     cocotb.regression                  running test_inv_dp.bad_characters (10/14)
+                                                               R16 and the other causes of code 03: the stop bit 0 in each kind of character; the start bit 1 at its look; A and B equal, both
+201539140.01ns INFO     cocotb.regression                  test_inv_dp.bad_characters passed
+201539140.01ns INFO     cocotb.regression                  running test_inv_dp.bad_header (11/14)
+                                                               R17 and the other causes of code 04: all 30 types that are not 1 or 2, N above 64 (no W), ASK with N not 0.
+228563140.01ns INFO     cocotb.regression                  test_inv_dp.bad_header passed
+228563140.01ns INFO     cocotb.regression                  running test_inv_dp.bad_preamble (12/14)
+                                                               Code 05: each of the edges 1 to 7 and the header's start edge too early and too late after the change before it; M too short
+245959740.01ns INFO     cocotb.regression                  test_inv_dp.bad_preamble passed
+245959740.01ns INFO     cocotb.regression                  running test_inv_dp.wrong_commands_and_slow_computer (13/14)
+                                                               R22 and the other causes of code 06: each first byte that is not 4C or 55, n = 0 and n above 64; what follows is read as new
+265066540.01ns INFO     cocotb.regression                  test_inv_dp.wrong_commands_and_slow_computer passed
+265066540.01ns INFO     cocotb.regression                  running test_inv_dp.random_frames (14/14)
+                                                               24 frames with random contents and random times inside the allowed ranges: 4 good writes, 16 frames broken in a random place, 4
+315088940.01ns INFO     cocotb.regression                  test_inv_dp.random_frames passed
+315088940.01ns INFO     cocotb.regression                  ******************************************************************************************************
+                                                           ** TEST                                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                           ******************************************************************************************************
+                                                           ** test_inv_dp.example_1_write_with_urgent_byte   PASS     6514980.00        1141.45       5707.65  **
+                                                           ** test_inv_dp.example_2_ask_with_urgent_byte     PASS     8241400.00         534.49      15419.06  **
+                                                           ** test_inv_dp.released_from_reset_on             PASS     5871400.00          96.20      61033.29  **
+                                                           ** test_inv_dp.ends_of_the_partner_times          PASS    16097800.00         301.78      53342.58  **
+                                                           ** test_inv_dp.longest_frames                     PASS    53826040.00        1302.42      41327.80  **
+                                                           ** test_inv_dp.answer_store                       PASS    14699520.00         236.06      62270.09  **
+                                                           ** test_inv_dp.urgent_bytes                       PASS    14173800.00         283.67      49965.65  **
+                                                           ** test_inv_dp.wrong_check_and_missing_end        PASS    31456200.00         551.32      57056.07  **
+                                                           ** test_inv_dp.low_gap_inside_a_frame             PASS    14094800.00         233.12      60460.91  **
+                                                           ** test_inv_dp.bad_characters                     PASS    36563200.00         686.71      53243.90  **
+                                                           ** test_inv_dp.bad_header                         PASS    27024000.00         576.42      46882.62  **
+                                                           ** test_inv_dp.bad_preamble                       PASS    17396600.00         278.63      62436.57  **
+                                                           ** test_inv_dp.wrong_commands_and_slow_computer   PASS    19106800.00         393.81      48517.38  **
+                                                           ** test_inv_dp.random_frames                      PASS    50022400.00        1193.14      41924.95  **
+                                                           ******************************************************************************************************
+                                                           ** TESTS=14 PASS=14 FAIL=0 SKIP=0                        315088940.01        7809.27      40348.07  **
+                                                           ******************************************************************************************************
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/invented.pCV4Nz/test' 나감

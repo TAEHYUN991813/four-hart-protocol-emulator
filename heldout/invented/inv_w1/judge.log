@@ -1,0 +1,67 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/invented.bxC3M3/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/dev/shm/inv5_tmp/invented.bxC3M3/test/../src -f sim_build/rtl/cmds.f  /dev/shm/inv5_tmp/invented.bxC3M3/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /dev/shm/inv5_tmp/invented.bxC3M3/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /dev/shm/inv5_tmp/invented.bxC3M3/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /dev/shm/inv5_tmp/invented.bxC3M3/test/../src/project.v /dev/shm/inv5_tmp/invented.bxC3M3/test/../src/pe_core.v /dev/shm/inv5_tmp/invented.bxC3M3/test/../src/pe_pad.v /dev/shm/inv5_tmp/invented.bxC3M3/test/../src/pe_tickgen.v /dev/shm/inv5_tmp/invented.bxC3M3/test/../src/pe_hart_regs.v /dev/shm/inv5_tmp/invented.bxC3M3/test/../src/pe_ffmem.v /dev/shm/inv5_tmp/invented.bxC3M3/test/../src/pe_rf.v /dev/shm/inv5_tmp/invented.bxC3M3/test/../src/pe_shm.v /dev/shm/inv5_tmp/invented.bxC3M3/test/../src/pe_progmem.v /dev/shm/inv5_tmp/invented.bxC3M3/test/../src/pe_progmem1k.v /dev/shm/inv5_tmp/invented.bxC3M3/test/../src/pe_fifo.v /dev/shm/inv5_tmp/invented.bxC3M3/test/../src/pe_capture.v /dev/shm/inv5_tmp/invented.bxC3M3/test/../src/pe_hostif.v /dev/shm/inv5_tmp/invented.bxC3M3/test/../src/pe_pel.v /dev/shm/inv5_tmp/invented.bxC3M3/test/../src/pe_dly.v /dev/shm/inv5_tmp/invented.bxC3M3/test/../src/pe_dbg.v /dev/shm/inv5_tmp/invented.bxC3M3/test/../src/pe_mbist.v /dev/shm/inv5_tmp/invented.bxC3M3/test/../src/pe_mbist_col.v /dev/shm/inv5_tmp/invented.bxC3M3/test/../src/pe_pblock.v /dev/shm/inv5_tmp/invented.bxC3M3/test/../src/pe_pulse.v /dev/shm/inv5_tmp/invented.bxC3M3/test/../src/pe_frule.v /dev/shm/inv5_tmp/invented.bxC3M3/test/../src/pe_sym.v /dev/shm/inv5_tmp/invented.bxC3M3/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_w1 COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798266914
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_w1.t01_example_1 (1/14)
+   180.00ns WARNING  py.warnings                        /dev/shm/inv5_tmp/invented.bxC3M3/test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/inv5_tmp/invented.bxC3M3/test/../firmware/inv_w1.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_w1.pe sha256=ff8998b8627e2fcb words=307 defines=0
+6357780.00ns INFO     cocotb.regression                  test_inv_w1.t01_example_1 passed
+6357780.00ns INFO     cocotb.regression                  running test_inv_w1.t02_example_2 (2/14)
+15934780.00ns INFO     cocotb.regression                  test_inv_w1.t02_example_2 passed
+15934780.00ns INFO     cocotb.regression                  running test_inv_w1.t03_starts (3/14)
+24307780.00ns INFO     cocotb.regression                  test_inv_w1.t03_starts passed
+24307780.00ns INFO     cocotb.regression                  running test_inv_w1.t04_slow_computer (4/14)
+35014620.00ns INFO     cocotb.regression                  test_inv_w1.t04_slow_computer passed
+35014620.00ns INFO     cocotb.regression                  running test_inv_w1.t05_bad_commands (5/14)
+49918420.00ns INFO     cocotb.regression                  test_inv_w1.t05_bad_commands passed
+49918420.00ns INFO     cocotb.regression                  running test_inv_w1.t06_random_frames (6/14)
+96286020.00ns INFO     cocotb.regression                  test_inv_w1.t06_random_frames passed
+96286020.00ns INFO     cocotb.regression                  running test_inv_w1.t07_longest (7/14)
+148230140.01ns INFO     cocotb.regression                  test_inv_w1.t07_longest passed
+148230140.01ns INFO     cocotb.regression                  running test_inv_w1.t08_lost_starts (8/14)
+161969140.01ns INFO     cocotb.regression                  test_inv_w1.t08_lost_starts passed
+161969140.01ns INFO     cocotb.regression                  running test_inv_w1.t09_wrong_partner_frames (9/14)
+182469140.01ns INFO     cocotb.regression                  test_inv_w1.t09_wrong_partner_frames passed
+182469140.01ns INFO     cocotb.regression                  running test_inv_w1.t10_bad_formats (10/14)
+220081740.01ns INFO     cocotb.regression                  test_inv_w1.t10_bad_formats passed
+220081740.01ns INFO     cocotb.regression                  running test_inv_w1.t11_wrong_answers (11/14)
+247039140.01ns INFO     cocotb.regression                  test_inv_w1.t11_wrong_answers passed
+247039140.01ns INFO     cocotb.regression                  running test_inv_w1.t12_late_answers (12/14)
+257347940.01ns INFO     cocotb.regression                  test_inv_w1.t12_late_answers passed
+257347940.01ns INFO     cocotb.regression                  running test_inv_w1.t13_conflicts (13/14)
+277766740.01ns INFO     cocotb.regression                  test_inv_w1.t13_conflicts passed
+277766740.01ns INFO     cocotb.regression                  running test_inv_w1.t14_stuck_wire (14/14)
+384109540.01ns INFO     cocotb.regression                  test_inv_w1.t14_stuck_wire passed
+384109540.01ns INFO     cocotb.regression                  **********************************************************************************************
+                                                           ** TEST                                  STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                           **********************************************************************************************
+                                                           ** test_inv_w1.t01_example_1              PASS     6357780.00        1729.53       3676.01  **
+                                                           ** test_inv_w1.t02_example_2              PASS     9577000.00         545.89      17543.92  **
+                                                           ** test_inv_w1.t03_starts                 PASS     8373000.00         336.51      24882.21  **
+                                                           ** test_inv_w1.t04_slow_computer          PASS    10706840.00         350.28      30566.27  **
+                                                           ** test_inv_w1.t05_bad_commands           PASS    14903800.00         327.25      45542.11  **
+                                                           ** test_inv_w1.t06_random_frames          PASS    46367600.00         679.28      68260.27  **
+                                                           ** test_inv_w1.t07_longest                PASS    51944120.00         873.21      59486.72  **
+                                                           ** test_inv_w1.t08_lost_starts            PASS    13739000.00         178.32      77044.83  **
+                                                           ** test_inv_w1.t09_wrong_partner_frames   PASS    20500000.00         359.85      56967.71  **
+                                                           ** test_inv_w1.t10_bad_formats            PASS    37612600.00         676.31      55614.20  **
+                                                           ** test_inv_w1.t11_wrong_answers          PASS    26957400.00         377.25      71457.35  **
+                                                           ** test_inv_w1.t12_late_answers           PASS    10308800.00         128.79      80043.27  **
+                                                           ** test_inv_w1.t13_conflicts              PASS    20418800.00         364.19      56066.48  **
+                                                           ** test_inv_w1.t14_stuck_wire             PASS   106342800.00        1983.60      53611.01  **
+                                                           **********************************************************************************************
+                                                           ** TESTS=14 PASS=14 FAIL=0 SKIP=0                384109540.01        8910.29      43108.55  **
+                                                           **********************************************************************************************
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/invented.bxC3M3/test' 나감

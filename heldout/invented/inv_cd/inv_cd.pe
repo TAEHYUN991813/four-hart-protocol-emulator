@@ -1,0 +1,231 @@
+; 지어낸 버스 inv_cd 의 노드 펌웨어: 컴퓨터의 명령대로 요청 프레임을 보내고, ready 뒤의 답 프레임을 읽어 검사한 뒤 보고
+; Pins: P0 = CLK (always driven), P1 = DATA (driven low or released, never high). Core 0, hart 0 only.
+; Times are in ticks of 40 ns; "section", R and S are those of the specification (frozen/spec.md).
+.equ CLK, 0
+.equ DATA, 1
+.equ HALF, 31           ; half a bit, 1240 ns: CLK low 1240 ns, fall to fall 2480 ns
+.equ LEAD, 12           ; delay that puts the change of DATA 16 ticks (640 ns) before the fall
+.equ REL, 13            ; delay that puts the release of DATA 16 ticks (640 ns) after R
+.equ HOLD, 32           ; fault 02: half bits that the last pulse is low, 39.7 us
+.equ QUIET, 3750        ; 150 us; with FREE behind it 201 us since the last rise
+.equ FREE, 1275         ; 51 us of unbroken high on DATA
+.equ TEN, 250           ; 10 us: from R to the watch for the ready, and from the ready to the turn pulse
+.equ WATCH, 2500        ; 100 us: the watch ends at R + 110 us
+.equ LOOK, 170          ; the end of the answer is looked at at S + 7 us
+.equ GOOD, 100          ; 4 us more: no report before S + 10 us
+.equ TAPS, 0x48         ; stages 7 and 4 of the shift register, with stage 1 in bit 0
+.equ FAULT, 0           ; data memory: the fault of the command in work, 0 for none
+.equ FRAME, 0xA0        ; data memory: HDR, LEN, payload as on the wire, CHK; 67 bytes at most
+.equ COUNT, 0x61        ; 1 - FRAME: turns the address of CHK into the number of bytes, LEN + 3
+
+        high CLK
+        rel DATA
+
+; ---- take a command (section 10). r4 = SEED, r3 = LEN, r6 = FAULT; r1 stays FF while every field is right
+next:   ldi r5, 9               ; the report of a bad command
+        ldi r1, 0xFF
+        ldi r6, 0
+        rxb r0
+        cmpi r0, 1
+        jz fields
+        cmpi r0, 2
+        jnz status              ; any other first byte is a whole command
+        rxb r6
+        mov r0, r6
+        addi r0, -1             ; FAULT 1 to 3 becomes 0 to 2
+        cmpi r0, 3              ; C = 1: right
+        rlc r1
+fields: rxb r4
+        cmpi r4, 0x80
+        rlc r1
+        rxb r3
+        cmpi r3, 65
+        rlc r1
+        cmpi r1, 0xFF
+        jz build
+        test r3, r3             ; a wrong field: the data bytes are taken all the same
+        jz status
+drop:   rxb r0
+        djnz r3, drop
+        jmp status
+
+; ---- build the frame while the data comes in (sections 3 and 4). r2 = address, r4 = CHK, r5 = shift register
+build:  st r6, FAULT
+        ldi r2, FRAME
+        st r4, [r2]             ; HDR = SEED; CHK and the shift register start from it
+        mov r5, r4
+        addi r2, 1
+        st r3, [r2]
+        xor r4, r3
+        addi r2, 1
+        ldi r7, TAPS
+        test r3, r3
+        jz check
+load:   rxb r0
+        call mix
+        st r0, [r2]
+        xor r4, r0
+        addi r2, 1
+        djnz r3, load
+check:  ld r6, FAULT
+        cmpi r6, 1
+        jnz check1
+        xor r4, r6              ; fault 01: CHK xor 01
+check1: st r4, [r2]
+        mov r3, r2
+        addi r3, COUNT
+        ldi r2, FRAME
+        ldi r4, 1
+        cmpi r6, 3
+        jnz wait
+        ldi r4, 2               ; fault 03: the first pulse is low for two half bits
+
+; ---- wait until the line is free (section 9). The last rise is older than the end of the command
+wait:   tset QUIET
+        twait
+line:   tset FREE
+        waitp.to DATA, 0
+        jnz line                ; Z = 0: DATA is low or fell in this time
+
+; ---- send the request (sections 2, 5 and 8). r0 = byte, r1 = its bits left, r3 = bytes left, r4 = half bits of low
+        tset HALF               ; as if CLK had risen: "first" is four ticks behind it, as in the loop
+        ld r0, [r2]
+        ldi r1, 9
+        jmp first
+more:   cmpi r1, 1
+        jnz bit
+        par r0                  ; one bit left: r0 has turned round once, its parity goes into bit 0
+        rlc r0
+bit:    twait                   ; CLK is low for r4 half bits
+        djnz r4, bit
+        high CLK
+        ldi r4, 1
+first:  ldi r7, LEAD
+wait1:  djnz r7, wait1
+        shout.lsb.od r0, DATA
+        twait
+        nop                     ; the fall comes two ticks after its twait, as the rise does
+        low CLK
+        djnz r1, more
+        addi r2, 1              ; the byte and its parity bit are out
+        ld r0, [r2]
+        ldi r1, 9
+        djnz r3, bit
+        cmpi r6, 2              ; that was the last fall
+        jnz last
+        ldi r4, HOLD            ; fault 02: CLK stays low for 40 us
+last:   twait
+        djnz r4, last
+        high CLK                ; R
+        tset TEN
+        ldi r7, REL
+wait2:  djnz r7, wait2
+        rel DATA
+        twait
+
+; ---- wait for the ready (section 6)
+        tset WATCH
+        waitp.to DATA, 0
+        jz silent
+        test r6, r6
+        jz answer
+        ldi r5, 8               ; ready to a faulty request: no clock
+        jmp status
+silent: ldi r5, 1
+        test r6, r6
+        jz status
+        ldi r5, 7
+status: txb r5
+        jmp next
+
+; ---- clock the answer (section 6). r0 = byte, r1 = its bits left, r2 = address, r3 = bytes left, r4 = xor of all bytes,
+;      r5 = 02 or 03 as soon as one of them is due, r7 = parity bit
+answer: tset TEN
+        ldi r2, FRAME
+        ldi r3, 3               ; HDR, LEN and CHK; LEN adds the payload
+        ldi r4, 0
+        ldi r5, 0
+        twait
+        tset HALF
+        low CLK                 ; the turn pulse carries no bit
+        twait
+        high CLK
+byte:   ldi r1, 8
+        ldi r7, 0
+take:   twait
+        low CLK
+        shin.lsb r0, DATA
+        twait
+        high CLK
+        djnz r1, take
+        twait
+        low CLK
+        shin.lsb r7, DATA
+        xor r7, r0
+        par r7                  ; C = 1: the nine bits hold an odd number of ones
+        jnc even
+        test r5, r5
+        jnz even                ; 02 stays
+        ldi r5, 3
+even:   st r0, [r2]
+        xor r4, r0
+        addi r2, 1
+        twait
+        high CLK
+        cmpi r2, FRAME+2
+        jnz last1               ; this byte was not LEN
+        cmpi r0, 65
+        jc fits
+        ldi r5, 2               ; LEN above 64: only CHK follows
+        ldi r0, 0
+fits:   add r3, r0
+last1:  djnz r3, byte
+
+; ---- judge the answer (section 7), first error first. The last rise was S
+        tset LOOK
+        twait
+        shin.lsb r7, DATA       ; bit 7 of r7: DATA at the end
+        tset GOOD
+        twait
+        test r5, r5
+        jnz status              ; 02 or 03
+        ldi r5, 4
+        test r4, r4
+        jnz status              ; CHK does not fit
+        ldi r5, 5
+        ldi r2, FRAME
+        ld r0, [r2]
+        cmpi r0, 0x80
+        jc status               ; HDR bit 7 is 0
+        ldi r5, 6
+        cmpi r7, 0x80
+        jc status               ; missing end
+
+; ---- report a good answer: 00, LEN, payload without the mixing
+        txb r4                  ; 00: the xor of all bytes
+        mov r5, r0              ; the shift register starts from HDR again
+        addi r2, 1
+        ld r3, [r2]
+        txb r3
+        ldi r7, TAPS
+        test r3, r3
+        jz next
+give:   addi r2, 1
+        ld r0, [r2]
+        call mix
+        txb r0
+        djnz r3, give
+        jmp next
+
+; ---- r0 = r0 xor the next eight bits of stage 7 (section 4), for both directions
+;      r5 = shift register, stage 1 in bit 0 to stage 7 in bit 6; bit 7 is the stage 7 of the step before. r7 = TAPS; uses r1, r6
+mix:    ldi r1, 8
+step:   par r5, r7              ; C = stage 7 xor stage 4
+        rlc r5                  ; every stage moves up by one, C goes into stage 1; C = stage 7 of the step before
+        rrc r6
+        djnz r1, step
+        mov r1, r5
+        shl r1                  ; C = stage 7 of the last step
+        rrc r6                  ; r6 = the eight bits, the first one in bit 0
+        xor r0, r6
+        ret

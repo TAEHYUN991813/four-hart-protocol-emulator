@@ -8,7 +8,11 @@ Here the chip runs in an FPGA at its 50 MHz, joined to hardware that was not mad
 | [The same search on I2C](#the-same-search-on-i2c) | the I2C controller built into a Zynq chip, run by its maker's driver | 7,200 searches at 72 clock speeds; the early end was each time within one step (20 ns) of what the host found by itself |
 | [Another I2C host, over real wires](#another-i2c-host-over-real-wires) | the I2C controller of the STM32G474 | 2,880 searches: 2,863 within one step of the host's own sweep, the other 17 within two |
 | [CAN, where the other side needs no program](#on-can-the-other-side-needs-no-program) | the CAN controller built into the Zynq chip, run by its maker's driver | 7,200 searches, each within 56 ns of the read moment set in the controller |
-| [Judged by hardware that is not ours](#judged-by-hardware-that-is-not-ours) | the serial, CAN, I2C, SPI, CRC and timer units of the STM32G474 | eleven protocols, 55 settings: the units found no error; in 22 control runs they noticed what was wrong on purpose |
+| [An SD card, with no program of ours on the host](#an-sd-card-with-no-program-of-ours-on-the-host) | an STM32G474 running Zephyr's SD driver, FAT and file shell, unchanged | from the blocks that the driver read again, at 0.664, 1.328 and 2.656 MHz: both ends within 1 clock (20 ns) of those found with our own host program; every byte of the files right |
+| [A device that sets its reply to its host](../../evidence/board_selftune_c16c4d8b_20261226/README.md) | the SPI unit of the STM32G474; during the search our program there sends back what it read | the program that waits for the falling clock edge was right at 1.125 MHz, not always right at 2.25 MHz and wrong at 3.0 and 4.5 MHz; the one that measured its host first was right at 1.125, 2.25, 3.0, 4.5, 5.0 and 5.5 MHz, 202,000 reads each at 1.125, 2.25 and 3.0 MHz and 2,000 at the others |
+| [Judged by hardware that is not ours](#judged-by-hardware-that-is-not-ours) | the serial, CAN, I2C, SPI, CRC and timer units of the STM32G474 | eleven protocols, nine of them in both directions, 55 settings: the units found no error; in 22 control runs they noticed what was wrong on purpose |
+| [Two protocols that the chip only received](#two-protocols-that-the-chip-only-received) | the trace unit and the SAI audio unit of the STM32G474, which send | SWO and I2S, 14 settings: no error; in 7 control runs the error showed |
+| [Protocols from the lottery, and PS/2](#protocols-from-the-lottery-and-ps2) | the UART, SPI, timer and DMA units of the STM32G474, and public code run unchanged on it or on the PC | M-Bus, SeaTalk 1, DS1302, HDQ, PlayStation pad and PS/2: every row passed; every control noticed |
 | [Setups and screens of earlier versions](#setups-and-screens-of-earlier-versions) | a PC over USB, a KD240 board over CAN, a PC network card over 10BASE-T, an STM32 over SWD and SPI | pictures of the wiring, and of the signals as the FPGA saw them |
 
 The other board runs are in [section 9 of verification.md](../verification.md#9-fpga-boards), and the wiring of the bench is in [wiring.md](wiring.md).
@@ -34,6 +38,7 @@ The rule, the limit and the files were registered and time-stamped before the fi
 - All 9,388 true seals fit: both ends were within 2.5 clocks (50 ns) of the expected line. All 612 false seals were noticed.
 - The slope, fitted over all trials against the settings actually used, is 1.00032 at the upper end and 0.99863 at the lower end (1 means one for one).
 - The read instant estimated from the chip's answer differs from the hidden one by 5.7 ns on average (mean absolute difference) and by 29 ns at most. The chip moves its edge in steps of one clock (20 ns), so most of this difference comes from rounding to that step.
+- One search in numbers, the first of the 10,000: the latest change that was still read right came 56 steps, or 1,120 ns, after the fall of the host's clock. The change takes up to 119 ns to arrive, so the host reads 1,239 ns after the fall. Then the host opened its record: 1,236 ns.
 
 What this does not show:
 
@@ -47,6 +52,14 @@ Evidence: [`evidence/board_known_answer_c16c4d8b_20261225`](../../evidence/board
 ### The same test without the launcher
 
 The launcher is not what makes this possible. Later the same day two chip firmwares took turns against the same host, 5,000 sealed trials each: the one above, which places its reply edge with the predictive launcher on one hart, and one without any launcher instruction, which counts clocks from the host's earlier clock edge on two harts. The first was right in 5,000 of 5,000 trials, the second in 5,000 of 5,000. The read instant was off by 5.6 ns on average with the launcher and by 5.4 ns without it; the rule, stamped before the run, counts that as the same, and it was the outcome we had predicted. [What the launcher does give](../overview.md#with-and-without-the-launcher) is a shorter program: with it one hart and 274 words do what took two harts and 751 words here. Evidence: [`evidence/board_launcher_compare_c16c4d8b_20261225`](../../evidence/board_launcher_compare_c16c4d8b_20261225).
+
+### The same test while three other harts run
+
+On 2026-12-26 the sealed test ran again with all four harts of the chip busy: hart 0 searched as above, hart 1 sent UART bytes, hart 2 ran an I2C controller and hart 3 an I2C target that answers it on the same two lines. Before that, in the same session, the search ran alone with the sealed image. The search found both ends within one clock of its run alone in all 64 open settings, and the sealed test's judge said `KA_JUDGE AGREES`: 9,322 of 9,322 true seals fit, 678 of 678 false ones were noticed. The chip's own capture memory recorded P4 to P7 at the start and at the end of that run, and in short runs of each side alone: every edge of each UART frame and I2C transaction came at the clock that a simulation of the same commands predicted, and a control with one more instruction in the target moved its ACK edges and nothing else. In 43,301 rounds during the sealed trials every I2C reply was right.
+
+What this does not show: P4 to P7 are not on any pin of the board: they were seen only by the chip's capture memory, so no device of another maker took part. Nobody received the UART, and the I2C partner is hart 3 of the same chip. The target's delay input was tied to 0, because on this board it is the host's MOSI. One board, one host; the chip is the submitted design in an FPGA, not silicon. The rules and the prediction were time-stamped before the run.
+
+Evidence: [`evidence/board_search_beside_c16c4d8b_20261226`](../../evidence/board_search_beside_c16c4d8b_20261226/summary.md).
 
 ## The same search on I2C
 
@@ -95,11 +108,31 @@ On SPI and I2C a small program on the host sends back what it read. CAN has this
 
 Finding a CAN node's read point from outside is not new ([related work](../novelty.md#related-work)). Evidence: [`evidence/board_can_sp_27f8cb46_20261225`](../../evidence/board_can_sp_27f8cb46_20261225). Firmware, simulation and board program: [`fpga/zcu104_demo/can_auto`](../../fpga/zcu104_demo/can_auto/README.md).
 
+## An SD card, with no program of ours on the host
+
+On SPI and I2C the host usually runs a small program of ours that sends back what it read. An SD card on SPI can do without it. Zephyr's SD driver checks the check sum of every block that it reads. When it is wrong, the driver logs "Bad data CRC" and asks for the same block again. So the next command tells the card whether the block was read right, as on CAN.
+
+On 2026-12-26 the chip, in an FPGA, played an SD card with a FAT volume and two files. The host was an STM32G474 with Zephyr v4.5.1: its SD driver, its FAT file system and its file shell, not one line changed. The PC typed the shell's commands. The card sent some blocks with every change of its reply moved by a trial offset, and watched which blocks were asked for again. In the rows `truth` our own host program ran over the same wires instead and sent back what it read; that gives the range to compare with.
+
+| SPI clock | Range found by the card | Range found with our host program | Blocks of the search | Blocks after it, read again | Verdict |
+|---|---|---|---|---|---|
+| 0.664 MHz | -39 to 30 | -39 to 31 | 29 | 982, 0 | PASS |
+| 1.328 MHz | -21 to 11 | -21 to 12 | 22 | 989, 0 | PASS |
+| 2.656 MHz | -11 to 3 | -11 to 3 | 18 | 993, 0 | PASS |
+
+Offsets are chip clocks of 20 ns from the falling clock edge; negative is before it. In every row of the search the files were right in every byte, and after the search 2,964 blocks went out in the middle of the range and none was asked for again. An ordinary card, which answers after the clock falls, worked at 0.664 and 1.328 MHz and could not be used at 2.656 MHz. A card that moved its blocks 320 ns later than it believed was refused each time. One block sent once with a wrong check sum was asked for again once. The program is made for a host that reads a block in one piece, as this one does. With a host that waits 100 ns after each byte, 4 of 60 simulated blocks reached the reader with wrong data ([limits](../../evidence/board_sdcard_c16c4d8b_20261226/summary.md#what-this-run-does-not-show)).
+
+**Two limits.** The driver writes `<err> sdhc_spi: Bad data CRC` on the console for each repeat, so a reader of the log sees the search; no command fails and no byte is wrong. The card can be mounted at 2.656 MHz because its ordinary answers come after the rising clock edge there, not because of the search, which moves only the data of the blocks of `DATA.BIN`.
+
+**What it does not show.** One host, one driver, one set of wires. The host has to switch the check sums on (CMD59) and repeat a wrong block. The card was read only. The chip is the submitted design in an FPGA, not silicon. The rows, the rules and the files were time-stamped before the run.
+
+Tuning, on the host's side, the moment at which a host reads a card is known (TI's application report SPRACT9; a thread of the Parallax forums). We did not find an example of a device that finds it. Evidence: [`evidence/board_sdcard_c16c4d8b_20261226`](../../evidence/board_sdcard_c16c4d8b_20261226/summary.md).
+
 ## Judged by hardware that is not ours
 
-![Ten programs of the chip, each beside the unit of a microcontroller that it talks to and what this unit checks in hardware: UART, Modbus and DMX512 with the serial unit, LIN and smart card with its special modes, CAN with the CAN unit, I2C and SMBus with the I2C unit, SPI with the SPI unit, encoder signals with a counter, a servo pulse with a timer.](fig_units_en.png)
+![Twelve programs of the chip, each beside the unit of a microcontroller that it talks to and what this unit checks in hardware or sends: UART, Modbus and DMX512 with the serial unit, LIN and smart card with its special modes, CAN with the CAN unit, I2C and SMBus with the I2C unit, SPI with the SPI unit, I2S from the SAI unit, which sends clock, word select and data, SWO from the trace unit on PB3, encoder signals with a counter, a servo pulse with a timer.](fig_units_en.png)
 
-*One program of the chip at a time. At the other end of the wires is a hardware unit that finds errors by itself.*
+*One program of the chip at a time. At the other end of the wires is a hardware unit that finds errors by itself or, for SWO and I2S, sends.*
 
 A test bench that we write can share a mistake with the program that we write. The hardware units of a microcontroller cannot: another company made them, and they raise a flag when a parity bit, a CRC or an acknowledge is wrong. On 2026-12-26 the submitted design, loaded into an FPGA (bitstream `c16c4d8b`), ran one program after another against the units of an STM32G474. Our own program there starts the units and reads their flags. It also checks what no unit checks: the data, the checksum of LIN, the 512 values of a DMX512 packet. The Protocol Block in the table is the chip's helper for moving, coding and checking bits.
 
@@ -123,6 +156,8 @@ A test bench that we write can share a mistake with the program that we write. T
 
 In 22 more runs something was wrong on purpose: a planted error, two sides set differently, or, on a full CAN bus, the program that never competes for the bus. It showed each time.
 
+**Eight hours, and five rows that failed.** The list then ran ten times in a row, for 8.3 hours, each time with new data: 184 million UART characters, 351,000 CAN frames, 649,600 SPI transfers, 70,000 I2C and 110,000 SMBus messages. Of 550 rows five had errors, in two of the ten rounds: some of what the chip sent as UART or as SPI controller did not arrive, or arrived wrong ([what we know](../../evidence/board_g474_soak_c16c4d8b_20261226/summary.md#the-rows-that-failed)). Later tests point to our test bench, not to the chip: a second board on the same wires can pull a line low ([measured](../../evidence/board_line_voltage_c16c4d8b_20261226/summary.md)), and our program on the microcontroller stopped waiting for one late byte. This run did not record the voltage, so neither is proved. A second run, with both likely causes removed, began on 2026-12-26; its result will be told here, whatever it is. What was wrong on purpose showed in all 220 control runs.
+
 **A limit that only the real controller showed.** On a CAN bus without a pause both sides often start together, and the lower identifier has to win. In these contests the chip lost 913, 2,410 and 1,062 times at 125, 250 and 500 kbit/s, and it won at least 248, 175 and 303 times. The lower identifier won each time: the microcontroller checked that for the frames of the chip, and our host for the losses that it saw. Our CAN program could not do this: when the other side started first, it gave way and sent later. Nothing was lost, but the standard lets both start together. The rows with a full bus therefore run a changed copy of it ([how](../can.md#a-node-that-starts-first-2026-12-26)). The chip did not change.
 
 **What these wires cannot do.** The speeds of the SPI device are those that had worked before this run. At 2.25 MHz the microcontroller read the answers of the program one bit late; in simulation its limit is 2.27 MHz. At 4.5 MHz some answers of the Protocol Block were wrong in two of the four clock modes; an earlier version of it, with direct wires instead of 220 Ohm in each line, was right at 9 MHz in mode 3 ([record](../pblock.md)). The three pins of our FPGA that we measured are also weak: they raise a line to about 1.4 V only, and a pull-up resistor has to do the rest ([measurement](../../evidence/board_pin_drive_c16c4d8b_20261226/summary.md)). Two lines have one, so the chip can drive only these two, and an SPI controller drives three. Here it sent its clock and its data, and no select. The serial unit of the microcontroller took one bit with each clock, and a timer with a DMA channel sent the reply bits. So the submitted version, as SPI controller, has not met a real SPI unit. An earlier version did: in November its shift unit, the first form of the Protocol Block, clocked the SPI unit of an STM32G474 at 12.5 MHz over wires. In 24 hours it read 12 of 1,589,702 transfers wrong, all within 190 s; the cause is not found ([record](../overview.md#spi-the-shift-unit-against-an-stm32g474-at-125-mhz)).
@@ -130,6 +165,41 @@ In 22 more runs something was wrong on purpose: a planted error, two sides set d
 The rows, their amounts and the rules were time-stamped before the run, and the seeds of the data came from a hash. One of the rules was wrong, so the registered verdict is FAIL, for one of the 22 runs with something wrong on purpose ([why](../../evidence/board_g474_units_c16c4d8b_20261226/summary.md#the-row-that-failed)). With this rule corrected, a second script, which shares no code with the judge, says the same as the judge for every row.
 
 Evidence: [`evidence/board_g474_units_c16c4d8b_20261226`](../../evidence/board_g474_units_c16c4d8b_20261226/summary.md).
+
+### Two protocols that the chip only received
+
+On 2026-12-26 the same bitstream ran two more programs of the chip: `swo.pe` and `i2s.pe` of `firmware/`, with their pin numbers changed. Here the units of the STM32G474 send, and the chip only receives. Its ITM and TPIU trace units put SWO on pin PB3, as NRZ (UART) or Manchester code; a debugger normally reads this line. Its SAI1 audio unit is the I2S controller: it makes the bit clock, the word select and the data, and the chip is the target receiver. The board computer compares what the chip received with the numbers that the microcontroller sent.
+
+| The chip as | Speed | The unit that sends | Program of the chip | Settings | Amount | Wrong |
+|---|---|---|---|---:|---|---:|
+| SWO receiver, NRZ (UART) | 125, 250 and 500 kbit/s | ITM and TPIU, on pin PB3 | `swo.pe`, other pins | 6 | 12,000 packets | 0 |
+| SWO receiver, Manchester | 125 and 250 kbit/s | ITM and TPIU, on pin PB3 | `swo.pe`, other pins | 4 | 8,000 packets | 0 |
+| I2S target receiver | bit clock 500 kHz, 16-bit slots, 15,625 frames/s; bit clock 1 MHz, 32-bit slots, 15,625 frames/s; bit clock 1 MHz, 16-bit slots, 31,250 frames/s; bit clock 2 MHz, 32-bit slots, 31,250 frames/s | SAI1 as controller: bit clock, word select, data | `i2s.pe`, other pins | 4 | 694,690 frames checked, of 3,750,016 sent | 0 |
+
+In 7 more runs something was wrong on purpose: a planted error in the chip's program, or the two sides set differently. It showed each time.
+
+**What this run does not show.** The chip only received: its own SWO and I2S transmitters were not part of this run. SWO in Manchester code at 500 kbit/s and SWO in NRZ at 1 Mbit/s were not among the rows. The chip is the submitted design in an FPGA, not silicon. The rows, their amounts and the rules were time-stamped before the run.
+
+Evidence: [`evidence/board_g474_swo_i2s_c16c4d8b_20261226`](../../evidence/board_g474_swo_i2s_c16c4d8b_20261226/summary.md).
+
+### Protocols from the lottery, and PS/2
+
+On 2026-12-26 the same bitstream ran the firmware of five protocols that a public lottery had picked after the circuit was fixed, and PS/2, the one protocol named by the competition that had not met a real device. On the microcontroller's side the protocol is checked by something that we did not write: a hardware unit, or public code run unchanged ([where it comes from](../../evidence/board_g474_lottery_c16c4d8b_20261226/third_party.md)).
+
+| Protocol | The chip as | What checked it, not ours | Result |
+|---|---|---|---|
+| M-Bus | meter, `mbus.pe` | libmbus, public code, unchanged, makes every request and parses every answer; USART1 checks parity, framing and noise | 6 of 6 rows passed: 600 of 600 requests made by libmbus answered as the rules want, in 60 rounds; 240 answers with the meter's data, each parsed by libmbus |
+| SeaTalk 1 | talker and listener, `seatalk1.pe` | USART1 in its single-wire mode with 9-bit characters | 6 of 6 rows passed: chip to G474: 400 of 400 datagrams right; G474 to chip: 200 of 200 reported right by the chip |
+| DS1302 | the clock chip, `ds1302.pe`, other pins | arduino-ds1302, public code, unchanged, compiled for the microcontroller | 3 of 3 rows passed: 6,000 rounds of driver calls: the time right 6,000 times, the RAM right 6,000 times; the clock checked in 2 rows |
+| HDQ | battery gauge, `hdq_device.pe` | hdq.py of hdq_python, public code, unchanged, on the PC; USART1 in single-wire mode is its serial port | 4 of 4 rows passed: 1,280 of 1,280 register pairs printed by hdq.py as the seed has them; 22 of 22 runs of hdq.py ended without an error |
+| PlayStation pad | the pad, `psx_pad.pe`, other pins | SPI1 as the console; the acknowledge line is not connected | 3 of 3 rows passed: 36,000 of 36,000 pad accesses answered right, 0 wrong; 4,000 of 4,000 memory-card accesses left unanswered, as a pad must |
+| PS/2, not drawn | keyboard, `ps2_device.pe` | TIM3 captures every falling clock edge, and DMA reads or writes the data line there; the program that checks the frames is ours | 9 of 9 rows passed: keyboard to G474: 6,000 of 6,000 scan-code frames right; G474 to keyboard: 2,000 of 2,000 commands acknowledged, 2,000 answered right; 1,100 of 1,100 frames stopped by the G474 and sent again right |
+
+In 12 more runs something was wrong on purpose; it showed each time.
+
+**What this run does not show.** No meter, boat instrument, clock chip, battery, console or keyboard of a maker took part: the other side was one microcontroller, at 3.3 V. The chip as PS/2 host did not run, the acknowledge line of the pad was not connected, and no SeaTalk collision was made on the wire. The chip is the submitted design in an FPGA, not silicon. The rows, their amounts and the rules were time-stamped before the run.
+
+Evidence: [`evidence/board_g474_lottery_c16c4d8b_20261226`](../../evidence/board_g474_lottery_c16c4d8b_20261226/summary.md).
 
 ## Setups and screens of earlier versions
 

@@ -1,0 +1,12 @@
+# row	host image	chip image	role	seconds	steps	row with the true range
+truth_664	truth	truth	truth	60	speed 6;search;search;pairs 500 2377149699;record	-
+truth_1328	truth	truth	truth	60	speed 5;search;search;pairs 500 753788817;record	-
+truth_2656	truth	truth	truth	60	speed 4;search;search;pairs 500 3013542671;record	-
+find_664	700000	search	find	600	reset;fs mount fat /SD:;fs ls /SD:;fs cat /SD:/HELLO.TXT;until:8:fs read_test /SD:/DATA.BIN 1;fs read /SD:/DATA.BIN	truth_664
+plain_664	700000	plain	works	600	reset;fs mount fat /SD:;fs ls /SD:;fs cat /SD:/HELLO.TXT;fs read_test /SD:/DATA.BIN 1;fs read /SD:/DATA.BIN	-
+find_1328	1400000	search	find	600	reset;fs mount fat /SD:;fs ls /SD:;fs cat /SD:/HELLO.TXT;until:8:fs read_test /SD:/DATA.BIN 1;fs read /SD:/DATA.BIN	truth_1328
+plain_1328	1400000	plain	works	600	reset;fs mount fat /SD:;fs ls /SD:;fs cat /SD:/HELLO.TXT;fs read_test /SD:/DATA.BIN 1;fs read /SD:/DATA.BIN	-
+forced_1328	1400000	forced	refused	600	reset;fs mount fat /SD:;fs ls /SD:;fs cat /SD:/HELLO.TXT;fs read_test /SD:/DATA.BIN 1;fs read_test /SD:/DATA.BIN 1;fs read /SD:/DATA.BIN 16384	truth_1328
+once_1328	1400000	once	once	600	reset;fs mount fat /SD:;fs ls /SD:;fs cat /SD:/HELLO.TXT;fs read /SD:/DATA.BIN;fs read_test /SD:/DATA.BIN 1	-
+find_2656	2700000	search	find	600	reset;fs mount fat /SD:;fs ls /SD:;fs cat /SD:/HELLO.TXT;until:8:fs read_test /SD:/DATA.BIN 1;fs read /SD:/DATA.BIN	truth_2656
+plain_2656	2700000	plain	fails	600	reset;fs mount fat /SD:;fs ls /SD:;fs cat /SD:/HELLO.TXT;fs read_test /SD:/DATA.BIN 1	-

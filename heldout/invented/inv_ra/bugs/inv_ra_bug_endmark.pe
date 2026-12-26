@@ -1,0 +1,584 @@
+; 지어낸 프로토콜 inv_ra 의 노드: 밀린 프레임에 ACK 하고 답을 내주며 컴퓨터의 명령을 받고 보고하는 펌웨어
+; Pins: P0 = REQ (in), P1 = ACK (always driven), P2 to P5 = D0 to D3 (driven only in a fetched frame).
+; Hart 0: the wires, the judging of section 6, the answers. Hart 1: the commands and the reports of the computer.
+; Core 0 only. A tick is 40 ns.
+;
+; Hart 0:  wait -> frame, psym (a pushed frame, symbols to RX) -> judging -> answer, build (the whole answer to page 3)
+;          -> ssym (the partner fetches it) -> sended -> wait, or after a DATA CLOSE -> frame -> judging -> wait
+; Hart 1:  cmd -> c46, c53 or err -> cmd; everywhere it waits it calls work, which passes the reports on
+
+; times in ticks
+.equ TPACK, 115                 ; REQ to ACK of a pushed symbol: 4.6 us and 0.2 for the way there (3 to 8 allowed)
+.equ TDATA, 108                 ; REQ to the data of a fetched symbol: 4.3 us and 0.2 (3 to 6)
+.equ TACK, 36                   ; data to ACK: 1.4 us (1 to 2; from REQ 4 to 8)
+.equ TLATE, 627                 ; the same for fault 3: ACK 30 us after REQ (28 to 32)
+.equ TEND, 2508                 ; without a change for 100.4 us the frame has ended
+.equ TREL, 250                  ; D0 to D3 are released 10 us after that (100 to 150 us after the end mark)
+.equ ANSH, 0xB9                 ; from the end of a pushed frame to 2.0 ms after its end mark: 47487 ticks
+.equ ANSL, 0x7F
+.equ WAITH, 0xB9                ; commands that waited for 4B or 58 count 1.9 ms after it (section 8: 2 ms): 47500 ticks
+.equ WAITL, 0x8C
+.equ CLOH, 0xB8                 ; from the release of a fetched DATA to 2.0 ms after its end mark: 47237 ticks
+.equ CLOL, 0x85
+
+; data memory
+.equ WPTR, 0                    ; report ring (page 1): the next free byte
+.equ BUSY0, 1                   ; lock of the ring: hart 0 wants or has it (it waits for hart 1)
+.equ WANT1, 2                   ;                   hart 1 wants or has it (it steps back for hart 0)
+.equ HELD, 3                    ; N of the held payload, 0 = none. Hart 1 sets it, hart 0 clears it
+.equ HSUM, 4                    ; its SUM
+.equ ARMED, 5                   ; the last armed fault: number * 4 + k (hart 1)
+.equ USED, 6                    ; the last fault used up (hart 0); a fault is armed while ARMED and USED differ
+.equ HNOW, 7                    ; HELD and ARMED at the first REQ change of the pushed frame
+.equ ANOW, 8
+.equ OUT, 9                     ; r5 while the frame is judged
+.equ CLOSE, 10                  ; 1 = the pushed frame is a closing frame
+.equ TYPE, 11                   ; of the pushed frame
+.equ SBIT, 12                   ; its S, 00 or 10 (hex)
+.equ NRX, 13                    ; its N
+.equ XBIT, 14                   ; X, 00 or 10
+.equ SENDS, 15                  ; sends of the held payload
+.equ LASTS, 16                  ; S of the last one, 00 or 10
+.equ TXH0, 17                   ; H0 of the answer
+.equ FAULT, 18                  ; ARMED of the fault in the answer, 0 = none
+.equ FK, 19                     ; its k
+.equ LIMIT, 20                  ; symbols of the answer that get an ACK
+.equ NEXTN, 21                  ; hart 1: HELD and ARMED as they will be when the commands count (0 = no new payload)
+.equ NEXTK, 22
+.equ RX, 0x20                   ; ld/st: symbols of the pushed frame, one per byte
+.equ RXTOP, 0xE8                ; 200 symbols and more count as 200
+.equ HBUF, 0x80                 ; ldx page 0: the held payload
+; ldx page 1: the report ring, page 3: the symbols of the answer, shifted to P2 to P5
+
+; ---------------------------------------------------------------- hart 0
+; r5 = output port (bit 1 = ACK), r6 = pins at the last ACK (bit 0 = REQ), r7 = 1, the mask of REQ
+        ldi r5, 2
+        wrp r5
+        woe r5                  ; ACK high, D0 to D3 released
+        ldi r0, 0
+        st r0, WPTR
+        st r0, BUSY0
+        st r0, WANT1
+        st r0, HELD
+        st r0, ARMED
+        st r0, USED
+        st r0, XBIT
+        st r0, SENDS
+        st r0, LASTS
+        st r0, NEXTN
+        st r0, NEXTK
+        evs 4                   ; hart 1 may start
+        ldi r0, 0x80
+        ldi r1, 0x70
+        crcpoly r0, r1          ; 807, left aligned
+        ldi r6, 1
+        ldi r7, 1
+
+; ---- WAIT
+wait:   ldi r0, 0
+        st r0, CLOSE
+        waitm.ne r7, r6
+
+; ---- a pushed frame: every symbol gets its ACK
+frame:  ld r0, HELD             ; what comes later counts only for later answers
+        st r0, HNOW
+        ld r0, ARMED
+        st r0, ANOW
+        ldi r4, RX
+psym:   tset TPACK
+        rdp r0
+        shr r0
+        shr r0
+        ldi r1, 0x0F
+        and r0, r1
+        st r0, [r4]
+        cmpi r4, RXTOP
+        jz pfull
+        addi r4, 1
+pfull:  ldi r1, 2
+        xor r5, r1
+        twait
+        wrp r5                  ; ACK
+        rdp r6                  ; a REQ change up to here is ignored
+        tset TEND
+        waitm.ne.to r7, r6
+        jnz psym
+
+; ---- it has ended: section 6
+        call lock
+        ldi r0, ANSH
+        ldi r1, ANSL
+        tsetr r0, r1
+        st r5, OUT
+        cmpi r4, RX+7
+        jc bad2                 ; 1. fewer than 7 symbols
+        mov r5, r4              ; the number of symbols (and RX)
+        ldi r4, RX
+        call getby
+        mov r2, r0              ; H0
+        call getby
+        mov r3, r0              ; N
+        call crch
+        ld r7, [r4]
+        addi r4, 1
+        cmp r7, r0
+        jnz bad1                ; 2. CRC
+        call getby
+        cmp r0, r1
+        jnz bad1
+        ldi r1, 0xE0
+        test r2, r1
+        jnz bad2                ; 3. H0 bits 5 to 7
+        ldi r1, 0x0F
+        and r1, r2
+        jz bad2                 ;    TYPE 0, 6 to 15
+        cmpi r1, 6
+        jnc bad2
+        st r1, TYPE
+        cmpi r1, 1
+        jz ndata
+        cmpi r3, 0              ;    N is 0 ...
+        jnz bad2
+        jmp count
+ndata:  cmpi r3, 0              ;    ... and 1 to 64 in a DATA
+        jz bad2
+        cmpi r3, 65
+        jnc bad2
+count:  mov r0, r3
+        shl r0
+        addi r0, RX+9
+        cmp r0, r5
+        jnz bad2                ; 4. 9 + 2N symbols
+        ldi r0, 0x10
+        and r2, r0
+        st r2, SBIT
+        st r3, NRX
+        ldi r2, 0               ; 5. SUM. The payload goes into the ring behind the place of 52 N, still unseen by hart 1
+        ldi r5, 0
+        ld r1, WPTR
+        addi r1, 2
+        cmpi r3, 0
+        jz psum
+pbyte:  call getby
+        stx r0, 1:[r1]
+        addi r1, 1
+        add r5, r0              ; modulo 255: the carry comes back in
+        adc r5, r2
+        djnz r3, pbyte
+        cmpi r5, 0xFF
+        jnz psum
+        ldi r5, 0
+psum:   call getby
+        cmp r0, r5
+        jnz bad3
+        ld r1, TYPE             ; 6. TYPE allowed here, S of the closing ACK
+        ld r2, SBIT
+        ld r0, CLOSE
+        cmpi r0, 0
+        jnz closed
+        cmpi r1, 1
+        jz newd
+        cmpi r1, 2
+        jz polled
+bad4:   ldi r1, 4
+        jmp bad
+bad1:   ldi r1, 1
+        jmp bad
+bad2:   ldi r1, 2
+        jmp bad
+bad3:   ldi r1, 3
+bad:    ldi r0, 0x42
+        call rep2
+        ld r0, CLOSE
+        cmpi r0, 0
+        jnz failed
+        ldi r2, 5               ; NAK, S = 0
+        jmp answer
+
+; ---- the closing frame, or none
+closed: cmpi r1, 3
+        jnz bad4
+        ld r0, LASTS
+        cmp r0, r2
+        jnz bad4
+        ldi r0, 0x4B
+        call drop
+        jmp free
+failed: ld r0, SENDS
+        cmpi r0, 4
+        jc free
+        ldi r0, 0x58
+        call drop
+free:   ldi r0, 0
+        st r0, BUSY0
+        ld r5, OUT
+        ldi r7, 1
+        jmp wait
+
+; ---- a correct DATA or POLL in WAIT; r2 = S
+newd:   ld r0, XBIT
+        cmp r0, r2
+        jnz repeat
+        ldi r1, 0x10
+        xor r0, r1
+        st r0, XBIT
+        ldi r0, 0x52
+        ld r1, NRX
+        call rep2
+        add r3, r1              ; the payload is there already
+        st r3, WPTR
+repeat: ldi r0, 3
+        or r2, r0
+        jmp answer
+polled: ld r0, HNOW
+        cmpi r0, 0
+        jz idle
+        ld r0, SENDS
+        cmpi r0, 0
+        jz full
+        ld r0, LASTS
+        cmp r0, r2
+        jz full
+        ldi r0, 0x4B            ; the other S proves that the last send has arrived
+        call drop
+idle:   ldi r0, 4
+        or r2, r0
+        jmp answer
+full:   ldi r0, 1
+        or r2, r0
+
+; ---- the answer; r2 = TYPE and S
+answer: ld r0, XBIT
+        shl r0
+        or r2, r0               ; E
+        st r2, TXH0
+        ldi r0, 0
+        st r0, BUSY0
+        ld r0, ANOW
+        ld r1, USED
+        cmp r0, r1
+        jnz armed
+        ldi r0, 0
+armed:  st r0, FAULT
+        ldi r3, 0
+        ldi r0, 0x0F
+        and r0, r2
+        cmpi r0, 1
+        jnz build
+        ld r3, HELD
+build:  ldi r4, 0
+        ldi r7, 0x3C
+        mov r0, r2
+        call putb
+        mov r0, r3
+        call putb
+        call crch
+        shl r0
+        shl r0
+        stx r0, 3:[r4]
+        addi r4, 1
+        mov r0, r1
+        call putb
+        ldi r5, 0
+        cmpi r3, 0
+        jz bsum
+        ldi r2, HBUF
+bbyte:  ldx r0, 0:[r2]
+        addi r2, 1
+        call putb
+        djnz r3, bbyte
+        ld r5, HSUM
+bsum:   mov r0, r5
+        call putb
+        ld r0, FAULT
+        ldi r1, 3
+        and r0, r1
+        st r0, FK
+        cmpi r0, 1
+        jnz nofk1
+        mov r1, r4              ; fault 1: bit 0 of the first SUM symbol
+        addi r1, -2
+        ldx r0, 3:[r1]
+        ldi r2, 4
+        xor r0, r2
+        stx r0, 3:[r1]
+        jmp nofk2
+nofk1:  cmpi r0, 2
+        jnz nofk2
+        addi r4, -2             ; fault 2: no ACK for the last two symbols
+nofk2:  st r4, LIMIT
+        ld r5, OUT
+        ldi r7, 1
+
+; ---- ANSWER
+        waitm.ne.to r7, r6
+        jz wait                 ; nobody has fetched it
+        ldi r4, 0
+ssym:   tset TDATA
+        ldx r0, 3:[r4]
+        ldi r1, 2
+        and r5, r1
+        or r5, r0
+        ldi r3, 0x3E
+        twait
+        wrp r5                  ; the data ...
+        woe r3                  ; ... and, before the first symbol, the drivers
+        tset TACK
+        xor r5, r1
+        cmpi r4, 4
+        jnz sack
+        ld r0, FK
+        cmpi r0, 3
+        jnz sack
+        tset TLATE              ; fault 3
+sack:   twait
+        wrp r5                  ; ACK
+        rdp r6
+        tset TEND
+        cmpi r4, 0
+        jnz snext
+        ld r0, FAULT            ; the first ACK uses up the fault ...
+        cmpi r0, 0
+        jz nofault
+        st r0, USED
+nofault: ld r2, TXH0
+        ldi r0, 0x0F
+        and r0, r2
+        cmpi r0, 1
+        jnz snext
+        ldi r0, 0x10            ; ... and makes a DATA a send
+        and r2, r0
+        st r2, LASTS
+        ld r0, SENDS
+        addi r0, 1
+        st r0, SENDS
+snext:  addi r4, 1
+        waitm.ne.to r7, r6
+        jz sended
+        ld r0, LIMIT
+        cmp r4, r0
+        jnz ssym
+smore:  rdp r6                  ; a REQ change behind the last symbol gets no ACK and moves the end mark
+        nop                     ; BUG: a REQ change without ACK does not move the end mark
+        waitm.ne.to r7, r6
+        jnz smore
+
+; ---- the fetched frame has ended
+sended: call lock
+        tset TREL
+        ld r1, FK
+        cmpi r1, 0
+        jz clean
+        ldi r0, 0x46
+        call rep2
+clean:  ldi r0, 0
+        st r0, BUSY0
+        twait
+        ldi r0, 2
+        woe r0                  ; release D0 to D3
+        ldi r0, CLOH
+        ldi r1, CLOL
+        tsetr r0, r1
+        ld r2, TXH0
+        ldi r0, 0x0F
+        and r0, r2
+        cmpi r0, 1
+        jnz wait
+
+; ---- CLOSE
+        st r7, CLOSE
+        waitm.ne.to r7, r6
+        jnz frame
+        call lock
+        st r5, OUT
+        jmp failed
+
+; ---- subroutines of hart 0
+; takes the ring; from here on hart 1 adds no 45. r0
+lock:   st r7, BUSY0
+lock1:  ld r0, WANT1
+        cmpi r0, 0
+        jnz lock1
+        ret
+
+; reports r0 and r1; r3 = the new WPTR
+rep2:   ld r3, WPTR
+        stx r0, 1:[r3]
+        addi r3, 1
+        stx r1, 1:[r3]
+        addi r3, 1
+        st r3, WPTR
+        ret
+
+; reports r0 (4B or 58) and forgets the held payload; r0, r3
+drop:   ld r3, WPTR
+        stx r0, 1:[r3]
+        addi r3, 1
+        st r3, WPTR
+        ldi r0, 0
+        st r0, SENDS
+        st r0, HELD             ; hart 1 may take the next one
+        ret
+
+; the byte of the two symbols at r4, the low one first; r4 goes on by 2; r0, r7
+getby:  ld r7, [r4]
+        addi r4, 1
+        ld r0, [r4]
+        addi r4, 1
+        shl r0
+        shl r0
+        shl r0
+        shl r0
+        or r0, r7
+        ret
+
+; CRC over H0 = r2 and N = r3, bit 0 first: r0 = bits 3 to 0, r1 = bits 11 to 4
+crch:   ldi r0, 0xFF
+        ldi r1, 0xF0
+        crcset r0, r1
+        mov r0, r2
+        ldi r1, 8
+crc1:   crc r0, 1
+        shr r0
+        djnz r1, crc1
+        mov r0, r3
+        ldi r1, 8
+crc2:   crc r0, 1
+        shr r0
+        djnz r1, crc2
+        crcgl r0
+        shr r0
+        shr r0
+        shr r0
+        shr r0
+        crcgh r1
+        ret
+
+; the two symbols of r0 go to page 3 at r4, shifted to P2 to P5; r7 = 3C; r0, r1
+putb:   mov r1, r0
+        shl r0
+        shl r0
+        and r0, r7
+        stx r0, 3:[r4]
+        addi r4, 1
+        shr r1
+        shr r1
+        and r1, r7
+        stx r1, 3:[r4]
+        addi r4, 1
+        ret
+
+; ---------------------------------------------------------------- hart 1
+; r7 = the next byte of the ring to go to the computer; r5 and r6 belong to work
+hart1:  ldi r0, 0x10
+        waite r0                ; hart 0 has cleared the data memory
+        ldi r7, 0
+cmd:    call work
+        rxb.nb r0
+        jz cmd
+        cmpi r0, 0x53
+        jz c53
+        cmpi r0, 0x46
+        jz c46
+        ldi r4, 1
+        jmp err
+
+; ---- 46 k
+c46:    call work
+        rxb.nb r0
+        jz c46
+        ldi r4, 3
+        cmpi r0, 0
+        jz err
+        cmpi r0, 4
+        jnc err
+        ld r1, NEXTK
+        ldi r2, 0xFC
+        and r1, r2
+        addi r1, 4              ; a new number, so that the same k can follow a used one
+        or r1, r0
+        ld r2, USED
+        cmp r1, r2
+        jnz c46a
+        addi r1, 4
+c46a:   st r1, NEXTK
+        jmp cmd
+
+; ---- 53 N and N bytes
+c53:    ld r0, HELD
+        ld r1, NEXTN
+        or r0, r1
+        jz c53n
+c53w:   call work               ; waits for 4B or 58
+        ld r0, HELD
+        ld r1, NEXTN
+        or r0, r1
+        jnz c53w
+        ldi r0, WAITH           ; this command and all behind it were blocked until now
+        ldi r1, WAITL
+        tsetr r0, r1
+c53n:   call work
+        rxb.nb r0
+        jz c53n
+        ldi r4, 2
+        cmpi r0, 0
+        jz err
+        cmpi r0, 65
+        jnc err
+        mov r1, r0              ; N
+        mov r4, r0
+        ldi r3, HBUF
+        ldi r2, 0               ; SUM
+c53b:   call work
+        rxb.nb r0
+        jz c53b
+        stx r0, 0:[r3]
+        addi r3, 1
+        add r2, r0
+        jnc c53c
+        addi r2, 1
+c53c:   djnz r4, c53b
+        cmpi r2, 0xFF
+        jnz c53d
+        ldi r2, 0
+c53d:   st r2, HSUM
+        st r1, NEXTN
+        jmp cmd
+
+; ---- 45 and the code in r4
+err:    ldi r6, 1
+        st r6, WANT1
+        ld r6, BUSY0
+        cmpi r6, 0
+        jz err1
+        ldi r6, 0               ; hart 0 is judging a frame that has ended: its reports come first
+        st r6, WANT1
+        call work
+        jmp err
+err1:   ldi r0, 0x45
+        mov r1, r4
+        call rep2
+        ldi r6, 0
+        st r6, WANT1
+        jmp cmd
+
+; one step: a byte of the ring goes to the computer if it has room, and commands begin to count
+work:   ld r6, WPTR
+        cmp r6, r7
+        jz work1
+        ldx r5, 1:[r7]
+        txb.nb r5
+        jz work1
+        addi r7, 1
+work1:  tgeth r6
+        cmpi r6, 0
+        jnz work3               ; the time of tsetr above still runs
+        ld r6, NEXTK
+        st r6, ARMED
+        ld r6, NEXTN
+        cmpi r6, 0
+        jz work3
+        st r6, HELD
+        ldi r6, 0
+        st r6, NEXTN
+work3:  ret

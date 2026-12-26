@@ -87,6 +87,9 @@ BOARD = {
     "servo.md": [("v4: judged by the timer of an STM32G474, 60,000 pulses", "evidence/board_g474_units_c16c4d8b_20261226/summary.md")],
     "dmx512.md": [("v4: judged by the USART of an STM32G474, sender and receiver, 601 packets", "evidence/board_g474_units_c16c4d8b_20261226/summary.md")],
     "modbus.md": [("v4: judged by the USART and CRC unit of an STM32G474, 910 requests at 19,200 and 115,200 bit/s", "evidence/board_g474_units_c16c4d8b_20261226/summary.md")],
+    "swo.md": [("v4: the receiver took SWO from the trace unit of an STM32G474, NRZ at 125, 250 and 500 kbit/s and Manchester at 125 and 250 kbit/s, 20,000 packets", "evidence/board_g474_swo_i2s_c16c4d8b_20261226/summary.md")],
+    "i2s.md": [("v4: the receiver took I2S from the SAI1 audio unit of an STM32G474 as controller, 694,690 frames checked", "evidence/board_g474_swo_i2s_c16c4d8b_20261226/summary.md")],
+    "ps2.md": [("v4: the keyboard `ps2_device.pe` against an STM32G474 (TIM3 and DMA), 6,000 scan codes and 2,000 commands", "evidence/board_g474_lottery_c16c4d8b_20261226/summary.md")],
 }
 
 

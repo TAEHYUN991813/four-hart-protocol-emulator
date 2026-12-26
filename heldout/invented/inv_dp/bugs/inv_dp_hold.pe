@@ -1,0 +1,470 @@
+; inv_dp 노드(코어 0): 하트 0 은 두 선의 프레임을 받아 판정하고 답을 보냄, 하트 1 은 컴퓨터의 명령을 받고 보고를 순서대로 넘김
+; Pins: P0 = wire A, P1 = wire B. Hart 2 (inv_dp_core1.pe) sends one byte for every low gap: both wires low for 35 us.
+; All times are in ticks of 40 ns. Level 1 is A = 1, B = 0 (port value 1), level 0 is A = 0, B = 1 (port value 2).
+.equ A, 0
+.equ BIT, 650           ; 26 us: the node's bit
+.equ EDGE0, 2875        ; 115 us: edge 0 after the low gap (100 us are right, 130 wrong)
+.equ EMAX, 850          ; 34 us: an edge after the one before it (33 us are right, 35 wrong)
+.equ MTOPH, 23          ; 7 * (EMAX + 4) + 3 = 5981 = 23 * 256 + 93; 4: from an edge to its tset, 3: rounds M / 7
+.equ MTOPL, 93
+.equ LAG, 8             ; taken off each T / 2: the instructions between a wait and the next tset
+
+; Data memory. The harts share:
+.equ HEAD, 0            ; ring of reports (page 1): its first free place, moved by hart 0 at the cause of a report
+.equ TAIL, 1            ; ring: the next byte for the computer, moved by hart 1
+.equ HOLD, 2            ; 1: a G or A may come whose cause is over; hart 1 reports nothing of its own
+.equ STORE, 3           ; N of the stored answer, 0: empty. Hart 1 sets it, hart 0 clears it. Byte k = 0.. is at 3:[N - k]
+.equ URGF, 4            ; 1: an urgent byte waits. Hart 1 sets it, hart 0 clears it
+.equ URGB, 5            ; the urgent byte
+; hart 0 only:
+.equ HALFH, 6           ; T / 2 - LAG
+.equ HALFL, 7
+.equ LASTU, 8           ; not 0: the character before was an urgent one
+.equ KIND, 9            ; the report for a good frame, G or A; while the node sends: S, or 0 without an answer
+
+; ------------------------------------------------------------------------------------------------ hart 0: the wires
+; Receiving: r7 = 3 (mask of A and B), r6 = payload characters still to come, r5:r4 = T, r3 count, r2:r1 value, r0 scratch
+        ldi r7, 3
+        ldi r1, 0x09            ; polynomial 0xE09 turned round, for bit 0 first: 0x907
+        ldi r2, 0x07
+        crcpoly r1, r2
+idle:   rxp r0                  ; everything is ignored until hart 2 has seen a low gap
+gap:    ldi r0, 0
+        waitm.ne r7, r0         ; the low gap ends
+        tset EDGE0
+        waitp.to A, 1
+        jz  bad5
+        waitp.to A, 0           ; edge 0
+        jz  bad5
+
+; ---- preamble: M is the sum of seven (EMAX + 4 - rest of the timer)
+        ldi r5, 1               ; mask of A, and the level of edge 1
+        ldi r4, 1
+        tset EMAX               ; 4 ticks after the edge, as in the loop
+        ldi r3, 7
+        ldi r2, MTOPH
+        ldi r1, MTOPL
+edge:   waitm.to.frz r5, r4     ; the next change of A
+        jz  bad5                ; none for 34 us
+        tgetl r0                ; the rest of the 34 us; the timer stands still
+        tgeth r6
+        tset EMAX
+        sub r1, r0
+        sbc r2, r6
+        shl r0
+        rlc r6
+        cmpi r6, 3              ; a rest of 384 or more: not even 18.8 us after the edge before
+        jnc bad5
+        xor r4, r5
+        djnz r3, edge
+
+        ldi r3, 16              ; T = r2:r1 / 7
+        ldi r0, 0
+div:    shl r1
+        rlc r2
+        rlc r0
+        cmpi r0, 7
+        jc  div0
+        addi r0, -7
+        addi r1, 1
+div0:   djnz r3, div
+        mov r4, r1
+        mov r5, r2
+        ldi r0, 0x10            ; T from 0x210 to 0x30F: M from 147.8 to 219.4 us (150 and 217 are right, 145 and 224 wrong)
+        sub r1, r0
+        ldi r0, 2
+        sbc r2, r0
+        jnz bad5
+        mov r2, r5              ; T / 2 - LAG
+        mov r1, r4
+        shr r2
+        rrc r1
+        ldi r0, LAG
+        sub r1, r0
+        ldi r0, 0
+        sbc r2, r0
+        st  r2, HALFH
+        st  r1, HALFL
+        waitp.to.frz A, 0       ; the start edge of the header
+        jz  bad5
+        tgetl r0
+        tgeth r3
+        tsetr r2, r1
+        shl r0
+        rlc r3
+        cmpi r3, 3
+        jnc bad5
+
+; ---- header: type in bits 11 to 7, N in bits 6 to 0
+        call startb
+        call left
+        ldi r0, 0
+        st  r0, LASTU
+        crcset r0, r0
+        crc.lsb r1, 8
+        crc.lsb r2, 4
+        test r2, r2
+        jz  write
+        cmpi r2, 1              ; ASK is 0x100 and nothing else
+        jnz bad4
+        test r1, r1
+        jnz bad4
+        ldi r6, 0
+        ldi r0, 0x41            ; A
+        st  r0, KIND
+        ld  r3, HEAD            ; no report for this header
+        jmp report
+write:  addi r1, 0x80           ; WRITE is 0x080 + N
+        jnc bad4
+        cmpi r1, 65
+        jnc bad4
+        mov r6, r1
+        ldi r0, 0x47            ; G
+        st  r0, KIND
+        ldi r0, 0x57            ; W N
+        call put2
+
+; ---- end of a character before the check: r3 = HEAD behind its report
+report: twait                   ; 13 T: the stop bit starts, the cause of the report
+        st  r3, HEAD
+        twait                   ; 13.5 T: the look at the stop bit
+        rdp r0
+        and r0, r7
+        cmpi r0, 1
+        jnz badlook
+        ld  r2, HALFH
+        ld  r1, HALFL
+        ldi r3, 5               ; the next start edge: until 18.5 T
+next:   tsetr r5, r4
+        waitp.to A, 0
+        jnz start
+        djnz r3, next
+        jmp bad2
+start:  tsetr r2, r1
+        call startb
+        test r6, r6
+        jz  check
+
+; ---- payload or urgent character: bits 11 to 4 in r2, bits 3 to 0 on top of r1
+        call right
+        ldi r3, 4
+nibble: shr r2
+        rrc r1
+        djnz r3, nibble
+        test r2, r2
+        jz  byte
+        cmpi r2, 15
+        jnz bad3
+        ld  r0, LASTU           ; two urgent characters in a row
+        test r0, r0
+        jnz bad3
+        st  r2, LASTU
+        ldi r0, 0x55            ; U u
+        jmp two
+byte:   st  r2, LASTU
+        crc.lsb r1, 8
+        addi r6, -1
+        ldi r0, 0x44            ; D b
+two:    call put2
+        jmp report
+
+; ---- check character: read from the top it is the CRC register turned round
+check:  call left
+        crcgl r0
+        cmp r0, r1
+        jnz bad1
+        crcgh r0
+        cmp r0, r2
+        jnz bad1
+        ld  r0, KIND
+        call put1
+        ldi r1, 1
+        twait                   ; 13 T: the cause of G or A
+        nop                     ; FAULT: HOLD is not raised between 13 T and the look at the stop bit of the check
+        twait                   ; 13.5 T
+        rdp r0
+        and r0, r7
+        cmpi r0, 1
+        jnz badlook
+        st  r3, HEAD            ; the frame is good
+        ldi r1, 0
+        st  r1, HOLD
+        jmp answer
+
+; ---- looks. All of them leave the timer running to the next look
+startb: twait                   ; 0.5 T
+        rdp r0
+        tsetr r5, r4
+        and r0, r7
+        cmpi r0, 2
+        jnz badlook
+        ldi r1, 0               ; its low bits would end above bit 11 in r2 (left)
+        ldi r3, 12
+        ret
+
+left:   twait                   ; twelve bits, the first one ends on top: r2 = bits 11 to 8, r1 = bits 7 to 0
+        rdp r0
+        par r0, r7              ; C = 1: A and B differ
+        jnc badlook
+        shr r0                  ; C = A
+        rlc r1
+        rlc r2
+        djnz r3, left
+        jmp half
+right:  twait                   ; twelve bits, the first one ends at the bottom: r2:r1 = value * 16
+        rdp r0
+        par r0, r7
+        jnc badlook
+        shr r0
+        rrc r2
+        rrc r1
+        djnz r3, right
+half:   ld  r3, HALFH           ; the next twait ends at 13 T, the one after it at 13.5 T
+        ld  r0, HALFL
+        tsetr r3, r0
+        ret
+
+; ---- a report behind HEAD: put1 the code r0, put2 the code r0 and the value r1. Returns r3 = HEAD behind it, for the caller
+;      to store at the cause. If the computer has taken nothing for 250 bytes there is no room: the report is lost, whole
+put2:   ld  r3, HEAD
+        ld  r2, TAIL
+        sub r2, r3              ; free places, one more than may be used; 0: all of them
+        addi r2, -1
+        cmpi r2, 2
+        jc  full
+        stx r0, 1:[r3]
+        addi r3, 1
+        stx r1, 1:[r3]
+        addi r3, 1
+        ret
+put1:   ld  r3, HEAD
+        ld  r2, TAIL
+        sub r2, r3
+        cmpi r2, 1
+        jz  full
+        stx r0, 1:[r3]
+        addi r3, 1
+full:   ret
+
+; ---- wrong frames
+badlook: ldi r1, 0
+        st  r1, HOLD
+        and r0, r7
+        jnz bad3
+both:   rxp.nb r0               ; both wires low: a low gap, or a bad character if one of them rises before
+        jnz cut
+        rdp r0
+        and r0, r7
+        jz  both
+        nop                     ; hart 2 may have decided just before
+        nop
+        nop
+        rxp.nb r0
+        jnz cut
+bad3:   ldi r1, 3
+        jmp bad
+bad1:   ldi r1, 1
+        jmp bad
+bad2:   ldi r1, 2
+        jmp bad
+bad4:   ldi r1, 4
+        jmp bad
+bad5:   ldi r1, 5
+bad:    ldi r0, 0x45
+        call put2
+        st  r3, HEAD
+        jmp idle
+cut:    ldi r1, 2
+        ldi r0, 0x45
+        call put2
+        st  r3, HEAD
+        jmp gap
+
+; ---- the answer. r4 = 0, r5 = 1: bit 0 first, r6 = payload bytes still to send, r2:r1 the 12 bits
+answer: tset BIT
+        ldi r3, 11              ; the low gap begins 12 bits after 13.5 T: about 300 us after E
+turn:   twait
+        djnz r3, turn
+        ldi r4, 0
+        wrp r4
+        ld  r0, KIND
+        st  r4, KIND
+        ldi r6, 0
+        cmpi r0, 0x47
+        jz  ack
+        ld  r6, STORE
+        test r6, r6
+        jz  none
+        ldi r0, 0x53
+        st  r0, KIND
+        ldi r2, 2               ; DATA 0x200 + N
+        mov r1, r6
+        jmp frame
+none:   ldi r2, 2               ; NONE 0x280
+        ldi r1, 0x80
+        jmp frame
+ack:    ldi r2, 1               ; ACK 0x180
+        ldi r1, 0x80
+frame:  crcset r4, r4
+        crc.lsb r1, 8
+        crc.lsb r2, 4
+        twait
+        woe r7                  ; the low gap: 2 bits
+        twait
+        ldi r0, 1
+        ldi r3, 8
+        twait
+        wrp r0                  ; the mark
+pre:    xor r0, r7              ; 2, 1, 2, 1 ...
+        twait
+        wrp r0
+        djnz r3, pre
+        call sendm              ; the header
+        st  r4, LASTU
+more:   test r6, r6             ; what follows? decided at the start of each stop bit
+        jz  last
+        ld  r0, URGF
+        test r0, r0
+        jz  data
+        ld  r0, LASTU
+        test r0, r0
+        jnz data
+        st  r7, LASTU
+        ld  r1, URGB
+        ldi r2, 15
+        ldi r5, 1
+        call send
+        ldi r0, 0x56            ; V
+        call put1
+        st  r3, HEAD
+        st  r4, URGF
+        jmp more
+data:   st  r4, LASTU
+        ldx r1, 3:[r6]
+        ldi r2, 0
+        crc.lsb r1, 8
+        addi r6, -1
+        ldi r5, 1
+        call send
+        jmp more
+last:   crcgh r2
+        crcgl r1
+        call sendm              ; the check
+        ld  r0, KIND
+        test r0, r0
+        jz  leave
+        call put1               ; S, before the K of an L that waits for the store
+        st  r3, HEAD
+        st  r4, STORE
+leave:  twait                   ; E
+        twait
+        twait                   ; E + 52 us
+        woe r4
+        rxp.nb r0               ; hart 2 has seen the low gap of this frame too
+        jmp idle
+
+sendm:  ldi r3, 4               ; twelve bits from the top: the first one to bit 15
+sm:     shl r1
+        rlc r2
+        djnz r3, sm
+        ldi r5, 0
+send:   ldi r0, 2
+        twait
+        wrp r0                  ; start bit
+        ldi r3, 12
+sbit:   test r5, r5
+        jz  top
+        shr r2
+        rrc r1
+        jmp sout
+top:    shl r1
+        rlc r2
+sout:   ldi r0, 2
+        sbc r0, r4              ; 2 - bit
+        twait
+        wrp r0
+        djnz r3, sbit
+        ldi r0, 1
+        twait
+        wrp r0                  ; stop bit: returns when it starts
+        ret
+
+; -------------------------------------------------------------------------------------------- hart 1: the computer
+; r7 = TAIL, r6 scratch of pump, r5 = HEAD at the cause of an own report, r4 = n, r3 count or report, r0 byte
+hart1:  ldi r7, 0
+        st  r7, HEAD
+        st  r7, TAIL
+        st  r7, HOLD
+        st  r7, STORE
+        st  r7, URGF
+cmd:    call pump
+        rxb.nb r0
+        jz  cmd
+        cmpi r0, 0x4C
+        jz  isl
+        cmpi r0, 0x55
+        jz  isu
+wrong:  ldi r3, 0x45            ; E 06
+        jmp own
+
+isu:    call pump
+        rxb.nb r0
+        jz  isu
+uwait:  ld  r1, URGF            ; one urgent byte waits until its V
+        test r1, r1
+        jz  utake
+        call pump
+        jmp uwait
+utake:  st  r0, URGB
+        ldi r1, 1
+        st  r1, URGF
+        jmp cmd
+
+isl:    call pump
+        rxb.nb r3
+        jz  isl
+        mov r4, r3
+        addi r4, -1
+        cmpi r4, 64
+        jnc wrong               ; n = 0 or above 64: does not wait for the store
+        mov r4, r3
+lwait:  ld  r1, STORE           ; the answer before is there until its S
+        test r1, r1
+        jz  lbyte
+        call pump
+        jmp lwait
+lbyte:  call pump
+        rxb.nb r0
+        jz  lbyte
+        stx r0, 3:[r3]
+        djnz r3, lbyte
+        st  r4, STORE
+        ldi r3, 0x4B            ; K
+
+; ---- an own report: behind everything whose cause was before
+own:    ld  r1, HOLD
+        test r1, r1
+        jz  own1
+        call pump
+        jmp own
+own1:   ld  r5, HEAD
+own2:   cmp r5, r7
+        jz  own3
+        call pump
+        jmp own2
+own3:   txb r3
+        cmpi r3, 0x45
+        jnz cmd
+        ldi r3, 6
+        txb r3
+        jmp cmd
+
+pump:   ld  r6, HEAD            ; one byte of the ring to the computer, if there is one and room for it
+        cmp r6, r7
+        jz  pumped
+        ldx r6, 1:[r7]
+        txb.nb r6
+        jz  pumped
+        addi r7, 1
+        st  r7, TAIL
+pumped: ret

@@ -38,12 +38,13 @@ import ledger_check as L  # noqa: E402
 
 MARK = re.compile(r"<!-- num:([\w.-]+) -->(.*?)<!-- /num -->")
 LOOSE = re.compile(r"<!-- /?num\b")
-FILES = ["README.md", "docs/overview.md", "docs/submission.md", "docs/submission_details.md", "docs/revisions.md", "docs/verification.md"]
+FILES = ["README.md", "docs/tour.md", "docs/overview.md", "docs/submission.md", "docs/submission_details.md", "docs/revisions.md", "docs/verification.md"]
 INVENTORY = "docs/numbers/first_screen.md"
 
 # The swept regions: (file, start text, end text); end None = end of file.
 REGIONS = [
     ("README.md", None, None),
+    ("docs/tour.md", None, None),
     ("docs/overview.md", "| Check | The RTL in `src/` |", "| Fastest in firmware |"),
     ("docs/submission.md", None, None),
     ("docs/submission_details.md", "## Claims and evidence", "## How AI tools were used"),
@@ -68,6 +69,11 @@ def fmt(e, v):
         whole = f"{int(whole.lstrip('-')):,}"
         s = sign + whole + ("." + frac if frac else "")
     return s
+
+
+def shown(f, v):
+    """The value as file f writes it: on the first page a four-digit number has a comma, like the numbers in its text."""
+    return f"{int(v):,}" if f == "README.md" and v is not None and re.fullmatch(r"\d{4}", v) else v
 
 
 def derived_values(root, ids, by_id):
@@ -214,7 +220,7 @@ def inventory_text(rows):
         "Written by `python3 tools/readme_numbers.py inventory`; `check` fails when this page is not what the "
         "tool writes now. Do not edit by hand.",
         "",
-        "The swept regions: all of `README.md`, the first two tables of `docs/overview.md` (results and the "
+        "The swept regions: all of `README.md` and `docs/tour.md`, the first two tables of `docs/overview.md` (results and the "
         "chip at a glance), all of `docs/submission.md` and `docs/submission_details.md` from *Claims and evidence* to its end of *What is not shown*. "
         "Left out: numbers in code and code blocks, link targets, dates, and section, claim, item and row numbers.",
         "",
@@ -267,7 +273,7 @@ def run(cmd, root, extra, quiet):
         for f, (p, t, ms) in found.items():
             def sub(m):
                 nonlocal changed
-                v = vals.get(m.group(1))
+                v = shown(f, vals.get(m.group(1)))
                 if v is None or v == m.group(2):
                     return m.group(0)
                 changed += 1
@@ -290,7 +296,7 @@ def run(cmd, root, extra, quiet):
     # check
     for f, (p, t, ms) in found.items():
         for m in ms:
-            v = vals.get(m.group(1))
+            v = shown(f, vals.get(m.group(1)))
             if v is not None and v != m.group(2):
                 probs.append(f"VALUE {f}:{t.count(chr(10), 0, m.start()) + 1}: `{m.group(2)}` but the raw "
                              f"file gives `{v}` (entry {m.group(1)})")

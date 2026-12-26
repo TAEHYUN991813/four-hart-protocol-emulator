@@ -1,0 +1,545 @@
+; 호스트가 읽는 순간을 스스로 찾아 응답 시각을 그 가운데에 맞춘 뒤 4 바이트 레지스터로 일하는 SPI device 펌웨어
+; Made by make_fw.py.
+; Pins: P0 = MOSI, P1 = MISO, P2 = SCK, P3 = CS_N. SPI mode 0, MSB first, every transfer is five bytes, one hart.
+;   0x80 x x x x      read: the four registers come back in bytes 1 to 4
+;   0x00 d0 d1 d2 d3  write the four registers; during a search: compare them with the bytes that the chip sent
+;   0x40 x x x x      start a search: then 48 times a read and a write of the four bytes just read
+;   0x20 p x x x      the next read returns part p (1 to 3) of the search record instead of the registers:
+;                     1: rounds 0 to 31, 2: rounds 32 to 47, first and last right offset, 3: offset, state, bit length (clocks, 1/256)
+; The first bit decides between read and write; a write is carried out only after its 40th bit, when CS is high again.
+; MISO is driven only while CS is low. CS has to stay high 10 us between transfers, 40 us in a search.
+.equ MOSI, 0
+.equ MISO, 1
+.equ SCK, 2
+.equ CS, 3
+.equ K, 0x01                    ; round of the search
+.equ BM, 0x02                   ; 0x02 to 0x0D is the record: six bytes, bit k = round k came back unchanged
+.equ LO1, 0x08                  ;   first and
+.equ HI1, 0x09                  ;   last right offset, clocks from the fall of SCK, signed
+.equ OFF1, 0x0A                 ;   the offset in use
+.equ STATE, 0x0B                ;   0: searching, 1: in use, no search yet, 2 or 4: in use after a search with this coarse step
+.equ TI, 0x0C                   ;   bit length at the end of the search, clocks
+.equ TF, 0x0D                   ;   and 1/256
+.equ PAGE, 0x0E                 ; the next read returns this part of the record (0: the registers)
+.equ LOFF, 0x0F                 ; offset of round 32
+.equ HOFF, 0x10                 ; offset of round 40
+.equ STEP, 0x11                 ; coarse step of the search, clocks: 2 if a bit is shorter than 32 clocks, else 4
+.equ PAT, 0x14                  ; the four bytes sent in the search
+.equ REG, 0x18                  ; the four registers
+
+        rel  MISO
+        pelsel SCK, 0
+        ldi  r1, 27
+        call clr
+        ldi  r0, 0xA5
+        st   r0, PAT
+        ldi  r0, 0x5A
+        st   r0, PAT + 1
+        ldi  r0, 0xC3
+        st   r0, PAT + 2
+        ldi  r0, 0x3C
+        st   r0, PAT + 3
+        ldi  r0, 1              ; after a start: in use, offset 0, until the host asks for a search
+        st   r0, STATE
+
+; ---- CS high: prepare the next reply. r3 = address of its four bytes, r2 = offset in clocks from the fall of SCK
+idle:   waitp CS, 1
+        rel  MISO
+        ldi  r3, PAT
+        ld   r2, K
+        ld   r7, STATE
+        test r7, r7
+        jnz  pwork
+        cmpi r2, 32             ; C = 1: rounds 0 to 31, offsets from -16 to 15 coarse steps
+        jc   pco
+        cmpi r2, 40             ; C = 1: rounds 32 to 39, eight single steps around the early end
+        jc   plo
+        ld   r0, HOFF           ; rounds 40 to 47: around the late end
+        addi r2, 0xD8
+        jmp  padd
+plo:    ld   r0, LOFF
+        addi r2, 0xE0
+padd:   add  r2, r0
+        jmp  pz
+pco:    addi r2, 0xF0
+        call scale
+        jmp  pz
+pwork:  ld   r2, OFF1
+        ldi  r3, REG
+        ld   r0, PAGE
+        test r0, r0
+        jz   pz
+        shl  r0                 ; part p of the record is at 4 p - 2, for one read
+        shl  r0
+        addi r0, 0xFE
+        mov  r3, r0
+        ldi  r0, 0
+        st   r0, PAGE
+; The launcher changes the pin a number of clocks after the next edge that it predicts. One launch can wait at a time, so
+; each is armed when the one before has fired. That moment must not fall on the reference edge itself, or the launcher would
+; count from the wrong edge. So: r2:r1 = offset + n bit lengths, 0 to T; near 0 or T the rise is the reference instead.
+pz:     pelper r6, int          ; T = r6:r7, the bit length that the launcher has measured
+        pelper r7, frac
+        ldi  r5, 3              ; place in the list below: 3 = the first launch belongs to fall 2
+        ldi  r1, 0
+        mov  r4, r2
+        shl  r4                 ; C = sign
+        jc   pneg
+        cmp  r2, r6             ; C = 1: less than one bit after the fall
+        jc   pok
+pnone:  ldi  r5, 0              ; cannot be placed: MISO stays low, the round fails
+        jmp  pload
+pneg:   cmpi r5, 7
+        jz   pnone              ; more than four bits early
+        addi r5, 1
+        add  r1, r7
+        adc  r2, r6
+        mov  r4, r2
+        shl  r4
+        jc   pneg
+pok:    mov  r4, r2
+        mov  r0, r1
+        shl  r0                 ; C = half a clock or more
+        ldi  r0, 0
+        adc  r4, r0             ; r4 = rounded
+        cmpi r4, 4
+        jc   plow
+        mov  r0, r6
+        addi r0, 1
+        sub  r0, r4
+        cmpi r0, 2
+        jc   phigh
+        pelsel SCK, 0
+        jmp  pload
+plow:   addi r5, 0xFE           ; just after a fall: count from the rise half a bit earlier
+        shr  r6
+        rrc  r7
+        add  r1, r7
+        adc  r2, r6
+        jmp  prise
+phigh:  addi r5, 0xFD           ; just before a fall: count from the rise half a bit later
+        shr  r6
+        rrc  r7
+        sub  r1, r7
+        sbc  r2, r6
+prise:  shl  r1
+        ldi  r0, 0
+        adc  r2, r0
+        mov  r4, r2
+        mov  r6, r5             ; place in the list, counted from its first launch
+        ldi  r5, 1
+        pelsel SCK, 1
+pload:  ld   r0, [r3]
+        addi r3, 1
+        ld   r1, [r3]
+        addi r3, 1
+        ld   r2, [r3]
+        addi r3, 1
+        ld   r3, [r3]
+; ---- a transfer
+        waitp CS, 0
+        low  MISO
+        waitp2 SCK, 1, CS, 1    ; first bit of the command
+        shin r7, MOSI           ; Z = 1: a write
+        waitp SCK, 0            ; fall 0
+        jz   wcmd
+; ---- a read: every bit is launched. r5 = 3 + n: skip n launches of the list, r5 = 1: wait for the next rise first
+        waitp SCK, 1
+        waitp SCK, 0            ; fall 1
+        jtab r5
+        jmp  idle               ; 0
+        waitp SCK, 1            ; 1
+        jtab r6                 ; 2
+        plaunchr MISO, 0, r4    ; 3, still low
+        plaunchr MISO, 0, r4    ; 4, still low
+        plaunchr MISO, 0, r4    ; 5, still low
+        plaunchr MISO, 0, r4    ; 6, still low
+        plaunchr MISO, 0, r4    ; 7, still low
+        shl  r0
+        jc   o0
+z0:     plaunchr MISO, 0, r4    ; byte 1
+        shl  r0
+        jc   o1
+z1:     plaunchr MISO, 0, r4
+        shl  r0
+        jc   o2
+z2:     plaunchr MISO, 0, r4
+        shl  r0
+        jc   o3
+z3:     plaunchr MISO, 0, r4
+        shl  r0
+        jc   o4
+z4:     plaunchr MISO, 0, r4
+        shl  r0
+        jc   o5
+z5:     plaunchr MISO, 0, r4
+        shl  r0
+        jc   o6
+z6:     plaunchr MISO, 0, r4
+        shl  r0
+        jc   o7
+z7:     plaunchr MISO, 0, r4
+        shl  r1
+        jc   o8
+z8:     plaunchr MISO, 0, r4    ; byte 2
+        shl  r1
+        jc   o9
+z9:     plaunchr MISO, 0, r4
+        shl  r1
+        jc   o10
+z10:    plaunchr MISO, 0, r4
+        shl  r1
+        jc   o11
+z11:    plaunchr MISO, 0, r4
+        shl  r1
+        jc   o12
+z12:    plaunchr MISO, 0, r4
+        shl  r1
+        jc   o13
+z13:    plaunchr MISO, 0, r4
+        shl  r1
+        jc   o14
+z14:    plaunchr MISO, 0, r4
+        shl  r1
+        jc   o15
+z15:    plaunchr MISO, 0, r4
+        shl  r2
+        jc   o16
+z16:    plaunchr MISO, 0, r4    ; byte 3
+        shl  r2
+        jc   o17
+z17:    plaunchr MISO, 0, r4
+        shl  r2
+        jc   o18
+z18:    plaunchr MISO, 0, r4
+        shl  r2
+        jc   o19
+z19:    plaunchr MISO, 0, r4
+        shl  r2
+        jc   o20
+z20:    plaunchr MISO, 0, r4
+        shl  r2
+        jc   o21
+z21:    plaunchr MISO, 0, r4
+        shl  r2
+        jc   o22
+z22:    plaunchr MISO, 0, r4
+        shl  r2
+        jc   o23
+z23:    plaunchr MISO, 0, r4
+        shl  r3
+        jc   o24
+z24:    plaunchr MISO, 0, r4    ; byte 4
+        shl  r3
+        jc   o25
+z25:    plaunchr MISO, 0, r4
+        shl  r3
+        jc   o26
+z26:    plaunchr MISO, 0, r4
+        shl  r3
+        jc   o27
+z27:    plaunchr MISO, 0, r4
+        shl  r3
+        jc   o28
+z28:    plaunchr MISO, 0, r4
+        shl  r3
+        jc   o29
+z29:    plaunchr MISO, 0, r4
+        shl  r3
+        jc   o30
+z30:    plaunchr MISO, 0, r4
+        shl  r3
+        jc   o31
+z31:    plaunchr MISO, 0, r4
+        jmp  idle
+o0:     plaunchr MISO, 1, r4    ; byte 1
+        shl  r0
+        jnc  z1
+o1:     plaunchr MISO, 1, r4
+        shl  r0
+        jnc  z2
+o2:     plaunchr MISO, 1, r4
+        shl  r0
+        jnc  z3
+o3:     plaunchr MISO, 1, r4
+        shl  r0
+        jnc  z4
+o4:     plaunchr MISO, 1, r4
+        shl  r0
+        jnc  z5
+o5:     plaunchr MISO, 1, r4
+        shl  r0
+        jnc  z6
+o6:     plaunchr MISO, 1, r4
+        shl  r0
+        jnc  z7
+o7:     plaunchr MISO, 1, r4
+        shl  r1
+        jnc  z8
+o8:     plaunchr MISO, 1, r4    ; byte 2
+        shl  r1
+        jnc  z9
+o9:     plaunchr MISO, 1, r4
+        shl  r1
+        jnc  z10
+o10:    plaunchr MISO, 1, r4
+        shl  r1
+        jnc  z11
+o11:    plaunchr MISO, 1, r4
+        shl  r1
+        jnc  z12
+o12:    plaunchr MISO, 1, r4
+        shl  r1
+        jnc  z13
+o13:    plaunchr MISO, 1, r4
+        shl  r1
+        jnc  z14
+o14:    plaunchr MISO, 1, r4
+        shl  r1
+        jnc  z15
+o15:    plaunchr MISO, 1, r4
+        shl  r2
+        jnc  z16
+o16:    plaunchr MISO, 1, r4    ; byte 3
+        shl  r2
+        jnc  z17
+o17:    plaunchr MISO, 1, r4
+        shl  r2
+        jnc  z18
+o18:    plaunchr MISO, 1, r4
+        shl  r2
+        jnc  z19
+o19:    plaunchr MISO, 1, r4
+        shl  r2
+        jnc  z20
+o20:    plaunchr MISO, 1, r4
+        shl  r2
+        jnc  z21
+o21:    plaunchr MISO, 1, r4
+        shl  r2
+        jnc  z22
+o22:    plaunchr MISO, 1, r4
+        shl  r2
+        jnc  z23
+o23:    plaunchr MISO, 1, r4
+        shl  r3
+        jnc  z24
+o24:    plaunchr MISO, 1, r4    ; byte 4
+        shl  r3
+        jnc  z25
+o25:    plaunchr MISO, 1, r4
+        shl  r3
+        jnc  z26
+o26:    plaunchr MISO, 1, r4
+        shl  r3
+        jnc  z27
+o27:    plaunchr MISO, 1, r4
+        shl  r3
+        jnc  z28
+o28:    plaunchr MISO, 1, r4
+        shl  r3
+        jnc  z29
+o29:    plaunchr MISO, 1, r4
+        shl  r3
+        jnc  z30
+o30:    plaunchr MISO, 1, r4
+        shl  r3
+        jnc  z31
+o31:    plaunchr MISO, 1, r4
+        jmp  idle
+
+; ---- a write: sample MOSI after each rise. C = 1 at the end: CS went high too early
+wcmd:   waitp2 SCK, 1, CS, 1
+        shin r7, MOSI
+        ldi  r5, 3
+w0:     waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r7, MOSI
+        ldi  r6, 4
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r7, MOSI
+        djnz r5, w0
+w1:     waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r0, MOSI
+        ldi  r5, 4
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r0, MOSI
+        djnz r6, w1
+w2:     waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r1, MOSI
+        ldi  r6, 4
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r1, MOSI
+        djnz r5, w2
+w3:     waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r2, MOSI
+        ldi  r5, 4
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r2, MOSI
+        djnz r6, w3
+w4:     waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r3, MOSI
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r3, MOSI
+        djnz r5, w4
+        jc   idle
+        waitp CS, 1
+        rel  MISO
+        test r7, r7
+        jz   wdata
+        cmpi r7, 0x40
+        jz   tune
+        cmpi r7, 0x20
+        jnz  idle
+        ldi  r1, 3
+        and  r0, r1
+        st   r0, PAGE
+        jmp  idle
+tune:   ldi  r1, 14             ; round, record, state and part = 0: the search begins with the next read
+        call clr
+        pelper r1, int
+        ldi  r0, 2
+        cmpi r1, 32             ; C = 1: a bit is shorter than 32 clocks
+        jc   tune1
+        ldi  r0, 4
+tune1:  st   r0, STEP
+        jmp  idle
+wdata:  ld   r4, STATE
+        test r4, r4
+        jz   wsrch
+        st   r0, REG
+        st   r1, REG + 1
+        st   r2, REG + 2
+        st   r3, REG + 3
+        jmp  idle
+
+clr:    ldi  r2, K              ; r1 bytes from K on = 0
+        ldi  r0, 0
+clr1:   st   r0, [r2]
+        addi r2, 1
+        djnz r1, clr1
+        ret
+
+; ---- the search: did the host send back what it was sent? Bit k of the record, then the ends
+wsrch:  ldi  r4, 0
+        cmpi r0, 0xA5
+        jnz  next
+        cmpi r1, 0x5A
+        jnz  next
+        cmpi r2, 0xC3
+        jnz  next
+        cmpi r3, 0x3C
+        jnz  next
+        ldi  r4, 1
+next:   ld   r3, K
+        mov  r0, r3
+        shr  r0
+        shr  r0
+        shr  r0
+        addi r0, BM
+        ld   r1, [r0]
+        shr  r4                 ; C = right
+        rrc  r1
+        st   r1, [r0]
+        addi r3, 1
+        st   r3, K
+        cmpi r3, 32
+        jz   coarse
+        cmpi r3, 48
+        jz   fine
+        jmp  idle
+; After round 31: the longest run of right rounds (the first one of two equal). r3 = round - 16, r4 = length so far,
+; r6 = best length, r7 = its last round - 16.
+coarse: ldi  r2, BM
+        ldi  r3, 0xF0
+        ldi  r4, 0
+        ldi  r6, 0
+        ldi  r7, 0
+cby:    ld   r0, [r2]
+        addi r2, 1
+        ldi  r1, 8
+cbi:    shr  r0                 ; C = this round
+        jc   cone
+        ldi  r4, 0
+        jmp  cnext
+cone:   addi r4, 1
+        cmp  r6, r4             ; C = 1: longer than the best
+        jnc  cnext
+        mov  r6, r4
+        mov  r7, r3
+cnext:  addi r3, 1
+        djnz r1, cbi
+        cmpi r2, BM + 4
+        jnz  cby
+        test r6, r6
+        jnz  chave
+        ldi  r6, 1              ; no round was right: try around offset 0
+chave:  mov  r2, r7
+        call scale
+        addi r2, 0xFD
+        st   r2, HOFF           ; rounds 40 to 47: from 3 clocks below the last right one to 4 above it
+        sub  r7, r6
+        addi r7, 1
+        mov  r2, r7
+        call scale
+        addi r2, 0xFC
+        st   r2, LOFF           ; rounds 32 to 39: from 4 clocks below the first right one to 3 above it
+        jmp  idle
+scale:  shl  r2                 ; r2 = r2 coarse steps in clocks
+        ld   r0, STEP
+        cmpi r0, 4
+        jc   scale1
+        shl  r2
+scale1: ret
+; After round 47: from the inner side to the first right round, then on while the rounds are right.
+fine:   ld   r0, BM + 4
+        ld   r6, LOFF
+        addi r6, 8
+        ldi  r1, 8
+fl1:    addi r6, 0xFF
+        shl  r0
+        jc   fl2
+        djnz r1, fl1
+        addi r6, 4              ; none: keep the end of the coarse rounds
+        jmp  flx
+fl2:    shl  r0
+        jnc  flx
+        addi r6, 0xFF
+        jmp  fl2
+flx:    st   r6, LO1
+        ld   r0, BM + 5
+        ld   r7, HOFF
+        addi r7, 0xFF
+        ldi  r1, 8
+fh1:    addi r7, 1
+        shr  r0
+        jc   fh2
+        djnz r1, fh1
+        addi r7, 0xFC
+        jmp  fhx
+fh2:    shr  r0
+        jnc  fhx
+        addi r7, 1
+        jmp  fh2
+fhx:    st   r7, HI1
+        add  r6, r7             ; the middle, rounded down
+        mov  r1, r6
+        shl  r1                 ; C = sign
+        rrc  r6
+        st   r6, OFF1
+        pelper r0, int
+        st   r0, TI
+        pelper r0, frac
+        st   r0, TF
+        ld   r0, STEP
+        st   r0, STATE
+        jmp  idle

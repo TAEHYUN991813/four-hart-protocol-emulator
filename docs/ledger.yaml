@@ -2756,6 +2756,8 @@ entries:
       divide: 1000000
     evidence_status: derived
     mentions:
+      - file: 'README.md'
+        regex: 'IHP sg13cmos5l, 8x4 tiles, (\d+) MHz'
       - file: 'docs/architecture.md'
         regex: 'The clock is (\d+) MHz'
       - file: 'docs/verification.md'
@@ -2764,7 +2766,7 @@ entries:
         regex: 'clock 20 ns \((\d+) MHz\)'
       - file: 'docs/faq.md'
         regex: 'What are the timing margins at (\d+) MHz'
-      - file: 'README.md'
+      - file: 'docs/tour.md'
         regex: '8x4 tiles, (\d+) MHz, top module'
       - file: 'docs/submission_details.md'
         regex: 'Tiny Tapeout 8x4 tiles, (\d+) MHz \|'
@@ -2840,6 +2842,8 @@ entries:
     evidence_status: derived
     mentions:
       - file: 'README.md'
+        regex: 'IHP sg13cmos5l, (\w+) tiles, \d+ MHz'
+      - file: 'docs/tour.md'
         regex: '(\w+) tiles, 50 MHz, top module'
 
   - id: 'prog_words'
@@ -2985,7 +2989,7 @@ entries:
     derive:
       kind: 'count_files'
       glob: 'docs/*.md'
-      exclude: ['docs/files.md', 'docs/ai-use.md', 'docs/submission_details.md', 'docs/spare_bit_audit.md', 'docs/architecture.md', 'docs/capture.md', 'docs/dual_role.md', 'docs/faq.md', 'docs/flexibility.md', 'docs/info.md', 'docs/iss.md', 'docs/mutation.md', 'docs/novelty.md', 'docs/margin.md', 'docs/can_dist.md', 'docs/inject.md', 'docs/witness.md', 'docs/spec_tables.md', 'docs/sigrok.md', 'docs/pegen.md', 'docs/verification.md', 'docs/test_gaps.md', 'docs/evidence_grades.md', 'docs/reset_clock.md', 'docs/bringup.md', 'docs/petime.md', 'docs/thirdparty.md', 'evidence/docs_record_20261211/int5.md', 'docs/host_read_steal.md', 'docs/dly.md', 'docs/brief.md', 'docs/ledger*.md', 'docs/revisions.md', 'docs/submission.md', 'docs/mbist.md', 'docs/debug.md', 'docs/tickgen.md', 'docs/isa3.md', 'docs/overview.md', 'docs/README.md', 'docs/protocols.md', 'docs/claims.md']
+      exclude: ['docs/files.md', 'docs/ai-use.md', 'docs/submission_details.md', 'docs/spare_bit_audit.md', 'docs/architecture.md', 'docs/capture.md', 'docs/dual_role.md', 'docs/faq.md', 'docs/flexibility.md', 'docs/info.md', 'docs/iss.md', 'docs/mutation.md', 'docs/novelty.md', 'docs/margin.md', 'docs/can_dist.md', 'docs/inject.md', 'docs/witness.md', 'docs/spec_tables.md', 'docs/sigrok.md', 'docs/pegen.md', 'docs/verification.md', 'docs/test_gaps.md', 'docs/evidence_grades.md', 'docs/reset_clock.md', 'docs/bringup.md', 'docs/petime.md', 'docs/thirdparty.md', 'evidence/docs_record_20261211/int5.md', 'docs/host_read_steal.md', 'docs/dly.md', 'docs/brief.md', 'docs/ledger*.md', 'docs/revisions.md', 'docs/submission.md', 'docs/mbist.md', 'docs/debug.md', 'docs/tickgen.md', 'docs/isa3.md', 'docs/overview.md', 'docs/README.md', 'docs/protocols.md', 'docs/claims.md', 'docs/tour.md']
     evidence_status: derived
     note: 'files.md (2026-12-26, the source files in English) is left out too. The pages left out are the 18 the README Documents table lists by name outside its protocol row, and test_gaps.md, evidence_grades.md, reset_clock.md, bringup.md, petime.md and thirdparty.md, and on int5b int5.md and host_read_steal.md, and dly.md (int5 part D1), and brief.md (the table the README had in a details block), and on int6 revisions.md, submission.md and the four pages of the int6 blocks (mbist.md, debug.md, tickgen.md, isa3.md); the three protocol pages new against mem512 are rmii.md, spacewire.md and canfd.md; on v4 submission_details.md (the long version of submission.md, 2026-12-25). A new general page must be added to `exclude`.'
     mentions:
@@ -3298,8 +3302,6 @@ entries:
       file: 'docs/fig/src/die/die_flops.tsv'
     evidence_status: derived
     mentions:
-      - file: 'README.md'
-        regex: 'takes 106 of the ([\d,]+) flip-flops'
       - file: 'docs/overview.md'
         regex: 'takes 106 of the ([\d,]+) flip-flops'
 
@@ -3315,8 +3317,6 @@ entries:
       regex: '\tlauncher\t'
     evidence_status: derived
     mentions:
-      - file: 'README.md'
-        regex: 'takes (\d+) of the 5,081 flip-flops'
       - file: 'docs/overview.md'
         regex: 'takes (\d+) of the 5,081 flip-flops'
 
@@ -3479,7 +3479,7 @@ entries:
       file: 'heldout/candidates_r4.tsv'
     evidence_status: derived
     mentions:
-      - file: 'README.md'
+      - file: 'docs/tour.md'
         regex: '6 of the (\d+) that were left'
       - file: 'docs/submission_details.md'
         regex: 'later 6 of the (\d+) that were left'
@@ -3978,7 +3978,7 @@ entries:
     value: 1575
     unit: 'mutants'
     what: 'fourth campaign (MUT6-SU): mutants scored (the 19 controls left out)'
-    rtl: '333edc3a (src/ with the shift unit, tree aefb30b)'
+    rtl: 'previous tree: 333edc3a (src/ with the shift unit, tree aefb30b), not the RTL in src/'
     source: ['evidence/mutation_mut6su_333edc3a/final_tables.md']
     derive:
       kind: 'regex_in_file'
@@ -4003,7 +4003,7 @@ entries:
     value: 1430
     unit: 'mutants'
     what: 'fourth campaign: mutants killed (271 by timeout)'
-    rtl: '333edc3a (src/ with the shift unit, tree aefb30b)'
+    rtl: 'previous tree: 333edc3a (src/ with the shift unit, tree aefb30b), not the RTL in src/'
     source: ['evidence/mutation_mut6su_333edc3a/final_tables.md']
     derive:
       kind: 'regex_in_file'
@@ -4022,7 +4022,7 @@ entries:
     value: 45
     unit: 'mutants'
     what: 'fourth campaign: equivalent mutants, all proven formally'
-    rtl: '333edc3a (src/ with the shift unit, tree aefb30b)'
+    rtl: 'previous tree: 333edc3a (src/ with the shift unit, tree aefb30b), not the RTL in src/'
     source: ['evidence/mutation_mut6su_333edc3a/final_tables.md']
     derive:
       kind: 'regex_in_file'
@@ -4047,7 +4047,7 @@ entries:
     value: 88
     unit: 'mutants'
     what: 'fourth campaign: survivors run only against their infected cases of 10 s or less'
-    rtl: '333edc3a (src/ with the shift unit, tree aefb30b)'
+    rtl: 'previous tree: 333edc3a (src/ with the shift unit, tree aefb30b), not the RTL in src/'
     source: ['evidence/mutation_mut6su_333edc3a/final_tables.md']
     derive:
       kind: 'regex_in_file'
@@ -4074,7 +4074,7 @@ entries:
     value: 91.2
     unit: '%'
     what: 'fourth campaign: raw score, killed / (scored - invalid)'
-    rtl: '333edc3a (src/ with the shift unit, tree aefb30b)'
+    rtl: 'previous tree: 333edc3a (src/ with the shift unit, tree aefb30b), not the RTL in src/'
     source: ['evidence/mutation_mut6su_333edc3a/final_tables.md']
     derive:
       kind: 'regex_in_file'
@@ -4083,7 +4083,7 @@ entries:
     evidence_status: derived
     mentions:
       - file: 'docs/mutation.md'
-        regex: '\*\*raw score\*\*, killed / \(scored - invalid\) \| \*\*(\d+\.\d) %'
+        regex: '(?s)### Results \(fourth campaign\)\n.*?\*\*raw score\*\*, killed / \(scored - invalid\) \| \*\*(\d+\.\d) %'
       - file: 'docs/mutation.md'
         regex: 'adjusted 93\.9 % and raw (\d+\.\d) %, both lower bounds with 88'
       - file: 'docs/verification.md'
@@ -4099,7 +4099,7 @@ entries:
     value: 93.9
     unit: '%'
     what: 'fourth campaign: adjusted score, killed / (scored - invalid - equivalent)'
-    rtl: '333edc3a (src/ with the shift unit, tree aefb30b)'
+    rtl: 'previous tree: 333edc3a (src/ with the shift unit, tree aefb30b), not the RTL in src/'
     source: ['evidence/mutation_mut6su_333edc3a/final_tables.md']
     derive:
       kind: 'regex_in_file'
@@ -4108,7 +4108,7 @@ entries:
     evidence_status: derived
     mentions:
       - file: 'docs/mutation.md'
-        regex: '\*\*adjusted score\*\*, killed / \(scored - invalid - equivalent\) \| \*\*(\d+\.\d) %'
+        regex: '(?s)### Results \(fourth campaign\)\n.*?\*\*adjusted score\*\*, killed / \(scored - invalid - equivalent\) \| \*\*(\d+\.\d) %'
       - file: 'docs/mutation.md'
         regex: '1,575 mutants,\nadjusted (\d+\.\d) % and raw'
       - file: 'docs/verification.md'
@@ -4128,7 +4128,7 @@ entries:
     value: 93.9
     unit: '%'
     what: 'fourth campaign: adjusted score of pe_pblock (pe_su in that campaign)'
-    rtl: '333edc3a (src/ with the shift unit, tree aefb30b)'
+    rtl: 'previous tree: 333edc3a (src/ with the shift unit, tree aefb30b), not the RTL in src/'
     source: ['evidence/mutation_mut6su_333edc3a/final_tables.md']
     derive:
       kind: 'regex_in_file'
@@ -4149,7 +4149,7 @@ entries:
     value: 10005
     unit: 'runs'
     what: 'fourth campaign: runs of the undecided mutants against their infected cases of 10 s or less, none failed'
-    rtl: '333edc3a (src/ with the shift unit, tree aefb30b)'
+    rtl: 'previous tree: 333edc3a (src/ with the shift unit, tree aefb30b), not the RTL in src/'
     source: ['evidence/mutation_mut6su_333edc3a/RESULT.md']
     derive:
       kind: 'regex_in_file'
@@ -4163,6 +4163,174 @@ entries:
         regex: 'none killed by their (\d[\d,]*) runs of 10 s or less'
       - file: 'docs/verification.md'
         regex: 'cases of 10 s or less \((\d[\d,]*) runs, none failed\)'
+
+  - id: 'mut5v4_scored'
+    value: 1652
+    unit: 'mutants'
+    what: 'fifth campaign (v4): mutants of the sample scored (the 56 controls left out)'
+    rtl: 'v4: src/ 8c316b21, measured on commit 042dc351 (registration PREREG_mut_v4)'
+    source: ['evidence/mutation_v4_042dc351_20261227/final_tables.md']
+    derive:
+      kind: 'regex_in_file'
+      file: 'evidence/mutation_v4_042dc351_20261227/final_tables.md'
+      regex: '^\| \*\*total\*\* \| (\d+) \|'
+    evidence_status: derived
+    mentions:
+      - file: 'docs/mutation.md'
+        regex: '\| scored \(the 56 controls left out\) \| (\d[\d,]*) \|'
+      - file: 'docs/submission_details.md'
+        regex: 'a sample of (\d[\d,]*) mutants, gives adjusted'
+      - file: 'docs/overview.md'
+        regex: 'Mutation testing of the RTL in `src/` \(a sample\) \| (\d[\d,]*) mutants'
+
+  - id: 'mut5v4_killed'
+    value: 1363
+    unit: 'mutants'
+    what: 'fifth campaign (v4): mutants killed'
+    rtl: 'v4: src/ 8c316b21, measured on commit 042dc351 (registration PREREG_mut_v4)'
+    source: ['evidence/mutation_v4_042dc351_20261227/final_tables.md']
+    derive:
+      kind: 'regex_in_file'
+      file: 'evidence/mutation_v4_042dc351_20261227/final_tables.md'
+      regex: '^\| \*\*total\*\* \| \d+ \| \d+ \| (\d+) \|'
+    evidence_status: derived
+    mentions:
+      - file: 'docs/mutation.md'
+        regex: '(?s)### Results \(fifth campaign\)\n.*?\| killed \| (\d[\d,]*) \('
+      - file: 'docs/overview.md'
+        regex: '\(seed 7, a cap per module\): (\d[\d,]*) killed'
+
+  - id: 'mut5v4_equivalent'
+    value: 19
+    unit: 'mutants'
+    what: 'fifth campaign (v4): equivalent mutants, all proven formally'
+    rtl: 'v4: src/ 8c316b21, measured on commit 042dc351 (registration PREREG_mut_v4)'
+    source: ['evidence/mutation_v4_042dc351_20261227/final_tables.md']
+    derive:
+      kind: 'regex_in_file'
+      file: 'evidence/mutation_v4_042dc351_20261227/final_tables.md'
+      regex: '^\| \*\*total\*\* \| (?:\d+ \| ){4}(\d+) \|'
+    evidence_status: derived
+    mentions:
+      - file: 'docs/mutation.md'
+        regex: '\| equivalent \(proven formally in every configuration the chip uses, 0 by reading\) \| (\d+) \|'
+
+  - id: 'mut5v4_undecided'
+    value: 252
+    unit: 'mutants'
+    what: 'fifth campaign (v4): survivors with infected cases not run'
+    rtl: 'v4: src/ 8c316b21, measured on commit 042dc351 (registration PREREG_mut_v4)'
+    source: ['evidence/mutation_v4_042dc351_20261227/final_tables.md']
+    derive:
+      kind: 'regex_in_file'
+      file: 'evidence/mutation_v4_042dc351_20261227/final_tables.md'
+      regex: '^\| \*\*total\*\* \| (?:\d+ \| ){7}(\d+) \|'
+    evidence_status: derived
+    mentions:
+      - file: 'docs/mutation.md'
+        regex: '\| survived, not decided: infected cases not run \| (\d+) \|'
+      - file: 'docs/submission_details.md'
+        regex: 'raw [\d.]+ %, lower bounds, (\d+) survivors undecided \(\[mutation\.md\]\(mutation\.md#fifth-campaign-v4-src-8c316b21'
+
+  - id: 'mut5v4_raw_pct'
+    value: 82.6
+    unit: '%'
+    what: 'fifth campaign (v4): raw score, killed / (scored - invalid)'
+    rtl: 'v4: src/ 8c316b21, measured on commit 042dc351 (registration PREREG_mut_v4)'
+    source: ['evidence/mutation_v4_042dc351_20261227/final_tables.md']
+    derive:
+      kind: 'regex_in_file'
+      file: 'evidence/mutation_v4_042dc351_20261227/final_tables.md'
+      regex: '^\| \*\*total\*\* \| .*\| (\d+\.\d) % \| \d+\.\d % \|$'
+    round: 1
+    evidence_status: derived
+    mentions:
+      - file: 'docs/mutation.md'
+        regex: '(?s)### Results \(fifth campaign\)\n.*?\*\*raw score\*\*, killed / \(scored - invalid\) \| \*\*(\d+\.\d) %'
+      - file: 'docs/submission_details.md'
+        regex: 'gives adjusted [\d.]+ %, raw (\d+\.\d) %, lower bounds, \d+ survivors undecided \(\[mutation\.md\]\(mutation\.md#fifth-campaign-v4-src-8c316b21'
+
+  - id: 'mut5v4_adjusted_pct'
+    value: 83.6
+    unit: '%'
+    what: 'fifth campaign (v4): adjusted score, killed / (scored - invalid - equivalent)'
+    rtl: 'v4: src/ 8c316b21, measured on commit 042dc351 (registration PREREG_mut_v4)'
+    source: ['evidence/mutation_v4_042dc351_20261227/final_tables.md']
+    derive:
+      kind: 'regex_in_file'
+      file: 'evidence/mutation_v4_042dc351_20261227/final_tables.md'
+      regex: '^\| \*\*total\*\* \| .*\| (\d+\.\d) % \|$'
+    round: 1
+    evidence_status: derived
+    mentions:
+      - file: 'docs/mutation.md'
+        regex: '(?s)### Results \(fifth campaign\)\n.*?\*\*adjusted score\*\*, killed / \(scored - invalid - equivalent\) \| \*\*(\d+\.\d) %'
+      - file: 'docs/submission_details.md'
+        regex: 'a sample of [\d,]+ mutants, gives adjusted (\d+\.\d) %'
+
+  - id: 'mut5v4_valid'
+    value: 1650
+    unit: 'mutants'
+    what: 'fifth campaign (v4): mutants of the sample that built (scored - invalid), the denominator of the raw score'
+    rtl: 'v4: src/ 8c316b21, measured on commit 042dc351 (registration PREREG_mut_v4)'
+    source: ['evidence/mutation_v4_042dc351_20261227/final_tables.md']
+    derive:
+      kind: 'sum'
+      of:
+        - kind: 'regex_in_file'
+          file: 'evidence/mutation_v4_042dc351_20261227/final_tables.md'
+          regex: '^\| \*\*total\*\* \| (\d+) \|'
+        - kind: 'regex_in_file'
+          file: 'evidence/mutation_v4_042dc351_20261227/final_tables.md'
+          regex: '^\| \*\*total\*\* \| \d+ \| (\d+) \|'
+          scale: -1
+    evidence_status: derived
+    mentions:
+      - file: 'docs/tour.md'
+        regex: 'In a random sample of (\d[\d,]*) changes to the circuit'
+      - file: 'README.md'
+        regex: 'In a random sample of (\d[\d,]*) changes to the circuit'
+
+  - id: 'mut5v4_survived'
+    value: 268
+    unit: 'mutants'
+    what: 'fifth campaign (v4): survivors (gap + unreached + undecided), lower-bound side of the score'
+    rtl: 'v4: src/ 8c316b21, measured on commit 042dc351 (registration PREREG_mut_v4)'
+    source: ['evidence/mutation_v4_042dc351_20261227/final_tables.md']
+    derive:
+      kind: 'sum'
+      of:
+        - kind: 'regex_in_file'
+          file: 'evidence/mutation_v4_042dc351_20261227/final_tables.md'
+          regex: '^\| \*\*total\*\* \| (?:\d+ \| ){5}(\d+) \|'
+        - kind: 'regex_in_file'
+          file: 'evidence/mutation_v4_042dc351_20261227/final_tables.md'
+          regex: '^\| \*\*total\*\* \| (?:\d+ \| ){6}(\d+) \|'
+        - kind: 'regex_in_file'
+          file: 'evidence/mutation_v4_042dc351_20261227/final_tables.md'
+          regex: '^\| \*\*total\*\* \| (?:\d+ \| ){7}(\d+) \|'
+    evidence_status: derived
+    mentions:
+      - file: 'docs/tour.md'
+        regex: 'proven to behave as before and (\d[\d,]*) were not caught'
+      - file: 'README.md'
+        regex: 'proven to behave as before and (\d[\d,]*) were not caught'
+
+  - id: 'mut5v4_pe_pblock_adjusted_pct'
+    value: 88.2
+    unit: '%'
+    what: 'fifth campaign (v4): adjusted score of pe_pblock (600 of its 4,559 candidates)'
+    rtl: 'v4: src/ 8c316b21, measured on commit 042dc351 (registration PREREG_mut_v4)'
+    source: ['evidence/mutation_v4_042dc351_20261227/final_tables.md']
+    derive:
+      kind: 'regex_in_file'
+      file: 'evidence/mutation_v4_042dc351_20261227/final_tables.md'
+      regex: '^\| pe_pblock \| .*\| (\d+\.\d) % \|$'
+    round: 1
+    evidence_status: derived
+    mentions:
+      - file: 'docs/mutation.md'
+        regex: '(?s)#### By module \(fifth campaign\)\n.*?\| `pe_pblock` \| [^|]*(?:\|[^|\n]*){8}\| (\d+\.\d) % \|'
 
   - id: 'mut2_carried_mutants'
     value: 386
@@ -9321,8 +9489,6 @@ entries:
     mentions:
       - file: 'docs/faq.md'
         regex: 'the next is 0\.400, 0\.584 and (\d+\.\d+) ns'
-      - file: 'README.md'
-        regex: 'lands ([\d.]+) ns from its ideal time'
         round: 2
       - file: 'docs/verification.md'
         regex: '\| slow \| 2/2 \| \*\*FAIL\*\* \((\d\.\d+) / '
@@ -10204,6 +10370,9 @@ entries:
     evidence_status: derived
     mentions:
       - file: 'README.md'
+        regex: 'Yes\. (\d+) % of the area is filled'
+        round: 0
+      - file: 'docs/tour.md'
         regex: 'at 50 MHz, (\d+) % of the area filled'
         round: 0
       - file: 'docs/overview.md'
@@ -13383,18 +13552,18 @@ entries:
         regex: '(\d+) of 477 planted errors caught, and the one intact case passes'
 
   - id: 'ots_proofs'
-    value: 242
+    value: 263
     unit: 'files'
-    what: 'different files stamped by the OpenTimestamps proofs (*.ots) of the tree, without the upgraded copies of evidence/ots_verify_20261210 and evidence/ots_verify_20261226; a copy of a file with its proof counts once'
+    what: 'different files stamped by the OpenTimestamps proofs (*.ots) of the tree, without the upgraded copies of evidence/ots_verify_20261210 and evidence/ots_verify_20261227; a copy of a file with its proof counts once'
     rtl: 'none (time evidence)'
     source: ['heldout/commitment_v4.json.ots', 'heldout/freeze_record_v1.json.ots', 'evidence/ots_verify_20261210/ots_verify.json']
     derive:
       kind: 'count_ots'
       glob: ['*.ots', '*/*.ots', '*/*/*.ots', '*/*/*/*.ots', '*/*/*/*/*.ots', '*/*/*/*/*/*.ots']
-      exclude: ['evidence/ots_verify_20261210/*', 'evidence/ots_verify_20261226/*']
+      exclude: ['evidence/ots_verify_20261210/*', 'evidence/ots_verify_20261227/*']
     evidence_status: derived
     mentions:
-      - file: 'README.md'
+      - file: 'docs/tour.md'
         regex: 'Yes\. (\d+) files, among them the plans, the predictions and the scripts, carry a time stamp'
 
   - id: 'ots_checked_20261210'
@@ -14684,6 +14853,25 @@ entries:
     evidence_status: derived
     mentions: []
 
+  - id: 'sb_settings'
+    value: 137
+    unit: 'settings'
+    what: 'simulation: settings of the host in which the search ran beside UART, I2C and DShot600'
+    rtl: 'src/ 8c316b21 (functional simulation)'
+    source: ['evidence/search_beside_three_20261226/tables/summary.txt']
+    derive:
+      kind: 'regex_in_file'
+      file: 'evidence/search_beside_three_20261226/tables/summary.txt'
+      regex: 'settings judged: (\d+)'
+    evidence_status: derived
+    mentions:
+      - file: 'docs/tour.md'
+        regex: 'In simulation, with (\d+) different settings of the host'
+      - file: 'docs/overview.md'
+        regex: 'in (\d+) settings of the host neither the search'
+      - file: 'docs/submission.md'
+        regex: 'In (\d+) settings of the host no edge of the chip moved'
+
   - id: 'ka_trials'
     value: 10000
     unit: 'trials'
@@ -14696,15 +14884,19 @@ entries:
       regex: '^\d+\t'
     evidence_status: derived
     mentions:
+      - file: 'README.md'
+        regex: 'We did this ([\d,]+) times'
       - file: 'docs/submission_details.md'
         regex: 'before the first sealed trial: ([\d,]+) trials'
       - file: 'docs/board/README.md'
         regex: 'Over ([\d,]+) sealed trials, none unreadable'
       - file: 'docs/demo/src/page.html'
         regex: '<b>([\d,]+) trials</b>'
-      - file: 'README.md'
+      - file: 'docs/tour.md'
+        regex: 'In ([\d,]+) trials on SPI a microcontroller hid'
+      - file: 'docs/tour.md'
         regex: '\*\*([\d,]+) trials, 50 ms each'
-      - file: 'README.md'
+      - file: 'docs/tour.md'
         regex: 'In the first run of ([\d,]+) trials'
 
   - id: 'ka_true_fit'
@@ -14719,6 +14911,8 @@ entries:
       regex: '\t1\t1\t1$'
     evidence_status: derived
     mentions:
+      - file: 'README.md'
+        regex: 'In the other ([\d,]+) the answer was off by'
       - file: 'docs/submission_details.md'
         regex: '([\d,]+) of 9,388 true seals within 2\.5 clocks'
       - file: 'docs/board/README.md'
@@ -14736,13 +14930,15 @@ entries:
       regex: '\t0\t0\t1$'
     evidence_status: derived
     mentions:
+      - file: 'README.md'
+        regex: 'In (\d+) of these trials the hash was of a wrong moment'
       - file: 'docs/submission_details.md'
         regex: '(\d+) of 612 false seals noticed'
       - file: 'docs/board/README.md'
         regex: 'All (\d+) false seals were noticed'
-      - file: 'README.md'
+      - file: 'docs/tour.md'
         regex: 'In (\d+) of these trials the host sealed false numbers'
-      - file: 'README.md'
+      - file: 'docs/tour.md'
         regex: 'All (\d+) were noticed, and no other trial was'
 
   - id: 'ka_settings'
@@ -14772,12 +14968,18 @@ entries:
       regex: 'read moment: worst [\d.]+ ns, mean ([\d.]+);'
     evidence_status: derived
     mentions:
+      - file: 'README.md'
+        regex: 'the answer was off by (\d+) ns on average and \d+ ns at worst'
+        round: 0
       - file: 'docs/board/README.md'
         regex: 'differs from the hidden one by ([\d.]+) ns on average'
       - file: 'docs/demo/src/page.html'
         regex: 'moment of the read was off by (\d+) ns on average'
         round: 0
-      - file: 'README.md'
+      - file: 'docs/tour.md'
+        regex: 'The chip.s answer was off by (\d+) ns on average'
+        round: 0
+      - file: 'docs/tour.md'
         regex: 'moment of the read was off by (\d+) ns on average'
         round: 0
 
@@ -14793,13 +14995,19 @@ entries:
       regex: 'read moment: worst ([\d.]+) ns'
     evidence_status: derived
     mentions:
+      - file: 'README.md'
+        regex: 'the answer was off by \d+ ns on average and (\d+) ns at worst'
+        round: 0
       - file: 'docs/board/README.md'
         regex: '\(mean absolute difference\) and by (\d+) ns at most'
         round: 0
       - file: 'docs/demo/src/page.html'
         regex: 'was off by \d+ ns on average and (\d+) ns at worst'
         round: 0
-      - file: 'README.md'
+      - file: 'docs/tour.md'
+        regex: 'The chip.s answer was off by \d+ ns on average and (\d+) ns at worst'
+        round: 0
+      - file: 'docs/tour.md'
         regex: 'moment of the read was off by \d+ ns on average and (\d+) ns at worst'
         round: 0
 
@@ -14815,15 +15023,17 @@ entries:
       regex: '^\d+\t'
     evidence_status: derived
     mentions:
+      - file: 'README.md'
+        regex: 'In ([\d,]+) more trials we took only those'
       - file: 'docs/submission_details.md'
         regex: 'A second registered run of ([\d,]+) trials'
       - file: 'docs/board/README.md'
         regex: 'in ([\d,]+) trials \(343 false seals\)'
       - file: 'docs/demo/src/page.html'
         regex: '<strong>([\d,]+) trials</strong>'
-      - file: 'README.md'
+      - file: 'docs/tour.md'
         regex: '\*\*([\d,]+) more trials'
-      - file: 'README.md'
+      - file: 'docs/tour.md'
         regex: 'In the second run of ([\d,]+) trials'
 
   - id: 'ka_zone_true_fit'
@@ -14838,6 +15048,8 @@ entries:
       regex: '\t1\t1\t1$'
     evidence_status: derived
     mentions:
+      - file: 'README.md'
+        regex: 'In the other ([\d,]+) the answer was up to'
       - file: 'docs/submission_details.md'
         regex: '([\d,]+) of 4,657 true seals within the limits'
 
@@ -14853,6 +15065,8 @@ entries:
       regex: '\t0\t0\t1$'
     evidence_status: derived
     mentions:
+      - file: 'README.md'
+        regex: 'All (\d+) wrong hashes were noticed again'
       - file: 'docs/submission_details.md'
         regex: '(\d+) of 343 false seals noticed'
       - file: 'docs/board/README.md'
@@ -14875,8 +15089,8 @@ entries:
       - file: 'docs/demo/src/page.html'
         regex: 'gave the read to (\d+) ns on average'
         round: 0
-      - file: 'README.md'
-        regex: 'which was known here: off by (\d+) ns on average'
+      - file: 'docs/tour.md'
+        regex: 'the early end alone is enough: off by (\d+) ns on average'
         round: 0
 
   - id: 'ka_zone_early_worst_ns'
@@ -14896,8 +15110,8 @@ entries:
       - file: 'docs/demo/src/page.html'
         regex: 'gave the read to \d+ ns on average and (\d+) ns at worst'
         round: 0
-      - file: 'README.md'
-        regex: 'which was known here: off by \d+ ns on average and (\d+) ns at worst'
+      - file: 'docs/tour.md'
+        regex: 'the early end alone is enough: off by \d+ ns on average and (\d+) ns at worst'
         round: 0
 
   - id: 'ka_zone_late_worst_ns'
@@ -14912,11 +15126,14 @@ entries:
       regex: 'from the late end: mean error \+[\d.]+ ns, worst ([\d.]+) ns'
     evidence_status: derived
     mentions:
+      - file: 'README.md'
+        regex: 'up to (\d+) ns too late, \d+ ns off on average'
+        round: 0
       - file: 'docs/demo/src/page.html'
         regex: 'The late end came up to (\d+) ns late there'
         round: 0
-      - file: 'README.md'
-        regex: 'the late end comes up to (\d+) ns late'
+      - file: 'docs/tour.md'
+        regex: 'the late end is found up to (\d+) ns too late'
         round: 0
 
   - id: 'ka_maps_equal'
@@ -14938,7 +15155,7 @@ entries:
     mentions:
       - file: 'docs/board/README.md'
         regex: 'in all ([\d,]+) trials, the chip''s map'
-      - file: 'README.md'
+      - file: 'docs/tour.md'
         regex: 'In all ([\d,]+) trials the chip''s list'
 
   - id: 'k3b_v4_br6_before'
@@ -14955,8 +15172,6 @@ entries:
     mentions:
       - file: 'docs/overview.md'
         regex: 'at the same 40 positions, from (\d+) steps before the fall'
-      - file: 'README.md'
-        regex: 'from (\d+) steps \(480 ns\) before the fall of the clock'
 
   - id: 'k3b_v4_br6_after'
     value: 15
@@ -14972,8 +15187,6 @@ entries:
     mentions:
       - file: 'docs/overview.md'
         regex: 'before the fall of the host''s clock to (\d+) steps after it'
-      - file: 'README.md'
-        regex: 'fall of the clock to (\d+) steps \(300 ns\) after it'
 
   - id: 'k3b_v4_br6_positions'
     value: 40
@@ -15010,9 +15223,11 @@ entries:
       regex: '"[a-z0-9_]+"'
     evidence_status: derived
     mentions:
+      - file: 'README.md'
+        regex: '\*\*(\d+) from our list of'
       - file: 'docs/faq.md'
         regex: 'All (\d+) run in simulation as firmware'
-      - file: 'README.md'
+      - file: 'docs/tour.md'
         regex: 'It also runs (\d+) that a public lottery picked'
 
   - id: 'demo_model_tests'

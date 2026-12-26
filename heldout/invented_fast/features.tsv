@@ -1,0 +1,54 @@
+# The features from which the lottery makes the fast invented protocols. One protocol per wire shape; every other axis is drawn (draw_features.py). "shapes" lists the wire shapes a feature can go with, * = all of them.
+axis	id	shapes	text
+shape	F2	-	One push-pull wire in each direction. No clock wire.
+shape	FP	-	Two wires that normally have opposite levels, used in both directions in turn. No clock wire. Both low is a state of its own.
+shape	FM	-	A clock, a select wire, and one data wire in each direction. The chip drives the clock and the select wire. Both directions carry data at the same time.
+shape	FS	-	A clock, a select wire, and one data wire in each direction. The partner drives the clock and the select wire. Both directions carry data at the same time.
+shape	F4	-	A clock and a frame wire that the chip drives, and four data wires that change direction. Each clock period carries four bits.
+role	init	F2,FP,FM,F4	The chip is the side that starts an exchange.
+role	resp	F2,FP,FS	The chip is the side that answers.
+rate	b110	F2,FP	One bit lasts 110 ns.
+rate	b130	F2,FP	One bit lasts 130 ns.
+rate	n7	F2,FP	Seven bits last 1 us.
+rate	b150	F2,FP	One bit lasts 150 ns.
+rate	b170	F2,FP	One bit lasts 170 ns.
+rate	n11	F2,FP	Eleven bits last 2 us.
+rate	b210	F2,FP	One bit lasts 210 ns.
+rate	c80	FM	The clock period is 80 ns.
+rate	c100	FM	The clock period is 100 ns.
+rate	c120	FM,F4	The clock period is 120 ns.
+rate	c140	FM,F4	The clock period is 140 ns.
+rate	c180	FM,F4	The clock period is 180 ns.
+rate	c220	F4	The clock period is 220 ns.
+rate	c240	FS	The clock period is 240 ns.
+rate	c260	FS	The clock period is 260 ns.
+rate	c300	FS	The clock period is 300 ns.
+rate	c340	FS	The clock period is 340 ns.
+code	manch	F2,FP	Manchester: a change in the middle of each bit, its direction tells the value.
+code	bmark	F2,FP	Biphase mark: a change at the start of each bit, and one more in the middle for a one.
+code	bspace	F2,FP	Biphase space: a change at the start of each bit, and one more in the middle for a zero.
+code	nrzi0	F2,FP	NRZI: a zero changes the level, a one does not. A zero is stuffed after a drawn number of ones.
+code	nrzi1	F2,FP	NRZI: a one changes the level, a zero does not. A one is stuffed after a drawn number of zeros.
+code	plain	F2,FP	Plain levels: a one is high, a zero is low. A bit of the opposite value is stuffed after a drawn number of equal bits.
+code	rise	FM,FS,F4	The receiver takes the data at the rising edge of the clock.
+code	fall	FM,FS,F4	The receiver takes the data at the falling edge of the clock.
+order	msb	*	The most significant bit goes first.
+order	lsb	*	The least significant bit goes first.
+order	mix	*	The header goes most significant bit first, the payload least significant bit first.
+end	len	*	A length field in the header tells where the frame ends.
+end	fix	*	All frames have one fixed length, which the author picks between 4 and 32 bytes.
+end	gap	F2,FP	The frame ends when the wires stay without a change for a stated time that is longer than any pause inside a frame.
+end	mark	FP	The frame ends with both wires low for a stated number of bits.
+end	wire	FM,FS,F4	The select or frame wire ends the frame. There is no length field.
+check	crc	*	A cyclic redundancy check with a drawn width, polynomial and start value, sent as it is.
+check	crcinv	*	A cyclic redundancy check with a drawn width, polynomial and start value, sent with every bit inverted.
+check	two	*	Two checks: the drawn cyclic redundancy check over the header, sent as it is, and the sum modulo 255 over the payload.
+twist	scr	*	The payload is mixed with the output of a shift register whose length and taps are drawn. The header sets its start value.
+twist	seq	*	Frames carry a sequence bit. A frame that is not acknowledged in a stated time is sent again, three times at most.
+twist	win	*	The answer must start inside a stated window of time after the end of the request.
+twist	beat	*	In idle time each side sends a short sign of life at a stated interval, and each side reports when the other one's is missing.
+twist	addr	*	Frames carry an address. A receiver takes its own address, a group of addresses given by a mask, and a broadcast.
+twist	perm	*	The payload bytes are sent in another order: written into a table by rows and sent by columns.
+twist	rle	*	Runs of three or more equal payload bytes are sent as a mark, a count and the value.
+twist	time	*	Each frame carries a 16-bit count of time since the last frame that reset the count.
+twist	fault	*	On a command from its computer the chip sends one frame with a stated fault: a wrong check, or an end that is missing.

@@ -1,0 +1,57 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/invented.0ZEAmp/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/dev/shm/inv5_tmp/invented.0ZEAmp/test/../src -f sim_build/rtl/cmds.f  /dev/shm/inv5_tmp/invented.0ZEAmp/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /dev/shm/inv5_tmp/invented.0ZEAmp/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /dev/shm/inv5_tmp/invented.0ZEAmp/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /dev/shm/inv5_tmp/invented.0ZEAmp/test/../src/project.v /dev/shm/inv5_tmp/invented.0ZEAmp/test/../src/pe_core.v /dev/shm/inv5_tmp/invented.0ZEAmp/test/../src/pe_pad.v /dev/shm/inv5_tmp/invented.0ZEAmp/test/../src/pe_tickgen.v /dev/shm/inv5_tmp/invented.0ZEAmp/test/../src/pe_hart_regs.v /dev/shm/inv5_tmp/invented.0ZEAmp/test/../src/pe_ffmem.v /dev/shm/inv5_tmp/invented.0ZEAmp/test/../src/pe_rf.v /dev/shm/inv5_tmp/invented.0ZEAmp/test/../src/pe_shm.v /dev/shm/inv5_tmp/invented.0ZEAmp/test/../src/pe_progmem.v /dev/shm/inv5_tmp/invented.0ZEAmp/test/../src/pe_progmem1k.v /dev/shm/inv5_tmp/invented.0ZEAmp/test/../src/pe_fifo.v /dev/shm/inv5_tmp/invented.0ZEAmp/test/../src/pe_capture.v /dev/shm/inv5_tmp/invented.0ZEAmp/test/../src/pe_hostif.v /dev/shm/inv5_tmp/invented.0ZEAmp/test/../src/pe_pel.v /dev/shm/inv5_tmp/invented.0ZEAmp/test/../src/pe_dly.v /dev/shm/inv5_tmp/invented.0ZEAmp/test/../src/pe_dbg.v /dev/shm/inv5_tmp/invented.0ZEAmp/test/../src/pe_mbist.v /dev/shm/inv5_tmp/invented.0ZEAmp/test/../src/pe_mbist_col.v /dev/shm/inv5_tmp/invented.0ZEAmp/test/../src/pe_pblock.v /dev/shm/inv5_tmp/invented.0ZEAmp/test/../src/pe_pulse.v /dev/shm/inv5_tmp/invented.0ZEAmp/test/../src/pe_frule.v /dev/shm/inv5_tmp/invented.0ZEAmp/test/../src/pe_sym.v /dev/shm/inv5_tmp/invented.0ZEAmp/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_w2 COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798270887
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_w2.test_examples (1/8)
+                                                            Both examples of section 9 byte by byte: R5 (return), R7, R8, R10, R11, R12.
+   180.00ns WARNING  py.warnings                        /dev/shm/inv5_tmp/invented.0ZEAmp/test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/inv5_tmp/invented.0ZEAmp/test/../firmware/inv_w2.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_w2.pe sha256=454a58974236c49c words=323 defines=0
+24595380.00ns INFO     cocotb.regression                  test_inv_w2.test_examples passed
+24595380.00ns INFO     cocotb.regression                  running test_inv_w2.test_loads_and_wrong_commands (2/8)
+                                                              R1 from the reset on; every load length 0 to 24; R21 and the other wrong commands; R8 and R20 with 24 bytes each way;
+37605180.00ns INFO     cocotb.regression                  test_inv_w2.test_loads_and_wrong_commands passed
+37605180.00ns INFO     cocotb.regression                  running test_inv_w2.test_counts_and_shifted_changes (3/8)
+                                                              R3 with every change at an end of its 60 ns, all four combinations; R10, R11, R12;
+66145580.00ns INFO     cocotb.regression                  test_inv_w2.test_counts_and_shifted_changes passed
+66145580.00ns INFO     cocotb.regression                  running test_inv_w2.test_wrong_check_and_kind (4/8)
+                                                              R13, R19 and another wrong kind, 0x03 before 0x04; then R14 and R15.
+98750380.00ns INFO     cocotb.regression                  test_inv_w2.test_wrong_check_and_kind passed
+98750380.00ns INFO     cocotb.regression                  running test_inv_w2.test_wrong_length_and_low_end (5/8)
+                                                              Fewer than 32 data bits, R18 (the other remainders are in test_random), R16, and each fault that comes after another one
+162252780.00ns INFO     cocotb.regression                  test_inv_w2.test_wrong_length_and_low_end passed
+162252780.00ns INFO     cocotb.regression                  running test_inv_w2.test_too_long (6/8)
+                                                               R17, the 225th data bit alone, 0x02 as the only report although the wire stays low, a report before the end of the frame,
+196530380.00ns INFO     cocotb.regression                  test_inv_w2.test_too_long passed
+196530380.00ns INFO     cocotb.regression                  running test_inv_w2.test_slow_and_early_computer (7/8)
+                                                               A computer that sends a load byte by byte; one that takes the longest report (R20) as slowly as it may, while the node's
+220114160.01ns INFO     cocotb.regression                  test_inv_w2.test_slow_and_early_computer passed
+220114160.01ns INFO     cocotb.regression                  running test_inv_w2.test_random (8/8)
+                                                               8 good requests with their answers and 7 wrong frames in turns, with random contents, lengths, loads, pauses and changes
+306978360.01ns INFO     cocotb.regression                  test_inv_w2.test_random passed
+306978360.01ns INFO     cocotb.regression                  *****************************************************************************************************
+                                                           ** TEST                                         STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                           *****************************************************************************************************
+                                                           ** test_inv_w2.test_examples                     PASS    24595380.00         285.23      86229.36  **
+                                                           ** test_inv_w2.test_loads_and_wrong_commands     PASS    13009800.00         150.34      86535.13  **
+                                                           ** test_inv_w2.test_counts_and_shifted_changes   PASS    28540400.00         646.57      44141.43  **
+                                                           ** test_inv_w2.test_wrong_check_and_kind         PASS    32604800.00         660.77      49343.41  **
+                                                           ** test_inv_w2.test_wrong_length_and_low_end     PASS    63502400.00         936.58      67802.34  **
+                                                           ** test_inv_w2.test_too_long                     PASS    34277600.00         560.06      61203.81  **
+                                                           ** test_inv_w2.test_slow_and_early_computer      PASS    23583780.00         602.56      39139.33  **
+                                                           ** test_inv_w2.test_random                       PASS    86864200.00        1904.46      45610.90  **
+                                                           *****************************************************************************************************
+                                                           ** TESTS=8 PASS=8 FAIL=0 SKIP=0                         306978360.01        5746.58      53419.28  **
+                                                           *****************************************************************************************************
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/invented.0ZEAmp/test' 나감

@@ -1,0 +1,80 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/inv_fd.nRyT/test' 들어감
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_fd COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /dev/shm/inv5_base/vbuild/Vtop     
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.053 devel
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798255611
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_fd.test_example_1 (1/14)
+                                                            R1, R3 to R8: the first example of the text, byte by byte and bit by bit.
+   180.00ns WARNING  py.warnings                        /dev/shm/inv5_tmp/inv_fd.nRyT/test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/inv5_tmp/inv_fd.nRyT/test/../firmware/inv_fd.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_fd.pe sha256=0df2c0adcca5bc8b words=219 defines=0
+2340180.00ns INFO     cocotb.regression                  test_inv_fd.test_example_1 passed
+2340180.00ns INFO     cocotb.regression                  running test_inv_fd.test_example_2 (2/14)
+                                                             R1, R3, R10: the second example, a group request; no mark, and no answer in the transfer after it.
+4499380.00ns INFO     cocotb.regression                  test_inv_fd.test_example_2 passed
+4499380.00ns INFO     cocotb.regression                  running test_inv_fd.test_power_up_without_setup (3/14)
+                                                             R2, R9, R19: before SETUP only broadcast is accepted and nothing is answered; before ANSWER the answer bytes are 00.
+8040780.00ns INFO     cocotb.regression                  test_inv_fd.test_power_up_without_setup passed
+8040780.00ns INFO     cocotb.regression                  running test_inv_fd.test_sel_low_at_power_up (4/14)
+                                                             Section 6, last paragraph, and R21: SEL is low when the program starts. The node waits for its rise without any
+10177780.00ns INFO     cocotb.regression                  test_inv_fd.test_sel_low_at_power_up passed
+10177780.00ns INFO     cocotb.regression                  running test_inv_fd.test_address_classes (5/14)
+                                                              R9 to R13: every line of section 3, and each bit of A and of the mask alone; ND while another node answers.
+17787180.00ns INFO     cocotb.regression                  test_inv_fd.test_address_classes passed
+17787180.00ns INFO     cocotb.regression                  running test_inv_fd.test_wrong_check (6/14)
+                                                              R14: a wrong bit in every byte and every wrong bit of the check, FF for a check of 00, a released PD, a wrong check at
+22642180.00ns INFO     cocotb.regression                  test_inv_fd.test_wrong_check passed
+22642180.00ns INFO     cocotb.regression                  running test_inv_fd.test_wrong_count (7/14)
+                                                              R15, section 4.2: any other count than 64 gives E2 n. The request, right in its first 64 bits, is ignored, an answer
+28066380.01ns INFO     cocotb.regression                  test_inv_fd.test_wrong_count passed
+28066380.01ns INFO     cocotb.regression                  running test_inv_fd.test_missing_end (8/14)
+                                                              R16, R21: SEL stays low without a clock (twice in a row), with the mark on ND, with a whole or a part of an answer, and
+35009780.01ns INFO     cocotb.regression                  test_inv_fd.test_missing_end passed
+35009780.01ns INFO     cocotb.regression                  running test_inv_fd.test_answer_not_fetched (9/14)
+                                                              R17, R6: the answer is dropped 1000 to 1100 us after SEL rise, also if a command comes in between, and the transfer at
+44681980.01ns INFO     cocotb.regression                  test_inv_fd.test_answer_not_fetched passed
+44681980.01ns INFO     cocotb.regression                  running test_inv_fd.test_answers_in_a_row (10/14)
+                                                              R3 to R8, R18, R19: chains of own requests, each answered in the transfer that carries the next one, with every time of
+50985180.01ns INFO     cocotb.regression                  test_inv_fd.test_answers_in_a_row passed
+50985180.01ns INFO     cocotb.regression                  running test_inv_fd.test_values_of_the_request (11/14)
+                                                              R20, R19: an answer has the values of its request's SEL fall, though SETUP or ANSWER changes them before the fetch.
+54416580.01ns INFO     cocotb.regression                  test_inv_fd.test_values_of_the_request passed
+54416580.01ns INFO     cocotb.regression                  running test_inv_fd.test_commands (12/14)
+                                                              R21, R22: a SETUP with A = 00 or FF changes nothing, any other first byte costs one byte, and a command during a
+59794580.01ns INFO     cocotb.regression                  test_inv_fd.test_commands passed
+59794580.01ns INFO     cocotb.regression                  running test_inv_fd.test_slow_computer (13/14)
+                                                              Sections 4.2, 7.1, 7.2: pauses between the bytes of a command; a computer that looks at nothing while a request is
+63987340.01ns INFO     cocotb.regression                  test_inv_fd.test_slow_computer passed
+63987340.01ns INFO     cocotb.regression                  running test_inv_fd.test_random_frames (14/14)
+                                                              All statements: 24 transfers with random values, contents, times and gaps from a fixed seed; some of them wrong.
+70967340.01ns INFO     cocotb.regression                  test_inv_fd.test_random_frames passed
+70967340.01ns INFO     cocotb.regression                  *************************************************************************************************
+                                                          ** TEST                                     STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          *************************************************************************************************
+                                                          ** test_inv_fd.test_example_1                PASS     2340180.00          12.31     190104.65  **
+                                                          ** test_inv_fd.test_example_2                PASS     2159200.00          16.91     127652.72  **
+                                                          ** test_inv_fd.test_power_up_without_setup   PASS     3541400.00          36.57      96838.75  **
+                                                          ** test_inv_fd.test_sel_low_at_power_up      PASS     2137000.00          18.87     113246.92  **
+                                                          ** test_inv_fd.test_address_classes          PASS     7609400.00          67.35     112974.89  **
+                                                          ** test_inv_fd.test_wrong_check              PASS     4855000.00          48.12     100896.47  **
+                                                          ** test_inv_fd.test_wrong_count              PASS     5424200.00          58.67      92455.88  **
+                                                          ** test_inv_fd.test_missing_end              PASS     6943400.00         122.50      56682.44  **
+                                                          ** test_inv_fd.test_answer_not_fetched       PASS     9672200.00         240.26      40256.69  **
+                                                          ** test_inv_fd.test_answers_in_a_row         PASS     6303200.00         190.26      33129.73  **
+                                                          ** test_inv_fd.test_values_of_the_request    PASS     3431400.00          97.58      35166.65  **
+                                                          ** test_inv_fd.test_commands                 PASS     5378000.00         157.71      34101.09  **
+                                                          ** test_inv_fd.test_slow_computer            PASS     4192760.00         105.19      39859.92  **
+                                                          ** test_inv_fd.test_random_frames            PASS     6980000.00         268.58      25988.16  **
+                                                          *************************************************************************************************
+                                                          ** TESTS=14 PASS=14 FAIL=0 SKIP=0                    70967340.01        1441.06      49246.79  **
+                                                          *************************************************************************************************
+-Info: /dev/shm/inv5_tmp/vb.qSaU/test/tb.v:14: $dumpvar ignored, as Verilated without --trace
+- :0: Verilog $finish
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/inv_fd.nRyT/test' 나감

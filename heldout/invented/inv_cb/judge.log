@@ -1,0 +1,37 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/invented.T2zJNZ/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/dev/shm/inv5_tmp/invented.T2zJNZ/test/../src -f sim_build/rtl/cmds.f  /dev/shm/inv5_tmp/invented.T2zJNZ/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /dev/shm/inv5_tmp/invented.T2zJNZ/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /dev/shm/inv5_tmp/invented.T2zJNZ/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /dev/shm/inv5_tmp/invented.T2zJNZ/test/../src/project.v /dev/shm/inv5_tmp/invented.T2zJNZ/test/../src/pe_core.v /dev/shm/inv5_tmp/invented.T2zJNZ/test/../src/pe_pad.v /dev/shm/inv5_tmp/invented.T2zJNZ/test/../src/pe_tickgen.v /dev/shm/inv5_tmp/invented.T2zJNZ/test/../src/pe_hart_regs.v /dev/shm/inv5_tmp/invented.T2zJNZ/test/../src/pe_ffmem.v /dev/shm/inv5_tmp/invented.T2zJNZ/test/../src/pe_rf.v /dev/shm/inv5_tmp/invented.T2zJNZ/test/../src/pe_shm.v /dev/shm/inv5_tmp/invented.T2zJNZ/test/../src/pe_progmem.v /dev/shm/inv5_tmp/invented.T2zJNZ/test/../src/pe_progmem1k.v /dev/shm/inv5_tmp/invented.T2zJNZ/test/../src/pe_fifo.v /dev/shm/inv5_tmp/invented.T2zJNZ/test/../src/pe_capture.v /dev/shm/inv5_tmp/invented.T2zJNZ/test/../src/pe_hostif.v /dev/shm/inv5_tmp/invented.T2zJNZ/test/../src/pe_pel.v /dev/shm/inv5_tmp/invented.T2zJNZ/test/../src/pe_dly.v /dev/shm/inv5_tmp/invented.T2zJNZ/test/../src/pe_dbg.v /dev/shm/inv5_tmp/invented.T2zJNZ/test/../src/pe_mbist.v /dev/shm/inv5_tmp/invented.T2zJNZ/test/../src/pe_mbist_col.v /dev/shm/inv5_tmp/invented.T2zJNZ/test/../src/pe_pblock.v /dev/shm/inv5_tmp/invented.T2zJNZ/test/../src/pe_pulse.v /dev/shm/inv5_tmp/invented.T2zJNZ/test/../src/pe_frule.v /dev/shm/inv5_tmp/invented.T2zJNZ/test/../src/pe_sym.v /dev/shm/inv5_tmp/invented.T2zJNZ/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_cb COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798269216
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_cb.example_1 (1/3)
+                                                            Example 1 byte by byte (R1 to R4, R12 to R15). Then the longest bursts (R5) in a request that finds the answer used up
+   180.00ns WARNING  py.warnings                        /dev/shm/inv5_tmp/invented.T2zJNZ/test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/inv5_tmp/invented.T2zJNZ/test/../firmware/inv_cb.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_cb.pe sha256=ed40da61bbed172c words=333 defines=0
+152396180.00ns INFO     cocotb.regression                  test_inv_cb.example_1 passed
+152396180.00ns INFO     cocotb.regression                  running test_inv_cb.longest_request (2/3)
+                                                               R9 with 64 and 3 bytes, R10, R11, R16, R22; fault 2 (R19), then the same data for a computer that does not read (R13,
+518099500.00ns INFO     cocotb.regression                  test_inv_cb.longest_request passed
+518099500.00ns INFO     cocotb.regression                  running test_inv_cb.too_long_request (3/3)
+                                                               The first request 10 ms after power on. Requests in the middle of a load (R21), a reference event without an answer,
+899897100.00ns INFO     cocotb.regression                  test_inv_cb.too_long_request passed
+899897100.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                           ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                           **************************************************************************************
+                                                           ** test_inv_cb.example_1          PASS   152396180.00        2363.82      64470.36  **
+                                                           ** test_inv_cb.longest_request    PASS   365703320.00        6280.90      58224.70  **
+                                                           ** test_inv_cb.too_long_request   PASS   381797600.00        7982.76      47827.78  **
+                                                           **************************************************************************************
+                                                           ** TESTS=3 PASS=3 FAIL=0 SKIP=0          899897100.00       16627.48      54121.07  **
+                                                           **************************************************************************************
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/invented.T2zJNZ/test' 나감

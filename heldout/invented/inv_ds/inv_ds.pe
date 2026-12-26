@@ -1,0 +1,301 @@
+; inv_ds 의 노드 펌웨어: 컴퓨터의 명령을 부호화해 요청 프레임으로 보내고, 답 프레임을 받아 판정하고 보고함
+; The node of inv_ds (frozen/spec.md; the numbers in brackets are its sections). One hart does all of it in turn:
+;   main     takes a command and codes its payload while the bytes come (6.1, 4)
+;   build    header, check, and the mirrored bytes (3)
+;   quiet    waits for the computer and until PD and PS have rested for 100 us (5.1)
+;   bit      sends 128 bits, one change every 40 ticks; then a high pair goes low (2)
+;   open     the window for the answer: too early, in time, missing (5.3)
+;   rx       takes 128 changes of PD or PS (2, 5.4)
+;   judge    check, header, coding, and the report (5.5, 6.2)
+; Pins: P0 = ND and P1 = NS, always driven; P2 = PD and P3 = PS, never driven. One tick is 40 ns.
+; Memory: both frames are in page 1 of the shared SRAM. The bytes 0, 1 and 15 of a frame go high bit first over the
+; wire and the others low bit first, so these three are mirrored there, and every byte is shifted low bit first.
+
+.equ ND, 0
+.equ NS, 1
+.equ PD, 2
+.equ LINES, 0x0C                ; PD and PS in a port byte
+.equ MARK, 0xB7
+.equ BIT, 40                    ; 1600 ns
+.equ QUIET, 2525                ; 101 us
+.equ GAP, 72                    ; 2.9 us without a change: the answer has ended (1.8 to 4 us are allowed)
+.equ OVER, 8                    ; events of waite: the period of the timer is over,
+.equ ROOM, 4                    ;   and the queue to the computer has room
+.equ LAGH, 0x55                 ; 22000 ticks, 880 us: see done
+.equ LAGL, 0xF0
+.equ CODE, 0                    ; data memory: the CODE of the command
+.equ TX, 0                      ; page 1: the request, with room for 128 coded bytes
+.equ RX, 0xA0                   ; page 1: the answer
+
+        low ND
+        low NS
+        tset 1                  ; no report yet, so nothing to wait for
+
+; ---- a command (6.1)
+main:   rxb r0
+        cmpi r0, 0x51
+        ldi r1, 1
+        jnz error               ; 01: not the start of a command
+        rxb r1                  ; CODE
+        rxb r2                  ; LEN
+        cmpi r1, 0x80
+        jnc drop
+        cmpi r2, 65
+        jnc drop
+        st r1, CODE
+        ldi r5, TX+2            ; the fill: 13 bytes of 00
+        ldi r6, 0
+        ldi r7, 13
+clear:  stx r6, 1:[r5]
+        addi r5, 1
+        djnz r7, clear
+        ldi r5, TX+2            ; r5: where the next coded byte goes
+        ldi r3, 0               ; r3, r4: value and length of the run
+        ldi r4, 0
+        cmpi r2, 0
+        jz last
+next:   rxb r0
+        cmp r0, r3
+        jz same
+        call flush              ; another value: the run before it is complete
+        mov r3, r0
+        ldi r4, 0
+same:   addi r4, 1
+        djnz r2, next
+last:   call flush
+        addi r5, -2             ; N, the coded length (TX is 0)
+        ldi r1, 3
+        cmpi r5, 14
+        jnc error               ; 03: more than 13 coded bytes
+
+; ---- the request frame (3)
+        ldi r2, TX+1
+        stx r5, 1:[r2]          ; H1
+        ldi r2, TX
+        ld r0, CODE
+        stx r0, 1:[r2]          ; H0
+        call sum
+        stx r5, 1:[r2]          ; r2 is at byte 15
+        ldi r2, TX
+        call mirror
+
+; ---- wait (5.1). Bit 0 is made before, so that it can follow at once
+        ldi r2, TX
+        ldx r0, 1:[r2]
+        ldi r4, 16              ; bytes to send
+        ldi r6, 2               ; NS in a port byte
+        shr r0                  ; the bit into C
+        sbc r3, r3              ; FF for a 1, 00 for a 0: ND and NS
+        xor r3, r6              ; bit 0 is even: NS = not ND
+        ldi r5, 0               ; bit 1 is odd: NS = ND
+        ldi r1, OVER
+        waite r1                ; the computer has had its time for the last report (see done)
+        ldi r1, LINES
+quiet:  rdp r7
+        tset QUIET
+        waitm.ne.to r1, r7
+        jnz quiet               ; PD or PS has changed: once more
+
+; ---- the request (2). ND is the bit; NS is ND for an odd bit and not ND for an even one, so one wire changes
+        tset BIT
+        ldi r1, 7               ; in the place of rdp below
+        wrp r3
+bit:    shr r0
+        sbc r3, r3
+        xor r3, r5
+        xor r5, r6              ; even, odd, even, ...
+        twait
+        rdp r7                  ; PD and PS just before the change: after bit 127 this is what early changes differ from
+        wrp r3
+        djnz r1, bit
+        addi r2, 1
+        ldx r0, 1:[r2]
+        ldi r1, 8               ; also OVER, below
+        djnz r4, bit
+
+; ---- the window (5.3). Bit 127 was written at tick T; this is T + 6
+        ldi r6, LINES
+        shr r3
+        jnc open                ; ND and NS are low
+        tset 29                 ; to T + 38
+        waitm.ne.to r6, r7
+        jnz early1
+        low NS                  ; T + 40: 1600 ns after bit 127
+        tset 17                 ; to T + 58
+        waitm.ne.to r6, r7
+        jnz early2
+        low ND                  ; T + 60: 800 ns later
+        tset 176                ; to T + 237: 9.5 us
+        jmp soon
+open:   tset 228                ; T + 9: to T + 237 too
+soon:   waitm.ne.to r6, r7
+        jnz early
+        tset 1036               ; T + 239: to T + 1275, 51 us
+        waitm.ne.to r6, r7
+        ldi r1, 4
+        jz error                ; 04: no answer
+
+; ---- the answer (2, 5.4)
+        ldi r2, RX
+        ldi r4, 16
+        ldi r1, 8
+        jmp got
+rx:     waitm.ne.to r6, r7
+        jz short
+got:    tset GAP
+        rdp r7                  ; what the next change differs from
+        shin.lsb r0, PD
+        djnz r1, rx
+        stx r0, 1:[r2]
+        addi r2, 1
+        ldi r1, 8
+        djnz r4, rx
+
+; ---- judge (5.5)
+        ldi r2, RX
+        call mirror
+        ldi r2, RX
+        call sum
+        ldx r0, 1:[r2]
+        ldi r1, 7
+        cmp r0, r5
+        jnz error               ; 07: wrong check
+        ldi r2, RX
+        ldx r0, 1:[r2]
+        addi r0, 0x80
+        ld r3, CODE
+        ldi r1, 8
+        cmp r0, r3
+        jnz error               ; 08: H0 is not CODE + 80
+        addi r2, 1
+        ldx r7, 1:[r2]          ; N
+        cmpi r7, 14
+        jnc error               ; 08: N is more than 13
+        ldi r1, 9
+        addi r2, 1
+        mov r4, r7              ; first the length alone: r4 bytes are left, r5 is the length so far
+        ldi r5, 0
+count:  cmpi r4, 0
+        jz good
+        ldx r0, 1:[r2]
+        addi r2, 1
+        addi r4, -1
+        ldi r6, 1
+        cmpi r0, MARK
+        jnz one
+        cmpi r4, 2
+        jc error                ; 09: the triple does not fit
+        ldx r6, 1:[r2]
+        addi r2, 2
+        addi r4, -2
+        cmpi r6, 0
+        jz error                ; 09: count 00
+        cmpi r6, 65
+        jnc error               ; 09: count above 40
+one:    add r5, r6
+        cmpi r5, 65
+        jc count
+        jmp error               ; 09: more than 64 bytes
+
+good:   ldi r0, 0x06
+        txb r0
+        txb r3
+        txb r5
+        ldi r2, RX+2
+expand: cmpi r7, 0
+        jz done
+        ldx r0, 1:[r2]
+        addi r2, 1
+        addi r7, -1
+        ldi r6, 1
+        cmpi r0, MARK
+        jnz give
+        ldx r6, 1:[r2]
+        addi r2, 1
+        ldx r0, 1:[r2]
+        addi r2, 1
+        addi r7, -2
+give:   txb r0
+        djnz r6, give
+        jmp expand
+
+; ---- a change came too early (5.3). A pair that is still high goes low at its time all the same
+early1: waite r1
+        low NS
+        tset 18
+early2: waite r1
+        low ND
+early:  ldi r1, 5
+        jmp error
+
+short:  ldi r1, 6               ; the answer ends too soon
+        jmp error
+
+drop:   cmpi r2, 0              ; CODE or LEN out of range: the payload is still taken
+        jz drop2
+drop1:  rxb r0
+        djnz r2, drop1
+drop2:  ldi r1, 2
+
+error:  ldi r0, 0x15            ; r1: the number
+        txb r0
+        txb r1
+
+; ---- behind every report. A request has to wait until the computer has it (5.1), but a program sees only whether the
+; queue is full. So: not before the queue has room, and then nearly as late as 5.1 allows: 880 us here and 101 at quiet
+done:   ldi r0, ROOM
+        waite r0
+        ldi r0, LAGH
+        ldi r1, LAGL
+        tsetr r0, r1
+        jmp main
+
+; ---- subroutines
+; the run of r4 bytes r3 goes to page 1:[r5]; changes r4, r5, r6
+flush:  cmpi r4, 0
+        jz flushed
+        cmpi r3, MARK
+        jz triple
+        cmpi r4, 3
+        jnc triple
+single: stx r3, 1:[r5]
+        addi r5, 1
+        djnz r4, single
+flushed: ret
+triple: ldi r6, MARK
+        stx r6, 1:[r5]
+        addi r5, 1
+        stx r4, 1:[r5]
+        addi r5, 1
+        stx r3, 1:[r5]
+        addi r5, 1
+        ret
+
+; r5 = the check of the frame at r2 (bytes 0, 1 not mirrored); r2 goes to byte 15; changes r0, r4, r6
+sum:    ldi r4, 15
+        ldi r5, 0
+        ldi r6, 0
+sum1:   ldx r0, 1:[r2]
+        add r5, r0
+        adc r5, r6              ; the carry comes back in at bit 0: modulo 255
+        addi r2, 1
+        djnz r4, sum1
+        cmpi r5, 0xFF
+        jnz sum2
+        ldi r5, 0               ; FF is 00 modulo 255
+sum2:   ret
+
+; mirrors the bytes 0, 1 and 15 of the frame at r2; changes r0, r1, r2, r6, r7
+mirror: ldi r7, 3
+mir1:   ldx r0, 1:[r2]
+        ldi r6, 8
+mir2:   shr r0
+        rlc r1
+        djnz r6, mir2
+        stx r1, 1:[r2]
+        addi r2, 1
+        cmpi r7, 2
+        jnz mir3
+        addi r2, 13             ; from byte 1 to byte 15
+mir3:   djnz r7, mir1
+        ret

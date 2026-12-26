@@ -5,9 +5,9 @@ The brief asks for a chip that supports "new protocols after fabrication". We as
 | How the question was asked | Who chose the protocols | What came out |
 |---|---|---|
 | Programs added while the circuit stayed the same | the author | 110 programs in one span of the history, with no change to the circuit in that span ([history](#what-the-history-shows-so-far)) |
-| Two draws by lot, each made after the circuit was fixed | a public random value, from the author's list of 28 | 14 drawn. All 14 run with firmware alone; 7 of them failed at first ([first draw](#first-draw-round-3-in-the-records), [second draw](#second-draw-round-4-in-the-records)) |
+| Two draws by lot, each made after the circuit was fixed | a public random value, from the author's list of 28 | 14 drawn. All 14 run with firmware alone; 7 of them failed at first ([first draw](#first-draw-round-3-in-the-records), [second draw](#second-draw-round-4-in-the-records)); five of them also ran over wires against a microcontroller ([how](#the-drawn-protocols-over-wires)) |
 | A list that is not ours, taken whole | the authors of sigrok: its 60 decoders that read wires directly | 48 read what the chip sends ([all 60](../heldout/sigrok_list/README.md)) |
-| Twelve protocols that did not exist when the circuit was frozen: the fifth round | a public random value puts their features together, and an author who has not seen the chip writes them down | registered, no result yet ([rules](../heldout/invented/README.md)) |
+| Twelve protocols that did not exist when the circuit was frozen: the fifth round | a public random value puts their features together, and an author who has not seen the chip writes them down | all 12 pass every test that was fixed before the firmware was written ([all twelve](../heldout/invented/README.md)) |
 
 ## The 14 protocols that a lottery chose
 
@@ -48,9 +48,29 @@ The draws used our own list. sigrok, an open program for logic analyzers, gives 
 
 When the CAN program met the CAN controller of an STM32G474 on a full bus, it always gave way: it never took part in an arbitration that the other side had started. In our simulations both sides had started together. The circuit was frozen by then. A changed copy, 32 words longer, takes part. On the same bus it lost 913, 2,410 and 1,062 arbitrations at 125, 250 and 500 kbit/s and won others, each time by the rule of the lower identifier ([how](can.md#a-node-that-starts-first-2026-12-26), [evidence](../evidence/board_g474_units_c16c4d8b_20261226/summary.md)).
 
+## Two receivers against real hardware
+
+SWO and I2S use only instructions that the circuit already had; neither needed a change to the RTL ([swo.md](swo.md), [i2s.md](i2s.md)). On 2026-12-26 their receivers ran on the FPGA board against two units of an STM32G474 that send by themselves: the trace unit put SWO on a pin, and the audio unit made the clocks and the data of I2S. Only the pin numbers of the programs were changed. In 14 settings nothing was wrong, and in 7 control runs the error showed each time ([evidence](../evidence/board_g474_swo_i2s_c16c4d8b_20261226/summary.md)). The chip only received; its SWO and I2S transmitters were not tested.
+
+## The drawn protocols over wires
+
+On 2026-12-26 five of the 14 ran on the FPGA board against an STM32G474 microcontroller, over wires on a breadboard. On its side the protocol was checked by something that we did not write: one of its hardware units, or public code run unchanged. The chip ran the firmware of the draws, two programs with their pin numbers changed; the circuit is the submitted one.
+
+| Protocol | The chip as | What checked it, not ours | Result |
+|---|---|---|---|
+| M-Bus | meter, `mbus.pe` | libmbus, public code, unchanged, makes every request and parses every answer; USART1 checks parity, framing and noise | 6 of 6 rows passed: 600 of 600 requests made by libmbus answered as the rules want, in 60 rounds; 240 answers with the meter's data, each parsed by libmbus |
+| SeaTalk 1 | talker and listener, `seatalk1.pe` | USART1 in its single-wire mode with 9-bit characters | 6 of 6 rows passed: chip to G474: 400 of 400 datagrams right; G474 to chip: 200 of 200 reported right by the chip |
+| DS1302 | the clock chip, `ds1302.pe`, other pins | arduino-ds1302, public code, unchanged, compiled for the microcontroller | 3 of 3 rows passed: 6,000 rounds of driver calls: the time right 6,000 times, the RAM right 6,000 times; the clock checked in 2 rows |
+| HDQ | battery gauge, `hdq_device.pe` | hdq.py of hdq_python, public code, unchanged, on the PC; USART1 in single-wire mode is its serial port | 4 of 4 rows passed: 1,280 of 1,280 register pairs printed by hdq.py as the seed has them; 22 of 22 runs of hdq.py ended without an error |
+| PlayStation pad | the pad, `psx_pad.pe`, other pins | SPI1 as the console; the acknowledge line is not connected | 3 of 3 rows passed: 36,000 of 36,000 pad accesses answered right, 0 wrong; 4,000 of 4,000 memory-card accesses left unanswered, as a pad must |
+
+In 12 more runs something was wrong on purpose; it showed each time. No meter, boat instrument, clock chip, battery, console or keyboard of a maker took part: the other side was one microcontroller, at 3.3 V. The chip as PS/2 host did not run, the acknowledge line of the pad was not connected, and no SeaTalk collision was made on the wire. The chip is the submitted design in an FPGA, not silicon. PS/2, which was not drawn, ran in the same session: [board runs](board/README.md#protocols-from-the-lottery-and-ps2). Evidence: [`evidence/board_g474_lottery_c16c4d8b_20261226`](../evidence/board_g474_lottery_c16c4d8b_20261226/summary.md).
+
 ## Twelve protocols that did not exist
 
-**A fifth round is registered, and it has no result yet.** The rounds before it used protocols that exist: six tasks that a person chose, then two draws from a list that the author wrote. This one uses twelve that did not exist when the circuit was frozen. A public random value of 2026-12-25 22:00 UTC puts their features together, an author who has not seen the chip writes each of them down, and others write the tests and then the firmware. All of them are AI agents, each in a session of its own. The rules, the lottery and the instructions of each author were fixed before that value existed: [heldout/invented](../heldout/invented/README.md).
+The rounds before it used protocols that exist: six tasks that a person chose, then two draws from a list that the author wrote. This one uses twelve that did not exist when the circuit was frozen. A public random value of 2026-12-25 22:00 UTC put their features together, an author who had not seen the chip wrote each of them down, and others wrote the tests and then the firmware. All of them are AI agents, each in a session of its own. The rules, the lottery and the instructions of each author were fixed before that value existed. All 12 pass every test that was fixed before the firmware was written. At the first run of all tests, eleven of the 12 passed them all. They go from a single open-drain wire to four data wires with a request and an acknowledge, and each has two special features, such as frames that are sent again when they are lost. Passing the tests is not the same as being right in every case: the authors found three rules that their programs break where no test looks. The table of all twelve, these three rules, and the specifications, tests, firmware and times are in [heldout/invented](../heldout/invented/README.md).
+
+**A faster round is registered.** The bits of these twelve last 800 ns or longer, so pin instructions can make most of them. Five more protocols, with bits of 110 to 210 ns or a clock of 80 to 340 ns, need the [Protocol Block](pblock.md). Their table, the lottery, the limits and the rules carry a time stamp from before the draw, whose random value comes out at 2026-12-26 20:00 UTC ([the round](../heldout/invented_fast/README.md)). There is no result yet; all five will be published.
 
 ## First draw (round 3 in the records)
 
@@ -232,7 +252,7 @@ The job is not in `.github/workflows/`; on this tree it would fail, because the 
 
 The list deliberately keeps hard rows (a TCP echo, SPI PSRAM in QPI mode, the PlayStation pad's acknowledge line) and rows whose fit is not known; a drawn row that cannot be done on the frozen RTL is a result, recorded as a failure with its cause.
 
-**The RTL changed after the list was written.** The list was committed in `8d84000` (2026-11-12 11:24). Between that commit and `012c611` (2026-11-14), 38 commits touched `src/*.v` (31 without the merges), and `git diff --shortstat 8d84000 012c611 -- 'src/*.v'` gives 19 files, 4,472 lines added and 358 removed: the second core, the delay lines, the fine USB edges, and the debug unit, the instruction additions, the tick generators and the SRAM self test. The list was in the repository while that work was done, so whoever designed those changes could see it. None of the changes was made for a candidate of the list, but that cannot be shown from the history, and a draw from this list therefore tests less than a draw from a list the RTL never saw. A second list, sealed after the freeze and from a source the author does not choose, would answer this. The fourth round did not have one: it drew from the 20 rows of this list that the third had left. Two later steps answer a part of it: sigrok's decoders, taken whole, and the fifth round, whose protocols did not exist (both at the top of this page).
+**The RTL changed after the list was written.** The list was committed in `8d84000` (2026-11-12 11:24). Between that commit and the freeze for the first draw, `rtl-freeze-v1` (2026-12-10), 176 commits touched `src/*.v` (165 without the merges), and `git diff --shortstat 8d84000 rtl-freeze-v1 -- 'src/*.v'` gives 25 files, 7,316 lines added and 1,187 removed: the second core, the delay lines, the fine USB edges, the debug unit, the instruction additions, the tick generators, the SRAM self test and the Protocol Block. The list was in the repository while that work was done, so whoever designed those changes could see it. None of the changes was made for a candidate of the list, but that cannot be shown from the history, and a draw from this list therefore tests less than a draw from a list the RTL never saw. A second list, sealed after the freeze and from a source the author does not choose, would answer this. The fourth round did not have one: it drew from the 20 rows of this list that the third had left. Two later steps answer a part of it: sigrok's decoders, taken whole, and the fifth round, whose protocols did not exist (both at the top of this page).
 
 **The commitment, before the freeze.** It fixes the list's hash, the number of picks `k`, the draw rule (the hash of `tools/heldout.py`), the beacon and the draw time:
 
@@ -339,7 +359,7 @@ The competition deadline is 2027-01-18; steps 4 to 7 need several days of work, 
 - The RTL changed after the list was written, and before it was frozen. None of the changes was made for a protocol of the list, but the history cannot show that (section 2). Two later steps answer a part of this: the sigrok list, taken whole, and the fifth round, whose protocols did not exist.
 - Git times prove nothing alone; the public push and any public timestamp are the anchors.
 - The firmware was written with AI assistance like the rest of the repository (`docs/ai-use.md`); the times are those of the AI sessions.
-- Running the picks on the FPGA boards is optional and is reported per pick.
+- Running the picks on the FPGA boards is optional and is reported per pick. Five of the 14 were run against a microcontroller over wires: M-Bus, SeaTalk 1, DS1302, HDQ and the PlayStation pad passed; the other nine met no real device ([the drawn protocols over wires](#the-drawn-protocols-over-wires)).
 
 ## Rehearsal (2026-11-20)
 

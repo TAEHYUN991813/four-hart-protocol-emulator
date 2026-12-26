@@ -1,0 +1,57 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '/tmp/jane_add6/test'
+mkdir -p sim_build/rtl
+/home/th/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/tmp/jane_add6/test/../src -f sim_build/rtl/cmds.f  /tmp/jane_add6/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /tmp/jane_add6/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /tmp/jane_add6/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /tmp/jane_add6/test/../src/project.v /tmp/jane_add6/test/../src/pe_core.v /tmp/jane_add6/test/../src/pe_pad.v /tmp/jane_add6/test/../src/pe_tickgen.v /tmp/jane_add6/test/../src/pe_hart_regs.v /tmp/jane_add6/test/../src/pe_ffmem.v /tmp/jane_add6/test/../src/pe_rf.v /tmp/jane_add6/test/../src/pe_shm.v /tmp/jane_add6/test/../src/pe_progmem.v /tmp/jane_add6/test/../src/pe_progmem1k.v /tmp/jane_add6/test/../src/pe_fifo.v /tmp/jane_add6/test/../src/pe_capture.v /tmp/jane_add6/test/../src/pe_hostif.v /tmp/jane_add6/test/../src/pe_pel.v /tmp/jane_add6/test/../src/pe_dly.v /tmp/jane_add6/test/../src/pe_dbg.v /tmp/jane_add6/test/../src/pe_mbist.v /tmp/jane_add6/test/../src/pe_mbist_col.v /tmp/jane_add6/test/../src/pe_pblock.v /tmp/jane_add6/test/../src/pe_pulse.v /tmp/jane_add6/test/../src/pe_frule.v /tmp/jane_add6/test/../src/pe_sym.v /tmp/jane_add6/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_thirdparty COCOTB_TESTCASE= COCOTB_TEST_FILTER=(^|\.)test_i2c_master_cocotbext_control(/.*)?$ COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /home/th/jane_sim/bin/vvp -M /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+bash: -c: line 0: syntax error near unexpected token `|'
+bash: -c: line 0: `COCOTB_TEST_MODULES=test_thirdparty COCOTB_TESTCASE= COCOTB_TEST_FILTER=(^|\.)test_i2c_master_cocotbext_control(/.*)?$ COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \'
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /home/th/jane_sim/venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798284781
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns WARNING  test                               3P SKIPPED: No module named 'cocotbext'; pip install -r requirements-thirdparty.txt
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_thirdparty.test_i2c_master_cocotbext_control (1/1)
+                                                            Planted fault: the controller sends its bytes LSB first, so the memory sees address
+   180.00ns WARNING  ..est_i2c_master_cocotbext_control object() takes no arguments
+                                                        Traceback (most recent call last):
+                                                          File "/home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/regression.py", line 378, in func
+                                                            await with_timeout(f(*args, **kwargs), timeout, self._test.timeout_unit)
+                                                          File "/home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 411, in with_timeout
+                                                            res = await First(timeout_timer, trigger)
+                                                          File "/home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 203, in _wait
+                                                            return completed[0].result()
+                                                          File "/home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                            return cast("Outcome[ResultType]", self._outcome).get()
+                                                          File "/home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                            raise self.error
+                                                          File "/home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 73, in _wait_callback
+                                                            return await trigger
+                                                          File "/home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/task.py", line 493, in __await__
+                                                            return self.result()
+                                                          File "/home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                            return cast("Outcome[ResultType]", self._outcome).get()
+                                                          File "/home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                            raise self.error
+                                                          File "/tmp/jane_add6/test/late_check.py", line 77, in run
+                                                            await fn(dut, *args, **kwargs)
+                                                          File "/tmp/jane_add6/test/test_thirdparty.py", line 333, in test_i2c_master_cocotbext_control
+                                                            mem = I2cMemory(sda=b.line(1), sda_o=Pin(b, 1, True), scl=b.line(0), scl_o=Pin(b, 0, True),
+                                                        TypeError: object() takes no arguments
+   180.00ns WARNING  cocotb.regression                  test_thirdparty.test_i2c_master_cocotbext_control failed
+   180.00ns INFO     cocotb.regression                  ***********************************************************************************************************
+                                                        ** TEST                                               STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ***********************************************************************************************************
+                                                        ** test_thirdparty.test_i2c_master_cocotbext_control   FAIL         180.00           0.01      28658.32  **
+                                                        ***********************************************************************************************************
+                                                        ** TESTS=1 PASS=0 FAIL=1 SKIP=0                                     180.00           0.01      13560.63  **
+                                                        ***********************************************************************************************************
+make[1]: *** [/home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: results.xml] Error 1
+make[1]: Leaving directory '/tmp/jane_add6/test'
+make: *** [/home/th/jane_sim/venv/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2

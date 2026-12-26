@@ -1,0 +1,56 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/inv_ra.DXHN/test' 들어감
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_ra COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /dev/shm/inv5_base/vbuild/Vtop     
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.053 devel
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798256117
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_ra.test_example_1 (1/8)
+                                                            Example 1 symbol by symbol (R1, R2, R3, R11, R12). Its frames 1 and 2 come twice: the first time the partner pushes a
+   180.00ns WARNING  py.warnings                        /dev/shm/inv5_tmp/inv_ra.DXHN/test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/inv5_tmp/inv_ra.DXHN/test/../firmware/inv_ra.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_ra.pe sha256=d0e4bb7ebc62b58c words=487 defines=0
+8789980.00ns INFO     cocotb.regression                  test_inv_ra.test_example_1 passed
+8789980.00ns INFO     cocotb.regression                  running test_inv_ra.test_example_2 (2/8)
+                                                             Example 2 symbol by symbol (R5, R17, R6). The partner fills the 10 ms before the repeat with wrong frames (R7, R8),
+27483580.00ns INFO     cocotb.regression                  test_inv_ra.test_example_2 passed
+27483580.00ns INFO     cocotb.regression                  running test_inv_ra.test_four_failed_sends (3/8)
+                                                              Two payloads that never get through (R13, R15).
+48663780.00ns INFO     cocotb.regression                  test_inv_ra.test_four_failed_sends passed
+48663780.00ns INFO     cocotb.regression                  running test_inv_ra.test_slow_computer (4/8)
+                                                              64 bytes lie in the node for the partner. An unknown command behind them gives 45 01 at once (R21), but the next
+62276640.00ns INFO     cocotb.regression                  test_inv_ra.test_slow_computer passed
+62276640.00ns INFO     cocotb.regression                  running test_inv_ra.test_slow_partner (5/8)
+                                                              The longest pauses and holds of a pushed frame (R1), a DATA with the SUM FF instead of 00 (R7, R8). 2 us after the last
+66793640.00ns INFO     cocotb.regression                  test_inv_ra.test_slow_partner passed
+66793640.00ns INFO     cocotb.regression                  running test_inv_ra.test_empty_data (6/8)
+                                                              A DATA without payload bytes is wrong (R7, R8). D0..D3 change 1 us after each ACK and long before REQ, but only REQ
+70890640.00ns INFO     cocotb.regression                  test_inv_ra.test_empty_data passed
+70890640.00ns INFO     cocotb.regression                  running test_inv_ra.test_bad_commands (7/8)
+                                                              Every kind of wrong command, one right behind the other (R21): what the node drops and what is a new command. 1 ms
+74326840.01ns INFO     cocotb.regression                  test_inv_ra.test_bad_commands passed
+74326840.01ns INFO     cocotb.regression                  running test_inv_ra.test_too_long_data (8/8)
+                                                              A DATA with 65 bytes, right in all the rest: every symbol gets its ACK (R1), then 42 02 (R7) and a NAK (R8).
+79221840.01ns INFO     cocotb.regression                  test_inv_ra.test_too_long_data passed
+79221840.01ns INFO     cocotb.regression                  ********************************************************************************************
+                                                          ** TEST                                STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ********************************************************************************************
+                                                          ** test_inv_ra.test_example_1           PASS     8789980.00         141.90      61942.95  **
+                                                          ** test_inv_ra.test_example_2           PASS    18693600.00         411.67      45409.66  **
+                                                          ** test_inv_ra.test_four_failed_sends   PASS    21180200.00         423.38      50026.28  **
+                                                          ** test_inv_ra.test_slow_computer       PASS    13612860.00         358.65      37955.83  **
+                                                          ** test_inv_ra.test_slow_partner        PASS     4517000.00          84.35      53553.48  **
+                                                          ** test_inv_ra.test_empty_data          PASS     4097000.00          89.21      45927.55  **
+                                                          ** test_inv_ra.test_bad_commands        PASS     3436200.00          71.94      47761.95  **
+                                                          ** test_inv_ra.test_too_long_data       PASS     4895000.00         162.38      30146.20  **
+                                                          ********************************************************************************************
+                                                          ** TESTS=8 PASS=8 FAIL=0 SKIP=0                 79221840.01        1743.57      45436.66  **
+                                                          ********************************************************************************************
+-Info: /dev/shm/inv5_tmp/vb.qSaU/test/tb.v:14: $dumpvar ignored, as Verilated without --trace
+- :0: Verilog $finish
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/inv_ra.DXHN/test' 나감

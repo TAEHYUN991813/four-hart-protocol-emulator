@@ -1,0 +1,57 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/invented.og57Ng/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/dev/shm/inv5_tmp/invented.og57Ng/test/../src -f sim_build/rtl/cmds.f  /dev/shm/inv5_tmp/invented.og57Ng/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /dev/shm/inv5_tmp/invented.og57Ng/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /dev/shm/inv5_tmp/invented.og57Ng/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /dev/shm/inv5_tmp/invented.og57Ng/test/../src/project.v /dev/shm/inv5_tmp/invented.og57Ng/test/../src/pe_core.v /dev/shm/inv5_tmp/invented.og57Ng/test/../src/pe_pad.v /dev/shm/inv5_tmp/invented.og57Ng/test/../src/pe_tickgen.v /dev/shm/inv5_tmp/invented.og57Ng/test/../src/pe_hart_regs.v /dev/shm/inv5_tmp/invented.og57Ng/test/../src/pe_ffmem.v /dev/shm/inv5_tmp/invented.og57Ng/test/../src/pe_rf.v /dev/shm/inv5_tmp/invented.og57Ng/test/../src/pe_shm.v /dev/shm/inv5_tmp/invented.og57Ng/test/../src/pe_progmem.v /dev/shm/inv5_tmp/invented.og57Ng/test/../src/pe_progmem1k.v /dev/shm/inv5_tmp/invented.og57Ng/test/../src/pe_fifo.v /dev/shm/inv5_tmp/invented.og57Ng/test/../src/pe_capture.v /dev/shm/inv5_tmp/invented.og57Ng/test/../src/pe_hostif.v /dev/shm/inv5_tmp/invented.og57Ng/test/../src/pe_pel.v /dev/shm/inv5_tmp/invented.og57Ng/test/../src/pe_dly.v /dev/shm/inv5_tmp/invented.og57Ng/test/../src/pe_dbg.v /dev/shm/inv5_tmp/invented.og57Ng/test/../src/pe_mbist.v /dev/shm/inv5_tmp/invented.og57Ng/test/../src/pe_mbist_col.v /dev/shm/inv5_tmp/invented.og57Ng/test/../src/pe_pblock.v /dev/shm/inv5_tmp/invented.og57Ng/test/../src/pe_pulse.v /dev/shm/inv5_tmp/invented.og57Ng/test/../src/pe_frule.v /dev/shm/inv5_tmp/invented.og57Ng/test/../src/pe_sym.v /dev/shm/inv5_tmp/invented.og57Ng/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_ra COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798268459
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_ra.test_example_1 (1/8)
+                                                            Example 1 symbol by symbol (R1, R2, R3, R11, R12). Its frames 1 and 2 come twice: the first time the partner pushes a
+   180.00ns WARNING  py.warnings                        /dev/shm/inv5_tmp/invented.og57Ng/test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/inv5_tmp/invented.og57Ng/test/../firmware/inv_ra.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_ra.pe sha256=8f342c3a9fe0ff8e words=488 defines=0
+8794780.00ns INFO     cocotb.regression                  test_inv_ra.test_example_1 passed
+8794780.00ns INFO     cocotb.regression                  running test_inv_ra.test_example_2 (2/8)
+                                                             Example 2 symbol by symbol (R5, R17, R6). The partner fills the 10 ms before the repeat with wrong frames (R7, R8),
+27493180.00ns INFO     cocotb.regression                  test_inv_ra.test_example_2 passed
+27493180.00ns INFO     cocotb.regression                  running test_inv_ra.test_four_failed_sends (3/8)
+                                                              Two payloads that never get through (R13, R15).
+48699180.00ns INFO     cocotb.regression                  test_inv_ra.test_four_failed_sends passed
+48699180.00ns INFO     cocotb.regression                  running test_inv_ra.test_slow_computer (4/8)
+                                                              64 bytes lie in the node for the partner. An unknown command behind them gives 45 01 at once (R21), but the next
+62344360.00ns INFO     cocotb.regression                  test_inv_ra.test_slow_computer passed
+62344360.00ns INFO     cocotb.regression                  running test_inv_ra.test_slow_partner (5/8)
+                                                              The longest pauses and holds of a pushed frame (R1), a DATA with the SUM FF instead of 00 (R7, R8). 2 us after the last
+66866160.00ns INFO     cocotb.regression                  test_inv_ra.test_slow_partner passed
+66866160.00ns INFO     cocotb.regression                  running test_inv_ra.test_empty_data (6/8)
+                                                              A DATA without payload bytes is wrong (R7, R8). D0..D3 change 1 us after each ACK and long before REQ, but only REQ
+70987560.00ns INFO     cocotb.regression                  test_inv_ra.test_empty_data passed
+70987560.00ns INFO     cocotb.regression                  running test_inv_ra.test_bad_commands (7/8)
+                                                              Every kind of wrong command, one right behind the other (R21): what the node drops and what is a new command. 1 ms
+74428560.01ns INFO     cocotb.regression                  test_inv_ra.test_bad_commands passed
+74428560.01ns INFO     cocotb.regression                  running test_inv_ra.test_too_long_data (8/8)
+                                                              A DATA with 65 bytes, right in all the rest: every symbol gets its ACK (R1), then 42 02 (R7) and a NAK (R8).
+79349360.01ns INFO     cocotb.regression                  test_inv_ra.test_too_long_data passed
+79349360.01ns INFO     cocotb.regression                  ********************************************************************************************
+                                                          ** TEST                                STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ********************************************************************************************
+                                                          ** test_inv_ra.test_example_1           PASS     8794780.00         204.15      43080.33  **
+                                                          ** test_inv_ra.test_example_2           PASS    18698400.00         284.15      65804.22  **
+                                                          ** test_inv_ra.test_four_failed_sends   PASS    21206000.00         439.92      48204.70  **
+                                                          ** test_inv_ra.test_slow_computer       PASS    13645180.00         528.59      25814.11  **
+                                                          ** test_inv_ra.test_slow_partner        PASS     4521800.00          96.75      46736.84  **
+                                                          ** test_inv_ra.test_empty_data          PASS     4121400.00          84.68      48671.11  **
+                                                          ** test_inv_ra.test_bad_commands        PASS     3441000.00          65.55      52494.25  **
+                                                          ** test_inv_ra.test_too_long_data       PASS     4920800.00          72.53      67848.70  **
+                                                          ********************************************************************************************
+                                                          ** TESTS=8 PASS=8 FAIL=0 SKIP=0                 79349360.01        1776.34      44670.16  **
+                                                          ********************************************************************************************
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/invented.og57Ng/test' 나감

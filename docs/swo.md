@@ -4,7 +4,7 @@
 |---|---|---|
 | `firmware/swo.pe` | Hart 1 is an SWO receiver for both TPIU pin protocols, NRZ (UART) and Manchester, with an ITM packet decoder: synchronization, overflow, instrumentation (stimulus) packets of 1, 2 or 4 bytes reported to the host, hardware (DWT) packets, local and global timestamps and extension packets counted and skipped, an error or a framing error makes it wait for the next synchronization packet. Hart 0 is an SWO transmitter (NRZ, or Manchester frames of up to 8 bytes) for bytes from the host. Both on P0 are a loopback. | 279 of 512 (hart 0 56, hart 1 223) |
 
-No RTL change: existing instructions only (`twait` grid, `shout.lsb`, `shin`/`shin.lsb`, `waitp`/`waitp.to`, `tsetr`, `ld`/`st`, host FIFO). Checked in simulation only, not on a board.
+No RTL change: existing instructions only (`twait` grid, `shout.lsb`, `shin`/`shin.lsb`, `waitp`/`waitp.to`, `tsetr`, `ld`/`st`, host FIFO). Checked in simulation; the receiver also on a board, as said under Limits.
 
 ## Sources
 
@@ -105,4 +105,4 @@ Each control is a copy of `swo.pe` with one planted change, run with `SWO_FW=<pa
 - No TPIU formatter frames (`FF FF FF 7F` sync, 16-byte frames): the receiver expects the formatter bypassed, the usual SWO setting.
 - Stimulus page extensions are counted but the page is not added to the port number.
 - The host must keep up with the stimulus packets (the receiver waits on a full FIFO).
-- Simulation only: no board, no gate-level run.
+- On the FPGA board, on 2026-12-26, the receiver (`swo.pe` with its pin numbers changed) took SWO from the ITM and TPIU trace units of an STM32G474 on its pin PB3: NRZ at 125, 250 and 500 kbit/s and Manchester at 125 and 250 kbit/s, 10 settings, 20,000 of 20,000 packets right, and 4 controls with something wrong on purpose, each noticed ([evidence](../evidence/board_g474_swo_i2s_c16c4d8b_20261226/summary.md)). The chip only received: the transmitter of hart 0 did not run on the board. Not tested: SWO in Manchester code at 500 kbit/s, SWO in NRZ at 1 Mbit/s and gate-level simulation. The chip there is the submitted design in an FPGA, not silicon.

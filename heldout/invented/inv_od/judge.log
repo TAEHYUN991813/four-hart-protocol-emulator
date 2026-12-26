@@ -1,0 +1,69 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/invented.qkOro8/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/dev/shm/inv5_tmp/invented.qkOro8/test/../src -f sim_build/rtl/cmds.f  /dev/shm/inv5_tmp/invented.qkOro8/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /dev/shm/inv5_tmp/invented.qkOro8/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /dev/shm/inv5_tmp/invented.qkOro8/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /dev/shm/inv5_tmp/invented.qkOro8/test/../src/project.v /dev/shm/inv5_tmp/invented.qkOro8/test/../src/pe_core.v /dev/shm/inv5_tmp/invented.qkOro8/test/../src/pe_pad.v /dev/shm/inv5_tmp/invented.qkOro8/test/../src/pe_tickgen.v /dev/shm/inv5_tmp/invented.qkOro8/test/../src/pe_hart_regs.v /dev/shm/inv5_tmp/invented.qkOro8/test/../src/pe_ffmem.v /dev/shm/inv5_tmp/invented.qkOro8/test/../src/pe_rf.v /dev/shm/inv5_tmp/invented.qkOro8/test/../src/pe_shm.v /dev/shm/inv5_tmp/invented.qkOro8/test/../src/pe_progmem.v /dev/shm/inv5_tmp/invented.qkOro8/test/../src/pe_progmem1k.v /dev/shm/inv5_tmp/invented.qkOro8/test/../src/pe_fifo.v /dev/shm/inv5_tmp/invented.qkOro8/test/../src/pe_capture.v /dev/shm/inv5_tmp/invented.qkOro8/test/../src/pe_hostif.v /dev/shm/inv5_tmp/invented.qkOro8/test/../src/pe_pel.v /dev/shm/inv5_tmp/invented.qkOro8/test/../src/pe_dly.v /dev/shm/inv5_tmp/invented.qkOro8/test/../src/pe_dbg.v /dev/shm/inv5_tmp/invented.qkOro8/test/../src/pe_mbist.v /dev/shm/inv5_tmp/invented.qkOro8/test/../src/pe_mbist_col.v /dev/shm/inv5_tmp/invented.qkOro8/test/../src/pe_pblock.v /dev/shm/inv5_tmp/invented.qkOro8/test/../src/pe_pulse.v /dev/shm/inv5_tmp/invented.qkOro8/test/../src/pe_frule.v /dev/shm/inv5_tmp/invented.qkOro8/test/../src/pe_sym.v /dev/shm/inv5_tmp/invented.qkOro8/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_od COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798263654
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_od.test_example_1 (1/11)
+                                                            Example 1 of the text byte by byte: R1 to R12 and R23.
+   180.00ns WARNING  py.warnings                        /dev/shm/inv5_tmp/invented.qkOro8/test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/inv5_tmp/invented.qkOro8/test/../firmware/inv_od.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_od.pe sha256=06b6e83c42ca8d6a words=306 defines=0
+3290980.00ns INFO     cocotb.regression                  test_inv_od.test_example_1 passed
+3290980.00ns INFO     cocotb.regression                  running test_inv_od.test_example_2 (2/11)
+                                                             Example 2 of the text byte by byte, an answer with a wrong check: R19, and R1 to R12 and R23 again.
+6568180.00ns INFO     cocotb.regression                  test_inv_od.test_example_2 passed
+6568180.00ns INFO     cocotb.regression                  running test_inv_od.test_slow_computer (3/11)
+                                                             R2, R3, R23 with a computer that is slow in both directions.
+13094960.00ns INFO     cocotb.regression                  test_inv_od.test_slow_computer passed
+13094960.00ns INFO     cocotb.regression                  running test_inv_od.test_bad_commands (4/11)
+                                                              R24, R2, R3: each kind of bad command gives its own E1, in order, and CLK stays low until a valid command is there.
+19959760.00ns INFO     cocotb.regression                  test_inv_od.test_bad_commands passed
+19959760.00ns INFO     cocotb.regression                  running test_inv_od.test_run_codes (5/11)
+                                                              R6 to R10 and R23: the ends and the special cases of the run code, in the answers and in the requests.
+27627160.00ns INFO     cocotb.regression                  test_inv_od.test_run_codes passed
+27627160.00ns INFO     cocotb.regression                  running test_inv_od.test_random_frames (6/11)
+                                                              Ten requests and ten answers with random contents, times and holds from a fixed seed: R1 to R12, R17, R23. Three of
+38794160.01ns INFO     cocotb.regression                  test_inv_od.test_random_frames passed
+38794160.01ns INFO     cocotb.regression                  running test_inv_od.test_wrong_frames (7/11)
+                                                              R13, R15, R16: a wrong check, header or run code gives no answer and the right code, one wrong thing at a time.
+50319160.01ns INFO     cocotb.regression                  test_inv_od.test_wrong_frames passed
+50319160.01ns INFO     cocotb.regression                  running test_inv_od.test_gaps_and_missing_end (8/11)
+                                                              R14, R16, and 5.2 and 6: a gap of 8 us between two rises is accepted, a request that stops is rejected.
+56156560.01ns INFO     cocotb.regression                  test_inv_od.test_gaps_and_missing_end passed
+56156560.01ns INFO     cocotb.regression                  running test_inv_od.test_holds (9/11)
+                                                              R17: the partner holds every bit of an answer, six of them for 90 us and the others for the shortest time, 2 us. The
+60683560.01ns INFO     cocotb.regression                  test_inv_od.test_holds passed
+60683560.01ns INFO     cocotb.regression                  running test_inv_od.test_aborts (10/11)
+                                                              R18, R22, R3: a hold over 120 us ends the answer, also a faulty one; the report is 82 04, and the node waits for a command.
+66784760.01ns INFO     cocotb.regression                  test_inv_od.test_aborts passed
+66784760.01ns INFO     cocotb.regression                  running test_inv_od.test_faults (11/11)
+                                                              R19 to R22: each fault alone, with its limits: F = 01 turns the check FE into 00, F = 02 with DATA low and a hold in bit
+73739160.01ns INFO     cocotb.regression                  test_inv_od.test_faults passed
+73739160.01ns INFO     cocotb.regression                  ***********************************************************************************************
+                                                          ** TEST                                   STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ***********************************************************************************************
+                                                          ** test_inv_od.test_example_1              PASS     3290980.00         416.26       7906.13  **
+                                                          ** test_inv_od.test_example_2              PASS     3277200.00         146.63      22350.72  **
+                                                          ** test_inv_od.test_slow_computer          PASS     6526780.00         362.99      17980.54  **
+                                                          ** test_inv_od.test_bad_commands           PASS     6864800.00         277.83      24708.23  **
+                                                          ** test_inv_od.test_run_codes              PASS     7667400.00         532.48      14399.54  **
+                                                          ** test_inv_od.test_random_frames          PASS    11167000.00        3275.42       3409.33  **
+                                                          ** test_inv_od.test_wrong_frames           PASS    11525000.00         579.31      19894.20  **
+                                                          ** test_inv_od.test_gaps_and_missing_end   PASS     5837400.00         178.89      32630.72  **
+                                                          ** test_inv_od.test_holds                  PASS     4527000.00         187.43      24152.69  **
+                                                          ** test_inv_od.test_aborts                 PASS     6101200.00         255.53      23876.72  **
+                                                          ** test_inv_od.test_faults                 PASS     6954400.00         288.68      24089.93  **
+                                                          ***********************************************************************************************
+                                                          ** TESTS=11 PASS=11 FAIL=0 SKIP=0                  73739160.01        6501.50      11341.87  **
+                                                          ***********************************************************************************************
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/invented.qkOro8/test' 나감

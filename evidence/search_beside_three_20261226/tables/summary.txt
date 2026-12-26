@@ -1,0 +1,43 @@
+settings judged: 137 (s37 37, rand100 100); missing 0
+rule 1 search result (bitmap, lo, hi) same as alone: 137 of 137
+rule 2 every P1 edge same as alone: 137 of 137
+rule 3 every P4-P7 edge same as others: 137 of 137
+rule 4 UART, I2C, DShot receivers got the data: 137 of 137
+rule 5 late flags as in test_four_protocols.py: 137 of 137
+rule 7 run valid (search in window, time table sent): 137 of 137
+chip bitmap equals host record: alone 137 of 137, together 137 of 137
+others run: uart True i2c True dshot True (101 frames), replies 0xA0 127 of 127, late 00/08, P4-P7 edges 15690
+control C1: comparison failed (as it must) in 8 of 8
+control C2: comparison failed (as it must) in 8 of 8
+control C3: comparison failed (as it must) in 8 of 8
+C1 0: P1 edge 0: (1, 602320000, 0) vs (1, 602280000, 0); lo/hi -14/29 vs -14/29
+C2 0: P4-7 edge 0: (7, 20000, 0) vs (6, 57400000, 0); P7 edges after 1 us moved by [2] clocks; P4-P6 unchanged True
+C3 0: lo/hi -12/31 vs -14/29
+C1 1: P1 edge 0: (1, 602320000, 0) vs (1, 602280000, 0); lo/hi -15/33 vs -15/33
+C2 1: P4-7 edge 0: (7, 20000, 0) vs (6, 57400000, 0); P7 edges after 1 us moved by [2] clocks; P4-P6 unchanged True
+C3 1: lo/hi -13/36 vs -15/33
+C1 2: P1 edge 0: (1, 602320000, 0) vs (1, 602280000, 0); lo/hi -17/34 vs -17/34
+C2 2: P4-7 edge 0: (7, 20000, 0) vs (6, 57400000, 0); P7 edges after 1 us moved by [2] clocks; P4-P6 unchanged True
+C3 2: lo/hi -15/36 vs -17/34
+C1 3: P1 edge 0: (1, 602320000, 0) vs (1, 602280000, 0); lo/hi -16/37 vs -16/37
+C2 3: P4-7 edge 0: (7, 20000, 0) vs (6, 57400000, 0); P7 edges after 1 us moved by [2] clocks; P4-P6 unchanged True
+C3 3: lo/hi -14/39 vs -16/37
+C1 4: P1 edge 0: (1, 602320000, 0) vs (1, 602280000, 0); lo/hi -26/39 vs -26/39
+C2 4: P4-7 edge 0: (7, 20000, 0) vs (6, 57400000, 0); P7 edges after 1 us moved by [2] clocks; P4-P6 unchanged True
+C3 4: lo/hi -24/41 vs -26/39
+C1 5: P1 edge 0: (1, 602320000, 0) vs (1, 602280000, 0); lo/hi -20/54 vs -20/54
+C2 5: P4-7 edge 0: (7, 20000, 0) vs (6, 57400000, 0); P7 edges after 1 us moved by [2] clocks; P4-P6 unchanged True
+C3 5: lo/hi -18/56 vs -20/54
+C1 6: P1 edge 0: (1, 602320000, 0) vs (1, 602280000, 0); lo/hi -27/50 vs -27/50
+C2 6: P4-7 edge 0: (7, 20000, 0) vs (6, 57400000, 0); P7 edges after 1 us moved by [2] clocks; P4-P6 unchanged True
+C3 6: lo/hi -25/53 vs -27/50
+C1 7: P1 edge 0: (1, 602320000, 0) vs (1, 602280000, 0); lo/hi -33/54 vs -33/54
+C2 7: P4-7 edge 0: (7, 20000, 0) vs (6, 57400000, 0); P7 edges after 1 us moved by [2] clocks; P4-P6 unchanged True
+C3 7: lo/hi -31/56 vs -33/54
+
+extra, not in PLAN (no I2C target, NACK):
+nack_others: P4-7 edges 9713 (P5 SCL / P6 SDA counts in line), replies 0xEE 127 of 127, 0xA0 0, late core0/core1 00/08, uart True, dshot True
+nack_000 T 128 S 85: P4-7 same as nack_others True; search result same as alone True; P1 same as alone True; replies 0xEE 127 of 127; late 00/08
+nack_001 T 144 S 100: P4-7 same as nack_others True; search result same as alone True; P1 same as alone True; replies 0xEE 127 of 127; late 00/08
+nack_002 T 151 S 100: P4-7 same as nack_others True; search result same as alone True; P1 same as alone True; replies 0xEE 127 of 127; late 00/08
+nack_003 T 160 S 110: P4-7 same as nack_others True; search result same as alone True; P1 same as alone True; replies 0xEE 127 of 127; late 00/08

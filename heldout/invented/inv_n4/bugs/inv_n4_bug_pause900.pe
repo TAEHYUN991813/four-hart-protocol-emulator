@@ -1,0 +1,159 @@
+; Tessel-4 노드: 컴퓨터의 블록(1 ~ 64 바이트)을 CK 와 D0..D3 으로 보내고, 답 니블을 읽어 네 번까지 다시 보낸 뒤 보고하는 펌웨어
+; Pins: P0 = CK, P1 to P4 = D0 to D3. Hart 0 of core 0 alone. One tick is 40 ns.
+;
+; Timer: inside an attempt it gives both edges of CK (twait every HALF ticks). At the last falling edge of an attempt it is
+; loaded with the pause that has to follow, and runs on while the next command is read. waitp.to CK, 1 waits for its end:
+; CK is low then, so the wait always ends by the timer, at once if that is over, and never sets the late flag.
+;
+; Memory: page 1, bytes 0 to 63    the payload as the computer gave it
+;         FRAME, 68 bytes at most   the frame in the order of the wires; a resend sends the same bytes
+;
+; r6 = the right answer to the next frame, 0x6 or 0x9. Its bit 0 is the sequence bit.
+
+.equ CK, 0
+.equ HALF, 125                  ; half a slot: 5.0 us
+.equ DELAY, 22                  ; the data changes DELAY + 2 ticks after CK rises (wrp), is taken or left one tick later (woe): 0.96 and 1.0 us
+.equ PAUSE, 1000                ; 40 us, and HALF more up to the first edge: a resend (30 to 100 us), or G after a success
+.equ LONG_HI, 0x61              ; 25000 ticks = 1000 us, and HALF more: power-up, or G after a failure
+.equ LONG_LO, 0xA8
+.equ FRAME, 0xA0
+
+        low CK
+        ldi r0, LONG_HI
+        ldi r1, LONG_LO
+        tsetr r0, r1
+        ldi r0, 0xE8            ; polynomial 0x1D, left aligned in 16 bits
+        ldi r1, 0
+        crcpoly r0, r1
+        ldi r6, 0x6             ; sequence bit 0
+        jmp next
+
+; ---- one command: 01, N, N bytes
+
+bad:    ldi r0, 0x1F            ; r7 = the offending byte
+rep:    txb r0                  ; both wait while the queue to the computer is full
+        txb r7
+next:   rxb r7
+        cmpi r7, 0x01
+        jnz bad
+        rxb r7                  ; N
+        mov r0, r7
+        addi r0, -1
+        cmpi r0, 64             ; 0 has become 255
+        jnc bad
+
+        ldi r1, 0
+        ldi r3, 1               ; SUM + 1: with the carry added back it stays in 1 to 255, so 255 never stands for 0
+take:   rxb r0
+        stx r0, 1:[r1]
+        add r3, r0
+        jnc take1
+        addi r3, 1
+take1:  addi r1, 1
+        cmp r1, r7
+        jnz take
+
+; ---- the frame: LEN, SEQ, CRC, the table column by column, SUM
+
+        ldi r2, FRAME
+        st r7, [r2]
+        addi r2, 1
+        ldi r1, 1
+        and r1, r6
+        st r1, [r2]
+        addi r2, 1
+        ldi r0, 0xF8            ; the register starts at 0x1F, left aligned
+        ldi r4, 0
+        crcset r0, r4
+        mov r0, r7
+        ldi r4, 16
+crc1:   crc r0, 1               ; {r1, r0} = {SEQ, LEN}, bit 0 first
+        shr r1
+        rrc r0
+        djnz r4, crc1
+        crcgh r0
+        shr r0
+        shr r0
+        shr r0
+        st r0, [r2]
+        addi r2, 1
+
+        ldi r1, 0
+        mov r5, r7
+copy:   ldx r0, 1:[r1]
+        st r0, [r2]
+        addi r2, 1
+        addi r1, 8              ; one row down
+        cmp r1, r7
+        jc copy1
+        ldi r0, 7               ; below the last row: top of the next column
+        and r1, r0
+        addi r1, 1
+copy1:  djnz r5, copy
+        addi r3, -1
+        st r3, [r2]
+        addi r2, 1
+        mov r5, r2              ; the end of the frame
+
+; ---- up to four attempts, r7 counts them
+
+        ldi r7, 0
+again:  addi r7, 1
+        waitp.to CK, 1          ; the pause since the last falling edge
+        tset HALF
+        ldi r1, FRAME
+        ldi r4, 0x1F            ; drive CK and D0..D3
+byte:   ld r2, [r1]
+        call slot
+        shr r2
+        shr r2
+        shr r2
+        shr r2
+        call slot
+        addi r1, 1
+        cmp r1, r5
+        jnz byte
+        ldi r4, 0x01            ; turn slot: r2 is still the last nibble, so the data only goes from driven to released
+        call slot
+        ldi r1, 20
+window: call slot
+        shr r0
+        ldi r2, 0x0F
+        and r2, r0
+        cmpi r2, 0x0F
+        jnz closing
+        djnz r1, window
+        jmp over                ; no answer: r2 = 0xF, and no closing slot
+closing:
+        call slot
+
+over:   tset PAUSE              ; from the last falling edge on
+        ldi r0, 0x10
+        cmp r2, r6
+        jz done
+        cmpi r7, 4
+        jnz again
+        ldi r0, 0x57            ; BUG: the next command starts 903 us after a failed one, not 1005 us
+        ldi r1, LONG_LO
+        tsetr r0, r1
+        ldi r0, 0x11            ; r7 = 4
+done:   ldi r1, 0x0F            ; the other sequence bit: 0x6 and 0x9 change places
+        xor r6, r1
+        jmp rep
+
+; ---- one slot, from the end of the low half before it to its own falling edge
+; r2 bits 3..0 = nibble, r4 = enable mask of P0 to P4. Returns the pins at the falling edge in r0. Uses r3.
+
+slot:   mov r3, r2
+        shl r3
+        addi r3, 1              ; CK stays high
+        twait
+        high CK
+        ldi r0, DELAY
+slot1:  djnz r0, slot1
+        wrp r3                  ; the levels first, then the enable: in slot 1 the wires go from released to the nibble
+        woe r4
+        twait
+        low CK
+        rdp r0
+        ret

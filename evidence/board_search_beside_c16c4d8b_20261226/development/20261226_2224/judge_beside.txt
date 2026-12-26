@@ -1,0 +1,15 @@
+BESIDE images_beside.json sha256 f67d0b936309bc134b3ffc0238c82273fc90a201373fbb2498f372bbe44bf930
+PASS R0 images: core 0 words 0..273 equal images_pel_auto2.json: True
+FAIL R1 KA_JUDGE: judge_ka.py: KA_JUDGE DIFFERS true envelopes matched 0 of 0, false envelopes noticed 0 of 0
+PASS R2 alone=together: 64 open settings 64/64 rows, largest |dlo| 1 |dhi| 1, settings over 1 clock 0 []; c_lo/c_hi alone (-0.6, -6.02) together (-0.59, -6.0)
+PASS R3 capture together_start: entries 512 full True verify [-1, -1]; UART units 4 (= prediction True) bytes ['0x55', '0x0', '0xff', '0xf']; I2C units 2 (= prediction True) [('W', ['0x84', '0x0', '0x30']), ('R', ['0x85', '0x5a', '0xc3', '0x3c'])]; traffic True
+PASS R3 capture together_end: entries 512 full True verify None; UART units 4 (= prediction True) bytes ['0x55', '0x0', '0xff', '0xf']; I2C units 2 (= prediction True) [('W', ['0x84', '0x0', '0x30']), ('R', ['0x85', '0x5a', '0xc3', '0x3c'])]; traffic True
+PASS R3 capture joint: entries 512 full True verify [-1, -1]; UART units 4 (= prediction True) bytes ['0x55', '0x0', '0xff', '0xf']; I2C units 2 (= prediction True) [('W', ['0x84', '0x0', '0x30']), ('R', ['0x85', '0x5a', '0xc3', '0x3c'])]; traffic True
+PASS R3 capture solo_uart: entries 512 full True verify [-1, -1]; UART units 4 (= prediction True) bytes ['0x55', '0x0', '0xff', '0xf']; I2C units 0 (= prediction True) []; traffic True
+PASS R3 capture solo_i2c: entries 512 full True verify [-1, -1]; UART units 0 (= prediction True) bytes []; I2C units 2 (= prediction True) [('W', ['0x84', '0x0', '0x30']), ('R', ['0x85', '0x5a', '0xc3', '0x3c'])]; traffic True
+PASS R3 joint=alone: board joint against board alone: UART True, I2C True
+PASS R4 control: UART as joint True; I2C differs from joint True; equals the control prediction True
+PASS R5 late: core 0 late 0x0 (want 0), core 1 late 0x8 (want 0 or 0x08)
+PASS R6 refill: rounds 441, I2C replies right 442 (the rounds and the start capture's round), wrong 0, host errors 0
+PASS R7 pads: PADS[15:8] = 0 read back in 5 of 5 logs
+BESIDE_JUDGE DIFFERS 12 of 13 rules pass

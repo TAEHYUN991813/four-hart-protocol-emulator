@@ -1,0 +1,392 @@
+# SD 카드 보드 시험의 판정기: 셸 기록(<row>.txt)과 칩 기록(<row>_board.txt)을 견주어 줄마다 PASS 나 FAIL 을 내고 마지막에 SDCARD_JUDGE 를 냄
+"""usage: python3 -B judge_sdcard.py <plan.tsv> <folder with <row>.txt, .raw and _board.txt>
+Rules, the same for every row of a card
+  log        every step of the plan is there with its echo and its end, no lost log message; the boot banner stands in the reset step and nowhere
+             else (two are allowed there: the debug probe may reset once when it connects and once more by command)
+  record     the loader read the program back, the two dumps of the chip's memory are the same, and the program has a planted offset (PLANT) only in
+             the role "refused"
+  witnesses  lines "Bad data CRC" of the host = wrong blocks that the card counted (launched ones and ordinary ones); both numbers are only printed
+             for the role "fails", because there the host refuses the register SCR, and the card counts blocks of the volume only
+  errors     the log of the host has no other line "<err>" than "Bad data CRC" (for example "Failed to read from SDMMC"), except in the role "fails"
+Rules of the roles
+  truth      (our host program, chip program spi_device_selftune) both searches: 48 rounds, the host's own view gives the ends that the chip
+             has in its record; 500 pairs without a wrong read; no pause between bytes; bit length within 0.15 clocks of 85 MHz / 2^(BR+1)
+  find       mount, listing, both files right in every byte that was printed; the card ends in the middle of a range with two ends, and its last
+             launched block went out there; both ends within 2 clocks of the truth row at the same clock, and that row passed; from the end of
+             the search on at least 256 blocks were launched and none was asked again: by the card's counts, and by the host the last three
+             commands have no "Bad data CRC"
+  works      mount, listing, both files right, no "Bad data CRC", nothing launched
+  fails      the driver reads the registers of the card at the slow clock (its line "Maximum SD clock"), says "Bad data CRC" at the fast one,
+             and the mount, the listing or a file fails
+  refused    the files are right (every repeat is sent the ordinary way), at least 2 blocks were launched and the driver refused every one
+  once       files right, exactly one "Bad data CRC", counted by the card as one
+A row fails if a rule cannot be checked. Lines "COUNT ..." are compared with recount_sdcard.pl. Exit code 0: SDCARD_JUDGE PASS."""
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PROMPT = "uart:~$ "
+KHZ = {"truth_664": 85000 / 128, "truth_1328": 85000 / 64, "truth_2656": 85000 / 32}
+PAT = [0xA5, 0x5A, 0xC3, 0x3C]
+LAY = [x.rstrip("\n").split("\t") for x in open(os.path.join(HERE, "card_layout.tsv"), encoding="utf8") if x.strip() and not x.startswith("#")]
+FIELD = [(r[1], int(r[2]), int(r[3], 0), r[4]) for r in LAY if r[0] == "field"]
+STATE = {int(r[1], 0): r[2] for r in LAY if r[0] == "state"}
+DUMP = [(int(r[1]), int(r[2], 0), int(r[3])) for r in LAY if r[0] == "dump"]
+HELLO = [r[1] for r in LAY if r[0] == "hello"]
+FIRST, SECTORS, START, POLY = [int(v, 0) for r in LAY if r[0] == "data" for v in r[1:]]
+SIZE = SECTORS * 512
+
+
+def s8(v):
+    return v - 256 if v > 127 else v
+
+
+def data_byte():
+    """DATA.BIN by its rule (fw/volume.py): for sector n of the card a 16-bit register starts at {START ^ n >> 8, n & 255}, 8 shifts for each byte."""
+    for n in range(FIRST, FIRST + SECTORS):
+        s = (START ^ n >> 8) << 8 | n & 255
+        for _ in range(512):
+            for _ in range(8):
+                s = (s << 1 & 0xFFFF) ^ (POLY if s & 0x8000 else 0)
+            yield s & 255
+
+
+DATA = bytes(data_byte())
+
+
+def steps_of(path):
+    """[[command, lines, ended]]; the reset is the command "reset"."""
+    r, last = [], ""
+    for line in open(path, encoding="utf8", errors="replace"):
+        line = line.rstrip("\n")
+        m = re.match(r"# [\d.]+ (send (.*)|reset)$", line)
+        if m:
+            r.append([m[2] or "reset", [], False])
+        elif line.startswith("# "):
+            last = line.split(" ", 2)[2]
+            if r and (last.startswith("end %s (" % r[-1][0]) or (r[-1][0] == "reset" and last == "reset end rc 0, prompt seen")):
+                r[-1][2] = True
+        elif r and "\t" in line:
+            r[-1][1].append(line.split("\t", 1)[1])
+    return r, last
+
+
+def follows(done, plan):
+    """The commands of the log are those of the plan, in their order; until:<n>:<cmd> stands for 2 to n times <cmd>, the last two quiet."""
+    k = 0
+    for st in plan:
+        m = re.match(r"until:(\d+):(.*)", st)
+        if not m:
+            if k >= len(done) or done[k][0] != st:
+                return "step %d is not \"%s\"" % (k + 1, st)
+            k += 1
+            continue
+        a = k
+        while k < len(done) and done[k][0] == m[2]:
+            k += 1
+        quiet = [crc_lines(x[1]) == 0 for x in done[a:k]]
+        if not 2 <= k - a <= int(m[1]) or quiet[-2:] != [True, True]:
+            return "\"%s\" did not come to two quiet answers in a row (%d tries)" % (m[2], k - a)
+    return None if k == len(done) else "more steps than in the plan"
+
+
+def crc_lines(lines):
+    return sum("Bad data CRC" in x for x in lines)
+
+
+def answer(st):
+    """The answer without the echo, without log lines and without prompts."""
+    r = []
+    for x in st[1][1:]:
+        while x.startswith(PROMPT):
+            x = x[len(PROMPT):]
+        if x and not re.match(r"\[\d\d:\d\d:\d\d\.\d{3},\d{3}\] <\w+> ", x):
+            r.append(x)
+    return r
+
+
+def user_view(st):
+    """(right or wrong, text, bytes compared, bytes that differ) of one command of the shell."""
+    c, a = st[0], answer(st)
+    if c.startswith("fs mount"):
+        ok = a == ["Successfully mounted FAT fs at /SD:"]
+    elif c.startswith("fs ls"):
+        ok = sorted(x.split() for x in a) == sorted([[str(sum(len(x) + 2 for x in HELLO)), "HELLO.TXT"], [str(SIZE), "DATA.BIN"]])
+    elif c.startswith("fs cat"):
+        ok = [x.rstrip("\r") for x in a] == HELLO
+    elif c.startswith("fs read_test"):
+        n = int(c.split()[-1])
+        ok = len(a) == n + 2 and a[0] == "File size: 126.5KiB" and all(re.fullmatch(r"Loop #%d done in \d+ms\." % (k + 1), a[k + 1]) for k in range(n)) and bool(re.match(r"Total: \d+ms, Per loop: ~\d+ms", a[-1]))
+    elif c.startswith("fs read "):
+        w = c.split()
+        n = min(int(w[3]), SIZE) if len(w) > 3 else SIZE
+        got, k = bytearray(), 0
+        for x in a[1:]:
+            m = re.match(r"([0-9A-F]{8})  ((?:[0-9A-F]{2} ){1,16})", x)
+            if not m or int(m[1], 16) != 16 * k:
+                return False, c + ": line %d of the dump is not one" % (k + 1), len(got), n
+            got += bytes.fromhex(m[2].replace(" ", ""))
+            k += 1
+        diff = sum(p != q for p, q in zip(got, DATA[:n])) + abs(len(got) - n)
+        return bool(a) and a[0] == "File size: %d" % SIZE and not diff, "%s: %d bytes, %d not as the rule" % (c, len(got), diff), len(got), diff
+    else:
+        ok = False
+    return ok, c + (" ok" if ok else " NOT as expected: " + " | ".join(a)[:120]), 0, 0
+
+
+def record(path):
+    """(fields, text of a trouble) out of the board log."""
+    if not os.path.exists(path):
+        return None, "no board log"
+    text = open(path, encoding="utf8", errors="replace").read()
+    text = text[text.rfind(" LOADED core 0 "):] if " LOADED core 0 " in text else ""                                       # a second try writes behind the first
+    if not re.search(r" READY \w+ settings ", text) or not re.search(r" END after [\d.]+ s \(END file\)", text):
+        return None, "the board log is not complete"
+    mem = []
+    for k in "12":
+        m = {}
+        for core, addr, n in DUMP:
+            f = re.search(r" DUMP %s core %d addr 0x%02x((?: [0-9a-f]{2}){%d})\s*$" % (k, core, addr, n), text, re.M)
+            if not f:
+                return None, "dump %s of the record is missing" % k
+            m.update(((core, addr + i), int(v, 16)) for i, v in enumerate(f[1].split()))
+        mem.append(m)
+    if mem[0] != mem[1]:
+        return None, "the two dumps of the record differ"
+    v = {}
+    for name, core, addr, kind in FIELD:
+        a, b = mem[0][core, addr], mem[0].get((core, addr + 1), 0)
+        v[name] = {"u8": a, "s8": s8(a), "u16": a << 8 | b, "q8": a + b / 256}[kind]
+    v["state"] = STATE.get(v["state"], "0x%02x" % v["state"])
+    return v, None
+
+
+def card_row(name, role, plan, ref, folder, truth):
+    bad, text = [], []
+    path = os.path.join(folder, name + ".txt")
+    if not os.path.exists(path):
+        return ["no log"], []
+    done, last = steps_of(path)
+    if not done or not all(d[2] for d in done) or not re.match(r"finished \d+ steps", last):
+        return ["the log does not hold every step with its end"], []
+    why = follows(done, plan)
+    if why:
+        return [why], []
+    if any(not d[1] or not d[1][0].startswith(PROMPT) or d[1][0].replace(PROMPT, "") != d[0] for d in done[1:]):     # after a log line the shell writes its prompt once more
+        bad.append("an echo of the shell is not what was sent")
+    banner = [sum("*** Booting Zephyr OS build" in x for x in d[1]) for d in done]
+    if not banner[0] or any(banner[1:]):
+        bad.append("no boot banner in the reset step, or one after it")
+    if any("messages dropped" in x for d in done for x in d[1]):
+        bad.append("the shell lost log messages")
+    crc = [crc_lines(d[1]) for d in done]
+    other = [x[x.index("<err> "):] for d in done for x in d[1] if "<err> " in x and not x.endswith("<err> sdhc_spi: Bad data CRC")]
+    rec, why = record(os.path.join(folder, name + "_board.txt"))
+    if why:
+        return bad + [why], text
+    view = [user_view(d) for d in done[1:]]
+    right = all(v[0] for v in view)
+    seen, differ = sum(v[2] for v in view), sum(v[3] for v in view)
+    text.append("files %s, %d bytes compared, %d differ" % ("right" if right else "NOT right", seen, differ))
+    text.append("\"Bad data CRC\" %d (by command %s), card: %d of %d launched blocks wrong, %d ordinary ones wrong" % (sum(crc), " ".join(map(str, crc[1:])), rec["wrong"], rec["tried"], rec["plain_wrong"]))
+    text.append("state %s, range %d..%d, last block at %d, bit %.2f, search %d blocks, %d wrong" % (rec["state"], rec["first"], rec["last"], rec["place"], rec["bit"], rec["blocks"], rec["again"]))
+    print("COUNT %s crc %d by %s" % (name, sum(crc), " ".join(map(str, crc[1:]))))
+    print("COUNT %s other_errors %d" % (name, len(other)))
+    print("COUNT %s bytes %d differ %d" % (name, seen, differ))
+    print("COUNT %s card %s" % (name, " ".join("%s %s" % (f[0], ("%.2f" if f[3] == "q8" else "%s") % rec[f[0]]) for f in FIELD)))
+    if role != "fails" and sum(crc) != rec["wrong"] + rec["plain_wrong"]:
+        bad.append("the two witnesses do not agree: host %d, card %d" % (sum(crc), rec["wrong"] + rec["plain_wrong"]))
+    if role != "fails" and other:
+        bad.append("%d other error lines of the host, the first: %s" % (len(other), other[0]))
+    if role != "fails" and not right:
+        bad += [v[1] for v in view if not v[0]]
+    if (rec["plant"] != 0) != (role == "refused"):
+        bad.append("the program in the chip has the planted offset %d" % rec["plant"])
+    if role != "once" and rec["plain_wrong"] and role != "fails":
+        bad.append("blocks that were sent the ordinary way were wrong")
+    if role == "find":
+        after = rec["tried"] - rec["blocks"]
+        if rec["state"] != "middle" or rec["searches"] != 1:
+            bad.append("the card is not in the middle after one search")
+        elif rec["place"] != (rec["first"] + rec["last"]) >> 1:
+            bad.append("the last block did not go out in the middle")
+        if after < 256 or rec["wrong"] != rec["again"]:
+            bad.append("after the search: %d blocks launched, %d asked again" % (after, rec["wrong"] - rec["again"]))
+        if len(crc) < 4 or any(crc[-3:]):
+            bad.append("the last three commands are not quiet")
+        t = truth.get(ref)
+        if t is None:
+            bad.append("no truth row to compare with")
+        else:
+            text.append("truth %d..%d" % t[:2])
+            if abs(rec["first"] - t[0]) > 2 or abs(rec["last"] - t[1]) > 2:
+                bad.append("an end is more than 2 clocks away from the truth row")
+            if abs(rec["bit"] - 50000 / t[2]) > 0.15:
+                bad.append("bit length %.2f instead of %.2f" % (rec["bit"], 50000 / t[2]))
+    elif role == "works":
+        if sum(crc) or rec["tried"]:
+            bad.append("a block was refused or launched")
+    elif role == "fails":
+        if not any("Maximum SD clock is under 25MHz" in x for d in done for x in d[1]):
+            bad.append("the card did not answer at the slow clock")
+        if right or not sum(crc):
+            bad.append("the card works" if right else "no \"Bad data CRC\"")
+        text += [v[1] for v in view if not v[0]][:1]
+    elif role == "refused":
+        if rec["tried"] < 2 or rec["wrong"] != rec["tried"]:
+            bad.append("%d of %d launched blocks refused" % (rec["wrong"], rec["tried"]))
+    elif role == "once":
+        if sum(crc) != 1 or rec["tried"]:
+            bad.append("not exactly one \"Bad data CRC\"")
+    else:
+        bad.append("unknown role " + role)
+    return bad, text
+
+
+# ---- truth rows: the rules of judge_tune.py of the template
+def ends(bits, step):
+    """The rule of the program: longest run of right rounds on the coarse grid (the first of two equal ones), then the two ends in single steps."""
+    best, cur = (0, 16), 0
+    for k in range(32):
+        cur = cur + 1 if bits >> k & 1 else 0
+        if cur > best[0]:
+            best = (cur, k - cur + 1)
+    n, first = best if best[0] else (1, 16)
+    lo0, hi0 = (first - 16) * step - 4, (first + n - 1 - 16) * step - 3
+    k = 39
+    while k >= 32 and not bits >> k & 1:
+        k -= 1
+    if k < 32:
+        lo = lo0 + 4
+    else:
+        while k > 32 and bits >> (k - 1) & 1:
+            k -= 1
+        lo = lo0 + k - 32
+    k = 40
+    while k < 48 and not bits >> k & 1:
+        k += 1
+    if k == 48:
+        hi = hi0 + 3
+    else:
+        while k < 47 and bits >> (k + 1) & 1:
+            k += 1
+        hi = hi0 + k - 40
+    return lo, hi, (lo + hi) >> 1
+
+
+def blocks(path):
+    """[(command, lines)] in the order of the log; a command counts only with its TUNE OK line."""
+    r = []
+    for line in open(path, encoding="utf8", errors="replace"):
+        line = line.strip()
+        m = re.match(r"# (?:[\d.]+ )?send (.*)", line)
+        if m:
+            r.append([m[1], [], False])
+        elif r and line == "TUNE OK " + r[-1][0]:
+            r[-1][2] = True
+        elif r and line and not line.startswith("#"):
+            r[-1][1].append(line)
+    return r
+
+
+def tune_record(lines):
+    b = {}
+    for x in lines:
+        m = re.fullmatch(r"TUNE RECORD ([123])((?: [0-9a-f]{2}){4})", x)
+        if m:
+            b[int(m[1])] = [int(v, 16) for v in m[2].split()]
+    return b[1] + b[2] + b[3] if sorted(b) == [1, 2, 3] else None
+
+
+def truth_row(name, plan, folder, truth):
+    bad, text = [], []
+    path = os.path.join(folder, name + ".txt")
+    if not os.path.exists(path):
+        return ["no log"], []
+    got = blocks(path)
+    if [g[0] for g in got] != plan or not all(g[2] for g in got):
+        return ["the log does not hold every command with its end"], []
+    bit = len1 = rec = wrong = None
+    khz = KHZ[name]
+
+    def gapless(line, what):
+        m = re.search(r"len5=(\d+)\.\.(\d+)$", line)
+        if not m or not all(abs(int(v) - w - 32 * bit) <= max(bit // 4, 16) for v, w in zip(m.groups(), len1)):
+            bad.append("%s: a pause between bytes, or no duration" % what)
+
+    for c, lines, _ in got:
+        w = c.split()
+        if w[0] == "speed":
+            m = re.search(r"TUNE SPEED sys_mhz=85 br=(\d+) khz=(\d+) bit=(\d+) len1=(\d+)\.\.(\d+)", "\n".join(lines))
+            k = re.search(r"TUNE CLOCK cr=(\w+) cfgr=(\w+) pllcfgr=(\w+) cr1=(\w+) ", "\n".join(lines))
+            if not m or m[1] != w[1] or int(m[3]) != 2 << int(w[1]) or abs(85000 / int(m[3]) - khz) > 0.01:
+                return ["speed line"], text
+            if not k or int(k[3], 16) & 0x07007FF3 != 0x03005553 or int(k[2], 16) & 0xF != 0xF or int(k[4], 16) >> 3 & 7 != int(w[1]):
+                return ["clock registers are not HSE 24 MHz / 6 * 85 / 4 with the wanted divider"], text
+            bit, len1 = int(m[3]), (int(m[4]), int(m[5]))
+        elif w[0] == "search":
+            rd, wr = {}, {}
+            for x in lines:
+                m = re.fullmatch(r"TUNE K (\d+) R((?: [0-9a-f]{2}){5}) W((?: [0-9a-f]{2}){5})", x)
+                if m:
+                    rd[int(m[1])], wr[int(m[1])] = ([int(v, 16) for v in m[q].split()] for q in (2, 3))
+            r = tune_record(lines)
+            if sorted(rd) != list(range(48)) or r is None:
+                return ["search: rounds or record missing"], text
+            if any(wr[k] != [0] + rd[k][1:] for k in range(48)):
+                bad.append("the host did not send back what it read")
+            host = sum((rd[k][1:] == PAT) << k for k in range(48))
+            chip = sum(v << (8 * i) for i, v in enumerate(r[:6]))
+            lo, hi, off, step, t = s8(r[6]), s8(r[7]), s8(r[8]), r[9], r[10] + r[11] / 256
+            if chip != host:
+                bad.append("the chip's record %012x is not what the host read %012x" % (chip, host))
+            if step not in (2, 4) or (lo, hi, off) != ends(host, step):
+                bad.append("ends %d %d %d, by the rule %s" % (lo, hi, off, ends(host, step)))
+            if abs(t - 50000 / khz) > 0.15:
+                bad.append("bit length %.2f instead of %.2f" % (t, 50000 / khz))
+            rec = r
+            text.append("right from %d to %d, set to %d, bit %.2f" % (lo, hi, off, t))
+            print("COUNT %s search %d %d %d" % (name, lo, hi, off))
+            gapless(lines[-1], "search")
+        elif w[0] == "record":
+            if tune_record(lines) != rec:
+                bad.append("the record changed during the pairs")
+        elif w[0] == "pairs":
+            m = re.search(r"TUNE PAIRS n=(\d+) seed=(\d+) wrong=(\d+) bits=(\d+) late1=(\d+) cmd=(\d+) crcw=(\w+) crcr=(\w+)", "\n".join(lines))
+            d = [x.split() for x in lines if x.startswith("TUNE D ")]
+            x = [int(v[3], 16) ^ int(v[4], 16) for v in d if len(v) == 5]
+            if not m or [m[1], m[2]] != w[1:] or [int(v[2]) for v in d] != list(range(int(w[1]))) or len(x) != int(w[1]):
+                return bad + ["pairs line or printed pairs missing"], text
+            wrong = sum(v != 0 for v in x)
+            if (wrong, sum(bin(v).count("1") for v in x)) != (int(m[3]), int(m[4])) or (wrong == 0) != (m[7] == m[8]):
+                bad.append("counts, check sums and printed pairs do not fit together")
+            text.append("%d of %s reads wrong" % (wrong, m[1]))
+            print("COUNT %s pairs %s %s %d %s" % (name, m[1], m[2], wrong, m[4]))
+            gapless(lines[-1], "pairs")
+    if wrong != 0 or rec is None:
+        bad.append("wrong reads, or no search and pairs")
+    if not bad:
+        truth[name] = (s8(rec[6]), s8(rec[7]), khz)
+    return bad, text
+
+
+def main(plan, folder):
+    fail, truth, n = 0, {}, 0
+    for line in open(plan, encoding="utf8"):
+        if line.startswith("#") or not line.strip():
+            continue
+        name, _, _, role, _, steps, ref = line.rstrip("\n").split("\t")
+        if role == "truth":
+            bad, text = truth_row(name, steps.split(";"), folder, truth)
+        else:
+            bad, text = card_row(name, role, steps.split(";"), ref, folder, truth)
+        fail += bool(bad)
+        n += 1
+        print("ROW %s [%s] %s: %s" % (name, role, "FAIL" if bad else "PASS", "; ".join(text + ["** " + b for b in bad])))
+    print("SDCARD_JUDGE " + ("FAIL" if fail or not n else "PASS"))
+    return 1 if fail or not n else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1], sys.argv[2]))

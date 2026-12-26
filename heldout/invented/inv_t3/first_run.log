@@ -1,0 +1,68 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/inv_t3.ZlEp/test' 들어감
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_t3 COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /dev/shm/inv5_base/vbuild/Vtop     
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.053 devel
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798256266
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_t3.both_examples (1/11)
+                                                            R2 to R8, R10, R16, R20: section 10 byte by byte, from power-up on.
+   180.00ns WARNING  py.warnings                        /dev/shm/inv5_tmp/inv_t3.ZlEp/test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/inv5_tmp/inv_t3.ZlEp/test/../firmware/inv_t3.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_t3.pe sha256=a7625ba99160f14c words=373 defines=0
+3241780.00ns INFO     cocotb.regression                  test_inv_t3.both_examples passed
+3241780.00ns INFO     cocotb.regression                  running test_inv_t3.rest_and_signs (2/11)
+                                                             R1, R18, R19: no command and no sign of the partner. The wires are high from the reset on, the node signs every 1000,
+12396180.00ns INFO     cocotb.regression                  test_inv_t3.rest_and_signs passed
+12396180.00ns INFO     cocotb.regression                  running test_inv_t3.times_of_the_call (3/11)
+                                                              R8, R9, R11, R7: calls 5, 100 and 119 after the FRM rise are in time, one after 121 is not. The reset frame and the data
+17713180.00ns INFO     cocotb.regression                  test_inv_t3.times_of_the_call passed
+17713180.00ns INFO     cocotb.regression                  running test_inv_t3.four_failures (4/11)
+                                                              R11, R12, R13, R14, R15, R18, R19: five commands fail on the reset frame, for five reasons at the fourth attempt. The
+27268380.00ns INFO     cocotb.regression                  test_inv_t3.four_failures passed
+27268380.00ns INFO     cocotb.regression                  running test_inv_t3.wrong_responses (5/11)
+                                                              R7, R10, R12, R13, R14, R15, R20: each wrong bit of CTL and of CHK high in responses to data frames, one at a time, is wrong;
+34470780.00ns INFO     cocotb.regression                  test_inv_t3.wrong_responses passed
+34470780.00ns INFO     cocotb.regression                  running test_inv_t3.shortest_and_longest (6/11)
+                                                              R3, R4, R5, R10, R16: 64 bytes in both directions; then 64 bytes and an empty response. The last bit of the first long response
+44208180.01ns INFO     cocotb.regression                  test_inv_t3.shortest_and_longest passed
+44208180.01ns INFO     cocotb.regression                  running test_inv_t3.bad_commands (7/11)
+                                                              R17, R14, R19, sections 7 to 9: first bytes other than 53 (all that differ from it in one bit, 00 and FF), n = 65 and n = 255:
+55431540.01ns INFO     cocotb.regression                  test_inv_t3.bad_commands passed
+55431540.01ns INFO     cocotb.regression                  running test_inv_t3.slow_computer (8/11)
+                                                              R16, R18, R19, sections 7 and 9: the computer does not take a report of 14 bytes until the 4C that follows a good response
+62336020.01ns INFO     cocotb.regression                  test_inv_t3.slow_computer passed
+62336020.01ns INFO     cocotb.regression                  running test_inv_t3.missed_sign (9/11)
+                                                              R20, R16, section 9: M = 1 in the response to a reset frame and in those to data frames gives 4D each, before the 52, and no
+65718800.01ns INFO     cocotb.regression                  test_inv_t3.missed_sign passed
+65718800.01ns INFO     cocotb.regression                  running test_inv_t3.edges_of_di (10/11)
+                                                              Section 3, R2: DI changes 200 or 500 ns after the CLK fall and is let go 200 or 1000 ns after the FRM rise; it has the bit
+69110600.01ns INFO     cocotb.regression                  test_inv_t3.edges_of_di passed
+69110600.01ns INFO     cocotb.regression                  running test_inv_t3.random_commands (11/11)
+                                                              All of it: 20 commands with random contents, given at once, to a partner with random times; now and then a call is missing or
+81046600.01ns INFO     cocotb.regression                  test_inv_t3.random_commands passed
+81046600.01ns INFO     cocotb.regression                  ******************************************************************************************
+                                                          ** TEST                              STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ******************************************************************************************
+                                                          ** test_inv_t3.both_examples          PASS     3241780.00          44.53      72793.93  **
+                                                          ** test_inv_t3.rest_and_signs         PASS     9154400.00         112.76      81187.61  **
+                                                          ** test_inv_t3.times_of_the_call      PASS     5317000.00          56.54      94045.58  **
+                                                          ** test_inv_t3.four_failures          PASS     9555200.00          83.27     114754.03  **
+                                                          ** test_inv_t3.wrong_responses        PASS     7202400.00          65.17     110513.23  **
+                                                          ** test_inv_t3.shortest_and_longest   PASS     9737400.00          64.71     150488.87  **
+                                                          ** test_inv_t3.bad_commands           PASS    11223360.00         130.02      86322.06  **
+                                                          ** test_inv_t3.slow_computer          PASS     6904480.00          34.00     203092.55  **
+                                                          ** test_inv_t3.missed_sign            PASS     3382780.00          28.91     117022.43  **
+                                                          ** test_inv_t3.edges_of_di            PASS     3391800.00          33.55     101106.28  **
+                                                          ** test_inv_t3.random_commands        PASS    11936000.00         121.95      97877.04  **
+                                                          ******************************************************************************************
+                                                          ** TESTS=11 PASS=11 FAIL=0 SKIP=0             81046600.01         775.45     104516.24  **
+                                                          ******************************************************************************************
+-Info: /dev/shm/inv5_tmp/vb.qSaU/test/tb.v:14: $dumpvar ignored, as Verilated without --trace
+- :0: Verilog $finish
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/inv_t3.ZlEp/test' 나감

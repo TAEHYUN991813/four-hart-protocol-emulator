@@ -1,0 +1,32 @@
+# part	G474 program	board script	images	key	seconds	board args	PC script	PC args   (all lottery rows in the order PS/2, M-Bus, SeaTalk 1, DS1302, HDQ, PlayStation pad; the PC args of each part are in its plan_<name>_dev.tsv)
+ps2_rx	ps2	ps2_board.py	images_ps2.json	ps2	60	mode=rx seed=7032c0de n=3000 delay=3	ps2_pc.py	rx 29000 3000 7032c0de
+ps2_rx_b	ps2	ps2_board.py	images_ps2.json	ps2	60	mode=rx seed=7032c0df n=3000 delay=3	ps2_pc.py	rx 29000 3000 7032c0df
+ps2_tx	ps2	ps2_board.py	images_ps2.json	ps2	60	mode=tx seed=7032c0e0 n=1000 badpar=7	ps2_pc.py	tx 1000 7032c0e0 7 2000 1
+ps2_tx_b	ps2	ps2_board.py	images_ps2.json	ps2	60	mode=tx seed=7032c0e1 n=1000 badpar=0	ps2_pc.py	tx 1000 7032c0e1 0 2000 1
+ctl_ps2_par	ps2	ps2_board.py	images_ps2.json	ps2_bug_par	60	mode=rx seed=7032c0e2 n=500 delay=3	ps2_pc.py	rx 29000 500 7032c0e2
+ctl_ps2_noack	ps2	ps2_board.py	images_ps2.json	ps2_bug_noack	60	mode=tx seed=7032c0e3 n=200 badpar=0	ps2_pc.py	tx 200 7032c0e3 0 2000 1
+ps2_inh_k5	ps2	ps2_board.py	images_ps2.json	ps2	60	mode=rx seed=7032c0e4 n=500 delay=3	ps2_pc.py	inh 500 5 7032c0e4
+ps2_inh_k1	ps2	ps2_board.py	images_ps2.json	ps2	60	mode=rx seed=7032c0e6 n=300 delay=3	ps2_pc.py	inh 300 1 7032c0e6
+ps2_inh_k10	ps2	ps2_board.py	images_ps2.json	ps2	60	mode=rx seed=7032c0e5 n=300 delay=3	ps2_pc.py	inh 300 10 7032c0e5
+mbus_9600_a42	mbus	mbus_board.py	images_mbus.json	mbus	60	seed=6d627573 addr=42 nrec=8	mbus_pc.py	15000 42 20
+mbus_9600_a5	mbus	mbus_board.py	images_mbus.json	mbus	60	seed=6d627574 addr=5 nrec=12	mbus_pc.py	15000 5 20
+mbus_9600_a250	mbus	mbus_board.py	images_mbus.json	mbus	60	seed=6d627575 addr=250 nrec=2	mbus_pc.py	15000 250 20
+ctl_mbus_lfield	mbus	mbus_board.py	images_mbus.json	mbus_bug_lfield	60	seed=6d627576 addr=42 nrec=8	mbus_pc.py	15000 42 10
+ctl_mbus_rxpar	mbus	mbus_board.py	images_mbus.json	mbus_bug_rxpar	60	seed=6d627577 addr=42 nrec=8	mbus_pc.py	15000 42 10
+ctl_mbus_rate	mbus	mbus_board.py	images_mbus.json	mbus	60	seed=6d627578 addr=42 nrec=8	mbus_pc.py	30000 42 5
+stk_send_4800	stk	stk_board.py	images_stk.json	stk	60	mode=send seed=5ea7a1c0 n=200 delay=3	stk_pc.py	30000 recv 29000 200 5ea7a1c0
+stk_listen_4800	stk	stk_board.py	images_stk.json	stk	60	mode=listen seed=5ea7a1c1 n=200	stk_pc.py	30000 send 200 5ea7a1c1 30000 1
+stk_send_4800_b	stk	stk_board.py	images_stk.json	stk	60	mode=send seed=5ea7a1c2 n=200 delay=3	stk_pc.py	30000 recv 29000 200 5ea7a1c2
+ctl_stk_cmdbit	stk	stk_board.py	images_stk.json	stk_bug_cmdbit	60	mode=send seed=5ea7a1c3 n=100 delay=3	stk_pc.py	30000 recv 29000 100 5ea7a1c3
+ctl_stk_msb	stk	stk_board.py	images_stk.json	stk_bug_msb	60	mode=listen seed=5ea7a1c4 n=100	stk_pc.py	30000 send 100 5ea7a1c4 30000 1
+ctl_stk_rate	stk	stk_board.py	images_stk.json	stk	60	mode=send seed=5ea7a1c5 n=100 delay=3	stk_pc.py	15000 recv 29000 100 5ea7a1c5
+ds1302_a	ds1302	ds1302_board.py	images_ds1302.json	ds1302	60	-	ds1302_pc.py	d5130200 3000 10
+ds1302_b	ds1302	ds1302_board.py	images_ds1302.json	ds1302	60	-	ds1302_pc.py	d5130201 3000 20
+ctl_ds1302_wp	ds1302	ds1302_board.py	images_ds1302.json	ds1302_bug_wp	60	-	ds1302_pc.py	d5130202 500 3
+hdq_57600_a	hdq	hdq_board.py	images_hdq.json	hdq	60	seed=4d0a0000	hdq_pc.py	2500 10
+hdq_57600_b	hdq	hdq_board.py	images_hdq.json	hdq	60	seed=4d0a0001	hdq_pc.py	2500 10
+ctl_hdq_bug_one	hdq	hdq_board.py	images_hdq.json	hdq_bug_one	60	seed=4d0a0002	hdq_pc.py	2500 2
+ctl_hdq_rate	hdq	hdq_board.py	images_hdq.json	hdq	60	seed=4d0a0003	hdq_pc.py	3750 2
+psx_analog	psx	psx_board.py	images_psx.json	psx	60	seed=95c00000 id=73	psx_pc.py	5000 95c00000 73 10 4
+psx_digital	psx	psx_board.py	images_psx.json	psx	60	seed=95c00001 id=41	psx_pc.py	5000 95c00001 41 10 4
+ctl_psx_msb	psx	psx_board.py	images_psx.json	psx_bug_msb	60	seed=95c00002 id=73	psx_pc.py	500 95c00002 73 10 1

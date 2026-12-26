@@ -1,0 +1,363 @@
+; inv_w1 버스의 노드: 컴퓨터의 명령을 프레임으로 보내고, 답이나 상대 프레임을 읽어 보고하는 펌웨어
+; Protocol inv_w1 (frozen/spec.md), the node. Core 0, both harts. Pin: P0 = W, only driven low or released.
+;
+; hart 0  command, packing, start, sending, reading, report, one after the other
+; hart 1  the wire clock. Event flag 4: W has been high for 1500 us without a break, and still is.
+;                         Event flag 5: that was so at some time since hart 0 cleared the flag.
+;
+; Shared SRAM   page 1 [i]  character i of the packed node frame, the bit that goes first in bit 0
+;               page 2 [i]  its mark flag K
+;               page 3      a report: [0] code, [1] header, [2] N, [3] to [66] payload.
+;                           Until its check is done, a frame has its header in [2], just before the payload.
+; Data memory   LEN, TRIES, LAST
+;
+; Times in ticks of 40 ns. A bit has 650. Every level of the node is set 4 ticks after a tset or twait.
+
+.equ W, 0
+.equ HALF, 325              ; half a bit: from the border of a bit to the look, and on to the next border
+.equ BIT, 650               ; from look to look
+.equ LOOK, 322              ; from a start edge that was seen to the look at the start bit, 13.0 us in all
+.equ GAP, 3232              ; from the look at a stop bit to 402.5 us after the start edge of that character
+.equ ANSH, 0x6B             ; 27560: the first start edge of an answer comes up to 1102.3 us after E
+.equ ANSL, 0xA8
+.equ FREEH, 0x92            ; 37500: 1500 us
+.equ FREEL, 0x7C
+.equ WINDOW, 0x4C           ; 0x4C4C = 19532 units of 128 ticks: 100.004 ms
+
+.equ LEN, 0                 ; characters of the packed frame
+.equ TRIES, 1               ; starts that are left, this one included
+.equ LAST, 2                ; code of the final report when no start is left: 6, or 7 if W was stuck
+
+; ---------------------------------------------------------------- the command
+cmd:    rxb r0
+        cmpi r0, 0x01
+        jnz bad
+        rxb r5                  ; H
+        rxb r3                  ; N
+        ldi r0, 0x20
+        test r5, r0
+        jnz drop                ; S = 1
+        cmpi r3, 63
+        jnc drop                ; more than 62
+        ldi r7, 2
+        stx r5, 3:[r7]
+        addi r7, 1              ; r7 = where the next payload byte goes in page 3
+        ldi r4, 8
+turn:   shl r5                  ; the header is the only byte sent from its high end
+        rrc r0
+        djnz r4, turn
+        ldi r6, 0               ; r6 = characters packed until now
+        stx r0, 1:[r6]
+        stx r4, 2:[r6]          ; K = 0
+        addi r6, 1
+        ldi r2, 0               ; r2 = length of the group of equal bytes, r1 = their value
+        cmpi r3, 0
+        jz  packed
+byte:   rxb r0
+        stx r0, 3:[r7]
+        addi r7, 1
+        cmp r0, r1
+        jz  same
+        mov r1, r0
+        ldi r2, 0
+same:   addi r2, 1
+        cmpi r2, 3
+        jc  single              ; the first and the second go byte by byte
+        jz  third
+        addi r6, -2             ; from the fourth on only the count grows
+        stx r2, 1:[r6]
+        addi r6, 2
+        jmp next
+third:  addi r6, -2             ; the two single ones become RUN mark and count,
+        ldi r4, 0xF0
+        stx r4, 1:[r6]
+        ldi r4, 1
+        stx r4, 2:[r6]
+        addi r6, 1
+        stx r2, 1:[r6]
+        addi r6, 1              ; the third one is the value
+single: stx r0, 1:[r6]
+        ldi r4, 0
+        stx r4, 2:[r6]
+        addi r6, 1
+next:   djnz r3, byte
+packed: call check
+        stx r5, 1:[r6]          ; the check, never packed
+        ldi r4, 0
+        stx r4, 2:[r6]
+        addi r6, 1
+        ldi r4, 0x0F            ; END
+        stx r4, 1:[r6]
+        ldi r4, 1
+        stx r4, 2:[r6]
+        addi r6, 1
+        st  r6, LEN
+        ldi r4, 4
+        st  r4, TRIES
+        ldi r4, 6
+        st  r4, LAST
+        call window             ; the moment B
+
+; ---------------------------------------------------------------- sending
+again:  ldi r6, 0               ; r6 = character, r7 = characters left
+        ld  r7, LEN
+load:   ldx r2, 1:[r6]
+        ldx r1, 2:[r6]
+        ldi r3, 1               ; r3:r2 = stop bit, byte, K, start bit
+        shr r1
+        rlc r2
+        rlc r3
+        shl r2
+        rlc r3
+        ldi r4, 11              ; r4 = bits left
+        cmpi r6, 0
+        jnz bit
+        shr r3                  ; the start bit of the header is made below
+        rrc r2
+
+wait:   ldi r5, 0x10
+        waite.to r5             ; W has been high for 1500 us, or the 100 ms are over
+        jz  late
+        tpre 0
+        tset HALF
+        shin r5, W
+        jz  fell
+        nop
+        low W                   ; the start edge
+        jmp zero
+fell:   call window             ; low again in the last moment: W was not stuck, so the 100 ms begin again
+        jmp wait
+late:   call over
+        cmpi r5, 0x30
+        jnz wait
+        ldi r0, 7
+        jmp fin
+
+bit:    twait
+        shr r3
+        rrc r2
+        jc  one
+        low W
+zero:   twait                   ; a 0 needs no look, but the first bits may belong to a partner frame
+        shin.lsb r5, W
+        djnz r4, bit            ; always: the last bit is a 1
+one:    rel W
+        twait
+        shin.lsb r5, W
+        jz  clash
+        djnz r4, bit
+        addi r6, 1
+        djnz r7, load
+
+        ldi r1, 0               ; r1 = 0: the frame that is read now is an answer
+        ldi r0, ANSH
+        ldi r5, ANSL
+        twait                   ; E
+        tsetr r0, r5
+        waitp.to W, 1
+        jz  e5
+        waitp.to W, 0
+        jz  e5
+        call start
+        jmp header
+e5:     ldi r0, 5
+        jmp fin
+
+clash:  cmpi r6, 0
+        jnz e8
+        tset BIT                ; the start is lost. Goes on as a receiver, from look to look
+        ldi r1, 1               ; r1 = 1: a partner frame
+        ldi r3, 0               ; its K was a 0, sent by both
+        cmpi r4, 1
+        jz  e3                  ; lost in the stop bit
+        addi r4, -2             ; data bits that are still to come
+        call rest
+
+; ---------------------------------------------------------------- reading a frame
+header: cmpi r3, 0
+        jnz e4                  ; a mark
+        ldi r0, 0x04
+        test r5, r0
+        jz  e4                  ; S = 0
+        ldi r4, 8
+turn1:  shl r5
+        rrc r0
+        djnz r4, turn1
+        ldi r2, 1
+        stx r0, 3:[r2]
+        addi r2, 1
+        stx r0, 3:[r2]
+        ldi r7, 3               ; r7 = where the next payload byte goes in page 3
+        ldi r2, 0               ; r2 = 1: r6 is a single byte that is held back
+any:    call char
+        cmpi r3, 0
+        jz  held
+        cmpi r5, 0x0F
+        jz  end
+        cmpi r5, 0xF0
+        jnz e4                  ; an unknown mark
+held:   cmpi r2, 0
+        jz  none
+        cmpi r7, 67
+        jz  e4                  ; 65 bytes
+        stx r6, 3:[r7]          ; something follows, so the byte held back was payload
+        addi r7, 1
+none:   mov r6, r5
+        ldi r2, 1
+        cmpi r3, 0
+        jz  any
+        ldi r2, 0               ; RUN
+        call char
+        cmpi r3, 0
+        jnz e4
+        cmpi r5, 3
+        jc  e4
+        cmpi r5, 65
+        jnc e4
+        mov r0, r5              ; the count
+        add r5, r7
+        cmpi r5, 68
+        jnc e4                  ; more than 64 bytes with this run
+        call char
+        cmpi r3, 0
+        jnz e4
+run:    stx r5, 3:[r7]          ; 64 times at most: 192 of the 326 ticks until the next start edge
+        addi r7, 1
+        djnz r0, run
+        jmp any
+
+end:    cmpi r2, 0
+        jz  e4                  ; no check before END
+        call check
+        cmp r5, r6
+        jnz e1
+        mov r0, r7
+        addi r0, -3
+        ldi r2, 2
+        stx r0, 3:[r2]          ; N
+        ldi r0, 0x10
+        jmp report
+
+e1:     ldi r0, 1
+        jmp err
+e2:     ldi r0, 2
+        jmp err
+e3:     ldi r0, 3
+        jmp err
+e4:     ldi r0, 4
+err:    ldi r2, 1
+        stx r0, 3:[r2]
+        ldi r7, 2
+        ldi r0, 0x20
+
+; ---------------------------------------------------------------- the report on a frame: r7 bytes, the first one is r0 + r1
+report: add r0, r1
+        ldi r2, 0
+        stx r0, 3:[r2]
+        call window             ; the end of receiving
+        ldi r6, 0x0C
+rep:    ldx r0, 3:[r2]
+        waite r6                ; room for a byte, or the 100 ms are over
+        txb.nb r0
+        jz  full
+        addi r2, 1
+        cmp r2, r7
+        jnz rep
+        cmpi r1, 0
+        jz  cmd                 ; an answer: the command is done
+        ld  r0, TRIES
+        addi r0, -1
+        st  r0, TRIES
+        jnz again
+        ld  r0, LAST
+        jmp fin
+full:   call over               ; the computer is away and the 100 ms are over
+        cmpi r5, 0x30
+        jnz rep
+        ldi r6, 0x04            ; W is stuck: 07 follows this report, unless this was the fourth start
+        ld  r0, TRIES
+        cmpi r0, 1
+        jz  rep
+        ldi r0, 1
+        st  r0, TRIES
+        ldi r0, 7
+        st  r0, LAST
+        jmp rep
+
+e8:     ldi r0, 8               ; a 0 against a 1 after the header. W is released
+        jmp fin
+drop:   cmpi r3, 0
+        jz  bad
+drop1:  rxb r0
+        djnz r3, drop1
+bad:    ldi r0, 9
+fin:    ldi r2, 0x20            ; the command failed with code r0
+        txb r2
+        txb r0
+        jmp cmd
+
+; ---------------------------------------------------------------- subroutines of hart 0
+; One character. The timer ends 402.5 us after the start edge before. r5 = byte, its first bit in bit 0; r3 = K.
+; Changes r4. Leaves by e2 and e3 if there is no start edge, start bit or stop bit.
+char:   waitp.to W, 0
+        jz  e2
+start:  tset LOOK
+        twait
+        shin r4, W
+        jnz e3
+        tset BIT
+        ldi r3, 0
+        ldi r4, 8
+        twait
+        shin r3, W
+rest:   cmpi r4, 0              ; a lost start comes in here, with r4 data bits to go
+        jz  stop
+data:   twait
+        shin.lsb r5, W
+        djnz r4, data
+stop:   twait
+        shin r4, W
+        jz  e3
+        tset GAP
+        ret
+
+; r5 = check of the frame in page 3 [2] to [r7 - 1], from its last byte to the header: each step turns all the bytes
+; behind it by one more place. Changes r0, r2, r4. 8 ticks a byte.
+check:  ldi r5, 0
+        mov r2, r7
+check1: addi r2, -1
+        ldx r0, 3:[r2]
+        mov r4, r5
+        shl r4
+        rlc r5
+        xor r5, r0
+        cmpi r2, 2
+        jnz check1
+        ret
+
+; The 100 ms of code 07. window: they begin. over: they have ended; r5 = 0x30 if W was never high for 1500 us in them,
+; otherwise they begin again. After their end the count stays 0, so the two waits in over do not wait. Changes r5 only.
+over:   ldi r5, 0x30
+        waite.to r5
+        jz  stuck
+        ldi r5, 0x10
+        waite.to r5
+        jnz window1             ; high long enough at this moment: flag 5 stays
+window: evc 5
+window1: tpre 7
+        ldi r5, WINDOW
+        tsetr r5, r5
+stuck:  ret
+
+; ---------------------------------------------------------------- the wire clock
+hart1:  ldi r0, FREEH
+        ldi r1, FREEL
+busy:   evc 5                   ; BUG: the wrong flag. Flag 4 stays, so W counts as free for ever after its first 1500 us
+        waitp W, 1
+        tsetr r0, r1
+        waitp.to W, 0
+        jnz busy                ; low again before the time was over
+        evs 5
+        evs 4
+        waitp W, 0
+        jmp busy

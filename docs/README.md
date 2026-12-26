@@ -1,6 +1,7 @@
 # Documents
 
 Every page of `docs/`, in five groups for a reader who judges the design, then the protocol pages. \
+- [tour.md](tour.md): the README in about twenty minutes instead of five, with every number and its record
 The repository's front page is the [README](../README.md); the full description is [overview.md](overview.md). \
 Earlier revisions cited in docs by commit hash are commits of the private repository the design was developed in; this repository has the final tree only. [docs/private_history_map.tsv](private_history_map.tsv) gives the tree ids and the `src/*.v` digest of every cited commit ([`tools/private_history_map.py`](../tools/private_history_map.py)).
 

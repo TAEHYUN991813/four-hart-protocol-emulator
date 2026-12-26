@@ -1,0 +1,194 @@
+; mbus.pe 의 결함 사본(한 줄): RSP_UD 의 L field 를 user data + 3 대신 + 2 로 보내는 M-Bus slave
+; Source: "The M-Bus: A Documentation", Rev. 4.8 (MBDOC48.PDF); "p." is its page.
+;
+; Core 0, hart 0. P0 = output to the converter (RX pin of a TSS721), P1 = input (its TX pin,
+; which repeats what P0 sends, p.19), mark = 1.
+; The host writes MB_ADDR, MB_CI, MB_N and MB_N bytes from MB_DATA on while the hart is stopped.
+;
+; Bit time: 2604 timer units of 2^MB_PRE ticks of 40 ns (-64 ppm of the exact rate).
+; MBUS_BAUD 9600 MB_PRE=0
+; MBUS_BAUD 4800 MB_PRE=1
+; MBUS_BAUD 2400 MB_PRE=2
+; MBUS_BAUD 1200 MB_PRE=3
+; MBUS_BAUD 600 MB_PRE=4
+; MBUS_BAUD 300 MB_PRE=5
+;
+; Registers: r0 character, r1 bit counter and scratch, r3 C field, r4 L field, r5 check sum,
+; r6 A field or data counter, r7 bit time counter or data pointer.
+
+.equ MB_PRE, 0
+.equ MB_BIT, 2604
+.equ MB_HALF, 1302
+
+.equ MB_ADDR, 0         ; primary address of the slave, 0 to 250
+.equ MB_CI, 1           ; CI field of the RSP_UD
+.equ MB_N, 2            ; user data bytes, 0 to 96 (0xA0 to 0xFF); 252 with MB_DATA = 0x20
+.equ MB_DATA, 0xA0      ; first user data byte; the address wraps from 0xFF to 0
+
+.equ TX, 0
+.equ RX, 1
+
+        high TX                 ; mark
+        tpre MB_PRE
+
+; After a fault, and at the start: wait for 10 bit times of mark. A telegram has no pauses
+; (p.21), so it never holds more than 9 (FEh: 7 data bits, parity, stop).
+sync:   waitp RX, 1
+        ldi r7, 10
+sync1:  tset MB_BIT
+        waitp.to RX, 0
+        jnz sync                ; a space: start again
+        djnz r7, sync1
+
+; Between telegrams
+idle:   waitp RX, 0
+first:  call char
+        cmpi r0, 0x10
+        jz short
+        cmpi r0, 0x68
+        jz long
+        jmp sync                ; no start character
+
+; Long or control frame (p.22): 68 L L 68, L characters, check sum, 16. It is followed to its
+; end so that nothing in it is taken for a telegram. SND_UD is optional (p.26): no answer.
+long:   call next
+        mov r4, r0
+        call next
+        cmp r0, r4
+        jnz sync                ; the two L fields differ
+        cmpi r4, 3
+        jc sync                 ; no room for C, A, CI
+        call next
+        cmpi r0, 0x68
+        jnz sync
+        ldi r5, 0
+long1:  call next
+        add r5, r0
+        djnz r4, long1
+        call next
+        cmp r0, r5
+        jnz sync
+        call next
+        cmpi r0, 0x16
+        jnz sync
+        jmp idle
+
+; Short frame (p.22): 10 C A CS 16
+short:  call next
+        mov r3, r0
+        mov r5, r0
+        call next
+        mov r6, r0
+        add r5, r0
+        call next
+        cmp r0, r5
+        jnz sync
+        call next
+        cmpi r0, 0x16
+        jnz sync
+        cmpi r6, 0xFE           ; test address: every slave answers (p.24)
+        jz mine
+        ld r0, MB_ADDR
+        cmp r6, r0
+        jnz idle
+
+; The answer starts 12.5 bit times after the end of the stop bit (p.25: 11 to 330 + 50 ms):
+; 12 here from the middle of the stop bit, the last one in putc. A space before that is one
+; more character, so the telegram gets no answer and the character is looked at as a first one.
+mine:   ldi r7, 12
+mine1:  tset MB_BIT
+        waitp.to RX, 0
+        jnz first
+        djnz r7, mine1
+        tset MB_BIT             ; from here on the grid of the answer
+        cmpi r3, 0x40           ; SND_NKE
+        jz ack
+        ldi r1, 0xCF
+        and r3, r1
+        cmpi r3, 0x4B           ; REQ_UD2 with any FCB and FCV: one telegram only (p.27)
+        jnz idle
+
+; RSP_UD: 68 L L 68 08 A CI data CS 16
+        ldi r0, 0x68
+        call putc
+        ld r0, MB_N
+; PLANTED BUG: the L field is MB_N + 2 (the original adds 3)
+        addi r0, 2
+        call putc
+        call putc               ; putc keeps r0
+        ldi r0, 0x68
+        call putc
+        ldi r0, 0x08
+        mov r5, r0
+        call putc
+        ld r0, MB_ADDR
+        add r5, r0
+        call putc
+        ld r0, MB_CI
+        add r5, r0
+        call putc
+        ldi r7, MB_DATA
+        ld r6, MB_N
+        cmpi r6, 0
+        jz rsp2
+rsp1:   ld r0, [r7]
+        addi r7, 1
+        add r5, r0
+        call putc
+        djnz r6, rsp1
+rsp2:   mov r0, r5
+        call putc
+        ldi r0, 0x16
+        jmp last
+ack:    ldi r0, 0xE5
+last:   call putc
+        twait                   ; end of the stop bit; the echo of the answer is over
+        jmp idle
+
+; Send r0: start bit, 8 data bits LSB first, even parity, stop bit (p.21). Returns at the start
+; of the stop bit; the caller has one bit time for the next character. r0 is kept.
+putc:   twait
+        low TX
+        ldi r1, 8
+putc1:  twait
+        shout.lsb r0, TX
+        djnz r1, putc1
+        par r0                  ; C = 1: odd number of ones
+        rlc r1                  ; r1 was 0: bit 0 = parity bit
+        twait
+        shout.lsb r1, TX
+        twait
+        high TX
+        ret
+
+; The next character of a telegram. No start bit for 11 bit times from the middle of the stop
+; bit: the telegram was cut off, the line is idle.
+next:   ldi r7, 11
+next1:  tset MB_BIT
+        waitp.to RX, 0
+        jnz char
+        djnz r7, next1
+        jmp idle
+
+; Receive a character into r0, called at its start edge. Each bit is read in its middle. A
+; faulty start, parity or stop bit (p.26) ends the telegram. Returns in the middle of the stop bit.
+char:   tset MB_HALF
+        twait
+        shin r1, RX
+        jnz sync                ; no start bit
+        tset MB_BIT
+        ldi r1, 8
+char1:  twait
+        shin.lsb r0, RX
+        djnz r1, char1
+        par r0                  ; C = parity bit to come
+        twait
+        shin r1, RX             ; Z = 1: it is 0; C is kept
+        jz char2
+        jnc sync
+        jmp char3
+char2:  jc sync
+char3:  twait
+        shin r1, RX
+        jz sync                 ; no stop bit
+        ret

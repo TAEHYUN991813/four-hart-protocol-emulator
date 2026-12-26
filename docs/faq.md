@@ -16,7 +16,7 @@ What was checked on this version:
 What shows flexibility:
 
 - **Protocols that we did not choose.** Twice the circuit was frozen first, and then a public source of random numbers (drand) picked protocols from our list of 28 candidates: 8, and later 6 more. All 14 run in simulation as firmware, without a change to the circuit, and their tests also pass on the submitted version. Seven of the 14 failed at first: three because of errors in our test models, four because of errors in the firmware. The weak point is that the list was ours ([rules and every result](flexibility.md)).
-- **A list that is not ours.** Of the 60 decoders of sigrok that read wires directly, 48 read what the chip sends ([all 60](../heldout/sigrok_list/README.md)).
+- **A list that is not ours.** Of the 60 decoders of sigrok that read wires directly, 48 read what the chip sends ([all 60](../heldout/sigrok_list/README.md)). A public lottery put together twelve protocols that did not exist when the circuit was frozen, and AI agents that had not seen the chip wrote them down: with firmware alone, all 12 pass all their tests ([all twelve](../heldout/invented/README.md)).
 
 ## 2. How is this different from the RP2040 PIO or TI's PRU?
 
@@ -54,15 +54,15 @@ Limits:
 
 ## 4. How many protocols ran in hardware, and can the results be reproduced?
 
-**The submitted version met outside controllers on SPI, I2C and CAN, and about two thirds of its protocols ran in FPGA tests. Every hardware result is from an FPGA; there is no silicon.**
+**The submitted version met outside controllers on SPI, I2C and CAN, and 90 of its 99 protocol pages ran in FPGA tests. Every hardware result is from an FPGA; there is no silicon.**
 
 - **Controllers that are not ours, built into the Zynq device as fixed circuits.** The [SPI](../evidence/board_ps_spi_v2_27f8cb46_20261225/summary.md), [I2C](../evidence/board_ps_i2c_v2_add1_27f8cb46_20261225/summary.md) and [CAN](../evidence/board_ps_can_v2_27f8cb46_20261225/summary.md) controllers of the Zynq device that holds the FPGA, each run by the vendor's driver. No wire leaves the device.
-- **Real wires.** An STM32G474 with our own firmware, as SPI host ([evidence](../evidence/board_k3b_v4_c16c4d8b_20261224)) and as I2C host ([evidence](../evidence/board_i2c_g474_c16c4d8b_20261226/summary.md)). Its hardware units also judged eleven protocols of the chip: UART, CAN, I2C, SMBus, SPI, LIN, smart card, DMX512, Modbus, encoder signals and a servo pulse ([evidence](../evidence/board_g474_units_c16c4d8b_20261226/summary.md)).
+- **Real wires.** An STM32G474 with our own firmware, as SPI host ([evidence](../evidence/board_k3b_v4_c16c4d8b_20261224)) and as I2C host ([evidence](../evidence/board_i2c_g474_c16c4d8b_20261226/summary.md)). Its hardware units also judged eleven protocols of the chip: UART, CAN, I2C, SMBus, SPI, LIN, smart card, DMX512, Modbus, encoder signals and a servo pulse ([evidence](../evidence/board_g474_units_c16c4d8b_20261226/summary.md)). Two more of its units sent SWO and I2S, and the chip received them without an error; the chip's own SWO and I2S transmitters were not tested ([evidence](../evidence/board_g474_swo_i2s_c16c4d8b_20261226/summary.md)). Five drawn protocols and PS/2 also ran against it, checked by its units or by public code that we did not write ([evidence](../evidence/board_g474_lottery_c16c4d8b_20261226/summary.md)).
 - **Replays.** The recorded inputs of simulated tests were played into the chip. The first 130 tests agree with the decoder or with the simulation ([evidence](../evidence/board_v4_8ead8296_20261223/summary.md)). Of 50 more, 45 gave the simulated outputs, and 5 count as failed ([README](../README.md#how-it-was-tested)).
-- **Failed.** USB with the submitted version, twice: a PC noticed the chip as a new device and could not read it. With an earlier version, an 8-hour run stopped after 31 minutes, because a read of an STM32F446 over SWD failed. Neither cause is proved ([README](../README.md#not-done-and-what-failed)).
+- **Failed.** USB with the submitted version, twice: a PC noticed the chip as a new device and could not read it. With an earlier version, an 8-hour run stopped after 31 minutes, because a read of an STM32F446 over SWD failed. With the submitted version five of 550 rows had errors in an 8-hour run against an STM32G474. For this last one the likely cause is our test bench, not the chip; none of the three causes is proved ([README](../README.md#not-done-and-what-failed)).
 - **Earlier versions** met a PC over USB, a KD240 board over CAN, a PC network card over 10BASE-T, and an STM32 over SWD and SPI ([setups](board/README.md#setups-and-screens-of-earlier-versions)).
 
-No LED, sensor or PS/2 device has been attached. [protocols.md](protocols.md) says for each protocol where it ran.
+No LED or sensor has been attached, and no PS/2 device of a maker: in the PS/2 run the chip was the keyboard and the microcontroller the host. [protocols.md](protocols.md) says for each protocol where it ran.
 
 Can the results be reproduced?
 
@@ -76,7 +76,7 @@ Can the results be reproduced?
 
 - **Decoders by others.** 48 of sigrok's 60 decoders read what the chip sends (question 1). In an earlier test sigrok agreed byte for byte on 21 of 22 protocols (WS2812B differs because of the decoder's 50 % duty rule) and on 10 of 10 board captures, and it flagged 5 of 5 broken waveforms ([sigrok.md](sigrok.md)).
 - **Vendor IP as it is.** In co-simulation, AMD's AXI IIC showed that our I2C model was wrong by three to four steps of the reply delay: the model assumed that the clock stays low for 4.52 us, and in the IP it is 5.01 us. The co-simulation itself is within one to two steps of the board.
-- **Real controllers** on SPI, I2C and CAN (question 4).
+- **Real controllers** on SPI, I2C and CAN, the hardware units of an STM32G474 in eleven protocols, and public code of others (libmbus, arduino-ds1302, hdq_python) against three drawn protocols (question 4).
 - **Predictions sealed before a board run** and kept with the result, also where the board missed them ([English summary](../fpga/board/predictions/sweep50_20261105.en.md) of the Korean original `fpga/board/predictions/sweep50_20261105.md`).
 
 How strong is each test? Of the 116 modules of the regression of 2026-11-12, 103 judge the pins with a model written from a cited source, such as a specification or a data sheet, and 13 check the design against its own description. [evidence_grades.md](evidence_grades.md) applies a stricter rule to 122 modules: 81 compare cited numbers, 40 do not, and in one most tests have a judge that the author did not write. Later modules are not graded.
@@ -96,7 +96,7 @@ What is checked without silicon:
 - program words read back over the host link, on both cores (`test/test_mem512.py`, `test/test_core1.py`)
 - a proof that nothing a hart does reaches a pin or a memory before the host starts it, whatever the memory holds
 
-On silicon, the bring-up script first writes memories and reads them back: both program memories in full, and the data and capture memories of core 0 ([bringup.md](bringup.md)). A self test on the chip can then find the first bad address and bits of each of the five memories ([mbist.md](mbist.md)). So far it ran in simulation and, with earlier versions, in the FPGA, where other memories stand in for the macros.
+On silicon, the bring-up script first writes memories and reads them back: both program memories in full, and the data and capture memories of core 0 ([bringup.md](bringup.md)). A self test on the chip can then find the first bad address and bits of each of the five memories ([mbist.md](mbist.md)). So far it ran in simulation and in the FPGA, where other memories stand in for the macros, with the submitted version too ([evidence](../evidence/board_selftest_v4_27f8cb46_20261225/summary.md)).
 
 ## 7. What are the timing margins at 50 MHz, and what are the I/O assumptions?
 
@@ -130,16 +130,16 @@ On our FPGA board USB failed with the submitted version (question 4); an earlier
 **Because the fastest rates here are set by instructions per bit.** Two harts that take turns get one instruction every 40 ns each. Four in one barrel would get one every 80 ns, and by our estimate the fastest firmware here (SPI at 3.125 MHz, UART at 3.125 Mbaud in both directions, CAN at 333.3 kbit/s both ways) would run at about half its speed. So the chip has two such cores, each with its own program memory, shared memory and host queues ([int5.md](../evidence/docs_record_20261211/int5.md)).
 
 - **Two harts make a pair:** I2C controller and target, SWD host and target, or a bridge from I2C to UART. The second core can run a second pair on other pins.
-- **Four at once, in simulation:** SPI on the Protocol Block, UART, I2C and DShot600 ran together, each edge at the same clock as when its hart runs alone (`test/test_four_protocols.py`).
+- **Four at once, in simulation:** SPI on the Protocol Block, UART, I2C and DShot600 ran together, each edge at the same clock as when its hart runs alone (`test/test_four_protocols.py`). The search for a host's sampling point did the same in the place of SPI ([record](../evidence/search_beside_three_20261226/README.md)), and on the FPGA board too, with an I2C target in the place of DShot600 ([board record](../evidence/board_search_beside_c16c4d8b_20261226/summary.md)).
 - **Four at once, on the board, with an earlier version:** SPI, UART, WS2812 and DShot600 ran in a loop, with the chip's own capture as the judge and no device connected. The first run differed from its prediction, because the harts can start in either of two phases. With the phase fixed, all 100 repetitions equalled the simulation to the clock ([evidence](../evidence/board_k2v2_four_harts_0eeefc8d_20261123)).
 
 No hart can change another one except through [what they share](architecture.md#what-the-harts-share). The capture and the frame path of the Protocol Block serve core 0 only.
 
 ## 11. What does the measurement need from the host?
 
-The chip has to learn what the host read. In our runs a small program on the host sends each reading back in the next transfer; the search itself runs on the chip. Nothing else of the host has to change: the built-in SPI and I2C controllers of the Zynq device ran with their vendor's drivers as they are ([SPI](../evidence/board_ps_spi_v2_27f8cb46_20261225/summary.md), [I2C](../evidence/board_i2c_window_27f8cb46_20261225/summary.md)).
+The chip has to learn what the host read. In most of our runs a small program on the host sends each reading back in the next transfer; the search itself runs on the chip. Nothing else of the host has to change: the built-in SPI and I2C controllers of the Zynq device ran with their vendor's drivers as they are ([SPI](../evidence/board_ps_spi_v2_27f8cb46_20261225/summary.md), [I2C](../evidence/board_i2c_window_27f8cb46_20261225/summary.md)).
 
-A host that cannot be given such a program, and shows in no other way what it read, cannot be measured like this. On some buses the other side shows it by itself. A CAN controller that does not read the acknowledge bit of a receiver raises an error and sends the frame again; from that alone the chip found the read point of a built-in CAN controller whose program only sent frames ([picture](board/README.md#on-can-the-other-side-needs-no-program), [evidence](../evidence/board_can_sp_27f8cb46_20261225/summary.md)). A USB host acknowledges a packet only when its check sum is right; we have not measured one. In the other direction, with the chip as the host, no program is needed on the device: an I2C device acknowledges a byte or does not, and [`margin_i2c.pe`](margin.md) finds the device's limits from that, in simulation so far.
+A host that cannot be given such a program, and shows in no other way what it read, cannot be measured like this. On some buses the other side shows it by itself. A CAN controller that does not read the acknowledge bit of a receiver raises an error and sends the frame again; from that alone the chip found the read point of a built-in CAN controller whose program only sent frames ([picture](board/README.md#on-can-the-other-side-needs-no-program), [evidence](../evidence/board_can_sp_27f8cb46_20261225/summary.md)). An SD card on SPI gets the same sign from Zephyr's SD driver, which reads a block again when its check sum is wrong. In the place of such a card the chip, in an FPGA, found when an STM32G474 reads, with the driver unchanged and no program of ours on the host ([board runs](board/README.md#an-sd-card-with-no-program-of-ours-on-the-host), [evidence](../evidence/board_sdcard_c16c4d8b_20261226/summary.md)). The driver prints a line "Bad data CRC" for each repeat, so the search shows in the host's log. A USB host acknowledges a packet only when its check sum is right; we have not measured one. In the other direction, with the chip as the host, no program is needed on the device: an I2C device acknowledges a byte or does not, and [`margin_i2c.pe`](margin.md) finds the device's limits from that, in simulation so far.
 
 ## 12. How good is the answer without the 64 trials with known settings?
 

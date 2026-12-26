@@ -1,0 +1,153 @@
+; ps2_device.pe 의 결함 사본(한 줄): 장치가 보내는 byte 의 parity bit 를 odd 대신 even 으로 내는 PS/2 키보드
+; P0 = CLK, P1 = DAT, both open drain (external pull-ups). One hart.
+; Spec (secondary sources based on the IBM PS/2 Hardware Interface Technical Reference):
+; Adam Chapweske, "The PS/2 Mouse/Keyboard Protocol" and "The PS/2 Keyboard Interface",
+; computer-engineering.org. See docs/ps2.md.
+; The device makes the clock: low 2Q and high 2Q, Q = 20 us, so 12.5 kHz (spec 10 to
+; 16.7 kHz, each half 30 to 50 us).
+; Device to host, 11 bits: start 0, 8 data LSB first, odd parity, stop 1. DAT changes Q
+; after a rising CLK edge and Q before the falling one (spec at least 5 us after the
+; rise, 5 to 25 us before the fall); the host reads it while CLK is low. The device
+; starts only after CLK has been high for IDLE (60 us; spec 50 us). Before each falling
+; edge it looks at CLK: low there means the host is inhibiting, so it releases DAT,
+; stops, and sends the same byte again when CLK has been high for IDLE (spec: abort and
+; retransmit when the inhibit comes before the 11th clock).
+; Host to device: the host holds CLK low (inhibit, at least 100 us), pulls DAT low and
+; releases CLK (request to send). The device sees CLK high with DAT low and clocks in 8
+; data bits, parity and stop, reading DAT Q after each rising edge (CLK high). After the
+; stop bit it pulls DAT low and gives an 11th clock (ack). If DAT is still low at the
+; stop bit it clocks on until the host releases DAT, then answers 0xFE without an ack.
+; Answer to a received byte: 0xFE (send again) after a parity or stop bit error; 0xFE
+; resend: the last byte sent again (0xFE itself does not count); 0xEE echo: 0xEE; 0xFF
+; reset: 0xFA, then 0xAA (BAT passed) at once; any other byte: 0xFA (acknowledge). As on
+; a keyboard, a received byte clears the output buffer: the byte waiting or to be
+; retransmitted and the bytes still in the host FIFO are dropped.
+; Host FIFO, chip input: each byte is one byte to send to the PS/2 host (a scan code).
+; Host FIFO, chip output: two bytes for each byte the PS/2 host sent: status (bit 0
+; parity error, bit 1 stop bit error), then the byte. txb waits for room, so the host
+; should read them (the device does not watch the bus meanwhile).
+; At start the device sends 0xAA (BAT passed), as a keyboard does after power on.
+.equ CLK, 0
+.equ DAT, 1
+.equ Q, 500               ; 20 us
+.equ IDLE, 1500           ; 60 us of CLK high before a byte is sent
+
+; r0 shift, r1 count, r2 parity, r3 status, r4 scratch, r5 byte to send,
+; r6 last byte sent, r7 bytes waiting (0, 1 = r5, 2 = r5 then 0xAA)
+        rel CLK
+        rel DAT
+        ldi r4, 0
+        ldi r1, 1
+        crcpoly r4, r1        ; polynomial 1: CRC bit 0 is the XOR (parity) of the bits fed in
+        ldi r5, 0xAA          ; BAT passed
+        mov r6, r5
+        ldi r7, 1
+
+idle:   waitp CLK, 1          ; CLK low: the host inhibits
+        shin r4, DAT
+        jz recv               ; CLK high and DAT low: request to send
+        test r7, r7
+        jnz have
+        rxb.nb r5
+        jz idle
+        ldi r7, 1
+have:   tset IDLE
+        waitp.to CLK, 0       ; Z=1: CLK stayed high for IDLE
+        jnz idle
+        shin r4, DAT
+        jz recv
+
+; ---- device to host: r5
+        mov r0, r5
+        ldi r4, 0
+        crcset r4, r4
+        crc.lsb r0, 8
+        crcgl r2
+; PLANTED BUG: even parity (the original adds 1 for odd parity)
+        addi r2, 0
+        tset Q
+        low DAT               ; start bit
+        call clock
+        jz abort
+        ldi r1, 8
+sbit:   shout.lsb.od r0, DAT  ; data, LSB first
+        call clock
+        jz abort
+        djnz r1, sbit
+        shout.lsb.od r2, DAT  ; parity
+        call clock
+        jz abort
+        rel DAT               ; stop
+        call clock            ; 11th clock: once it has fallen the byte is sent
+        jz abort
+        cmpi r5, 0xFE
+        jz sent
+        mov r6, r5            ; the last byte sent, for a resend request
+sent:   djnz r7, bat
+        jmp idle
+bat:    ldi r5, 0xAA          ; after a reset: BAT passed follows the acknowledge
+        jmp idle
+abort:  rel DAT               ; inhibited: the same byte goes again later
+        jmp idle
+
+; ---- host to device
+recv:   tset Q
+        ldi r1, 8
+rbit:   call clock
+        jz idle               ; the host holds CLK low: give up
+        shin.lsb r0, DAT      ; data bit, read while CLK is high
+        djnz r1, rbit
+        call clock
+        jz idle
+        shin r2, DAT          ; parity into bit 0
+        ldi r3, 0
+rstop:  call clock
+        jz idle
+        shin r4, DAT
+        jnz rack
+        ldi r3, 2             ; no stop bit: clock on until the host releases DAT
+        jmp rstop
+rack:   test r3, r3
+        jnz rpar
+        low DAT               ; acknowledge
+        call clock
+        rel DAT
+rpar:   ldi r4, 0
+        crcset r4, r4
+        crc.lsb r0, 8
+        crc.lsb r2, 1
+        crcgl r4              ; 1 when data and parity hold an odd number of ones
+        test r4, r4
+        jnz rclr
+        addi r3, 1            ; parity error
+rclr:   rxb.nb r4             ; a received byte clears the output buffer
+        jnz rclr
+        txb r3
+        txb r0
+        ldi r7, 1
+        ldi r5, 0xFE
+        test r3, r3
+        jnz idle              ; error: ask for the byte again
+        mov r5, r6
+        cmpi r0, 0xFE
+        jz idle               ; resend
+        mov r5, r0
+        cmpi r0, 0xEE
+        jz idle               ; echo
+        ldi r5, 0xFA          ; acknowledge
+        cmpi r0, 0xFF
+        jnz idle
+        ldi r7, 2             ; reset: 0xAA follows
+        jmp idle
+
+; One CLK pulse: Q, look at CLK, low 2Q, release, Q. Returns Z=0 Q after the rising
+; edge, or Z=1 at once without a pulse when the host holds CLK low (inhibit).
+clock:  twait
+        shin r4, CLK
+        jz cret
+        low CLK
+        twait
+        twait
+        rel CLK
+        twait
+cret:   ret

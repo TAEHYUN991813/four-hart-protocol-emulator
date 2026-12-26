@@ -1,0 +1,38 @@
+G474_PINS MODER abff49af (PA4 1 PA5 2 PA6 0 PA7 1) AFRL 0010cc00 (PA5 AF1) -> OK
+DEV hi +0.00:1
+KA_LOOP_END 2026-12-26 22:26:24 hidden trials 0, unreadable 0 (development run, open settings only, 0 unreadable)
+LOOP_RC 0
+1619976910.558 BESIDE_CAP joint entries 512 full True late 0x0 0x8 verify (-1, -1) traffic True
+1619976912.622 BESIDE_CAP solo_uart entries 512 full True late 0x0 0x0 verify (-1, -1) traffic True
+1619976914.696 BESIDE_CAP solo_i2c entries 512 full True late 0x0 0x8 verify (-1, -1) traffic True
+1619976916.773 BESIDE_CAP ctl_nop entries 512 full True late 0x0 0x8 verify (-1, -1) traffic True
+KA_CONST c_lo -0.59 c_hi -6.00, open trials that match 64 of 64
+DEV lo -0.25:1
+DEV hi +0.25:1
+KA_LOOP_END 2026-12-26 22:26:43 hidden trials 0, unreadable 0 (development run, open settings only, 0 unreadable)
+LOOP_RC 0
+상수: c_lo -0.59, c_hi -6.00 clock (열린 설정 65 개, 그 가운데 선에서 2.5 clock 안 65)
+호스트의 읽는 순간: 주기 128 tick 에서 SCK 가 오른 것을 S = 61 부터 읽음(오르는 때는 64), 섞인 구간 0 tick, ERR 0
+호스트의 읽는 순간: 주기 192 tick 에서 SCK 가 오른 것을 S = 93 부터 읽음(오르는 때는 96), 섞인 구간 0 tick, ERR 0
+호스트의 읽는 순간: 주기 256 tick 에서 SCK 가 오른 것을 S = 125 부터 읽음(오르는 때는 128), 섞인 구간 0 tick, ERR 0
+숨긴 시험 0, 못 읽음 0; 참인 봉투 0 가운데 맞음 0; 가짜 봉투 0 가운데 알아챔 0
+   열린 설정 64 개가 등록된 목록과 다르거나 읽기 오류가 있음
+BESIDE images_beside.json sha256 f67d0b936309bc134b3ffc0238c82273fc90a201373fbb2498f372bbe44bf930
+PASS R0 images: core 0 words 0..273 equal images_pel_auto2.json: True
+FAIL R1 KA_JUDGE: judge_ka.py: KA_JUDGE DIFFERS true envelopes matched 0 of 0, false envelopes noticed 0 of 0
+PASS R2 alone=together: 64 open settings 64/64 rows, largest |dlo| 1 |dhi| 1, settings over 1 clock 0 []; c_lo/c_hi alone (-0.6, -6.02) together (-0.59, -6.0)
+PASS R3 capture together_start: entries 512 full True verify [-1, -1]; UART units 4 (= prediction True) bytes ['0x55', '0x0', '0xff', '0xf']; I2C units 2 (= prediction True) [('W', ['0x84', '0x0', '0x30']), ('R', ['0x85', '0x5a', '0xc3', '0x3c'])]; traffic True
+PASS R3 capture together_end: entries 512 full True verify None; UART units 4 (= prediction True) bytes ['0x55', '0x0', '0xff', '0xf']; I2C units 2 (= prediction True) [('W', ['0x84', '0x0', '0x30']), ('R', ['0x85', '0x5a', '0xc3', '0x3c'])]; traffic True
+PASS R3 capture joint: entries 512 full True verify [-1, -1]; UART units 4 (= prediction True) bytes ['0x55', '0x0', '0xff', '0xf']; I2C units 2 (= prediction True) [('W', ['0x84', '0x0', '0x30']), ('R', ['0x85', '0x5a', '0xc3', '0x3c'])]; traffic True
+PASS R3 capture solo_uart: entries 512 full True verify [-1, -1]; UART units 4 (= prediction True) bytes ['0x55', '0x0', '0xff', '0xf']; I2C units 0 (= prediction True) []; traffic True
+PASS R3 capture solo_i2c: entries 512 full True verify [-1, -1]; UART units 0 (= prediction True) bytes []; I2C units 2 (= prediction True) [('W', ['0x84', '0x0', '0x30']), ('R', ['0x85', '0x5a', '0xc3', '0x3c'])]; traffic True
+PASS R3 joint=alone: board joint against board alone: UART True, I2C True
+PASS R4 control: UART as joint True; I2C differs from joint True; equals the control prediction True
+PASS R5 late: core 0 late 0x0 (want 0), core 1 late 0x8 (want 0 or 0x08)
+PASS R6 refill: rounds 441, I2C replies right 442 (the rounds and the start capture's round), wrong 0, host errors 0
+PASS R7 pads: PADS[15:8] = 0 read back in 5 of 5 logs
+BESIDE_JUDGE DIFFERS 12 of 13 rules pass
+COUNT2 DIFFERS 12 of 13
+RTL_REV 0x10
+G474_RESTORE OK search_beside_dev_c16c4d8b_20261226_2224/03_logs/g474_flash_before.bin verified, HOLD
+BESIDE_BOARD_DONE <work>/40_BOARD_EVIDENCE_20261119/search_beside_dev_c16c4d8b_20261226_2224 KA_JUDGE DIFFERS BESIDE_JUDGE DIFFERS COUNT2 DIFFERS

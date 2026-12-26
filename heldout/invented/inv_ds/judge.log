@@ -1,0 +1,81 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/invented.9aGBTQ/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/dev/shm/inv5_tmp/invented.9aGBTQ/test/../src -f sim_build/rtl/cmds.f  /dev/shm/inv5_tmp/invented.9aGBTQ/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /dev/shm/inv5_tmp/invented.9aGBTQ/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /dev/shm/inv5_tmp/invented.9aGBTQ/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /dev/shm/inv5_tmp/invented.9aGBTQ/test/../src/project.v /dev/shm/inv5_tmp/invented.9aGBTQ/test/../src/pe_core.v /dev/shm/inv5_tmp/invented.9aGBTQ/test/../src/pe_pad.v /dev/shm/inv5_tmp/invented.9aGBTQ/test/../src/pe_tickgen.v /dev/shm/inv5_tmp/invented.9aGBTQ/test/../src/pe_hart_regs.v /dev/shm/inv5_tmp/invented.9aGBTQ/test/../src/pe_ffmem.v /dev/shm/inv5_tmp/invented.9aGBTQ/test/../src/pe_rf.v /dev/shm/inv5_tmp/invented.9aGBTQ/test/../src/pe_shm.v /dev/shm/inv5_tmp/invented.9aGBTQ/test/../src/pe_progmem.v /dev/shm/inv5_tmp/invented.9aGBTQ/test/../src/pe_progmem1k.v /dev/shm/inv5_tmp/invented.9aGBTQ/test/../src/pe_fifo.v /dev/shm/inv5_tmp/invented.9aGBTQ/test/../src/pe_capture.v /dev/shm/inv5_tmp/invented.9aGBTQ/test/../src/pe_hostif.v /dev/shm/inv5_tmp/invented.9aGBTQ/test/../src/pe_pel.v /dev/shm/inv5_tmp/invented.9aGBTQ/test/../src/pe_dly.v /dev/shm/inv5_tmp/invented.9aGBTQ/test/../src/pe_dbg.v /dev/shm/inv5_tmp/invented.9aGBTQ/test/../src/pe_mbist.v /dev/shm/inv5_tmp/invented.9aGBTQ/test/../src/pe_mbist_col.v /dev/shm/inv5_tmp/invented.9aGBTQ/test/../src/pe_pblock.v /dev/shm/inv5_tmp/invented.9aGBTQ/test/../src/pe_pulse.v /dev/shm/inv5_tmp/invented.9aGBTQ/test/../src/pe_frule.v /dev/shm/inv5_tmp/invented.9aGBTQ/test/../src/pe_sym.v /dev/shm/inv5_tmp/invented.9aGBTQ/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_ds COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798270897
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_ds.test_examples (1/14)
+                                                            Section 7, both examples byte by byte and at their times.
+   180.00ns WARNING  py.warnings                        /dev/shm/inv5_tmp/invented.9aGBTQ/test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/inv5_tmp/invented.9aGBTQ/test/../firmware/inv_ds.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_ds.pe sha256=9d93f8ff326fe76a words=242 defines=0
+3710580.00ns INFO     cocotb.regression                  test_inv_ds.test_examples passed
+3710580.00ns INFO     cocotb.regression                  running test_inv_ds.test_request_coding (2/14)
+                                                             R6 to R10: the bit order, the check, H1 with the fill, and the coding of runs.
+14355180.00ns INFO     cocotb.regression                  test_inv_ds.test_request_coding passed
+14355180.00ns INFO     cocotb.regression                  running test_inv_ds.test_too_long (3/14)
+                                                              R11: 14 coded bytes and more give 15 03 after the last byte and no frame; 13 are sent.
+19580380.00ns INFO     cocotb.regression                  test_inv_ds.test_too_long passed
+19580380.00ns INFO     cocotb.regression                  running test_inv_ds.test_dropped_commands (4/14)
+                                                              R12, R13: a wrong start byte, a CODE above 7F and a LEN above 40 are dropped with one report and without a frame.
+28308960.00ns INFO     cocotb.regression                  test_inv_ds.test_dropped_commands passed
+28308960.00ns INFO     cocotb.regression                  running test_inv_ds.test_answer_in_time (5/14)
+                                                              R16 (and 5.4, 4, 2): all that the partner may do is received: the first and the last start, each bit up to 100 ns off,
+37107760.00ns INFO     cocotb.regression                  test_inv_ds.test_answer_in_time passed
+37107760.00ns INFO     cocotb.regression                  running test_inv_ds.test_no_answer (6/14)
+                                                              R17: no change up to Z + 52 us gives 15 04. A change after that is no answer, and the request is not sent again. (Z is
+43881760.01ns INFO     cocotb.regression                  test_inv_ds.test_no_answer passed
+43881760.01ns INFO     cocotb.regression                  running test_inv_ds.test_early_answer (7/14)
+                                                              R18: any change after Z and before Z + 9 us gives 15 05, whatever comes behind it. Dropped commands do not wait until the
+52042140.01ns INFO     cocotb.regression                  test_inv_ds.test_early_answer passed
+52042140.01ns INFO     cocotb.regression                  running test_inv_ds.test_short_answer (8/14)
+                                                              R19: 4 us without a change before bit 127 give 15 06, also if the changes that come later would make the frame whole.
+63226340.01ns INFO     cocotb.regression                  test_inv_ds.test_short_answer passed
+63226340.01ns INFO     cocotb.regression                  running test_inv_ds.test_wrong_check (9/14)
+                                                              R20: a wrong check gives 15 07, whatever else is wrong.
+73750140.01ns INFO     cocotb.regression                  test_inv_ds.test_wrong_check passed
+73750140.01ns INFO     cocotb.regression                  running test_inv_ds.test_wrong_header (10/14)
+                                                              R21: a wrong H0 or an H1 above 0D gives 15 08, also if the coding is wrong too.
+82829740.01ns INFO     cocotb.regression                  test_inv_ds.test_wrong_header passed
+82829740.01ns INFO     cocotb.regression                  running test_inv_ds.test_wrong_coding (11/14)
+                                                              R22: a triple that does not fit into N bytes, a count of 00 or above 40, or more than 64 bytes give 15 09.
+96161540.01ns INFO     cocotb.regression                  test_inv_ds.test_wrong_coding passed
+96161540.01ns INFO     cocotb.regression                  running test_inv_ds.test_quiet_wires (12/14)
+                                                              R14, R15: a request waits until neither PD nor PS has changed for 100 us, and then it comes within 1000 us.
+99851740.01ns INFO     cocotb.regression                  test_inv_ds.test_quiet_wires passed
+99851740.01ns INFO     cocotb.regression                  running test_inv_ds.test_slow_computer (13/14)
+                                                              5.1, 6.1, R24: long pauses inside a command, and a computer that takes no byte behind a dropped command, during a whole
+109514280.01ns INFO     cocotb.regression                  test_inv_ds.test_slow_computer passed
+109514280.01ns INFO     cocotb.regression                  running test_inv_ds.test_random (14/14)
+                                                               All of it with random codes, payloads, times and shifts of the bits: 12 requests and 12 answers from a fixed seed. Every
+128985880.01ns INFO     cocotb.regression                  test_inv_ds.test_random passed
+128985880.01ns INFO     cocotb.regression                  *******************************************************************************************
+                                                           ** TEST                               STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                           *******************************************************************************************
+                                                           ** test_inv_ds.test_examples           PASS     3710580.00          36.44     101820.21  **
+                                                           ** test_inv_ds.test_request_coding     PASS    10644600.00         115.26      92351.68  **
+                                                           ** test_inv_ds.test_too_long           PASS     5225200.00          53.23      98155.89  **
+                                                           ** test_inv_ds.test_dropped_commands   PASS     8728580.00          90.24      96729.83  **
+                                                           ** test_inv_ds.test_answer_in_time     PASS     8798800.00          89.63      98168.21  **
+                                                           ** test_inv_ds.test_no_answer          PASS     6774000.00          77.90      86952.86  **
+                                                           ** test_inv_ds.test_early_answer       PASS     8160380.00         148.93      54794.13  **
+                                                           ** test_inv_ds.test_short_answer       PASS    11184200.00         244.93      45661.92  **
+                                                           ** test_inv_ds.test_wrong_check        PASS    10523800.00         140.31      75001.74  **
+                                                           ** test_inv_ds.test_wrong_header       PASS     9079600.00          96.73      93869.49  **
+                                                           ** test_inv_ds.test_wrong_coding       PASS    13331800.00         240.33      55473.05  **
+                                                           ** test_inv_ds.test_quiet_wires        PASS     3690200.00          56.69      65089.05  **
+                                                           ** test_inv_ds.test_slow_computer      PASS     9662540.00         162.50      59461.87  **
+                                                           ** test_inv_ds.test_random             PASS    19471600.00         361.08      53925.64  **
+                                                           *******************************************************************************************
+                                                           ** TESTS=14 PASS=14 FAIL=0 SKIP=0             128985880.01        1914.26      67381.76  **
+                                                           *******************************************************************************************
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/invented.9aGBTQ/test' 나감

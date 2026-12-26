@@ -1,0 +1,38 @@
+/* NUCLEO-G474RE 의 SPI1(SCK PA5, MISO PA6, MOSI PA7, CS PA4)에 SD 카드 슬롯을 붙이는 devicetree overlay */
+
+/* highest clock of the slot in Hz; build.sh sets it with -DDTS_EXTRA_CPPFLAGS=-DSDSLOT_HZ=... */
+#ifndef SDSLOT_HZ
+#define SDSLOT_HZ 1400000
+#endif
+
+/* The SPI unit divides PCLK2 by 256 at most: 170 MHz would give 664 kHz, 85 MHz gives 332 kHz (start clock <= 400 kHz). */
+&rcc {
+	apb2-prescaler = <2>;
+};
+
+&dma1 {
+	status = "okay";
+};
+
+&dmamux1 {
+	status = "okay";
+};
+
+&spi1 {
+	cs-gpios = <&gpioa 4 GPIO_ACTIVE_LOW>;
+	/* DMAMUX request 11 = SPI1_TX, 10 = SPI1_RX */
+	dmas = <&dmamux1 0 11 (STM32_DMA_PERIPH_TX | STM32_DMA_PRIORITY_HIGH)>,
+	       <&dmamux1 1 10 (STM32_DMA_PERIPH_RX | STM32_DMA_PRIORITY_HIGH)>;
+	dma-names = "tx", "rx";
+
+	sdhc0: sdhc@0 {
+		compatible = "zephyr,sdhc-spi-slot";
+		reg = <0>;
+		spi-max-frequency = <SDSLOT_HZ>;
+
+		mmc {
+			compatible = "zephyr,sdmmc-disk";
+			disk-name = "SD";
+		};
+	};
+};

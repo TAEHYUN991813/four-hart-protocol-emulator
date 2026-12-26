@@ -1,0 +1,48 @@
+G474_PINS MODER abff49af (PA4 1 PA5 2 PA6 0 PA7 1) AFRL 0010cc00 (PA5 AF1) -> OK
+KA_CONST c_lo -0.63 c_hi -5.99, open trials that match 64 of 64
+KA_LOOP_END 2026-12-26 22:44:33 hidden trials 0, unreadable 0 (all trials done)
+LOOP_RC 0
+1619977999.683 BESIDE_CAP joint entries 512 full True late 0x0 0x8 verify (-1, -1) traffic True
+1619978001.743 BESIDE_CAP solo_uart entries 512 full True late 0x0 0x0 verify (-1, -1) traffic True
+1619978003.811 BESIDE_CAP solo_i2c entries 512 full True late 0x0 0x8 verify (-1, -1) traffic True
+1619978005.873 BESIDE_CAP ctl_nop entries 512 full True late 0x0 0x8 verify (-1, -1) traffic True
+KA_CONST c_lo -0.60 c_hi -6.00, open trials that match 64 of 64
+KA 2026-12-26 22:45:53 hidden trials 1217, unreadable 0
+KA 2026-12-26 22:46:53 hidden trials 2430, unreadable 0
+KA 2026-12-26 22:47:53 hidden trials 3643, unreadable 0
+KA 2026-12-26 22:48:53 hidden trials 4855, unreadable 0
+KA 2026-12-26 22:49:53 hidden trials 6061, unreadable 0
+KA 2026-12-26 22:50:53 hidden trials 7270, unreadable 0
+KA 2026-12-26 22:51:53 hidden trials 8477, unreadable 0
+KA 2026-12-26 22:52:53 hidden trials 9686, unreadable 0
+KA_LOOP_END 2026-12-26 22:53:08 hidden trials 10000, unreadable 0 (all trials done)
+LOOP_RC 0
+상수: c_lo -0.60, c_hi -6.00 clock (열린 설정 64 개, 그 가운데 선에서 2.5 clock 안 64)
+호스트의 읽는 순간: 주기 128 tick 에서 SCK 가 오른 것을 S = 61 부터 읽음(오르는 때는 64), 섞인 구간 0 tick, ERR 0
+호스트의 읽는 순간: 주기 192 tick 에서 SCK 가 오른 것을 S = 93 부터 읽음(오르는 때는 96), 섞인 구간 0 tick, ERR 0
+호스트의 읽는 순간: 주기 256 tick 에서 SCK 가 오른 것을 S = 125 부터 읽음(오르는 때는 128), 섞인 구간 0 tick, ERR 0
+쓴 설정을 따라가는 기울기(1 이면 1 대 1): 위 끝 1.00060, 아래 끝 0.99899
+쓴 설정에서 칩의 답까지 [clock]: 아래 끝 -1.80 ~ 1.03, 절댓값 평균 0.29; 위 끝 -1.15 ~ 1.51, 절댓값 평균 0.29
+추정 오차(참인 봉투) [ns]: 읽는 순간 최대 30.6, 평균 5.7; 주기 최대 31.9, 평균 7.5
+숨긴 설정: 서로 다른 값 6738 가지, 주기 128 ~ 256 tick, 읽는 순간 48 ~ 185 tick
+숨긴 시험 10000, 못 읽음 0; 참인 봉투 9322 가운데 맞음 9322; 가짜 봉투 678 가운데 알아챔 678
+KA_JUDGE AGREES true envelopes matched 9322 of 9322, false envelopes noticed 678 of 678
+BESIDE images_beside.json sha256 f67d0b936309bc134b3ffc0238c82273fc90a201373fbb2498f372bbe44bf930
+PASS R0 images: core 0 words 0..273 equal images_pel_auto2.json: True
+PASS R1 KA_JUDGE: judge_ka.py: KA_JUDGE AGREES true envelopes matched 9322 of 9322, false envelopes noticed 678 of 678
+PASS R2 alone=together: 64 open settings 64/64 rows, largest |dlo| 1 |dhi| 1, settings over 1 clock 0 []; c_lo/c_hi alone (-0.63, -5.99) together (-0.6, -6.0)
+PASS R3 capture together_start: entries 512 full True verify [-1, -1]; UART units 4 (= prediction True) bytes ['0x55', '0x0', '0xff', '0xf']; I2C units 2 (= prediction True) [('W', ['0x84', '0x0', '0x30']), ('R', ['0x85', '0x5a', '0xc3', '0x3c'])]; traffic True
+PASS R3 capture together_end: entries 512 full True verify None; UART units 4 (= prediction True) bytes ['0x55', '0x0', '0xff', '0xf']; I2C units 2 (= prediction True) [('W', ['0x84', '0x0', '0x30']), ('R', ['0x85', '0x5a', '0xc3', '0x3c'])]; traffic True
+PASS R3 capture joint: entries 512 full True verify [-1, -1]; UART units 4 (= prediction True) bytes ['0x55', '0x0', '0xff', '0xf']; I2C units 2 (= prediction True) [('W', ['0x84', '0x0', '0x30']), ('R', ['0x85', '0x5a', '0xc3', '0x3c'])]; traffic True
+PASS R3 capture solo_uart: entries 512 full True verify [-1, -1]; UART units 4 (= prediction True) bytes ['0x55', '0x0', '0xff', '0xf']; I2C units 0 (= prediction True) []; traffic True
+PASS R3 capture solo_i2c: entries 512 full True verify [-1, -1]; UART units 0 (= prediction True) bytes []; I2C units 2 (= prediction True) [('W', ['0x84', '0x0', '0x30']), ('R', ['0x85', '0x5a', '0xc3', '0x3c'])]; traffic True
+PASS R3 joint=alone: board joint against board alone: UART True, I2C True
+PASS R4 control: UART as joint True; I2C differs from joint True; equals the control prediction True
+PASS R5 late: core 0 late 0x0 (want 0), core 1 late 0x8 (want 0 or 0x08)
+PASS R6 refill: rounds 43301, I2C replies right 43302 (the rounds and the start capture's round), wrong 0, host errors 0
+PASS R7 pads: PADS[15:8] = 0 read back in 5 of 5 logs
+BESIDE_JUDGE AGREES 13 of 13 rules pass
+COUNT2 AGREES 13 of 13
+RTL_REV 0x10
+G474_RESTORE OK search_beside_c16c4d8b_20261226_2242/03_logs/g474_flash_before.bin verified, HOLD
+BESIDE_BOARD_DONE <work>/40_BOARD_EVIDENCE_20261119/search_beside_c16c4d8b_20261226_2242 KA_JUDGE AGREES BESIDE_JUDGE AGREES COUNT2 AGREES

@@ -21,7 +21,7 @@ again with the tests added for its gaps and the 41 cases, adjusted 88.9 % and ra
 is not in it. A fourth campaign, on `333edc3a` (the RTL with the shift unit, before v1), takes every candidate of
 `pe_pblock.v` and of the lines the shift unit changed in three other files, at the end of this page
 ([Fourth campaign](#fourth-campaign-the-shift-unit-src-333edc3a-mut6-su)): 1,575 mutants,
-adjusted 93.9 % and raw 91.2 %, both lower bounds with 88 survivors undecided.
+adjusted 93.9 % and raw 91.2 %, both lower bounds with 88 survivors undecided. A fifth campaign, on the RTL in `src/` (`8c316b21`, measured on `042dc351`), takes a sample of every file under a cap per module, at the end of this page ([Fifth campaign](#fifth-campaign-v4-src-8c316b21)): 1,652 mutants, raw 82.6 % and adjusted 83.6 %, both lower bounds with 252 survivors undecided.
 
 | | before | after the new tests |
 |---|---:|---:|
@@ -1207,3 +1207,101 @@ The evidence folder holds the records (`data/records.jsonl.xz`, and those of the
 the sample (`data/mutants.json`), the baseline, the open cases of each survivor
 (`data/open_cases.json.xz`), the logs of every mutant run and the scripts; unpacked as its
 README says, they give `final_tables.md` and `report_final.md` byte for byte.
+
+## Fifth campaign (v4): src 8c316b21
+
+The fifth campaign runs on `src/` `8c316b21`, measured on commit `042dc351`, 2026-12-24 13:49 to 2026-12-27 00:22,
+with the tools of the fourth campaign changed for this RTL (the generator reads `pe_pulse.v`,
+`pe_frule.v`, `pe_sym.v` and the values of `` `define ``; the case list knows the runs with a
+bench of their own) and registered before the run; its records are in
+[evidence/mutation_v4_042dc351_20261227](../evidence/mutation_v4_042dc351_20261227/README.md) (the registration there is in Korean;
+`final_tables.md` holds the scores of record). It was measured on `042dc351`, not on this tree:
+`src/` and `macro/` are the same trees as this tree's. Since that commit the tests gained six test
+files (`test_clkfollow.py`, `test_i2c_pelwin.py`, `test_usb_fs_pb_reenum.py`,
+`test_su_rxn_tail_reg.py`, `test_su_rxs_end_e2.py`, `test_pel_step.py`) with their helpers and one
+test in `test_mbus.py` (`test_mbus_300_ack`); `test.py` now starts one clock generator per clock,
+`test_pdm.py` asks for 2.4 MHz where it asked for 1.536 MHz, and the control scripts count a run
+stopped by its time limit as no verdict. The campaign used the tests and control scripts of
+`042dc351` and ran none of the new tests. Its scores are not added to those of the earlier
+campaigns.
+
+**What it covers.** A sample, not every candidate: 1,652 of the 10,980 candidates of
+`src/`, drawn with seed 7 under a cap per module (`run/mut_tools/caps_v4.txt`; `pe_pblock` 600 of
+4,559). The total therefore depends on the caps: compare modules, not the total, with the fourth
+campaign. 56 controls, the weakened copies of `test/controls_su.sh` written as mutants, ran first
+in a separate work folder: all 56 were caught, two of them in a second step. In the runner's order 54 were killed by a failing case, and two (`c_su_stb_short`, `c_su_tbl_divi2_two_segments`) ended at the wall-clock limit of another case, which the registration does not count, so the gate failed at first. An addendum, written after a trial of the gate had shown this effect and before the registered run reached the gate, says what then decides: the test named for the control, run alone. Both failed it as they should.
+
+**Cases.** 1,373 cases that pass on the original are used. Not run: the 36 cases that
+test functions generate (`test_su_lmod` 15, `test_cbm_iec_edge` 11, `test_amiga_kbd_edge` 8,
+`test_eth_pb` 2), which the tools do not read as tests, and `test_cbm_iec_edge_debug`, which is
+not a test.
+
+### Results (fifth campaign)
+
+| | mutants |
+|---|---:|
+| scored (the 56 controls left out) | 1,652 |
+| invalid (do not compile) | 2 |
+| killed | 1,363 (48 by timeout) |
+| equivalent (proven formally in every configuration the chip uses, 0 by reading) | 19 |
+| survived, every infected case run and passed ("gap") | 5 |
+| survived, no case infected ("unreached") | 11 |
+| survived, not decided: infected cases not run | 252 |
+| **raw score**, killed / (scored - invalid) | **82.6 %** |
+| **adjusted score**, killed / (scored - invalid - equivalent) | **83.6 %** |
+
+- **Both scores are lower bounds.** The 252 undecided mutants count as survivors.
+  Each passed between 107 and 385 cases (median 356). By the weak run, between 1 and 1,266 more cases (median 951) could still catch it. They were not run, because together they would take about 32,600 hours of simulation, one after another. A kill among them can only raise the scores.
+- Without the 5 mutants of `pe_ffmem`, which no module instantiates in this tree:
+  raw 82.9 %, adjusted 83.8 %.
+- Without the eight mutants whose results were seen before the registration (`pe_frule_000`,
+  `002`, `034`, `077`, `pe_dly_chain_000`, `001`, `pe_pblock_588`, `pe_mbist_col_005`): raw
+  82.5 %, adjusted 83.5 %.
+- Equivalent: proven by Yosys (`equiv_*`); a module the chip instantiates in two configurations
+  (`pe_pblock`, `pe_mbist_col`) counts only when both are proven. Formal checks ended by an
+  error of Yosys, counted as not proven: 6 (`pe_ffmem_004`, `project_001`, `project_003`, `project_029`, `project_039`, `project_084`).
+- Timeouts and errors: kills by an error of the case 3; timeout and error kills that
+  passed when run again 2 (counted as undecided).
+- First stage (`PREREG_mut_v4_ADD3`): the first merge of the pool's results was refused, and the 22 mutants whose killing case had ended at the wall-clock limit on the slowest PC were run again from the start on other PCs: 15 not caught, 4 caught by a timeout, 3 caught by a failure. The first result, the refusal and the rows run again are in the evidence folder (`pool_first/`, `pool_redo_a/`, `pool_redo_b/`).
+- Weak-run check: every killed mutant should be infected in the case that killed it. The first check found one of 435 pairs where it was not: `pe_core_140`, which moves the connection of an instance's output port. The monitor had compared the two nets on the original design, but such a mutant moves the driver, not a value. The sample has six mutants of this kind. An addendum written before anything ran again (`PREREG_mut_v4_ADD7`) counts them as infected in every case. The only one that had survived without a proof, `project_039`, then ran the 60 short cases that it had been spared and passed them. After that all 430 pairs agree, and the scores are those of the first report (`first_report/`). Killing cases 211; not passing on the original in
+  the weak run: none.
+- Hosts: the weak run's cases ran on linux-mini 1,011, taehyun 181, fpga-work 172, window-mini 147 (`weak_case_hosts.tsv`); the mutants of the cheap stage that ran on seats of several PCs: taehyun 120, window-mini 86, linux-mini 70, fpga-work 13 (`mutant_stage_hosts.tsv`); the mutants of the first stage that ran on seats of several PCs: fpga-work 317, linux-mini 224, window-mini 87, taehyun 82 (`mutant_stage_hosts.tsv`); every call and move of the main run is in `stage_hosts.tsv`. Kills by a timeout of the killing case, per stage and PC (`timeouts_per_pc.tsv`; in brackets those that passed the recheck at 20 x baseline + 600 s and so count as undecided): quick on linux-mini|fpga-work 29 (0); first on local 14 (1); first on taehyun 3 (0); first on window-mini 2 (0); cheap on fpga-work 2 (1).
+- **Not comparable with the campaigns above.** A capped sample of every file of `src/`, not
+  every candidate of the changed files.
+
+#### By module (fifth campaign)
+
+| | mutants | invalid | killed | (by timeout) | equivalent | gap | unreached | undecided | raw score | adjusted score |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `pe_pblock` | 600 | 1 | 524 | 19 | 5 | 1 | 3 | 66 | 87.5 % | 88.2 % |
+| `pe_core` | 150 | 0 | 121 | 12 | 1 | 1 | 0 | 27 | 80.7 % | 81.2 % |
+| `pe_sym` | 150 | 0 | 132 | 0 | 4 | 2 | 1 | 11 | 88.0 % | 90.4 % |
+| `pe_hostif` | 130 | 0 | 102 | 4 | 0 | 0 | 0 | 28 | 78.5 % | 78.5 % |
+| `project` | 100 | 0 | 45 | 2 | 4 | 0 | 3 | 48 | 45.0 % | 46.9 % |
+| `pe_frule` | 80 | 0 | 69 | 0 | 0 | 0 | 0 | 11 | 86.2 % | 86.2 % |
+| `pe_shm` | 80 | 0 | 68 | 0 | 0 | 0 | 0 | 12 | 85.0 % | 85.0 % |
+| `pe_mbist` | 50 | 0 | 43 | 7 | 0 | 0 | 0 | 7 | 86.0 % | 86.0 % |
+| `pe_dly` | 40 | 0 | 25 | 0 | 2 | 0 | 0 | 13 | 62.5 % | 65.8 % |
+| `pe_pel` | 40 | 0 | 34 | 0 | 0 | 0 | 0 | 6 | 85.0 % | 85.0 % |
+| `pe_pulse` | 40 | 0 | 36 | 0 | 0 | 1 | 0 | 3 | 90.0 % | 90.0 % |
+| `pe_capture` | 30 | 0 | 25 | 0 | 0 | 0 | 0 | 5 | 83.3 % | 83.3 % |
+| `pe_dbg` | 30 | 0 | 25 | 1 | 0 | 0 | 0 | 5 | 83.3 % | 83.3 % |
+| `pe_mbist_col` | 30 | 0 | 28 | 0 | 0 | 0 | 0 | 2 | 93.3 % | 93.3 % |
+| `pe_tickgen` | 20 | 0 | 18 | 0 | 0 | 0 | 0 | 2 | 90.0 % | 90.0 % |
+| `pe_fifo` | 15 | 0 | 13 | 2 | 0 | 0 | 0 | 2 | 86.7 % | 86.7 % |
+| `pe_hart_regs` | 15 | 0 | 13 | 1 | 0 | 0 | 0 | 2 | 86.7 % | 86.7 % |
+| `pe_pad` | 15 | 0 | 14 | 0 | 0 | 0 | 0 | 1 | 93.3 % | 93.3 % |
+| `pe_rf` | 10 | 0 | 9 | 0 | 0 | 0 | 0 | 1 | 90.0 % | 90.0 % |
+| `pe_dly_line` | 5 | 0 | 4 | 0 | 1 | 0 | 0 | 0 | 80.0 % | 100.0 % |
+| `pe_ffmem` | 5 | 0 | 0 | 0 | 1 | 0 | 4 | 0 | 0.0 % | 0.0 % |
+| `pe_progmem1k` | 5 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 100.0 % | 100.0 % |
+| `pe_progmem` | 5 | 0 | 4 | 0 | 1 | 0 | 0 | 0 | 80.0 % | 100.0 % |
+| `pe_sram512bm` | 4 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 100.0 % | 100.0 % |
+| `pe_dly_chain` | 3 | 1 | 2 | 0 | 0 | 0 | 0 | 0 | 100.0 % | 100.0 % |
+| **total** | 1652 | 2 | 1363 | 48 | 19 | 5 | 11 | 252 | 82.6 % | 83.6 % |
+| **total without `pe_ffmem`** | 1647 | 2 | 1363 | 48 | 18 | 5 | 7 | 252 | 82.9 % | 83.8 % |
+
+The evidence folder holds the records (`data/records.jsonl.xz`, and those of the controls), the
+sample (`data/mutants.json`), the baseline, the logs of the stages and of the mutant runs, the
+weak run's case table with the PC that ran each case (`weak_case_hosts.tsv`) and the scripts;
+unpacked as its README says, they give `final_tables.md` and `report_final.md`.

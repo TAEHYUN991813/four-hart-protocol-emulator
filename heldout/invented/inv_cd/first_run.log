@@ -1,0 +1,80 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/inv_cd.Rimt/test' 들어감
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_cd COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /dev/shm/inv5_base/vbuild/Vtop     
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.053 devel
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798255602
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_cd.power_up (1/14)
+                                                            R1, R2: from the reset on both wires stay high, then the node drives CLK high, leaves DATA alone and changes nothing for
+   180.00ns WARNING  py.warnings                        /dev/shm/inv5_tmp/inv_cd.Rimt/test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/inv5_tmp/inv_cd.Rimt/test/../firmware/inv_cd.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_cd.pe sha256=f5bfa2565b2dd121 words=196 defines=0
+1589180.00ns INFO     cocotb.regression                  test_inv_cd.power_up passed
+1589180.00ns INFO     cocotb.regression                  running test_inv_cd.example_1 (2/14)
+                                                             Section 12, example 1, with the bits as they stand there: R2 to R9, R11, R12. The watch looks at every clock.
+3285380.00ns INFO     cocotb.regression                  test_inv_cd.example_1 passed
+3285380.00ns INFO     cocotb.regression                  running test_inv_cd.example_2 (3/14)
+                                                             Section 12, example 2, with the bits as they stand there: R18, R21. The watch looks at every clock.
+5270780.00ns INFO     cocotb.regression                  test_inv_cd.example_2 passed
+5270780.00ns INFO     cocotb.regression                  running test_inv_cd.ends_of_the_ranges (4/14)
+                                                             R3 to R9, R11, R12 at the ends: SEED and start value 00 and 7F, LEN 0 and 64 both ways, ready 15 and 100 us after R,
+13183580.00ns INFO     cocotb.regression                  test_inv_cd.ends_of_the_ranges passed
+13183580.00ns INFO     cocotb.regression                  running test_inv_cd.no_answer (5/14)
+                                                              R10: no ready, and a ready after R + 120 us: no clock, report 01. The next exchange is a good one again.
+16113780.00ns INFO     cocotb.regression                  test_inv_cd.no_answer passed
+16113780.00ns INFO     cocotb.regression                  running test_inv_cd.faulty_requests (6/14)
+                                                              R18 to R21: each fault without ready (07) and with a ready of a wrong partner at both ends of its range (08), with a
+23219980.00ns INFO     cocotb.regression                  test_inv_cd.faulty_requests passed
+23219980.00ns INFO     cocotb.regression                  running test_inv_cd.one_error_in_the_answer (7/14)
+                                                              R13 to R17, one thing wrong at a time: LEN above 64; the parity bit of each byte; CHK, or two bits of the payload; bit 7
+30871580.01ns INFO     cocotb.regression                  test_inv_cd.one_error_in_the_answer passed
+30871580.01ns INFO     cocotb.regression                  running test_inv_cd.several_errors_in_the_answer (8/14)
+                                                              Section 7: of several errors the first one in the order of the text is reported (R13 to R17). Each error stands once
+36346780.01ns INFO     cocotb.regression                  test_inv_cd.several_errors_in_the_answer passed
+36346780.01ns INFO     cocotb.regression                  running test_inv_cd.end_of_the_answer (9/14)
+                                                              R17: only DATA between S + 5 and S + 9.5 us counts. DATA that is low right before or right after this time is no missing
+40040380.01ns INFO     cocotb.regression                  test_inv_cd.end_of_the_answer passed
+40040380.01ns INFO     cocotb.regression                  running test_inv_cd.bad_commands (10/14)
+                                                              R22: a wrong first byte is taken alone; behind a right one a wrong FAULT, SEED or LEN, or two of them, do not stop the node
+52050580.01ns INFO     cocotb.regression                  test_inv_cd.bad_commands passed
+52050580.01ns INFO     cocotb.regression                  running test_inv_cd.line_not_free (11/14)
+                                                              R23, R1: a complete command waits as long as DATA is low, without a report; then until DATA has been high for 50 us
+56268580.01ns INFO     cocotb.regression                  test_inv_cd.line_not_free passed
+56268580.01ns INFO     cocotb.regression                  running test_inv_cd.early_commands (12/14)
+                                                              R24: ten commands of all kinds that the computer sends at once are carried out in order, each with its one report. R19, R20:
+61256980.01ns INFO     cocotb.regression                  test_inv_cd.early_commands passed
+61256980.01ns INFO     cocotb.regression                  running test_inv_cd.slow_computer (13/14)
+                                                              Sections 9 and 10, R12, R24: the node waits for missing command bytes without limit and before the frame; no byte of a
+66320940.01ns INFO     cocotb.regression                  test_inv_cd.slow_computer passed
+66320940.01ns INFO     cocotb.regression                  running test_inv_cd.random_frames (14/14)
+                                                              R3 to R12 with random contents and times: 21 requests, 16 of them with a good answer, five that go wrong in one way each.
+81852940.01ns INFO     cocotb.regression                  test_inv_cd.random_frames passed
+81852940.01ns INFO     cocotb.regression                  **************************************************************************************************
+                                                          ** TEST                                      STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **************************************************************************************************
+                                                          ** test_inv_cd.power_up                       PASS     1589180.00           7.93     200498.21  **
+                                                          ** test_inv_cd.example_1                      PASS     1696200.00          19.43      87299.72  **
+                                                          ** test_inv_cd.example_2                      PASS     1985400.00          23.39      84886.15  **
+                                                          ** test_inv_cd.ends_of_the_ranges             PASS     7912800.00          60.49     130808.20  **
+                                                          ** test_inv_cd.no_answer                      PASS     2930200.00          17.64     166103.32  **
+                                                          ** test_inv_cd.faulty_requests                PASS     7106200.00          49.68     143033.58  **
+                                                          ** test_inv_cd.one_error_in_the_answer        PASS     7651600.00          76.75      99691.08  **
+                                                          ** test_inv_cd.several_errors_in_the_answer   PASS     5475200.00          60.69      90212.59  **
+                                                          ** test_inv_cd.end_of_the_answer              PASS     3693600.00          41.56      88882.47  **
+                                                          ** test_inv_cd.bad_commands                   PASS    12010200.00         159.85      75133.12  **
+                                                          ** test_inv_cd.line_not_free                  PASS     4218000.00          86.21      48924.76  **
+                                                          ** test_inv_cd.early_commands                 PASS     4988400.00         131.69      37881.06  **
+                                                          ** test_inv_cd.slow_computer                  PASS     5063960.00         118.20      42840.98  **
+                                                          ** test_inv_cd.random_frames                  PASS    15532000.00         448.16      34657.47  **
+                                                          **************************************************************************************************
+                                                          ** TESTS=14 PASS=14 FAIL=0 SKIP=0                     81852940.01        1301.74      62879.65  **
+                                                          **************************************************************************************************
+-Info: /dev/shm/inv5_tmp/vb.qSaU/test/tb.v:14: $dumpvar ignored, as Verilated without --trace
+- :0: Verilog $finish
+make[1]: 디렉터리 '/dev/shm/inv5_tmp/inv_cd.Rimt/test' 나감

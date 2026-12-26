@@ -1,0 +1,45 @@
+2026. 12. 26. (토) 15:15:10 KST
+== board script, fake chip
+1798265717.261 BESIDE_CAP joint entries 512 full True late 0x0 0x0 verify (-1, -1) traffic True
+1798265717.711 BESIDE_CAP solo_uart entries 512 full True late 0x0 0x0 verify (-1, -1) traffic True
+1798265718.206 BESIDE_CAP solo_i2c entries 512 full True late 0x0 0x0 verify (-1, -1) traffic True
+1798265720.542 BESIDE_CAP ctl_nop entries 512 full True late 0x0 0x0 verify (-1, -1) traffic True
+1798265722.971 BESIDE_CAP end entries 512 full True late 0x0 0x0 traffic True
+1798265722.971 K3B_BOARD_END after 1.9 s (END file), rounds 809, i2c ok 811 bad 0, errors 0
+1798265757.570 K3B_BOARD_END after 30.1 s
+pads fault: exit 1 (PADS[15:8] is not 0 after uio_drive(0, 0))
+1798265760.653 K3B_BOARD_END after 1.8 s (END file), rounds 752, i2c ok 739 bad 15, errors 0
+1798265795.415 K3B_BOARD_END after 30.0 s (time limit), rounds 6983, i2c ok 6985 bad 0, errors 0
+1798265796.596 K3B_BOARD_END after 0.6 s (END file), rounds 264, i2c ok 6 bad 259, errors 1
+== fixtures
+fixtures written
+== judge and second count
+DESK unchanged: judge AGREES, count2 AGREES, expected AGREES -> yes (judge FAIL: count2 WRONG: )
+DESK edge_moved_1clk: judge DIFFERS, count2 DIFFERS, expected DIFFERS -> yes (judge FAIL: R3 capture together_start:; count2 WRONG: t_start: 512; )
+DESK uart_edge_1clk: judge DIFFERS, count2 DIFFERS, expected DIFFERS -> yes (judge FAIL: R3 capture together_end:; count2 WRONG: t_end: 512; )
+DESK open_hi_plus2: judge DIFFERS, count2 DIFFERS, expected DIFFERS -> yes (judge FAIL: R2 alone=together: 64; count2 WRONG: open settings; )
+DESK ka_judge_differs: judge DIFFERS, count2 DIFFERS, expected DIFFERS -> yes (judge FAIL: R1 KA_JUDGE: judge_ka.py:; count2 WRONG: judge_ka.py line; )
+DESK control_as_joint: judge DIFFERS, count2 DIFFERS, expected DIFFERS -> yes (judge FAIL: R4 control: UART; count2 WRONG: ctl_nop: 512; control: UART; )
+DESK i2c_reply_wrong: judge DIFFERS, count2 DIFFERS, expected DIFFERS -> yes (judge FAIL: R6 refill: rounds; count2 WRONG: refill (rounds,; )
+DESK late_flag: judge DIFFERS, count2 DIFFERS, expected DIFFERS -> yes (judge FAIL: R5 late: core; count2 WRONG: late flags; )
+DESK host_stall: judge DIFFERS, count2 DIFFERS, expected DIFFERS -> yes (judge FAIL: R3 capture together_end:; R6 refill: rounds; count2 WRONG: refill (rounds,; )
+== full judge output, unchanged
+BESIDE images_beside.json sha256 f67d0b936309bc134b3ffc0238c82273fc90a201373fbb2498f372bbe44bf930
+PASS R0 images: core 0 words 0..273 equal images_pel_auto2.json: True
+PASS R1 KA_JUDGE: judge_ka.py: KA_JUDGE AGREES true envelopes matched 9388 of 9388, false envelopes noticed 612 of 612
+PASS R2 alone=together: 64 open settings 64/64 rows, largest |dlo| 0 |dhi| 0, settings over 1 clock 0 []; c_lo/c_hi alone (-0.62, -5.94) together (-0.62, -5.94)
+PASS R3 capture together_start: entries 512 full True verify [-1, -1]; UART units 4 (= prediction True) bytes ['0x55', '0x0', '0xff', '0xf']; I2C units 2 (= prediction True) [('W', ['0x84', '0x0', '0x30']), ('R', ['0x85', '0x5a', '0xc3', '0x3c'])]; traffic True
+PASS R3 capture together_end: entries 512 full True verify None; UART units 4 (= prediction True) bytes ['0x55', '0x0', '0xff', '0xf']; I2C units 2 (= prediction True) [('W', ['0x84', '0x0', '0x30']), ('R', ['0x85', '0x5a', '0xc3', '0x3c'])]; traffic True
+PASS R3 capture joint: entries 512 full True verify [-1, -1]; UART units 4 (= prediction True) bytes ['0x55', '0x0', '0xff', '0xf']; I2C units 2 (= prediction True) [('W', ['0x84', '0x0', '0x30']), ('R', ['0x85', '0x5a', '0xc3', '0x3c'])]; traffic True
+PASS R3 capture solo_uart: entries 512 full True verify [-1, -1]; UART units 4 (= prediction True) bytes ['0x55', '0x0', '0xff', '0xf']; I2C units 0 (= prediction True) []; traffic True
+PASS R3 capture solo_i2c: entries 512 full True verify [-1, -1]; UART units 0 (= prediction True) bytes []; I2C units 2 (= prediction True) [('W', ['0x84', '0x0', '0x30']), ('R', ['0x85', '0x5a', '0xc3', '0x3c'])]; traffic True
+PASS R3 joint=alone: board joint against board alone: UART True, I2C True
+PASS R4 control: UART as joint True; I2C differs from joint True; equals the control prediction True
+PASS R5 late: core 0 late 0x0 (want 0), core 1 late 0x0 (want 0 or 0x08)
+PASS R6 refill: rounds 809, I2C replies right 810 (the rounds and the start capture's round), wrong 0, host errors 0
+PASS R7 pads: PADS[15:8] = 0 read back in 5 of 5 logs
+BESIDE_JUDGE AGREES 13 of 13 rules pass
+== full judge output, one edge moved
+PASS R1 KA_JUDGE: judge_ka.py: KA_JUDGE AGREES true envelopes matched 9388 of 9388, false envelopes noticed 612 of 612
+FAIL R3 capture together_start: entries 512 full True verify [-1, -1]; UART units 4 (= prediction True) bytes ['0x55', '0x0', '0xff', '0xf']; I2C units 2 (= prediction False) [('W', ['0x84', '0x0', '0x30']), ('R', ['0x85', '0x5a', '0xc3', '0x3c'])]; traffic True; I2C unit 0 first difference at edge 24: board [(1141, 5, 1)] prediction [(1140, 5, 1)]
+BESIDE_JUDGE DIFFERS 12 of 13 rules pass

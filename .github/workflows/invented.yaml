@@ -1,0 +1,74 @@
+name: invented
+
+# The invented protocols of heldout/invented: the frozen tests of each on the circuit in src/, and the control in which
+# the chip runs a program that only halts, where every test must fail. check.sh is the script of the runs that count.
+# Those ran on Icarus Verilog, up to ten hours each. Here the same script calls Verilator, a second simulator that is
+# about 15 times as fast, because a job on GitHub may take six hours at most.
+# A protocol whose recorded outcome is `partial` or `fail` (results.tsv) must give that same count again.
+
+on:
+  push:
+    paths: ['heldout/invented/**', '.github/workflows/invented.yaml']
+  workflow_dispatch:
+
+env:
+  SIM: verilator
+  FST: ''
+  EXTRA_ARGS: --timing -O3 -Wno-fatal -Wno-lint -Wno-style
+  SUITE: https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-09-29/oss-cad-suite-linux-x64-20260929.tgz
+  SUITE_SHA256: eba89154b46ca9829e90d4238ed28e85b25d6ce9b8eb331076a32f10c81d0aff
+
+jobs:
+  list:
+    runs-on: ubuntu-24.04
+    outputs:
+      ids: ${{ steps.ids.outputs.ids }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: The registered files are unchanged, and the draw gives the recorded features
+        run: |
+          (cd heldout/invented && sha256sum -c --quiet SHA256SUMS)
+          python3 heldout/invented/draw_features.py selftest
+          python3 heldout/invented/draw_features.py verify heldout/invented/draw.json
+      - id: ids
+        run: |
+          cd heldout/invented
+          echo "ids=$(for d in inv_*/; do [ -e "$d${d%/}.pe" ] && [ -d "${d}tests" ] && echo "${d%/}"; done | python3 -c 'import json, sys; print(json.dumps(sys.stdin.read().split()))')" >> "$GITHUB_OUTPUT"
+
+  check:
+    needs: list
+    if: needs.list.outputs.ids != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJSON(needs.list.outputs.ids) }}
+    name: ${{ matrix.id }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Verilator 5 from the OSS CAD Suite of 2026-09-29
+        run: |
+          curl -sSL --retry 3 -o "$RUNNER_TEMP/suite.tgz" "$SUITE"
+          echo "$SUITE_SHA256  $RUNNER_TEMP/suite.tgz" | sha256sum -c
+          tar -xzf "$RUNNER_TEMP/suite.tgz" -C "$RUNNER_TEMP" && rm "$RUNNER_TEMP/suite.tgz"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -r test/requirements.txt
+      - name: Control, every test fails on a chip that only halts
+        run: |
+          export PATH="$PATH:$RUNNER_TEMP/oss-cad-suite/bin"; verilator --version
+          heldout/invented/check.sh ${{ matrix.id }} null | tee null.txt || true
+          grep -qE "^INVENTED_CHECK [a-z0-9_]+ FAIL 0 of [1-9]" null.txt
+      - name: The frozen tests with the firmware as handed in
+        run: |
+          export PATH="$PATH:$RUNNER_TEMP/oss-cad-suite/bin"
+          heldout/invented/check.sh ${{ matrix.id }} | tee out.txt || true
+          python3 - "${{ matrix.id }}" <<'PY'
+          import csv, re, sys
+          want = {r["id"]: r for r in csv.DictReader(open("heldout/invented/results.tsv"), delimiter="\t")}[sys.argv[1]]
+          got = re.search(r"INVENTED_CHECK \S+ (PASS|FAIL) (\d+) of (\d+)", open("out.txt").read())
+          print("recorded:", want["outcome"], want["judged"], "| here:", got.group(0) if got else "no result")
+          sys.exit(0 if got and f"{got.group(2)} of {got.group(3)}" in want["judged"] else 1)
+          PY

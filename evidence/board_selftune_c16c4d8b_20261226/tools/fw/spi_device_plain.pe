@@ -1,0 +1,238 @@
+; 비교용: 탐색 없이, SCK 의 하강을 본 직후 응답을 바꾸는 같은 명령의 4 바이트 레지스터 SPI device 펌웨어
+; Made by make_fw.py.
+; Pins: P0 = MOSI, P1 = MISO, P2 = SCK, P3 = CS_N. SPI mode 0, MSB first, every transfer is five bytes, one hart.
+;   0x80 x x x x      read: the four registers come back in bytes 1 to 4
+;   0x00 d0 d1 d2 d3  write the four registers
+;   0x40 x x x x      taken, but there is no search here
+;   0x20 p x x x      the next read returns part p (1 to 3) of the search record instead of the registers:
+;                     1: rounds 0 to 31, 2: rounds 32 to 47, first and last right offset, 3: offset, state, bit length (clocks, 1/256); here all 0
+; The first bit decides between read and write; a write is carried out only after its 40th bit, when CS is high again.
+; MISO is driven only while CS is low. CS has to stay high 10 us between transfers.
+.equ MOSI, 0
+.equ MISO, 1
+.equ SCK, 2
+.equ CS, 3
+.equ K, 0x01                    ; round of the search
+.equ BM, 0x02                   ; 0x02 to 0x0D is the record: six bytes, bit k = round k came back unchanged
+.equ LO1, 0x08                  ;   first and
+.equ HI1, 0x09                  ;   last right offset, clocks from the fall of SCK, signed
+.equ OFF1, 0x0A                 ;   the offset in use
+.equ STATE, 0x0B                ;   0: searching, 1: in use, no search yet, 2 or 4: in use after a search with this coarse step
+.equ TI, 0x0C                   ;   bit length at the end of the search, clocks
+.equ TF, 0x0D                   ;   and 1/256
+.equ PAGE, 0x0E                 ; the next read returns this part of the record (0: the registers)
+.equ LOFF, 0x0F                 ; offset of round 32
+.equ HOFF, 0x10                 ; offset of round 40
+.equ STEP, 0x11                 ; coarse step of the search, clocks: 2 if a bit is shorter than 32 clocks, else 4
+.equ PAT, 0x14                  ; the four bytes sent in the search
+.equ REG, 0x18                  ; the four registers
+
+        rel  MISO
+        ldi  r1, 27
+        call clr
+
+; ---- CS high: prepare the next reply. r3 = address of its four bytes
+idle:   waitp CS, 1
+        rel  MISO
+        ldi  r3, REG
+        ld   r0, PAGE
+        test r0, r0
+        jz   pload
+        shl  r0                 ; part p of the record is at 4 p - 2, for one read
+        shl  r0
+        addi r0, 0xFE
+        mov  r3, r0
+        ldi  r0, 0
+        st   r0, PAGE
+pload:  ld   r0, [r3]
+        addi r3, 1
+        ld   r1, [r3]
+        addi r3, 1
+        ld   r2, [r3]
+        addi r3, 1
+        ld   r3, [r3]
+; ---- a transfer
+        waitp CS, 0
+        low  MISO
+        waitp2 SCK, 1, CS, 1    ; first bit of the command
+        shin r7, MOSI           ; Z = 1: a write
+        waitp SCK, 0            ; fall 0
+        jz   wcmd
+; ---- a read: every bit goes out right after the fall that the program sees
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r0, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r0, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r0, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r0, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r0, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r0, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r0, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r0, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r1, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r1, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r1, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r1, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r1, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r1, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r1, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r1, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r2, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r2, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r2, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r2, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r2, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r2, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r2, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r2, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r3, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r3, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r3, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r3, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r3, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r3, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r3, MISO
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r3, MISO
+        jmp  idle
+
+; ---- a write: sample MOSI after each rise. C = 1 at the end: CS went high too early
+wcmd:   waitp2 SCK, 1, CS, 1
+        shin r7, MOSI
+        ldi  r5, 3
+w0:     waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r7, MOSI
+        ldi  r6, 4
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r7, MOSI
+        djnz r5, w0
+w1:     waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r0, MOSI
+        ldi  r5, 4
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r0, MOSI
+        djnz r6, w1
+w2:     waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r1, MOSI
+        ldi  r6, 4
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r1, MOSI
+        djnz r5, w2
+w3:     waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r2, MOSI
+        ldi  r5, 4
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r2, MOSI
+        djnz r6, w3
+w4:     waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r3, MOSI
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r3, MOSI
+        djnz r5, w4
+        jc   idle
+        waitp CS, 1
+        rel  MISO
+        test r7, r7
+        jz   wdata
+        cmpi r7, 0x20
+        jnz  idle
+        ldi  r1, 3
+        and  r0, r1
+        st   r0, PAGE
+        jmp  idle
+wdata:
+        st   r0, REG
+        st   r1, REG + 1
+        st   r2, REG + 2
+        st   r3, REG + 3
+        jmp  idle
+
+clr:    ldi  r2, K              ; r1 bytes from K on = 0
+        ldi  r0, 0
+clr1:   st   r0, [r2]
+        addi r2, 1
+        djnz r1, clr1
+        ret

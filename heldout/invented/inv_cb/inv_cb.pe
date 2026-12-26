@@ -1,0 +1,383 @@
+; 규약 Longburst 의 노드: REQ 의 요청을 검사해 ANS 로 답하고, 컴퓨터의 명령을 받아 보고를 돌려주는 펌웨어
+; Hart 0 is on the wires and never waits for the computer. Hart 1 takes commands, sends reports and counts T.
+; One tick is 40 ns. "The edge" is the last falling edge of a request, or of an answer.
+
+.equ REQ, 0                     ; the partner's wire, only read
+.equ ANS, 1                     ; the node's wire, driven low or released
+
+.equ OVER, 1750                 ; 70 us: up to 40 us after the last falling edge is the same burst, from 100 us on the next one
+.equ HALF, 347                  ; half a period of the carrier, 13.88 us
+
+; Data memory. LOADED, ARMED and WR have two writers: hart 1 while IDLE is 1, hart 0 while it is 0. Nothing lies in the frame
+; buffer (0x20 to 0x9F), where a store is lost while the host records the pins with the capture.
+.equ IDLE, 0x00                 ; 1: idle, hart 1 takes command bytes (written by hart 0)
+.equ LOADED, 0x01               ; 1: an answer is loaded
+.equ COUNT, 0x02                ; its number of data bytes
+.equ ARMED, 0x03                ; the armed fault, 0 to 3
+.equ REF, 0x04                  ; set by hart 0 at a reference event, cleared by hart 1
+.equ TH, 0x05                   ; T now (written by hart 1)
+.equ TL, 0x06
+.equ WR, 0x07                   ; the reports wait in a ring, page 1: the place of the next byte in
+.equ RD, 0x08                   ;   and of the next byte out (written by hart 1); equal when the ring is empty
+.equ KDATA, 0x09                ; the part of the loaded data in K
+.equ HEAD, 0x10                 ; the answer: C TH TL here,
+.equ DATA, 0xA3                 ;   the data and K there. As in RX, the low three bits of an address are the byte number mod 8
+.equ RX, 0x80                   ; the request, C TH TL D.. K, in page 0, which only ldx and stx reach here
+
+        ldi r0, 0
+        st r0, IDLE
+        st r0, LOADED
+        st r0, ARMED
+        st r0, REF
+        st r0, WR
+        st r0, RD
+        ldi r1, 0xFF
+        st r1, TH               ; no reference event yet
+        st r1, TL
+        evs 4                   ; hart 1 may begin
+
+; ==== Hart 0: a request
+idle:   ldi r0, 1
+        st r0, IDLE
+        waitp REQ, 1            ; a wire that is still low has no falling edge to give
+        waitp REQ, 0
+        ldi r0, 0               ; r0: falling edges of this burst
+        st r0, IDLE
+        ldi r1, 1               ; r1: the bits of this byte behind a leading one, which comes out with the eighth
+        ldi r2, RX              ; r2: the place of this byte
+        ldi r3, 0               ; r3: K of the bytes so far
+fall:   tset OVER               ; REQ has just fallen
+        addi r0, 1
+        cmpi r0, 51
+        jz  long
+        waitp.to REQ, 1
+        jz  over                ; it stays low
+        waitp.to REQ, 0
+        jnz fall
+over:   ldi r6, 0x5A            ; 930 us more: the timer ends 1.0 ms after the last falling edge
+        ldi r7, 0xD2
+        tsetr r6, r7
+        addi r0, -10
+        cmpi r0, 5
+        jc  zero                ; 10 to 14
+        addi r0, -12
+        cmpi r0, 5
+        jc  one                 ; 22 to 26
+        addi r0, -24
+        cmpi r0, 5
+        jc  mark                ; 46 to 50
+        ldi r1, 1
+        jmp quiet
+one:    rlc r1                  ; C is 1 here
+        jmp bit
+zero:   shl r1
+bit:    jc  byte
+        cmpi r2, RX+64
+        jz  err4                ; bit 513
+next:   ldi r0, 0
+        waitp.to REQ, 1
+        jz  err2
+        waitp.to REQ, 0
+        jnz fall
+err2:   ldi r1, 2
+        jmp quiet
+byte:   stx r1, 0:[r2]
+        mov r5, r3              ; r5: K of the bytes before this one
+        call fold
+        addi r2, 1
+        ldi r1, 1
+        jmp next
+
+mark:   addi r1, -1
+        jnz err3                ; the last byte is not complete
+        cmpi r2, RX+4
+        jc  err4
+        addi r2, -1             ; the last byte is K
+        ldx r4, 0:[r2]
+        cmp r4, r5
+        jnz err5
+        ldi r4, RX
+        ldx r4, 0:[r4]
+        st r4, HEAD             ; an answer repeats C
+        shl r4                  ; only 00 and 80 leave 0; the one of 80 goes to C
+        jnz err6
+        jnc good
+        ldi r4, 1
+        st r4, REF              ; hart 1 starts T again
+
+; ---- the reports 52 and 4E
+good:   call room
+        jc  hold
+        ldi r4, 0x52
+        call put
+        ldi r0, RX
+        mov r1, r2
+        addi r1, -0x80          ; r1 = r2 - RX: bytes to copy, C, T and the data
+copy:   ldx r4, 0:[r0]
+        call put
+        addi r0, 1
+        cmpi r0, RX+3
+        jnz same
+        mov r4, r1              ; behind T comes n, the bytes that are left
+        addi r4, -1
+        call put
+same:   djnz r1, copy
+        ld r0, LOADED
+        test r0, r0
+        jnz hold
+        ldi r4, 0x4E
+        call put
+hold:   tset 2000               ; 80 us: a report must not come before 0.1 ms after the edge
+        twait
+        st r5, WR               ; now hart 1 sees it
+        ldi r6, 0x53            ; 851 us more: 1.0 ms after the edge (and up to 25 us for the copy of the data)
+        ldi r7, 0x1B
+        tsetr r6, r7
+        twait
+        ld r0, LOADED
+        test r0, r0
+        jz  idle
+
+; ==== Hart 0: the answer
+        ldi r6, 0x30            ; 495 us more, and then 4 us for T and K: 1.5 ms after the edge
+        ldi r7, 0x57
+        tsetr r6, r7
+        twait
+again:  ld r4, TH               ; T now. Hart 1 may be counting: TH must be the same before and after TL
+        ld r5, TL
+        ld r1, TH
+        cmp r1, r4
+        jnz again
+        tset 100
+        st r4, HEAD+1
+        st r5, HEAD+2
+        ld r1, HEAD
+        ld r3, KDATA            ; K: the data,
+        xor r3, r1              ;   C,
+        ldi r0, 0
+        shl r4
+        adc r4, r0
+        xor r3, r4              ;   TH turned by one place
+        shl r5
+        adc r5, r0
+        shl r5
+        adc r5, r0
+        xor r3, r5              ;   and TL by two
+        ld r7, ARMED            ; r7: the fault of this answer
+        cmpi r7, 1
+        jnz right
+        ldi r0, 0xFF
+        xor r3, r0              ; fault 1: K inverted
+right:  ld r6, COUNT
+        addi r6, DATA           ; r6: the place of K, behind the data
+        st r3, [r6]
+        ldi r2, HEAD            ; r2: the place of the byte that is sent
+tbyte:  ld r1, [r2]
+        ldi r5, 8
+tbit:   ldi r0, 12
+        shl r1
+        jnc tlen
+        ldi r0, 24
+tlen:   cmpi r7, 3
+        jnz tsend
+        ldi r0, 18              ; fault 3: the first bit of C,
+        ldi r7, 0               ;   and no other one
+tsend:  call burst
+        djnz r5, tbit
+        addi r2, 1
+        cmpi r2, HEAD+3
+        jnz tnext
+        ldi r2, DATA
+tnext:  cmp r6, r2
+        jnc tbyte               ; K is the last one
+        cmpi r7, 2
+        jz  sent                ; fault 2: no end mark
+        ldi r0, 48
+        call burst
+sent:   twait                   ; 0.36 ms after the edge of the answer
+        ldi r6, 0x3E            ; 638 us more: 1.0 ms after the edge
+        ldi r7, 0x4E
+        tsetr r6, r7
+        ld r1, ARMED
+        ldi r0, 0
+        st r0, ARMED
+        test r1, r1
+        jnz keep                ; after a faulty answer the data stay loaded
+        st r0, LOADED
+keep:   call room
+        jc  ended
+        ldi r4, 0x53
+        call put
+        mov r4, r1
+        call put
+        ld r4, HEAD+1
+        call put
+        ld r4, HEAD+2
+        call put
+        st r5, WR
+ended:  twait
+        jmp idle
+
+; ==== Hart 0: a wrong request, r1 = the error
+err3:   ldi r1, 3
+        jmp quiet
+err4:   ldi r1, 4
+        jmp quiet
+err5:   ldi r1, 5
+        jmp quiet
+err6:   ldi r1, 6
+        jmp quiet
+long:   ldi r1, 1               ; falling edge 51 of a burst
+edge:   ldi r6, 0x61            ; 1.0 ms from this falling edge
+        ldi r7, 0xA8
+        tsetr r6, r7
+quiet:  waitp.to REQ, 1         ; the timer already runs from the last falling edge; after error 2 it is at its end
+        jz  wrong
+        waitp.to REQ, 0
+        jnz edge
+wrong:  call room
+        jc  idle
+        ldi r4, 0x45
+        call put
+        mov r4, r1
+        call put
+        st r5, WR
+        jmp idle
+
+; ==== Hart 0: subroutines
+; r5 = the place of the next byte in the ring. C = 1 if fewer than 66 bytes are free, the longest report with its 4E:
+; the computer has not read for long, and the report is left out as a whole
+room:   ld r5, WR
+        ld r4, RD
+        sub r4, r5
+        addi r4, -1
+        cmpi r4, 66
+        ret
+
+; The byte r4 into the ring. Hart 1 sees it when r5 is written to WR
+put:    stx r4, 1:[r5]
+        addi r5, 1
+        ret
+
+; Turns r1, the byte with the address r2, and folds it into K, r3. Changes r0, r1, r4. Hart 1 calls it too
+fold:   ldi r4, 7
+        and r4, r2
+        jz  folded
+        ldi r0, 0
+turn:   shl r1
+        adc r1, r0
+        djnz r4, turn
+folded: xor r3, r1
+        ret
+
+; A burst of r0 periods on ANS as soon as the timer ends. Then the timer runs to the end of the gap, 350 us after the
+; last rising edge. Changes r0, r4
+burst:  twait
+        tset HALF
+pulse:  low ANS
+        twait
+        rel ANS
+        twait
+        djnz r0, pulse
+        ldi r0, 0x20            ; 335.9 us and the ticks around it
+        ldi r4, 0xCE
+        tsetr r0, r4
+        ret
+
+; ==== Hart 1: one turn of this loop does what is due and never waits
+hart1:  ldi r0, 0x10
+        waite r0                ; flag 4: the memory is set up
+        ldi r5, 0               ; r5: 0 before a command, 1 before n, 2 before a data byte, 3 before k
+main:   twait.f.nb              ; before the first reference event the generator stands and is always ready: T stays FFFF
+        jz  event
+        ld r0, TL
+        ld r1, TH
+        ldi r4, 0
+        addi r0, 1
+        adc r1, r4
+        jc  event               ; T stops at FFFF
+        st r0, TL
+        st r1, TH
+event:  ld r0, REF
+        test r0, r0
+        jz  report
+        ldi r0, 0
+        st r0, REF
+        st r0, TL
+        st r0, TH
+        ldi r0, 0xC3            ; a tick every 50,000 clocks, 1 ms, from now on
+        ldi r1, 0x50
+        tfn r0, r1
+report: ld r0, RD
+        ld r1, WR
+        sub r1, r0              ; r1: bytes in the ring
+        jz  command
+        ldx r4, 1:[r0]
+        txb.nb r4
+        jz  command             ; the queue to the computer is full
+        addi r0, 1
+        st r0, RD
+command: ld r4, IDLE
+        test r4, r4
+        jz  main
+        cmpi r1, 240            ; no room for a reply: the command waits until the computer reads
+        jnc main
+        rxb.nb r1
+        jz  main
+
+; ---- a command byte, r1
+        cmpi r5, 1
+        jc  first
+        jz  length
+        cmpi r5, 3
+        jz  number
+        cmpi r7, 61
+        jnc skip                ; more than 60: the data are not kept
+        st r1, [r2]
+        call fold
+        addi r2, 1
+skip:   djnz r6, main
+full:   ldi r5, 0               ; the load is complete
+        ldi r1, 0x41
+        cmpi r7, 61
+        jnc refuse
+        st r7, COUNT
+        st r3, KDATA
+        ldi r0, 1
+        st r0, LOADED
+        ldi r0, 0x61
+        mov r1, r7
+        jmp reply
+first:  cmpi r1, 0x41
+        jz  load
+        cmpi r1, 0x46
+        jz  arm
+refuse: ldi r0, 0x3F
+reply:  ld r4, WR               ; the report r0 r1
+        stx r0, 1:[r4]
+        addi r4, 1
+        stx r1, 1:[r4]
+        addi r4, 1
+        st r4, WR
+        jmp main
+load:   ldi r0, 0
+        st r0, LOADED           ; the byte 41 alone removes the answer
+        ldi r5, 1
+        jmp main
+arm:    ldi r5, 3
+        jmp main
+length: ldi r5, 2
+        ldi r2, DATA            ; r2: the place of the next data byte
+        ldi r3, 0               ; r3: the data in K
+        mov r6, r1              ; r6: data bytes to come
+        mov r7, r1              ; r7: n
+        jnz main
+        jmp full
+number: ldi r5, 0
+        cmpi r1, 4
+        jnc badk
+        st r1, ARMED
+        ldi r0, 0x66
+        jmp reply
+badk:   ldi r1, 0x46
+        jmp refuse

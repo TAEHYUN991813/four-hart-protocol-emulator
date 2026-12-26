@@ -1,0 +1,38 @@
+# 카드 펌웨어의 기록 배치, 상태 값, 이미지 목록, 볼륨 내용을 한곳에 모은 표 (이미지 묶음, 적재기, 판정기, 두 번째 집계가 모두 이 표만 읽음)
+# Everything that depends on the firmware of the card is here and nowhere else. Source: header and code of fw/sd_card0.pe and fw/volume.py, state of 2026-12-26 20:41:31 KST.
+# dump	core	address	bytes					what the loader reads out of the chip when a row is over (twice). Not 0x20 to 0x9F: DATA_R of the host link gives 0 there (frame buffer)
+dump	0	0x00	32
+dump	0	0xA0	96
+# field	name	core	address	kind				u8, s8, u16 (high byte first), q8 (clocks and 1/256)
+field	state	0	0x13	u8
+field	first	0	0x14	s8
+field	last	0	0x15	s8
+field	bit	0	0x16	q8
+field	blocks	0	0x18	u8
+field	again	0	0x19	u8
+field	searches	0	0x1A	u16
+field	tried	0	0x1C	u16
+field	wrong	0	0x1E	u16
+field	place	0	0xA1	s8
+field	plain_wrong	0	0xA0	u8
+field	plant	0	0xA2	s8
+# state	value	meaning					"middle" is the state after a search that found both ends
+state	0x00	none
+state	0x01	searching
+state	0x03	middle
+state	0x04	no_window
+state	0x05	host_does_not_repeat
+state	0x16	no_early_end
+state	0x26	no_late_end
+state	0x36	no_end
+# image	key	core 0	core 1	.equ of core 0 (NAME=value,..)	settings (core:address=byte,..)	run bits (hart 0 = 1, 1 = 2, 2 = 8, 3 = 16)
+image	truth	spi_device_selftune.pe	-	-	-	1
+image	search	sd_card0.pe	sd_card1.pe	-	0:0x00=1	11
+image	plain	sd_card0.pe	sd_card1.pe	RISE=0	0:0x00=2	11
+image	forced	sd_card0.pe	sd_card1.pe	PLANT=16	0:0x00=1	11
+image	once	sd_card0.pe	sd_card1.pe	-	0:0x00=3	11
+# hello	one line of HELLO.TXT
+hello	I am a protocol chip that plays an SD card: small processors, no memory card.
+hello	While you read DATA.BIN I look for the moment at which you read my bits.
+# data	first sector of DATA.BIN on the card	sectors	high byte of the start value	polynomial
+data	67	253	0xA5	0x100B

@@ -115,7 +115,7 @@ Commands (`FIFO_W 0x20`):
 | `0x10` | line reset: 56 HIGH, 2 idle | |
 | `0x11` | JTAG-to-SWD: 56 HIGH, `0xE79E` LSB first, 56 HIGH, 2 idle | |
 
-Example: DP read of CTRL/STAT is `0x06`, AP write of DRW is `0x0C` followed by 4 bytes, DP read of RESEND is `0x0A`.
+Example: DP read of CTRL/STAT is `0x06`, AP write of DRW is `0x0D` followed by 4 bytes, DP read of RESEND is `0x0A`.
 
 Replies (`FIFO_R 0x21`): a read gives 4 data bytes (LSB first; 0 unless the ACK is OK) and then the status byte; a write gives the status byte; `0x10` and `0x11` give `0x00` when done.
 

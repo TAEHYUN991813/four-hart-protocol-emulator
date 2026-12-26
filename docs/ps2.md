@@ -10,7 +10,7 @@
 | `firmware/ps2_device.pe` | PS/2 keyboard: sends scan codes from the host FIFO, takes commands from the PS/2 host with the ack bit and answers them as a keyboard does (0xFA, 0xEE echo, 0xFE resend, 0xFF reset then 0xAA), and stops and sends the byte again when the host inhibits in the middle of it. One hart. | 108 of 512 |
 | `firmware/ps2_loop.pe` | Both on one chip at the same time: hart 0 is the host on P0/P1, hart 1 the keyboard on P2/P3, the two pin pairs wired together outside the chip. | 245 of 512 (hart 1 starts at word 130) |
 
-Word counts are from `tools/peasm.py`. This protocol was not part of the design when the RTL was written. It uses only existing instructions (`low`/`rel`, `shout.lsb.od`, `shin.lsb`, `waitp.to`, `tset`/`twait`, the CRC unit as a parity counter, host FIFO, `ld`/`st` in the loopback); the RTL is unchanged. Checked in simulation only, not on a board.
+Word counts are from `tools/peasm.py`. This protocol was not part of the design when the RTL was written. It uses only existing instructions (`low`/`rel`, `shout.lsb.od`, `shin.lsb`, `waitp.to`, `tset`/`twait`, the CRC unit as a parity counter, host FIFO, `ld`/`st` in the loopback); the RTL is unchanged. Checked in simulation; the keyboard also on a board, as said under Limits.
 
 ## Source
 
@@ -135,6 +135,7 @@ Controls (the same tests with a changed firmware, run 2026-11-11; all 7 runs fai
 
 ## Limits
 
+- On the FPGA board, on 2026-12-26, `ps2_device.pe` was the keyboard of an STM32G474: its timer unit TIM3 captured every falling clock edge and its DMA read or wrote the data line there. Keyboard to G474: 6,000 of 6,000 scan-code frames right; G474 to keyboard: 2,000 of 2,000 commands acknowledged, 2,000 answered right; 1,100 of 1,100 frames stopped by the G474 and sent again right; 2 of 2 controls noticed ([evidence](../evidence/board_g474_lottery_c16c4d8b_20261226/summary.md)). The host `ps2_host.pe` did not run on the board. The chip there is the submitted design in an FPGA, not silicon.
 - 0xAA after a reset follows the 0xFA at once; a keyboard sends it after its self test (500 to 750 ms after power on).
 - The device answers every byte with good parity and stop as a valid command; it has no scan code tables, typematic repeat or LED state of its own. The host gets every command byte as a report and can add answers through the FIFO.
 - The host waits 15.7 ms for the first device clock, a little more than the 15 ms of the source.

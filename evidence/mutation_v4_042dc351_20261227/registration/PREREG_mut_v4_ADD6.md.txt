@@ -1,0 +1,50 @@
+<!-- PREREG_mut_v4.md 의 덧붙임 6: weak 의 합치기가 거부된 까닭(taehyun 과 window-mini 에 시험 라이브러리 셋이 없음)과 처리. cheap 을 열기 전에 PC 마다 라이브러리를 확인함 -->
+# PREREG_mut_v4 덧붙임 6: 시험 라이브러리가 없는 PC 에서 나온 겹침 결과 하나를 다시 돌림
+
+작성과 확정: 2026-12-26 20:35:22 KST, 지휘. 원 등록문과 덧붙임 1 ~ 5 는 고치지 않습니다. 덧붙임 2 의 '두 PC 의 결과가 다르거나 겹침이 모자랄 때' 가 정한 대로, 합치기가 거부된 뒤 까닭을 조사하고 첫 결과와 함께 처리를 적습니다.
+
+## 첫 결과 (지금까지 본 것)
+
+- weak 의 pool 이 2026-12-26 20:22:14 에 `END left 0, no result []` 로 끝났습니다. case 1,373 개와 겹침 10 개, 합 1,383 줄입니다(rows.jsonl sha256 23abc0d13eb3e317354dab81159c7ed6dbc06cc1c0817d2282371006e2bccdf2).
+- 1,382 줄은 통과이고 한 줄만 실패입니다: 겹침 단위 `test_thirdparty.test_i2c_master_cocotbext_control` 이 taehyun:1 에서 1.14 s 만에 실패(감염 166)했습니다. 같은 case 는 linux-mini:19 에서 26.89 s 에 통과(감염 200)했습니다.
+- 20:22:24 에 부른 합치기가 거부했습니다. 본 records 에는 아무것도 쓰이지 않았습니다.
+  - `ERROR test_thirdparty.test_i2c_master_cocotbext_control: results differ between linux-mini, taehyun`
+- 벽시계 한도(timeout, error)로 끝난 줄은 어느 PC 에도 없습니다.
+
+## 까닭
+
+- `test/test_thirdparty.py` 는 공개 시험 라이브러리 셋(cocotbext-i2c 0.1.2, cocotbext-spi 0.6.2, cocotbext-uart 0.1.4)이 있어야 돕니다. taehyun 의 자리에는 이 셋이 없었습니다.
+- 같은 자리에서 같은 명령으로 다시 돌려도 실패(감염 166, 첫 결과와 같은 목록)했습니다(`add6_tools/dup_check_before.jsonl`). 그 시험의 로그에는 `3P SKIPPED: No module named 'cocotbext'` 와 `TypeError: object() takes no arguments` 가 있습니다(`add6_tools/first_case_log.txt`).
+- 라이브러리만 넣고(linux-mini 의 것을 바이트 그대로 옮김, 42 파일, 파일별 sha256 을 묶은 값 f77359ba…) 같은 자리에서 같은 명령을 다시 부르니 통과했고, 감염 200 의 목록이 linux-mini 의 것과 같습니다(`add6_tools/dup_check_after.jsonl`). 이 결과는 이 문서를 확정하기 전에 보았습니다.
+- 네 PC 를 확인하니 window-mini 에도 이 셋이 없었습니다. 자리 표는 `venv3p` 를 가리키지만 그 PC 에는 그 폴더가 없습니다. fpga-work 와 linux-mini 에는 처음부터 있었습니다.
+
+## 이 일이 미친 범위
+
+- 이 라이브러리를 쓰는 시험 파일은 `test_thirdparty.py` 하나이고, 기준에 든 case 는 14 개입니다. weak 에서 14 개는 모두 linux-mini 가 돌려 통과했고, 다른 PC 가 돌린 것은 위의 겹침 하나뿐입니다.
+- first, 다시 돌린 것, equiv 의 결과(pool_first_out, pool_first_joined, pool_redo_a_out, pool_redo_b_out, pool_equiv_out)와 본 records 에는 이 시험 파일의 줄이 없습니다. 그러므로 이미 센 잡힘과 살아남음은 바뀌지 않습니다.
+- 그대로 cheap 으로 갔다면 taehyun 과 window-mini 에서 이 14 case 가 변이와 상관없이 실패해, 살아남은 변이가 잡힌 것으로 잘못 셀 수 있었습니다. 겹침 검사가 그것을 막았습니다.
+
+## 처리
+
+1. 라이브러리 셋을 taehyun 과 window-mini 의 시험 환경에 넣었습니다(같은 바이트, 묶은 값 f77359ba…).
+2. 위의 실패 한 줄은 쓰지 않습니다. `pool_weak_joined/rows_not_used.jsonl` 에 남기고(`add6_tools/weak_join.py`), 첫 결과 폴더 `pool_weak_out` 은 고치지 않습니다.
+3. 그 겹침 단위를 taehyun 에서 고정된 pool 도구(`add2_tools/weak_pool.py run`)로 다시 돌립니다. 결과가 linux-mini 와 다시 다르면 합치지 않고 멈춥니다.
+4. 합치기는 덧붙임 2 의 `mut_split.py merge-pool` 그대로입니다. 나머지 1,382 줄은 첫 결과 그대로 넣습니다.
+5. cheap(과 그 뒤에 pool 로 돌리는 것)을 열기 전에, 네 PC 에서 자리 표의 환경 줄 그대로 이 셋이 불러지는지 확인합니다(`add6_tools/lib_check.sh`, 끝 줄 `LIB_CHECK_PASS`). 하나라도 안 되면 열지 않습니다.
+
+보고에는 이 거부와 첫 결과를 함께 적습니다.
+
+## 도구와 시험 (sha256)
+
+- `add6_tools/dup_check.sh` 3065ae77591ad71057e7fbffc66568eb9166368261f43fd81692be39c6d382e7
+- `add6_tools/weak_join.py` 9d1d6a772cd373aabdb9a3c1ec013ae3a20102f592509211830f8274f07e7d24
+- `add6_tools/lib_check.sh` 808d5244c42a58e77c78e7386e844bdcafeb72dcb4a033b13038e897ea55c9cc
+- `add6_tools/lib_check.txt` d449acdb6dabd8c700c6fa7c926e0bc6772a1d5da5626bb5b0297b6419f25739 (20:34:21, 네 PC 모두 LIB_OK)
+- `add6_tools/first_case_log.txt` 3347dcf61090ba4a90f2d52f17fb8c3650b6e15f8e103c01572b345757da5485
+- `add6_tools/dup_check_before.jsonl` f57146670e42a010dd47b710c14aa0b076e1c71676a922fc197f3979bf9eb133
+- `add6_tools/dup_check_after.jsonl` ec3e9ac4e75f4987e034b2f35acc0d7cd2047e153a1c89320e6746fafc8b0289
+- 합치기를 사본에서 세 경우로 시험했습니다. 새 줄이 없으면 거부(겹침 9 개), linux-mini 와 같은 줄이면 합쳐짐(1,373 줄), 감염 목록이 하나 다르면 거부입니다. 이때 쓴 새 줄은 지어낸 것입니다.
+
+## 한계
+
+- 겹침 10 개는 표본입니다. 다른 case 가 PC 의 환경 때문에 다르게 나올 수 있다는 것은 남은 1,382 줄이 모두 통과라는 사실로만 봅니다(라이브러리가 없으면 통과가 아니라 실패가 됩니다).

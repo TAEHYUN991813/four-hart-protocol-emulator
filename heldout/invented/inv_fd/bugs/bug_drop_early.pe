@@ -1,0 +1,266 @@
+; inv_fd 버스의 노드: PD 로 받은 8바이트 요청을 판정해 컴퓨터에 보고하고 다음 전송에서 ND 로 답하는 펌웨어
+; Pins: P0 = SEL, P1 = CK, P2 = PD (all from the partner), P3 = ND (pulled low or released, never driven high).
+; Hart 0 is the bus, hart 1 the computer side; core 1 is not used. A tick is 40 ns. The n-th instruction after a wait
+; acts 40n + 40 to 80 ns after the edge that ended the wait.
+.equ SEL, 0
+.equ CK, 1
+.equ PD, 2
+.equ ND, 3
+
+; times in ticks; what the text allows is in brackets
+.equ LOST_H, 0x22               ; 8743 from the SEL fall: a missing end, 350 us (300 to 400)
+.equ LOST_L, 0x27
+.equ FREE, 88                   ; from the SEL rise: ND is released, 3.7 us (3 to 4.5)
+.equ MARK, 400                  ; from there: the mark, 19.8 us after the SEL rise (6 to 40)
+.equ DROP_H, 0x5F               ; BUG: the answer is dropped 999 us after the SEL rise, 1 us too early (was 0x64)
+.equ DROP_L, 0x97
+
+; data memory
+.equ RX, 0x00                   ; the request: x, p0 to p5, check
+.equ TX, 0x08                   ; the answer frame: A, d0 to d5, check
+.equ GROUP, 0x10                ; G
+.equ MASK, 0x11                 ; M
+.equ OWN, 0x12                  ; A, and behind it the six answer bytes d0 to d5
+.equ WR, 0x19                   ; page 1 is a ring of report bytes: hart 1 has sent them up to RD,
+.equ RD, 0x1A                   ; hart 0 has written whole reports up to WR
+.equ BUSY, 0x1B                 ; 1 from the SEL fall until the request is judged: no command may be done
+.equ CMD, 0xA0                  ; the command that is coming in, up to 7 bytes
+
+; ---------------------------------------------------------------- hart 0: the bus
+        ldi   r0, 0x10
+        waite r0                ; event flag 4: hart 1 has set up the memory
+
+idle:   waitp SEL, 1            ; SEL low at power-up or behind a missing end: its rise causes nothing
+        ldi   r7, 0xFF          ; r7 = FF: no answer to send; 00: the frame in TX is the answer
+        ldi   r6, 0
+        st    r6, BUSY
+        waitp SEL, 0
+
+fall:   ldi   r6, 1             ; SEL fell; the first CK rise comes 5 us later or more
+        st    r6, BUSY
+        ldi   r5, LOST_H
+        ldi   r6, LOST_L
+        tsetr r5, r6
+        ldi   r2, 0             ; CK falls
+        ldi   r3, RX
+        ldi   r4, TX
+byte:   ld    r1, [r4]          ; 13 instructions from a CK fall to the next wait here, 18 ticks fit
+        or    r1, r7
+        addi  r4, 1
+        ldi   r6, 8
+bit:    waitp2.to CK, 1, SEL, 1
+        jz    lost              ; Z = 1: the time is over
+        jc    rise              ; C = 1: SEL is high
+        nop
+        nop
+        nop
+        nop
+        shout.lsb.od r1, ND     ; 320 to 360 ns after the CK rise (200 to 500)
+        waitp2.to CK, 0, SEL, 1
+        jz    lost
+        jc    rise
+        shin.lsb r0, PD
+        addi  r2, 1
+        djnz  r6, bit
+        st    r0, [r3]
+        addi  r3, 1
+        cmpi  r2, 64
+        jnz   byte
+        ldi   r1, 0xFF          ; behind the 64th bit: the next CK rise releases ND, further falls are only counted
+        ldi   r6, 0             ; 256 more fit, the time is over before
+        jmp   bit
+
+rise:   tset  FREE              ; SEL rose
+        twait
+        rel   ND                ; the end of an answer; without one ND is released already
+        tset  MARK
+        ld    r5, WR            ; r5: where the next report byte goes
+        cmpi  r2, 64
+        jz    whole
+        ldi   r0, 0xE2          ; a wrong number of clocks
+        stx   r0, 1:[r5]
+        addi  r5, 1
+        mov   r0, r2
+        jmp   last
+whole:  cmpi  r7, 0
+        jnz   judge
+        ldi   r0, 0xA0          ; the answer has been sent
+        stx   r0, 1:[r5]
+        addi  r5, 1
+judge:  ldi   r4, RX
+        call  sum
+        ld    r0, [r4]
+        cmp   r0, r1
+        ldi   r0, 0xE1          ; keeps Z
+        jnz   last
+
+        ld    r0, RX            ; the address x, in the order of section 3; r1 = kind
+        ldi   r1, 0
+        cmpi  r0, 0x00
+        jz    post              ; idle frame
+        ldi   r1, 3
+        cmpi  r0, 0xFF
+        jz    accept            ; broadcast
+        ldi   r1, 1
+        ld    r2, OWN
+        cmp   r0, r2
+        jz    accept            ; own
+        ldi   r1, 2
+        ld    r2, MASK
+        cmpi  r2, 0
+        jz    post              ; no group
+        ld    r3, GROUP
+        xor   r3, r0
+        and   r3, r2
+        jnz   post              ; another node
+accept: ldi   r0, 0x90
+        stx   r0, 1:[r5]
+        addi  r5, 1
+        stx   r1, 1:[r5]
+        addi  r5, 1
+        ldi   r4, RX
+        ldi   r6, 7
+copy:   ld    r0, [r4]
+        stx   r0, 1:[r5]
+        addi  r4, 1
+        addi  r5, 1
+        djnz  r6, copy
+post:   call  publish
+        cmpi  r1, 1
+        jnz   idle
+
+        ldi   r3, OWN           ; own: the answer frame, from the values that were in force at the SEL fall
+        ldi   r4, TX
+        ldi   r6, 7
+build:  ld    r0, [r3]
+        st    r0, [r4]
+        addi  r3, 1
+        addi  r4, 1
+        djnz  r6, build
+        ldi   r4, TX
+        call  sum
+        st    r1, [r4]
+        ldi   r7, 0
+        st    r7, BUSY
+        twait
+        low   ND                ; the mark
+        ldi   r5, DROP_H
+        ldi   r6, DROP_L
+        tsetr r5, r6
+        waitp.to SEL, 0
+        jnz   fall
+        rel   ND                ; nobody fetches the answer
+        ldi   r0, 0xE4
+        jmp   single
+
+lost:   rel   ND                ; a missing end
+        ldi   r0, 0xE3
+single: ld    r5, WR
+last:   stx   r0, 1:[r5]        ; the last byte of a report
+        addi  r5, 1
+        call  publish
+        jmp   idle
+
+; the reports up to r5 may go to the computer. 10 bytes stay free behind WR for the next transfer: if the computer has
+; slept so long that they are not, the new reports are dropped as a whole and the bus goes on
+publish: ld   r6, RD
+        sub   r6, r5
+        cmpi  r6, 11
+        jc    full
+        st    r5, WR
+full:   ret
+
+; r1 = the check of the seven bytes from r4 on; r4 ends at the eighth
+sum:    ldi   r1, 0
+        ldi   r6, 7
+add:    ld    r0, [r4]
+        add   r1, r0
+        jnc   nocarry
+        addi  r1, 1             ; end-around carry: the sum modulo 255, with FF for 00
+nocarry: addi r4, 1
+        djnz  r6, add
+        cmpi  r1, 0xFF
+        jnz   sumend
+        ldi   r1, 0
+sumend: ret
+
+; ---------------------------------------------------------------- hart 1: the computer
+hart1:  ldi   r0, 0
+        ldi   r1, GROUP
+        ldi   r2, 12            ; GROUP to BUSY are 00
+clear:  st    r0, [r1]
+        addi  r1, 1
+        djnz  r2, clear         ; r2 = 0 from here on: the same as RD
+        evs   4
+
+new:    ldi   r3, CMD           ; r3: where the next command byte goes
+        ldi   r4, 1             ; r4: how many are missing
+main:   ld    r1, WR
+        cmp   r1, r2
+        jnz   send              ; reports of the bus first, so none is half sent when a command is done
+        cmpi  r4, 0
+        jz    ready
+        rxb.nb r0
+        jz    main
+        st    r0, [r3]
+        addi  r4, -1
+        cmpi  r3, CMD
+        jnz   more
+        mov   r5, r0            ; r5: the first byte, which says how many follow
+        ldi   r4, 3
+        cmpi  r5, 0x01
+        jz    more
+        ldi   r4, 6
+        cmpi  r5, 0x02
+        jz    more
+        ldi   r4, 0
+more:   addi  r3, 1
+        jmp   main
+
+send:   ldx   r1, 1:[r2]
+        txb   r1
+        addi  r2, 1
+        st    r2, RD
+        jmp   main
+
+ready:  shin  r0, SEL           ; the whole command is there
+        jz    main              ; Z = 1: SEL is low
+        ld    r0, BUSY
+        cmpi  r0, 0
+        jnz   main
+        ldi   r3, CMD+1
+        cmpi  r5, 0x01
+        jz    setup
+        cmpi  r5, 0x02
+        jz    answer
+bad:    ldi   r0, 0xE5
+        txb   r0
+        txb   r5
+        jmp   new
+
+setup:  ld    r0, [r3]
+        cmpi  r0, 0x00
+        jz    bad
+        cmpi  r0, 0xFF
+        jz    bad
+        st    r0, OWN
+        addi  r3, 1
+        ld    r0, [r3]
+        st    r0, GROUP
+        addi  r3, 1
+        ld    r0, [r3]
+        st    r0, MASK
+        ldi   r0, 0x81
+        txb   r0
+        jmp   new
+
+answer: ldi   r4, OWN+1
+        ldi   r6, 6
+take:   ld    r0, [r3]
+        st    r0, [r4]
+        addi  r3, 1
+        addi  r4, 1
+        djnz  r6, take
+        ldi   r0, 0x82
+        txb   r0
+        jmp   new

@@ -5,7 +5,7 @@
 | `firmware/i2s.pe` | I2S transmitter on hart 0, as the controller (drives SCK, WS and SD): plays a buffer of stereo 16-bit frames in a loop, word length 8 or 16 bits in slots of 4 to 255 bits. I2S receiver on hart 1, as a target (takes SCK and WS from outside): word length 8 or 16 bits from any slot length, stored in a ring in the data memory. Each runs alone, or both at once (a loopback over three wires). | 298 of 512 (hart 1 starts at word 99) |
 | `firmware/i2s_frac.pe` | `i2s.pe` with the transmitter on the fractional tick generator: exact 32, 44.1 and 48 kHz, see Exact rates with the tick generator. | 305 of 512 (hart 1 starts at word 106) |
 
-Word counts are from `tools/peasm.py`. This protocol was not part of the design when the RTL was written. It uses only existing instructions (`twait` grid, `low`/`high`, `shout` for SD and for WS, `waitp`, `shin`, `ld`/`st` to the frame buffer and the data memory); the RTL is unchanged. Checked in simulation only, not on a board.
+Word counts are from `tools/peasm.py`. This protocol was not part of the design when the RTL was written. It uses only existing instructions (`twait` grid, `low`/`high`, `shout` for SD and for WS, `waitp`, `shin`, `ld`/`st` to the frame buffer and the data memory); the RTL is unchanged. Checked in simulation, and on a board as said under Limits.
 
 ## Source
 
@@ -196,7 +196,8 @@ Each control is a text change of `i2s.pe` made by the test itself when `I2S_MUTA
 - The transmitter plays at most 224 bytes (56 frames) from the load/store space `0x20` to `0xFF`. `ldx`/`stx` reach the whole 1 KB shared SRAM (docs/architecture.md; used by `nrf24.pe` and `spw_pb.pe`), so a longer buffer is allowed by the RTL but not used or tested by this firmware; the host has no command to fill SRAM pages 1 and 3 beforehand. Within this firmware, the host must update it while it plays to send more (the frame buffer with `FRAME_W`, which works while the harts run; the data memory only while both harts are stopped). The default buffer is the frame buffer, which the capture and the Ethernet receiver also write: a capture or a received frame overwrites the samples. The receiver's ring must not overlap the transmitter's buffer; the firmware does not check it.
 - The receiver keeps no count of lost words: if the host reads the ring more slowly than it fills, RCNT shows how many words were written, not which were overwritten.
 - No master clock (MCLK) output and no target-mode transmitter or controller-mode receiver.
-- Not tested: a real codec or microphone, gate-level simulation. On the board only `i2s_frac.pe`'s transmitter ran (decoded by sigrok from an ILA capture, section Exact rates); `i2s.pe` and the receiver were not.
+- Not tested: a real codec or microphone, gate-level simulation. On the board `i2s_frac.pe`'s transmitter ran (decoded by sigrok from an ILA capture, section Exact rates), and the receiver of `i2s.pe` as in the next item; the transmitter of `i2s.pe` did not.
+- On the FPGA board, on 2026-12-26, the receiver of `i2s.pe`, with its pin numbers changed, was the target of the SAI1 audio unit of an STM32G474, which made the bit clock, the word select and the data: bit clock 500 kHz, 16-bit slots, 15,625 frames/s; bit clock 1 MHz, 32-bit slots, 15,625 frames/s; bit clock 1 MHz, 16-bit slots, 31,250 frames/s; bit clock 2 MHz, 32-bit slots, 31,250 frames/s, 694,690 frames checked of 3,750,016 sent, none wrong; 3 controls with a planted error, noticed ([evidence](../evidence/board_g474_swo_i2s_c16c4d8b_20261226/summary.md)). The chip only received. The chip there is the submitted design in an FPGA, not silicon.
 
 <a id="exact-rates-with-the-tick-generator-firmwarei2s_fracpe-int6"></a>
 
