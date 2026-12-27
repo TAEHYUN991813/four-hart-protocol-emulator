@@ -1,0 +1,852 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '<home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test'
+mkdir -p sim_build/rtl
+<home>/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I<home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/../src -f sim_build/rtl/cmds.f  <home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/../src/project.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/../src/pe_core.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/../src/pe_pad.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/../src/pe_tickgen.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/../src/pe_hart_regs.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/../src/pe_ffmem.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/../src/pe_rf.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/../src/pe_shm.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/../src/pe_progmem.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/../src/pe_progmem1k.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/../src/pe_fifo.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/../src/pe_capture.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/../src/pe_hostif.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/../src/pe_pel.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/../src/pe_dly.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/../src/pe_dbg.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/../src/pe_mbist.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/../src/pe_mbist_col.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/../src/pe_pblock.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/../src/pe_pulse.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/../src/pe_frule.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/../src/pe_sym.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_n4 COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         <home>/jane_sim/bin/vvp -M <home>/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <home>/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798349787
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <home>/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_n4.power_up (1/11)
+                                                            R1, R18, R21, R22, R23 from the reset on: CK, once low, does not rise and D0..D3 are not driven low before 50 us; a bad command
+   180.00ns WARNING  py.warnings                        <home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='<home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/../firmware/inv_n4.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_n4.pe sha256=366359d246305d3a words=122 defines=0
+1917980.00ns INFO     cocotb.regression                  test_inv_n4.power_up passed
+1917980.00ns INFO     cocotb.regression                  running test_inv_n4.both_examples (2/11)
+                                                             Section 9 slot by slot, with the tables of the text; the node's drive of D0..D3 is looked at every 20 ns (R1 to R8, R12 to R14).
+9114280.00ns INFO     test                               what happened in this test:
+                                                             2590.88 us  byte 01 received by the node
+                                                             2617.88 us  byte 13 received by the node
+                                                             2639.88 us  byte 10 received by the node
+                                                             2661.88 us  byte 11 received by the node
+                                                             2683.88 us  byte 12 received by the node
+                                                             2705.88 us  byte 13 received by the node
+                                                             2727.88 us  byte 14 received by the node
+                                                             2749.88 us  byte 15 received by the node
+                                                             2771.88 us  byte 16 received by the node
+                                                             2793.88 us  byte 17 received by the node
+                                                             2815.88 us  byte 18 received by the node
+                                                             2837.88 us  byte 19 received by the node
+                                                             2859.88 us  byte 1A received by the node
+                                                             2881.88 us  byte 1B received by the node
+                                                             2903.88 us  byte 1C received by the node
+                                                             2925.88 us  byte 1D received by the node
+                                                             2947.88 us  byte 1E received by the node
+                                                             2969.88 us  byte 1F received by the node
+                                                             2991.88 us  byte 20 received by the node
+                                                             3013.88 us  byte 21 received by the node
+                                                             3035.88 us  byte 22 received by the node
+                                                             3057.88 us  byte 01 received by the node
+                                                             3079.88 us  byte 03 received by the node
+                                                             3101.88 us  byte FF received by the node
+                                                             3123.88 us  byte 80 received by the node
+                                                             3523.80 us  attempt 1: 67 slots, last falling edge 4188.80 us, bad, the partner drives nothing, window , frame 13 00 07 10 18 20 11 19 21 12 1a 22 13 1b 14 1c 15 1d 16 1e 17 1f db
+                                                             4234.28 us  attempt 2: 67 slots, last falling edge 4899.28 us, bad, the partner drives nothing, window , frame 13 00 07 10 18 20 11 19 21 12 1a 22 13 1b 14 1c 15 1d 16 1e 17 1f db
+                                                             4944.76 us  attempt 3: 67 slots, last falling edge 5609.76 us, bad, the partner drives nothing, window , frame 13 00 07 10 18 20 11 19 21 12 1a 22 13 1b 14 1c 15 1d 16 1e 17 1f db
+                                                             5655.24 us  attempt 4: 67 slots, last falling edge 6320.24 us, bad, the partner drives nothing, window , frame 13 00 07 10 18 20 11 19 21 12 1a 22 13 1b 14 1c 15 1d 16 1e 17 1f db
+                                                             6344.18 us  byte 04 at the computer
+                                                             6344.18 us  byte 11 at the computer
+                                                             6349.28 us  byte 7F received by the node
+                                                             7326.04 us  attempt 5: 35 slots, last falling edge 7671.04 us, bad, the partner drives nothing, window , frame 03 01 19 ff 80 7f fe
+                                                             7716.52 us  attempt 6: 35 slots, last falling edge 8061.52 us, bad, the partner drives nothing, window , frame 03 01 19 ff 80 7f fe
+                                                             8107.00 us  attempt 7: 35 slots, last falling edge 8452.00 us, bad, the partner drives nothing, window , frame 03 01 19 ff 80 7f fe
+                                                             8497.48 us  attempt 8: 35 slots, last falling edge 8842.48 us, bad, the partner drives nothing, window , frame 03 01 19 ff 80 7f fe
+                                                             8872.58 us  byte 04 at the computer
+                                                             8872.58 us  byte 11 at the computer
+9114280.00ns WARNING  ..Test both_examples.both_examples R7 broken at 3523.80 us: command 1 (block of 19: 10 11 12 13 14 15 16 17 ...), attempt 1, slot 45 (SUM, first slot): the text demands D3..D0 = 1100, the wires showed D3..D0 = 1011; demanded bytes 13 00 07 10 18 20 11 19 21 12 1A 22 13 1B 14 1C 15 1D 16 1E 17 1F DC; seen 13 00 07 10 18 20 11 19 21 12 1A 22 13 1B 14 1C 15 1D 16 1E 17 1F DB
+                                                         R7 broken at 4234.28 us: command 1 (block of 19: 10 11 12 13 14 15 16 17 ...), attempt 2, slot 45 (SUM, first slot): the text demands D3..D0 = 1100, the wires showed D3..D0 = 1011; demanded bytes 13 00 07 10 18 20 11 19 21 12 1A 22 13 1B 14 1C 15 1D 16 1E 17 1F DC; seen 13 00 07 10 18 20 11 19 21 12 1A 22 13 1B 14 1C 15 1D 16 1E 17 1F DB
+                                                         ... and 6 more faults of R7
+                                                         section 9 broken at 3523.80 us: attempt 1 of the examples: the text demands the frame nibbles, the window and the number of slots ([3, 1, 0, 0, 7, 0, 0, 1, 8, 1, 0, 2, 1, 1, 9, 1, 1, 2, 2, 1, 10, 1, 2, 2, 3, 1, 11, 1, 4, 1, 12, 1, 5, 1, 13, 1, 6, 1, 14, 1, 7, 1, 15, 1, 12, 13], [15, 15, 6], 51), seen ([3, 1, 0, 0, 7, 0, 0, 1, 8, 1, 0, 2, 1, 1, 9, 1, 1, 2, 2, 1, 10, 1, 2, 2, 3, 1, 11, 1, 4, 1, 12, 1, 5, 1, 13, 1, 6, 1, 14, 1, 7, 1, 15, 1, 11, 13], [], 67)
+                                                         section 9 broken at 4234.28 us: attempt 2 of the examples: the text demands the frame nibbles, the window and the number of slots ([3, 0, 1, 0, 9, 1, 15, 15, 0, 8, 15, 7, 0, 0], [15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15], 35), seen ([3, 1, 0, 0, 7, 0, 0, 1, 8, 1, 0, 2, 1, 1, 9, 1, 1, 2, 2, 1, 10, 1, 2, 2, 3, 1, 11, 1, 4, 1, 12, 1, 5, 1, 13, 1, 6, 1, 14, 1, 7, 1, 15, 1, 11, 13], [], 67)
+                                                         ... and 1 more faults of section 9
+                                                         R16 broken at 9114.28 us: the examples end with the reports 10 01 and 10 02; the computer got 11 04 11 04
+                                                         Traceback (most recent call last):
+                                                           File "<home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/test_inv_n4.py", line 108, in both_examples
+                                                             await finish(bench, pc, book, *faults)
+                                                           File "<home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/test_inv_n4.py", line 50, in finish
+                                                             compare(book, *more)
+                                                           File "<home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/test_inv_n4.py", line 44, in compare
+                                                             assert not book.faults, str(book.faults)
+                                                         AssertionError: R7 broken at 3523.80 us: command 1 (block of 19: 10 11 12 13 14 15 16 17 ...), attempt 1, slot 45 (SUM, first slot): the text demands D3..D0 = 1100, the wires showed D3..D0 = 1011; demanded bytes 13 00 07 10 18 20 11 19 21 12 1A 22 13 1B 14 1C 15 1D 16 1E 17 1F DC; seen 13 00 07 10 18 20 11 19 21 12 1A 22 13 1B 14 1C 15 1D 16 1E 17 1F DB
+                                                         R7 broken at 4234.28 us: command 1 (block of 19: 10 11 12 13 14 15 16 17 ...), attempt 2, slot 45 (SUM, first slot): the text demands D3..D0 = 1100, the wires showed D3..D0 = 1011; demanded bytes 13 00 07 10 18 20 11 19 21 12 1A 22 13 1B 14 1C 15 1D 16 1E 17 1F DC; seen 13 00 07 10 18 20 11 19 21 12 1A 22 13 1B 14 1C 15 1D 16 1E 17 1F DB
+                                                         ... and 6 more faults of R7
+                                                         section 9 broken at 3523.80 us: attempt 1 of the examples: the text demands the frame nibbles, the window and the number of slots ([3, 1, 0, 0, 7, 0, 0, 1, 8, 1, 0, 2, 1, 1, 9, 1, 1, 2, 2, 1, 10, 1, 2, 2, 3, 1, 11, 1, 4, 1, 12, 1, 5, 1, 13, 1, 6, 1, 14, 1, 7, 1, 15, 1, 12, 13], [15, 15, 6], 51), seen ([3, 1, 0, 0, 7, 0, 0, 1, 8, 1, 0, 2, 1, 1, 9, 1, 1, 2, 2, 1, 10, 1, 2, 2, 3, 1, 11, 1, 4, 1, 12, 1, 5, 1, 13, 1, 6, 1, 14, 1, 7, 1, 15, 1, 11, 13], [], 67)
+                                                         section 9 broken at 4234.28 us: attempt 2 of the examples: the text demands the frame nibbles, the window and the number of slots ([3, 0, 1, 0, 9, 1, 15, 15, 0, 8, 15, 7, 0, 0], [15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15], 35), seen ([3, 1, 0, 0, 7, 0, 0, 1, 8, 1, 0, 2, 1, 1, 9, 1, 1, 2, 2, 1, 10, 1, 2, 2, 3, 1, 11, 1, 4, 1, 12, 1, 5, 1, 13, 1, 6, 1, 14, 1, 7, 1, 15, 1, 11, 13], [], 67)
+                                                         ... and 1 more faults of section 9
+                                                         R16 broken at 9114.28 us: the examples end with the reports 10 01 and 10 02; the computer got 11 04 11 04
+9114280.00ns WARNING  cocotb.regression                  test_inv_n4.both_examples failed
+9114280.00ns INFO     cocotb.regression                  running test_inv_n4.every_window_slot (3/11)
+                                                             R9, R10, R12, R16: the right answer in each of W1 to W20. The partner changes its data as early (0.3 us) and as late (1.5 us) after the
+49835560.00ns INFO     test                               what happened in this test:
+                                                              9787.16 us  byte 01 received by the node
+                                                              9814.16 us  byte 01 received by the node
+                                                              9836.16 us  byte 00 received by the node
+                                                              9858.16 us  byte 01 received by the node
+                                                              9880.16 us  byte 01 received by the node
+                                                              9902.16 us  byte FF received by the node
+                                                              9924.16 us  byte 01 received by the node
+                                                             10720.08 us  attempt 1: 13 slots, last falling edge 10845.08 us, right, the partner drives 0x6 in W1, window 6, frame 01 00 13 00 00
+                                                             10866.46 us  byte 01 at the computer
+                                                             10866.46 us  byte 10 at the computer
+                                                             10871.56 us  byte 01 received by the node
+                                                             10890.28 us  attempt 2: 31 slots, last falling edge 11195.28 us, bad, the partner drives nothing, window , frame 01 01 06 ff ff
+                                                             10893.56 us  byte FE received by the node
+                                                             10915.56 us  byte 01 received by the node
+                                                             11240.76 us  attempt 3: 31 slots, last falling edge 11545.76 us, bad, the partner drives nothing, window , frame 01 01 06 ff ff
+                                                             11591.24 us  attempt 4: 31 slots, last falling edge 11896.24 us, bad, the partner drives nothing, window , frame 01 01 06 ff ff
+                                                             11941.72 us  attempt 5: 31 slots, last falling edge 12246.72 us, bad, the partner drives nothing, window , frame 01 01 06 ff ff
+                                                             12265.86 us  byte 04 at the computer
+                                                             12265.86 us  byte 11 at the computer
+                                                             12270.96 us  byte 02 received by the node
+                                                             12292.96 us  byte FE received by the node
+                                                             12314.96 us  byte 01 received by the node
+                                                             13252.52 us  attempt 6: 30 slots, last falling edge 13547.52 us, right, the partner drives 0x6 in W18, window FFFFFFFFFFFFFFFFF6, frame 01 00 13 fe fe
+                                                             13563.26 us  byte 01 at the computer
+                                                             13563.26 us  byte 10 at the computer
+                                                             13568.36 us  byte 01 received by the node
+                                                             13590.36 us  byte 02 received by the node
+                                                             13592.72 us  attempt 7: 33 slots, last falling edge 13917.72 us, bad, the partner drives nothing, window , frame 02 01 1a fe 01 ff
+                                                             13612.36 us  byte FF received by the node
+                                                             13634.36 us  byte FE received by the node
+                                                             13963.20 us  attempt 8: 33 slots, last falling edge 14288.20 us, bad, the partner drives nothing, window , frame 02 01 1a fe 01 ff
+                                                             14333.68 us  attempt 9: 33 slots, last falling edge 14658.68 us, bad, the partner drives nothing, window , frame 02 01 1a fe 01 ff
+                                                             14704.16 us  attempt 10: 33 slots, last falling edge 15029.16 us, bad, the partner drives nothing, window , frame 02 01 1a fe 01 ff
+                                                             15052.66 us  byte 04 at the computer
+                                                             15052.66 us  byte 11 at the computer
+                                                             15057.76 us  byte 01 received by the node
+                                                             15079.76 us  byte 02 received by the node
+                                                             15101.76 us  byte 01 received by the node
+                                                             15123.76 us  byte FF received by the node
+                                                             16034.96 us  attempt 11: 33 slots, last falling edge 16359.96 us, bad, the partner drives nothing, window , frame 02 00 0f ff fe fd
+                                                             16405.44 us  attempt 12: 33 slots, last falling edge 16730.44 us, bad, the partner drives nothing, window , frame 02 00 0f ff fe fd
+                                                             16775.92 us  attempt 13: 33 slots, last falling edge 17100.92 us, bad, the partner drives nothing, window , frame 02 00 0f ff fe fd
+                                                             17146.40 us  attempt 14: 33 slots, last falling edge 17471.40 us, bad, the partner drives nothing, window , frame 02 00 0f ff fe fd
+                                                             17494.06 us  byte 04 at the computer
+                                                             17494.06 us  byte 11 at the computer
+                                                             17499.16 us  byte 01 received by the node
+                                                             17521.16 us  byte 03 received by the node
+                                                             17543.16 us  byte FF received by the node
+                                                             17565.16 us  byte FF received by the node
+                                                             18477.20 us  attempt 15: 33 slots, last falling edge 18802.20 us, bad, the partner drives nothing, window , frame 02 01 1a 01 ff 00
+                                                             18847.68 us  attempt 16: 33 slots, last falling edge 19172.68 us, bad, the partner drives nothing, window , frame 02 01 1a 01 ff 00
+                                                             19218.16 us  attempt 17: 33 slots, last falling edge 19543.16 us, bad, the partner drives nothing, window , frame 02 01 1a 01 ff 00
+                                                             19588.64 us  attempt 18: 33 slots, last falling edge 19913.64 us, bad, the partner drives nothing, window , frame 02 01 1a 01 ff 00
+                                                             19935.46 us  byte 04 at the computer
+                                                             19935.46 us  byte 11 at the computer
+                                                             19940.56 us  byte FF received by the node
+                                                             19962.56 us  byte 01 received by the node
+                                                             19984.56 us  byte 03 received by the node
+                                                             20006.56 us  byte 55 received by the node
+                                                             20028.56 us  byte 56 received by the node
+                                                             20919.44 us  attempt 19: 35 slots, last falling edge 21264.44 us, bad, the partner drives nothing, window , frame 03 00 0c ff ff ff fd
+                                                             21309.92 us  attempt 20: 35 slots, last falling edge 21654.92 us, bad, the partner drives nothing, window , frame 03 00 0c ff ff ff fd
+                                                             21700.40 us  attempt 21: 35 slots, last falling edge 22045.40 us, bad, the partner drives nothing, window , frame 03 00 0c ff ff ff fd
+                                                             22090.88 us  attempt 22: 35 slots, last falling edge 22435.88 us, bad, the partner drives nothing, window , frame 03 00 0c ff ff ff fd
+                                                             22466.86 us  byte 04 at the computer
+                                                             22466.86 us  byte 11 at the computer
+                                                             22471.96 us  byte 55 received by the node
+                                                             22493.96 us  byte 01 received by the node
+                                                             22515.96 us  byte 04 received by the node
+                                                             22537.96 us  byte FF received by the node
+                                                             22559.96 us  byte FF received by the node
+                                                             23441.68 us  attempt 23: 35 slots, last falling edge 23786.68 us, bad, the partner drives nothing, window , frame 03 01 19 55 56 55 00
+                                                             23832.16 us  attempt 24: 35 slots, last falling edge 24177.16 us, bad, the partner drives nothing, window , frame 03 01 19 55 56 55 00
+                                                             24222.64 us  attempt 25: 35 slots, last falling edge 24567.64 us, bad, the partner drives nothing, window , frame 03 01 19 55 56 55 00
+                                                             24613.12 us  attempt 26: 35 slots, last falling edge 24958.12 us, bad, the partner drives nothing, window , frame 03 01 19 55 56 55 00
+                                                             24981.26 us  byte 04 at the computer
+                                                             24981.26 us  byte 11 at the computer
+                                                             24986.36 us  byte FF received by the node
+                                                             25008.36 us  byte FF received by the node
+                                                             25030.36 us  byte 01 received by the node
+                                                             25052.36 us  byte 05 received by the node
+                                                             25074.36 us  byte FF received by the node
+                                                             25096.36 us  byte FF received by the node
+                                                             25963.92 us  attempt 27: 37 slots, last falling edge 26328.92 us, bad, the partner drives nothing, window , frame 04 00 01 ff ff ff ff fc
+                                                             26374.40 us  attempt 28: 37 slots, last falling edge 26739.40 us, bad, the partner drives nothing, window , frame 04 00 01 ff ff ff ff fc
+                                                             26784.88 us  attempt 29: 37 slots, last falling edge 27149.88 us, bad, the partner drives nothing, window , frame 04 00 01 ff ff ff ff fc
+                                                             27195.36 us  attempt 30: 37 slots, last falling edge 27560.36 us, bad, the partner drives nothing, window , frame 04 00 01 ff ff ff ff fc
+                                                             27585.66 us  byte 04 at the computer
+                                                             27585.66 us  byte 11 at the computer
+                                                             27590.76 us  byte FF received by the node
+                                                             27612.76 us  byte FF received by the node
+                                                             27634.76 us  byte 02 received by the node
+                                                             27656.76 us  byte 01 received by the node
+                                                             27678.76 us  byte 01 received by the node
+                                                             27700.76 us  byte FF received by the node
+                                                             27722.76 us  byte 01 received by the node
+                                                             28566.16 us  attempt 31: 39 slots, last falling edge 28951.16 us, bad, the partner drives nothing, window , frame 05 01 17 ff ff ff ff 02 fe
+                                                             28996.64 us  attempt 32: 39 slots, last falling edge 29381.64 us, bad, the partner drives nothing, window , frame 05 01 17 ff ff ff ff 02 fe
+                                                             29427.12 us  attempt 33: 39 slots, last falling edge 29812.12 us, bad, the partner drives nothing, window , frame 05 01 17 ff ff ff ff 02 fe
+                                                             29857.60 us  attempt 34: 39 slots, last falling edge 30242.60 us, bad, the partner drives nothing, window , frame 05 01 17 ff ff ff ff 02 fe
+                                                             30263.06 us  byte 04 at the computer
+                                                             30263.06 us  byte 11 at the computer
+                                                             30268.16 us  byte 01 received by the node
+                                                             30290.16 us  byte FE received by the node
+                                                             30312.16 us  byte 01 received by the node
+                                                             31248.40 us  attempt 35: 31 slots, last falling edge 31553.40 us, bad, the partner drives nothing, window , frame 01 00 13 ff ff
+                                                             31598.88 us  attempt 36: 31 slots, last falling edge 31903.88 us, bad, the partner drives nothing, window , frame 01 00 13 ff ff
+                                                             31949.36 us  attempt 37: 31 slots, last falling edge 32254.36 us, bad, the partner drives nothing, window , frame 01 00 13 ff ff
+                                                             32299.84 us  attempt 38: 31 slots, last falling edge 32604.84 us, bad, the partner drives nothing, window , frame 01 00 13 ff ff
+                                                             32631.46 us  byte 04 at the computer
+                                                             32631.46 us  byte 11 at the computer
+                                                             32636.56 us  byte 02 received by the node
+                                                             32658.56 us  byte FE received by the node
+                                                             32680.56 us  byte 01 received by the node
+                                                             33610.64 us  attempt 39: 13 slots, last falling edge 33735.64 us, right, the partner drives 0x9 in W1, window 9, frame 01 01 06 fe fe
+                                                             33758.86 us  byte 01 at the computer
+                                                             33758.86 us  byte 10 at the computer
+                                                             33763.96 us  byte 01 received by the node
+                                                             33780.84 us  attempt 40: 33 slots, last falling edge 34105.84 us, bad, the partner drives nothing, window , frame 02 00 0f fe 01 ff
+                                                             33785.96 us  byte 02 received by the node
+                                                             33807.96 us  byte FF received by the node
+                                                             33829.96 us  byte FE received by the node
+                                                             34151.32 us  attempt 41: 33 slots, last falling edge 34476.32 us, bad, the partner drives nothing, window , frame 02 00 0f fe 01 ff
+                                                             34521.80 us  attempt 42: 33 slots, last falling edge 34846.80 us, bad, the partner drives nothing, window , frame 02 00 0f fe 01 ff
+                                                             34892.28 us  attempt 43: 33 slots, last falling edge 35217.28 us, bad, the partner drives nothing, window , frame 02 00 0f fe 01 ff
+                                                             35248.26 us  byte 04 at the computer
+                                                             35248.26 us  byte 11 at the computer
+                                                             35253.36 us  byte 01 received by the node
+                                                             35275.36 us  byte 02 received by the node
+                                                             35297.36 us  byte 01 received by the node
+                                                             35319.36 us  byte FF received by the node
+                                                             36223.08 us  attempt 44: 33 slots, last falling edge 36548.08 us, bad, the partner drives nothing, window , frame 02 01 1a ff fe fd
+                                                             36593.56 us  attempt 45: 33 slots, last falling edge 36918.56 us, bad, the partner drives nothing, window , frame 02 01 1a ff fe fd
+                                                             36964.04 us  attempt 46: 33 slots, last falling edge 37289.04 us, bad, the partner drives nothing, window , frame 02 01 1a ff fe fd
+                                                             37334.52 us  attempt 47: 33 slots, last falling edge 37659.52 us, bad, the partner drives nothing, window , frame 02 01 1a ff fe fd
+                                                             37689.66 us  byte 04 at the computer
+                                                             37689.66 us  byte 11 at the computer
+                                                             37694.76 us  byte 01 received by the node
+                                                             37716.76 us  byte 03 received by the node
+                                                             37738.76 us  byte FF received by the node
+                                                             37760.76 us  byte FF received by the node
+                                                             38665.32 us  attempt 48: 33 slots, last falling edge 38990.32 us, bad, the partner drives nothing, window , frame 02 00 0f 01 ff 00
+                                                             39035.80 us  attempt 49: 33 slots, last falling edge 39360.80 us, bad, the partner drives nothing, window , frame 02 00 0f 01 ff 00
+                                                             39406.28 us  attempt 50: 33 slots, last falling edge 39731.28 us, bad, the partner drives nothing, window , frame 02 00 0f 01 ff 00
+                                                             39776.76 us  attempt 51: 33 slots, last falling edge 40101.76 us, bad, the partner drives nothing, window , frame 02 00 0f 01 ff 00
+                                                             40131.06 us  byte 04 at the computer
+                                                             40131.06 us  byte 11 at the computer
+                                                             40136.16 us  byte FF received by the node
+                                                             40158.16 us  byte 01 received by the node
+                                                             40180.16 us  byte 03 received by the node
+                                                             40202.16 us  byte 55 received by the node
+                                                             40224.16 us  byte 56 received by the node
+                                                             41107.56 us  attempt 52: 35 slots, last falling edge 41452.56 us, bad, the partner drives nothing, window , frame 03 01 19 ff ff ff fd
+                                                             41498.04 us  attempt 53: 35 slots, last falling edge 41843.04 us, bad, the partner drives nothing, window , frame 03 01 19 ff ff ff fd
+                                                             41888.52 us  attempt 54: 35 slots, last falling edge 42233.52 us, bad, the partner drives nothing, window , frame 03 01 19 ff ff ff fd
+                                                             42279.00 us  attempt 55: 35 slots, last falling edge 42624.00 us, bad, the partner drives nothing, window , frame 03 01 19 ff ff ff fd
+                                                             42645.46 us  byte 04 at the computer
+                                                             42645.46 us  byte 11 at the computer
+                                                             42650.56 us  byte 55 received by the node
+                                                             42672.56 us  byte 01 received by the node
+                                                             42694.56 us  byte 04 received by the node
+                                                             42716.56 us  byte FF received by the node
+                                                             42738.56 us  byte FF received by the node
+                                                             43629.80 us  attempt 56: 35 slots, last falling edge 43974.80 us, bad, the partner drives nothing, window , frame 03 00 0c 55 56 55 00
+                                                             44020.28 us  attempt 57: 35 slots, last falling edge 44365.28 us, bad, the partner drives nothing, window , frame 03 00 0c 55 56 55 00
+                                                             44410.76 us  attempt 58: 35 slots, last falling edge 44755.76 us, bad, the partner drives nothing, window , frame 03 00 0c 55 56 55 00
+                                                             44801.24 us  attempt 59: 35 slots, last falling edge 45146.24 us, bad, the partner drives nothing, window , frame 03 00 0c 55 56 55 00
+                                                             45176.86 us  byte 04 at the computer
+                                                             45176.86 us  byte 11 at the computer
+                                                             45181.96 us  byte FF received by the node
+                                                             45203.96 us  byte FF received by the node
+                                                             45225.96 us  byte 01 received by the node
+                                                             45247.96 us  byte 05 received by the node
+                                                             45269.96 us  byte FF received by the node
+                                                             45291.96 us  byte FF received by the node
+                                                             46152.04 us  attempt 60: 37 slots, last falling edge 46517.04 us, bad, the partner drives nothing, window , frame 04 01 14 ff ff ff ff fc
+                                                             46562.52 us  attempt 61: 37 slots, last falling edge 46927.52 us, bad, the partner drives nothing, window , frame 04 01 14 ff ff ff ff fc
+                                                             46973.00 us  attempt 62: 37 slots, last falling edge 47338.00 us, bad, the partner drives nothing, window , frame 04 01 14 ff ff ff ff fc
+                                                             47383.48 us  attempt 63: 37 slots, last falling edge 47748.48 us, bad, the partner drives nothing, window , frame 04 01 14 ff ff ff ff fc
+                                                             47764.26 us  byte 04 at the computer
+                                                             47764.26 us  byte 11 at the computer
+                                                             47786.36 us  byte FF received by the node
+                                                             47808.36 us  byte FF received by the node
+                                                             47830.36 us  byte 02 received by the node
+                                                             47852.36 us  byte 01 received by the node
+                                                             47874.36 us  byte 01 received by the node
+                                                             47896.36 us  byte 00 received by the node
+                                                             48754.28 us  attempt 64: 39 slots, last falling edge 49139.28 us, bad, the partner drives nothing, window , frame 05 00 02 ff ff ff ff 02 fe
+                                                             49184.76 us  attempt 65: 39 slots, last falling edge 49569.76 us, bad, the partner drives nothing, window , frame 05 00 02 ff ff ff ff 02 fe
+                                                             49615.24 us  attempt 66: 22 slots, last falling edge 49830.24 us, bad, the partner drives nothing, window , frame 05 00 02 ff ff ff ff 02 fe
+49835560.00ns WARNING  ..ry_window_slot.every_window_slot R7 broken at 10890.28 us: command 2 (block of 1: FF), attempt 1, slot 9 (SUM, first slot): the text demands D3..D0 = 0000, the wires showed D3..D0 = 1111; demanded bytes 01 01 06 FF 00; seen 01 01 06 FF FF
+                                                          R7 broken at 11240.76 us: command 2 (block of 1: FF), attempt 2, slot 9 (SUM, first slot): the text demands D3..D0 = 0000, the wires showed D3..D0 = 1111; demanded bytes 01 01 06 FF 00; seen 01 01 06 FF FF
+                                                          ... and 61 more faults of R7
+                                                          R14 broken at 49830.24 us: command 19 (block of 5: FF FF FF FF 02): attempt 3 failed (the frame was not good, so there was no answer: SUM is FE, not 02), so the same frame must start again 30 to 100 us after its last falling edge at 49830.24 us; it did not, and the report of the node was missing
+                                                          R17 broken at 49835.56 us: command 19 (block of 5: FF FF FF FF 02): the report 11 04 must be sent, within 500 us (R23) of the last falling edge of CK of the deciding attempt at 49830.24 us; the computer had nothing of it when the test ended at 49835.56 us
+                                                          Traceback (most recent call last):
+                                                            File "<home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/test_inv_n4.py", line 128, in every_window_slot
+                                                              await finish(bench, pc, book)
+                                                            File "<home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/test_inv_n4.py", line 50, in finish
+                                                              compare(book, *more)
+                                                            File "<home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/test_inv_n4.py", line 44, in compare
+                                                              assert not book.faults, str(book.faults)
+                                                          AssertionError: R7 broken at 10890.28 us: command 2 (block of 1: FF), attempt 1, slot 9 (SUM, first slot): the text demands D3..D0 = 0000, the wires showed D3..D0 = 1111; demanded bytes 01 01 06 FF 00; seen 01 01 06 FF FF
+                                                          R7 broken at 11240.76 us: command 2 (block of 1: FF), attempt 2, slot 9 (SUM, first slot): the text demands D3..D0 = 0000, the wires showed D3..D0 = 1111; demanded bytes 01 01 06 FF 00; seen 01 01 06 FF FF
+                                                          ... and 61 more faults of R7
+                                                          R14 broken at 49830.24 us: command 19 (block of 5: FF FF FF FF 02): attempt 3 failed (the frame was not good, so there was no answer: SUM is FE, not 02), so the same frame must start again 30 to 100 us after its last falling edge at 49830.24 us; it did not, and the report of the node was missing
+                                                          R17 broken at 49835.56 us: command 19 (block of 5: FF FF FF FF 02): the report 11 04 must be sent, within 500 us (R23) of the last falling edge of CK of the deciding attempt at 49830.24 us; the computer had nothing of it when the test ended at 49835.56 us
+49835560.00ns WARNING  cocotb.regression                  test_inv_n4.every_window_slot failed
+49835560.00ns INFO     cocotb.regression                  running test_inv_n4.every_wrong_nibble (4/11)
+                                                              R10, R11, R12, R14, R16: for each value of SEQ all 14 nibbles that are neither 0xF nor the right answer; each of them fails its attempt
+58418740.00ns INFO     cocotb.regression                  test_inv_n4.every_wrong_nibble passed
+58418740.00ns INFO     cocotb.regression                  running test_inv_n4.giving_up (5/11)
+                                                              R13, R14, R15, R17, R18, R19: four attempts without an answer, and four with wrong nibbles, the last of them in W20. After each of the two
+65075340.00ns INFO     cocotb.regression                  test_inv_n4.giving_up passed
+65075340.00ns INFO     cocotb.regression                  running test_inv_n4.faulty_partner (6/11)
+                                                              Section 4: "If a partner breaks these rules, the node still ignores the turn slot, everything after the first window value other than
+69747540.00ns INFO     cocotb.regression                  test_inv_n4.faulty_partner passed
+69747540.00ns INFO     cocotb.regression                  running test_inv_n4.block_lengths (7/11)
+                                                              R4, R5, R6, R7, R8, R22: the ends of the range of N one after the other, and tables whose last row is full, one byte long or one byte short
+90575140.01ns INFO     test                               what happened in this test:
+                                                             70432.64 us  byte 01 received by the node
+                                                             70437.64 us  byte 40 received by the node
+                                                             70442.64 us  byte C3 received by the node
+                                                             70447.64 us  byte FA received by the node
+                                                             70486.84 us  byte D2 received by the node
+                                                             70491.84 us  byte 29 received by the node
+                                                             70496.84 us  byte 55 received by the node
+                                                             70501.84 us  byte DB received by the node
+                                                             70536.04 us  byte A6 received by the node
+                                                             70541.04 us  byte 56 received by the node
+                                                             70546.04 us  byte A2 received by the node
+                                                             70551.04 us  byte 7C received by the node
+                                                             70585.24 us  byte DE received by the node
+                                                             70590.24 us  byte 8C received by the node
+                                                             70595.24 us  byte 3C received by the node
+                                                             70600.24 us  byte FB received by the node
+                                                             70634.44 us  byte 72 received by the node
+                                                             70639.44 us  byte 7E received by the node
+                                                             70644.44 us  byte 53 received by the node
+                                                             70649.44 us  byte 51 received by the node
+                                                             70683.64 us  byte D9 received by the node
+                                                             70688.64 us  byte 1B received by the node
+                                                             70693.64 us  byte D7 received by the node
+                                                             70698.64 us  byte DA received by the node
+                                                             70732.84 us  byte AB received by the node
+                                                             70737.84 us  byte 13 received by the node
+                                                             70742.84 us  byte 3E received by the node
+                                                             70747.84 us  byte 9F received by the node
+                                                             70782.04 us  byte 2F received by the node
+                                                             70787.04 us  byte 6A received by the node
+                                                             70792.04 us  byte 39 received by the node
+                                                             70797.04 us  byte BC received by the node
+                                                             70831.24 us  byte A4 received by the node
+                                                             70836.24 us  byte C7 received by the node
+                                                             70841.24 us  byte AC received by the node
+                                                             70846.24 us  byte 27 received by the node
+                                                             70880.44 us  byte 26 received by the node
+                                                             70885.44 us  byte 01 received by the node
+                                                             70890.44 us  byte 63 received by the node
+                                                             70895.44 us  byte C9 received by the node
+                                                             70929.64 us  byte 4E received by the node
+                                                             70934.64 us  byte 75 received by the node
+                                                             70939.64 us  byte 8E received by the node
+                                                             70944.64 us  byte EA received by the node
+                                                             70978.84 us  byte 5F received by the node
+                                                             70983.84 us  byte B9 received by the node
+                                                             70988.84 us  byte B0 received by the node
+                                                             70993.84 us  byte 78 received by the node
+                                                             71028.04 us  byte E9 received by the node
+                                                             71033.04 us  byte 34 received by the node
+                                                             71038.04 us  byte EF received by the node
+                                                             71043.04 us  byte 86 received by the node
+                                                             71077.24 us  byte B1 received by the node
+                                                             71082.24 us  byte C8 received by the node
+                                                             71087.24 us  byte 41 received by the node
+                                                             71092.24 us  byte BF received by the node
+                                                             71126.44 us  byte 18 received by the node
+                                                             71131.44 us  byte 96 received by the node
+                                                             71136.44 us  byte 24 received by the node
+                                                             71141.44 us  byte CA received by the node
+                                                             71175.64 us  byte 4B received by the node
+                                                             71180.64 us  byte CF received by the node
+                                                             71185.64 us  byte 2E received by the node
+                                                             71190.64 us  byte 3F received by the node
+                                                             71224.84 us  byte A7 received by the node
+                                                             71229.84 us  byte 97 received by the node
+                                                             71264.04 us  byte 01 received by the node
+                                                             71269.04 us  byte 01 received by the node
+                                                             71274.04 us  byte 8E received by the node
+                                                             71308.24 us  byte 01 received by the node
+                                                             71353.36 us  attempt 1: 157 slots, last falling edge 72918.36 us, bad, the partner drives nothing, window , frame 40 00 03 c3 a2 53 3e ac 8e ef 24 fa 7c 51 9f 27 ea 86 ca d2 de d9 2f 26 5f b1 4b 29 8c 1b 6a 01 b9 c8 cf 55 3c d7 39 63 b0 41 2e db fb da bc c9 78 bf 3f a6 72 ab a4 4e e9 18 a7 56 7e 13 c7 75 34 96 97 7d
+                                                             72963.84 us  attempt 2: 157 slots, last falling edge 74528.84 us, bad, the partner drives nothing, window , frame 40 00 03 c3 a2 53 3e ac 8e ef 24 fa 7c 51 9f 27 ea 86 ca d2 de d9 2f 26 5f b1 4b 29 8c 1b 6a 01 b9 c8 cf 55 3c d7 39 63 b0 41 2e db fb da bc c9 78 bf 3f a6 72 ab a4 4e e9 18 a7 56 7e 13 c7 75 34 96 97 7d
+                                                             74574.32 us  attempt 3: 157 slots, last falling edge 76139.32 us, bad, the partner drives nothing, window , frame 40 00 03 c3 a2 53 3e ac 8e ef 24 fa 7c 51 9f 27 ea 86 ca d2 de d9 2f 26 5f b1 4b 29 8c 1b 6a 01 b9 c8 cf 55 3c d7 39 63 b0 41 2e db fb da bc c9 78 bf 3f a6 72 ab a4 4e e9 18 a7 56 7e 13 c7 75 34 96 97 7d
+                                                             76184.80 us  attempt 4: 157 slots, last falling edge 77749.80 us, bad, the partner drives nothing, window , frame 40 00 03 c3 a2 53 3e ac 8e ef 24 fa 7c 51 9f 27 ea 86 ca d2 de d9 2f 26 5f b1 4b 29 8c 1b 6a 01 b9 c8 cf 55 3c d7 39 63 b0 41 2e db fb da bc c9 78 bf 3f a6 72 ab a4 4e e9 18 a7 56 7e 13 c7 75 34 96 97 7d
+                                                             77766.44 us  byte 2F received by the node
+                                                             77771.44 us  byte 12 received by the node
+                                                             77776.44 us  byte 7C received by the node
+                                                             77800.74 us  byte 04 at the computer
+                                                             77800.74 us  byte 11 at the computer
+                                                             78755.60 us  attempt 5: 13 slots, last falling edge 78880.60 us, right, the partner drives 0x9 in W1, window 9, frame 01 01 06 8e 8e
+                                                             78898.44 us  byte CC received by the node
+                                                             78903.44 us  byte 48 received by the node
+                                                             78908.44 us  byte 09 received by the node
+                                                             78913.44 us  byte BD received by the node
+                                                             78937.74 us  byte 01 at the computer
+                                                             78937.74 us  byte 10 at the computer
+                                                             78955.04 us  byte 07 received by the node
+                                                             78960.04 us  byte 89 received by the node
+                                                             78965.04 us  byte BB received by the node
+                                                             78970.04 us  byte 63 received by the node
+                                                             79004.24 us  byte 05 received by the node
+                                                             79009.24 us  byte 81 received by the node
+                                                             79014.24 us  byte 56 received by the node
+                                                             79019.24 us  byte 1C received by the node
+                                                             79053.44 us  byte 0D received by the node
+                                                             79058.44 us  byte 68 received by the node
+                                                             79063.44 us  byte 5B received by the node
+                                                             79068.44 us  byte EF received by the node
+                                                             79102.64 us  byte 14 received by the node
+                                                             79107.64 us  byte 1D received by the node
+                                                             79112.64 us  byte 35 received by the node
+                                                             79117.64 us  byte 73 received by the node
+                                                             79151.84 us  byte B7 received by the node
+                                                             79156.84 us  byte 22 received by the node
+                                                             79161.84 us  byte C4 received by the node
+                                                             79166.84 us  byte F8 received by the node
+                                                             79201.04 us  byte A4 received by the node
+                                                             79206.04 us  byte 82 received by the node
+                                                             79211.04 us  byte 55 received by the node
+                                                             79216.04 us  byte 2D received by the node
+                                                             79250.24 us  byte 72 received by the node
+                                                             79255.24 us  byte FB received by the node
+                                                             79260.24 us  byte E9 received by the node
+                                                             79265.24 us  byte ED received by the node
+                                                             79299.44 us  byte 58 received by the node
+                                                             79304.44 us  byte 80 received by the node
+                                                             79309.44 us  byte 60 received by the node
+                                                             79314.44 us  byte 9A received by the node
+                                                             79348.64 us  byte DB received by the node
+                                                             79353.64 us  byte 7A received by the node
+                                                             79358.64 us  byte A6 received by the node
+                                                             79363.64 us  byte 37 received by the node
+                                                             79397.84 us  byte 11 received by the node
+                                                             79402.84 us  byte E4 received by the node
+                                                             79407.84 us  byte 87 received by the node
+                                                             79412.84 us  byte 8E received by the node
+                                                             79447.04 us  byte 17 received by the node
+                                                             79469.84 us  attempt 6: 123 slots, last falling edge 80694.84 us, bad, the partner drives nothing, window , frame 2f 00 10 12 bb 5b c4 e9 a6 7c 63 ef f8 ed 37 cc 05 14 a4 58 11 48 81 1d 82 80 e4 09 56 35 55 60 87 bd 1c 73 2d 9a 8e 07 0d b7 72 db 17 89 68 22 fb 7a 4b
+                                                             79481.24 us  byte 01 received by the node
+                                                             79486.24 us  byte 08 received by the node
+                                                             79491.24 us  byte 5B received by the node
+                                                             79496.24 us  byte 29 received by the node
+                                                             80740.32 us  attempt 7: 123 slots, last falling edge 81965.32 us, bad, the partner drives nothing, window , frame 2f 00 10 12 bb 5b c4 e9 a6 7c 63 ef f8 ed 37 cc 05 14 a4 58 11 48 81 1d 82 80 e4 09 56 35 55 60 87 bd 1c 73 2d 9a 8e 07 0d b7 72 db 17 89 68 22 fb 7a 4b
+                                                             82010.80 us  attempt 8: 123 slots, last falling edge 83235.80 us, bad, the partner drives nothing, window , frame 2f 00 10 12 bb 5b c4 e9 a6 7c 63 ef f8 ed 37 cc 05 14 a4 58 11 48 81 1d 82 80 e4 09 56 35 55 60 87 bd 1c 73 2d 9a 8e 07 0d b7 72 db 17 89 68 22 fb 7a 4b
+                                                             83281.28 us  attempt 9: 123 slots, last falling edge 84506.28 us, bad, the partner drives nothing, window , frame 2f 00 10 12 bb 5b c4 e9 a6 7c 63 ef f8 ed 37 cc 05 14 a4 58 11 48 81 1d 82 80 e4 09 56 35 55 60 87 bd 1c 73 2d 9a 8e 07 0d b7 72 db 17 89 68 22 fb 7a 4b
+                                                             84523.64 us  byte 0A received by the node
+                                                             84528.64 us  byte 13 received by the node
+                                                             84533.64 us  byte EE received by the node
+                                                             84538.64 us  byte 05 received by the node
+                                                             84562.94 us  byte 04 at the computer
+                                                             84562.94 us  byte 11 at the computer
+                                                             84580.24 us  byte 2F received by the node
+                                                             84585.24 us  byte 20 received by the node
+                                                             84619.44 us  byte 01 received by the node
+                                                             84624.44 us  byte 09 received by the node
+                                                             84629.44 us  byte 5E received by the node
+                                                             84634.44 us  byte AD received by the node
+                                                             85512.08 us  attempt 10: 45 slots, last falling edge 85957.08 us, bad, the partner drives nothing, window , frame 08 01 13 5b 29 0a 13 ee 05 2f 20 e3
+                                                             86002.56 us  attempt 11: 45 slots, last falling edge 86447.56 us, bad, the partner drives nothing, window , frame 08 01 13 5b 29 0a 13 ee 05 2f 20 e3
+                                                             86493.04 us  attempt 12: 45 slots, last falling edge 86938.04 us, bad, the partner drives nothing, window , frame 08 01 13 5b 29 0a 13 ee 05 2f 20 e3
+                                                             86983.52 us  attempt 13: 45 slots, last falling edge 87428.52 us, bad, the partner drives nothing, window , frame 08 01 13 5b 29 0a 13 ee 05 2f 20 e3
+                                                             87442.64 us  byte 6E received by the node
+                                                             87447.64 us  byte F9 received by the node
+                                                             87452.64 us  byte 71 received by the node
+                                                             87457.64 us  byte 52 received by the node
+                                                             87481.94 us  byte 04 at the computer
+                                                             87481.94 us  byte 11 at the computer
+                                                             87499.24 us  byte E3 received by the node
+                                                             87504.24 us  byte AB received by the node
+                                                             87509.24 us  byte 70 received by the node
+                                                             88434.32 us  attempt 14: 47 slots, last falling edge 88899.32 us, bad, the partner drives nothing, window , frame 09 00 05 5e 70 ad 6e f9 71 52 e3 ab 33
+                                                             88944.80 us  attempt 15: 47 slots, last falling edge 89409.80 us, bad, the partner drives nothing, window , frame 09 00 05 5e 70 ad 6e f9 71 52 e3 ab 33
+                                                             89455.28 us  attempt 16: 47 slots, last falling edge 89920.28 us, bad, the partner drives nothing, window , frame 09 00 05 5e 70 ad 6e f9 71 52 e3 ab 33
+                                                             89965.76 us  attempt 17: 47 slots, last falling edge 90430.76 us, bad, the partner drives nothing, window , frame 09 00 05 5e 70 ad 6e f9 71 52 e3 ab 33
+                                                             90452.54 us  byte 04 at the computer
+                                                             90452.54 us  byte 11 at the computer
+90575140.01ns WARNING  ..Test block_lengths.block_lengths R7 broken at 71353.36 us: command 1 (block of 64: C3 FA D2 29 55 DB A6 56 ...), attempt 1, slot 135 (SUM, first slot): the text demands D3..D0 = 1110, the wires showed D3..D0 = 1101; demanded bytes 40 00 03 C3 A2 53 3E AC 8E EF 24 FA 7C 51 9F 27 EA 86 CA D2 DE D9 2F 26 5F B1 4B 29 8C 1B 6A 01 B9 C8 CF 55 3C D7 39 63 B0 41 2E DB FB DA BC C9 78 BF 3F A6 72 AB A4 4E E9 18 A7 56 7E 13 C7 75 34 96 97 9E; seen 40 00 03 C3 A2 53 3E AC 8E EF 24 FA 7C 51 9F 27 EA 86 CA D2 DE D9 2F 26 5F B1 4B 29 8C 1B 6A 01 B9 C8 CF 55 3C D7 39 63 B0 41 2E DB FB DA BC C9 78 BF 3F A6 72 AB A4 4E E9 18 A7 56 7E 13 C7 75 34 96 97 7D
+                                                          R7 broken at 72963.84 us: command 1 (block of 64: C3 FA D2 29 55 DB A6 56 ...), attempt 2, slot 135 (SUM, first slot): the text demands D3..D0 = 1110, the wires showed D3..D0 = 1101; demanded bytes 40 00 03 C3 A2 53 3E AC 8E EF 24 FA 7C 51 9F 27 EA 86 CA D2 DE D9 2F 26 5F B1 4B 29 8C 1B 6A 01 B9 C8 CF 55 3C D7 39 63 B0 41 2E DB FB DA BC C9 78 BF 3F A6 72 AB A4 4E E9 18 A7 56 7E 13 C7 75 34 96 97 9E; seen 40 00 03 C3 A2 53 3E AC 8E EF 24 FA 7C 51 9F 27 EA 86 CA D2 DE D9 2F 26 5F B1 4B 29 8C 1B 6A 01 B9 C8 CF 55 3C D7 39 63 B0 41 2E DB FB DA BC C9 78 BF 3F A6 72 AB A4 4E E9 18 A7 56 7E 13 C7 75 34 96 97 7D
+                                                          ... and 14 more faults of R7
+                                                          Traceback (most recent call last):
+                                                            File "<home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/test_inv_n4.py", line 209, in block_lengths
+                                                              await finish(bench, pc, book)
+                                                            File "<home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/test_inv_n4.py", line 50, in finish
+                                                              compare(book, *more)
+                                                            File "<home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/test_inv_n4.py", line 44, in compare
+                                                              assert not book.faults, str(book.faults)
+                                                          AssertionError: R7 broken at 71353.36 us: command 1 (block of 64: C3 FA D2 29 55 DB A6 56 ...), attempt 1, slot 135 (SUM, first slot): the text demands D3..D0 = 1110, the wires showed D3..D0 = 1101; demanded bytes 40 00 03 C3 A2 53 3E AC 8E EF 24 FA 7C 51 9F 27 EA 86 CA D2 DE D9 2F 26 5F B1 4B 29 8C 1B 6A 01 B9 C8 CF 55 3C D7 39 63 B0 41 2E DB FB DA BC C9 78 BF 3F A6 72 AB A4 4E E9 18 A7 56 7E 13 C7 75 34 96 97 9E; seen 40 00 03 C3 A2 53 3E AC 8E EF 24 FA 7C 51 9F 27 EA 86 CA D2 DE D9 2F 26 5F B1 4B 29 8C 1B 6A 01 B9 C8 CF 55 3C D7 39 63 B0 41 2E DB FB DA BC C9 78 BF 3F A6 72 AB A4 4E E9 18 A7 56 7E 13 C7 75 34 96 97 7D
+                                                          R7 broken at 72963.84 us: command 1 (block of 64: C3 FA D2 29 55 DB A6 56 ...), attempt 2, slot 135 (SUM, first slot): the text demands D3..D0 = 1110, the wires showed D3..D0 = 1101; demanded bytes 40 00 03 C3 A2 53 3E AC 8E EF 24 FA 7C 51 9F 27 EA 86 CA D2 DE D9 2F 26 5F B1 4B 29 8C 1B 6A 01 B9 C8 CF 55 3C D7 39 63 B0 41 2E DB FB DA BC C9 78 BF 3F A6 72 AB A4 4E E9 18 A7 56 7E 13 C7 75 34 96 97 9E; seen 40 00 03 C3 A2 53 3E AC 8E EF 24 FA 7C 51 9F 27 EA 86 CA D2 DE D9 2F 26 5F B1 4B 29 8C 1B 6A 01 B9 C8 CF 55 3C D7 39 63 B0 41 2E DB FB DA BC C9 78 BF 3F A6 72 AB A4 4E E9 18 A7 56 7E 13 C7 75 34 96 97 7D
+                                                          ... and 14 more faults of R7
+90575140.01ns WARNING  cocotb.regression                  test_inv_n4.block_lengths failed
+90575140.01ns INFO     cocotb.regression                  running test_inv_n4.bad_commands (8/11)
+                                                              R18, R20, R21, R23: first bytes that differ from 0x01 in one bit, report codes and the ends of the range; N = 0, 65 and above up to 255. Each is
+93257720.01ns INFO     cocotb.regression                  test_inv_n4.bad_commands passed
+93257720.01ns INFO     cocotb.regression                  running test_inv_n4.slow_computer (9/11)
+                                                              Section 7, R1, R17, R22, R23: the node waits for missing bytes without limit, starts nothing before the last one, and sends the report of
+100831100.01ns INFO     test                               what happened in this test:
+                                                              93930.62 us  byte 01 received by the node
+                                                              93957.62 us  byte 01 received by the node
+                                                              93979.62 us  byte D2 received by the node
+                                                              94001.62 us  byte 01 received by the node
+                                                              94023.62 us  byte 02 received by the node
+                                                              94045.62 us  byte C3 received by the node
+                                                              94863.54 us  attempt 1: 13 slots, last falling edge 94988.54 us, wrong, the partner drives 0x9 in W1, window 9, frame 01 00 13 d2 d2
+                                                              95033.74 us  attempt 2: 13 slots, last falling edge 95158.74 us, wrong, the partner drives 0x0 in W1, window 0, frame 01 00 13 d2 d2
+                                                              95203.94 us  attempt 3: 13 slots, last falling edge 95328.94 us, wrong, the partner drives 0xE in W1, window E, frame 01 00 13 d2 d2
+                                                              95374.14 us  attempt 4: 13 slots, last falling edge 95499.14 us, wrong, the partner drives 0x7 in W1, window 7, frame 01 00 13 d2 d2
+                                                              95522.92 us  byte 04 at the computer
+                                                              95522.92 us  byte 11 at the computer
+                                                              96910.02 us  byte 3C received by the node
+                                                              96919.54 us  attempt 5: 33 slots, last falling edge 97244.54 us, bad, the partner drives nothing, window , frame 02 01 1a c3 3c ff
+                                                              97290.02 us  attempt 6: 33 slots, last falling edge 97615.02 us, bad, the partner drives nothing, window , frame 02 01 1a c3 3c ff
+                                                              97660.50 us  attempt 7: 33 slots, last falling edge 97985.50 us, bad, the partner drives nothing, window , frame 02 01 1a c3 3c ff
+                                                              98030.98 us  attempt 8: 33 slots, last falling edge 98355.98 us, bad, the partner drives nothing, window , frame 02 01 1a c3 3c ff
+                                                              98387.32 us  byte 04 at the computer
+                                                              98387.32 us  byte 11 at the computer
+                                                              98409.42 us  byte 01 received by the node
+                                                              99506.42 us  byte 00 received by the node
+                                                              99534.72 us  byte 00 at the computer
+                                                              99534.72 us  byte 1F at the computer
+                                                              99551.72 us  the computer stops until 100466.10 us
+                                                              99569.02 us  byte 01 received by the node
+                                                              99574.02 us  byte 01 received by the node
+                                                              99579.02 us  byte 77 received by the node
+                                                              99588.10 us  attempt 9: 13 slots, last falling edge 99713.10 us, right, the partner drives 0x6 in W1, window 6, frame 01 00 13 77 77
+                                                              99751.20 us  byte 5E received by the node
+                                                              99756.20 us  byte 01 received by the node
+                                                              99761.20 us  byte 00 received by the node
+                                                              99766.20 us  byte A5 received by the node
+                                                             100495.28 us  byte 01 at the computer
+                                                             100495.28 us  byte 10 at the computer
+                                                             100495.28 us  byte 1F at the computer
+                                                             100495.28 us  byte 5E at the computer
+                                                             100500.38 us  byte 01 received by the node
+                                                             100529.48 us  byte 00 at the computer
+                                                             100529.48 us  byte 1F at the computer
+                                                             100529.48 us  byte 1F at the computer
+                                                             100529.48 us  byte A5 at the computer
+                                                             100534.58 us  byte 01 received by the node
+                                                             100556.58 us  byte 88 received by the node
+                                                             100565.66 us  attempt 10: 13 slots, last falling edge 100690.66 us, right, the partner drives 0x9 in W1, window 9, frame 01 01 06 88 88
+                                                             100710.88 us  byte 01 at the computer
+                                                             100710.88 us  byte 10 at the computer
+100831100.01ns WARNING  ..Test slow_computer.slow_computer R7 broken at 96919.54 us: command 2 (block of 2: C3 3C), attempt 1, slot 11 (SUM, first slot): the text demands D3..D0 = 0000, the wires showed D3..D0 = 1111; demanded bytes 02 01 1A C3 3C 00; seen 02 01 1A C3 3C FF
+                                                           R7 broken at 97290.02 us: command 2 (block of 2: C3 3C), attempt 2, slot 11 (SUM, first slot): the text demands D3..D0 = 0000, the wires showed D3..D0 = 1111; demanded bytes 02 01 1A C3 3C 00; seen 02 01 1A C3 3C FF
+                                                           ... and 2 more faults of R7
+                                                           Traceback (most recent call last):
+                                                             File "<home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/test_inv_n4.py", line 261, in slow_computer
+                                                               await finish(bench, pc, book)
+                                                             File "<home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/test_inv_n4.py", line 50, in finish
+                                                               compare(book, *more)
+                                                             File "<home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/test_inv_n4.py", line 44, in compare
+                                                               assert not book.faults, str(book.faults)
+                                                           AssertionError: R7 broken at 96919.54 us: command 2 (block of 2: C3 3C), attempt 1, slot 11 (SUM, first slot): the text demands D3..D0 = 0000, the wires showed D3..D0 = 1111; demanded bytes 02 01 1A C3 3C 00; seen 02 01 1A C3 3C FF
+                                                           R7 broken at 97290.02 us: command 2 (block of 2: C3 3C), attempt 2, slot 11 (SUM, first slot): the text demands D3..D0 = 0000, the wires showed D3..D0 = 1111; demanded bytes 02 01 1A C3 3C 00; seen 02 01 1A C3 3C FF
+                                                           ... and 2 more faults of R7
+100831100.01ns WARNING  cocotb.regression                  test_inv_n4.slow_computer failed
+100831100.01ns INFO     cocotb.regression                  running test_inv_n4.start_and_report_times (10/11)
+                                                               R19, R22, R23 and section 7: a report is sent after its cause, the falling edge of the closing slot, not as soon as the answer is known; and E is the
+108389280.01ns INFO     cocotb.regression                  test_inv_n4.start_and_report_times passed
+108389280.01ns INFO     cocotb.regression                  running test_inv_n4.random_talk (11/11)
+                                                               All statements together: 20 blocks with random contents (fixed seed), some of them with failed attempts of every kind, sent early, late or
+145557640.01ns INFO     test                               what happened in this test:
+                                                             109138.38 us  byte 01 received by the node
+                                                             109143.38 us  byte 0C received by the node
+                                                             109148.38 us  byte 95 received by the node
+                                                             109153.38 us  byte A1 received by the node
+                                                             109187.58 us  byte 3F received by the node
+                                                             109192.58 us  byte 93 received by the node
+                                                             109197.58 us  byte D5 received by the node
+                                                             109202.58 us  byte B5 received by the node
+                                                             109236.78 us  byte 1C received by the node
+                                                             109241.78 us  byte 15 received by the node
+                                                             109246.78 us  byte 54 received by the node
+                                                             109251.78 us  byte 98 received by the node
+                                                             109285.98 us  byte 95 received by the node
+                                                             109290.98 us  byte 18 received by the node
+                                                             109325.18 us  byte 01 received by the node
+                                                             109330.18 us  byte 07 received by the node
+                                                             109335.18 us  byte 35 received by the node
+                                                             109340.18 us  byte 83 received by the node
+                                                             109995.10 us  attempt 1: 53 slots, last falling edge 110520.10 us, bad, the partner drives nothing, window , frame 0c 00 17 95 54 a1 98 3f 95 93 18 d5 b5 1c 15 5c
+                                                             110565.58 us  attempt 2: 53 slots, last falling edge 111090.58 us, bad, the partner drives nothing, window , frame 0c 00 17 95 54 a1 98 3f 95 93 18 d5 b5 1c 15 5c
+                                                             111136.06 us  attempt 3: 53 slots, last falling edge 111661.06 us, bad, the partner drives nothing, window , frame 0c 00 17 95 54 a1 98 3f 95 93 18 d5 b5 1c 15 5c
+                                                             111706.54 us  attempt 4: 53 slots, last falling edge 112231.54 us, bad, the partner drives nothing, window , frame 0c 00 17 95 54 a1 98 3f 95 93 18 d5 b5 1c 15 5c
+                                                             112255.28 us  byte 04 at the computer
+                                                             112255.28 us  byte 11 at the computer
+                                                             112272.58 us  byte 02 received by the node
+                                                             112277.58 us  byte 26 received by the node
+                                                             112282.58 us  byte 58 received by the node
+                                                             112287.58 us  byte E3 received by the node
+                                                             112321.78 us  byte 9E received by the node
+                                                             112343.78 us  byte 01 received by the node
+                                                             112365.78 us  byte CE received by the node
+                                                             112387.78 us  byte 01 received by the node
+                                                             112409.78 us  byte 01 received by the node
+                                                             113237.34 us  attempt 5: 43 slots, last falling edge 113662.34 us, bad, the partner drives nothing, window , frame 07 01 08 35 83 02 26 58 e3 9e b9
+                                                             113707.82 us  attempt 6: 43 slots, last falling edge 114132.82 us, bad, the partner drives nothing, window , frame 07 01 08 35 83 02 26 58 e3 9e b9
+                                                             114178.30 us  attempt 7: 43 slots, last falling edge 114603.30 us, bad, the partner drives nothing, window , frame 07 01 08 35 83 02 26 58 e3 9e b9
+                                                             114648.78 us  attempt 8: 43 slots, last falling edge 115073.78 us, bad, the partner drives nothing, window , frame 07 01 08 35 83 02 26 58 e3 9e b9
+                                                             115107.88 us  byte 04 at the computer
+                                                             115107.88 us  byte 11 at the computer
+                                                             115107.88 us  byte 1F at the computer
+                                                             115107.88 us  byte CE at the computer
+                                                             115112.98 us  byte 77 received by the node
+                                                             115134.98 us  byte 26 received by the node
+                                                             115156.98 us  byte 01 received by the node
+                                                             115178.98 us  byte 03 received by the node
+                                                             115200.98 us  byte 09 received by the node
+                                                             116079.58 us  attempt 9: 14 slots, last falling edge 116214.58 us, right, the partner drives 0x6 in W2, window F6, frame 01 00 13 77 77
+                                                             116250.08 us  byte 01 at the computer
+                                                             116250.08 us  byte 10 at the computer
+                                                             116250.08 us  byte 1F at the computer
+                                                             116250.08 us  byte 26 at the computer
+                                                             116255.18 us  byte B9 received by the node
+                                                             116277.18 us  byte 29 received by the node
+                                                             116287.06 us  attempt 10: 17 slots, last falling edge 116452.06 us, right, the partner drives 0x9 in W1, window 9, frame 03 01 19 09 b9 29 eb
+                                                             116299.18 us  byte 01 received by the node
+                                                             116321.18 us  byte 00 received by the node
+                                                             116343.18 us  byte 01 received by the node
+                                                             116365.18 us  byte 02 received by the node
+                                                             116479.28 us  byte 00 at the computer
+                                                             116479.28 us  byte 01 at the computer
+                                                             116479.28 us  byte 10 at the computer
+                                                             116479.28 us  byte 1F at the computer
+                                                             116484.38 us  byte 58 received by the node
+                                                             116506.38 us  byte 72 received by the node
+                                                             116515.86 us  attempt 11: 15 slots, last falling edge 116660.86 us, right, the partner drives 0x6 in W1, window 6, frame 02 00 0f 58 72 ca
+                                                             116528.38 us  byte 01 received by the node
+                                                             116550.38 us  byte 02 received by the node
+                                                             116572.38 us  byte B3 received by the node
+                                                             116594.38 us  byte 72 received by the node
+                                                             116686.68 us  byte 01 at the computer
+                                                             116686.68 us  byte 10 at the computer
+                                                             116691.78 us  byte 22 received by the node
+                                                             116706.06 us  attempt 12: 33 slots, last falling edge 117031.06 us, bad, the partner drives nothing, window , frame 02 01 1a b3 72 25
+                                                             116713.78 us  byte 01 received by the node
+                                                             116735.78 us  byte 03 received by the node
+                                                             116757.78 us  byte 64 received by the node
+                                                             117076.54 us  attempt 13: 33 slots, last falling edge 117401.54 us, bad, the partner drives nothing, window , frame 02 01 1a b3 72 25
+                                                             117447.02 us  attempt 14: 33 slots, last falling edge 117772.02 us, bad, the partner drives nothing, window , frame 02 01 1a b3 72 25
+                                                             117817.50 us  attempt 15: 33 slots, last falling edge 118142.50 us, bad, the partner drives nothing, window , frame 02 01 1a b3 72 25
+                                                             118163.88 us  byte 04 at the computer
+                                                             118163.88 us  byte 11 at the computer
+                                                             118163.88 us  byte 1F at the computer
+                                                             118163.88 us  byte 22 at the computer
+                                                             118168.98 us  byte 63 received by the node
+                                                             118190.98 us  byte 1B received by the node
+                                                             118210.96 us  byte 01 received by the node
+                                                             118215.96 us  byte 06 received by the node
+                                                             118220.96 us  byte 00 received by the node
+                                                             118225.96 us  byte 41 received by the node
+                                                             119148.30 us  attempt 16: 21 slots, last falling edge 119353.30 us, wrong, the partner drives 0x8 in W5, window FFFF8, frame 03 00 0c 64 63 1b e2
+                                                             119398.50 us  attempt 17: 18 slots, last falling edge 119573.50 us, right, the partner drives 0x6 in W2, window F6, frame 03 00 0c 64 63 1b e2
+                                                             119593.46 us  byte 02 at the computer
+                                                             119593.46 us  byte 10 at the computer
+                                                             119610.76 us  byte C8 received by the node
+                                                             119615.76 us  byte E2 received by the node
+                                                             119620.76 us  byte A6 received by the node
+                                                             119625.76 us  byte DE received by the node
+                                                             119636.86 us  attempt 18: 41 slots, last falling edge 120041.86 us, bad, the partner drives nothing, window , frame 06 01 0b 00 41 c8 e2 a6 de 6f
+                                                             119647.76 us  byte B5 received by the node
+                                                             119685.96 us  byte 01 received by the node
+                                                             119690.96 us  byte 0B received by the node
+                                                             119695.96 us  byte 93 received by the node
+                                                             120087.34 us  attempt 19: 41 slots, last falling edge 120492.34 us, bad, the partner drives nothing, window , frame 06 01 0b 00 41 c8 e2 a6 de 6f
+                                                             120537.82 us  attempt 20: 41 slots, last falling edge 120942.82 us, bad, the partner drives nothing, window , frame 06 01 0b 00 41 c8 e2 a6 de 6f
+                                                             120988.30 us  attempt 21: 41 slots, last falling edge 121393.30 us, bad, the partner drives nothing, window , frame 06 01 0b 00 41 c8 e2 a6 de 6f
+                                                             121418.66 us  byte 04 at the computer
+                                                             121418.66 us  byte 11 at the computer
+                                                             121418.66 us  byte 1F at the computer
+                                                             121418.66 us  byte B5 at the computer
+                                                             121435.96 us  byte 0D received by the node
+                                                             121440.96 us  byte D0 received by the node
+                                                             121445.96 us  byte 75 received by the node
+                                                             121450.96 us  byte 5A received by the node
+                                                             121485.16 us  byte D8 received by the node
+                                                             121490.16 us  byte 94 received by the node
+                                                             121495.16 us  byte 28 received by the node
+                                                             121500.16 us  byte 7C received by the node
+                                                             121534.36 us  byte 05 received by the node
+                                                             121539.36 us  byte 57 received by the node
+                                                             121573.56 us  byte 01 received by the node
+                                                             121578.56 us  byte 0A received by the node
+                                                             121583.56 us  byte 2C received by the node
+                                                             121588.56 us  byte 06 received by the node
+                                                             122399.10 us  attempt 22: 51 slots, last falling edge 122904.10 us, bad, the partner drives nothing, window , frame 0b 00 1a 93 7c 0d 05 d0 57 75 5a d8 94 28 ab
+                                                             122949.58 us  attempt 23: 51 slots, last falling edge 123454.58 us, bad, the partner drives nothing, window , frame 0b 00 1a 93 7c 0d 05 d0 57 75 5a d8 94 28 ab
+                                                             123500.06 us  attempt 24: 51 slots, last falling edge 124005.06 us, bad, the partner drives nothing, window , frame 0b 00 1a 93 7c 0d 05 d0 57 75 5a d8 94 28 ab
+                                                             124050.54 us  attempt 25: 51 slots, last falling edge 124555.54 us, bad, the partner drives nothing, window , frame 0b 00 1a 93 7c 0d 05 d0 57 75 5a d8 94 28 ab
+                                                             124571.96 us  byte 04 received by the node
+                                                             124576.96 us  byte 6C received by the node
+                                                             124581.96 us  byte 48 received by the node
+                                                             124586.96 us  byte 74 received by the node
+                                                             124611.26 us  byte 04 at the computer
+                                                             124611.26 us  byte 11 at the computer
+                                                             124628.56 us  byte A2 received by the node
+                                                             124633.56 us  byte 95 received by the node
+                                                             124638.56 us  byte 16 received by the node
+                                                             124643.56 us  byte 45 received by the node
+                                                             124677.76 us  byte 01 received by the node
+                                                             124682.76 us  byte 01 received by the node
+                                                             124687.76 us  byte 0F received by the node
+                                                             124721.96 us  byte 01 received by the node
+                                                             125561.34 us  attempt 26: 49 slots, last falling edge 126046.34 us, bad, the partner drives nothing, window , frame 0a 01 0c 2c 16 06 45 04 6c 48 74 a2 95 f0
+                                                             126091.82 us  attempt 27: 49 slots, last falling edge 126576.82 us, bad, the partner drives nothing, window , frame 0a 01 0c 2c 16 06 45 04 6c 48 74 a2 95 f0
+                                                             126622.30 us  attempt 28: 49 slots, last falling edge 127107.30 us, bad, the partner drives nothing, window , frame 0a 01 0c 2c 16 06 45 04 6c 48 74 a2 95 f0
+                                                             127152.78 us  attempt 29: 49 slots, last falling edge 127637.78 us, bad, the partner drives nothing, window , frame 0a 01 0c 2c 16 06 45 04 6c 48 74 a2 95 f0
+                                                             127646.96 us  byte 05 received by the node
+                                                             127651.96 us  byte 2A received by the node
+                                                             127656.96 us  byte A0 received by the node
+                                                             127681.26 us  byte 04 at the computer
+                                                             127681.26 us  byte 11 at the computer
+                                                             128643.58 us  attempt 30: 13 slots, last falling edge 128768.58 us, right, the partner drives 0x6 in W1, window 6, frame 01 00 13 0f 0f
+                                                             128778.96 us  byte 94 received by the node
+                                                             128783.96 us  byte 38 received by the node
+                                                             128788.96 us  byte CA received by the node
+                                                             128813.26 us  byte 01 at the computer
+                                                             128813.26 us  byte 10 at the computer
+                                                             128813.78 us  attempt 31: 39 slots, last falling edge 129198.78 us, bad, the partner drives nothing, window , frame 05 01 17 2a a0 94 38 ca 60
+                                                             128818.36 us  byte 86 received by the node
+                                                             128840.36 us  byte 01 received by the node
+                                                             128862.36 us  byte 02 received by the node
+                                                             128884.36 us  byte 9F received by the node
+                                                             129244.26 us  attempt 32: 39 slots, last falling edge 129629.26 us, bad, the partner drives nothing, window , frame 05 01 17 2a a0 94 38 ca 60
+                                                             129674.74 us  attempt 33: 39 slots, last falling edge 130059.74 us, bad, the partner drives nothing, window , frame 05 01 17 2a a0 94 38 ca 60
+                                                             130105.22 us  attempt 34: 39 slots, last falling edge 130490.22 us, bad, the partner drives nothing, window , frame 05 01 17 2a a0 94 38 ca 60
+                                                             130511.46 us  byte 04 at the computer
+                                                             130511.46 us  byte 11 at the computer
+                                                             130511.46 us  byte 1F at the computer
+                                                             130511.46 us  byte 86 at the computer
+                                                             130516.56 us  byte FF received by the node
+                                                             130538.56 us  byte 01 received by the node
+                                                             130560.56 us  byte 01 received by the node
+                                                             130582.56 us  byte 1E received by the node
+                                                             130604.56 us  byte B0 received by the node
+                                                             131496.02 us  attempt 35: 33 slots, last falling edge 131821.02 us, bad, the partner drives nothing, window , frame 02 00 0f 9f ff 9e
+                                                             131866.50 us  attempt 36: 33 slots, last falling edge 132191.50 us, bad, the partner drives nothing, window , frame 02 00 0f 9f ff 9e
+                                                             132236.98 us  attempt 37: 33 slots, last falling edge 132561.98 us, bad, the partner drives nothing, window , frame 02 00 0f 9f ff 9e
+                                                             132607.46 us  attempt 38: 33 slots, last falling edge 132932.46 us, bad, the partner drives nothing, window , frame 02 00 0f 9f ff 9e
+                                                             132957.86 us  byte 04 at the computer
+                                                             132957.86 us  byte 11 at the computer
+                                                             132962.96 us  byte 01 received by the node
+                                                             132984.96 us  byte 04 received by the node
+                                                             133006.96 us  byte DE received by the node
+                                                             133938.26 us  attempt 39: 13 slots, last falling edge 134063.26 us, right, the partner drives 0x9 in W1, window 9, frame 01 01 06 1e 1e
+                                                             134090.06 us  byte 01 at the computer
+                                                             134090.06 us  byte 10 at the computer
+                                                             134090.06 us  byte 1F at the computer
+                                                             134090.06 us  byte B0 at the computer
+                                                             134095.16 us  byte B8 received by the node
+                                                             134117.16 us  byte E7 received by the node
+                                                             134139.16 us  byte 23 received by the node
+                                                             134149.42 us  attempt 40: 37 slots, last falling edge 134514.42 us, bad, the partner drives nothing, window , frame 04 00 01 de b8 e7 23 a0
+                                                             134158.14 us  byte 01 received by the node
+                                                             134163.14 us  byte 02 received by the node
+                                                             134168.14 us  byte E5 received by the node
+                                                             134173.14 us  byte 54 received by the node
+                                                             134559.90 us  attempt 41: 37 slots, last falling edge 134924.90 us, bad, the partner drives nothing, window , frame 04 00 01 de b8 e7 23 a0
+                                                             134970.38 us  attempt 42: 37 slots, last falling edge 135335.38 us, bad, the partner drives nothing, window , frame 04 00 01 de b8 e7 23 a0
+                                                             135380.86 us  attempt 43: 37 slots, last falling edge 135745.86 us, bad, the partner drives nothing, window , frame 04 00 01 de b8 e7 23 a0
+                                                             135754.94 us  byte 01 received by the node
+                                                             135759.94 us  byte 0D received by the node
+                                                             135784.24 us  byte 04 at the computer
+                                                             135784.24 us  byte 11 at the computer
+                                                             135801.54 us  byte 77 received by the node
+                                                             135806.54 us  byte 1F received by the node
+                                                             136751.66 us  attempt 44: 33 slots, last falling edge 137076.66 us, bad, the partner drives nothing, window , frame 02 01 1a e5 54 39
+                                                             137122.14 us  attempt 45: 33 slots, last falling edge 137447.14 us, bad, the partner drives nothing, window , frame 02 01 1a e5 54 39
+                                                             137492.62 us  attempt 46: 33 slots, last falling edge 137817.62 us, bad, the partner drives nothing, window , frame 02 01 1a e5 54 39
+                                                             137863.10 us  attempt 47: 33 slots, last falling edge 138188.10 us, bad, the partner drives nothing, window , frame 02 01 1a e5 54 39
+                                                             138205.94 us  byte 64 received by the node
+                                                             138210.94 us  byte 65 received by the node
+                                                             138215.94 us  byte 9F received by the node
+                                                             138220.94 us  byte 84 received by the node
+                                                             138245.24 us  byte 04 at the computer
+                                                             138245.24 us  byte 11 at the computer
+                                                             138262.54 us  byte 06 received by the node
+                                                             138267.54 us  byte E1 received by the node
+                                                             138272.54 us  byte 97 received by the node
+                                                             138277.54 us  byte 12 received by the node
+                                                             138311.74 us  byte 27 received by the node
+                                                             138316.74 us  byte F5 received by the node
+                                                             138321.74 us  byte 3F received by the node
+                                                             138343.74 us  byte 99 received by the node
+                                                             138365.74 us  byte 01 received by the node
+                                                             138387.74 us  byte 04 received by the node
+                                                             138409.74 us  byte A4 received by the node
+                                                             139193.90 us  attempt 48: 55 slots, last falling edge 139738.90 us, bad, the partner drives nothing, window , frame 0d 00 14 77 97 1f 12 64 27 65 f5 9f 3f 84 06 e1 6d
+                                                             139784.38 us  attempt 49: 55 slots, last falling edge 140329.38 us, bad, the partner drives nothing, window , frame 0d 00 14 77 97 1f 12 64 27 65 f5 9f 3f 84 06 e1 6d
+                                                             140374.86 us  attempt 50: 55 slots, last falling edge 140919.86 us, bad, the partner drives nothing, window , frame 0d 00 14 77 97 1f 12 64 27 65 f5 9f 3f 84 06 e1 6d
+                                                             140965.34 us  attempt 51: 55 slots, last falling edge 141510.34 us, bad, the partner drives nothing, window , frame 0d 00 14 77 97 1f 12 64 27 65 f5 9f 3f 84 06 e1 6d
+                                                             141532.84 us  byte 04 at the computer
+                                                             141532.84 us  byte 11 at the computer
+                                                             141532.84 us  byte 1F at the computer
+                                                             141532.84 us  byte 99 at the computer
+                                                             141537.94 us  byte 5B received by the node
+                                                             141559.94 us  byte 81 received by the node
+                                                             141581.94 us  byte B8 received by the node
+                                                             141603.94 us  byte 01 received by the node
+                                                             141625.94 us  byte 01 received by the node
+                                                             141647.94 us  byte 4A received by the node
+                                                             141669.94 us  byte 01 received by the node
+                                                             142516.14 us  attempt 52: 37 slots, last falling edge 142881.14 us, bad, the partner drives nothing, window , frame 04 01 14 a4 5b 81 b8 38
+                                                             142926.62 us  attempt 53: 37 slots, last falling edge 143291.62 us, bad, the partner drives nothing, window , frame 04 01 14 a4 5b 81 b8 38
+                                                             143337.10 us  attempt 54: 37 slots, last falling edge 143702.10 us, bad, the partner drives nothing, window , frame 04 01 14 a4 5b 81 b8 38
+                                                             143747.58 us  attempt 55: 37 slots, last falling edge 144112.58 us, bad, the partner drives nothing, window , frame 04 01 14 a4 5b 81 b8 38
+                                                             144142.24 us  byte 04 at the computer
+                                                             144142.24 us  byte 11 at the computer
+                                                             144147.34 us  byte 87 received by the node
+                                                             144169.34 us  byte 01 received by the node
+                                                             144191.34 us  byte 01 received by the node
+                                                             145118.38 us  attempt 56: 13 slots, last falling edge 145243.38 us, right, the partner drives 0x6 in W1, window 6, frame 01 00 13 4a 4a
+                                                             145274.44 us  byte 01 at the computer
+                                                             145274.44 us  byte 10 at the computer
+                                                             145274.44 us  byte 1F at the computer
+                                                             145274.44 us  byte 87 at the computer
+                                                             145279.54 us  byte 7A received by the node
+                                                             145288.62 us  attempt 57: 13 slots, last falling edge 145413.62 us, right, the partner drives 0x9 in W1, window 9, frame 01 01 06 7a 7a
+                                                             145429.84 us  byte 01 at the computer
+                                                             145429.84 us  byte 10 at the computer
+145557640.01ns WARNING  ..otb.Test random_talk.random_talk R7 broken at 109995.10 us: command 1 (block of 12: 95 A1 3F 93 D5 B5 1C 15 ...), attempt 1, slot 31 (SUM, first slot): the text demands D3..D0 = 0001, the wires showed D3..D0 = 1100; demanded bytes 0C 00 17 95 54 A1 98 3F 95 93 18 D5 B5 1C 15 61; seen 0C 00 17 95 54 A1 98 3F 95 93 18 D5 B5 1C 15 5C
+                                                           R7 broken at 110565.58 us: command 1 (block of 12: 95 A1 3F 93 D5 B5 1C 15 ...), attempt 2, slot 31 (SUM, first slot): the text demands D3..D0 = 0001, the wires showed D3..D0 = 1100; demanded bytes 0C 00 17 95 54 A1 98 3F 95 93 18 D5 B5 1C 15 61; seen 0C 00 17 95 54 A1 98 3F 95 93 18 D5 B5 1C 15 5C
+                                                           ... and 46 more faults of R7
+                                                           Traceback (most recent call last):
+                                                             File "<home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/test_inv_n4.py", line 351, in random_talk
+                                                               await finish(bench, pc, book)
+                                                             File "<home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/test_inv_n4.py", line 50, in finish
+                                                               compare(book, *more)
+                                                             File "<home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test/test_inv_n4.py", line 44, in compare
+                                                               assert not book.faults, str(book.faults)
+                                                           AssertionError: R7 broken at 109995.10 us: command 1 (block of 12: 95 A1 3F 93 D5 B5 1C 15 ...), attempt 1, slot 31 (SUM, first slot): the text demands D3..D0 = 0001, the wires showed D3..D0 = 1100; demanded bytes 0C 00 17 95 54 A1 98 3F 95 93 18 D5 B5 1C 15 61; seen 0C 00 17 95 54 A1 98 3F 95 93 18 D5 B5 1C 15 5C
+                                                           R7 broken at 110565.58 us: command 1 (block of 12: 95 A1 3F 93 D5 B5 1C 15 ...), attempt 2, slot 31 (SUM, first slot): the text demands D3..D0 = 0001, the wires showed D3..D0 = 1100; demanded bytes 0C 00 17 95 54 A1 98 3F 95 93 18 D5 B5 1C 15 61; seen 0C 00 17 95 54 A1 98 3F 95 93 18 D5 B5 1C 15 5C
+                                                           ... and 46 more faults of R7
+145557640.01ns WARNING  cocotb.regression                  test_inv_n4.random_talk failed
+145557640.01ns INFO     cocotb.regression                  ********************************************************************************************
+                                                           ** TEST                                STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                           ********************************************************************************************
+                                                           ** test_inv_n4.power_up                 PASS     1917980.00         107.63      17820.92  **
+                                                           ** test_inv_n4.both_examples            FAIL     7196300.00         539.76      13332.49  **
+                                                           ** test_inv_n4.every_window_slot        FAIL    40721280.00        2802.23      14531.76  **
+                                                           ** test_inv_n4.every_wrong_nibble       PASS     8583180.00         469.59      18278.13  **
+                                                           ** test_inv_n4.giving_up                PASS     6656600.00         385.85      17251.77  **
+                                                           ** test_inv_n4.faulty_partner           PASS     4672200.00         243.78      19165.76  **
+                                                           ** test_inv_n4.block_lengths            FAIL    20827600.00        1002.69      20771.68  **
+                                                           ** test_inv_n4.bad_commands             PASS     2682580.00         113.22      23694.46  **
+                                                           ** test_inv_n4.slow_computer            FAIL     7573380.00         335.01      22606.55  **
+                                                           ** test_inv_n4.start_and_report_times   PASS     7558180.00         329.85      22914.08  **
+                                                           ** test_inv_n4.random_talk              FAIL    37168360.00        1479.35      25124.80  **
+                                                           ********************************************************************************************
+                                                           ** TESTS=11 PASS=6 FAIL=5 SKIP=0               145557640.01        7808.98      18639.78  **
+                                                           ********************************************************************************************
+make[1]: *** [<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: results.xml] Error 5
+make[1]: Leaving directory '<home>/jane_sim/second_director/real_inv_n4/tmp/invented.MHBllx/test'
+make: *** [<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2

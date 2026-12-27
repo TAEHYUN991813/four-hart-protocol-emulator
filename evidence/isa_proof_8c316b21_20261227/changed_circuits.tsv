@@ -1,0 +1,196 @@
+change	module	line	kind	what changes	proof	checks that fail	runs that fail	remark	tests
+pe_core_000	pe_core	539	COND	(c_q) -> !(c_q)	seen	A_pc B_pc B_pc_o Q_fetch	every_h0 every_h1		caught in the registered run
+pe_core_001	pe_core	358	CONST	1'b0 -> 1'b1	seen	A_crc B_crc	every_h0 every_h1		caught in the registered run
+pe_core_002	pe_core	1111	LOR	|| -> &&	seen	A_pc B_pc B_pc_o Q_fetch Q_mem_addr Q_mem_drop Q_steal	every_h0 every_h1		caught in the registered run
+pe_core_003	pe_core	299	ROR	== -> !=	seen	A_c A_r A_z B_c B_flags_o B_r B_z	every_h0 every_h1		caught in the registered run
+pe_tickgen_000	pe_tickgen	61	ROR	== -> !=	seen	B_late_o B_tg_acc B_tg_late B_tg_left B_tg_n B_tg_pend	every_h0 every_h1		caught in the registered run
+pe_core_004	pe_core	403	SDL	delete 'c_d = c_q;'	seen	A_c B_c B_flags_o	every_h0 every_h1		caught in the registered run
+pe_hart_regs_000	pe_hart_regs	59	SDL	delete 'tmr <= 16'd0;'	seen	R_timer	soft_h0 soft_h1		caught in the registered run
+pe_core_005	pe_core	514	SDL	delete 'c_d = carry;'	seen	A_c B_c B_flags_o	every_h0 every_h1		caught in the registered run
+pe_core_006	pe_core	485	CONST	7'd0 -> 7'd1	seen	A_unit B_unit I2_unitB	every_h0 every_h1 inv		caught by a later test
+pe_core_007	pe_core	456	SDL	delete 'cap_arm_c = 1'b1;'	seen	Q_cap_on	every_h0 every_h1		caught in the registered run
+pe_rf_000	pe_rf	40	ROR	== -> !=	seen	A_r A_r_ld B_r R_r	every_h0 every_h1 idle_h0 idle_h1 soft_h0 soft_h1		caught in the registered run
+pe_core_008	pe_core	1121	LOR	&& -> ||	seen	Q_rx_arm R_no_request	every_h0 every_h1 idle_h0 idle_h1 soft_h0 soft_h1		caught by a later test
+pe_core_009	pe_core	495	SDL	delete 'rf_wdata = imm8;'	seen	A_r B_r	every_h0 every_h1		caught in the registered run
+pe_core_010	pe_core	882	IDX	6 -> 5	seen	B_late_o B_tg_acc B_tg_k B_tg_late B_tg_left B_tg_m B_tg_n B_tg_pend	every_h0		caught by a later test
+pe_tickgen_001	pe_tickgen	65	UOD	drop !	seen	B_late_o B_tg_acc B_tg_late B_tg_left	every_h0 every_h1 idle_h0 idle_h1		caught in the registered run
+pe_core_011	pe_core	972	UOD	drop ~	seen	B_out	every_h0 every_h1		caught in the registered run
+pe_core_012	pe_core	1092	SDL	delete 'pel_ref_pol <= peer_sel_pol;'	seen	Q_ref_reg	every_h0 every_h1 idle_h0 idle_h1		caught in the registered run
+pe_core_013	pe_core	1066	CONST	8'd0 -> 8'd1	seen	R_pins	soft_h0		caught in the registered run
+pe_core_014	pe_core	666	CONST	1'b1 -> 1'b0	seen	A_pc B_pc B_pc_o B_r Q_fetch Q_mem Q_steal	every_h0 every_h1		caught in the registered run
+pe_hart_regs_001	pe_hart_regs	57	SDL	delete 'pc <= clear_pc;'	seen	R_pc	soft_h0 soft_h1		caught in the registered run
+pe_core_015	pe_core	1048	COND	(exec && evc_c && ins[10]) -> !(exec && evc_c && ins[10])	seen	A_ev	every_h0 every_h1 idle_h0 idle_h1		caught in the registered run
+pe_core_016	pe_core	922	COND	(exec) -> !(exec)	seen	Q_fetch	every_h0 every_h1 idle_h0 idle_h1		caught in the registered run
+pe_core_017	pe_core	1064	CONST	1'b0 -> 1'b1	seen	R_pc R_slot	soft_h0 soft_h1		caught in the registered run
+pe_core_018	pe_core	312	ROR	== -> !=	seen	A_c A_freeze A_pc A_z B_c B_flags_o B_freeze B_pc B_pc_o B_z Q_fetch	every_h0 every_h1		caught in the registered run
+pe_tickgen_002	pe_tickgen	100	SDL	delete 'last <= (cnt == 16'd2);'	seen	B_late_o B_tg_acc B_tg_late B_tg_left B_tg_pend I3_tg0 I3_tg1	every_h0 every_h1 inv		caught in the registered run
+pe_core_019	pe_core	481	IDX	7 -> 6	seen	A_r B_r	every_h0 every_h1		caught by a later test
+pe_core_020	pe_core	929	UOD	drop !	seen	B_ins W_inj W_ins R_ins	every_h0 every_h1 idle_h0 idle_h1 soft_h0 soft_h1 rst_h0 rst_h1		caught in the registered run
+pe_core_021	pe_core	925	ROR	!= -> ==	seen	W_ack W_inj W_ins	every_h0 every_h1 idle_h0 idle_h1		caught in the registered run
+pe_core_022	pe_core	453	CONST	1'b1 -> 1'b0	seen	A_r B_r	every_h0 every_h1		caught in the registered run
+pe_rf_001	pe_rf	39	CONST	8'd0 -> 8'd255	seen	R_r	rst_h0 rst_h1		caught in the registered run
+pe_core_023	pe_core	506	SDL	delete 'c_d = carry;'	seen	A_c B_c B_flags_o	every_h0 every_h1		caught in the registered run
+pe_core_024	pe_core	687	CONST	1'b1 -> 1'b0	seen	B_r	every_h0 every_h1		caught by a later test
+pe_hart_regs_002	pe_hart_regs	63	CONST	1'b0 -> 1'b1	seen	R_flags	soft_h0 soft_h1		caught in the registered run
+pe_core_025	pe_core	620	SDL	delete 'pre_d = 7'd0;'	seen	A_unit B_unit	every_h0 every_h1		caught in the registered run
+pe_tickgen_003	pe_tickgen	90	LOR	&& -> ||	seen	B_late_o B_tg_acc B_tg_late B_tg_left B_tg_pend	every_h0 every_h1 idle_h0 idle_h1		caught in the registered run
+pe_core_026	pe_core	242	COND	(slot) -> !(slot)	seen	B_late_o	every_h1 idle_h1		caught in the registered run
+pe_core_027	pe_core	401	SDL	delete 'frz_d = frz_q;'	seen	A_freeze B_freeze	every_h0 every_h1		caught in the registered run
+pe_core_028	pe_core	721	CONST	8'd0 -> 8'd255	seen	A_r B_r	every_h0 every_h1		caught by a later test
+pe_core_029	pe_core	425	CONST	1'b0 -> 1'b1	seen	Q_dly Q_dly_d	every_h0 every_h1		caught in the registered run
+pe_core_030	pe_core	500	IDX	0 -> 1	seen	A_z B_flags_o B_z	every_h0 every_h1		caught in the registered run
+pe_core_031	pe_core	1043	SDL	delete 'hp_oe <= oe_d;'	seen	B_oe	every_h0 every_h1		caught in the registered run
+pe_core_032	pe_core	1060	CONST	3'd0 -> 3'd7	seen	R_ref	rst_h0 rst_h1		caught in the registered run
+pe_core_033	pe_core	1041	LOR	&& -> ||	same behavior			The three registers that hold a .h pin write are loaded in more clocks. They are used only in the clock after a .h instruction (hp_v = 1), and then they hold what they held before.	same behavior, proven
+pe_tickgen_004	pe_tickgen	93	CONST	16'd1 -> 16'd0	seen	B_late_o B_tg_acc B_tg_late B_tg_left I3_tg0 I3_tg1	every_h0 every_h1 inv		caught in the registered run
+pe_core_034	pe_core	930	SDL	delete 'ins <= 16'd0;'	seen	R_ins	rst_h0 rst_h1		caught in the registered run
+pe_hart_regs_003	pe_hart_regs	72	SDL	delete 'lr <= lr_d;'	seen	A_ret B_ret	every_h0 every_h1 idle_h0 idle_h1		caught in the registered run
+pe_core_035	pe_core	649	SDL	delete 'z_d = 1'b1;'	seen	A_z B_flags_o B_z	every_h0 every_h1		caught by a later test
+pe_core_036	pe_core	301	ROR	== -> !=	seen	A_c A_pc A_r A_z B_c B_flags_o B_pc B_pc_o B_r B_z Q_fetch	every_h0 every_h1		caught in the registered run
+pe_core_037	pe_core	406	AOR	- -> +	seen	A_count B_count	every_h0 every_h1		caught in the registered run
+pe_rf_002	pe_rf	32	COND	((we_b &&  waddr_b[3])) -> !((we_b &&  waddr_b[3]))	seen	A_r B_r R_r	every_h1 soft_h1		caught in the registered run
+pe_core_038	pe_core	1108	IDX	4 -> 3	seen	Q_pelsel_d	every_h0 every_h1		caught by a later test
+pe_core_039	pe_core	1034	CONST	8'd0 -> 8'd255	same behavior			Another value of hp_mo after rst_n. The register is used only with hp_v = 1, and hp_v is 0 until a .h instruction loads it.	same behavior, proven
+pe_core_040	pe_core	445	SDL	delete 'pc_d = pc_q;'	seen	A_pc B_pc B_pc_o Q_fetch	every_h0 every_h1		caught in the registered run
+pe_tickgen_005	pe_tickgen	106	SDL	delete 'pend <= 1'b1;'	seen	B_late_o B_tg_late B_tg_pend	every_h0 every_h1 idle_h0 idle_h1		caught in the registered run
+pe_core_041	pe_core	1059	CONST	6'd0 -> 6'd1	seen	R_gpo	rst_h0 rst_h1		caught in the registered run
+pe_core_042	pe_core	397	SDL	delete 'lr_d = lr_q;'	seen	A_ret B_ret	every_h0 every_h1		caught in the registered run
+pe_core_043	pe_core	443	ROR	== -> !=	seen	A_late B_late B_late_o	every_h0 every_h1		caught in the registered run
+pe_core_044	pe_core	670	CONST	1'b1 -> 1'b0	seen	B_r	every_h0 every_h1		caught in the registered run
+pe_hart_regs_004	pe_hart_regs	51	CONST	1'b0 -> 1'b1	seen	R_late	rst_h0 rst_h1		caught in the registered run
+pe_core_045	pe_core	931	CONST	1'b0 -> 1'b1	seen	R_ins	rst_h0 rst_h1		caught in the registered run
+pe_core_046	pe_core	335	LOR	|| -> &&	seen	A_oe A_out B_oe B_out	every_h0 every_h1		caught in the registered run
+pe_core_047	pe_core	1112	ROR	== -> !=	seen	A_pc B_pc B_pc_o Q_fetch Q_mem_addr Q_mem_drop Q_steal	every_h0 every_h1		caught in the registered run
+pe_core_048	pe_core	405	SDL	delete 'late_d = late_q;'	seen	A_late B_late B_late_o	every_h0 every_h1		caught in the registered run
+pe_tickgen_006	pe_tickgen	80	COND	(start) -> !(start)	seen	B_late_o B_tg_acc B_tg_late B_tg_left B_tg_n B_tg_pend	every_h0 every_h1 idle_h0 idle_h1		caught in the registered run
+pe_core_049	pe_core	565	BOR	| -> &	seen	A_oe B_oe	every_h0 every_h1		caught in the registered run
+pe_core_050	pe_core	582	UOD	drop !	seen	A_z B_flags_o B_z	every_h0 every_h1		caught in the registered run
+pe_core_051	pe_core	683	CONST	1'b1 -> 1'b0	seen	A_pc B_pc B_pc_o B_r Q_fetch Q_mem Q_steal	every_h0 every_h1		caught by a later test
+pe_core_052	pe_core	689	UOD	drop !	seen	A_pc A_r A_z B_flags_o B_late_o B_pc B_pc_o B_r B_tg_acc B_tg_k B_tg_late B_tg_left B_tg_m B_tg_n B_tg_pend B_z Q_dly Q_fetch	every_h0 every_h1		caught in the registered run
+pe_rf_003	pe_rf	51	IDX	0 -> 1	seen	A_c A_count A_crc A_freeze A_pc A_period A_poly A_r A_z B_c B_count B_crc B_flags_o B_freeze B_pc B_pc_o B_period B_poly B_r B_tg_acc B_tg_k B_tg_left B_tg_m B_tg_n B_tg_pend B_z Q_arm_off Q_fetch Q_mem_addr Q_mem_drop Q_steal	every_h0 every_h1		caught in the registered run
+pe_core_053	pe_core	728	SDL	delete 'z_d = 1'b0;'	seen	A_z B_flags_o B_z	every_h0 every_h1		caught by a later test
+pe_core_054	pe_core	934	SDL	delete 'inj_x <= inj_ld;'	seen	B_ins W_inj R_ins	every_h0 every_h1 idle_h0 idle_h1 soft_h0 soft_h1		caught in the registered run
+pe_hart_regs_005	pe_hart_regs	55	CONST	7'd0 -> 7'd127	seen	I2_unitA I2_unitB R_timer	inv rst_h0 rst_h1	The chip does the same: another value of the prescaler after rst_n, but with the smallest unit every tick counts, and the first tick sets it to 0. The proof sees it because it checks the registers inside.	same behavior, proven
+pe_core_055	pe_core	573	BOR	& -> |	seen	A_oe B_oe	every_h0 every_h1		caught in the registered run
+pe_tickgen_007	pe_tickgen	78	IDX	11 -> 10	seen	B_tg_acc B_tg_k B_tg_left	every_h0 every_h1		caught by a later test
+pe_core_056	pe_core	808	COND	(exec) -> !(exec)	seen	A_period B_period	every_h0 every_h1 idle_h0 idle_h1		caught in the registered run
+pe_core_057	pe_core	331	IDX	3 -> 2	seen	A_pc A_z B_flags_o B_pc B_pc_o B_z Q_fetch	every_h0 every_h1		caught in the registered run
+pe_core_058	pe_core	420	CONST	1'b0 -> 1'b1	seen	A_pc B_pc B_pc_o B_r Q_fetch Q_mem_drop Q_mem_we Q_steal	every_h0 every_h1		caught in the registered run
+pe_core_059	pe_core	344	IDX	3 -> 2	seen	A_crc B_crc	every_h0 every_h1		caught in the registered run
+pe_core_060	pe_core	609	CONST	1'b1 -> 1'b0	seen	A_z B_flags_o B_z	every_h0 every_h1		caught in the registered run
+pe_core_061	pe_core	1047	LOR	&& -> ||	seen	A_ev	every_h0 every_h1 idle_h0 idle_h1		caught in the registered run
+pe_core_062	pe_core	586	SDL	delete 'rf_wdata = pins_in;'	seen	A_r B_r	every_h0 every_h1		caught in the registered run
+pe_core_063	pe_core	1069	SDL	delete 'gpo <= 6'd0;'	seen	R_gpo	soft_h0 soft_h1		caught in the registered run
+pe_tickgen_008	pe_tickgen	79	IDX	0 -> 1	seen	B_tg_acc B_tg_left B_tg_m	every_h0 every_h1		caught in the registered run
+pe_core_064	pe_core	410	SDL	delete 'oe_d = oe_q;'	seen	A_oe B_oe	every_h0 every_h1		caught in the registered run
+pe_hart_regs_006	pe_hart_regs	56	COND	(clear) -> !(clear)	seen	A_c A_count A_crc A_freeze A_halted A_late A_pc A_period A_poly A_prescale A_ret A_unit A_z B_c B_count B_crc B_flags_o B_freeze B_halted B_halted_o B_late B_late_o B_pc B_pc_o B_period B_poly B_prescale B_ret B_tg_acc B_tg_late B_tg_left B_tg_pend B_unit B_z R_crc R_flags R_halted R_late R_pc R_ret R_timer	every_h0 every_h1 idle_h0 idle_h1 soft_h0 soft_h1		caught in the registered run
+pe_core_065	pe_core	698	SDL	delete 'rf_wdata = dly_rdata;'	seen	A_r B_r	every_h0 every_h1		caught in the registered run
+pe_core_066	pe_core	748	IDX	0 -> 1	seen	A_r B_r	every_h0 every_h1		caught in the registered run
+pe_core_067	pe_core	807	COND	(exec) -> !(exec)	seen	A_count B_count	every_h0 every_h1 idle_h0 idle_h1		caught in the registered run
+pe_rf_004	pe_rf	50	IDX	0 -> 1	seen	A_c A_count A_crc A_freeze A_oe A_out A_pc A_period A_poly A_r A_z B_c B_count B_crc B_flags_o B_freeze B_oe B_out B_pc B_pc_o B_period B_poly B_r B_tg_acc B_tg_k B_tg_left B_tg_m B_tg_n B_tg_pend B_z Q_dly_d Q_fetch Q_fifo_data Q_gpo_d Q_gpo_reg Q_mem_wdata Q_pb_wdata Q_tx_len	every_h0 every_h1		caught in the registered run
+pe_core_068	pe_core	543	SDL	delete 'pc_d = pc_tgt;'	seen	A_pc B_pc B_pc_o Q_fetch	every_h0 every_h1		caught in the registered run
+pe_core_069	pe_core	1068	CONST	8'd0 -> 8'd1	seen	R_pins	soft_h1		caught in the registered run
+pe_core_070	pe_core	347	SOR	>> -> <<	seen	A_crc B_crc	every_h0 every_h1		caught in the registered run
+pe_tickgen_009	pe_tickgen	95	COND	(f_c) -> !(f_c)	seen	B_tg_acc B_tg_left	every_h0 every_h1 idle_h0 idle_h1		caught in the registered run
+pe_core_071	pe_core	618	IDX	11 -> 10	seen	A_period B_period	every_h0 every_h1		caught by a later test
+pe_core_072	pe_core	310	SOR	<< -> >>	seen	A_oe A_out B_oe B_out	every_h0 every_h1		caught in the registered run
+pe_core_073	pe_core	400	SDL	delete 'poly_d = poly_q;'	seen	A_poly B_poly	every_h0 every_h1		caught in the registered run
+pe_core_074	pe_core	971	COND	(hp_v) -> !(hp_v)	seen	B_oe B_out	every_h0 every_h1 idle_h0 idle_h1		caught in the registered run
+pe_hart_regs_007	pe_hart_regs	76	SDL	delete 'z <= z_d;'	seen	A_z B_flags_o B_z	every_h0 every_h1 idle_h0 idle_h1		caught in the registered run
+pe_core_075	pe_core	416	CONST	1'b0 -> 1'b1	seen	Q_cap_on	every_h0 every_h1		caught in the registered run
+pe_core_076	pe_core	816	COND	(exec) -> !(exec)	seen	A_prescale B_prescale I2_unitB	every_h0 every_h1 idle_h0 idle_h1 inv		caught by a later test
+pe_core_077	pe_core	407	SDL	delete 'psc_d = psc_q;'	seen	A_prescale B_prescale I2_unitB	every_h0 every_h1 inv		caught in the registered run
+pe_core_078	pe_core	423	CONST	1'b0 -> 1'b1	seen	A_pc B_pc B_pc_o Q_fetch Q_mem Q_mem_addr Q_steal	every_h0 every_h1		caught by a later test
+pe_tickgen_010	pe_tickgen	83	SDL	delete 'cnt <= wdata;'	seen	B_tg_left I3_tg0 I3_tg1	every_h0 every_h1 inv		caught in the registered run
+pe_core_079	pe_core	414	CONST	1'b0 -> 1'b1	seen	Q_in_pop Q_peer_pop	every_h0 every_h1		caught in the registered run
+pe_core_080	pe_core	627	CONST	7'd0 -> 7'd127	seen	A_unit B_unit I2_unitB	every_h0 every_h1 inv		caught by a later test
+pe_core_081	pe_core	216	IDX	8 -> 7	seen	A_pc B_pc B_pc_o Q_fetch	every_h0 every_h1		caught in the registered run
+pe_core_082	pe_core	724	COND	(su_stall) -> !(su_stall)	seen	A_pc A_r A_z B_flags_o B_pc B_pc_o B_r B_z Q_fetch	every_h0 every_h1		caught in the registered run
+pe_rf_005	pe_rf	49	COND	(raddr0[3]) -> !(raddr0[3])	seen	A_c A_count A_crc A_freeze A_oe A_out A_pc A_period A_poly A_r A_z B_c B_count B_crc B_flags_o B_freeze B_oe B_out B_pc B_pc_o B_period B_poly B_r B_tg_acc B_tg_k B_tg_left B_tg_m B_tg_n B_tg_pend B_z Q_arm_off Q_dly_d Q_fetch Q_fifo_data Q_gpo_d Q_gpo_reg Q_mem_addr Q_mem_drop Q_mem_wdata Q_pb_wdata Q_steal Q_tx_len	every_h0 every_h1		caught in the registered run
+pe_core_083	pe_core	607	UOD	drop !	seen	A_c B_c B_flags_o	every_h0 every_h1		caught in the registered run
+pe_core_084	pe_core	604	LOR	|| -> &&	seen	A_c A_freeze A_pc A_z B_c B_flags_o B_freeze B_pc B_pc_o B_z Q_fetch	every_h0 every_h1		caught in the registered run
+pe_hart_regs_008	pe_hart_regs	52	CONST	16'd0 -> 16'd65535	seen	R_crc	rst_h0 rst_h1		caught in the registered run
+pe_core_085	pe_core	866	COND	(slot) -> !(slot)	same behavior			The wire is a name for test probes. No gate of the chip reads it (its declaration is the only line of code in src/ that has it), and synthesis drops it. The test that caught the change compares this very wire with the reference simulator.	caught in the registered run
+pe_tickgen_011	pe_tickgen	62	LOR	&& -> ||	seen	B_late_o B_tg_acc B_tg_late B_tg_left	every_h0 every_h1 idle_h0 idle_h1		caught in the registered run
+pe_core_086	pe_core	645	UOD	drop !	seen	A_pc A_z B_flags_o B_pc B_pc_o B_z Q_fetch Q_out_push Q_peer_push	every_h0 every_h1		caught in the registered run
+pe_core_087	pe_core	1067	CONST	8'd0 -> 8'd1	seen	R_pins	soft_h1		caught in the registered run
+pe_core_088	pe_core	422	CONST	1'b0 -> 1'b1	seen	Q_tx_frame Q_tx_len	every_h0 every_h1		caught in the registered run
+pe_core_089	pe_core	636	SDL	delete 'rf_wdata = h_data;'	seen	A_r B_r	every_h0 every_h1		caught in the registered run
+pe_core_090	pe_core	880	UOD	drop !	seen	B_late_o B_tg_acc B_tg_late B_tg_left B_tg_pend	every_h0 idle_h0		caught by a later test
+pe_core_091	pe_core	396	SDL	delete 'pc_d = pc_inc;'	seen	A_pc B_pc B_pc_o Q_fetch	every_h0 every_h1		caught in the registered run
+pe_core_092	pe_core	696	UOD	drop !	seen	A_r B_r	every_h0 every_h1		caught in the registered run
+pe_core_093	pe_core	976	SDL	delete 'outA_n = out_d;'	seen	A_out B_out	every_h0 every_h1		caught in the registered run
+pe_tickgen_012	pe_tickgen	82	SDL	delete 'n <= wdata;'	seen	B_tg_acc B_tg_left B_tg_n B_tg_pend I3_tg0 I3_tg1	every_h0 every_h1 inv		caught in the registered run
+pe_core_094	pe_core	710	UOD	drop !	seen	A_pc B_pc B_pc_o Q_fetch	every_h0 every_h1		caught in the registered run
+pe_hart_regs_009	pe_hart_regs	82	SDL	delete 'psc <= psc_d;'	seen	A_prescale B_prescale I2_unitA I2_unitB	every_h0 every_h1 idle_h0 idle_h1 inv		caught in the registered run
+pe_core_095	pe_core	1127	LOR	&& -> ||	seen	Q_arm Q_arm_off Q_arm_pin Q_arm_val R_no_request	every_h0 every_h1 idle_h0 idle_h1 soft_h0 soft_h1		caught in the registered run
+pe_core_096	pe_core	241	COND	(slot) -> !(slot)	seen	B_late_o	every_h0 idle_h0		caught in the registered run
+pe_core_097	pe_core	487	CONST	1'b1 -> 1'b0	seen	A_ev	every_h0 every_h1		caught in the registered run
+pe_rf_006	pe_rf	41	SDL	delete 'word <= i[3] ? wd_bank1 : wd_bank0;'	seen	A_r B_r R_r	every_h0 every_h1 soft_h0 soft_h1		caught in the registered run
+pe_core_098	pe_core	1038	CONST	4'd0 -> 4'd1	seen	R_ev	soft_h0 soft_h1		caught in the registered run
+pe_core_099	pe_core	885	IDX	0 -> 1	same behavior			The output tick of the first generator is connected to the wire of the second one. Nothing reads that wire. Yosys refuses two drivers of one net, so the proof ran with the moved output left open.	same behavior, proven
+pe_core_100	pe_core	590	IDX	5 -> 4	seen	Q_gpo_reg	every_h0 every_h1		caught in the registered run
+pe_tickgen_013	pe_tickgen	103	COND	(take) -> !(take)	seen	B_late_o B_tg_late B_tg_pend	every_h0 every_h1 idle_h0 idle_h1		caught in the registered run
+pe_core_101	pe_core	427	CONST	1'b0 -> 1'b1	seen	A_ev	every_h0 every_h1		caught in the registered run
+pe_core_102	pe_core	505	ROR	== -> !=	seen	A_z B_flags_o B_z	every_h0 every_h1		caught in the registered run
+pe_core_103	pe_core	1126	LOR	&& -> ||	seen	Q_cap_off R_no_request	every_h0 every_h1 idle_h0 idle_h1 soft_h0 soft_h1		caught in the registered run
+pe_core_104	pe_core	475	UOD	drop !	seen	A_pc A_z B_flags_o B_pc B_pc_o B_z Q_fetch	every_h0 every_h1		caught in the registered run
+pe_hart_regs_010	pe_hart_regs	62	CONST	1'b0 -> 1'b1	seen	R_flags	soft_h0 soft_h1		caught in the registered run
+pe_core_105	pe_core	237	COND	(slot) -> !(slot)	seen	B_flags_o	every_h0 idle_h0		caught by a later test
+pe_core_106	pe_core	530	UOD	drop !	seen	A_r B_r	every_h0 every_h1		caught in the registered run
+pe_core_107	pe_core	1090	LOR	&& -> ||	seen	Q_ref_reg	every_h0 every_h1 idle_h0 idle_h1		caught in the registered run
+pe_core_108	pe_core	1021	COND	(soft_rst) -> !(soft_rst)	seen	W_pads R_want	every_h0 every_h1 idle_h0 idle_h1 soft_h0 soft_h1		caught in the registered run
+pe_tickgen_014	pe_tickgen	107	CONST	1'b1 -> 1'b0	seen	B_late_o B_tg_late	every_h0 every_h1 idle_h0 idle_h1		caught in the registered run
+pe_core_109	pe_core	1106	IDX	8 -> 7	seen	Q_pelsel_d	every_h0 every_h1		caught by a later test
+pe_core_110	pe_core	884	LOR	&& -> ||	seen	B_late_o B_tg_late B_tg_pend	every_h0 idle_h0		caught by a later test
+pe_core_111	pe_core	619	SDL	delete 'frz_d = 1'b0;'	seen	A_freeze B_freeze	every_h0 every_h1		caught by a later test
+pe_core_112	pe_core	1056	SDL	delete 'oeA <= 8'd0;'	seen	R_pins	rst_h0		caught in the registered run
+pe_rf_007	pe_rf	31	LOR	&& -> ||	seen	A_r B_r	every_h0		caught by a later test
+pe_core_113	pe_core	570	IDX	0 -> 1	seen	A_r B_r	every_h0 every_h1		caught in the registered run
+pe_core_114	pe_core	1118	LOR	&& -> ||	seen	Q_pb_sel Q_pb_wdata Q_pb_wr R_no_request	every_h0 every_h1 idle_h0 idle_h1 soft_h0 soft_h1		caught in the registered run
+pe_hart_regs_011	pe_hart_regs	53	SDL	delete 'poly <= 16'd0;'	seen	R_crc	rst_h0 rst_h1		caught in the registered run
+pe_core_115	pe_core	679	COND	(ins[10]) -> !(ins[10])	seen	A_ret B_ret	every_h0 every_h1		caught by a later test
+pe_tickgen_015	pe_tickgen	84	ROR	== -> !=	seen	B_tg_acc B_tg_left B_tg_pend I3_tg0 I3_tg1	every_h0 every_h1 inv		caught in the registered run
+pe_core_116	pe_core	718	UOD	drop !	seen	A_pc A_r A_z B_flags_o B_pc B_pc_o B_r B_z Q_fetch	every_h0 every_h1		caught in the registered run
+pe_core_117	pe_core	538	UOD	drop !	seen	A_pc B_pc B_pc_o Q_fetch	every_h0 every_h1		caught in the registered run
+pe_core_118	pe_core	212	IDX	1 -> 0	seen	A_oe A_out B_oe B_out	every_h0 every_h1		caught in the registered run
+pe_core_119	pe_core	370	BOR	& -> |	seen	A_c A_count A_freeze A_late A_out A_pc A_z B_c B_count B_flags_o B_freeze B_late B_late_o B_out B_pc B_pc_o B_z Q_fetch	every_h0 every_h1		caught in the registered run
+pe_core_120	pe_core	210	IDX	3 -> 2	seen	A_crc A_oe A_out A_poly A_r A_z B_crc B_flags_o B_oe B_out B_poly B_r B_z Q_gpo Q_gpo_reg	every_h0 every_h1		caught in the registered run
+pe_core_121	pe_core	203	IDX	15 -> 14	seen	A_c A_count A_crc A_ev A_freeze A_halted A_late A_oe A_out A_pc A_period A_poly A_prescale A_r A_ret A_unit A_z B_c B_count B_crc B_flags_o B_freeze B_halted B_halted_o B_late B_late_o B_oe B_out B_pc B_pc_o B_period B_poly B_prescale B_r B_ret B_tg_acc B_tg_k B_tg_late B_tg_left B_tg_m B_tg_n B_tg_pend B_unit B_z Q_arm Q_cap_off Q_cap_on Q_dly Q_fetch Q_gpo Q_gpo_d Q_gpo_reg Q_in_pop Q_mem Q_out_push Q_pb_rd Q_pb_wr Q_peer_pop Q_peer_push Q_pelsel Q_pelsel_d Q_ref_reg Q_rx_arm Q_steal Q_tx_frame	every_h0 every_h1		caught in the registered run
+pe_core_122	pe_core	709	UOD	drop !	seen	A_z B_flags_o B_z	every_h0 every_h1		caught in the registered run
+pe_core_123	pe_core	542	SDL	delete 'lr_d = pc_inc;'	seen	A_ret B_ret	every_h0 every_h1		caught in the registered run
+pe_tickgen_016	pe_tickgen	72	CONST	1'b0 -> 1'b1	seen	I3_tg0 I3_tg1	inv	The chip does the same: another value of the mark for the last clock after rst_n, but no tick comes before a period is set, and that sets the mark. The proof sees it because it checks the registers inside.	same behavior, proven
+pe_core_124	pe_core	562	BOR	| -> &	seen	A_oe B_oe	every_h0 every_h1		open
+pe_hart_regs_012	pe_hart_regs	80	SDL	delete 'crc <= crc_d;'	seen	A_crc B_crc	every_h0 every_h1 idle_h0 idle_h1		caught in the registered run
+pe_core_125	pe_core	1122	LOR	&& -> ||	seen	Q_tx_frame Q_tx_len R_no_request	every_h0 every_h1 idle_h0 idle_h1 soft_h0 soft_h1		caught in the registered run
+pe_core_126	pe_core	218	IDX	3 -> 2	seen	A_r B_r	every_h0 every_h1		caught in the registered run
+pe_core_127	pe_core	973	SDL	delete 'oeB_n = hp_oe;'	seen	B_oe	every_h0 every_h1		caught by a later test
+pe_rf_008	pe_rf	40	LOR	|| -> &&	seen	A_r B_r R_r	every_h0 every_h1 soft_h0 soft_h1		caught in the registered run
+pe_core_128	pe_core	215	IDX	11 -> 10	seen	A_pc A_ret B_pc B_pc_o B_ret Q_fetch	every_h0 every_h1		caught in the registered run
+pe_core_129	pe_core	809	COND	(exec) -> !(exec)	seen	A_freeze B_freeze	every_h0 every_h1 idle_h0 idle_h1		caught in the registered run
+pe_core_130	pe_core	1091	SDL	delete 'pel_ref_pin <= peer_sel_pin;'	seen	Q_ref_reg	every_h0 every_h1 idle_h0 idle_h1		caught in the registered run
+pe_tickgen_017	pe_tickgen	67	UOD	drop !	seen	B_late_o B_tg_late B_tg_pend	every_h0 every_h1 idle_h0 idle_h1		caught in the registered run
+pe_core_131	pe_core	700	ROR	== -> !=	seen	A_pc A_r A_z B_flags_o B_late_o B_pc B_pc_o B_r B_tg_acc B_tg_k B_tg_late B_tg_left B_tg_m B_tg_n B_tg_pend B_z Q_fetch	every_h0 every_h1		caught in the registered run
+pe_core_132	pe_core	369	SOR	<< -> >>	seen	A_c A_count A_freeze A_late A_out A_pc A_unit A_z B_c B_count B_flags_o B_freeze B_late B_late_o B_out B_pc B_pc_o B_unit B_z Q_fetch I2_unitB	every_h0 every_h1 inv		caught in the registered run
+pe_core_133	pe_core	518	BOR	^ -> |	seen	A_c A_r A_z B_c B_flags_o B_r B_z	every_h0 every_h1		caught in the registered run
+pe_core_134	pe_core	731	SDL	delete 'rf_wdata = su_rdata;'	seen	A_r B_r	every_h0 every_h1		caught in the registered run
+pe_hart_regs_013	pe_hart_regs	46	CONST	16'd0 -> 16'd65535	seen	R_timer	rst_h0 rst_h1		caught in the registered run
+pe_core_135	pe_core	1134	BOR	| -> &	seen	B_late_o	every_h1 idle_h1		caught in the registered run
+pe_core_136	pe_core	488	CONST	1'b1 -> 1'b0	seen	A_ev	every_h0 every_h1		caught in the registered run
+pe_core_137	pe_core	985	ROR	== -> !=	seen	A_oe B_oe	every_h0 every_h1 idle_h0 idle_h1		caught by a later test
+pe_core_138	pe_core	865	COND	(slot) -> !(slot)	same behavior			The wire is a name for test probes. No gate of the chip reads it (its declaration is the only line of code in src/ that has it), and synthesis drops it. The test that caught the change reads this very wire.	caught in the registered run
+pe_tickgen_018	pe_tickgen	96	COND	(last) -> !(last)	seen	B_late_o B_tg_acc B_tg_late B_tg_left B_tg_pend I3_tg0 I3_tg1	every_h0 every_h1 idle_h0 idle_h1 inv		caught in the registered run
+pe_core_139	pe_core	901	IDX	6 -> 5	seen	B_late_o B_tg_acc B_tg_k B_tg_late B_tg_left B_tg_m B_tg_n B_tg_pend	every_h1		caught by a later test
+pe_core_140	pe_core	887	IDX	0 -> 1	seen	B_late_o	every_h0 idle_h0	Yosys refuses two drivers of one net, so the proof ran with the moved output left open (half of the damage).	caught in the registered run
+pe_core_141	pe_core	373	ROR	== -> !=	seen	A_pc B_pc B_pc_o Q_fetch	every_h0 every_h1		caught by a later test
+pe_core_142	pe_core	440	SDL	delete 'tmr_d = per_q;'	seen	A_count B_count	every_h0 every_h1		caught in the registered run
+pe_rf_009	pe_rf	39	UOD	drop !	seen	A_r A_r_ld B_r R_r	every_h0 every_h1 idle_h0 idle_h1 soft_h0 soft_h1 rst_h0 rst_h1	No flip-flop can do what the changed text says, so Yosys refuses it; the proof ran on a register that does the same in every clock with rst_n = 1.	caught in the registered run
+pe_core_143	pe_core	332	BOR	& -> |	seen	A_freeze A_pc A_z B_flags_o B_freeze B_pc B_pc_o B_z Q_fetch	every_h0 every_h1		caught in the registered run
+pe_core_144	pe_core	659	COND	(pel_busy) -> !(pel_busy)	seen	A_pc B_pc B_pc_o Q_arm Q_fetch	every_h0 every_h1		caught in the registered run
+pe_hart_regs_014	pe_hart_regs	44	CONST	10'd0 -> 10'd1023	seen	R_ret	rst_h0 rst_h1		open
+pe_core_145	pe_core	219	IDX	2 -> 1	seen	A_c A_r A_z B_c B_flags_o B_r B_z	every_h0 every_h1		caught in the registered run
+pe_tickgen_019	pe_tickgen	71	UOD	drop !	seen	B_late_o B_tg_acc B_tg_k B_tg_late B_tg_left B_tg_m B_tg_n B_tg_pend I3_tg0 I3_tg1 R_late R_tg	every_h0 every_h1 idle_h0 idle_h1 inv rst_h0 rst_h1	No flip-flop can do what the changed text says, so Yosys refuses it; the proof ran on a register that does the same in every clock with rst_n = 1.	caught in the registered run
+pe_core_146	pe_core	524	LOR	&& -> ||	seen	A_r A_z B_flags_o B_r B_z	every_h0 every_h1		caught in the registered run
+pe_core_147	pe_core	1062	CONST	1'b0 -> 1'b1	seen	R_ref	rst_h0 rst_h1		caught by a later test
+pe_core_148	pe_core	540	UOD	drop !	seen	A_pc B_pc B_pc_o Q_fetch	every_h0 every_h1		caught in the registered run
+pe_core_149	pe_core	575	BOR	& -> |	seen	A_out B_out	every_h0 every_h1		caught in the registered run

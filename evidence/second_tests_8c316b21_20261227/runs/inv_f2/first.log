@@ -1,0 +1,57 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '<temporary folder>' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I<temporary folder> -f sim_build/rtl/cmds.f  <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder>
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_f2 COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M <work>/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <work>/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798349170
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <work>/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_f2.test_01_example_1 (1/8)
+                                                            Section 12 byte by byte: SETUP, a LOAD, DATA at +400 us, ANSWER, GOT (R1 to R4, R6, R9, R20). Only if the node leaves the LOAD waiting in
+   180.00ns WARNING  py.warnings                        <temporary folder>:27: ResourceWarning: unclosed file <_io.TextIOWrapper name='<temporary folder>' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_f2.pe sha256=a80021e2b39c393e words=376 defines=0
+2808380.00ns INFO     cocotb.regression                  test_inv_f2.test_01_example_1 passed
+2808380.00ns INFO     cocotb.regression                  running test_inv_f2.test_02_example_2_then_after_lost (2/8)
+                                                             Section 13 byte by byte: DATA to the group, LIFE, silence, LOST. Then six frames with several faults, one of each combination, to the own,
+11427480.00ns INFO     cocotb.regression                  test_inv_f2.test_02_example_2_then_after_lost passed
+11427480.00ns INFO     cocotb.regression                  running test_inv_f2.test_03_no_right_frame_then_a_standing_computer (3/8)
+                                                              The last byte of SETUP comes 400 us after the others: nothing before it, and LOST 2400 to 2800 us after it (R22), although six wrong
+20064540.00ns INFO     cocotb.regression                  test_inv_f2.test_03_no_right_frame_then_a_standing_computer passed
+20064540.00ns INFO     cocotb.regression                  running test_inv_f2.test_04_cut_frames (4/8)
+                                                              Frames that end too early, each followed by a right one 400 us later (R14, R19): cut right after the start word, before bit 95, in a low
+26579940.00ns INFO     cocotb.regression                  test_inv_f2.test_04_cut_frames passed
+26579940.00ns INFO     cocotb.regression                  running test_inv_f2.test_05_long_frames_and_the_rest_after_them (5/8)
+                                                              Frames that are too long, each followed by a right one 400 us later (R14, R19): a surplus byte; a whole right frame to the own address
+33617080.00ns INFO     cocotb.regression                  test_inv_f2.test_05_long_frames_and_the_rest_after_them passed
+33617080.00ns INFO     cocotb.regression                  running test_inv_f2.test_06_checks_kinds_and_the_group (6/8)
+                                                              One wrong thing in a frame, and 400 us after each kind of fault a right frame (R15 to R17, R19): a bit of the header check in its low and
+41001380.01ns INFO     cocotb.regression                  test_inv_f2.test_06_checks_kinds_and_the_group passed
+41001380.01ns INFO     cocotb.regression                  running test_inv_f2.test_07_foreign_addresses_and_waves_at_the_limits (7/8)
+                                                              Right frames whose bit time is 129.74 and 130.26 ns in turn and whose changes are all 5 ns off (R5). The group is given as 0x7C with the mask
+47937380.01ns INFO     cocotb.regression                  test_inv_f2.test_07_foreign_addresses_and_waves_at_the_limits passed
+47937380.01ns INFO     cocotb.regression                  running test_inv_f2.test_08_loads (8/8)
+                                                              Three LOADs right behind SETUP, the first with a payload check that is 0x00 and not 0xFF, the second full of command bytes: used in order,
+53732160.01ns INFO     cocotb.regression                  test_inv_f2.test_08_loads passed
+53732160.01ns INFO     cocotb.regression                  ***********************************************************************************************************************
+                                                          ** TEST                                                           STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ***********************************************************************************************************************
+                                                          ** test_inv_f2.test_01_example_1                                   PASS     2808380.00          41.91      67014.99  **
+                                                          ** test_inv_f2.test_02_example_2_then_after_lost                   PASS     8619100.00         161.59      53337.71  **
+                                                          ** test_inv_f2.test_03_no_right_frame_then_a_standing_computer     PASS     8637060.00         163.53      52815.52  **
+                                                          ** test_inv_f2.test_04_cut_frames                                  PASS     6515400.00         121.80      53493.20  **
+                                                          ** test_inv_f2.test_05_long_frames_and_the_rest_after_them         PASS     7037140.00         132.02      53304.05  **
+                                                          ** test_inv_f2.test_06_checks_kinds_and_the_group                  PASS     7384300.00         139.35      52992.83  **
+                                                          ** test_inv_f2.test_07_foreign_addresses_and_waves_at_the_limits   PASS     6936000.00         128.73      53881.43  **
+                                                          ** test_inv_f2.test_08_loads                                       PASS     5794780.00         104.43      55489.15  **
+                                                          ***********************************************************************************************************************
+                                                          ** TESTS=8 PASS=8 FAIL=0 SKIP=0                                            53732160.01         993.37      54090.64  **
+                                                          ***********************************************************************************************************************
+make[1]: 디렉터리 '<temporary folder>' 나감

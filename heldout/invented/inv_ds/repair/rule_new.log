@@ -1,0 +1,51 @@
+# The new tests (with the wire uo[1] to ui[3]) and the repaired program; 30f99beff507ade2 inv_ds_repaired.pe; started 2026-12-27T06:03:29Z
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '<folder>' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -Itest/../src -f sim_build/rtl/cmds.f  test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v src/project.v src/pe_core.v src/pe_pad.v src/pe_tickgen.v src/pe_hart_regs.v src/pe_ffmem.v src/pe_rf.v src/pe_shm.v src/pe_progmem.v src/pe_progmem1k.v src/pe_fifo.v src/pe_capture.v src/pe_hostif.v src/pe_pel.v src/pe_dly.v src/pe_dbg.v src/pe_mbist.v src/pe_mbist_col.v src/pe_pblock.v src/pe_pulse.v src/pe_frule.v src/pe_sym.v test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_ds_rule COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M <folder> -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <folder>
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798351411
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <folder>
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_ds_rule.test_report_left (1/2)
+                                                            The computer leaves a whole report of two bytes, 15 01. The times lie around the edge of the rule: a node that gives
+   180.00ns WARNING  py.warnings                        test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='firmware/inv_ds.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_ds.pe sha256=30f99beff507ade2 words=245 defines=0
+2721580.00ns INFO     cocotb.tb                          RULE 15 01, left for 800 us: the next request starts 130.1 us after the computer has the report
+4209160.00ns INFO     cocotb.tb                          RULE 15 01, left for 850 us: the next request starts 101.3 us after the computer has the report
+5746740.00ns INFO     cocotb.tb                          RULE 15 01, left for 900 us: the next request starts 101.2 us after the computer has the report
+7314320.00ns INFO     cocotb.tb                          RULE 15 01, left for 930 us: the next request starts 101.2 us after the computer has the report
+8891900.00ns INFO     cocotb.tb                          RULE 15 01, left for 940 us: the next request starts 101.2 us after the computer has the report
+10479480.00ns INFO     cocotb.tb                          RULE 15 01, left for 950 us: the next request starts 101.3 us after the computer has the report
+12117060.00ns INFO     cocotb.tb                          RULE 15 01, left for 1000 us: the next request starts 101.2 us after the computer has the report
+14254640.00ns INFO     cocotb.tb                          RULE 15 01, left for 1500 us: the next request starts 101.2 us after the computer has the report
+18892220.00ns INFO     cocotb.tb                          RULE 15 01, left for 4000 us: the next request starts 101.2 us after the computer has the report
+19083800.00ns INFO     cocotb.regression                  test_inv_ds_rule.test_report_left passed
+19083800.00ns INFO     cocotb.regression                  running test_inv_ds_rule.test_last_bytes_left (2/2)
+                                                              The computer takes a report byte by byte and leaves the last one, or the last three, for about 1 ms and for more.
+22257000.00ns INFO     cocotb.tb                          RULE 1 of 2 bytes left for 900 us: the next request starts 101.2 us after the computer has the report
+25030000.00ns INFO     cocotb.tb                          RULE 1 of 2 bytes left for 960 us: the next request starts 101.3 us after the computer has the report
+28030000.00ns INFO     cocotb.tb                          RULE 1 of 3 bytes left for 1000 us: the next request starts 101.3 us after the computer has the report
+31202000.00ns INFO     cocotb.tb                          RULE 3 of 3 bytes left for 1200 us: the next request starts 101.3 us after the computer has the report
+34420000.00ns INFO     cocotb.tb                          RULE 1 of 4 bytes left for 1200 us: the next request starts 101.3 us after the computer has the report
+37609000.00ns INFO     cocotb.tb                          RULE 3 of 4 bytes left for 1200 us: the next request starts 101.3 us after the computer has the report
+42250000.00ns INFO     cocotb.tb                          RULE 2 of 12 bytes left for 2500 us: the next request starts 101.3 us after the computer has the report
+42441400.00ns INFO     cocotb.regression                  test_inv_ds_rule.test_last_bytes_left passed
+42441400.00ns INFO     cocotb.regression                  ***********************************************************************************************
+                                                          ** TEST                                   STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ***********************************************************************************************
+                                                          ** test_inv_ds_rule.test_report_left       PASS    19083800.00         845.46      22572.17  **
+                                                          ** test_inv_ds_rule.test_last_bytes_left   PASS    23357600.00         868.87      26882.68  **
+                                                          ***********************************************************************************************
+                                                          ** TESTS=2 PASS=2 FAIL=0 SKIP=0                    42441400.00        1714.34      24756.70  **
+                                                          ***********************************************************************************************
+make[1]: 디렉터리 '<folder>' 나감
+

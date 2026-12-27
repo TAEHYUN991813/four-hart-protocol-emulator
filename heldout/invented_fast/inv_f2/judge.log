@@ -1,0 +1,65 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/inv6_tmp/invented.F24ZyT/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/dev/shm/inv6_tmp/invented.F24ZyT/test/../src -f sim_build/rtl/cmds.f  /dev/shm/inv6_tmp/invented.F24ZyT/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /dev/shm/inv6_tmp/invented.F24ZyT/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /dev/shm/inv6_tmp/invented.F24ZyT/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /dev/shm/inv6_tmp/invented.F24ZyT/test/../src/project.v /dev/shm/inv6_tmp/invented.F24ZyT/test/../src/pe_core.v /dev/shm/inv6_tmp/invented.F24ZyT/test/../src/pe_pad.v /dev/shm/inv6_tmp/invented.F24ZyT/test/../src/pe_tickgen.v /dev/shm/inv6_tmp/invented.F24ZyT/test/../src/pe_hart_regs.v /dev/shm/inv6_tmp/invented.F24ZyT/test/../src/pe_ffmem.v /dev/shm/inv6_tmp/invented.F24ZyT/test/../src/pe_rf.v /dev/shm/inv6_tmp/invented.F24ZyT/test/../src/pe_shm.v /dev/shm/inv6_tmp/invented.F24ZyT/test/../src/pe_progmem.v /dev/shm/inv6_tmp/invented.F24ZyT/test/../src/pe_progmem1k.v /dev/shm/inv6_tmp/invented.F24ZyT/test/../src/pe_fifo.v /dev/shm/inv6_tmp/invented.F24ZyT/test/../src/pe_capture.v /dev/shm/inv6_tmp/invented.F24ZyT/test/../src/pe_hostif.v /dev/shm/inv6_tmp/invented.F24ZyT/test/../src/pe_pel.v /dev/shm/inv6_tmp/invented.F24ZyT/test/../src/pe_dly.v /dev/shm/inv6_tmp/invented.F24ZyT/test/../src/pe_dbg.v /dev/shm/inv6_tmp/invented.F24ZyT/test/../src/pe_mbist.v /dev/shm/inv6_tmp/invented.F24ZyT/test/../src/pe_mbist_col.v /dev/shm/inv6_tmp/invented.F24ZyT/test/../src/pe_pblock.v /dev/shm/inv6_tmp/invented.F24ZyT/test/../src/pe_pulse.v /dev/shm/inv6_tmp/invented.F24ZyT/test/../src/pe_frule.v /dev/shm/inv6_tmp/invented.F24ZyT/test/../src/pe_sym.v /dev/shm/inv6_tmp/invented.F24ZyT/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_f2 COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798333602
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_f2.example_1 (1/8)
+                                                            Section 12: DATA to the own address, answered with a LOAD.
+   180.00ns WARNING  py.warnings                        /dev/shm/inv6_tmp/invented.F24ZyT/test/node.py:27: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/inv6_tmp/invented.F24ZyT/test/../firmware/inv_f2.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_f2.pe sha256=a80021e2b39c393e words=376 defines=0
+2762795.00ns INFO     test                               simulated since the start of the program: 0.94 ms
+2791380.00ns INFO     cocotb.regression                  test_inv_f2.example_1 passed
+2791380.00ns INFO     cocotb.regression                  running test_inv_f2.example_2 (2/8)
+                                                             Section 13: DATA to the group, signs of life, then silence.
+8331671.00ns INFO     test                               simulated since the start of the program: 3.71 ms
+8367780.00ns INFO     cocotb.regression                  test_inv_f2.example_2 passed
+8367780.00ns INFO     cocotb.regression                  running test_inv_f2.silence (3/8)
+                                                             R22, R24: only wrong frames after SETUP, whose last byte comes late: LOST on time, also with a wrong frame on DOWN at
+23765477.19ns INFO     test                               simulated since the start of the program: 13.57 ms
+23793160.00ns INFO     cocotb.regression                  test_inv_f2.silence passed
+23793160.00ns INFO     cocotb.regression                  running test_inv_f2.addresses (4/8)
+                                                              R10, R11: DATA to all four group addresses and to 0xFF, and LIFE. R13: DATA and LIFE to addresses that are off the group
+32329911.96ns INFO     test                               simulated since the start of the program: 6.71 ms
+32354560.00ns INFO     cocotb.regression                  test_inv_f2.addresses passed
+32354560.00ns INFO     cocotb.regression                  running test_inv_f2.cut_frames (5/8)
+                                                              R14: frames that are cut, from every state of the node: in the last bit, in the header, in the start word, after a wrong
+38813703.52ns INFO     test                               simulated since the start of the program: 4.63 ms
+38849560.00ns INFO     cocotb.regression                  test_inv_f2.cut_frames passed
+38849560.00ns INFO     cocotb.regression                  running test_inv_f2.long_frames (6/8)
+                                                              R14: frames that are too long, from every state of the node. The good exchange after each of them (R19) is DATA to an
+44920185.57ns INFO     test                               simulated since the start of the program: 4.24 ms
+44949160.01ns INFO     cocotb.regression                  test_inv_f2.long_frames passed
+44949160.01ns INFO     cocotb.regression                  running test_inv_f2.checks_and_kinds (7/8)
+                                                              R15, R16, R17: one fault at a time, in a frame to the own address while a LOAD is ready. R19: after every kind of them
+51465345.34ns INFO     test                               simulated since the start of the program: 4.69 ms
+51506160.01ns INFO     cocotb.regression                  test_inv_f2.checks_and_kinds passed
+51506160.01ns INFO     cocotb.regression                  running test_inv_f2.slow_computer (8/8)
+                                                              The computer stands still when the first frame comes, 1010 us after SETUP, as late as the text allows. R4: the answer
+57683855.01ns INFO     test                               simulated since the start of the program: 4.35 ms
+57713040.01ns INFO     cocotb.regression                  test_inv_f2.slow_computer passed
+57713040.01ns INFO     cocotb.regression                  **************************************************************************************
+                                                          ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **************************************************************************************
+                                                          ** test_inv_f2.example_1          PASS     2791380.00          33.44      83466.66  **
+                                                          ** test_inv_f2.example_2          PASS     5576400.00          68.27      81685.95  **
+                                                          ** test_inv_f2.silence            PASS    15425380.00         228.38      67543.29  **
+                                                          ** test_inv_f2.addresses          PASS     8561400.00         221.66      38623.47  **
+                                                          ** test_inv_f2.cut_frames         PASS     6495000.00          69.99      92794.21  **
+                                                          ** test_inv_f2.long_frames        PASS     6099600.00          78.04      78160.49  **
+                                                          ** test_inv_f2.checks_and_kinds   PASS     6557000.00         114.61      57209.54  **
+                                                          ** test_inv_f2.slow_computer      PASS     6206880.00         104.96      59134.22  **
+                                                          **************************************************************************************
+                                                          ** TESTS=8 PASS=8 FAIL=0 SKIP=0           57713040.01         919.38      62774.17  **
+                                                          **************************************************************************************
+make[1]: 디렉터리 '/dev/shm/inv6_tmp/invented.F24ZyT/test' 나감

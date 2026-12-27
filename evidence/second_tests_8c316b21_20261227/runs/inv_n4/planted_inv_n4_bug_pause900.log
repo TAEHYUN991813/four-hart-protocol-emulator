@@ -1,0 +1,136 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '<home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test'
+mkdir -p sim_build/rtl
+<home>/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I<home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/../src -f sim_build/rtl/cmds.f  <home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/../src/project.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/../src/pe_core.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/../src/pe_pad.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/../src/pe_tickgen.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/../src/pe_hart_regs.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/../src/pe_ffmem.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/../src/pe_rf.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/../src/pe_shm.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/../src/pe_progmem.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/../src/pe_progmem1k.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/../src/pe_fifo.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/../src/pe_capture.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/../src/pe_hostif.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/../src/pe_pel.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/../src/pe_dly.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/../src/pe_dbg.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/../src/pe_mbist.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/../src/pe_mbist_col.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/../src/pe_pblock.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/../src/pe_pulse.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/../src/pe_frule.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/../src/pe_sym.v <home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_n4 COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         <home>/jane_sim/bin/vvp -M <home>/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <home>/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798349787
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <home>/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_n4.power_up (1/11)
+                                                            R1, R18, R21, R22, R23 from the reset on: CK, once low, does not rise and D0..D3 are not driven low before 50 us; a bad command
+   180.00ns WARNING  py.warnings                        <home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='<home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/../firmware/inv_n4.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_n4.pe sha256=1cd07e6e4ce7f379 words=122 defines=0
+1917980.00ns INFO     cocotb.regression                  test_inv_n4.power_up passed
+1917980.00ns INFO     cocotb.regression                  running test_inv_n4.both_examples (2/11)
+                                                             Section 9 slot by slot, with the tables of the text; the node's drive of D0..D3 is looked at every 20 ns (R1 to R8, R12 to R14).
+4921980.00ns INFO     cocotb.regression                  test_inv_n4.both_examples passed
+4921980.00ns INFO     cocotb.regression                  running test_inv_n4.every_window_slot (3/11)
+                                                             R9, R10, R12, R16: the right answer in each of W1 to W20. The partner changes its data as early (0.3 us) and as late (1.5 us) after the
+12651180.00ns INFO     cocotb.regression                  test_inv_n4.every_window_slot passed
+12651180.00ns INFO     cocotb.regression                  running test_inv_n4.every_wrong_nibble (4/11)
+                                                              R10, R11, R12, R14, R16: for each value of SEQ all 14 nibbles that are neither 0xF nor the right answer; each of them fails its attempt
+21234380.00ns INFO     cocotb.regression                  test_inv_n4.every_wrong_nibble passed
+21234380.00ns INFO     cocotb.regression                  running test_inv_n4.giving_up (5/11)
+                                                              R13, R14, R15, R17, R18, R19: four attempts without an answer, and four with wrong nibbles, the last of them in W20. After each of the two
+27655680.00ns INFO     test                               what happened in this test:
+                                                             21907.28 us  byte 01 received by the node
+                                                             21934.28 us  byte 01 received by the node
+                                                             21956.28 us  byte 81 received by the node
+                                                             21978.28 us  byte 33 received by the node
+                                                             22000.28 us  byte 01 received by the node
+                                                             22022.28 us  byte 00 received by the node
+                                                             22044.28 us  byte 01 received by the node
+                                                             22840.20 us  attempt 1: 31 slots, last falling edge 23145.20 us, silent, the partner drives nothing, window FFFFFFFFFFFFFFFFFFFF, frame 01 00 13 81 81
+                                                             23190.68 us  attempt 2: 31 slots, last falling edge 23495.68 us, silent, the partner drives nothing, window FFFFFFFFFFFFFFFFFFFF, frame 01 00 13 81 81
+                                                             23541.16 us  attempt 3: 31 slots, last falling edge 23846.16 us, silent, the partner drives nothing, window FFFFFFFFFFFFFFFFFFFF, frame 01 00 13 81 81
+                                                             23891.64 us  attempt 4: 31 slots, last falling edge 24196.64 us, silent, the partner drives nothing, window FFFFFFFFFFFFFFFFFFFF, frame 01 00 13 81 81
+                                                             24232.38 us  byte 04 at the computer
+                                                             24232.38 us  byte 11 at the computer
+                                                             24232.38 us  byte 1F at the computer
+                                                             24232.38 us  byte 33 at the computer
+                                                             24237.48 us  byte 02 received by the node
+                                                             24261.78 us  byte 00 at the computer
+                                                             24261.78 us  byte 1F at the computer
+                                                             24266.88 us  byte 42 received by the node
+                                                             24288.88 us  byte 24 received by the node
+                                                             24310.88 us  byte 01 received by the node
+                                                             24332.88 us  byte 01 received by the node
+                                                             24354.88 us  byte 99 received by the node
+                                                             24376.88 us  byte FF received by the node
+                                                             25100.04 us  attempt 5: 15 slots, last falling edge 25245.04 us, right, the partner drives 0x9 in W1, window 9, frame 02 01 1a 42 24 66
+                                                             25268.18 us  byte 01 at the computer
+                                                             25268.18 us  byte 10 at the computer
+                                                             25273.28 us  byte 01 received by the node
+                                                             25290.24 us  attempt 6: 13 slots, last falling edge 25415.24 us, wrong, the partner drives 0x0 in W1, window 0, frame 01 00 13 99 99
+                                                             25295.28 us  byte 80 received by the node
+                                                             25317.28 us  byte 01 received by the node
+                                                             25460.44 us  attempt 7: 14 slots, last falling edge 25595.44 us, wrong, the partner drives 0x9 in W2, window F9, frame 01 00 13 99 99
+                                                             25640.64 us  attempt 8: 13 slots, last falling edge 25765.64 us, wrong, the partner drives 0xE in W1, window E, frame 01 00 13 99 99
+                                                             25810.84 us  attempt 9: 32 slots, last falling edge 26125.84 us, wrong, the partner drives 0x7 in W20, window FFFFFFFFFFFFFFFFFFF7, frame 01 00 13 99 99
+                                                             26162.38 us  byte 04 at the computer
+                                                             26162.38 us  byte 11 at the computer
+                                                             26162.38 us  byte 1F at the computer
+                                                             26162.38 us  byte FF at the computer
+                                                             26167.48 us  byte 01 received by the node
+                                                             26191.78 us  byte 1F at the computer
+                                                             26191.78 us  byte 80 at the computer
+                                                             26196.88 us  byte 18 received by the node
+                                                             26218.88 us  byte 01 received by the node
+                                                             26240.88 us  byte 01 received by the node
+                                                             26262.88 us  byte E7 received by the node
+                                                             27028.96 us  attempt 10: 13 slots, last falling edge 27153.96 us, wrong, the partner drives 0x6 in W1, window 6, frame 01 01 06 18 18
+                                                             27199.16 us  attempt 11: 14 slots, last falling edge 27334.16 us, right, the partner drives 0x9 in W2, window F9, frame 01 01 06 18 18
+                                                             27362.18 us  byte 02 at the computer
+                                                             27362.18 us  byte 10 at the computer
+                                                             27379.36 us  attempt 12: 13 slots, last falling edge 27504.36 us, right, the partner drives 0x6 in W1, window 6, frame 01 00 13 e7 e7
+                                                             27533.58 us  byte 01 at the computer
+                                                             27533.58 us  byte 10 at the computer
+27655680.00ns WARNING  cocotb.Test giving_up.giving_up    R19 broken at 25100.04 us: command 4 (block of 2: 42 24): its first rising edge may not come before E = 25196.64 us; E is the later of 5 us after the last byte (received at 24288.88 us) and 1000 us after the last falling edge of the failed command before (25196.64 us); it came at 25100.04 us
+                                                          R19 broken at 27028.96 us: command 8 (block of 1: 18): its first rising edge may not come before E = 27125.84 us; E is the later of 5 us after the last byte (received at 26196.88 us) and 1000 us after the last falling edge of the failed command before (27125.84 us); it came at 27028.96 us
+                                                          Traceback (most recent call last):
+                                                            File "<home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/test_inv_n4.py", line 170, in giving_up
+                                                              await finish(bench, pc, book)
+                                                            File "<home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/test_inv_n4.py", line 50, in finish
+                                                              compare(book, *more)
+                                                            File "<home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test/test_inv_n4.py", line 44, in compare
+                                                              assert not book.faults, str(book.faults)
+                                                          AssertionError: R19 broken at 25100.04 us: command 4 (block of 2: 42 24): its first rising edge may not come before E = 25196.64 us; E is the later of 5 us after the last byte (received at 24288.88 us) and 1000 us after the last falling edge of the failed command before (25196.64 us); it came at 25100.04 us
+                                                          R19 broken at 27028.96 us: command 8 (block of 1: 18): its first rising edge may not come before E = 27125.84 us; E is the later of 5 us after the last byte (received at 26196.88 us) and 1000 us after the last falling edge of the failed command before (27125.84 us); it came at 27028.96 us
+27655680.00ns WARNING  cocotb.regression                  test_inv_n4.giving_up failed
+27655680.00ns INFO     cocotb.regression                  running test_inv_n4.faulty_partner (6/11)
+                                                              Section 4: "If a partner breaks these rules, the node still ignores the turn slot, everything after the first window value other than
+32327860.00ns INFO     cocotb.regression                  test_inv_n4.faulty_partner passed
+32327860.00ns INFO     cocotb.regression                  running test_inv_n4.block_lengths (7/11)
+                                                              R4, R5, R6, R7, R8, R22: the ends of the range of N one after the other, and tables whose last row is full, one byte long or one byte short
+39462260.01ns INFO     cocotb.regression                  test_inv_n4.block_lengths passed
+39462260.01ns INFO     cocotb.regression                  running test_inv_n4.bad_commands (8/11)
+                                                              R18, R20, R21, R23: first bytes that differ from 0x01 in one bit, report codes and the ends of the range; N = 0, 65 and above up to 255. Each is
+42144860.01ns INFO     cocotb.regression                  test_inv_n4.bad_commands passed
+42144860.01ns INFO     cocotb.regression                  running test_inv_n4.slow_computer (9/11)
+                                                              Section 7, R1, R17, R22, R23: the node waits for missing bytes without limit, starts nothing before the last one, and sends the report of
+48446420.01ns INFO     cocotb.regression                  test_inv_n4.slow_computer passed
+48446420.01ns INFO     cocotb.regression                  running test_inv_n4.start_and_report_times (10/11)
+                                                              R19, R22, R23 and section 7: a report is sent after its cause, the falling edge of the closing slot, not as soon as the answer is known; and E is the
+56004620.01ns INFO     cocotb.regression                  test_inv_n4.start_and_report_times passed
+56004620.01ns INFO     cocotb.regression                  running test_inv_n4.random_talk (11/11)
+                                                              All statements together: 20 blocks with random contents (fixed seed), some of them with failed attempts of every kind, sent early, late or
+64819220.01ns INFO     cocotb.regression                  test_inv_n4.random_talk passed
+64819220.01ns INFO     cocotb.regression                  ********************************************************************************************
+                                                          ** TEST                                STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ********************************************************************************************
+                                                          ** test_inv_n4.power_up                 PASS     1917980.00          96.70      19833.47  **
+                                                          ** test_inv_n4.both_examples            PASS     3004000.00         186.56      16101.75  **
+                                                          ** test_inv_n4.every_window_slot        PASS     7729200.00         468.36      16502.64  **
+                                                          ** test_inv_n4.every_wrong_nibble       PASS     8583200.00         479.85      17887.38  **
+                                                          ** test_inv_n4.giving_up                FAIL     6421300.00         337.64      19018.27  **
+                                                          ** test_inv_n4.faulty_partner           PASS     4672180.00         301.01      15521.53  **
+                                                          ** test_inv_n4.block_lengths            PASS     7134400.00         659.16      10823.52  **
+                                                          ** test_inv_n4.bad_commands             PASS     2682600.00         170.77      15709.19  **
+                                                          ** test_inv_n4.slow_computer            PASS     6301560.00         398.37      15818.31  **
+                                                          ** test_inv_n4.start_and_report_times   PASS     7558200.00         355.40      21266.56  **
+                                                          ** test_inv_n4.random_talk              PASS     8814600.00         466.46      18896.91  **
+                                                          ********************************************************************************************
+                                                          ** TESTS=11 PASS=10 FAIL=1 SKIP=0               64819220.01        3920.34      16534.08  **
+                                                          ********************************************************************************************
+make[1]: *** [<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: results.xml] Error 1
+make[1]: Leaving directory '<home>/jane_sim/second_director/real_inv_n4/tmp/invented.KkkCyi/test'
+make: *** [<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2

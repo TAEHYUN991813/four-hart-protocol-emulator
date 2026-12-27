@@ -1,0 +1,45 @@
+== planted fault bugs/inv_ra_bug_endmark.pe
+0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+raise AssertionError(self.summary())
+AssertionError: R3 broken at 15464.66 us, frame 12 (fetched NAK S=0 E=1 N=0, a wrong frame in WAIT): the text demands D0..D3 released 100 to 150 us after the en
+raise AssertionError(self.summary())
+AssertionError: R3 broken at 34902.88 us, frame 14 (fetched DATA S=0 E=1 N=3, payload held, 3 sends failed): the text demands D0..D3 released 100 to 150 us afte
+raise AssertionError(self.summary())
+AssertionError: R3 broken at 49652.92 us, frame 3 (fetched DATA S=0 E=0 N=2 with fault 02, payload held): the text demands D0..D3 released 100 to 150 us after t
+** test_inv_ra.example_1          PASS     5980780.00         340.31      17574.63  **
+** test_inv_ra.example_2          FAIL    16095840.00        1086.09      14820.01  **
+** test_inv_ra.two_new_data       FAIL    19852480.00        1240.22      16007.29  **
+** test_inv_ra.unfetched_answer   FAIL    13407280.00         504.97      26550.48  **
+** test_inv_ra.bad_commands       PASS     2943380.00          95.90      30692.83  **
+** test_inv_ra.bad_lengths        PASS     2946200.00          89.30      32992.50  **
+** test_inv_ra.wrong_data         PASS     4605800.00         145.12      31738.54  **
+** test_inv_ra.largest_payload    PASS    11753400.00         445.86      26361.09  **
+INVENTED_CHECK inv_ra FAIL 5 of 8
+== planted fault bugs/inv_ra_bug_five.pe
+0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+raise AssertionError(self.summary())
+AssertionError: R15 broken at 38616.80 us, frame 16 (fetched ACK S=1 E=0 N=0 with fault 02, new DATA), before it: the text demands the report 58 (fourth failed 
+raise AssertionError(self.summary())
+AssertionError: R15 and section 8 broken at 76339.70 us, frame 14 (fetched IDLE S=0 E=0 N=0, the 58 came less than 2 ms before, so the 53 that waited for it cou
+** test_inv_ra.example_1          PASS     5980780.00         340.58      17560.80  **
+** test_inv_ra.example_2          PASS    16137000.00        1093.11      14762.47  **
+** test_inv_ra.two_new_data       FAIL    18802620.00        1194.11      15746.19  **
+** test_inv_ra.unfetched_answer   PASS    13448400.00         509.11      26415.76  **
+** test_inv_ra.bad_commands       PASS     2943400.00          98.10      30002.66  **
+** test_inv_ra.bad_lengths        PASS     2946200.00          89.92      32765.94  **
+** test_inv_ra.wrong_data         PASS     4605800.00         146.01      31544.09  **
+** test_inv_ra.largest_payload    FAIL    11475500.00         436.84      26269.28  **
+INVENTED_CHECK inv_ra FAIL 6 of 8
+== planted fault bugs/inv_ra_bug_n65.pe
+0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+raise AssertionError(self.summary())
+AssertionError: R21 broken at 63035.32 us, after frame 0: the text demands the report 45 02 (bad command 53 41) at most 2 ms after its cause, so by 63015.7 us w
+** test_inv_ra.example_1          PASS     5980780.00         340.31      17574.63  **
+** test_inv_ra.example_2          PASS    16137000.00        1090.64      14795.86  **
+** test_inv_ra.two_new_data       PASS    19890740.00        1239.52      16047.14  **
+** test_inv_ra.unfetched_answer   PASS    13448400.00         509.56      26392.00  **
+** test_inv_ra.bad_commands       PASS     2943400.00          93.76      31392.53  **
+** test_inv_ra.bad_lengths        FAIL     4735000.00         157.07      30145.19  **
+** test_inv_ra.wrong_data         PASS     4605780.00         141.38      32577.53  **
+** test_inv_ra.largest_payload    PASS    11753400.00         435.50      26988.24  **
+INVENTED_CHECK inv_ra FAIL 7 of 8

@@ -1,0 +1,76 @@
+# 카드 펌웨어의 기록 배치, 상태 값, 이미지 목록, 볼륨 내용을 한곳에 모은 표 (이미지 묶음, 적재기, 판정기, 두 번째 집계가 모두 이 표만 읽음)
+# Everything that depends on the firmware of the card is here and nowhere else. Source: header and code of fw/sd_card0.pe, fw/sd_card1_meter.pe and fw/volume.py, state of 2026-12-27 13:22 KST.
+# dump	core	address	bytes					what the loader reads out of the chip when a row is over (twice). Not 0x20 to 0x9F: DATA_R of the host link gives 0 there (frame buffer)
+dump	0	0x00	32
+dump	0	0xA0	96
+dump	1	0x00	32
+dump	1	0xA0	96
+# field	name	core	address	kind				u8, s8, u16 (high byte first), q8 (clocks and 1/256)
+field	state	0	0x13	u8
+field	first	0	0x14	s8
+field	last	0	0x15	s8
+field	bit	0	0x16	q8
+field	blocks	0	0x18	u8
+field	again	0	0x19	u8
+field	searches	0	0x1A	u16
+field	tried	0	0x1C	u16
+field	wrong	0	0x1E	u16
+field	place	0	0xA1	s8
+field	plain_wrong	0	0xA0	u8
+field	plant	0	0xA2	s8
+field	recent	0	0xA3	u8
+# recent: the last eight launched blocks behind the search, one bit for each, 1 = refused, the last one in bit 0 (sd_card0_prev.pe does not write it: what stands there then means nothing)
+# state	value	meaning					"middle" is the state after a search that found both ends
+state	0x00	none
+state	0x01	searching
+state	0x03	middle
+state	0x04	no_window
+state	0x05	host_does_not_repeat
+# fell_back: behind the search three of the last eight launched blocks were refused; since then every block goes out the ordinary way
+state	0x06	fell_back
+state	0x16	no_early_end
+state	0x26	no_late_end
+state	0x36	no_end
+# image	key	core 0	core 1	.equ of core 0 (NAME=value,..)	settings (core:address=byte,..)	run bits (hart 0 = 1, 1 = 2, 2 = 8, 3 = 16)
+image	truth	spi_device_selftune.pe	-	-	-	1
+# search: the third version (sd_card0.pe, falls back), the one to be published. search_m: the same words + the meter in hart 3. search_prev_m: the version before
+# (2cd61cbf..), with the same meter. make_images_sdcard.py stops if harts 0, 1 and 2 of an image with the meter have other words than without it.
+image	search	sd_card0.pe	sd_card1.pe	-	0:0x00=1	11
+image	search_m	sd_card0.pe	sd_card1_meter.pe	-	0:0x00=1	27
+image	search_prev_m	sd_card0_prev.pe	sd_card1_meter.pe	-	0:0x00=1	27
+# The meter (hart 3 of sd_card1_meter.pe, only in the images whose key ends in _m) looks at SCK (P2) and CS (P3) as the chip sees them, behind its input flip-flops.
+# What is measured: the low phase of SCK between two clocks while CS is low, from the fall of SCK to its next rise. Pause = low phase - half a bit (752.9 ns at
+# 0.664 MHz, 376.5 at 1.328, 188.2 at 2.656). One tick is 40 ns (two clocks of 50 MHz); a length is the number of whole ticks, right to one tick. Counted are low phases of
+# 24 ticks (0.96 us) or more. A long one has 48 ticks (1.92 us) or more: behind the bytes 32 to 479 of a transfer the host was held up inside a block ("inside"),
+# behind any other byte it is taken for the end of the transfer ("between"). The slow clock of the start (332 kHz) is left out.
+# All numbers belong to the last command of the host's user: at the first transfer behind 0.5 s without one the meter sets them to 0 and starts anew (this takes it 31 us,
+# which it does not look at). sdcard_pc.py waits for 1.5 s of silence before it sends the next command.
+# metertick	ns
+metertick	40
+# meter	name	core	address	bytes of a number	numbers	what	if it is too large
+meter	between	1	0x00	2	1	long low phases between two transfers	starts again at 0 behind 65,535
+meter	longest	1	0x02	2	1	longest low phase inside a block, ticks	4121 stands for 4121 ticks (164.8 us) or more
+meter	class	1	0xA0	3	16	low phases by their length, see below; without those of "between"	starts again at 0 behind 16,777,215
+meter	last	1	0xD0	3	16	the last 16 long ones inside a block: ticks (2 bytes, as in "longest"), number of the byte in front of it / 2 (1 byte); a ring, the oldest is overwritten	-
+# class	number	from tick	to tick (the last one: or more)
+class	0	24	31
+class	1	32	47
+class	2	48	63
+class	3	64	95
+class	4	96	127
+class	5	128	191
+class	6	192	255
+class	7	256	383
+class	8	384	511
+class	9	512	767
+class	10	768	1023
+class	11	1024	1535
+class	12	1536	2047
+class	13	2048	3071
+class	14	3072	4095
+class	15	4096	4121
+# hello	one line of HELLO.TXT
+hello	I am a protocol chip that plays an SD card: small processors, no memory card.
+hello	While you read DATA.BIN I look for the moment at which you read my bits.
+# data	first sector of DATA.BIN on the card	sectors	high byte of the start value	polynomial
+data	67	253	0xA5	0x100B

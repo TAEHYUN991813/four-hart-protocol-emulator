@@ -21,7 +21,7 @@ so with the fraction on (0 < k < M):
 - tick i ends at edge i N + floor(i k / M) after the start, between one clock before the ideal
   i (N + k/M) and the ideal itself. The error never accumulates.
 
-With k = 0 or k >= M the fraction is off and every period is N clocks. N is 16 bits (1 to
+With k = 0 or k >= M the fraction is off, every period is N clocks and the accumulator keeps its value. N is 16 bits (1 to
 65,535 clocks, down to 763 Hz; N = 0 stops), k and M 12 bits: every rate fclk / f with f in
 Hz whose reduced denominator is at most 4,095 is exact, which covers the standard serial and
 audio rates (table below).
@@ -44,7 +44,7 @@ keeps no M - k register (a version with one took 86 flip-flops and 9,053 um^2; t
 | Port | Width | Meaning |
 |---|---|---|
 | `clear` | 1 | soft reset: stopped (N = 0), k = M = 0, flags cleared |
-| `run` | 1 | the hart runs; the generator counts only then (frozen otherwise, like the hart timer) |
+| `run` | 1 | the hart runs; the generator counts only then, in every clock (the hart timer counts ticks) |
 | `wr`, `wsel`, `wdata` | 1, 2, 16 | `wsel` 0: N = `wdata` and start; 1: k = `wdata[11:0]`; 2: M = `wdata[11:0]` |
 | `take` | 1 | `twait.f` ends in this clock: one pending tick is used |
 | `tick` | 1 | high in the last clock of each period |
@@ -59,7 +59,7 @@ keeps no M - k register (a version with one took 86 flip-flops and 9,053 um^2; t
 | `tfk ra,rb` | `1111 0aaa 0110 1bbb` | k = `{ra[3:0], rb}` | kept | 1 |
 | `tfm ra,rb` | `1111 0aaa 1010 1bbb` | M = `{ra[3:0], rb}` | kept | 1 |
 | `twait.f` | `0xF0E8` | wait until a tick is pending, use it | kept (like `twait`) | 1, or until the tick |
-| `twait.f.nb` | `0xF0E9` | use a pending tick if there is one, never wait | Z = 1: none was pending | 1 |
+| `twait.f.nb` | `0xF0E9` | use a pending tick if there is one, never wait | Z = 1: the generator runs and none was pending; else Z = 0, also with a stopped generator | 1 |
 
 `ra` sits in bits 10:8 and `rb` in bits 2:0, where `ldx`/`stx` keep `rd` and `ra`, so
 `pe_core` already forms `{r[ins[10:8]], r[ins[2:0]]}` for opcode 0xF. The other words of the
@@ -67,15 +67,17 @@ group (`1111 0xxx 1110 1xxx` but 0xF0E8 and 0xF0E9) are reserved and do nothing.
 
 Rules:
 
-- Write k and M before N: they take effect at the next period end, and `tfn` starts the
-  accumulator at k. A change while running can leave acc >= M for a few periods (more
-  carries) until it falls below M.
+- Write k and M before N: they take effect at the next period end (one that comes in the clock of the `tfk` or `tfm` itself still uses the old value). `tfn` starts the
+  accumulator at k if the fraction is on at that moment (0 < k < M), else at 0. A change
+  while running can leave acc >= M for a few periods (more carries) until it falls below M.
 - `tfn` restarts the phase, so a receiver can align the grid to a start edge it saw, and a
   transmitter starts every frame on the grid.
 - A stopped generator (N = 0) is always ready, so `twait.f` cannot hang on a generator that
   was never started.
 - `late` belongs to the generator. In the chip it is ORed into the hart's existing late flag
   (STATUS byte 3, bit 3 or 7), which already means "the firmware did not keep up".
+- Every `tfn` clears a pending tick. With N = 0 the generator stays ready, so nobody can see this until the next start, which clears it again. A tick that ends in its very clock is dropped too. It
+  does not set `late`.
 
 ### Relation to `tset`, `twait`, `tpre`
 
@@ -182,7 +184,7 @@ By field: `ins[11]` = 1 jumps; with `ins[11]` = 0, `ins[4:3]` = 00 is `ldx`/`stx
 `ins[7:5]` = 100) and the tick generator (`ins[5]` = 1). The free 64 words are `ins[7:5]` = 110
 with `ins[4:3]` = 01.
 
-The delay line decode covers only its own rows (`dlyw` only with `ins[7:5]` = 100, `dlyr` with `ins[7]` = 0 and `ins[5]` = 0), so the free words do nothing. `tools/tickgen_model.py` has the decoder before the tick generator and the one with it (`int5_decode`, `int6_expect`); `test_alloc_0xf` checks them against the table, and `test_tickgen_chip.test_tick_decode_all` runs all 2,048 words with `ins[11]` = 0 on the chip RTL, reads the operation from the decoder's control signals, and finds it equal to the table for every word [measured: 1,150 no-ops, 256 `ldx`, 256 `stx`, 128 `dlyr`, 64 `dlyw`, 64 each of `tfn`, `tfk`, `tfm`, one each of `twait.f`, `twait.f.nb`]. No firmware used the tick generator words before they were built (`test/check_asm_compat.py --rev f5f5660`, below).
+The delay line decode covers only its own rows (`dlyw` only with `ins[7:5]` = 100, `dlyr` with `ins[7]` = 0 and `ins[5]` = 0), so the free words do nothing. `tools/tickgen_model.py` has the decoder before the tick generator and the one with it (`int5_decode`, `int6_expect`); `test_alloc_0xf` checks them against the table, and `test_tickgen_chip.test_tick_decode_all` runs all 2,048 words with `ins[11]` = 0 on the chip RTL, reads the operation from the decoder's control signals, and finds it equal to the table for every word [512 `pbread`, 512 `pbwrite`, 256 `ldx`, 256 `stx`, 128 `dlyr`, 64 `dlyw`, 64 each of `tfn`, `tfk`, `tfm`, one each of `twait.f`, `twait.f.nb`, and 126 that do nothing]. No firmware used the tick generator words before they were built (`test/check_asm_compat.py --rev f5f5660`, below).
 
 ## Verification
 
@@ -264,10 +266,11 @@ the generator in the core]:
    start of the period.
 2. No tick while stopped (N = 0) or frozen (`run` = 0), none after reset or `clear` until a
    start.
-3. `ready` = pending or stopped; a start clears the pending tick; otherwise the pending flag is
-   the tick of the clock before or the older pending tick not taken (a take in the clock of a
-   new tick keeps the new one); `late` is set by a tick that meets a pending one without a take
-   and stays until `clear`; the pending flag never rises without a tick.
+3. `ready` = pending or stopped; a start clears the pending tick; otherwise the pending flag
+   is the tick of the clock before or the older pending tick not taken (a take in the clock
+   of a new tick keeps the new one); `late` is set by a tick that meets a pending one
+   without a take, but not in the clock of a start, and stays until `clear`; the pending
+   flag never rises without a tick.
 4. After a start with the fraction on and k, M not written, acc < M (every carry decision is
    the exact Bresenham one).
 5. (BMC only, N up to 3, k and M up to 5, the hart running, no write after the start) the M-th

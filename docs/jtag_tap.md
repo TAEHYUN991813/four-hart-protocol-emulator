@@ -148,6 +148,29 @@ Each change was made in a copy of `jtag_tap.pe` outside `firmware/` (generated b
 | `t4` Select-IR-Scan with TMS 1 goes to Run-Test/Idle instead of Test-Logic-Reset | `test_tap_reset_from_every_state` | after five TMS 1 the TAP is not in step: the IDCODE scan reads 0xFFFFFFFF (TDO not driven) |
 | `t5` Test-Logic-Reset leaves with BYPASS selected | `test_tap_reset_and_idcode` | IDCODE bit 0 reads 0 after power-up |
 
+## 2026-12-27: a debugger that is not ours
+
+The submitted RTL in an FPGA (bit `c16c4d8b`, 50 MHz) ran `jtag_tap.pe` with the pin numbers of TMS and TDO exchanged, because the chip can drive only two wires of this bench. The debugger was not ours. ARM's CMSIS-DAP firmware 2.1.2 ran unchanged on an STM32G474 and made every edge on the wires; OpenOCD, also unchanged, ran on the PC. The rows, their amounts and the rules had a time stamp before the run ([record](../evidence/board_dap_c16c4d8b_20261227/README.md)).
+
+| Program of the chip | TCK in a run of bits, kHz | Average with the pauses, kHz | Connections of OpenOCD right | Scans by ARM's code alone | Commands answered right |
+|---|---|---|---|---|---|
+| TMS and TDO exchanged | 452 | 418 | 20 of 20 | 20,017 | 1,808 of 1,808 |
+| TMS and TDO exchanged | 825 | 718 | 20 of 20 | 20,019 | 1,800 of 1,800 |
+| TMS and TDO exchanged | 1,137 | 944 | 20 of 20 | 20,020 | 1,747 of 1,747 |
+
+- A connection is a new start of OpenOCD. It finds one device in the chain, checks IDCODE and the capture value of the instruction register, sends 60 random bits through BYPASS, and exchanges two values with USER.
+- The scans of ARM's code alone are random: all three registers, random lengths, pauses inside a scan, unknown instruction codes, resets.
+- USER both ways: 300 of 300 exchanges right. A value scanned in came out at the chip's pins, and the value on its input pins came back in the next scan. Bit 4 is not compared, because that input is TCK here.
+- 2 of 2 planted mistakes were noticed by OpenOCD: a wrong bit in the IDCODE, and a wrong capture value.
+- CMSIS-DAP has a command of its own for the IDCODE. It sends the instruction code of ARM's debug ports, `1110`, which is BYPASS here; so the IDCODE was read by a plain scan.
+- In a development run before the registration JTAG failed at 1.70 MHz: on this bench a 1 from the chip rises too slowly for that clock ([the count, bit by bit](../evidence/board_dap_c16c4d8b_20261227/README.md#what-ran-on-the-board-before)). So we claim nothing above 1.14 MHz.
+
+## 2026-12-27: the chip finds when the host reads TDO
+
+`jtag_tap_find.pe` is `jtag_tap.pe` with a search and with loops that can change TDO before the falling edge of TCK. A host cannot see when TDO changes, as long as each bit is there when it reads it. At 1.70 MHz OpenOCD with ARM's probe firmware, both unchanged, had 0 of 100 starts right with the ordinary program and 100 of 100 after the search. [Picture and tables](board/README.md#a-debugger-that-fails-and-works-after-the-chip-has-searched), [evidence](../evidence/board_dapjfind_c16c4d8b_20261227/summary.md), [program](../evidence/board_dapjfind_c16c4d8b_20261227/tools/jtag_search/jtag_tap_find.pe).
+
+With this setting the chip is not a device by the rule of IEEE 1149.1 for TDO. In a chain with other devices use the ordinary program. The program with the search is also slower: with the ordinary timing it passes the speed test of `test/test_jtag_tap.py` up to 1.25 MHz, and the ordinary program passes it up to 2.44 MHz.
+
 ## Limits
 
 - Not a compliant 1149.1 device: no boundary-scan register, SAMPLE/PRELOAD or EXTEST, no TRST (above).
@@ -155,4 +178,4 @@ Each change was made in a copy of `jtag_tap.pe` outside `firmware/` (generated b
 - IDCODE and the IR codes are fixed per image (IDCODE from the data memory, codes from `.equ`); the IR capture value is `0001`.
 - USER captures 5 input bits and updates 6 output bits; bits 7..5 of the capture are 0 and bits 7..6 of an update are dropped.
 - The data memory is read only at start (`DATA_W` writes only while both harts are stopped anyway).
-- Not tested: a real JTAG adapter or tool (OpenOCD, SVF), a chain with other devices on a board, gate-level simulation, and the board.
+- Not tested: SVF, a chain with other devices on a board, and gate-level simulation.

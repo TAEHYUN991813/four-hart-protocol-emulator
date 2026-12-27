@@ -1,0 +1,163 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/inv6_tmp/inv_fm.bqXh/test' 들어감
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_fm COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /dev/shm/inv6_base/vbuild/Vtop     
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.053 devel
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798330710
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_fm.example_1_data_exchange (1/9)
+                                                            Section 11 byte by byte: R2, R3, R4, R6, R7, R8, R11, R14, R15; the command comes at the usual pace.
+   180.00ns WARNING  py.warnings                        /dev/shm/inv6_tmp/inv_fm.bqXh/test/node.py:27: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/inv6_tmp/inv_fm.bqXh/test/../firmware/inv_fm.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_fm.pe sha256=a86b0dffaa745b5d words=174 defines=0
+1040380.00ns WARNING  ..exchange.example_1_data_exchange R4 broken: SEL rose 4860 ns after its fall; the nearest time 180+960(n+2) is 4980 ns, +-15 ns [at 1039.680 us, 0 exchanges before]
+                                                         Traceback (most recent call last):
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/test_inv_fm.py", line 97, in example_1_data_exchange
+                                                             x = await p.exchanges(1)
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/partner_inv_fm.py", line 186, in exchanges
+                                                             await self.until(lambda: len(self.log) >= total)
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/partner_inv_fm.py", line 170, in until
+                                                             self.raise_fault()
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/partner_inv_fm.py", line 166, in raise_fault
+                                                             raise self.fault
+                                                         AssertionError: R4 broken: SEL rose 4860 ns after its fall; the nearest time 180+960(n+2) is 4980 ns, +-15 ns [at 1039.680 us, 0 exchanges before]
+1040380.00ns WARNING  cocotb.regression                  test_inv_fm.example_1_data_exchange failed
+1040380.00ns INFO     cocotb.regression                  running test_inv_fm.example_2_sign_of_life (2/9)
+                                                             Section 12 bit by bit: R1, R2, R3, R4, R15, R17, R18, R25; the partner was on 10000 us before the node.
+2904760.00ns WARNING  ..n_of_life.example_2_sign_of_life R4 broken: SEL rose 1980 ns after its fall; the nearest time 180+960(n+2) is 2100 ns, +-15 ns [at 2904.100 us, 0 exchanges before]
+                                                         Traceback (most recent call last):
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/test_inv_fm.py", line 113, in example_2_sign_of_life
+                                                             x = await sign(p, start=0x1234)
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/test_inv_fm.py", line 81, in sign
+                                                             return await p.exchanges(len(p.log) + 1)
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/partner_inv_fm.py", line 186, in exchanges
+                                                             await self.until(lambda: len(self.log) >= total)
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/partner_inv_fm.py", line 170, in until
+                                                             self.raise_fault()
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/partner_inv_fm.py", line 166, in raise_fault
+                                                             raise self.fault
+                                                         AssertionError: R4 broken: SEL rose 1980 ns after its fall; the nearest time 180+960(n+2) is 2100 ns, +-15 ns [at 2904.100 us, 0 exchanges before]
+2904760.00ns WARNING  cocotb.regression                  test_inv_fm.example_2_sign_of_life failed
+2904760.00ns INFO     cocotb.regression                  running test_inv_fm.every_length_and_every_delay (3/9)
+                                                             24 random commands that come early, one for every n; every delay of DP from 5 to 25 ns, the release of DP at 75, 80
+3928940.00ns WARNING  ..lay.every_length_and_every_delay R4 broken: SEL rose 8700 ns after its fall; the nearest time 180+960(n+2) is 8820 ns, +-15 ns [at 3902.840 us, 0 exchanges before]
+                                                         Traceback (most recent call last):
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/test_inv_fm.py", line 133, in every_length_and_every_delay
+                                                             await p.burst(data)
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/partner_inv_fm.py", line 207, in burst
+                                                             await self.feed(data)
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/partner_inv_fm.py", line 214, in feed
+                                                             self.raise_fault()
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/partner_inv_fm.py", line 166, in raise_fault
+                                                             raise self.fault
+                                                         AssertionError: R4 broken: SEL rose 8700 ns after its fall; the nearest time 180+960(n+2) is 8820 ns, +-15 ns [at 3902.840 us, 0 exchanges before]
+3928940.00ns WARNING  cocotb.regression                  test_inv_fm.every_length_and_every_delay failed
+3928940.00ns INFO     cocotb.regression                  running test_inv_fm.one_wrong_bit_anywhere (4/9)
+                                                             Each of the 32 bits of a frame with n = 1 is wrong once, the loss flag in both directions, half of the frames with loss
+4898740.00ns WARNING  .._anywhere.one_wrong_bit_anywhere R4 broken: SEL rose 2940 ns after its fall; the nearest time 180+960(n+2) is 3060 ns, +-15 ns [at 4866.920 us, 0 exchanges before]
+                                                         Traceback (most recent call last):
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/test_inv_fm.py", line 146, in one_wrong_bit_anywhere
+                                                             await p.burst(data)
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/partner_inv_fm.py", line 207, in burst
+                                                             await self.feed(data)
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/partner_inv_fm.py", line 214, in feed
+                                                             self.raise_fault()
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/partner_inv_fm.py", line 166, in raise_fault
+                                                             raise self.fault
+                                                         AssertionError: R4 broken: SEL rose 2940 ns after its fall; the nearest time 180+960(n+2) is 3060 ns, +-15 ns [at 4866.920 us, 0 exchanges before]
+4898740.00ns WARNING  cocotb.regression                  test_inv_fm.one_wrong_bit_anywhere failed
+4898740.00ns INFO     cocotb.regression                  running test_inv_fm.every_kind_of_wrong_frame (5/9)
+                                                             No answer, half an answer after a right and after a wrong header, a late one, a dead wire, a wrong bit in a long frame.
+6051740.00ns WARNING  .._frame.every_kind_of_wrong_frame R4 broken: SEL rose 25020 ns after its fall; the nearest time 180+960(n+2) is 25140 ns, +-15 ns [at 6047.000 us, 0 exchanges before]
+                                                         Traceback (most recent call last):
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/test_inv_fm.py", line 164, in every_kind_of_wrong_frame
+                                                             await p.burst(data)
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/partner_inv_fm.py", line 207, in burst
+                                                             await self.feed(data)
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/partner_inv_fm.py", line 214, in feed
+                                                             self.raise_fault()
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/partner_inv_fm.py", line 166, in raise_fault
+                                                             raise self.fault
+                                                         AssertionError: R4 broken: SEL rose 25020 ns after its fall; the nearest time 180+960(n+2) is 25140 ns, +-15 ns [at 6047.000 us, 0 exchanges before]
+6051740.00ns WARNING  cocotb.regression                  test_inv_fm.every_kind_of_wrong_frame failed
+6051740.00ns INFO     cocotb.regression                  running test_inv_fm.missing_partner (6/9)
+                                                             Wrong signs of life of every kind, from the first exchange on: only the third in a row is told, right frames in both
+7916140.00ns WARNING  .. missing_partner.missing_partner R4 broken: SEL rose 1980 ns after its fall; the nearest time 180+960(n+2) is 2100 ns, +-15 ns [at 7915.480 us, 0 exchanges before]
+                                                         Traceback (most recent call last):
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/test_inv_fm.py", line 175, in missing_partner
+                                                             one = await sign(p, quiet=0)
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/test_inv_fm.py", line 81, in sign
+                                                             return await p.exchanges(len(p.log) + 1)
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/partner_inv_fm.py", line 186, in exchanges
+                                                             await self.until(lambda: len(self.log) >= total)
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/partner_inv_fm.py", line 170, in until
+                                                             self.raise_fault()
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/partner_inv_fm.py", line 166, in raise_fault
+                                                             raise self.fault
+                                                         AssertionError: R4 broken: SEL rose 1980 ns after its fall; the nearest time 180+960(n+2) is 2100 ns, +-15 ns [at 7915.480 us, 0 exchanges before]
+7916140.00ns WARNING  cocotb.regression                  test_inv_fm.missing_partner failed
+7916140.00ns INFO     cocotb.regression                  running test_inv_fm.command_that_stops (7/9)
+                                                             A command stops for 5000 us after its first byte, then for a while after every other one. The node takes this byte
+8854720.01ns WARNING  ..nd_that_stops.command_that_stops R4 broken: SEL rose 2940 ns after its fall; the nearest time 180+960(n+2) is 3060 ns, +-15 ns [at 8854.060 us, 0 exchanges before]
+                                                         Traceback (most recent call last):
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/test_inv_fm.py", line 219, in command_that_stops
+                                                             await p.all_served()
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/partner_inv_fm.py", line 191, in all_served
+                                                             await self.until(lambda: not self.pc.out and self.x is None and self.served == len(self.commands)
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/partner_inv_fm.py", line 170, in until
+                                                             self.raise_fault()
+                                                           File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/partner_inv_fm.py", line 166, in raise_fault
+                                                             raise self.fault
+                                                         AssertionError: R4 broken: SEL rose 2940 ns after its fall; the nearest time 180+960(n+2) is 3060 ns, +-15 ns [at 8854.060 us, 0 exchanges before]
+8854720.01ns WARNING  cocotb.regression                  test_inv_fm.command_that_stops failed
+8854720.01ns INFO     cocotb.regression                  running test_inv_fm.slow_computer (8/9)
+                                                             The computer takes no report for 1200 us after an exchange with 26 report bytes; the signs of life go on afterwards. The
+10003500.01ns WARNING  ..Test slow_computer.slow_computer R4 broken: SEL rose 25020 ns after its fall; the nearest time 180+960(n+2) is 25140 ns, +-15 ns [at 10002.920 us, 0 exchanges before]
+                                                          Traceback (most recent call last):
+                                                            File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/test_inv_fm.py", line 243, in slow_computer
+                                                              await p.exchanges(1)
+                                                            File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/partner_inv_fm.py", line 186, in exchanges
+                                                              await self.until(lambda: len(self.log) >= total)
+                                                            File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/partner_inv_fm.py", line 170, in until
+                                                              self.raise_fault()
+                                                            File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/partner_inv_fm.py", line 166, in raise_fault
+                                                              raise self.fault
+                                                          AssertionError: R4 broken: SEL rose 25020 ns after its fall; the nearest time 180+960(n+2) is 25140 ns, +-15 ns [at 10002.920 us, 0 exchanges before]
+10003500.01ns WARNING  cocotb.regression                  test_inv_fm.slow_computer failed
+10003500.01ns INFO     cocotb.regression                  running test_inv_fm.random_traffic (9/9)
+                                                              12 random commands at a random pace, right and wrong partner frames, both loss flags, a computer that is away now and
+11016080.01ns WARNING  ..st random_traffic.random_traffic R4 broken: SEL rose 3900 ns after its fall; the nearest time 180+960(n+2) is 4020 ns, +-15 ns [at 11015.420 us, 0 exchanges before]
+                                                          Traceback (most recent call last):
+                                                            File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/test_inv_fm.py", line 271, in random_traffic
+                                                              await p.until(lambda: not p.pc.out)
+                                                            File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/partner_inv_fm.py", line 170, in until
+                                                              self.raise_fault()
+                                                            File "/dev/shm/inv6_tmp/inv_fm.bqXh/test/partner_inv_fm.py", line 166, in raise_fault
+                                                              raise self.fault
+                                                          AssertionError: R4 broken: SEL rose 3900 ns after its fall; the nearest time 180+960(n+2) is 4020 ns, +-15 ns [at 11015.420 us, 0 exchanges before]
+11016080.01ns WARNING  cocotb.regression                  test_inv_fm.random_traffic failed
+11016080.01ns INFO     cocotb.regression                  **************************************************************************************************
+                                                          ** TEST                                      STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **************************************************************************************************
+                                                          ** test_inv_fm.example_1_data_exchange        FAIL     1040380.00           4.68     222397.15  **
+                                                          ** test_inv_fm.example_2_sign_of_life         FAIL     1864380.00           8.26     225699.25  **
+                                                          ** test_inv_fm.every_length_and_every_delay   FAIL     1024180.00           4.74     216268.68  **
+                                                          ** test_inv_fm.one_wrong_bit_anywhere         FAIL      969800.00           4.43     218859.37  **
+                                                          ** test_inv_fm.every_kind_of_wrong_frame      FAIL     1153000.00           5.53     208672.76  **
+                                                          ** test_inv_fm.missing_partner                FAIL     1864400.00           8.20     227498.91  **
+                                                          ** test_inv_fm.command_that_stops             FAIL      938580.00           4.27     219999.33  **
+                                                          ** test_inv_fm.slow_computer                  FAIL     1148780.00           5.65     203412.76  **
+                                                          ** test_inv_fm.random_traffic                 FAIL     1012580.00           4.55     222641.37  **
+                                                          **************************************************************************************************
+                                                          ** TESTS=9 PASS=0 FAIL=9 SKIP=0                       11016080.01          50.30     218987.18  **
+                                                          **************************************************************************************************
+-Info: /dev/shm/inv6_tmp/vb.q7LG/test/tb.v:14: $dumpvar ignored, as Verilated without --trace
+- :0: Verilog $finish
+make[1]: *** [/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.verilator:70: results.xml] 오류 9
+make[1]: 디렉터리 '/dev/shm/inv6_tmp/inv_fm.bqXh/test' 나감
+make: *** [/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] 오류 2

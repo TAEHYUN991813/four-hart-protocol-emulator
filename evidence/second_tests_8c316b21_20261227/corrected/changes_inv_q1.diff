@@ -1,0 +1,79 @@
+--- frozen/inv_q1/node_inv_q1.py
++++ corrected/frozen/inv_q1/node_inv_q1.py
+@@ -2,8 +2,9 @@
+ """A simple node of the FourDrop bus on the same four functions as the partner.
+ 
+ Node(side, pc) works from the moment it is made. speed picks the times inside the limits of the text: "mid", "fast" (every
+-time at its lower end), "slow" (every time at its upper end) or "any" (random, fixed seed). bugs is a set of names of
+-things that the node does wrong on purpose. Both can come from the environment (NODE_SPEED, NODE_BUGS) for ./run model."""
++time at its lower end), "slow" (every time at its upper end), "any" (random, fixed seed) or "jump" (like "mid", but the
++delay of each reply is drawn anew from the whole allowed range, its two ends included). bugs is a set of names of things that
++the node does wrong on purpose. All can come from the environment (NODE_SPEED, NODE_SEED, NODE_BUGS) for ./run model."""
+ import os
+ import random
+ 
+@@ -40,7 +41,7 @@
+         self.w, self.pc = side, pc
+         self.speed = speed or os.environ.get("NODE_SPEED", "mid")
+         self.bugs = set(bugs if bugs is not None else filter(None, os.environ.get("NODE_BUGS", "").split(",")))
+-        self.rng = random.Random(4711)
++        self.rng = random.Random(int(os.environ.get("NODE_SEED", "4711")))
+         self.open, self.s, self.sends, self.payload = False, 0, 0, []
+         self.loaded = None              # a complete payload that waits for its exchange
+         self.entry = [[], 0, True]      # the report 81 of the open exchange
+@@ -59,6 +60,8 @@
+ 
+     def t(self, name):
+         lo, mid, hi = RANGE[name]
++        if self.speed == "jump":
++            return self.rng.choice((lo, hi, self.rng.uniform(lo, hi))) if name in ("reply", "timer") else mid
+         return {"fast": lo, "mid": mid, "slow": hi}[self.speed] if self.speed != "any" else self.rng.uniform(lo, hi)
+ 
+     # ---- wires
+--- frozen/inv_q1/partner_inv_q1.py
++++ corrected/frozen/inv_q1/partner_inv_q1.py
+@@ -310,11 +310,14 @@
+         """A frame, given as a list of pulses (see pulses_of). Returns its t0.
+         gap, hold: a number or a function of the pulse number. pause: {pulse number: us of rest before it}. late: {pulse
+         number: wire that goes low after step 2}. start: the time of the first step 1 (now, if None).
+-        race: see pulse(); None comes back if the node was first. fault: (i, "stuck", us): Dk of pulse i stays low until so long
++        race: see pulse(); None comes back if the node was first, which it may be at any time from 150 us after t0 of the last
++        frame on, also before start (section 5). fault: (i, "stuck", us): Dk of pulse i stays low until so long
+         after the node has given up; (i, wires, us): pulse i pulls these wires low together for so long; the frame ends there."""
+         if race:
+-            await self.until(max(start or 0, now()) - 0.03)
++            await self.until(max(self.t0, self.high_since) + 150 - 0.03)
+             self.d_ok = True
++            if await self.d_low(start or now()) is not None:
++                return None
+         if start is not None:
+             await self.until(start)
+         gap_of = gap if callable(gap) else lambda i: gap
+--- frozen/inv_q1/test_inv_q1.py
++++ corrected/frozen/inv_q1/test_inv_q1.py
+@@ -404,11 +404,20 @@
+     await k.answer(1, [], pstmt="R20", bump=(0, 0.6), d2=1.5)
+     delay = k.p.start - t1
+     k.over(await k.ack(1), 1)
+-    # a repeat that begins just before the reply is due (the delay is the one of a request of the same length above)
+-    t0 = await k.request(1, a + a)
+-    k.new(t0, a + a)
+-    await k.request(1, a, race=True, start=t0 + max(150, delay - 0.3), name="a repeat that begins together with the reply", quiet=CANCELS)
+-    await k.answer(1, [], stmt="R10/R15", pstmt="R20")
++    # a repeat that begins just before the reply is due. When that is, nobody can know: each reply begins at any time from 150 to
++    # 600 us after t0, whatever the delays before it were. So the shortest delay seen is only a guess. If the node is first, its
++    # reply counts, and another exchange gives another try, the third one 150 us after t0, before which no reply may begin. If
++    # the pulse of the partner is first, the planned send is cancelled and not counted, and the reply follows the repeat
++    for last in (False, False, True):
++        t0 = await k.request(1, a + a)
++        k.new(t0, a + a)
++        t1 = await k.request(1, a, race=True, start=t0 + (150 if last else max(150, delay - 0.3)),
++                             name="a repeat before the reply has begun", quiet=CANCELS)
++        await k.answer(1, [], stmt="R10/R15", pstmt="R20")
++        if t1 is not None or last:
++            break
++        k.over(await k.ack(1), 1)
++        delay = min(delay, k.p.start - t0)
+     t0 = await k.frame(None, pulses=with_parity([5, 5], {1: 1}), name="a damaged acknowledge", quiet="R11/R16: a bad frame gets no "
+                        "answer, and the reply is sent again 2.8 ms after t0 of the last frame on the wires, not earlier")
+     k.bad(t0, 1, "an acknowledge with a wrong parity pulse")

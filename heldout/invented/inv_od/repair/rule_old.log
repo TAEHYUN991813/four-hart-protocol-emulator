@@ -1,0 +1,70 @@
+# rule_old.log: heldout/invented/check.sh inv_od_rule inv_od.pe on src/ of commit 20ec8baf, Icarus Verilog, Sun Dec 27 05:44:28 UTC 2026
+# sha256 of the program: 06b6e83c42ca8d6a8e8d33cdf59909cac45d29eccf1009c1195827688e84ac79
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '<folder>' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -Itest/../src -f sim_build/rtl/cmds.f  test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v src/project.v src/pe_core.v src/pe_pad.v src/pe_tickgen.v src/pe_hart_regs.v src/pe_ffmem.v src/pe_rf.v src/pe_shm.v src/pe_progmem.v src/pe_progmem1k.v src/pe_fifo.v src/pe_capture.v src/pe_hostif.v src/pe_pel.v src/pe_dly.v src/pe_dbg.v src/pe_mbist.v src/pe_mbist_col.v src/pe_pblock.v src/pe_pulse.v src/pe_frule.v src/pe_sym.v test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_od_rule COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M <folder> -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <folder>
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798350271
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <folder>
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_od_rule.test_memory (1/2)
+                                                            An answer is loaded, the computer does not fetch, and 42, then 43 reports wait: beside a frame under 64 bytes are in use.
+   180.00ns WARNING  py.warnings                        test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='firmware/inv_od_rule.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_od_rule.pe sha256=06b6e83c42ca8d6a words=306 defines=0
+1538980.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=a7a3c48b91154d24 words=8 defines=0
+7929560.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=21e53a01c32d847a words=44 defines=0
+8356360.00ns INFO     cocotb.tb                          MEMORY 42 reports wait: 79 bytes in use, by quarters [37, 42, 0, 0]
+9895360.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=3678dd821a7955e5 words=8 defines=0
+16338540.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=c9e02b2cdb3d32b9 words=44 defines=0
+16765340.00ns INFO     cocotb.tb                          MEMORY 43 reports wait: 80 bytes in use, by quarters [37, 43, 0, 0]
+16765340.00ns WARNING  ..otb.Test test_memory.test_memory 7.3: 43 reports wait for the computer, and beside a frame of 16 bytes the program uses 64 bytes of memory; the text allows under 64
+                                                          assert 64 < 64
+                                                          Traceback (most recent call last):
+                                                            File "test/test_inv_od_rule.py", line 127, in test_memory
+                                                              assert kept < LIMIT, (f"7.3: {waiting} reports wait for the computer, and beside a frame of {FRAME} bytes the program uses "
+                                                          AssertionError: 7.3: 43 reports wait for the computer, and beside a frame of 16 bytes the program uses 64 bytes of memory; the text allows under 64
+                                                          assert 64 < 64
+16765340.00ns WARNING  cocotb.regression                  test_inv_od_rule.test_memory failed
+16765340.00ns INFO     cocotb.regression                  running test_inv_od_rule.test_reports (2/2)
+                                                              The computer does not fetch while 43 requests are rejected, and again while 259 are; then all reports come, in their order.
+38374921.00ns WARNING  ..b.Test test_reports.test_reports R14: the report must be E0 01, but the node sent 81 0E
+                                                          assert [129, 14] == [224, 1]
+                                                          Traceback (most recent call last):
+                                                            File "test/test_inv_od_rule.py", line 147, in test_reports
+                                                              await finish(bench, pc, talk)
+                                                            File "test/test_inv_od.py", line 27, in finish
+                                                              await talk.done()
+                                                            File "test/partner_inv_od.py", line 815, in done
+                                                              await self.desk.settle()
+                                                            File "test/partner_inv_od.py", line 719, in settle
+                                                              assert part == data, f"{rule}: the report must be {hexa(data)}, but the node sent {hexa(part)}"
+                                                          AssertionError: R14: the report must be E0 01, but the node sent 81 0E
+                                                          assert [129, 14] == [224, 1]
+38374921.00ns WARNING  cocotb.regression                  test_inv_od_rule.test_reports failed
+38374921.00ns INFO     cocotb.regression                  ***************************************************************************************
+                                                          ** TEST                           STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ***************************************************************************************
+                                                          ** test_inv_od_rule.test_memory    FAIL    16765340.00         945.28      17735.88  **
+                                                          ** test_inv_od_rule.test_reports   FAIL    21609581.00        1543.46      14000.70  **
+                                                          ***************************************************************************************
+                                                          ** TESTS=2 PASS=0 FAIL=2 SKIP=0            38374921.00        2488.78      15419.15  **
+                                                          ***************************************************************************************
+make[1]: *** [<folder>:67: results.xml] 오류 2
+make[1]: 디렉터리 '<folder>' 나감
+make: *** [<folder>:17: sim] 오류 2
+
+AssertionError: 7.3: 43 reports wait for the computer, and beside a frame of 16 bytes the program uses 64 bytes of memory; the text allows under 64
+AssertionError: R14: the report must be E0 01, but the node sent 81 0E
+** test_inv_od_rule.test_memory    FAIL    16765340.00         945.28      17735.88  **
+** test_inv_od_rule.test_reports   FAIL    21609581.00        1543.46      14000.70  **
+INVENTED_CHECK inv_od_rule FAIL 0 of 2
+# end: Sun Dec 27 06:26:00 UTC 2026

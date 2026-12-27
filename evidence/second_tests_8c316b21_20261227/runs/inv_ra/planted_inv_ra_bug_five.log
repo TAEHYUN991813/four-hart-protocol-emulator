@@ -1,0 +1,144 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '<home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test'
+mkdir -p sim_build/rtl
+<home>/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I<home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/../src -f sim_build/rtl/cmds.f  <home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/../src/project.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/../src/pe_core.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/../src/pe_pad.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/../src/pe_tickgen.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/../src/pe_hart_regs.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/../src/pe_ffmem.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/../src/pe_rf.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/../src/pe_shm.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/../src/pe_progmem.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/../src/pe_progmem1k.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/../src/pe_fifo.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/../src/pe_capture.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/../src/pe_hostif.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/../src/pe_pel.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/../src/pe_dly.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/../src/pe_dbg.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/../src/pe_mbist.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/../src/pe_mbist_col.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/../src/pe_pblock.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/../src/pe_pulse.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/../src/pe_frule.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/../src/pe_sym.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_ra COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         <home>/jane_sim/bin/vvp -M <home>/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <home>/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798355001
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <home>/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_ra.example_1 (1/8)
+                                                            Example 1 symbol by symbol: R1, R2, R3, R11, R12. Then a DATA frame with N=0: 42 02 (R7), and the NAK has E=0 (R8):
+   180.00ns WARNING  py.warnings                        <home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='<home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/../firmware/inv_ra.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_ra.pe sha256=dc3d81732bba2205 words=488 defines=0
+5980780.00ns INFO     cocotb.regression                  test_inv_ra.example_1 passed
+5980780.00ns INFO     cocotb.regression                  running test_inv_ra.example_2 (2/8)
+                                                             Example 2 symbol by symbol: R5, R17, R6. The 10 ms between its two DATA frames are filled with wrong frames that are
+22117780.00ns INFO     cocotb.regression                  test_inv_ra.example_2 passed
+22117780.00ns INFO     cocotb.regression                  running test_inv_ra.two_new_data (3/8)
+                                                              Two new DATA frames, S=0 and S=1 (R5): E has to go to 1 and back to 0. The computer pauses while the 52 of the first
+40920400.00ns WARNING  ..b.Test two_new_data.two_new_data R15 broken at 38616.80 us, frame 16 (fetched ACK S=1 E=0 N=0 with fault 02, new DATA), before it: the text demands the report 58 (fourth failed send, no closing frame in time); seen: byte 1 of it is 52 at 38605.7 us (from there on: 52 40 E3 44) [and 1 more, below]
+                                                          section 8 broken at 40920.40 us, frame 19 (pushed POLL S=1), before it: the text demands the report that frees the waiting command; seen: the reports went wrong before
+                                                          What went before (us):
+                                                            30865.4 frame 7 (pushed POLL S=0)
+                                                            31125.8 frame 8 (fetched DATA S=0 E=1 N=3 with fault 01, payload held, 1 sends failed)
+                                                            31446.7 frame 9 (pushed closing POLL)
+                                                            31707.1 frame 10 (pushed POLL S=0)
+                                                            31967.4 frame 11 (fetched DATA S=0 E=1 N=3, payload held, 2 sends failed)
+                                                            33887.4 frame 12 (pushed closing ACK S=1)
+                                                            34451.8 frame 13 (pushed POLL S=0)
+                                                            34712.1 frame 14 (fetched DATA S=0 E=1 N=3, payload held, 3 sends failed)
+                                                            34883.1 the partner sends no closing frame
+                                                            34973.0 the computer sends 46 02 53 01 FF
+                                                            37372.0 frame 15 (pushed DATA S=1 E=0 N=64, 137 symbols: 11 40 CRC D19 rest E3 44 BB 31 12 45 .. C0 4A 00)
+                                                            38616.8 frame 16 (fetched ACK S=1 E=0 N=0 with fault 02, new DATA), first 4 symbols
+                                                            38847.5 frame 17 (pushed POLL and 256 symbols more)
+                                                            40848.7 frame 18 (fetched NAK S=0 E=0 N=0, a wrong frame in WAIT)
+                                                          Traceback (most recent call last):
+                                                            File "<home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/test_inv_ra.py", line 126, in two_new_data
+                                                              await p.poll(1)
+                                                            File "<home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/partner_inv_ra.py", line 591, in poll
+                                                              await self.push(frame(POLL, self.y if s is None else s), f"POLL S={self.y if s is None else s}", **k)
+                                                            File "<home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/partner_inv_ra.py", line 550, in push
+                                                              await self._wait_for(at, lead * US, sym, soon)
+                                                            File "<home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/partner_inv_ra.py", line 529, in _wait_for
+                                                              self.stop("section 8", "the report that frees the waiting command", "the reports went wrong before")
+                                                            File "<home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/partner_inv_ra.py", line 410, in stop
+                                                              raise AssertionError(self.summary())
+                                                          AssertionError: R15 broken at 38616.80 us, frame 16 (fetched ACK S=1 E=0 N=0 with fault 02, new DATA), before it: the text demands the report 58 (fourth failed send, no closing frame in time); seen: byte 1 of it is 52 at 38605.7 us (from there on: 52 40 E3 44) [and 1 more, below]
+                                                          section 8 broken at 40920.40 us, frame 19 (pushed POLL S=1), before it: the text demands the report that frees the waiting command; seen: the reports went wrong before
+                                                          What went before (us):
+                                                            30865.4 frame 7 (pushed POLL S=0)
+                                                            31125.8 frame 8 (fetched DATA S=0 E=1 N=3 with fault 01, payload held, 1 sends failed)
+                                                            31446.7 frame 9 (pushed closing POLL)
+                                                            31707.1 frame 10 (pushed POLL S=0)
+                                                            31967.4 frame 11 (fetched DATA S=0 E=1 N=3, payload held, 2 sends failed)
+                                                            33887.4 frame 12 (pushed closing ACK S=1)
+                                                            34451.8 frame 13 (pushed POLL S=0)
+                                                            34712.1 frame 14 (fetched DATA S=0 E=1 N=3, payload held, 3 sends failed)
+                                                            34883.1 the partner sends no closing frame
+                                                            34973.0 the computer sends 46 02 53 01 FF
+                                                            37372.0 frame 15 (pushed DATA S=1 E=0 N=64, 137 symbols: 11 40 CRC D19 rest E3 44 BB 31 12 45 .. C0 4A 00)
+                                                            38616.8 frame 16 (fetched ACK S=1 E=0 N=0 with fault 02, new DATA), first 4 symbols
+                                                            38847.5 frame 17 (pushed POLL and 256 symbols more)
+                                                            40848.7 frame 18 (fetched NAK S=0 E=0 N=0, a wrong frame in WAIT)
+40920400.00ns WARNING  cocotb.regression                  test_inv_ra.two_new_data failed
+40920400.00ns INFO     cocotb.regression                  running test_inv_ra.unfetched_answer (4/8)
+                                                              An answer that is not fetched is no send and leaves the fault armed, the newer of two (R16). Fault 02 cuts a DATA
+54368800.00ns INFO     cocotb.regression                  test_inv_ra.unfetched_answer passed
+54368800.00ns INFO     cocotb.regression                  running test_inv_ra.bad_commands (5/8)
+                                                              R21: unknown first bytes and bad k. The k is dropped even if it looks like a command.
+57312200.00ns INFO     cocotb.regression                  test_inv_ra.bad_commands passed
+57312200.00ns INFO     cocotb.regression                  running test_inv_ra.bad_lengths (6/8)
+                                                              R21: 53 with N = 0 and above 64. No payload byte follows: the next byte is a new command.
+60258400.01ns INFO     cocotb.regression                  test_inv_ra.bad_lengths passed
+60258400.01ns INFO     cocotb.regression                  running test_inv_ra.wrong_data (7/8)
+                                                              A DATA frame with a wrong SUM: 42 03, no 52, NAK, and X stays as it was (R7, R8). Then IDLE with E=0: nothing was
+64864200.01ns INFO     cocotb.regression                  test_inv_ra.wrong_data passed
+64864200.01ns INFO     cocotb.regression                  running test_inv_ra.largest_payload (8/8)
+                                                              64 bytes from the node (R11). Fault 03 in the first send, read to its end (R19). Closing frames of the TYPES IDLE and
+76339700.01ns WARNING  .. largest_payload.largest_payload R15 and section 8 broken at 76339.70 us, frame 14 (fetched IDLE S=0 E=0 N=0, the 58 came less than 2 ms before, so the 53 that waited for it counts only later): the text demands IDLE S=0 E=0 N=0, 9 symbols: 04 00 CRC A4C rest 00; seen: DATA S=0 E=0 N=64, 9 symbols: 01 40 CRC 2ED rest 74; symbol 1 (H0 low) differs
+                                                          What went before (us):
+                                                            70889.2 frame 1 (pushed POLL S=0)
+                                                            71149.5 frame 2 (fetched DATA S=0 E=0 N=64 with fault 03, payload held)
+                                                            72608.8 frame 3 (pushed closing IDLE)
+                                                            72869.2 frame 4 (pushed POLL S=0)
+                                                            73129.5 frame 5 (fetched DATA S=0 E=0 N=64, payload held, 1 sends failed), first 1 symbols
+                                                            73335.7 frame 6 (pushed closing NAK)
+                                                            73596.1 frame 7 (pushed POLL S=0)
+                                                            73856.4 frame 8 (fetched DATA S=0 E=0 N=64, payload held, 2 sends failed), first 2 symbols
+                                                            74070.7 frame 9 (pushed closing DATA with N=65)
+                                                            75215.1 frame 10 (pushed POLL S=0)
+                                                            75475.5 frame 11 (fetched DATA S=0 E=0 N=64, payload held, 3 sends failed), first 9 symbols
+                                                            75747.2 frame 12 (pushed closing ACK, CRC bit 11)
+                                                            76007.6 frame 13 (pushed POLL S=0)
+                                                            76268.0 frame 14 (fetched IDLE S=0 E=0 N=0, the 58 came less than 2 ms before, so the 53 that waited for it counts only later)
+                                                          Traceback (most recent call last):
+                                                            File "<home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/test_inv_ra.py", line 221, in largest_payload
+                                                              await p.fetch("IDLE S=0 E=0 N=0")
+                                                            File "<home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/partner_inv_ra.py", line 645, in fetch
+                                                              say(a.rule, show(sym[:len(got)]), f"{show(got)}; symbol {at + 1} ({field(at, n)}) differs")
+                                                            File "<home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test/partner_inv_ra.py", line 410, in stop
+                                                              raise AssertionError(self.summary())
+                                                          AssertionError: R15 and section 8 broken at 76339.70 us, frame 14 (fetched IDLE S=0 E=0 N=0, the 58 came less than 2 ms before, so the 53 that waited for it counts only later): the text demands IDLE S=0 E=0 N=0, 9 symbols: 04 00 CRC A4C rest 00; seen: DATA S=0 E=0 N=64, 9 symbols: 01 40 CRC 2ED rest 74; symbol 1 (H0 low) differs
+                                                          What went before (us):
+                                                            70889.2 frame 1 (pushed POLL S=0)
+                                                            71149.5 frame 2 (fetched DATA S=0 E=0 N=64 with fault 03, payload held)
+                                                            72608.8 frame 3 (pushed closing IDLE)
+                                                            72869.2 frame 4 (pushed POLL S=0)
+                                                            73129.5 frame 5 (fetched DATA S=0 E=0 N=64, payload held, 1 sends failed), first 1 symbols
+                                                            73335.7 frame 6 (pushed closing NAK)
+                                                            73596.1 frame 7 (pushed POLL S=0)
+                                                            73856.4 frame 8 (fetched DATA S=0 E=0 N=64, payload held, 2 sends failed), first 2 symbols
+                                                            74070.7 frame 9 (pushed closing DATA with N=65)
+                                                            75215.1 frame 10 (pushed POLL S=0)
+                                                            75475.5 frame 11 (fetched DATA S=0 E=0 N=64, payload held, 3 sends failed), first 9 symbols
+                                                            75747.2 frame 12 (pushed closing ACK, CRC bit 11)
+                                                            76007.6 frame 13 (pushed POLL S=0)
+                                                            76268.0 frame 14 (fetched IDLE S=0 E=0 N=0, the 58 came less than 2 ms before, so the 53 that waited for it counts only later)
+76339700.01ns WARNING  cocotb.regression                  test_inv_ra.largest_payload failed
+76339700.01ns INFO     cocotb.regression                  **************************************************************************************
+                                                          ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **************************************************************************************
+                                                          ** test_inv_ra.example_1          PASS     5980780.00         340.58      17560.80  **
+                                                          ** test_inv_ra.example_2          PASS    16137000.00        1093.11      14762.47  **
+                                                          ** test_inv_ra.two_new_data       FAIL    18802620.00        1194.11      15746.19  **
+                                                          ** test_inv_ra.unfetched_answer   PASS    13448400.00         509.11      26415.76  **
+                                                          ** test_inv_ra.bad_commands       PASS     2943400.00          98.10      30002.66  **
+                                                          ** test_inv_ra.bad_lengths        PASS     2946200.00          89.92      32765.94  **
+                                                          ** test_inv_ra.wrong_data         PASS     4605800.00         146.01      31544.09  **
+                                                          ** test_inv_ra.largest_payload    FAIL    11475500.00         436.84      26269.28  **
+                                                          **************************************************************************************
+                                                          ** TESTS=8 PASS=6 FAIL=2 SKIP=0           76339700.01        3907.80      19535.20  **
+                                                          **************************************************************************************
+make[1]: *** [<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: results.xml] Error 2
+make[1]: Leaving directory '<home>/jane_sim/second_director/real_inv_ra/tmp/invented.WazFSv/test'
+make: *** [<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2

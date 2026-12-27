@@ -1,0 +1,85 @@
+# round_new.log: heldout/invented/check.sh inv_od inv_od_repaired.pe on src/ of commit 20ec8baf, Icarus Verilog, Sun Dec 27 05:52:24 UTC 2026
+# sha256 of the program: 48cb04d8c9391d152b5487f4b8f58309b8dca9b06c019489b81298b6916e2c6c
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '<folder>' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -Itest/../src -f sim_build/rtl/cmds.f  test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v src/project.v src/pe_core.v src/pe_pad.v src/pe_tickgen.v src/pe_hart_regs.v src/pe_ffmem.v src/pe_rf.v src/pe_shm.v src/pe_progmem.v src/pe_progmem1k.v src/pe_fifo.v src/pe_capture.v src/pe_hostif.v src/pe_pel.v src/pe_dly.v src/pe_dbg.v src/pe_mbist.v src/pe_mbist_col.v src/pe_pblock.v src/pe_pulse.v src/pe_frule.v src/pe_sym.v test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_od COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M <folder> -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <folder>
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798350749
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <folder>
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_od.test_example_1 (1/11)
+                                                            Example 1 of the text byte by byte: R1 to R12 and R23.
+   180.00ns WARNING  py.warnings                        test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='firmware/inv_od.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_od.pe sha256=48cb04d8c9391d15 words=337 defines=0
+3439780.00ns INFO     cocotb.regression                  test_inv_od.test_example_1 passed
+3439780.00ns INFO     cocotb.regression                  running test_inv_od.test_example_2 (2/11)
+                                                             Example 2 of the text byte by byte, an answer with a wrong check: R19, and R1 to R12 and R23 again.
+6865780.00ns INFO     cocotb.regression                  test_inv_od.test_example_2 passed
+6865780.00ns INFO     cocotb.regression                  running test_inv_od.test_slow_computer (3/11)
+                                                             R2, R3, R23 with a computer that is slow in both directions.
+13541360.00ns INFO     cocotb.regression                  test_inv_od.test_slow_computer passed
+13541360.00ns INFO     cocotb.regression                  running test_inv_od.test_bad_commands (4/11)
+                                                              R24, R2, R3: each kind of bad command gives its own E1, in order, and CLK stays low until a valid command is there.
+20554960.00ns INFO     cocotb.regression                  test_inv_od.test_bad_commands passed
+20554960.00ns INFO     cocotb.regression                  running test_inv_od.test_run_codes (5/11)
+                                                              R6 to R10 and R23: the ends and the special cases of the run code, in the answers and in the requests.
+28371160.00ns INFO     cocotb.regression                  test_inv_od.test_run_codes passed
+28371160.00ns INFO     cocotb.regression                  running test_inv_od.test_random_frames (6/11)
+                                                              Ten requests and ten answers with random contents, times and holds from a fixed seed: R1 to R12, R17, R23. Three of
+39686960.01ns INFO     cocotb.regression                  test_inv_od.test_random_frames passed
+39686960.01ns INFO     cocotb.regression                  running test_inv_od.test_wrong_frames (7/11)
+                                                              R13, R15, R16: a wrong check, header or run code gives no answer and the right code, one wrong thing at a time.
+51339760.01ns INFO     cocotb.regression                  test_inv_od.test_wrong_frames passed
+51339760.01ns INFO     cocotb.regression                  running test_inv_od.test_gaps_and_missing_end (8/11)
+                                                              R14, R16, and 5.2 and 6: a gap of 8 us between two rises is accepted, a request that stops is rejected.
+57325960.01ns INFO     cocotb.regression                  test_inv_od.test_gaps_and_missing_end passed
+57325960.01ns INFO     cocotb.regression                  running test_inv_od.test_holds (9/11)
+                                                              R17: the partner holds every bit of an answer, six of them for 90 us and the others for the shortest time, 2 us. The
+62001760.01ns INFO     cocotb.regression                  test_inv_od.test_holds passed
+62001760.01ns INFO     cocotb.regression                  running test_inv_od.test_aborts (10/11)
+                                                              R18, R22, R3: a hold over 120 us ends the answer, also a faulty one; the report is 82 04, and the node waits for a command.
+68251760.01ns INFO     cocotb.regression                  test_inv_od.test_aborts passed
+68251760.01ns INFO     cocotb.regression                  running test_inv_od.test_faults (11/11)
+                                                              R19 to R22: each fault alone, with its limits: F = 01 turns the check FE into 00, F = 02 with DATA low and a hold in bit
+75354960.01ns INFO     cocotb.regression                  test_inv_od.test_faults passed
+75354960.01ns INFO     cocotb.regression                  ***********************************************************************************************
+                                                          ** TEST                                   STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ***********************************************************************************************
+                                                          ** test_inv_od.test_example_1              PASS     3439780.00         305.81      11248.16  **
+                                                          ** test_inv_od.test_example_2              PASS     3426000.00         305.93      11198.52  **
+                                                          ** test_inv_od.test_slow_computer          PASS     6675580.00         751.58       8882.02  **
+                                                          ** test_inv_od.test_bad_commands           PASS     7013600.00         357.76      19604.10  **
+                                                          ** test_inv_od.test_run_codes              PASS     7816200.00         308.77      25314.38  **
+                                                          ** test_inv_od.test_random_frames          PASS    11315800.00         329.85      34305.86  **
+                                                          ** test_inv_od.test_wrong_frames           PASS    11652800.00         214.74      54263.61  **
+                                                          ** test_inv_od.test_gaps_and_missing_end   PASS     5986200.00          89.12      67166.51  **
+                                                          ** test_inv_od.test_holds                  PASS     4675800.00          71.01      65850.01  **
+                                                          ** test_inv_od.test_aborts                 PASS     6250000.00         110.11      56759.26  **
+                                                          ** test_inv_od.test_faults                 PASS     7103200.00         119.65      59367.61  **
+                                                          ***********************************************************************************************
+                                                          ** TESTS=11 PASS=11 FAIL=0 SKIP=0                  75354960.01        2964.41      25419.91  **
+                                                          ***********************************************************************************************
+make[1]: 디렉터리 '<folder>' 나감
+
+** test_inv_od.test_example_1              PASS     3439780.00         305.81      11248.16  **
+** test_inv_od.test_example_2              PASS     3426000.00         305.93      11198.52  **
+** test_inv_od.test_slow_computer          PASS     6675580.00         751.58       8882.02  **
+** test_inv_od.test_bad_commands           PASS     7013600.00         357.76      19604.10  **
+** test_inv_od.test_run_codes              PASS     7816200.00         308.77      25314.38  **
+** test_inv_od.test_random_frames          PASS    11315800.00         329.85      34305.86  **
+** test_inv_od.test_wrong_frames           PASS    11652800.00         214.74      54263.61  **
+** test_inv_od.test_gaps_and_missing_end   PASS     5986200.00          89.12      67166.51  **
+** test_inv_od.test_holds                  PASS     4675800.00          71.01      65850.01  **
+** test_inv_od.test_aborts                 PASS     6250000.00         110.11      56759.26  **
+** test_inv_od.test_faults                 PASS     7103200.00         119.65      59367.61  **
+INVENTED_CHECK inv_od PASS 11 of 11
+# end: Sun Dec 27 06:41:55 UTC 2026

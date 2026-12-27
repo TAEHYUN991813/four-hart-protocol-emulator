@@ -1,0 +1,69 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '<temporary folder>' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I<temporary folder> -f sim_build/rtl/cmds.f  <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder>
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_n4 COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M <work>/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <work>/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798349230
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <work>/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_n4.power_up (1/11)
+                                                            R1, R18, R21, R22, R23 from the reset on: CK, once low, does not rise and D0..D3 are not driven low before 50 us; a bad command
+   180.00ns WARNING  py.warnings                        <temporary folder>:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='<temporary folder>' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_n4.pe sha256=780e8cfafa3980ca words=122 defines=0
+1917980.00ns INFO     cocotb.regression                  test_inv_n4.power_up passed
+1917980.00ns INFO     cocotb.regression                  running test_inv_n4.both_examples (2/11)
+                                                             Section 9 slot by slot, with the tables of the text; the node's drive of D0..D3 is looked at every 20 ns (R1 to R8, R12 to R14).
+4921980.00ns INFO     cocotb.regression                  test_inv_n4.both_examples passed
+4921980.00ns INFO     cocotb.regression                  running test_inv_n4.every_window_slot (3/11)
+                                                             R9, R10, R12, R16: the right answer in each of W1 to W20. The partner changes its data as early (0.3 us) and as late (1.5 us) after the
+12651180.00ns INFO     cocotb.regression                  test_inv_n4.every_window_slot passed
+12651180.00ns INFO     cocotb.regression                  running test_inv_n4.every_wrong_nibble (4/11)
+                                                              R10, R11, R12, R14, R16: for each value of SEQ all 14 nibbles that are neither 0xF nor the right answer; each of them fails its attempt
+21234380.00ns INFO     cocotb.regression                  test_inv_n4.every_wrong_nibble passed
+21234380.00ns INFO     cocotb.regression                  running test_inv_n4.giving_up (5/11)
+                                                              R13, R14, R15, R17, R18, R19: four attempts without an answer, and four with wrong nibbles, the last of them in W20. After each of the two
+27890980.00ns INFO     cocotb.regression                  test_inv_n4.giving_up passed
+27890980.00ns INFO     cocotb.regression                  running test_inv_n4.faulty_partner (6/11)
+                                                              Section 4: "If a partner breaks these rules, the node still ignores the turn slot, everything after the first window value other than
+32563180.00ns INFO     cocotb.regression                  test_inv_n4.faulty_partner passed
+32563180.00ns INFO     cocotb.regression                  running test_inv_n4.block_lengths (7/11)
+                                                              R4, R5, R6, R7, R8, R22: the ends of the range of N one after the other, and tables whose last row is full, one byte long or one byte short
+39697580.01ns INFO     cocotb.regression                  test_inv_n4.block_lengths passed
+39697580.01ns INFO     cocotb.regression                  running test_inv_n4.bad_commands (8/11)
+                                                              R18, R20, R21, R23: first bytes that differ from 0x01 in one bit, report codes and the ends of the range; N = 0, 65 and above up to 255. Each is
+42380180.01ns INFO     cocotb.regression                  test_inv_n4.bad_commands passed
+42380180.01ns INFO     cocotb.regression                  running test_inv_n4.slow_computer (9/11)
+                                                              Section 7, R1, R17, R22, R23: the node waits for missing bytes without limit, starts nothing before the last one, and sends the report of
+48681740.01ns INFO     cocotb.regression                  test_inv_n4.slow_computer passed
+48681740.01ns INFO     cocotb.regression                  running test_inv_n4.start_and_report_times (10/11)
+                                                              R19, R22, R23 and section 7: a report is sent after its cause, the falling edge of the closing slot, not as soon as the answer is known; and E is the
+56239940.01ns INFO     cocotb.regression                  test_inv_n4.start_and_report_times passed
+56239940.01ns INFO     cocotb.regression                  running test_inv_n4.random_talk (11/11)
+                                                              All statements together: 20 blocks with random contents (fixed seed), some of them with failed attempts of every kind, sent early, late or
+65054540.01ns INFO     cocotb.regression                  test_inv_n4.random_talk passed
+65054540.01ns INFO     cocotb.regression                  ********************************************************************************************
+                                                          ** TEST                                STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ********************************************************************************************
+                                                          ** test_inv_n4.power_up                 PASS     1917980.00          40.33      47558.04  **
+                                                          ** test_inv_n4.both_examples            PASS     3004000.00          61.43      48904.92  **
+                                                          ** test_inv_n4.every_window_slot        PASS     7729200.00         218.94      35302.14  **
+                                                          ** test_inv_n4.every_wrong_nibble       PASS     8583200.00         263.49      32575.05  **
+                                                          ** test_inv_n4.giving_up                PASS     6656600.00         172.03      38694.55  **
+                                                          ** test_inv_n4.faulty_partner           PASS     4672200.00         112.08      41687.58  **
+                                                          ** test_inv_n4.block_lengths            PASS     7134400.00         184.32      38705.71  **
+                                                          ** test_inv_n4.bad_commands             PASS     2682600.00          63.70      42115.34  **
+                                                          ** test_inv_n4.slow_computer            PASS     6301560.00         160.50      39261.26  **
+                                                          ** test_inv_n4.start_and_report_times   PASS     7558200.00         181.39      41668.69  **
+                                                          ** test_inv_n4.random_talk              PASS     8814600.00         222.32      39647.93  **
+                                                          ********************************************************************************************
+                                                          ** TESTS=11 PASS=11 FAIL=0 SKIP=0               65054540.01        1680.56      38710.07  **
+                                                          ********************************************************************************************
+make[1]: 디렉터리 '<temporary folder>' 나감

@@ -1,0 +1,24 @@
+# 컴퓨터가 출력 큐를 읽은 사실이 코어에 닿는 길은 full 신호 하나뿐임을 넷리스트에서 확인하는 yosys 검사
+#
+# Run it in src/ of the repository: yosys -q <this file>. It stops with an ERROR if one of the two statements is wrong.
+# u_out_fifo is the queue to the computer (core 0), rptr its read pointer: it moves when the computer takes a byte.
+read_verilog -sv *.v
+hierarchy -top tt_um_taehyun9999_protocol_emulator
+proc
+flatten
+opt -full
+memory
+techmap
+opt -fast
+splitnets -ports
+clean
+
+# 1. As the chip is, a byte that is taken can be seen in the cores ...
+tee -o /dev/stdout select -count w:u_out_fifo.rptr* %co* w:u_core.* w:u_core1.* %u %i
+select -assert-min 1 w:u_out_fifo.rptr* %co* w:u_core.* w:u_core1.* %u %i
+
+# 2. ... but only through the flag "four bytes in the queue" (full_q; core 1 has a queue of the same kind). Without these two
+#    flip-flops nothing in a core depends on the read pointer: whether one, two or three bytes wait, or none, stays unseen.
+delete w:u_out_fifo.full_q w:u_out_fifo1.full_q %u %ci1:+[Q] t:* %i
+tee -o /dev/stdout select -count w:u_out_fifo.rptr* %co* w:u_core.* w:u_core1.* %u %i
+select -assert-none w:u_out_fifo.rptr* %co* w:u_core.* w:u_core1.* %u %i

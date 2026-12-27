@@ -1,0 +1,112 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '<home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test'
+mkdir -p sim_build/rtl
+<home>/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I<home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/../src -f sim_build/rtl/cmds.f  <home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v <home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v <home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v <home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/../src/project.v <home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/../src/pe_core.v <home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/../src/pe_pad.v <home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/../src/pe_tickgen.v <home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/../src/pe_hart_regs.v <home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/../src/pe_ffmem.v <home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/../src/pe_rf.v <home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/../src/pe_shm.v <home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/../src/pe_progmem.v <home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/../src/pe_progmem1k.v <home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/../src/pe_fifo.v <home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/../src/pe_capture.v <home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/../src/pe_hostif.v <home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/../src/pe_pel.v <home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/../src/pe_dly.v <home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/../src/pe_dbg.v <home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/../src/pe_mbist.v <home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/../src/pe_mbist_col.v <home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/../src/pe_pblock.v <home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/../src/pe_pulse.v <home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/../src/pe_frule.v <home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/../src/pe_sym.v <home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_q1 COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         <home>/jane_sim/bin/vvp -M <home>/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <home>/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798357162
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <home>/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_q1.t01_example_1 (1/12)
+                                                            Example 1 byte by byte (R1 to R4, R6 to R10, R18).
+   180.00ns WARNING  py.warnings                        <home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='<home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/../firmware/inv_q1.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_q1.pe sha256=d6525e3f226f5ec9 words=429 defines=0
+4495580.00ns INFO     cocotb.regression                  test_inv_q1.t01_example_1 passed
+4495580.00ns INFO     cocotb.regression                  running test_inv_q1.t02_example_2 (2/12)
+                                                             Example 2 byte by byte: a damaged request and a lost acknowledge (R11, R10, R9, R16, R18).
+12813980.00ns INFO     cocotb.regression                  test_inv_q1.t02_example_2 passed
+12813980.00ns INFO     cocotb.regression                  running test_inv_q1.t03_pulse_time_ends (3/12)
+                                                              R2 to R4: the slowest partner, some of whose steps come only after 44.9 us (section 4 accepts them within 45), and right
+17215580.00ns INFO     cocotb.regression                  test_inv_q1.t03_pulse_time_ends passed
+17215580.00ns INFO     cocotb.regression                  running test_inv_q1.t04_pauses (4/12)
+                                                              R5: pauses of 89 us stay in the frame, at every kind of place, also after a frame that broke off, and in a bad frame that
+22893580.00ns INFO     cocotb.regression                  test_inv_q1.t04_pauses passed
+22893580.00ns INFO     cocotb.regression                  running test_inv_q1.t05_wrong_frames (5/12)
+                                                              R11 to R13: every kind of wrong frame, 150 us apart, while the computer sends a payload of 64 bytes. They change nothing:
+30426180.00ns INFO     cocotb.regression                  test_inv_q1.t05_wrong_frames passed
+30426180.00ns INFO     cocotb.regression                  running test_inv_q1.t06_power_up_and_faults_receiving (6/12)
+                                                              Section 8: released wires from the reset on, and the wires are ignored until all five have been high for 100 us; then an
+35880580.01ns INFO     cocotb.regression                  test_inv_q1.t06_power_up_and_faults_receiving passed
+35880580.01ns INFO     cocotb.regression                  running test_inv_q1.t07_faults_sending (7/12)
+                                                              R14 as the sender: step 2 does not come at the first pulse, step 4 not at the last one; each of these replies counts as a
+45404580.01ns INFO     cocotb.regression                  test_inv_q1.t07_faults_sending passed
+45404580.01ns INFO     cocotb.regression                  running test_inv_q1.t08_repeats_and_giving_up (8/12)
+                                                              R13: a frame of 67 bytes comes while a loaded payload waits, and changes nothing. R15 and R17: repeats with other payloads
+55198580.01ns INFO     cocotb.regression                  test_inv_q1.t08_repeats_and_giving_up passed
+55198580.01ns INFO     cocotb.regression                  running test_inv_q1.t09_new_request_in_open_exchange (9/12)
+                                                              R19: a request with the other s closes the open exchange: 82, then 81, and 82 00 if the reply had not begun. If both sides
+59524641.01ns WARNING  ..t09_new_request_in_open_exchange section 5 broken at 59524.64 us. The text demands: a D wire that goes low before the reply has begun cancels the planned send. Seen: the node pulled D3 low.
+                                                            last changes of drive: node A low 59263.72; partner D0 released 59264.22; node A released 59264.88; partner D0 low 59265.38; node A low 59266.12; partner D0 released 59266.62; node A released 59267.28; partner D1 low 59267.78; node A low 59268.52; partner D1 released 59269.02; node A released 59269.84; node D3 low 59524.64
+                                                            last bytes at the computer: 82 at 59197.6; 01 at 59197.6; 81 at 59390.0; 02 at 59390.0; B7 at 59414.4; B7 at 59414.4
+                                                          Traceback (most recent call last):
+                                                            File "<home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/test_inv_q1.py", line 410, in t09_new_request_in_open_exchange
+                                                              await k.request(1, a, race=True, start=t0 + max(150, delay - 0.3), name="a repeat that begins together with the reply", quiet=CANCELS)
+                                                            File "<home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/partner_inv_q1.py", line 614, in request
+                                                              return await self.frame(request(s, payload), start=max(start, self.ready),
+                                                            File "<home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/partner_inv_q1.py", line 608, in frame
+                                                              t0 = await self.p.send(pulses or pulses_of(data), start=max(start or 0, self.earliest(rest)), name=name, **style)
+                                                            File "<home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/partner_inv_q1.py", line 316, in send
+                                                              await self.until(max(start or 0, now()) - 0.03)
+                                                            File "<home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/partner_inv_q1.py", line 179, in until
+                                                              self.check()
+                                                            File "<home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/partner_inv_q1.py", line 122, in check
+                                                              raise Broken(self.failed)
+                                                          partner_inv_q1.Broken: section 5 broken at 59524.64 us. The text demands: a D wire that goes low before the reply has begun cancels the planned send. Seen: the node pulled D3 low.
+                                                            last changes of drive: node A low 59263.72; partner D0 released 59264.22; node A released 59264.88; partner D0 low 59265.38; node A low 59266.12; partner D0 released 59266.62; node A released 59267.28; partner D1 low 59267.78; node A low 59268.52; partner D1 released 59269.02; node A released 59269.84; node D3 low 59524.64
+                                                            last bytes at the computer: 82 at 59197.6; 01 at 59197.6; 81 at 59390.0; 02 at 59390.0; B7 at 59414.4; B7 at 59414.4
+59524641.01ns WARNING  cocotb.regression                  test_inv_q1.t09_new_request_in_open_exchange failed
+59524641.01ns INFO     cocotb.regression                  running test_inv_q1.t10_commands (10/12)
+                                                              R22, R18, R21: after a clean exchange nothing happens on the wires for 3.4 ms, while wrong command bytes, 01 00 and 01 41 give
+66108881.01ns WARNING  ..b.Test t10_commands.t10_commands R21/R22 (01 03 11 22 33 came right after the 65 bytes to discard, and 01 03 44 55 66 after it) broken at 66108.88 us. The text demands: the reply on the wires is 02 11 22 33 02. Seen: 02 44 55 66 75 (wire numbers of the pulses: 20001 01010 11110 21210 11311).
+                                                            last changes of drive: node D3 low 65991.34; partner A low 65991.84; node D3 released 65992.54; partner A released 65993.04; node D1 low 65993.74; partner A low 65994.24; node D1 released 65994.94; partner A released 65995.44; node D1 low 65996.18; partner A low 65996.68; node D1 released 65997.38; partner A released 65997.88
+                                                            last bytes at the computer: 85 at 62529.6; 85 at 62599.6; 85 at 62669.6; 81 at 65820.4; 01 at 65820.4; 01 at 65820.4
+                                                          Traceback (most recent call last):
+                                                            File "<home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/test_inv_q1.py", line 452, in t10_commands
+                                                              await k.answer(0, [0x11, 0x22, 0x33], pstmt="R21/R22 (01 03 11 22 33 came right after the 65 bytes to discard, and 01 03 44 55 66 "
+                                                            File "<home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/partner_inv_q1.py", line 625, in answer
+                                                              self.t0 = await self.p.receive(t, lo, hi, reply(s, payload), **more)
+                                                            File "<home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/partner_inv_q1.py", line 416, in receive
+                                                              self.compare(got, expect, pstmt)
+                                                            File "<home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/partner_inv_q1.py", line 453, in compare
+                                                              self.fail(pstmt, want, seen)
+                                                            File "<home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test/partner_inv_q1.py", line 118, in fail
+                                                              raise Broken(self.failed)
+                                                          partner_inv_q1.Broken: R21/R22 (01 03 11 22 33 came right after the 65 bytes to discard, and 01 03 44 55 66 after it) broken at 66108.88 us. The text demands: the reply on the wires is 02 11 22 33 02. Seen: 02 44 55 66 75 (wire numbers of the pulses: 20001 01010 11110 21210 11311).
+                                                            last changes of drive: node D3 low 65991.34; partner A low 65991.84; node D3 released 65992.54; partner A released 65993.04; node D1 low 65993.74; partner A low 65994.24; node D1 released 65994.94; partner A released 65995.44; node D1 low 65996.18; partner A low 65996.68; node D1 released 65997.38; partner A released 65997.88
+                                                            last bytes at the computer: 85 at 62529.6; 85 at 62599.6; 85 at 62669.6; 81 at 65820.4; 01 at 65820.4; 01 at 65820.4
+66108881.01ns WARNING  cocotb.regression                  test_inv_q1.t10_commands failed
+66108881.01ns INFO     cocotb.regression                  running test_inv_q1.t11_slow_computer (11/12)
+                                                              Section 7, R9, R10, R20, R15, R21: the computer stops in the middle of a command and takes nothing. The wires go on in time
+73219381.01ns INFO     cocotb.regression                  test_inv_q1.t11_slow_computer passed
+73219381.01ns INFO     cocotb.regression                  running test_inv_q1.t12_random_frames (12/12)
+                                                              Random contents, lengths and pulse times from a fixed seed (with t05 more than twenty such frames), while the computer
+81799181.01ns INFO     cocotb.regression                  test_inv_q1.t12_random_frames passed
+81799181.01ns INFO     cocotb.regression                  *******************************************************************************************************
+                                                          ** TEST                                           STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          *******************************************************************************************************
+                                                          ** test_inv_q1.t01_example_1                       PASS     4495580.00         244.34      18399.04  **
+                                                          ** test_inv_q1.t02_example_2                       PASS     8318400.00         386.96      21496.89  **
+                                                          ** test_inv_q1.t03_pulse_time_ends                 PASS     4401600.00         139.77      31490.74  **
+                                                          ** test_inv_q1.t04_pauses                          PASS     5678000.00         195.08      29106.65  **
+                                                          ** test_inv_q1.t05_wrong_frames                    PASS     7532600.00         294.02      25619.18  **
+                                                          ** test_inv_q1.t06_power_up_and_faults_receiving   PASS     5454400.00         180.33      30247.34  **
+                                                          ** test_inv_q1.t07_faults_sending                  PASS     9524000.00         362.27      26289.94  **
+                                                          ** test_inv_q1.t08_repeats_and_giving_up           PASS     9794000.00         376.12      26039.69  **
+                                                          ** test_inv_q1.t09_new_request_in_open_exchange    FAIL     4326061.00         175.48      24652.86  **
+                                                          ** test_inv_q1.t10_commands                        FAIL     6584240.00         310.81      21184.00  **
+                                                          ** test_inv_q1.t11_slow_computer                   PASS     7110500.00         245.42      28972.50  **
+                                                          ** test_inv_q1.t12_random_frames                   PASS     8579800.00         301.91      28418.21  **
+                                                          *******************************************************************************************************
+                                                          ** TESTS=12 PASS=10 FAIL=2 SKIP=0                          81799181.01        3212.59      25462.03  **
+                                                          *******************************************************************************************************
+make[1]: *** [<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: results.xml] Error 2
+make[1]: Leaving directory '<home>/jane_sim/second_director/real_inv_q1/tmp/invented.uxNzNJ/test'
+make: *** [<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2

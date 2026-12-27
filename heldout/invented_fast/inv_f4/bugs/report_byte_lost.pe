@@ -1,0 +1,172 @@
+; Quadrille(inv_f4) 노드: hart 0 이 Protocol Block 으로 프레임을 주고받고 판정하며, hart 1 이 마이크로초 카운터 T 를 세는 펌웨어
+; Pins: P0 CK (clock pin of the Protocol Block), P1 FR (hart 0), P2 to P5 D0 to D3 (four lanes of the block).
+; The block: clocked mode, CPOL 0, CPHA 1, half-clock units of 70 ns: data and CK rise together, CK falls 70 ns later.
+; One byte is 280 ns = 7 ticks. FR falls 7 clocks before the first rise of CK and rises 7N + 3.5 ticks after its fall.
+.equ CK, 0
+.equ FR, 1
+.equ GAP, 625                   ; ticks from the rise of FR to the next frame, 25 us (20 to 40 us are right)
+.equ TLO, 0x00                  ; T, written by hart 1
+.equ THI, 0x01
+.equ TZERO, 0x02                ; hart 0 sets it to 1 when a ZERO frame has ended, hart 1 clears it
+.equ PAY, 0xA0                  ; payload of the command, up to 32 bytes
+.equ RESL, 0x94                 ; CRC register after a frame with a right Check
+.equ RESH, 0x75
+
+        high FR
+        ldi r0, 0xA2            ; PINS: rel_idle, first lane out P2, first lane in P2
+        pbwrite PINS, r0
+        ldi r0, 0x08            ; PIN2: the block drives the clock pin P0
+        pbwrite PIN2, r0
+        ldi r0, 0x52            ; CLKC: cpol 0, cpha 1, didle 1, hm (half-clock units)
+        pbwrite CLKC, r0
+        ldi r0, 7               ; a unit is 7 half clocks = 70 ns
+        pbwrite DIVI, r0
+        ldi r0, 1               ; SMP: one unit after the fall of CK inside the block
+        pbwrite SMP, r0
+        ldi r0, 0x94            ; CTRL: on, clocked, four lanes, LSB first: CK goes low, the node is ready
+        pbwrite CTRL, r0
+        tset GAP
+        ldi r0, 0x8A            ; 0x1651 with its bits in reverse order
+        ldi r1, 0x68
+        crcpoly r0, r1
+        ldi r4, 0x60            ; Kind of the command before: S = 0
+
+; ---- one command: r4 Kind, r5 payload bytes, r6 repeats so far
+next:   rxb r5
+        ldi r6, 0
+        test r5, r5
+        jz zero
+        ldi r0, 1
+        and r0, r4              ; S of the command before
+        ldi r4, 0x31
+        xor r4, r0              ; DATA with the other S
+        ldi r2, PAY
+        mov r3, r5
+take:   rxb r0
+        st r0, [r2]
+        addi r2, 1
+        djnz r3, take
+        jmp send
+zero:   ldi r4, 0x60
+
+; ---- node frame
+send:   mov r1, r5              ; {r0, r1} = 7n + 36: ticks from tsetr to the rise of FR
+        mov r0, r5
+        shl r0
+        add r1, r0
+        shl r0
+        add r1, r0
+        addi r1, 36
+        ldi r0, 0
+        adc r0, r0
+        ldi r7, 0xFF
+        crcset r7, r7
+        waitp.to CK, 1          ; CK stays low: this ends with the pause after the last frame
+readt:  ld r3, THI              ; Count: high, low, high, again if hart 1 changed the high byte between
+        ld r2, TLO
+        ld r7, THI
+        cmp r3, r7
+        jnz readt
+        low FR
+        tsetr r0, r1
+        pbwrite TXO, r4         ; Kind: CK rises 140 ns after the fall of FR
+        pbwrite TXO, r2         ; Count
+        crc.lsb r4, 8
+        crc.lsb r2, 8
+        pbwrite TXO, r3
+        crc.lsb r3, 8
+        test r5, r5
+        jz check
+        ldi r2, PAY
+        mov r3, r5
+body:   ld r1, [r2]
+        addi r2, 1
+        crc.lsb r1, 8
+        pbwrite TXO, r1
+        djnz r3, body
+check:  crcgl r1
+        crcgh r2
+        ldi r7, 0xFF
+        xor r1, r7
+        xor r2, r7
+        pbwrite TXO, r1
+        pbwrite TXO, r2
+        twait
+        high.h FR
+        tset GAP
+        cmpi r4, 0x60
+        jnz answer
+        ldi r0, 1               ; the end of a ZERO frame: T = 0
+        st r0, TZERO
+
+; ---- answer frame
+answer: crcset r7, r7
+        ldi r0, 4               ; five receive-only bytes
+        waitp.to CK, 1
+        low FR
+        tset 36
+        pbwrite RXW, r0
+        twait
+        high.h FR
+        tset GAP
+        pbread r0, RXD          ; Kind
+        crc.lsb r0, 8
+        pbread r1, RXD          ; Count
+        crc.lsb r1, 8
+        pbread r2, RXD
+        crc.lsb r2, 8
+        pbread r3, RXD          ; Check
+        crc.lsb r3, 8
+        pbread r3, RXD
+        crc.lsb r3, 8
+        crcgl r3
+        cmpi r3, RESL
+        jnz bad
+        crcgh r3
+        cmpi r3, RESH
+        jnz bad
+        ldi r3, 1               ; right Check: is it an ACK with the S of the node frame?
+        and r3, r4
+        ldi r7, 0x50
+        or r3, r7
+        cmp r3, r0
+        jnz bad
+        txb r6
+        txb.nb r1               ; FAULT: was txb r1; the byte is lost when the queue to the computer is full
+        txb r2
+        jmp next
+
+bad:    addi r6, 1
+        cmpi r6, 4
+        jnz send
+        ldi r0, 0xEE            ; the fourth bad answer: given up
+        txb r0
+        ldi r0, 0
+        txb r0
+        txb r0
+        jmp next
+
+; ---- hart 1: T counts whole microseconds since the end of the last ZERO frame and stops at 65535
+hart1:  ldi r3, 0
+        ldi r1, 0xFF            ; {r2, r1} = T, 65535 at power-on
+        ldi r2, 0xFF
+        st r1, TLO
+        st r2, THI
+        st r3, TZERO
+        tset 25
+count:  twait
+        ld r4, TZERO
+        test r4, r4
+        jnz restart
+        addi r1, 1
+        adc r2, r3
+        jnc store
+        ldi r1, 0xFF
+        ldi r2, 0xFF
+store:  st r1, TLO
+        st r2, THI
+        jmp count
+restart: st r3, TZERO
+        mov r1, r3
+        mov r2, r3
+        jmp store

@@ -1,0 +1,63 @@
+# test_inv_q1_rule.py, Icarus, circuit of commit 20ec8baf, the bench of heldout/invented/check.sh with this module
+# program inv_q1.pe, sha256 a6f56356acbdcbd84165276a4364a5ac6c6523c31bd2c68fccb20c4af20f39f5
+# test file sha256 e05d9b866da875406d5c3d66ea1f23b24564d1ae202fab2140142dd63e007823
+# start Sun Dec 27 06:25:27 UTC 2026
+  rm -f results.xml
+  "make" -f Makefile results.xml
+  mkdir -p sim_build/rtl
+  /usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -Itest/../src -f sim_build/rtl/cmds.f  test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v src/project.v src/pe_core.v src/pe_pad.v src/pe_tickgen.v src/pe_hart_regs.v src/pe_ffmem.v src/pe_rf.v src/pe_shm.v src/pe_progmem.v src/pe_progmem1k.v src/pe_fifo.v src/pe_capture.v src/pe_hostif.v src/pe_pel.v src/pe_dly.v src/pe_dbg.v src/pe_mbist.v src/pe_mbist_col.v src/pe_pblock.v src/pe_pulse.v src/pe_frule.v src/pe_sym.v test/tb.v
+  rm -f results.xml
+  COCOTB_TEST_MODULES=test_inv_q1_rule COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+           /usr/bin/vvp -M <folder> -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+       -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <folder>
+       -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+       0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+       0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+       0.00ns INFO     cocotb                             Seeding Python random module with 1798352728
+       0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <folder>
+       0.00ns INFO     cocotb                             Running tests
+       0.00ns INFO     cocotb.regression                  running test_inv_q1_rule.test_a_released_late_before_the_reply (1/2)
+                                                              A is low from 120 us after t0 of the request up to 446, 449.9 and 450.1 us after it.
+     180.00ns WARNING  py.warnings                        test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='firmware/inv_q1.pe' mode='r' encoding='utf8'>
+                                                            words, labels = assemble(open(path, encoding="utf8").read(), None)
+     180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_q1.pe sha256=a6f56356acbdcbd8 words=429 defines=0
+  2930630.00ns WARNING  ..a_released_late_before_the_reply section 4: A is high again 446 us after t0, early enough for a reply: the node has begun no reply 600 us after t0 [at 2930.63 us; bytes at the computer that are not checked yet: 84 04]
+                                                           Traceback (most recent call last):
+                                                             File "test/test_inv_q1_rule.py", line 51, in test_a_released_late_before_the_reply
+                                                               await in_time(p, s, up, 600)
+                                                             File "test/test_inv_q1_rule.py", line 30, in in_time
+                                                               await p.reply(s, lo=up + 150, hi=latest, why=why)
+                                                             File "test/partner_inv_q1.py", line 338, in reply
+                                                               self.same(await self.receive(lo, hi, why, **times), pulses_of(frame(2 | s, payload)), s, payload, rule)
+                                                             File "test/partner_inv_q1.py", line 266, in receive
+                                                               self._fail(f"{why}: the node has begun no reply {hi} us after t0")
+                                                             File "test/partner_inv_q1.py", line 123, in _fail
+                                                               raise AssertionError(f"{text} [at {now():.2f} us; bytes at the computer that are not checked yet: {rest}]")
+                                                           AssertionError: section 4: A is high again 446 us after t0, early enough for a reply: the node has begun no reply 600 us after t0 [at 2930.63 us; bytes at the computer that are not checked yet: 84 04]
+  2930630.00ns WARNING  cocotb.regression                  test_inv_q1_rule.test_a_released_late_before_the_reply failed
+  2930630.00ns INFO     cocotb.regression                  running test_inv_q1_rule.test_a_released_late_before_a_resend (2/2)
+                                                               No acknowledge comes. A is low from 2700 us after t0 of the reply up to 3149.9 us, and after the next up to 3150.1 us.
+  8827740.00ns WARNING  .._a_released_late_before_a_resend section 4: A is high again 3149.9 us after t0, early enough for a reply: the node has begun no reply 3300 us after t0 [at 8827.74 us; bytes at the computer that are not checked yet: 84 04]
+                                                           Traceback (most recent call last):
+                                                             File "test/test_inv_q1_rule.py", line 72, in test_a_released_late_before_a_resend
+                                                               await in_time(p, 1, 3149.9, 3300)
+                                                             File "test/test_inv_q1_rule.py", line 30, in in_time
+                                                               await p.reply(s, lo=up + 150, hi=latest, why=why)
+                                                             File "test/partner_inv_q1.py", line 338, in reply
+                                                               self.same(await self.receive(lo, hi, why, **times), pulses_of(frame(2 | s, payload)), s, payload, rule)
+                                                             File "test/partner_inv_q1.py", line 266, in receive
+                                                               self._fail(f"{why}: the node has begun no reply {hi} us after t0")
+                                                             File "test/partner_inv_q1.py", line 123, in _fail
+                                                               raise AssertionError(f"{text} [at {now():.2f} us; bytes at the computer that are not checked yet: {rest}]")
+                                                           AssertionError: section 4: A is high again 3149.9 us after t0, early enough for a reply: the node has begun no reply 3300 us after t0 [at 8827.74 us; bytes at the computer that are not checked yet: 84 04]
+  8827740.00ns WARNING  cocotb.regression                  test_inv_q1_rule.test_a_released_late_before_a_resend failed
+  8827740.00ns INFO     cocotb.regression                  ****************************************************************************************************************
+                                                           ** TEST                                                    STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                           ****************************************************************************************************************
+                                                           ** test_inv_q1_rule.test_a_released_late_before_the_reply   FAIL     2930630.00          86.48      33888.79  **
+                                                           ** test_inv_q1_rule.test_a_released_late_before_a_resend    FAIL     5897110.00         128.87      45761.67  **
+                                                           ****************************************************************************************************************
+                                                           ** TESTS=2 PASS=0 FAIL=2 SKIP=0                                      8827740.00         215.36      40990.86  **
+                                                           ****************************************************************************************************************
+  make: *** [<folder>:17: sim] 오류 2
+# end Sun Dec 27 06:29:04 UTC 2026

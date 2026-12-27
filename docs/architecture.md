@@ -94,34 +94,34 @@ The two harts of a core own alternating clocks (`slot` in `src/pe_core.v`), so a
 
 Which hart of a core takes the first clock after a start follows from this. `slot` keeps toggling from the last soft reset, and a hart executes only in its own clock and only while its run bit is set (`exec` in `src/pe_core.v`). A CTRL byte that sets the run bits without the soft-reset bit therefore starts the two harts of a core one clock apart in either order, by the parity of the clock in which the byte ends. A CTRL byte with the soft-reset bit and the run bits together loads both in the same clock (`S_CTRL` in `src/pe_hostif.v`); that clock executes nothing and leaves `slot` at 0, so harts 0 and 2 always take the first clock. That soft reset also empties the host FIFOs and disarms the capture. On the board the first case gave the four-hart run of 2026-11-23 two phases, about half the repetitions each ([fpga/zcu104_demo/four_harts](../fpga/zcu104_demo/four_harts/README.md#board-run-1-2026-11-23-version-1-four_judge-differs)).
 
-`tset P` sets a period of P ticks. Each `twait` ends exactly P ticks after the previous one, whatever ran in between, as long as that code takes less than P ticks. If it takes P ticks or more, the `twait` comes late: it ends at once, the next period starts from there, and the hart's sticky late flag records it (STATUS byte 3 bit 3 for hart 0, bit 7 for hart 1, cleared by soft reset). A host can run a protocol at its fastest setting and read this flag to see whether the firmware kept up. The same question can be asked before a program is loaded: `tools/petime.py` reads a `.pe` file and decides for every `twait` a hart can reach whether this flag can be set there ([petime.md](petime.md)).
+`tset P` sets a period of P ticks. Each `twait` ends exactly P ticks after the previous one, whatever ran in between, as long as that code takes less than P ticks. If it takes P ticks or more, the `twait` comes late: it ends at the next unit edge (at once with `tpre 0`), the next period starts from there, and the hart's sticky late flag records it (STATUS byte 3 bit 3 for hart 0, bit 7 for hart 1, cleared by soft reset). A host can run a protocol at its fastest setting and read this flag to see whether the firmware kept up. The same question can be asked before a program is loaded: `tools/petime.py` reads a `.pe` file and decides for every `twait` a hart can reach whether this flag can be set there ([petime.md](petime.md)).
 
-`tpre n` (n = 0 to 7) makes the timer unit 2^n ticks for the hart that runs it: `tset`, `tsetr`, `twait`, `waitp.to`, `tgeth` and `tgetl` all count units, so the longest period grows from 65535 ticks (2.6 ms) to 65535 x 128 ticks (335.5 ms). The unit restarts at `tset`, `tsetr` and `tpre`; the count drops on the last tick of each unit, and a period ends (a `twait` returns, a `waitp.to` gives up) only on such a tick. A period of P is therefore exactly P x 2^n ticks from one `twait` to the next and from `tset` to the first, and a late `twait` ends at the next unit edge. The two harts have their own prescaler. Soft reset sets n = 0, the timing of the first instruction set.
+`tpre n` (n = 0 to 7) makes the timer unit 2^n ticks for the hart that runs it: `tset`, `tsetr`, `twait`, every `.to` wait, the period event of `waite`, `tgeth` and `tgetl` all count units, so the longest period grows from 65535 ticks (2.6 ms) to 65535 x 128 ticks (335.5 ms). The unit restarts at `tset`, `tsetr` and `tpre` (the tick of a `tpre` still counts in the old unit: if it is the last tick of that unit, the count drops); the count drops on the last tick of each unit, and a period ends (a `twait` returns, a `waitp.to` gives up) only on such a tick. A period of P is therefore exactly P x 2^n ticks from one `twait` to the next and from `tset` to the first, and a late `twait` ends at the next unit edge. The two harts have their own prescaler. Soft reset sets n = 0, the timing of the first instruction set.
 
 ## Instructions
 
 | Instruction | Meaning |
 |---|---|
 | `nop halt twait capon capoff` | System |
-| `tgeth rd`, `tgetl rd` | Read the timer |
+| `tgeth rd`, `tgetl rd` | Read the high or the low byte of the timer's count: the units left of the period, as they stand before this tick |
 | `ldi rd,imm` / `addi rd,imm` / `cmpi rd,imm` | Immediate |
 | `mov add sub and or xor rd,rs` / `shl shr rd` | ALU |
 | `cmp test ra,rb` | ALU, flags only |
-| `jmp jz jnz jc jnc call addr`, `ret` | Branch to word 0 to 511 of the PC's segment (512 words), one level of call |
+| `jmp jz jnz jc jnc call addr`, `ret` | Branch to word 0 to 511 of the PC's segment (512 words), one level of call: `call` keeps the address of the next word (after word 511 of a segment, word 0 of it), the next `call` overwrites it, `ret` jumps there and leaves it as it is |
 | `ljmp addr`, `lcall addr` | Jump or call to any of the 1024 words; `ret` returns to a 10-bit address |
 | `ldx rd, p:[ra]`, `stx rs, p:[ra]` | Load or store byte `{p, ra}` of the core's 1 KB shared SRAM, as `ld`/`st` in time |
 | `dlyw sel, rs`, `dlyr rd, sel`, `dlyr.cal rd` | Write or read delay line register `sel` (0 to 3 the outputs of P0 to P3, 4 to 7 their inputs; `{enable, 0, tap[5:0]}`; bit 6 of register 0 turns the fine USB edges on), or read the calibration value `{in range, 0, taps per clock[5:0]}` ([dly.md](dly.md)) |
 | `pelper rd, frac\|int\|hi` | Read a byte of the launcher's period estimate: the fraction (/256), the integer clocks mod 256, or their upper 7 bits ([below](#period-estimate-in-a-firmware)) |
-| `tfn ra, rb`, `tfk ra, rb`, `tfm ra, rb`, `twait.f`, `twait.f.nb` | Set N (and start), k or M of the hart's fractional tick generator to `{ra, rb}` (a tick every N + k/M clocks); wait for the next tick, or take a pending one without waiting (Z = 1 if none was pending) ([Tick generators](#tick-generators)) |
-| `djnz rd,addr` | Decrement and branch |
+| `tfn ra, rb`, `tfk ra, rb`, `tfm ra, rb`, `twait.f`, `twait.f.nb` | Set N (and start), k or M of the hart's fractional tick generator to `{ra, rb}` (a tick every N + k/M clocks); wait for the next tick, or take a pending one without waiting (Z = 1 if none was pending; a stopped generator gives Z = 0) ([Tick generators](#tick-generators)) |
+| `djnz rd,addr` | Decrement `rd`, and branch if the result is not 0 (a 0 becomes 255 and branches) |
 | `low high rel pin` | Drive low, drive high, release |
-| `shout[.lsb][.od] rd,pin` | Shift one bit out, rotating rd |
-| `shin[.lsb] rd,pin` | Shift one bit in, Z=1 if the pin is low |
-| `rdp wrp woe gpo gpi reg` | Whole-port access |
-| `waitp[.to][.frz] pin,level` | Wait for a level. `.to` gives up when the timer ends and sets Z=1; a match sets Z=0 (and wins when both happen in one tick). `.frz` stops the timer on match. A `.to` that gives up does not reload the timer: the count stays at its end, so the next `.to` wait (of `waitp`, `waitp2`, `waitm` or `waite`) gives up at the next timer unit, and a `twait` after it ends at once and sets the late flag; `tset`, `tsetr` or that `twait` (which reloads the period when it ends) starts the next period (`src/pe_core.v` 406, 439-440, 608-610, 617, 624) |
+| `shout[.lsb][.od] rd,pin` | Put bit 7 of `rd` (`.lsb`: bit 0) on the pin and rotate `rd` left (`.lsb`: right) by one. A 0 acts on the pin like `low`, a 1 like `high`, with `.od` like `rel`: so `shout` also enables its pin |
+| `shin[.lsb] rd,pin` | Shift `rd` left and take the pin into bit 0 (`.lsb`: shift right, into bit 7), Z=1 if the pin is low |
+| `rdp wrp woe gpo gpi reg` | Whole port: `rdp` reads P7 to P0, `wrp` and `woe` write the hart's output and enable bits, `gpo` writes bits 5 to 0 to gpo5 to gpo0 and ignores bits 7 and 6, `gpi` reads gpi4 to gpi0 into bits 4 to 0 and 0 into bits 7 to 5 |
+| `waitp[.to][.frz] pin,level` | Wait for a level. `.to` gives up when the timer ends and sets Z=1; a match sets Z=0 (and wins when both happen in one tick). `.frz` stops the count on a match. The ticks inside a `tpre` unit go on: with the count at 0 or 1, a `twait` or a `.to` wait still ends at the next unit edge. A `.to` that gives up does not reload the timer: the count stays at its end, so the next `.to` wait (of `waitp`, `waitp2`, `waitm` or `waite`) gives up at the next timer unit, and a `twait` after it ends there too and sets the late flag; `tset`, `tsetr` or that `twait` (which reloads the period when it ends) starts the next period (`src/pe_core.v` 406, 439-440, 608-610, 617, 624) |
 | `waitp2[.to][.frz] pa,la,pb,lb` | Wait until pin `pa` is at level `la` or pin `pb` at level `lb`, checked in every tick like `waitp`. C = 1 when `pb` is at `lb` as it ends (also when `pa` matches in the same tick), C = 0 when only `pa` matched or on a timeout. `.to` and `.frz` as for `waitp` |
-| `tset imm`, `tsetr ra,rb` | Set the period and the count, and unfreeze the timer: `imm` is 12 bits (0 to 4095), `{ra, rb}` 16 bits |
-| `rxb[.nb] rd`, `txb[.nb] rs` | Host FIFO. `.nb` sets Z instead of stalling |
+| `tset imm`, `tsetr ra,rb` | Set the period and the count, and unfreeze the timer (nothing else but a soft reset does: a `twait` that ends while the timer is frozen loads the count and leaves it frozen): `imm` is 12 bits (0 to 4095), `{ra, rb}` 16 bits |
+| `rxb[.nb] rd`, `txb[.nb] rs` | Host FIFO. `.nb` sets Z instead of stalling, and `rxb.nb` then leaves `rd` as it was |
 | `plaunch pin,val,off`, `plaunchr pin,val,rs` | Launch: change `pin` to `val` at the next predicted reference edge plus `off` clocks (`off` -64..63 immediate, or -128..127 signed in `rs`). Stalls while a launch is pending |
 | `pelsel[.oe] pin,pol` | Reference edge of the launcher: `pin`, `pol` 1 for rising, 0 for falling. `.oe`: launches armed afterwards change the enable bit instead of the output bit (open drain), see Predictive launcher |
 | `ld rd,addr`, `ld rd,[ra]`, `st rs,addr`, `st rs,[ra]` | Byte at `addr` (0 to 127) or at the address in `ra` (0 to 255), see Load/store address space |
@@ -141,11 +141,37 @@ Which hart of a core takes the first clock after a start follows from this. `slo
 
 These rules fill gaps of the table above; the reference model `tools/peiss` (`docs/iss.md`, choices 1 to 8) was written with them and the lockstep test checks them against the RTL.
 
-- Z and C belong to each hart. `ldi`, `djnz`, `tgeth`, `tgetl`, `ld`, `st`, the pin instructions other than `shin`, the CRC instructions, branches and `tpre` keep both.
-- Every ALU instruction sets Z from its 8-bit result, `mov` too. `and`, `or`, `xor`, `mov` and `test` keep C (their bit-4 forms set C to the parity instead). `add`, `addi` and `adc` set C to the carry out; `sub`, `sbc`, `cmp`, `cpc` and `cmpi` set C to the borrow (1 when the unsigned result goes below 0, so equal operands give Z=1, C=0); `shl`, `shr`, `rlc`, `rrc` put the bit shifted out in C.
+- Z and C belong to each hart. The table says for every instruction what becomes of them. An instruction that waits changes no flag before its last tick.
+
+  | Instructions | Z | C |
+  |---|---|---|
+  | `nop halt twait twait.t twait.f tgeth tgetl tset tsetr tpre` | kept | kept |
+  | `tfn tfk tfm`, `evs evc` | kept | kept |
+  | `ldi`, `djnz`, `jmp jz jnz jc jnc call ret jtab ljmp lcall` | kept | kept |
+  | `low high rel shout wrp woe` (`.h` too), `rdp gpo gpi` | kept | kept |
+  | `ld st ldx stx`, `dlyw dlyr dlyr.cal pelper` | kept | kept |
+  | `crc crcset crcpoly crcgh crcgl` | kept | kept |
+  | `plaunch plaunchr pelsel`, `capon capoff`, `rxarm txframe rxbytes` | kept | kept |
+  | words that do nothing | kept | kept |
+  | `add addi adc` | 1 if the result is 0 | carry out |
+  | `sub cmp cmpi sbc cpc` | 1 if the result is 0 | borrow (1: the unsigned result is below 0) |
+  | `shl shr rlc rrc` | 1 if the result is 0 | the bit shifted out |
+  | `mov and or xor test` | 1 if the result is 0 | kept |
+  | `mov and or xor` with bit 4, `par` | 1 if the result is 0 | parity of the result (1: an odd number of ones) |
+  | `shin` | 1 if the pin is low | kept |
+  | `rxb txb rxp txp` | 0 when the byte moves; `.nb`: 1 if the FIFO is empty (`rxb rxp`) or full (`txb txp`) | kept |
+  | `waitp waitm waite` | with `.to`: 0 on a match, 1 on a timeout; without `.to` kept | kept |
+  | `waitp2` | as `waitp` | 1 if the second pin is at its level as the wait ends, else 0 (0 on a timeout) |
+  | `rxwait` | 0 if a good frame is in the buffer, else 1; 1 for the hart that does not own the Protocol Block | kept |
+  | `twait.f.nb` | 1 if the generator runs and no tick was pending, else 0 (0 with a stopped generator) | kept |
+  | `pbread pbwrite` | 0 when the access completes; `.nb`: 1 if it would stall. For the hart that is not the owner: `.nb` 1, plain form kept | kept |
+
+- Every ALU instruction sets Z from its 8-bit result, `mov` too. `and`, `or`, `xor`, `mov` and `test` keep C (their bit-4 forms set C to the parity instead). `add`, `addi` and `adc` set C to the carry out; `sub`, `sbc`, `cmp`, `cpc` and `cmpi` set C to the borrow (1 when the unsigned result goes below 0, so equal operands give Z=1, C=0); `shl`, `shr`, `rlc`, `rrc` put the bit shifted out in C. `shl` and `shr` shift a 0 in, `rlc` and `rrc` the old C.
 - `shin` sets Z=1 when the pin is low. `rxb` and `txb` set Z=0 when the byte moves (also the blocking forms); the `.nb` forms set Z=1 when the FIFO is empty or full. `waitp` without `.to` keeps Z. `waitp2` sets C as it ends (1: the second pin is at its level) and, without `.to`, keeps Z.
 - `rel` releases the pin and also clears the hart's output bit for it (it is the open-drain form of `high`), so a later `woe` alone does not drive that pin high.
 - The timer of a hart counts only in the ticks the hart runs: its run bit set and not halted, including the tick of a `halt`, a stalled tick and the tick in which `waitp.frz` matches.
+- What an instruction has begun is finished: the byte of a load and a held `.h` write also land when the run bit of the hart is cleared in the clock after the instruction.
+- After a `halt` the PC of the hart stays on the `halt`; STATUS shows this address.
 - Soft reset acts on both cores. It clears the harts' PCs (hart 1 to START1, hart 3 to START3), return addresses, flags, halted, late, timer, period, freeze, prescale, CRC and polynomial registers, the harts' pin registers (every pin released, output bit 0), the general outputs, the launcher and its reference pin, the host and peer FIFOs, and stops the Ethernet transmitter and receiver. r0 to r7, the data memory, the frame buffer and the program memory keep their contents (a load's late register write still lands), and the steal flag clears. No instruction runs in the soft reset cycle.
 
 ### Encoding
@@ -175,6 +201,7 @@ Every instruction is one 16-bit word; bits 15 to 12 are the opcode. The layouts 
 | `tset imm` | `1001 iiii iiii iiii` | 12-bit period in ticks |
 | `tsetr ra,rb` | `1010 aaab bb00 0000` | period = `{ra, rb}` |
 | `rxb[.nb] rd`, `txb[.nb] rs` | `1011 ddd0 0000 00nx` | x = 1 `txb`, n = `.nb` |
+| `rxp[.nb] rd`, `txp[.nb] rs` | `1011 ddd0 0000 01nx` | x = 1 `txp`, n = `.nb`; the peer FIFOs of the other core |
 | `plaunch pin,val,off` | `1100 pppv 0iii iiii` | 7-bit signed offset |
 | `plaunchr pin,val,rs` | `1100 pppv 1000 0rrr` | offset in `rs` |
 | `ld rd,addr`, `st rs,addr` | `1101 dddw 0iii iiii` | w = 1 store; address 0 to 127 |
@@ -189,7 +216,40 @@ Every instruction is one 16-bit word; bits 15 to 12 are the opcode. The layouts 
 | `par ra,rb` | `0100 aaab bb01 1011` | `and`, flags only; `par rd` = `par rd,rd` |
 | `jtab rs` | `0101 111s ss00 0000` | f = 7 |
 
-Bit 8 of the branch and `djnz` words is bit 8 of the target, so a program inside the first 256 words assembles to words with that bit 0. Opcode `0xF` holds `ljmp`, `lcall`, `ldx` and `stx` (section [1024-word program](#1024-word-program)) and `dlyw`, `dlyr` and `dlyr.cal` (bit 11 = 0, bits 5:3 = 001; [Delay lines](#delay-lines-of-p0-to-p3)). `dlyw` needs bits 7:6 = 10 and `dlyr` bit 7 = 0. Bits 5:3 = 101 are the [tick generator](#tick-generators) rows. The other words of opcode `0xF`, system codes 13 to 15 and the other unlisted sub-codes do nothing (the PC advances); ALU bit 5 is ignored. A `waitp` word (bit 5 = 0) ignores bits 11 to 9, 4 and 3, which the assembler always set to 0; `waitp2` (bit 5 = 1) ignores bit 3.
+Bit 8 of the branch and `djnz` words is bit 8 of the target, so a program inside the first 256 words assembles to words with that bit 0. Opcode `0xF` holds `ljmp`, `lcall`, `ldx` and `stx` (section [1024-word program](#1024-word-program)) and `dlyw`, `dlyr` and `dlyr.cal` (bit 11 = 0, bits 5:3 = 001; [Delay lines](#delay-lines-of-p0-to-p3)). `dlyw` needs bits 7:6 = 10 and `dlyr` bit 7 = 0. Bits 5:3 = 101 are the [tick generator](#tick-generators) rows. Each of the 65,536 words has a defined effect. These words do nothing, and the PC advances: system code 15, `evs` and `evc` with n below 4, functions 6 and 7 of opcode `0xE`, `1111 0xxx 1100 1xxx`, and `1111 0xxx 1110 1xxx` but for `twait.f` and `twait.f.nb`. An ALU word with bit 3 = 1 and a function other than 2 and 3 sets the flags of that function and writes no register. A `low`, `high` or `rel` word with o v = 1 0 does what `low` does. The core ignores the bits in the table below; write them as 0.
+
+| Opcode | Instructions | Bits that the core ignores |
+|---|---|---|
+| `0x0` | `nop halt capon capoff rxarm rxwait` | 11 to 4 |
+| `0x0` | `twait` | 10 to 4 |
+| `0x0` | `tgeth tgetl txframe rxbytes` | 8 to 4 |
+| `0x0` | `pelsel` | 11 to 9 |
+| `0x0` | `tpre` | 11 to 7 |
+| `0x0` | `evs evc` | 11, 7 to 4 |
+| `0x0` | `twait.t` | 7 to 4 |
+| `0x1` | `ldi` | 8 |
+| `0x2` | `addi` | 8 |
+| `0x3` | `cmpi` | 8 |
+| `0x4` | `mov add sub and or xor cmp test mov.p adc sbc and.p or.p xor.p cpc par` | 5 |
+| `0x4` | `shl shr rlc rrc` | 8 to 5 |
+| `0x5` | `ret` | 8 to 0 |
+| `0x5` | `jtab` | 5 to 0 |
+| `0x7` | `low high rel low.h high.h rel.h` | 11, 10, 2 |
+| `0x7` | `shin` | 1, 0 |
+| `0x7` | `rdp gpo gpi` | 8 to 6, 2 to 0 |
+| `0x7` | `wrp wrp.h woe woe.h` | 8 to 6, 2, 1 |
+| `0x8` | `waitp` | 11 to 9, 4 |
+| `0x8` | `waitm` | 4 |
+| `0x8` | `waite` | 8 to 6, 4, 0 |
+| `0xA` | `tsetr` | 5 to 0 |
+| `0xB` | `rxb txb rxp txp` | 8 to 3 |
+| `0xC` | `plaunchr` | 6 to 3 |
+| `0xD` | `ld.r st.r` | 6 to 3 |
+| `0xE` | `crc crc.lsb` | 8 to 6 |
+| `0xE` | `crcset crcpoly` | 2 to 0 |
+| `0xE` | `crcgh crcgl` | 8 to 6, 2 to 0 |
+
+`mov.p`, `and.p`, `or.p` and `xor.p` are names for the words with bit 4 set (`0x4010`, `0x4013`, `0x4014`, `0x4015` for r0, r0). The assembler `tools/peasm.py` has no such mnemonics: it drops an ending that it does not know, without a message, and makes `mov.p` a plain `mov`.
 
 ### Extended instructions
 
@@ -269,7 +329,7 @@ The host must read MISO before it raises SCK: the chip loads the next byte into 
 | `0x20` to `0x9F` | Frame buffer byte `address - 0x20` (the Ethernet buffer). A `st` here is dropped while the capture is armed or recording, the Protocol Block feeds a frame from the buffer or its receiver holds it (`rx_lock`); a later `ld` reads the old byte ([capture.md](capture.md)) |
 | `0xA0` to `0xFF` | Data memory, bytes 32 to 127 (the byte index is `address[6:0]`) |
 
-An absolute `ld`/`st` reaches 0 to 127, which covers every Ethernet, ARP, IP and ICMP header field; the register form reaches all 256. A store to the frame buffer follows the same rule as `FRAME_W`: it is dropped while the capture is armed or running, while the transmitter is busy and while the receiver owns the buffer. With the line settings of the Protocol Block the receive area and `rx_lock` decide whether stores go on while a receive is armed (USB full speed: [usb_fs.md](usb_fs.md)).
+An absolute `ld`/`st` reaches 0 to 127, which covers every Ethernet, ARP, IP and ICMP header field; the register form reaches all 256. A store to the frame buffer follows the same rule as `FRAME_W`: it is dropped while the capture is armed or running, while the transmitter is busy and while the receiver owns the buffer. A dropped store does not ask for the SRAM port: it takes one tick, is never refused and does not set the steal flag. With the line settings of the Protocol Block the receive area and `rx_lock` decide whether stores go on while a receive is armed (USB full speed: [usb_fs.md](usb_fs.md)).
 
 ## Data memory
 
@@ -295,7 +355,7 @@ A host read can still take an edge from a hart when no edge is free in its read-
 
 ## CRC
 
-Each hart has a 16-bit CRC register and a 16-bit polynomial register, so the harts can check different protocols at once. `crc rd,n` shifts `n` bits through the register in one tick, so a byte costs one instruction and a bit-serial protocol can feed each bit as it arrives. Any CRC up to 16 bits fits:
+Each hart has a 16-bit CRC register and a 16-bit polynomial register, so the harts can check different protocols at once. For each bit that `crc` feeds, the register shifts by one and takes a 0 in; if the bit that left it differs from the fed bit, the polynomial is XORed into the register. `crc rd,n` shifts `n` bits through the register in one tick, so a byte costs one instruction and a bit-serial protocol can feed each bit as it arrives. Any CRC up to 16 bits fits:
 
 - MSB first (`crc`): the w-bit CRC and its polynomial are left aligned. CRC-15/CAN uses polynomial `0x8B32` (0x4599 << 1), init 0, and the result is the register >> 1. CRC-16/CCITT uses `0x1021`, init `0xFFFF`.
 - LSB first (`crc.lsb`): the reflected polynomial and the CRC sit in the low w bits. CRC-16/USB uses `0xA001`, init `0xFFFF`, result inverted. CRC-5/USB uses `0x14`, init `0x1F`, result inverted.
@@ -316,7 +376,7 @@ Deep mode (`CAP_CFG` byte 2 bit 4) records the same entries into a second SRAM m
 
 `src/pe_pel.v` watches one protocol pin chosen by `pelsel` (after the synchronizer), measures the interval between its reference edges and keeps a period estimate `per` (15.8 fixed point, 8 to 32767 clocks) with a phase accumulator that predicts the next edge. An interval is consistent when it is within -8 to +7 clocks of the integer part of `per`. It moves `per` toward itself by 1/4 of the error for the first 8 updates and by 1/16 afterwards, and sets the phase correction `dph` (6.8 fixed point, so the prediction can be up to 63 clocks off `per`) to 7/8 of (`dph` minus the error). The error, the interval minus `per`, is -2303 to 1792 in 1/256 clock, and neither it nor `dph` wraps (`formal/pe_pel_props.sv`, property 6). It locks after 32 consistent intervals and drops the lock when two periods pass without an edge. The edge counter stops at 32768 clocks, so for periods above 16384 clocks the lock is kept until the next edge instead. An interval more than 7 clocks too long is a pause: the edge that ends it re-anchors the phase and keeps the period, so the lock returns at that edge. An interval more than 8 clocks too short, or a second long one in a row, restarts the estimate. The kept period is not learned again: a new period within -8 to +7 clocks of it is a consistent interval, followed with the gain 1/16 while the launcher stays locked, and the phase correction first moves the prediction further the wrong way. `test/test_pel_step.py` measures it on the chip (lock at 100 clocks, a pause of 3,000 clocks, then 100 + s clocks): for s = -8, -7, -4, -2, -1, +1, +2, +4, +7 the predicted edge is off by up to +33, +29, +16, +8, +4, -5, -9, -17, -30 clocks (positive: late) and more than 1 clock off up to the 64th, 62nd, 53rd, 42nd, 30th, 41st, 52nd, 63rd and 72nd edge after the pause, with `locked` 1 and `err` 0 throughout, equal to an integer model of the estimator edge for edge [measured, RTL, Icarus 11]. This is kept on purpose: the lock needs 32 consistent intervals, so a launcher that learned again after every pause would never lock for a host that sends a few bytes at a time, and with the kept estimate it takes a slightly changed period like jitter and follows it slowly. A host that changes its clock soft-resets the chip; a firmware that must follow a new period makes the launcher start again by looking away twice: `pelsel` on an idle pin over one reference edge, twice, so that it sees two intervals of two periods and one of one period, of which one is a second long interval or a short one (`clkfollow_tx.pe`; `margin_i2c.pe` puts in one short interval instead). After either, every launch of the test is within 1 clock of its reference edge from the first one; a control without the look-away is up to 6 clocks off on the same edges. With an estimate of 32761 clocks or more a pause reads as a consistent interval, since the counter stops at 32768 (integer model only). The RTL is not changed for this.
 
-`plaunch` reserves one pin change at the predicted next edge plus a signed offset in clocks. The pin changes in the clock where `pin_out` is written, so the host sees it at edge + offset within one clock (the firmware must have enabled the pin). The reservation is relative to the last edge seen at arm time, so later edges do not move it. "Next edge" means the next one the launcher has not seen yet: an arm placed within the synchronizer delay (three clocks) after a launch at offset 0 still targets the edge that launch was placed on. Only one reservation exists and all four harts share it: `plaunch` stalls the arming hart while one is pending, and `pelsel` from any hart changes the reference for all. A launch changes the output bit of the hart that armed it (with `pelsel.oe` the enable bit, below); if that hart writes the same pin with a plain write (`low`, `high`, `rel`, `shout`, `wrp`, `woe`) in the clock where the launch fires, the launch wins for that bit. A `.h` write lands one clock later and wins over the launch ([isa3.md](isa3.md#how-h-is-built)). Clearing the run bits does not touch the launcher; a pending launch still fires. Soft reset clears the launcher state, the reference pin selection and `err`. The sticky `err` flag (STATUS byte 4 bit 7, cleared by soft reset) records an arm without lock, an arm whose time had already passed, or a reservation cancelled by a lost lock. `0x34` reads the period estimate, and a firmware can read it with `pelper` ([below](#period-estimate-in-a-firmware)); `clkfollow_tx.pe` does, `pelsel` is used by `clkfollow_tx.pe`, `i2c_target_pelwin.pe`, `margin_i2c.pe` and `spi_device_pel.pe`, and `i2c_target_pelwin.pe` arms open-drain launches (`pelsel.oe`).
+`plaunch` reserves one pin change at the predicted next edge plus a signed offset in clocks. The pin changes in the clock where `pin_out` is written, so the host sees it at edge + offset within one clock (the firmware must have enabled the pin). The reservation is relative to the last edge seen at arm time, so later edges do not move it. "Next edge" means the next one the launcher has not seen yet: an arm placed within the synchronizer delay (three clocks) after a launch at offset 0 still targets the edge that launch was placed on. Only one reservation exists and all four harts share it: `plaunch` stalls the arming hart while one is pending, and `pelsel` from any hart changes the reference for all. A launch changes the output bit of the hart that armed it (with `pelsel.oe` the enable bit, below); if that hart writes the same pin with a plain write (`low`, `high`, `rel`, `shout`, `wrp`, `woe`, `twait.t`) in the clock where the launch fires, the launch wins for that bit. A `.h` write lands one clock later and wins over the launch ([isa3.md](isa3.md#how-h-is-built)). Clearing the run bits does not touch the launcher; a pending launch still fires. Soft reset clears the launcher state, the reference pin selection and `err`. The sticky `err` flag (STATUS byte 4 bit 7, cleared by soft reset) records an arm without lock, an arm whose time had already passed, or a reservation cancelled by a lost lock. `0x34` reads the period estimate, and a firmware can read it with `pelper` ([below](#period-estimate-in-a-firmware)); `clkfollow_tx.pe` does, `pelsel` is used by `clkfollow_tx.pe`, `i2c_target_pelwin.pe`, `margin_i2c.pe` and `spi_device_pel.pe`, and `i2c_target_pelwin.pe` arms open-drain launches (`pelsel.oe`).
 
 The error term of the estimator has 13 bits and `dph` is 6.8; a formal property shows that the update cannot wrap ([mutation.md](mutation.md#findings-beyond-the-score)).
 
@@ -417,7 +477,7 @@ Everything else of a hart is its own: its program counter, registers, flags, tim
 
 ## Tick generators
 
-Each hart has a fractional tick generator, `src/pe_tickgen.v` (`u_tg0`, `u_tg1` in each `pe_core`), described in [tickgen.md](tickgen.md): a tick at fclk / (N + k/M) with N of 16 bits and k, M of 12 bits, so any M consecutive periods take exactly M N + k clocks. `tfn ra, rb` (`1111 0aaa 0010 1bbb`) sets N = `{ra, rb}` and starts the grid (N = 0 stops it), `tfk` (`1111 0aaa 0110 1bbb`) and `tfm` (`1111 0aaa 1010 1bbb`) set k and M from `{ra[3:0], rb}`; `twait.f` (`0xF0E8`) holds the PC until a tick is pending and uses it, `twait.f.nb` (`0xF0E9`) uses a pending tick if there is one and sets Z = 1 if there was none. The other words of `1111 0xxx 1110 1xxx` and the words `1111 0xxx 1100 1xxx` do nothing. A generator counts in every clock while its hart's run bit is set and the hart is not halted, keeps its state otherwise, and a soft reset stops and clears it. A tick that comes while one is still pending sets the generator's late flag, which is ORed into the hart's late flag (STATUS byte 3 bits 3 and 7, STATUS2 for harts 2 and 3). A hart sees a tick 1 or 2 clocks after its edge (its slot), so pin edges made after `twait.f` lie within one clock of a fixed offset from the generator's grid, and the mean rate is exact.
+Each hart has a fractional tick generator, `src/pe_tickgen.v` (`u_tg0`, `u_tg1` in each `pe_core`), described in [tickgen.md](tickgen.md): a tick at fclk / (N + k/M) with N of 16 bits and k, M of 12 bits, so any M consecutive periods take exactly M N + k clocks. `tfn ra, rb` (`1111 0aaa 0010 1bbb`) sets N = `{ra, rb}` and starts the grid (N = 0 stops it), `tfk` (`1111 0aaa 0110 1bbb`) and `tfm` (`1111 0aaa 1010 1bbb`) set k and M from `{ra[3:0], rb}`; `twait.f` (`0xF0E8`) holds the PC until a tick is pending and uses it, `twait.f.nb` (`0xF0E9`) uses a pending tick if there is one and sets Z = 1 if there was none (with a stopped generator Z = 0). The other words of `1111 0xxx 1110 1xxx` and the words `1111 0xxx 1100 1xxx` do nothing. A generator counts in every clock while its hart's run bit is set and the hart is not halted, keeps its state otherwise, and a soft reset stops and clears it. A tick that comes while one is still pending sets the generator's late flag, which is ORed into the hart's late flag (STATUS byte 3 bits 3 and 7, STATUS2 for harts 2 and 3). A hart sees a tick 1 or 2 clocks after its edge (its slot), so pin edges made after `twait.f` lie within one clock of a fixed offset from the generator's grid, and the mean rate is exact.
 
 ## Ethernet
 
@@ -425,7 +485,7 @@ Each hart has a fractional tick generator, `src/pe_tickgen.v` (`u_tg0`, `u_tg1` 
 
 The frame buffer is 128 bytes, enough for a default ping from Linux (98-byte frame) or Windows (74 bytes) with its FCS. The default capture records into the capture SRAM, but the rules below still keep capture and frame apart. `FRAME_W` writes are ignored while a capture is armed or running. While the transmitter is busy (STATUS flag bit 3) the memory holds the frame: `FRAME_W` writes are ignored, a default-mode capture pauses (no entry is written and its dt does not count, so pin changes in that window are lost; a deep capture writes its own SRAM and goes on), and `CAP_R` of words 0 to 63 reads the frame instead of capture entries. A soft reset stops the transmitter at once: a frame being sent is dropped and the busy flag clears (`test/test_eth.py` `test_eth_soft_reset_stops_frame`).
 
-Firmware drives the receiver and transmitter of the frame buffer (the Protocol Block in line mode): `rxarm` arms the receiver (waiting while a frame is being sent), `rxwait` waits until the receiver has stopped and sets Z=0 if a frame with a good FCS is in the buffer, `rxbytes` reads its length, the hart reads and rewrites the frame with `ld`/`st` at `0x20` + byte, and `txframe rs` sends `rs` bytes (waiting while a frame is being sent; the unit appends the FCS when its setting says so). A frame can thus be answered in place without the host. While the receiver is armed or receiving it owns the buffer: capture arming (from the host or `capon`), `FRAME_W`, `FRAME_TX`, `txframe` and frame buffer stores are ignored. Arming is ignored while the transmitter is busy or the capture is armed. Soft reset clears the receiver. These four instructions follow the ownership rule of `pbread`/`pbwrite` (G11): only the hart that owns the Protocol Block (`SU_OWN`) reaches the line; for the other hart `txframe` and `rxarm` do nothing, `rxwait` sets Z = 1 without waiting and `rxbytes` writes 0 (`test_su_linemode_owner`).
+Firmware drives the receiver and transmitter of the frame buffer (the Protocol Block in line mode): `rxarm` arms the receiver (waiting while a frame is being sent), `rxwait` waits until the receiver has stopped and sets Z=0 if a frame with a good FCS is in the buffer, `rxbytes` reads its length, the hart reads and rewrites the frame with `ld`/`st` at `0x20` + byte, and `txframe rs` sends `rs` bytes (waiting while a frame is being sent; the unit appends the FCS when its setting says so). A frame can thus be answered in place without the host. While the receiver is armed or receiving it owns the buffer: capture arming (from the host or `capon`), `FRAME_W`, `FRAME_TX`, `txframe` and frame buffer stores are ignored. Arming is ignored while the transmitter is busy or the capture is armed. Soft reset clears the receiver. These four instructions follow the ownership rule of `pbread`/`pbwrite` (G11): only the hart that owns the Protocol Block (`SU_OWN`) reaches the line; for the other hart `txframe` and `rxarm` do nothing and do not wait, `rxwait` sets Z = 1 without waiting and `rxbytes` writes 0 (`test_su_linemode_owner`).
 
 Sources for the timing: IEEE 802.3 Clause 14 (14.2.1.1, 14.3.1.2.1, Figures 14-10 and 14-12), as quoted by the UNH-IOL 10BASE-T MAU test suites v5.3 and 10BASE-Te v1.1 (link pulse every 16 ms +- 8 ms, also from start of TP_IDL; 0 V +- 50 mV between pulses; receivers accept link pulses 0.6 to 2.0 bit times wide and spaced between link_test_min 2 to 7 ms and link_test_max 25 to 150 ms). The 250 ns minimum for the positive start of TP_IDL comes from PHY datasheets and test notes, not from the standard text itself. The line rules as the Protocol Block meets them, and its tests: [ethernet_pb.md](ethernet_pb.md).
 

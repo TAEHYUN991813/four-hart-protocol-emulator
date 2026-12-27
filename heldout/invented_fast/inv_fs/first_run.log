@@ -1,0 +1,111 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/inv6_tmp/inv_fs.s7ym/test' 들어감
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_fs COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /dev/shm/inv6_base/vbuild/Vtop     
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.053 devel
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798336060
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_fs.examples_of_the_text (1/8)
+   180.00ns WARNING  py.warnings                        /dev/shm/inv6_tmp/inv_fs.s7ym/test/node.py:27: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/inv6_tmp/inv_fs.s7ym/test/../firmware/inv_fs.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_fs.pe sha256=424fb2a87abf855d words=313 defines=0
+1514980.00ns WARNING  py.warnings                        /dev/shm/inv6_tmp/inv_fs.s7ym/test/node.py:27: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/inv6_tmp/inv_fs.s7ym/test/../firmware/inv_fs_core1.pe' mode='r' encoding='utf8'>
+                                                           words, labels = assemble(open(path, encoding="utf8").read(), None)
+1514980.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_fs_core1.pe sha256=f7f8f6d7fc948d74 words=21 defines=0
+9485180.00ns INFO     cocotb.regression                  test_inv_fs.examples_of_the_text passed
+9485180.00ns INFO     cocotb.regression                  running test_inv_fs.payloads_both_ways (2/8)
+                                                             Both sides send at the same time, twice, at the ends of the times that section 3 leaves free. Sums 255 and 510 in both
+14165851.48ns INFO     cocotb.tb                           1 at  1000.00 us: PD b2 f6 00 55 | ND 01001101011011111111111111111
+14165851.48ns INFO     cocotb.tb                           2 at  1614.09 us: PD b6 c1 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 ff 00 | ND 01101101100000111000000001000000110000000010000010100000011000001110000000010000100100000101000011010000001100001011000001110000111100001110000100000000
+14165851.48ns INFO     cocotb.tb                           3 at  2277.59 us: PD b1 82 | ND 0000110110010100
+14165851.48ns INFO     cocotb.tb                           4 at  2888.86 us: PD b5 b5 ff 00 | ND 10101101101011011111111111111111000000001111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+14197380.00ns INFO     cocotb.regression                  test_inv_fs.payloads_both_ways passed
+14197380.00ns INFO     cocotb.regression                  running test_inv_fs.wrong_headers (3/8)
+                                                              Wrong headers in the exchanges 1, 3, 4 and 6; a good one follows PD stuck low, 15 bits and the wrong check. In 3 and 4 a
+20810330.00ns INFO     cocotb.tb                           1 at  1000.00 us: PD 00 00 00 | ND 0100110101101111
+20810330.00ns INFO     cocotb.tb                           2 at  1611.27 us: PD b6 c1 79 42 bd 79 | ND 010011010110111111111111111111111111111111111111
+20810330.00ns INFO     cocotb.tb                           3 at  2233.42 us: PD b8 47 | ND 00101101011110001111000010010001010011110110001101011011101101001111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+20810330.00ns INFO     cocotb.tb                           4 at  2890.93 us: PD b0 29 | ND 000011011001010
+20810330.00ns INFO     cocotb.tb                           5 at  3501.86 us: PD b5 b5 f2 21 06 f0 84 77 62 f0 f3 cb 4d 76 4d c7 07 f9 | ND 00101101011110001111000010010001010011110110001101011011101101001111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+20810330.00ns INFO     cocotb.tb                           6 at  4159.37 us: PD b2 76 | ND 0100110101101111
+20810330.00ns INFO     cocotb.tb                           7 at  4819.64 us: PD b4 1e 20 51 15 9a 21 | ND 11101101010101100101001111000111001000101101110110001100010010001010001010111111111101100010000111111011010110011110101110100011100000101111111111111111
+20850580.00ns INFO     cocotb.regression                  test_inv_fs.wrong_headers passed
+20850580.00ns INFO     cocotb.regression                  running test_inv_fs.wrong_payloads (4/8)
+                                                              Every kind of wrong payload, a right one after each. S is new in the first three and equal to the A of the node in the
+28135280.00ns INFO     cocotb.tb                           1 at  1000.00 us: PD b6 c1 00 | ND 010011010110111111111111
+28135280.00ns INFO     cocotb.tb                           2 at  1613.99 us: PD b6 c1 78 9b 34 ca f5 4f 58 | ND 01101101100000111111000110110100100110011100000010101001111110011100011011001011101000111111111111111111111111111111111111111111111111111111111111111111
+28135280.00ns INFO     cocotb.tb                           3 at  2271.50 us: PD b5 b5 a9 5a 94 eb 85 | ND 00001101100101001111111111111111111111111111111111111111
+28135280.00ns INFO     cocotb.tb                           4 at  2896.37 us: PD b5 b5 2e 22 0a cd 94 1e 71 b8 8d 92 | ND 10101101101011010001101111001001001110111110011101001010111011100011100100100001011010001001010011011010111111111111111111111111111111111111111111111111
+28135280.00ns INFO     cocotb.tb                           5 at  3553.88 us: PD b6 c1 0d 15 b6 2a 92 a7 09 a5 93 a4 4e d2 27 96 62 e3 49 | ND 0100110101101111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+28135280.00ns INFO     cocotb.tb                           6 at  4214.11 us: PD b6 c1 58 36 86 6d 0d 85 8b 63 54 9e 94 be 4a | ND 01101101100000111110100000110111111100011000111111110101010100100010011001000100110010111110011010000111110001001111111111111111111111111111111111111111
+28135280.00ns INFO     cocotb.tb                           7 at  4871.62 us: PD b4 1e 95 45 da | ND 00001101100101001111111111111111111111111
+28135280.00ns INFO     cocotb.tb                           8 at  5491.39 us: PD b5 b5 2c ac c6 7f 5b 7e f2 eb | ND 10101101101011011011000101111010011011011111101100100101101001101010010111001100111110001010111001110001100111100111110000000010111111111111111111111111
+28170980.00ns INFO     cocotb.regression                  test_inv_fs.wrong_payloads passed
+28170980.00ns INFO     cocotb.regression                  running test_inv_fs.missing_end (5/8)
+                                                              SEL is low for 98.9 us in the first exchange, which is an end like any other. The second one has a missing end and no
+33474260.00ns INFO     cocotb.tb                           1 at  1000.00 us: PD b2 f6 | ND 0100110101101111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+33474260.00ns INFO     cocotb.tb                           2 at  1698.87 us: PD b2 f6 | ND 0100110101101111
+33474260.00ns INFO     cocotb.tb                           3 at  2409.87 us: PD b6 c1 82 b7 0e ee 7f b6 | ND 01101101100000110101100000001010100111000111110100001111011111100100001100101100111111100110000001110110000010111011000111111111111111111111111111111111
+33474260.00ns INFO     cocotb.tb                           4 at  3509.97 us: PD b6 c1 82 b7 0e ee 7f b6 | ND 01101101100000110101100000001010100111000111110100001111011111100100001100101100111111100110000001110110000010111011000111111111111111111111111111111111
+33504180.00ns INFO     cocotb.regression                  test_inv_fs.missing_end passed
+33504180.00ns INFO     cocotb.regression                  running test_inv_fs.given_up (6/8)
+                                                              Four sendings that nobody acknowledges, in the exchanges 2, 4, 6 and 8. The payload of exchange 1 is wrong, but its header
+43503100.01ns INFO     cocotb.tb                           1 at  1000.00 us: PD b6 c1 | ND 0100110101101111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+43503100.01ns INFO     cocotb.tb                           2 at  1698.87 us: PD 94 2f 29 f8 85 a7 | ND 0110110110000011
+43503100.01ns INFO     cocotb.tb                           3 at  2609.14 us: PD a0 f5 | ND 0100110101101111
+43503100.01ns INFO     cocotb.tb                           4 at  3220.41 us: PD b4 1e 29 f8 85 a7 | ND 01101101100000111110000110110100100110111101010111110100100111011000101100000001110001110000110000100110101010011000110011101000011001100001110101010111
+43503100.01ns INFO     cocotb.tb                           5 at  4219.41 us: PD f0 4b | ND 0100110101101111
+43503100.01ns INFO     cocotb.tb                           6 at  4830.68 us: PD 34 da 29 f8 85 a7 | ND 011011011000001111100001101101001001101111010101
+43503100.01ns INFO     cocotb.tb                           7 at  5452.83 us: PD b0 f6 | ND 0100110101101111
+43503100.01ns INFO     cocotb.tb                           8 at  6064.10 us: PD b4 1f 29 f8 85 a7 | ND 0110110110000011
+43503100.01ns INFO     cocotb.tb                           9 at  6963.07 us: PD b2 f6 | ND 0100110101101111
+43503100.01ns INFO     cocotb.tb                          10 at  7574.34 us: PD b6 c1 | ND 0100110101101111
+43503100.01ns INFO     cocotb.tb                          11 at  8185.61 us: PD b6 c1 12 00 4a f0 bf a3 0b 8b fa 65 d3 30 62 0e | ND 01101101100000111001111110011111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+43547780.01ns INFO     cocotb.regression                  test_inv_fs.given_up passed
+43547780.01ns INFO     cocotb.regression                  running test_inv_fs.partner_missing (7/8)
+                                                              No good header for 5 ms from the start: 8 bits; PD stuck high; SEL stuck low after a whole right frame with a payload,
+51387590.01ns INFO     cocotb.tb                           1 at  1000.00 us: PD b2 f6 | ND 01001101
+51387590.01ns INFO     cocotb.tb                           2 at  1608.55 us: PD ff ff | ND 0100110101101111
+51387590.01ns INFO     cocotb.tb                           3 at  2219.82 us: PD b6 c1 a5 4d ca 18 25 30 bb 1d 6d 13 84 | ND 01001101011011111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+51387590.01ns INFO     cocotb.tb                           4 at  2930.82 us: PD b2 f6 | ND 
+51387590.01ns INFO     cocotb.tb                           5 at  3641.82 us: PD b6 c1 a5 4d ca 18 25 30 bb 1d 6d 13 84 | ND 
+51387590.01ns INFO     cocotb.tb                           6 at  4247.82 us: PD 00 00 00 | ND 010011010110111111111
+51387590.01ns INFO     cocotb.tb                           7 at  6062.82 us: PD b6 c1 a5 4d ca 18 25 30 bb 1d 6d 13 84 | ND 01001101011011111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+51423580.01ns INFO     cocotb.regression                  test_inv_fs.partner_missing passed
+51423580.01ns INFO     cocotb.regression                  running test_inv_fs.slow_computer (8/8)
+                                                              The last byte of the command comes when exchange 2 has begun, so the payload has to wait for exchange 3. Right after
+56501380.01ns INFO     cocotb.tb                           1 at  1000.00 us: PD b6 c1 ff ff | ND 01001101011011111111111111111111
+56501380.01ns INFO     cocotb.tb                           2 at  1616.71 us: PD b6 c1 74 bd c0 40 62 16 2b 46 7e 6b cd 0f eb f9 e8 c7 7a | ND 01001101011011111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+56501380.01ns INFO     cocotb.tb                           3 at  2673.22 us: PD b6 c1 74 bd c0 40 62 16 2b 46 7e 6b cd 0f eb f9 e8 c7 7a | ND 00101101011110001011111101000110011100111011010000011111111011100011001111111111111111111111111111111111111111111111111111111111111111111111111111111111
+56501380.01ns INFO     cocotb.tb                           4 at  3330.73 us: PD b0 29 | ND 0000110110010100
+56538960.01ns INFO     cocotb.regression                  test_inv_fs.slow_computer passed
+56538960.01ns INFO     cocotb.regression                  ******************************************************************************************
+                                                          ** TEST                              STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ******************************************************************************************
+                                                          ** test_inv_fs.examples_of_the_text   PASS     9485180.00         232.92      40722.60  **
+                                                          ** test_inv_fs.payloads_both_ways     PASS     4712200.00         145.80      32318.54  **
+                                                          ** test_inv_fs.wrong_headers          PASS     6653200.00         215.95      30809.56  **
+                                                          ** test_inv_fs.wrong_payloads         PASS     7320400.00         322.40      22706.22  **
+                                                          ** test_inv_fs.missing_end            PASS     5333200.00         215.79      24714.92  **
+                                                          ** test_inv_fs.given_up               PASS    10043600.00         393.58      25518.56  **
+                                                          ** test_inv_fs.partner_missing        PASS     7875800.00         293.90      26797.33  **
+                                                          ** test_inv_fs.slow_computer          PASS     5115380.00         147.02      34794.49  **
+                                                          ******************************************************************************************
+                                                          ** TESTS=8 PASS=8 FAIL=0 SKIP=0               56538960.01        1967.45      28737.25  **
+                                                          ******************************************************************************************
+-Info: /dev/shm/inv6_tmp/vb.q7LG/test/tb.v:14: $dumpvar ignored, as Verilated without --trace
+PE_SU_PINS_B73 tb.user_project.u_pblock t=1630640000 PINS=b2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=11115840000 PINS=b2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=15828040000 PINS=b2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=22481240000 PINS=b2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=29801640000 PINS=b2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=35134840000 PINS=b2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=45178440000 PINS=b2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=53054240000 PINS=b2
+- :0: Verilog $finish
+make[1]: 디렉터리 '/dev/shm/inv6_tmp/inv_fs.s7ym/test' 나감

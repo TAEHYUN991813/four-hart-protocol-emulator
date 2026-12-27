@@ -267,6 +267,11 @@ forbid:
     regex: '[Ff]our different protocols (?:on the four harts )?(?:at once )?(?:have not been|are not|were not) (?:yet )?tested'
     reason: 'test/test_four_protocols.py runs SPI (shift unit), UART, I2C and DShot600 on the four harts at once in RTL simulation; a sentence on the limit says it is not shown on a board'
     sample: 'Four different protocols on the four harts at once have not been tested.'
+  - id: 'f_jtag_tap_no_outside_tool'
+    regex: 'Not tested: a real JTAG adapter or tool'
+    reason: 'OpenOCD and the probe code of ARM scanned the chip over wires on 2026-12-27 (evidence/board_dap_c16c4d8b_20261227)'
+    sample: '- Not tested: a real JTAG adapter or tool (OpenOCD, SVF), a chain with other devices on a board'
+
 entries:
   - id: 'fw_files'
     value: 183
@@ -294,7 +299,7 @@ entries:
         regex: '\| Firmware \| (\d+) files, assembled by'
 
   - id: 'doclinks_historical'
-    value: 25
+    value: 27
     unit: 'paths'
     what: 'paths that tools/doclinks.py counts apart as historical (the entries of tools/doclinks_historical.txt: not in the tree, in the commit named or, with commit -, a path that this tree never had and a verbatim copy names, at the line named)'
     rtl: 'tree'
@@ -4357,7 +4362,7 @@ entries:
     evidence_status: derived
     mentions:
       - file: 'README.md'
-        regex: 'further tests caught (\d+)'
+        regex: ', (\d+) of them only after we had added tests'
       - file: 'docs/tour.md'
         regex: 'further tests caught (\d+)'
 
@@ -4374,8 +4379,6 @@ entries:
         outcome: 'same behavior, proven'
     evidence_status: derived
     mentions:
-      - file: 'README.md'
-        regex: '(\d+) are proven to change nothing'
       - file: 'docs/tour.md'
         regex: '(\d+) are proven to change nothing'
 
@@ -4392,8 +4395,6 @@ entries:
         outcome: 'module not in the chip'
     evidence_status: derived
     mentions:
-      - file: 'README.md'
-        regex: 'and (\d+) are in a module that the chip does not use'
       - file: 'docs/tour.md'
         regex: 'and (\d+) are in a module that the chip does not use'
 
@@ -4411,7 +4412,7 @@ entries:
     evidence_status: derived
     mentions:
       - file: 'README.md'
-        regex: 'The last (\d+) change a detail that no document of ours describes'
+        regex: 'change nothing, and (\d+) are open'
       - file: 'docs/tour.md'
         regex: 'The last (\d+) change a detail that no document of ours describes'
 
@@ -13667,7 +13668,7 @@ entries:
         regex: '(\d+) of 477 planted errors caught, and the one intact case passes'
 
   - id: 'ots_proofs'
-    value: 276
+    value: 294
     unit: 'files'
     what: 'different files stamped by the OpenTimestamps proofs (*.ots) of the tree, without the upgraded copies of evidence/ots_verify_20261210 and evidence/ots_verify_20261227; a copy of a file with its proof counts once'
     rtl: 'none (time evidence)'
@@ -15000,7 +15001,7 @@ entries:
     evidence_status: derived
     mentions:
       - file: 'README.md'
-        regex: 'over real wires \| ([\d,]+), of them'
+        regex: '\| ([\d,]+) trials over real wires'
       - file: 'docs/writeup.md'
         regex: 'We did this ([\d,]+) times over real wires'
       - file: 'docs/submission_details.md'
@@ -15086,7 +15087,7 @@ entries:
     evidence_status: derived
     mentions:
       - file: 'README.md'
-        regex: '\| (\d+) ns on average, 29 ns at worst'
+        regex: 'answers were (\d+) ns off on average'
         round: 0
       - file: 'docs/writeup.md'
         regex: 'the chip was off by (\d+) ns on average and by \d+ ns at worst'
@@ -15116,7 +15117,7 @@ entries:
     evidence_status: derived
     mentions:
       - file: 'README.md'
-        regex: '\| 6 ns on average, (\d+) ns at worst'
+        regex: '\| 6 ns off on average, (\d+) ns at worst'
         round: 0
       - file: 'docs/writeup.md'
         regex: 'the chip was off by \d+ ns on average and by (\d+) ns at worst'
@@ -15147,7 +15148,7 @@ entries:
     evidence_status: derived
     mentions:
       - file: 'README.md'
-        regex: 'as most SPI hosts do \| ([\d,]+) \|'
+        regex: '([\d,]+) more, with the read close to the rise of the clock'
       - file: 'docs/writeup.md'
         regex: 'In ([\d,]+) more trials with only such reads'
       - file: 'docs/submission_details.md'
@@ -15248,7 +15249,7 @@ entries:
     evidence_status: derived
     mentions:
       - file: 'README.md'
-        regex: '\| 26 ns on average, (\d+) ns at worst'
+        regex: '26 ns off on average, (\d+) ns at worst'
         round: 0
       - file: 'docs/writeup.md'
         regex: 'the late end came out up to (\d+) ns too late'
@@ -15333,6 +15334,25 @@ entries:
       - file: 'docs/overview.md'
         regex: 'may change at the same (\d+) positions'
 
+  - id: 'invented_board_same'
+    value: 115
+    unit: 'tests'
+    what: 'frozen tests of the twelve protocols that did not exist whose recorded inputs, played into the v4 replayer bit 8ead8296, gave the outputs of their simulation in both runs'
+    rtl: 'v4, src/ 8c316b21 (FPGA emulation)'
+    source: ['evidence/board_invented_8ead8296_20261227/tests.tsv']
+    derive:
+      kind: 'count_regex'
+      files: ['evidence/board_invented_8ead8296_20261227/tests.tsv']
+      regex: '\tsame\t'
+    evidence_status: derived
+    mentions:
+      - file: 'docs/tour.md'
+        regex: 'were played the same way: in (\d+) the outputs were right in two runs'
+      - file: 'docs/verification.md'
+        regex: '(\d+) of the \d+ frozen tests of the 12 protocols that did not exist give'
+      - file: 'docs/submission.md'
+        regex: 'protocols that did not exist, (\d+) gave the simulated outputs in two runs'
+
   - id: 'heldout_drawn_r3_r4'
     value: 14
     unit: 'protocols'
@@ -15387,8 +15407,6 @@ entries:
         verdict: 'SAME'
     evidence_status: derived
     mentions:
-      - file: 'README.md'
-        regex: 'See (\d+) protocols in your browser'
       - file: 'README.md'
         regex: 'or \[see (\d+) protocols\]'
       - file: 'docs/writeup.md'
@@ -15447,7 +15465,7 @@ entries:
     evidence_status: derived
     mentions:
       - file: 'README.md'
-        regex: 'later changed some waits\. ([\d,]+) exchanges'
+        regex: 'some of its waits longer\. ([\d,]+) exchanges'
       - file: 'docs/writeup.md'
         regex: 'met on real wires: ([\d,]+) exchanges'
 
@@ -15481,5 +15499,191 @@ entries:
       scale: 16
     evidence_status: derived
     mentions:
+
+  - id: 'dap_swd_transfers'
+    value: 100005
+    unit: 'transfers'
+    what: 'SWD transfers that ARM''s probe code made with the chip as the device, registered run, without the controls'
+    rtl: 'v4, src/ 8c316b21, FPGA'
+    source: ['evidence/board_dap_c16c4d8b_20261227/rerun/judge.txt']
+    derive:
+      kind: 'sum_regex'
+      file: 'evidence/board_dap_c16c4d8b_20261227/rerun/judge.txt'
+      regex: '^DAP swd\w* asked \d+ kHz: .*?code: (\d+) transfers in '
+      group: 1
+    evidence_status: derived
+    mentions:
       - file: 'README.md'
-        regex: 'all ([\d,]+) within 40 ns of the manual'
+        regex: 'as device: ([\d,]+) transfers, up to'
+      - file: 'docs/board/README.md'
+        regex: 'ARM''s CMSIS-DAP probe code on the STM32G474 .*?SWD: ([\d,]+) transfers'
+
+  - id: 'dap_jtag_scans'
+    value: 60056
+    unit: 'scans'
+    what: 'JTAG scans that ARM''s probe code made with the chip as the device, registered run, without the controls'
+    rtl: 'v4, src/ 8c316b21, FPGA'
+    source: ['evidence/board_dap_c16c4d8b_20261227/rerun/judge.txt']
+    derive:
+      kind: 'sum_regex'
+      file: 'evidence/board_dap_c16c4d8b_20261227/rerun/judge.txt'
+      regex: '^DAP jtag asked \d+ kHz: .*?code: (\d+) scans in '
+      group: 1
+    evidence_status: derived
+    mentions:
+      - file: 'README.md'
+        regex: 'as device: ([\d,]+) scans, up to'
+      - file: 'docs/board/README.md'
+        regex: 'ARM''s CMSIS-DAP probe code on the STM32G474 .*?JTAG: ([\d,]+) scans'
+
+  - id: 'dap_swd_connections'
+    value: 100
+    unit: 'connections'
+    what: 'starts of OpenOCD over SWD with the chip as the device, all right'
+    rtl: 'v4, src/ 8c316b21, FPGA'
+    source: ['evidence/board_dap_c16c4d8b_20261227/rerun/judge.txt']
+    derive:
+      kind: 'sum_regex'
+      file: 'evidence/board_dap_c16c4d8b_20261227/rerun/judge.txt'
+      regex: '^DAP swd\w* asked \d+ kHz: OpenOCD (\d+) of \d+ connections right'
+      group: 1
+    evidence_status: derived
+    mentions:
+      - file: 'docs/board/README.md'
+        regex: '[\d,]+ transfers and ([\d,]+) connections'
+
+  - id: 'dap_jtag_connections'
+    value: 60
+    unit: 'connections'
+    what: 'starts of OpenOCD over JTAG with the chip as the device, all right'
+    rtl: 'v4, src/ 8c316b21, FPGA'
+    source: ['evidence/board_dap_c16c4d8b_20261227/rerun/judge.txt']
+    derive:
+      kind: 'sum_regex'
+      file: 'evidence/board_dap_c16c4d8b_20261227/rerun/judge.txt'
+      regex: '^DAP jtag asked \d+ kHz: OpenOCD (\d+) of \d+ connections right'
+      group: 1
+    evidence_status: derived
+    mentions:
+      - file: 'docs/board/README.md'
+        regex: '[\d,]+ scans and ([\d,]+) connections'
+
+  - id: 'dap_swd_top_mhz'
+    value: 0.96
+    unit: 'MHz'
+    what: 'highest clock of ARM''s probe code over SWD in a run of bits, registered run'
+    rtl: 'v4, src/ 8c316b21, FPGA'
+    source: ['evidence/board_dap_c16c4d8b_20261227/rerun/judge.txt']
+    derive:
+      kind: 'regex_in_file'
+      file: 'evidence/board_dap_c16c4d8b_20261227/rerun/judge.txt'
+      regex: '^DAP swd_s2 asked 1200 kHz: .*?; clock (\d+) kHz'
+      group: 1
+      divide: 1000
+    round: 2
+    evidence_status: derived
+    mentions:
+      - file: 'README.md'
+        regex: 'as device: [\d,]+ transfers, up to ([\d.]+) MHz'
+
+  - id: 'dap_jtag_top_mhz'
+    value: 1.14
+    unit: 'MHz'
+    what: 'highest clock of ARM''s probe code over JTAG in a run of bits, registered run'
+    rtl: 'v4, src/ 8c316b21, FPGA'
+    source: ['evidence/board_dap_c16c4d8b_20261227/rerun/judge.txt']
+    derive:
+      kind: 'regex_in_file'
+      file: 'evidence/board_dap_c16c4d8b_20261227/rerun/judge.txt'
+      regex: '^DAP jtag asked 1500 kHz: .*?; clock (\d+) kHz'
+      group: 1
+      divide: 1000
+    round: 2
+    evidence_status: derived
+    mentions:
+      - file: 'README.md'
+        regex: 'as device: [\d,]+ scans, up to ([\d.]+) MHz'
+
+  - id: 'dap_find_searches'
+    value: 300
+    unit: 'searches'
+    what: 'searches of the chip for the reading moment of ARM''s probe firmware over SWD, registered run, without the controls'
+    rtl: 'v4, src/ 8c316b21, FPGA'
+    source: ['evidence/board_dapfind_c16c4d8b_20261227/rerun/judge.txt']
+    derive:
+      kind: 'sum_regex'
+      file: 'evidence/board_dapfind_c16c4d8b_20261227/rerun/judge.txt'
+      regex: '^find\w*: \d+ of (\d+) searches right'
+      group: 1
+    evidence_status: derived
+    mentions:
+      - file: 'docs/submission.md'
+        regex: 'both unchanged, over wires \| ([\d,]+) searches at \d clock speeds'
+      - file: 'docs/writeup.md'
+        regex: 'debug \(SWD\) \| ([\d,]+) searches'
+      - file: 'docs/board/README.md'
+        regex: 'both unchanged \| ([\d,]+) searches at \d clock speeds: both ends within'
+
+  - id: 'dap_find_worst_ns'
+    value: 59
+    unit: 'ns'
+    what: 'largest distance between an end that the chip found and the moment at which ARM''s probe firmware reads, registered run'
+    rtl: 'v4, src/ 8c316b21, FPGA'
+    source: ['evidence/board_dapfind_c16c4d8b_20261227/rerun/judge.txt']
+    derive:
+      kind: 'regex_in_file'
+      file: 'evidence/board_dapfind_c16c4d8b_20261227/rerun/judge.txt'
+      regex: '^FIND_JUDGE .*ARM''s reading (\d+) ns \(limit'
+      group: 1
+    evidence_status: derived
+    mentions:
+      - file: 'docs/submission.md'
+        regex: 'within (\d+) ns of the two moments at which ARM''s code reads'
+      - file: 'docs/writeup.md'
+        regex: 'both ends within (\d+) ns of the two moments that the probe measured'
+      - file: 'docs/board/README.md'
+        regex: 'both ends within (\d+) ns of the moments that the probe''s own timers'
+
+  - id: 'dap_jfind_before'
+    value: 0
+    unit: 'starts'
+    what: 'starts of OpenOCD over JTAG at the fast clock that were right, of 100, with the ordinary program, too late for the probe, registered run'
+    rtl: 'v4, src/ 8c316b21, FPGA'
+    source: ['evidence/board_dapjfind_c16c4d8b_20261227/rerun/judge.txt']
+    derive:
+      kind: 'regex_in_file'
+      file: 'evidence/board_dapjfind_c16c4d8b_20261227/rerun/judge.txt'
+      regex: '^\w+ +plain, asked 2600 kHz: \d+ blocks, (\d+) of \d+ connections'
+      group: 1
+    evidence_status: derived
+    mentions:
+      - file: 'README.md'
+        regex: 'our ordinary program got ([\d,]+) of [\d,]+ starts of OpenOCD right'
+      - file: 'docs/submission.md'
+        regex: 'too late for the probe: ([\d,]+) of [\d,]+ starts of OpenOCD were right'
+      - file: 'docs/writeup.md'
+        regex: 'at [\d.]+ MHz ([\d,]+) of [\d,]+ starts of OpenOCD right with our ordinary program and '
+      - file: 'docs/tour.md'
+        regex: 'too late for ARM''s probe firmware, and ([\d,]+) of [\d,]+ starts of OpenOCD were right'
+
+  - id: 'dap_jfind_after'
+    value: 100
+    unit: 'starts'
+    what: 'starts of OpenOCD over JTAG at the fast clock that were right, of 100, after a search of the chip, registered run'
+    rtl: 'v4, src/ 8c316b21, FPGA'
+    source: ['evidence/board_dapjfind_c16c4d8b_20261227/rerun/judge.txt']
+    derive:
+      kind: 'regex_in_file'
+      file: 'evidence/board_dapjfind_c16c4d8b_20261227/rerun/judge.txt'
+      regex: '^\w+ +find, asked 2600 kHz: \d+ blocks, (\d+) of \d+ connections'
+      group: 1
+    evidence_status: derived
+    mentions:
+      - file: 'README.md'
+        regex: 'starts of OpenOCD right on this board, and ([\d,]+) of [\d,]+ after a search;'
+      - file: 'docs/submission.md'
+        regex: 'the chip found both ends, and ([\d,]+) of [\d,]+ starts were right'
+      - file: 'docs/writeup.md'
+        regex: 'right with our ordinary program and ([\d,]+) of [\d,]+ after a search'
+      - file: 'docs/tour.md'
+        regex: 'After that ([\d,]+) of [\d,]+ starts were right'

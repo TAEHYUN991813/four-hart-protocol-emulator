@@ -1,0 +1,34 @@
+source swd_target_gen.pe sha256 bd43790302daebb8cde18e2b8077cd2be2d0d93e3fdb6f9f0018c39c90e883d8
+source jtag_tap.pe      sha256 1aca16b91fc18301facae16554ef2054fe8fd672f979fac78d95ecf8cab72a7a
+image  swd              255 words sha256 6eb8744cb2f9241f  the program of the repository, DPIDR 0x0BB11477
+image  jtag             268 words sha256 8e5af905a533e02e  TMS and TDO exchanged, IDCODE 0x4BA00477
+  jtag_tap_wires.pe against jtag_tap.pe, changed lines:
+    -.equ TAP_TMS, 1
+    +.equ TAP_TMS, 3
+    -.equ TAP_TDO, 3
+    +.equ TAP_TDO, 1
+  words 268 and 268, different 55: 0:70c3>7043 7:7854>78d4 11:7854>78d4 15:7854>78d4 23:7854>78d4 28:70cc>704c 32:7854>78d4 42:72cc>724c 46:7854>78d4 56:74cc>744c 60:7854>78d4 70:76cc>764c 74:7854>78d4 83:70c3>7043 85:7854>78d4 89:7854>78d4 93:7854>78d4 98:7854>78d4 103:7854>78d4 107:7854>78d4 111:7854>78d4 116:70cc>704c 120:7854>78d4 125:70c3>7043 127:7854>78d4 131:7854>78d4 135:7854>78d4 141:7854>78d4 146:7854>78d4 150:7854>78d4 154:7854>78d4 159:70cc>704c 162:7854>78d4 167:70c3>7043 169:7854>78d4 173:7854>78d4 177:7854>78d4 182:7854>78d4 187:7854>78d4 195:7854>78d4 201:70cc>704c 205:7854>78d4 210:72cc>724c 214:7854>78d4 219:74cc>744c 223:7854>78d4 228:76cc>764c 232:7854>78d4 237:70c3>7043 240:7854>78d4 244:7854>78d4 248:7854>78d4 257:7854>78d4 261:7854>78d4 265:7854>78d4
+image  swd_s2           255 words sha256 96a5a4983a1d55e6  SWCLK on P2, DPIDR 0x0BB11477
+  swd_target_gen_s2.pe against swd_target_gen.pe, changed lines:
+    -.equ CLK, 0
+    +.equ CLK, 2
+  words 255 and 255, different 20: 19:8000>8080 20:8001>8081 24:8000>8080 25:8001>8081 28:8000>8080 29:8001>8081 129:8000>8080 130:8001>8081 215:8000>8080 216:8001>8081 222:8000>8080 223:8001>8081 229:8000>8080 230:8001>8081 233:8000>8080 234:8001>8081 237:8000>8080 238:8001>8081 247:8000>8080 248:8001>8081
+image  swd_ack          255 words sha256 dbee0fea2eadc1d1  reads of DPIDR and CTRL/STAT are answered with the acknowledge 011, which does not exist
+    -rok:    ldi r3, 1               ; DPIDR, CTRL/STAT: always OK
+    +rok:    ldi r3, 3               ; DPIDR, CTRL/STAT: always OK
+image  swd_par          255 words sha256 d1fbdc63d33a0837  the parity bit of read data is always 0
+    -        crcgl r3
+    +        ldi r3, 0
+image  swd_late         254 words sha256 a8b6a9ef8a06d7a2  read data come one SWCLK late (their parity bit falls away, so SWDIO is let go in time)
+    +        waitp CLK, 0
+    +        waitp CLK, 1
+    -        crcgl r3
+    -        ldi r1, 1
+    -        call tx                 ; parity
+image  swd_lost         255 words sha256 6c9c5a030f91ec77  writes to DRW are acknowledged but do not reach the memory
+    -        addi r7, MEM
+    +        ldi r7, SINK
+image  tap_id           268 words sha256 82ba197c05536216  one wrong bit in the IDCODE (bit 12)
+image  tap_ir           268 words sha256 6777cced810bedba  Capture-IR loads 0011 instead of 0001
+    -        ldi r1, 0
+    +        ldi r1, 1

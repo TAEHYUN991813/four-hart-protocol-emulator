@@ -1,0 +1,57 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '<temporary folder>' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I<temporary folder> -f sim_build/rtl/cmds.f  <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder>
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_ra COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M <work>/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <work>/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798351126
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <work>/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_ra.example_1 (1/8)
+                                                            Example 1 symbol by symbol: R1, R2, R3, R11, R12. Then a DATA frame with N=0: 42 02 (R7), and the NAK has E=0 (R8):
+   180.00ns WARNING  py.warnings                        <temporary folder>:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='<temporary folder>' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_ra.pe sha256=8f342c3a9fe0ff8e words=488 defines=0
+5980780.00ns INFO     cocotb.regression                  test_inv_ra.example_1 passed
+5980780.00ns INFO     cocotb.regression                  running test_inv_ra.example_2 (2/8)
+                                                             Example 2 symbol by symbol: R5, R17, R6. The 10 ms between its two DATA frames are filled with wrong frames that are
+22117780.00ns INFO     cocotb.regression                  test_inv_ra.example_2 passed
+22117780.00ns INFO     cocotb.regression                  running test_inv_ra.two_new_data (3/8)
+                                                              Two new DATA frames, S=0 and S=1 (R5): E has to go to 1 and back to 0. The computer pauses while the 52 of the first
+42008520.00ns INFO     cocotb.regression                  test_inv_ra.two_new_data passed
+42008520.00ns INFO     cocotb.regression                  running test_inv_ra.unfetched_answer (4/8)
+                                                              An answer that is not fetched is no send and leaves the fault armed, the newer of two (R16). Fault 02 cuts a DATA
+55456920.00ns INFO     cocotb.regression                  test_inv_ra.unfetched_answer passed
+55456920.00ns INFO     cocotb.regression                  running test_inv_ra.bad_commands (5/8)
+                                                              R21: unknown first bytes and bad k. The k is dropped even if it looks like a command.
+58400320.00ns INFO     cocotb.regression                  test_inv_ra.bad_commands passed
+58400320.00ns INFO     cocotb.regression                  running test_inv_ra.bad_lengths (6/8)
+                                                              R21: 53 with N = 0 and above 64. No payload byte follows: the next byte is a new command.
+61346520.01ns INFO     cocotb.regression                  test_inv_ra.bad_lengths passed
+61346520.01ns INFO     cocotb.regression                  running test_inv_ra.wrong_data (7/8)
+                                                              A DATA frame with a wrong SUM: 42 03, no 52, NAK, and X stays as it was (R7, R8). Then IDLE with E=0: nothing was
+65952320.01ns INFO     cocotb.regression                  test_inv_ra.wrong_data passed
+65952320.01ns INFO     cocotb.regression                  running test_inv_ra.largest_payload (8/8)
+                                                              64 bytes from the node (R11). Fault 03 in the first send, read to its end (R19). Closing frames of the TYPES IDLE and
+77705720.01ns INFO     cocotb.regression                  test_inv_ra.largest_payload passed
+77705720.01ns INFO     cocotb.regression                  **************************************************************************************
+                                                          ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **************************************************************************************
+                                                          ** test_inv_ra.example_1          PASS     5980780.00          92.39      64731.34  **
+                                                          ** test_inv_ra.example_2          PASS    16137000.00         291.68      55323.60  **
+                                                          ** test_inv_ra.two_new_data       PASS    19890740.00         377.74      52656.65  **
+                                                          ** test_inv_ra.unfetched_answer   PASS    13448400.00         265.60      50633.87  **
+                                                          ** test_inv_ra.bad_commands       PASS     2943400.00          41.27      71315.71  **
+                                                          ** test_inv_ra.bad_lengths        PASS     2946200.00          36.25      81267.80  **
+                                                          ** test_inv_ra.wrong_data         PASS     4605800.00          73.83      62383.93  **
+                                                          ** test_inv_ra.largest_payload    PASS    11753400.00         197.42      59536.04  **
+                                                          **************************************************************************************
+                                                          ** TESTS=8 PASS=8 FAIL=0 SKIP=0           77705720.01        1376.21      56463.67  **
+                                                          **************************************************************************************
+make[1]: 디렉터리 '<temporary folder>' 나감

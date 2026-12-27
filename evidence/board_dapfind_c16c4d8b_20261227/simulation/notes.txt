@@ -1,0 +1,56 @@
+Notes on the search for the reading moment of the probe (folder search/). Times are KST, 2026-12-27.
+
+1. First design, 13:12 to 13:34, given up. The two ends to compare with came from a row in which the FPGA board put the fall of the reply at each place,
+   and the answers of ARM's code were counted. In the simulation of the development plan (finished 13:33:47) all 15 searches ended, and at 300 and
+   600 kHz they lay at most 2 steps from these ends. But the judge said FAIL: at 1000 kHz this sweep had "no clear ends". Raw data: one read right at place
+   16, none at place 17, all from place 18 on. In the zone where some reads are right a place can have none by chance, and the rule of the judge did
+   not allow that. The rule was not loosened. The whole measurement was replaced, for the next reason.
+2. The first design compared the chip with the chip: the ends to compare with came from the chip's own output. Now they come from the partner's side. A
+   timer of the microcontroller makes the fall itself while the chip is silent, one clock (6.94 ns) later each time, and what ARM's SWD_Transfer returns
+   says whether a bit was read before or after it.
+3. The first version of this sweep began too early: the pulse met the request, in which the probe drives the same wire (178 clashes, 0.28 ms in all, in the
+   simulation). Now the sweep looks for the place from late to early and stops as soon as both bits are read low. No clash since then.
+4. The first version of the timer program noted every fourth fall of SWDIO with the prescaler of the timer. The manual does not say at which edge the
+   count begins. Now four falls are noted by DMA, and the fourth is the reply's (three belong to the request 1 0 1 0 0 1 0 1). Both inputs of the
+   timer got the same filter (a new level counts after 8 clocks), against ringing on the wires; the simulation has no ringing.
+5. A row with the name moment1 ran as a search with the silent program, because the script compared the whole name. Stopped and repaired.
+6. The judge failed all four rows with searches in the first simulation of the new development plan (finished 13:57:02), although every number was right: it
+   compared the start bytes of the chip with a line that still had its line end. Repaired, and the same raw data judged again: PASS, 12 of 12 searches
+   right, the largest distance 38 ns, all three controls noticed (search/sim/dev).
+7. In the simulation OpenOCD needs up to 7 starts for a search, because its 0.5 s hold only about 5 tries there. On the board it has 37 or 38 tries in one
+   start, one every 15.6 ms (measured in the control rows of the development run of the first test, 12:47), so two starts should do.
+8. The control "polarity" needs all 12 starts of OpenOCD for each search, because the chip goes on as long as its replies are taken.
+9. The first simulation of the registered plan (13:57:42 to 14:12:18) was stopped. Search 13 of the row find3 (300 kHz) had not ended within its 12 starts of
+   OpenOCD, so this simulation could not pass any more. Cause: OpenOCD repeats a refused question for 0.5 s of real time, and in this simulation, with four
+   rows side by side, a try took 110 to 210 ms (median), so a start held only 2 tries for this search. The search moved by one step after each refused
+   reply, as it must (places 64 to 76, then 84 to 75). On the board a try takes 15.6 ms.
+10. Since then the simulation runs OpenOCD with a slowed clock (search/sim/slow_clock.c: gettimeofday 12 times slower, in the simulation only). OpenOCD's
+   program is not changed. A trial at 14:11 gave 10 to 13 tries in a start, and each of the three searches ended with the second start. On the board this
+   file is not used.
+11. The judge was tested with planted mistakes (14:19, search/sim/judge_controls.py): in copies of the raw data of the simulated development plan one value was
+   changed at a time. 12 of 12 gave FAIL. A first version of this test changed two files that the judge does not read (the PC's own note of the clock, and the
+   PC's copy of the start bytes); the judge takes both from the raw records of the serial line and of the FPGA board. The test now changes those.
+12. An outside word on the reading moment: in issue 764 of ARMmbed/DAPLink (January 2021) it is discussed when a probe reads SWDIO. The answer there: the
+   macro SW_READ_BIT clears SWCLK, waits, reads the pin, then sets SWCLK. So the reading must lie shortly before the rise of SWCLK. In our
+   simulation SWCLK stays low for 78 to 82 clocks of the microcontroller at 1000 kHz (126 to 130 at 600, 246 to 250 at 300), and ARM's code reads after 74 to
+   75 (122 to 123, 242 to 243). So it reads 25 to 55 ns before the rise. (An earlier line here said about 100 ns; it was computed from half a period, and the
+   low phase is not half a period.)
+13. The first draft of the registration said that the search begins 400 ns before the end of a low phase. That is the count of the chip. On the wire the
+   first fall comes later, by the way through the chip and the wires: in the simulated development plan 205 to 281 ns before ARM's reading. The early end
+   came after 11 to 14 refused replies.
+14. The simulation of the registered plan ended (14:39:35, search/sim/main, OpenOCD's clock 12 times slower): FIND_JUDGE PASS, 8 rows, 300 of 300 searches right,
+   largest distance 52 ns (limit 60 ns), 6854 falls, constant 175.3 ns (153 to 200 ns), all three controls noticed, no broken frame, no clash on the wire.
+   The first fall came 198 to 281 ns before the reading, the early end after 10 to 14 refused replies, the late end after 7 to 11.
+   The largest distance that the search can have by itself is 60 ns: a step of 20 ns and the 40 ns between two looks of the chip at SWCLK. With both spread
+   evenly, 4 of 10,000 ends lie more than 55 ns away (calculated 14:46:13 with random numbers). So the limit has no room for a further spread on the bench.
+15. The development run on the board (folder dapfind_dev_c16c4d8b_20261227_1614): PASS with the old limit of 60 ns, 12 of 12 searches, three controls noticed, largest distance 59 ns. The delay
+   from the chip's place to the wire is 217 ns (simulation 175 to 177 ns), nearly the same at the three clocks (216, 220, 217 ns), with a spread of 45 ns: the 40 ns between two looks at SWCLK and the whole clocks of the timer.
+   The 24 distances by the chip's own numbers: early -12 to 35 ns, late -8 to 32 ns. By the timer's notes: early -3 to 59 ns, late 3 to 52 ns. 59 ns is search 8 of the row, 1000 kHz, early
+   end, place 15: place 14 fell in front of the reading, and at place 15 the chip saw SWCLK as late as it can.
+16. The limit for the timer's notes was changed after that, before the stamp, from 60 to 66 ns (9.5 clocks), by calculation and not from the 59: less than 20 + 40 ns = 8.64 clocks between the
+   refused fall and the accepted one, so at most 9 between their notes, and the refused one can be noted half a clock on the wrong side of the reading. Delay and fall time are in both falls and drop out. The timer runs from the
+   crystal, so its scale does not matter over 60 ns. The limit for the chip's own numbers stays 60 ns. All raw data judged again: PASS, and 12 of 12 planted mistakes noticed.
+17. The registered run on the board (folder dapfind_c16c4d8b_20261227_1653): PASS. 300 of 300 searches right, 600 starts of OpenOCD, controls 20, 20 and 13 of 20 wrong, as the list wants. Chip's own numbers:
+   at most 35 ns. Timer's notes: 598 of the 600 ends at most 52 ns, two at 59 ns, none beyond. So the run also holds under the old limit of 60 ns, and the new one was not needed. The 6,010 falls lie between 192
+   and 248 ns behind the chip's place, a spread of 56 ns; without the one at 248 it is 51 ns. The calculation in point 16 expects 40 ns and about one clock on each side, 54 ns. The one fall at 248 ns is
+   not explained.

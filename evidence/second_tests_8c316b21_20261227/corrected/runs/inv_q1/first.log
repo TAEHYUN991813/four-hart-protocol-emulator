@@ -1,0 +1,73 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '<temporary folder>' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I<temporary folder> -f sim_build/rtl/cmds.f  <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder>
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_q1 COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M <work>/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <work>/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798353133
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <work>/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_q1.t01_example_1 (1/12)
+                                                            Example 1 byte by byte (R1 to R4, R6 to R10, R18).
+   180.00ns WARNING  py.warnings                        <temporary folder>:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='<temporary folder>' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_q1.pe sha256=a6f56356acbdcbd8 words=429 defines=0
+4495580.00ns INFO     cocotb.regression                  test_inv_q1.t01_example_1 passed
+4495580.00ns INFO     cocotb.regression                  running test_inv_q1.t02_example_2 (2/12)
+                                                             Example 2 byte by byte: a damaged request and a lost acknowledge (R11, R10, R9, R16, R18).
+12813980.00ns INFO     cocotb.regression                  test_inv_q1.t02_example_2 passed
+12813980.00ns INFO     cocotb.regression                  running test_inv_q1.t03_pulse_time_ends (3/12)
+                                                              R2 to R4: the slowest partner, some of whose steps come only after 44.9 us (section 4 accepts them within 45), and right
+17215580.00ns INFO     cocotb.regression                  test_inv_q1.t03_pulse_time_ends passed
+17215580.00ns INFO     cocotb.regression                  running test_inv_q1.t04_pauses (4/12)
+                                                              R5: pauses of 89 us stay in the frame, at every kind of place, also after a frame that broke off, and in a bad frame that
+22893580.00ns INFO     cocotb.regression                  test_inv_q1.t04_pauses passed
+22893580.00ns INFO     cocotb.regression                  running test_inv_q1.t05_wrong_frames (5/12)
+                                                              R11 to R13: every kind of wrong frame, 150 us apart, while the computer sends a payload of 64 bytes. They change nothing:
+30426180.00ns INFO     cocotb.regression                  test_inv_q1.t05_wrong_frames passed
+30426180.00ns INFO     cocotb.regression                  running test_inv_q1.t06_power_up_and_faults_receiving (6/12)
+                                                              Section 8: released wires from the reset on, and the wires are ignored until all five have been high for 100 us; then an
+35880580.01ns INFO     cocotb.regression                  test_inv_q1.t06_power_up_and_faults_receiving passed
+35880580.01ns INFO     cocotb.regression                  running test_inv_q1.t07_faults_sending (7/12)
+                                                              R14 as the sender: step 2 does not come at the first pulse, step 4 not at the last one; each of these replies counts as a
+45404580.01ns INFO     cocotb.regression                  test_inv_q1.t07_faults_sending passed
+45404580.01ns INFO     cocotb.regression                  running test_inv_q1.t08_repeats_and_giving_up (8/12)
+                                                              R13: a frame of 67 bytes comes while a loaded payload waits, and changes nothing. R15 and R17: repeats with other payloads
+55198580.01ns INFO     cocotb.regression                  test_inv_q1.t08_repeats_and_giving_up passed
+55198580.01ns INFO     cocotb.regression                  running test_inv_q1.t09_new_request_in_open_exchange (9/12)
+                                                              R19: a request with the other s closes the open exchange: 82, then 81, and 82 00 if the reply had not begun. If both sides
+64182180.01ns INFO     cocotb.regression                  test_inv_q1.t09_new_request_in_open_exchange passed
+64182180.01ns INFO     cocotb.regression                  running test_inv_q1.t10_commands (10/12)
+                                                              R22, R18, R21: after a clean exchange nothing happens on the wires for 3.4 ms, while wrong command bytes, 01 00 and 01 41 give
+71016980.01ns INFO     cocotb.regression                  test_inv_q1.t10_commands passed
+71016980.01ns INFO     cocotb.regression                  running test_inv_q1.t11_slow_computer (11/12)
+                                                              Section 7, R9, R10, R20, R15, R21: the computer stops in the middle of a command and takes nothing. The wires go on in time
+78127500.01ns INFO     cocotb.regression                  test_inv_q1.t11_slow_computer passed
+78127500.01ns INFO     cocotb.regression                  running test_inv_q1.t12_random_frames (12/12)
+                                                              Random contents, lengths and pulse times from a fixed seed (with t05 more than twenty such frames), while the computer
+86707300.01ns INFO     cocotb.regression                  test_inv_q1.t12_random_frames passed
+86707300.01ns INFO     cocotb.regression                  *******************************************************************************************************
+                                                          ** TEST                                           STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          *******************************************************************************************************
+                                                          ** test_inv_q1.t01_example_1                       PASS     4495580.00          56.85      79083.65  **
+                                                          ** test_inv_q1.t02_example_2                       PASS     8318400.00         118.81      70013.88  **
+                                                          ** test_inv_q1.t03_pulse_time_ends                 PASS     4401600.00          54.85      80241.95  **
+                                                          ** test_inv_q1.t04_pauses                          PASS     5678000.00          83.67      67865.19  **
+                                                          ** test_inv_q1.t05_wrong_frames                    PASS     7532600.00         208.82      36072.67  **
+                                                          ** test_inv_q1.t06_power_up_and_faults_receiving   PASS     5454400.00         397.01      13738.78  **
+                                                          ** test_inv_q1.t07_faults_sending                  PASS     9524000.00         329.19      28931.89  **
+                                                          ** test_inv_q1.t08_repeats_and_giving_up           PASS     9794000.00         135.72      72160.70  **
+                                                          ** test_inv_q1.t09_new_request_in_open_exchange    PASS     8983600.00         126.99      70741.35  **
+                                                          ** test_inv_q1.t10_commands                        PASS     6834800.00          85.83      79635.55  **
+                                                          ** test_inv_q1.t11_slow_computer                   PASS     7110520.00          89.25      79672.06  **
+                                                          ** test_inv_q1.t12_random_frames                   PASS     8579800.00         108.41      79142.30  **
+                                                          *******************************************************************************************************
+                                                          ** TESTS=12 PASS=12 FAIL=0 SKIP=0                          86707300.01        1795.42      48293.65  **
+                                                          *******************************************************************************************************
+make[1]: 디렉터리 '<temporary folder>' 나감

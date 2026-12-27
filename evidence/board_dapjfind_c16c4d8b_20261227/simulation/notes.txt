@@ -1,0 +1,70 @@
+Notes on the search on JTAG (jtag_search/), written while it was made. Times from date. "Place" = ticks of the chip (40 ns) from a falling edge of TCK to
+the change of TDO behind it, in the check scan.
+
+1. What OpenOCD does at its start (raw record of the development run of the first test, 2026-12-27 12:47, and the simulation): a reset, a data scan of 672
+   bits for the IDCODEs, a reset, and an instruction scan of 6 bits, the check scan, which must bring 1,0,0,0 and then the two ones that OpenOCD sent. If it
+   does, OpenOCD goes on with an ordinary scan. If not, it says "IR capture error", sends one more reset and goes on as well, with exit code 0. So a reset
+   directly behind the check scan means "refused", any other scan means "accepted". This is all that the chip looks at.
+2. The plain program (firmware/jtag_tap.pe with two pins exchanged) fails at 2600 kHz (really 1.70 MHz) already in the data scan: the first 1 behind the
+   IDCODE comes too late, OpenOCD takes it for a second device and sends a check scan of 66 bits. No choice of the check scan alone could repair that. So the
+   new program lets all other scans change TDO as early as it can while it searches, and moves only the check scan.
+3. The wire of the simulation has the slow rise of the bench. A 1 that the chip drives on S1 arrives 120.5 ns later than a 0 would. The number comes from
+   the raw record of 12:47: there ARM's code read 4,428 of the 4,523 bits that change from 0 to 1 wrong and none of the 16,737 others, and of the values that
+   were tried in the simulation (60 to 200 ns, then 120.5, 121 and 122) 120.5 ns fits: there 91 to 95 of these bits are read right, on the bench 95.
+   It was fixed before this search was thought of (notes_public.txt, point 8), and it is not changed here.
+4. The scan that is read too early, first in the simulation, with places set by hand and OpenOCD unchanged (14:58 to 15:00, 2600 kHz): at place 3 TDO goes to 0
+   180 to 195 ns after the falling edge, before ARM's code reads bit 0. OpenOCD: "chip.tap: IR capture error; saw 0x00 not 0x01", then the reset. At place 9:
+   accepted. At place 16 the 1 of bit 4 comes too late: "IR capture error at bit 4, saw 0x21 not 0x...3", then the reset. So the check scan has both ends.
+5. Steps are 40 ns, not the 20 ns that I had announced: the program sees an edge of TCK only once in a tick of 40 ns, so half ticks would say nothing.
+   A search needs about 14 starts of OpenOCD at 1.70 MHz and 22 at 1.14 MHz.
+6. Where the ordinary loops can change TDO at the earliest (wave record of the simulation): 200 to 280 ns after the rising edge, that is 440 to 510 ns after the
+   falling edge at 1.70 MHz. The middle that the search finds there (place 9, about 410 ns) is a little earlier than that. So at 1.70 MHz the search ends
+   with "as early as the program can". At 1.14 MHz the middle (place 16) is later than the earliest one, and the timer sets it.
+7. IEEE 1149.1 lets TDO change after the falling edge of TCK only. A program with such a setting leaves this rule on purpose. A host that samples at the rising
+   edge of TCK, as the standard has it, would see the same bits only if the hold time that is left is enough for it. This belongs in every text about the search.
+8. A third program, the same words with the setting "as early as the program can" and no search, reads right at both clocks too (simulation 14:55, 1,804 scans). So
+   somebody who knows the probe's code can choose this by hand. The search does not need this knowledge. That is its only advantage, and the text must say so.
+9. First searches in the simulation (14:58): at 2600 kHz ends 5 and 14 after 14 starts, at 1500 kHz 8 and 25 after 22 starts; then all connections and scans right.
+   Both controls ended in a program that fails (15:04): with the two answers exchanged the ends were 16 and 17, with every answer taken as a refusal the search ended
+   without an end and left the ordinary TAP.
+10. The simulation of the development plan (15:08 to 15:19, 18 rows): every connection as expected, but the judge said FAIL. Its rule wanted a check scan in every
+   start of OpenOCD. In the control "swap" the last start has none, because the wrong setting makes already the data scan fail. The judge now passes over such a
+   start in the controls, and still fails a real search that has one. The same raw data judged again (15:20): PASS (jtag_search/sim/dev).
+11. The judge was tested with 17 planted mistakes in copies of these raw data (jtag_search/sim/judge_controls.py). In the first round one was not noticed:
+   another program than the plan says in a block of the plain program at the fast clock, where everything fails anyway. The judge now compares the loaded program
+   of every row with the plan. Two other planted mistakes had changed nothing in the first round, because the test looked for the wrong lines. After that
+   17 of 17 gave FAIL.
+12. The two ends in that simulation: at 1.70 MHz (asked 2600 kHz) ARM's code reads right at the places 4 to 14 and sometimes at 15, the searches ended at 4 and at 14 or
+   15. At 1.14 MHz (asked 1500 kHz) 8 to 25, sometimes 7 and 26, and the searches ended at 7 or 8 and at 25 or 26.
+13. The repository's own tests of the TAP (test/test_jtag_tap.py) with the search program, J_FIND = 0 and J_K = 255, pins as in the test (15:23 to 15:31). Reset, registers and
+   the reset from every state pass. The pause test reads every bit right, but its monitor sees 49 changes of TDO while TCK is high: behind Pause this program drives the
+   pin again right behind the rising edge, and the ordinary one waits for the falling edge. The speed test asks for a period of 410 ns (50 % duty), and with this
+   setting the search program passes only down to 800 ns (1.25 MHz). At 640 and 560 ns the bits are right, but it lets go of TDO too late; from 520 ns on bits are wrong. So it does not replace jtag_tap.pe, and the documents must say so. The comment in the program said that 255 is the
+   ordinary TAP; that was wrong and is corrected. No word of the program changed.
+14. The simulation of the registered plan (15:10 to 15:27, second PC, 57 rows, raw data in jtag_search/sim/main): the claims hold, but the judge said FAIL for both controls.
+   Its rule wanted no right answer at all from ARM's code after a search with a planted mistake, and 3 of 32 were right. In these three commands no bit that counts changes
+   from 0 to 1. The rule is now "fewer than half", with no right connection of OpenOCD as before. This was changed before anything ran on the board. After it: PASS, and the
+   17 planted mistakes are still noticed.
+15. Other delays of a 1, in the simulation (15:25 to 15:30, one search and five connections for each clock): with 0 and 60 ns the plain program works at 2600 kHz as asked for. With 90, 150,
+   200 and 250 ns it fails, and the search works. Late ends: 15, 14, 12, 11; early end 4 each time. With 0 ns OpenOCD accepts already the first place (17), so there is no
+   late end to be seen. The text of the registration had called the first place "surely too late"; that is true only for a slow wire, and the text says so now.
+16. The first development run on the board (folder dapjfind_dev_c16c4d8b_20261227_1619): FAIL, and it stays a FAIL. The effect is there: at 1.70 MHz the plain program had 0 of 10 connections right,
+   after a search 10 of 10 were right, and 10 of 10 with the fixed early setting; all answers to ARM's code were right in the last two. At 1.14 MHz everything was right, and all three searches ended
+   at most one place from ARM's ends (6 and 26). At 1.70 MHz the early end could not be told. The search program could put the change at place 2 at the earliest, and in the simulation
+   place 2 was always read wrong. On the board ARM's code read it right in 5 of 10 tests (map1) and 2 of 10 (map2). So map1 had no place below the end, and the search of the row long1
+   stopped at place 2 because the program could not go on, not because OpenOCD refused.
+17. What was changed after it (from 16:24 on). No limit and no rule became wider. (a) The program can now put the change at place 1, right behind the falling edge that it sees; 511 words as before. The code
+   for all scans that are not the check scan of a search is the same line by line, so point 13 still holds for it. (b) The maps begin at place 1. (c) The judge has one more rule: the last place of a search must be
+   one that OpenOCD refused. An own copy of the raw data with a search that stops without a refusal gives FAIL. (d) In the simulated wires of a map row place 1 lies about 40 ns before place 2.
+18. The delays of a 1 were tried again with the new program (16:25 to 16:33): with 90, 120.5, 160, 200 and 250 ns PASS. With 60 ns the judge says FAIL, as it should: the plain program works there, and the
+   late end lies outside the map.
+19. The limit of 2 places by calculation, after the same question for SWD: the chip looks at TCK once in 40 ns, so the same setting gives changes that are spread over 40 ns, which is one place. So one place
+   at an end can be read right sometimes and wrong at other times, and the search and ARM's ends can fall on different sides of it: one place. If the reading and the wires move by more than nothing, a
+   second place can be mixed too: two places. The limit stays as it was before every run.
+20. The simulations of both plans with the new program (16:34 to 16:51, second PC): PASS, 57 rows and 18 rows. They replace the raw data in jtag_search/sim; the old ones had passed too. Main plan: plain 0 of 100 at
+   2600, find 100 of 100 at both clocks, fixed 50 of 50 at both, 8,897 answers of the long list right, 21 searches, each ended with a refusal. 18 of 18 planted mistakes noticed.
+21. The second development run on the board (folder dapjfind_dev_c16c4d8b_20261227_1719): PASS, 18 rows. At 2600: place 1 wrong in 20 of 20, place 2 right in 11 of 20, 3 to 14 always right, 15 right in 16 of 20, 16 never.
+   At 1500: 6 right in 16 of 20, 26 in 14 of 20, 5 and 27 never. Six searches, each ended with a refusal, all with the ends 2 and 15 or 6 and 26: distance 0 from ARM's ends by the half. The early ends lie
+   two places earlier than in the simulation (4 and 8); the cause has not been measured. No rule, limit or program was changed after this run.
+22. The registered run on the board (folder dapjfind_c16c4d8b_20261227_1729): PASS, 57 rows. At 2600 asked: plain 0 of 100, after a search 100 of 100, fixed 50 of 50. At 1500: 100, 100 and 50, all right.
+   Long list 8,897 of 8,897 answers right. 21 searches, each ended with a refusal, at most one place (40 ns) from ARM's ends (2 and 15, 6 and 26). Controls: 0 of 20 connections each.

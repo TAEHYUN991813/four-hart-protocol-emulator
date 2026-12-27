@@ -1,0 +1,61 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/inv6_tmp/invented.bPAT65/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/dev/shm/inv6_tmp/invented.bPAT65/test/../src -f sim_build/rtl/cmds.f  /dev/shm/inv6_tmp/invented.bPAT65/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /dev/shm/inv6_tmp/invented.bPAT65/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /dev/shm/inv6_tmp/invented.bPAT65/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /dev/shm/inv6_tmp/invented.bPAT65/test/../src/project.v /dev/shm/inv6_tmp/invented.bPAT65/test/../src/pe_core.v /dev/shm/inv6_tmp/invented.bPAT65/test/../src/pe_pad.v /dev/shm/inv6_tmp/invented.bPAT65/test/../src/pe_tickgen.v /dev/shm/inv6_tmp/invented.bPAT65/test/../src/pe_hart_regs.v /dev/shm/inv6_tmp/invented.bPAT65/test/../src/pe_ffmem.v /dev/shm/inv6_tmp/invented.bPAT65/test/../src/pe_rf.v /dev/shm/inv6_tmp/invented.bPAT65/test/../src/pe_shm.v /dev/shm/inv6_tmp/invented.bPAT65/test/../src/pe_progmem.v /dev/shm/inv6_tmp/invented.bPAT65/test/../src/pe_progmem1k.v /dev/shm/inv6_tmp/invented.bPAT65/test/../src/pe_fifo.v /dev/shm/inv6_tmp/invented.bPAT65/test/../src/pe_capture.v /dev/shm/inv6_tmp/invented.bPAT65/test/../src/pe_hostif.v /dev/shm/inv6_tmp/invented.bPAT65/test/../src/pe_pel.v /dev/shm/inv6_tmp/invented.bPAT65/test/../src/pe_dly.v /dev/shm/inv6_tmp/invented.bPAT65/test/../src/pe_dbg.v /dev/shm/inv6_tmp/invented.bPAT65/test/../src/pe_mbist.v /dev/shm/inv6_tmp/invented.bPAT65/test/../src/pe_mbist_col.v /dev/shm/inv6_tmp/invented.bPAT65/test/../src/pe_pblock.v /dev/shm/inv6_tmp/invented.bPAT65/test/../src/pe_pulse.v /dev/shm/inv6_tmp/invented.bPAT65/test/../src/pe_frule.v /dev/shm/inv6_tmp/invented.bPAT65/test/../src/pe_sym.v /dev/shm/inv6_tmp/invented.bPAT65/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_fm COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798332921
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_fm.example_1_data_exchange (1/9)
+                                                            Section 11 byte by byte: R2, R3, R4, R6, R7, R8, R11, R14, R15; the command comes at the usual pace.
+   180.00ns WARNING  py.warnings                        /dev/shm/inv6_tmp/invented.bPAT65/test/node.py:27: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/inv6_tmp/invented.bPAT65/test/../firmware/inv_fm.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_fm.pe sha256=814780a221080b8f words=174 defines=0
+1214580.00ns INFO     cocotb.regression                  test_inv_fm.example_1_data_exchange passed
+1214580.00ns INFO     cocotb.regression                  running test_inv_fm.example_2_sign_of_life (2/9)
+                                                             Section 12 bit by bit: R1, R2, R3, R4, R15, R17, R18, R25; the partner was on 10000 us before the node.
+3232380.00ns INFO     cocotb.regression                  test_inv_fm.example_2_sign_of_life passed
+3232380.00ns INFO     cocotb.regression                  running test_inv_fm.every_length_and_every_delay (3/9)
+                                                             24 random commands that come early, one for every n; every delay of DP from 5 to 25 ns, the release of DP at 75, 80
+9428780.00ns INFO     cocotb.regression                  test_inv_fm.every_length_and_every_delay passed
+9428780.00ns INFO     cocotb.regression                  running test_inv_fm.one_wrong_bit_anywhere (4/9)
+                                                             Each of the 32 bits of a frame with n = 1 is wrong once, the loss flag in both directions, half of the frames with loss
+13009980.00ns INFO     cocotb.regression                  test_inv_fm.one_wrong_bit_anywhere passed
+13009980.00ns INFO     cocotb.regression                  running test_inv_fm.every_kind_of_wrong_frame (5/9)
+                                                              No answer, half an answer after a right and after a wrong header, a late one, a dead wire, a wrong bit in a long frame.
+15754780.00ns INFO     cocotb.regression                  test_inv_fm.every_kind_of_wrong_frame passed
+15754780.00ns INFO     cocotb.regression                  running test_inv_fm.missing_partner (6/9)
+                                                              Wrong signs of life of every kind, from the first exchange on: only the third in a row is told, right frames in both
+32412260.00ns INFO     cocotb.regression                  test_inv_fm.missing_partner passed
+32412260.00ns INFO     cocotb.regression                  running test_inv_fm.command_that_stops (7/9)
+                                                              A command stops for 5000 us after its first byte, then for a while after every other one. The node takes this byte
+39463460.01ns INFO     cocotb.regression                  test_inv_fm.command_that_stops passed
+39463460.01ns INFO     cocotb.regression                  running test_inv_fm.slow_computer (8/9)
+                                                              The computer takes no report for 1200 us after an exchange with 26 report bytes; the signs of life go on afterwards. The
+43520960.01ns INFO     cocotb.regression                  test_inv_fm.slow_computer passed
+43520960.01ns INFO     cocotb.regression                  running test_inv_fm.random_traffic (9/9)
+                                                              12 random commands at a random pace, right and wrong partner frames, both loss flags, a computer that is away now and
+46683540.01ns INFO     cocotb.regression                  test_inv_fm.random_traffic passed
+46683540.01ns INFO     cocotb.regression                  **************************************************************************************************
+                                                          ** TEST                                      STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **************************************************************************************************
+                                                          ** test_inv_fm.example_1_data_exchange        PASS     1214580.00          10.80     112493.87  **
+                                                          ** test_inv_fm.example_2_sign_of_life         PASS     2017800.00          20.70      97460.02  **
+                                                          ** test_inv_fm.every_length_and_every_delay   PASS     6196400.00          78.86      78572.76  **
+                                                          ** test_inv_fm.one_wrong_bit_anywhere         PASS     3581200.00          52.40      68339.28  **
+                                                          ** test_inv_fm.every_kind_of_wrong_frame      PASS     2744800.00          32.55      84336.27  **
+                                                          ** test_inv_fm.missing_partner                PASS    16657480.00         235.66      70685.27  **
+                                                          ** test_inv_fm.command_that_stops             PASS     7051200.00         116.09      60736.60  **
+                                                          ** test_inv_fm.slow_computer                  PASS     4057500.00          47.56      85304.42  **
+                                                          ** test_inv_fm.random_traffic                 PASS     3162580.00          32.86      96234.22  **
+                                                          **************************************************************************************************
+                                                          ** TESTS=9 PASS=9 FAIL=0 SKIP=0                       46683540.01         627.50      74395.57  **
+                                                          **************************************************************************************************
+make[1]: 디렉터리 '/dev/shm/inv6_tmp/invented.bPAT65/test' 나감

@@ -1,0 +1,86 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '<home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test'
+mkdir -p sim_build/rtl
+<home>/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I<home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/../src -f sim_build/rtl/cmds.f  <home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/../src/project.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/../src/pe_core.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/../src/pe_pad.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/../src/pe_tickgen.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/../src/pe_hart_regs.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/../src/pe_ffmem.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/../src/pe_rf.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/../src/pe_shm.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/../src/pe_progmem.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/../src/pe_progmem1k.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/../src/pe_fifo.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/../src/pe_capture.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/../src/pe_hostif.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/../src/pe_pel.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/../src/pe_dly.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/../src/pe_dbg.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/../src/pe_mbist.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/../src/pe_mbist_col.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/../src/pe_pblock.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/../src/pe_pulse.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/../src/pe_frule.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/../src/pe_sym.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_f4 COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         <home>/jane_sim/bin/vvp -M <home>/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <home>/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798348012
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <home>/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_f4.examples (1/12)
+                                                            Section 12, both examples byte by byte. R5, R7, R10, R11, R15, R18, R22.
+   180.00ns WARNING  py.warnings                        <home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/node.py:27: ResourceWarning: unclosed file <_io.TextIOWrapper name='<home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test/../firmware/inv_f4.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_f4.pe sha256=193911342909a38e words=149 defines=0
+2075780.00ns INFO     cocotb.regression                  test_inv_f4.examples passed
+2075780.00ns INFO     cocotb.regression                  running test_inv_f4.first_commands (2/12)
+                                                             R17 and R18 before the first ZERO frame, R6 with the shortest payload right after the longest; all sent early (R23).
+3896380.00ns INFO     cocotb.regression                  test_inv_f4.first_commands passed
+3896380.00ns INFO     cocotb.regression                  running test_inv_f4.zero_sets_time (3/12)
+                                                             R19, R20: every ZERO frame sets T to 0 at its end, a repeat and one without a good answer too; every frame has its own Count.
+5916580.00ns INFO     cocotb.regression                  test_inv_f4.zero_sets_time passed
+5916580.00ns INFO     cocotb.regression                  running test_inv_f4.random_frames (4/12)
+                                                             R13 with each of the 40 bits of an answer inverted once, in 20 commands with random contents: R6, R7, R10, R15, R16, R19.
+10819380.00ns INFO     cocotb.regression                  test_inv_f4.random_frames passed
+10819380.00ns INFO     cocotb.regression                  running test_inv_f4.late_answers (5/12)
+                                                              R12 with every start from 1 to 9 nibbles late, R16 after four of them; a good exchange follows each time.
+12427380.00ns INFO     cocotb.regression                  test_inv_f4.late_answers passed
+12427380.00ns INFO     cocotb.regression                  running test_inv_f4.broken_off_answers (6/12)
+                                                              R13 with an answer that breaks off after 1 to 9 nibbles, and answers whose Check is wrong in many bits; R16.
+14193980.01ns INFO     cocotb.regression                  test_inv_f4.broken_off_answers passed
+14193980.01ns INFO     cocotb.regression                  running test_inv_f4.right_check_wrong_kind (7/12)
+                                                              R14: the other S for all three kinds of node frames, each other bit of Kind inverted, and Kinds that are near at hand; R16.
+16221580.01ns INFO     cocotb.regression                  test_inv_f4.right_check_wrong_kind passed
+16221580.01ns INFO     cocotb.regression                  running test_inv_f4.no_answer (8/12)
+                                                              R11 and R16: the wires stay released once, twice and four times; a give-up out of four different bad answers; R15, R17.
+18417580.01ns INFO     cocotb.regression                  test_inv_f4.no_answer passed
+18417580.01ns INFO     cocotb.regression                  running test_inv_f4.slow_commands (9/12)
+                                                              R8 with pauses inside the commands, one of them right after a give-up; R19: T runs on while the node waits for bytes.
+21656380.01ns INFO     cocotb.regression                  test_inv_f4.slow_commands passed
+21656380.01ns INFO     cocotb.regression                  running test_inv_f4.late_reports (10/12)
+                                                              R24, R23: for 1.6 ms the computer takes no report, while nine commands of together 84 bytes wait. A node that goes on
+25198780.01ns INFO     cocotb.regression                  test_inv_f4.late_reports passed
+25198780.01ns INFO     cocotb.regression                  running test_inv_f4.long_time (11/12)
+                                                              R19 up to 5 ms after the last ZERO frame. Twelve node frames begin just after the low byte of T went from 255 to 0: a Count
+30915840.01ns INFO     cocotb.regression                  test_inv_f4.long_time passed
+30915840.01ns INFO     cocotb.regression                  running test_inv_f4.next_command_and_answer_times (12/12)
+                                                              R1, R8: from when on the node takes the next command, sent before, at and shortly after the end of the last frame.
+32348440.01ns INFO     cocotb.regression                  test_inv_f4.next_command_and_answer_times passed
+32348440.01ns INFO     cocotb.regression                  ***************************************************************************************************
+                                                          ** TEST                                       STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ***************************************************************************************************
+                                                          ** test_inv_f4.examples                        PASS     2075780.00         147.16      14105.86  **
+                                                          ** test_inv_f4.first_commands                  PASS     1820600.00         122.19      14899.77  **
+                                                          ** test_inv_f4.zero_sets_time                  PASS     2020200.00         150.79      13397.41  **
+                                                          ** test_inv_f4.random_frames                   PASS     4902800.00         381.37      12855.83  **
+                                                          ** test_inv_f4.late_answers                    PASS     1608000.00         128.17      12545.63  **
+                                                          ** test_inv_f4.broken_off_answers              PASS     1766600.00         152.30      11599.54  **
+                                                          ** test_inv_f4.right_check_wrong_kind          PASS     2027600.00         180.25      11248.72  **
+                                                          ** test_inv_f4.no_answer                       PASS     2196000.00         204.54      10736.54  **
+                                                          ** test_inv_f4.slow_commands                   PASS     3238800.00         286.49      11305.03  **
+                                                          ** test_inv_f4.late_reports                    PASS     3542400.00         302.60      11706.64  **
+                                                          ** test_inv_f4.long_time                       PASS     5717060.00         522.92      10932.99  **
+                                                          ** test_inv_f4.next_command_and_answer_times   PASS     1432600.00         106.81      13413.13  **
+                                                          ***************************************************************************************************
+                                                          ** TESTS=12 PASS=12 FAIL=0 SKIP=0                      32348440.01        2685.64      12044.97  **
+                                                          ***************************************************************************************************
+PE_SU_PINS_B73 tb.user_project.u_pblock t=735280000 PINS=a2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=2811080000 PINS=a2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=4631680000 PINS=a2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=6651880000 PINS=a2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=11554680000 PINS=a2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=13162680000 PINS=a2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=14929280000 PINS=a2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=16956880000 PINS=a2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=19152880000 PINS=a2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=22391680000 PINS=a2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=25934080000 PINS=a2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=31651140000 PINS=a2
+make[1]: Leaving directory '<home>/jane_sim/second_director/real_inv_f4/tmp/invented.da9FxD/test'

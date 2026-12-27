@@ -1,0 +1,35 @@
+COUNT tuned_p1_1125 search -1 37 18
+COUNT tuned_p1_1125 pairs 2000 1383477267 0 0
+ROW tuned_p1_1125 [right] PASS: 1125 kHz phase 1: right from -1 to 37, set to 18, bit 44.47 clocks; predicted -1 to 38: inside; 0 of 2000 reads wrong
+COUNT fixed_p1_1125 search -1 37 18
+COUNT fixed_p1_1125 pairs 2000 2305765266 2000 15482
+ROW fixed_p1_1125 [wrong] PASS: 1125 kHz phase 1: right from -1 to 37 as the host saw it, reply always at -4; predicted -1 to 38: inside; 2000 of 2000 reads wrong
+COUNT tuned_p1_4500 search -1 4 1
+COUNT tuned_p1_4500 pairs 2000 3223601368 0 0
+ROW tuned_p1_4500 [right] PASS: 4500 kHz phase 1: right from -1 to 4, set to 1, bit 11.11 clocks; predicted -1 to 5: inside; 0 of 2000 reads wrong
+COUNT fixed_p1_4500 search -1 4 1
+COUNT fixed_p1_4500 pairs 2000 4027857201 2000 15523
+ROW fixed_p1_4500 [wrong] PASS: 4500 kHz phase 1: right from -1 to 4 as the host saw it, reply always at -4; predicted -1 to 5: inside; 2000 of 2000 reads wrong
+COUNT hidden search -1 4 1
+COUNT hidden pairs 200 2555781894 0 0
+ROUND 0 4500 kHz phase 1: right from -1 to 4, set to 1, bit 11.15 clocks; 0 of 200 reads wrong
+COUNT hidden search -6 -2 -4
+COUNT hidden pairs 200 2243831885 0 0
+ROUND 1 5500 kHz phase 0: right from -6 to -2, set to -4, bit 9.08 clocks; 0 of 200 reads wrong
+COUNT hidden search -1 4 1
+COUNT hidden pairs 200 3368531848 0 0
+ROUND 2 4500 kHz phase 1: right from -1 to 4, set to 1, bit 11.13 clocks; 0 of 200 reads wrong
+COUNT hidden search -13 5 -4
+COUNT hidden pairs 200 1327887931 0 0
+ROUND 3 2250 kHz phase 0: right from -13 to 5, set to -4, bit 22.22 clocks; 0 of 200 reads wrong
+COUNT hidden search -24 16 -4
+COUNT hidden pairs 200 1991298280 0 0
+ROUND 4 1125 kHz phase 0: right from -24 to 16, set to -4, bit 44.42 clocks; 0 of 200 reads wrong
+ROW hidden [hidden] PASS: 5 rounds with 4 different settings, 0 of 1000 reads wrong
+TOLD 1.125 MHz phase 1: the chip found -1 to 37; the fixed -4 lies 3 clocks outside
+TOLD 4.5 MHz phase 1: the chip found -1 to 4; the fixed -4 lies 3 clocks outside
+COUNT common rows 2 -1 4
+TOLD the rows of tuned, 2 ranges: the latest begins at -1, the earliest ends at 4: 6 offsets lie in all of them
+COUNT common every 7 -1 -2
+TOLD every search of tuned, hidden rounds too, 7 ranges: the latest begins at -1, the earliest ends at -2: no offset lies in all of them, it misses by 1 clocks
+PHASE_JUDGE PASS

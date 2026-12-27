@@ -1,0 +1,32 @@
+; inv_fs 노드의 core 1: 한 교환의 비트 수를 세고, 교환이 끝났거나 SEL 이 101 us 넘게 low 인 것을 core 0 에 알린다
+; Three bytes for hart 0. At once: 0, or 1 for a missing end; the number of bits (240 and more: too many). The third
+; one 4.1 us after the rise of SEL, or 4.1 us after the 100 us of a missing end: hart 0 takes its moment for the end.
+.equ SEL, 0
+.equ CLK, 1
+next:   waitp SEL, 1
+        waitp SEL, 0
+        tset 2450               ; FAULT: 98 us, too short for a long exchange
+        ldi r1, 0
+bit:    waitp2.to CLK, 1, SEL, 1
+        jz stuck
+        jc end
+        waitp.to CLK, 0
+        jz stuck
+        djnz r1, bit
+        ldi r1, 0x10            ; 256 bits: go on at 240
+        jmp bit
+end:    ldi r0, 0
+        txp r0
+        sub r0, r1
+        txp r0
+        tset 97
+        twait
+        txp r0
+        jmp next
+stuck:  ldi r0, 1
+        txp r0
+        txp r0
+        tset 75
+        twait
+        txp r0
+        jmp next

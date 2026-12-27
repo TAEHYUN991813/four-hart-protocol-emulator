@@ -1,0 +1,370 @@
+; inv_fs 노드: Protocol Block 이 비트를 주고받고, hart 0 이 프레임을 고르고 판정하며, hart 1 이 컴퓨터와 바이트를 주고받는다
+; Pins: P0 = SEL, P1 = CLK, P2 = PD (in), P3 = ND (out). "Section" means a section of frozen/spec.md.
+;
+; hart 0 (owner of the block): one exchange after the other, the state of sections 7 to 9, the reports into a ring.
+; hart 1: ring -> computer, computer -> command buffer. It never makes hart 0 wait.
+; core 1 (inv_fs_core1.pe): counts the bits of an exchange and tells hart 0 when it is over, in three bytes: 0, or 1 if
+; SEL has been low for 101 us; the number of bits (0xF0 and more: too many); and, 4.1 us after the end or after
+; the 100 us of a missing end, a byte whose moment counts: hart 0 judges everything at this distance.
+;
+; Protocol Block: external clock mode with SEL as select. CPOL 1 and CPHA 0 take PD at the fall of CLK and show the
+; next bit of ND at the rise. The first entry is one bit, a 1: it is out from the fall of SEL to the first rise.
+
+.equ SEL, 0
+
+; ---- data memory
+.equ OWNA, 0x00                 ; the own A at its place in the flags: 0 or 2
+.equ PA, 0x01                   ; A of the last good header, 0 or 1; 0xFF: a new payload waits for one
+.equ SENT, 0x02                 ; how often the own payload has been sent, 0: none is under way
+.equ OWNS, 0x03                 ; its S
+.equ AGAIN, 0x04                ; 1: the 900 us are over, the next exchange may carry it again
+.equ T1ON, 0x05                 ; 1: the timer of hart 0 runs for the 900 us
+.equ MS, 0x06                   ; ms left until the partner is missing
+.equ WPTR, 0x07                 ; ring of the reports: where hart 0 writes next
+.equ CMDRDY, 0x08               ; 1: a whole command is in the buffer; hart 1 sets it, hart 0 clears it
+.equ CMDN, 0x09                 ; its n
+.equ CARRY, 0x0A                ; 1: this exchange carries the own payload
+.equ RB, 0x20                   ; received bytes, 32
+.equ CMDB, 0x40                 ; payload of the command and its check
+.equ RING, 0xA0                 ; 64 bytes
+.equ RINGEND, 0xE0
+
+; ---- times of hart 0. They begin when that byte has come and hart 0 has gone some way (1 to 2 us)
+.equ AGAIN_H, 0x58              ; 22,600 ticks of 40 ns: 904 us, then an own payload may be sent again
+.equ AGAIN_L, 0x48
+.equ FAIL_H, 0x57               ; 22,486 ticks: a header that ends less than 900 us after the fourth sending still counts
+.equ FAIL_L, 0xD6
+.equ MS_H, 0xC3                 ; 49,990 clocks of 20 ns: five of them are 4,999 us
+.equ MS_L, 0x46
+
+        ldi r0, 0xB2            ; rel_idle (the output is high before it is enabled), txp 3 (ND), rxp 2 (PD)
+        pbwrite PINS, r0
+        ldi r0, 0x81            ; select P0, clock P1
+        pbwrite PIN2, r0
+        ldi r0, 0x90            ; cpol 1, cpha 0, idle level 1
+        pbwrite CLKC, r0
+        ldi r0, 2
+        st r0, OWNA
+        ldi r0, 0xFF
+        st r0, PA
+        ldi r0, 0
+        st r0, SENT
+        st r0, AGAIN
+        st r0, T1ON
+        st r0, CMDRDY
+        st r0, CARRY
+        ldi r1, 0xC4            ; header check, least significant bit first
+        crcpoly r0, r1
+        ldi r6, RING
+        st r6, WPTR
+        ldi r0, 5
+        st r0, MS
+        ldi r0, MS_H
+        ldi r1, MS_L
+        tfn r0, r1
+        evs 4                   ; hart 1 may begin
+
+; ---- ready for the next exchange: nothing is left in the block, the 1 before the first bit is loaded
+rearm:  ldi r0, 0
+        pbwrite CTRL, r0
+        ldi r0, 3
+        pbwrite CMD, r0
+        ldi r0, 0xC4            ; on, external clock, one lane, least significant bit first
+        pbwrite CTRL, r0
+        ldi r0, 1
+        pbwrite LEN, r0
+        pbwrite TXO, r0
+        ldi r0, 0
+        pbwrite LEN, r0
+idle:   call timers
+        shin r0, SEL
+        jnz idle
+
+; ---- SEL has fallen, 4 us are left until the first bit: pick the frame (sections 4 and 7)
+        ld r1, OWNA
+        addi r1, 0xB0
+        ldi r2, 0xFF
+        ldi r4, 0
+        ld r0, SENT
+        cmpi r0, 0
+        jz fresh
+        ld r0, AGAIN
+        cmpi r0, 0
+        jz head                 ; it waits for the acknowledgment
+        jmp carry
+fresh:  ld r0, CMDRDY
+        cmpi r0, 0
+        jz head
+        ld r0, PA
+        cmpi r0, 0xFF
+        jz head
+        ldi r3, 1
+        xor r0, r3              ; S is the opposite of the A in the last good header
+        st r0, OWNS
+carry:  ld r0, OWNS
+        add r1, r0
+        addi r1, 4
+        ldi r0, 1
+        st r0, CARRY
+        ld r4, CMDN             ; r2, then r4 bytes from r3 on: payload and check
+        ldi r3, CMDB
+        ld r2, [r3]
+        addi r3, 1
+head:   pbwrite TXD, r1
+        ldi r0, 0
+        crcset r0, r0
+        crc.lsb r1, 8
+        crcgl r0
+        pbwrite TXD, r0
+
+; ---- the exchange: a byte for ND when there is room, a byte of PD when there is one, until core 1 says that it is over
+        ldi r5, RB
+xl:     pbwrite.nb TXD, r2
+        jz xrx
+        ldi r2, 0xFF
+        cmpi r4, 0
+        jz xrx
+        ld r2, [r3]
+        addi r3, 1
+        addi r4, -1
+xrx:    pbread.nb r0, RXD
+        jz xend
+        st r0, [r5]
+        addi r5, 1
+        cmpi r5, RB+32
+        jnz xend
+        addi r5, -1
+xend:   rxp.nb r0
+        jnz over
+        call timers
+        jmp xl
+
+over:   mov r4, r0
+        jz drain
+        ldi r0, 0
+        pbwrite CTRL, r0        ; missing end: lets go of ND
+drain:  pbread.nb r0, RXD
+        jz moment
+        st r0, [r5]
+        addi r5, 1
+        cmpi r5, RB+32
+        jnz drain
+        addi r5, -1
+        jmp drain
+moment: rxp r1                  ; the number of bits
+        rxp r0                  ; comes 4.1 us after the end or after 100 us of SEL low. The times end just as much
+        call timers             ; later than they should, so what came first is reported first
+        call ended
+        cmpi r4, 0
+        jz judge
+
+; ---- missing end (section 9)
+        ldi r0, 0xE3
+        call say
+wrise:  call timers
+        shin r0, SEL
+        jz wrise
+        jmp rearm
+
+; ---- judge the frame (section 9); r1 bits came
+judge:  cmpi r1, 16
+        jc badh
+        ld r2, RB
+        ldi r0, 0
+        crcset r0, r0
+        crc.lsb r2, 8
+        crcgl r0
+        ld r3, RB+1
+        cmp r0, r3
+        jnz badh
+        mov r0, r2
+        ldi r3, 0xF8
+        and r0, r3
+        cmpi r0, 0xB0
+        jnz badh
+        ldi r0, MS_H            ; a sign of life: the 5 ms begin again
+        ldi r3, MS_L
+        tfn r0, r3
+        twait.f.nb              ; forgets a ms that was over just before
+        ldi r0, 5
+        st r0, MS
+        mov r0, r2
+        shr r0
+        ldi r3, 1
+        and r0, r3
+        st r0, PA
+        ld r3, SENT
+        cmpi r3, 0
+        jz nack
+        ld r3, OWNS
+        cmp r0, r3
+        jnz nack
+        ldi r0, 0               ; delivered
+        st r0, SENT
+        st r0, AGAIN
+        st r0, T1ON
+        st r0, CMDRDY
+        ldi r0, 0xA1
+        call say
+nack:   ldi r3, 4
+        test r2, r3
+        jz rearm
+        cmpi r1, 153
+        jnc badp
+        ldi r3, 7
+        test r1, r3
+        jnz badp
+        shr r1
+        shr r1
+        shr r1
+        addi r1, RB
+back:   addi r1, -1             ; the last byte that is not 0xFF is the check
+        cmpi r1, RB+3
+        jc badp
+        ld r0, [r1]
+        cmpi r0, 0xFF
+        jz back
+        ldi r3, RB+2
+        ldi r4, 0
+        ldi r5, 0
+sum:    ld r0, [r3]
+        add r4, r0
+        adc r4, r5
+        addi r3, 1
+        cmp r3, r1
+        jnz sum
+        cmpi r4, 0xFF
+        jnz sum1
+        ldi r4, 0
+sum1:   ld r0, [r1]
+        cmp r0, r4
+        jnz badp
+        ldi r3, 1
+        and r2, r3              ; its S
+        shl r2
+        ld r0, OWNA
+        cmp r0, r2
+        jz rearm                ; it has come again
+        st r2, OWNA
+        ldi r0, 0xD1
+        call say
+        mov r4, r1
+        addi r4, 0xDE           ; minus RB+2: the number of payload bytes
+        mov r0, r4
+        call say
+        ldi r3, RB+2
+give:   ld r0, [r3]
+        call say
+        addi r3, 1
+        djnz r4, give
+        jmp rearm
+badh:   ldi r0, 0xE1
+        call say
+        jmp rearm
+badp:   ldi r0, 0xE2
+        call say
+        jmp rearm
+
+; ---- the end of an exchange: if it was a sending, the 900 us begin (section 7). Changes r0, r2, r3
+ended:  ld r0, CARRY
+        cmpi r0, 0
+        jz endret
+        ldi r0, 0
+        st r0, CARRY
+        st r0, AGAIN
+        ld r0, SENT
+        addi r0, 1
+        st r0, SENT
+        ldi r2, AGAIN_H
+        ldi r3, AGAIN_L
+        cmpi r0, 4
+        jnz endset
+        ldi r2, FAIL_H
+        ldi r3, FAIL_L
+endset: tsetr r2, r3
+        ldi r0, 1
+        st r0, T1ON
+endret: ret
+
+; ---- what happens by itself: 5 ms without a good header, 900 us without an acknowledgment. Changes r0 and r7
+timers: ld r0, MS
+        cmpi r0, 0
+        jz t900                 ; it has been reported
+        twait.f.nb
+        jz t900
+        addi r0, -1
+        st r0, MS
+        jnz t900
+        tfn r0, r0              ; 0 stops it: a tick that nobody takes would set the late flag
+        ldi r0, 0xE4
+        jmp say
+t900:   ld r0, T1ON
+        cmpi r0, 0
+        jz tret
+        tgeth r0
+        tgetl r7
+        or r0, r7
+        jnz tret
+        st r0, T1ON
+        ld r0, SENT
+        cmpi r0, 4
+        jz failed
+        ldi r0, 1
+        st r0, AGAIN
+tret:   ret
+failed: ldi r0, 0
+        st r0, SENT
+        st r0, CMDRDY
+        ldi r0, 0xFF
+        st r0, PA
+        ldi r0, 0xF1
+
+; ---- one byte r0 for the computer into the ring; r6 is where it goes
+say:    st r0, [r6]
+        addi r6, 1
+        cmpi r6, RINGEND
+        jnz say1
+        ldi r6, RING
+say1:   st r6, WPTR
+        ret
+
+; ---- hart 1: the computer
+hart1:  ldi r0, 0x10
+        waite r0
+        ldi r2, 0
+        ldi r5, 0               ; bytes that the command still needs, 0: the next one is n
+        ldi r6, RING
+pump:   ld r0, WPTR
+        cmp r0, r6
+        jz cmdin
+        ld r1, [r6]
+        txb.nb r1
+        jz cmdin
+        addi r6, 1
+        cmpi r6, RINGEND
+        jnz cmdin
+        ldi r6, RING
+cmdin:  ld r0, CMDRDY
+        cmpi r0, 0
+        jnz pump                ; the buffer is in use until the payload is delivered or has failed
+        rxb.nb r1
+        jz pump
+        cmpi r5, 0
+        jnz cbyte
+        mov r5, r1
+        st r1, CMDN
+        ldi r4, CMDB
+        ldi r3, 0
+        jmp pump
+cbyte:  st r1, [r4]
+        addi r4, 1
+        add r3, r1              ; sum modulo 255: every carry is added again
+        adc r3, r2
+        djnz r5, pump
+        cmpi r3, 0xFF
+        jnz cdone
+        ldi r3, 0
+cdone:  st r3, [r4]
+        ldi r0, 1
+        st r0, CMDRDY
+        jmp pump

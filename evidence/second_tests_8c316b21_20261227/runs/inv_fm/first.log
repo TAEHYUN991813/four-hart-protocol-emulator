@@ -1,0 +1,252 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '<temporary folder>' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I<temporary folder> -f sim_build/rtl/cmds.f  <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder>
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_fm COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M <work>/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <work>/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798350059
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <work>/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_fm.example_1_data_exchange (1/12)
+                                                            Section 11 byte by byte. The exchange starts at most 260 us after the last byte, the report is complete 240 us after its
+   180.00ns WARNING  py.warnings                        <temporary folder>:27: ResourceWarning: unclosed file <_io.TextIOWrapper name='<temporary folder>' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_fm.pe sha256=814780a221080b8f words=174 defines=0
+984243.30ns INFO     cocotb.tb                          data exchange with n = 3 that began at 978.220 us (partner: right frame, loss flag 0, right check): node 2A 5C 1C D0 BB 7F, partner 51 C3 F1 F2 DF 9C
+1134380.00ns INFO     cocotb.regression                  test_inv_fm.example_1_data_exchange passed
+1134380.00ns INFO     cocotb.regression                  running test_inv_fm.example_2_sign_of_life (2/12)
+                                                             Section 12 byte by byte: the first sign of life after the start, to a partner that has been on for 10000 us. (R1 to R4,
+2999278.80ns INFO     cocotb.tb                          sign of life that began at 2996.140 us (partner: right frame, loss flag 1, right check): node 00 00 3C, partner 92 34 3F
+3134380.00ns INFO     cocotb.regression                  test_inv_fm.example_2_sign_of_life passed
+3134380.00ns INFO     cocotb.regression                  running test_inv_fm.every_n_with_random_contents (3/12)
+                                                             R9, R11, R16: n from 1 to 24, the long and the short ones in turn, 25 commands given at once, with random contents,
+4304759.14ns INFO     cocotb.tb                          data exchange with n = 24 that began at 4278.580 us (partner: right frame, loss flag 0, right check): node 79 06 8B 4E D4 CD 15 E4 DC C9 93 7A 22 8D A2 89 2E D6 0F 36 84 AD C6 12 BE BE E0, partner 63 3A 1C BF CA 94 E3 87 6C FE 71 85 D7 7F 2B BB 38 C4 C9 A2 0B 4F ED 8A 5D DB 3A
+4476083.55ns INFO     cocotb.tb                          data exchange with n = 1 that began at 4471.980 us (partner: right frame, loss flag 0, right check): node 44 5F E4 A5, partner 48 F2 AE AF
+4722441.46ns INFO     cocotb.tb                          data exchange with n = 23 that began at 4697.220 us (partner: right frame, loss flag 0, right check): node 1B AD 17 AD F8 70 1B E1 E3 FD 64 20 C4 6F 6B 90 74 A1 74 E2 45 64 31 0F E1 AF, partner 08 08 75 C0 B1 30 D5 3D 9F B2 98 66 88 AD DF 95 50 AE 9C 39 08 05 EC 3B 65 65
+4898042.28ns INFO     cocotb.tb                          data exchange with n = 2 that began at 4892.980 us (partner: right frame, loss flag 0, right check): node 50 9B A4 E3 A8, partner 05 22 CA 00 9A
+5137436.00ns INFO     cocotb.tb                          data exchange with n = 22 that began at 5113.180 us (partner: right frame, loss flag 0, right check): node 60 8D DF B0 37 A3 ED 81 A3 32 9D 3F 0F AE 5B 86 11 29 BE 35 C4 E0 E3 A4 58, partner 1A D8 38 F3 F9 E3 15 C9 F4 59 B5 51 FB 81 93 14 46 5A FE 6D F1 AC F8 BE 70
+5317639.64ns INFO     cocotb.tb                          data exchange with n = 3 that began at 5311.620 us (partner: right frame, loss flag 0, right check): node 50 AD 9C 4B 63 04, partner 2E FF D3 51 7A F2
+5540277.36ns INFO     cocotb.tb                          data exchange with n = 21 that began at 5516.980 us (partner: right frame, loss flag 0, right check): node 49 FE 23 BE 66 54 C0 34 10 56 B3 2F B2 90 46 FC 25 04 BB 2C B6 15 C2 80, partner 57 50 DA 83 E1 1B 5F 1A EA 10 81 5B E0 BA 79 4C 6F 90 B0 56 D7 A2 26 D8
+5724997.66ns INFO     cocotb.tb                          data exchange with n = 4 that began at 5718.020 us (partner: right frame, loss flag 0, right check): node 5A 12 F4 A4 26 15 2B, partner 38 86 14 33 76 23 CC
+5945760.65ns INFO     cocotb.tb                          data exchange with n = 20 that began at 5923.420 us (partner: right frame, loss flag 0, right check): node 11 83 59 8A D5 9D 0E 09 5E EC 39 84 F1 27 1D 2F 8E D0 CC 0D 6D 62 5E, partner 7B 99 E7 1F 67 7D FE D6 8D 66 2B A0 A0 01 DB 8E FB 70 E3 8F 76 B0 31
+6134920.54ns INFO     cocotb.tb                          data exchange with n = 5 that began at 6126.980 us (partner: right frame, loss flag 0, right check): node 61 59 EA E8 EF 9C 6F 75, partner 0B 1E CA 26 21 74 D0 20
+6375596.92ns INFO     cocotb.tb                          data exchange with n = 19 that began at 6354.220 us (partner: right frame, loss flag 0, right check): node 60 5D 17 6C 31 3A B0 B3 92 89 58 07 6E 25 95 1E 8E DD 3C 06 57 85, partner 1B CF 94 AB 9E 58 3E D8 36 7A 40 0D F9 0F E3 EF DC D5 E4 88 E3 A1
+6566683.00ns INFO     cocotb.tb                          data exchange with n = 6 that began at 6557.780 us (partner: right frame, loss flag 0, right check): node 0F A6 86 60 9D 0F 9D AB 05, partner 53 01 FA 24 52 7E 6F A5 2E
+6790599.38ns INFO     cocotb.tb                          data exchange with n = 18 that began at 6770.180 us (partner: right frame, loss flag 0, right check): node 7F 7A 37 74 EB C0 67 51 6B EB 85 39 FC C3 5E 41 4F 1B A8 E4 39, partner 7B C6 15 D3 26 FE 63 62 88 0B 78 CB 4E 83 91 59 DB 0E 1D 57 4A
+6986276.00ns INFO     cocotb.tb                          data exchange with n = 7 that began at 6976.420 us (partner: right frame, loss flag 0, right check): node 7A C6 AD 34 1D 40 B0 64 FD 85, partner 34 AC 86 57 19 7D 0A 69 AB E3
+7193437.01ns INFO     cocotb.tb                          data exchange with n = 17 that began at 7173.980 us (partner: right frame, loss flag 0, right check): node 17 49 5B EA 3D 94 D5 6F 4A C4 1B 7B 2F 74 F8 3F F6 DD 62 1C, partner 15 FF 17 D0 24 1B 87 1E C9 2C 54 F0 EC B4 F4 92 A5 27 C4 F9
+7393637.59ns INFO     cocotb.tb                          data exchange with n = 8 that began at 7382.820 us (partner: right frame, loss flag 0, right check): node 1C CE C3 55 8A D6 0F 31 F9 73 24, partner 70 3C 60 49 64 3D 61 6B 1B 41 72
+7623318.33ns INFO     cocotb.tb                          data exchange with n = 16 that began at 7604.820 us (partner: right frame, loss flag 0, right check): node 4C F1 34 D9 A4 69 0D 54 37 93 68 7B 59 85 10 CC 7C 69 CC, partner 2F D8 B5 46 35 7F CA 51 68 8E 08 52 DC C1 16 D5 2D 98 38
+7828001.64ns INFO     cocotb.tb                          data exchange with n = 9 that began at 7816.220 us (partner: right frame, loss flag 0, right check): node 7F 7D 0B 70 D6 5D F0 4E 44 06 49 6A, partner 1C B4 74 E3 6A D6 61 98 1E 91 BA 6B
+8053117.93ns INFO     cocotb.tb                          data exchange with n = 15 that began at 8035.580 us (partner: right frame, loss flag 0, right check): node 4F 42 DF CF 47 FB 4D 24 AA D5 80 9D 16 D3 E4 3B 3B 30, partner 7F 70 67 16 CA 0F 43 BA 56 C6 A5 28 EF BF E9 08 A1 6B
+8259756.00ns INFO     cocotb.tb                          data exchange with n = 10 that began at 8247.020 us (partner: right frame, loss flag 0, right check): node 13 ED 1E 4A 64 AE DC 8F 3A 2D F7 C1 B7, partner 7F A4 F6 E5 47 60 6E 1E C9 B0 D6 3E DA
+8468159.56ns INFO     cocotb.tb                          data exchange with n = 14 that began at 8451.580 us (partner: right frame, loss flag 0, right check): node 7F 44 97 A8 87 E8 57 41 C0 6E E8 C0 E5 08 1F BA 98, partner 79 28 D0 89 B5 B0 79 C7 A1 F1 29 43 E2 7C D6 1B 23
+8681883.60ns INFO     cocotb.tb                          data exchange with n = 11 that began at 8668.180 us (partner: right frame, loss flag 0, right check): node 75 C1 50 3E 46 D3 CB 64 D7 98 53 BA 0F AE, partner 31 FF 32 94 28 D8 7F 6E 61 C7 FF A8 A5 87
+8885837.19ns INFO     cocotb.tb                          data exchange with n = 13 that began at 8870.220 us (partner: right frame, loss flag 0, right check): node 65 88 30 4F BC 65 58 FB 50 A3 86 39 3E 13 38 C9, partner 7E 45 F1 FA D7 B5 22 4E 22 4F 53 2E E8 34 D1 5D
+9101477.89ns INFO     cocotb.tb                          data exchange with n = 12 that began at 9086.820 us (partner: right frame, loss flag 0, right check): node 0E 85 89 87 BE 8D DE C0 36 A5 96 A6 02 07 DA, partner 6F 75 F3 EB D4 E7 F6 C1 F2 25 4B CE A3 78 BA
+9211083.35ns INFO     cocotb.tb                          data exchange with n = 1 that began at 9206.980 us (partner: right frame, loss flag 0, right check): node 7A 14 92 56, partner 57 09 5B BE
+9348580.00ns INFO     cocotb.regression                  test_inv_fm.every_n_with_random_contents passed
+9348580.00ns INFO     cocotb.regression                  running test_inv_fm.start_values (4/12)
+                                                             R6, R7, R9, R11: the ends 0 and 0x7FFF next to each other and every single bit of the start value, in the frame of the
+10332796.00ns INFO     cocotb.tb                          data exchange with n = 3 that began at 10326.780 us (partner: right frame, loss flag 0, right check): node 00 00 78 9B 34 1B, partner 7F FF 35 0B 77 28
+10399396.70ns INFO     cocotb.tb                          data exchange with n = 3 that began at 10393.380 us (partner: right frame, loss flag 0, right check): node 7F FF D1 DC 32 57, partner 7F FF 32 6A 26 D5
+10465997.11ns INFO     cocotb.tb                          data exchange with n = 3 that began at 10459.980 us (partner: right frame, loss flag 0, right check): node 00 00 71 B8 8D 1E, partner 40 00 D8 37 A2 04
+10532596.00ns INFO     cocotb.tb                          data exchange with n = 3 that began at 10526.580 us (partner: right frame, loss flag 0, right check): node 00 01 6D 0F CC 82, partner 20 00 CB 63 C6 05
+10599239.85ns INFO     cocotb.tb                          data exchange with n = 3 that began at 10593.220 us (partner: right frame, loss flag 0, right check): node 00 02 9E 90 2C 40, partner 10 00 0C AC 8F 8B
+10665799.96ns INFO     cocotb.tb                          data exchange with n = 3 that began at 10659.780 us (partner: right frame, loss flag 0, right check): node 00 04 7F 52 5A FD, partner 08 00 E2 8F 09 05
+10732396.49ns INFO     cocotb.tb                          data exchange with n = 3 that began at 10726.380 us (partner: right frame, loss flag 0, right check): node 00 08 99 13 95 AC, partner 04 00 97 63 C1 AE
+10799036.57ns INFO     cocotb.tb                          data exchange with n = 3 that began at 10793.020 us (partner: right frame, loss flag 0, right check): node 00 10 D8 B3 DC 8C, partner 02 00 E3 52 7E E6
+10865597.01ns INFO     cocotb.tb                          data exchange with n = 3 that began at 10859.580 us (partner: right frame, loss flag 0, right check): node 00 20 9C C4 16 3D, partner 01 00 2B 17 E8 54
+10932197.64ns INFO     cocotb.tb                          data exchange with n = 3 that began at 10926.180 us (partner: right frame, loss flag 0, right check): node 00 40 8F 71 AE 8F, partner 00 80 4B 64 20 1F
+10998844.04ns INFO     cocotb.tb                          data exchange with n = 3 that began at 10992.820 us (partner: right frame, loss flag 0, right check): node 00 80 D2 67 E3 64, partner 00 40 8D DE B7 A2
+11065396.15ns INFO     cocotb.tb                          data exchange with n = 3 that began at 11059.380 us (partner: right frame, loss flag 0, right check): node 01 00 DD A4 61 C2, partner 00 20 A5 73 1F 23
+11132001.05ns INFO     cocotb.tb                          data exchange with n = 3 that began at 11125.980 us (partner: right frame, loss flag 0, right check): node 02 00 71 8E 70 50, partner 00 10 3E 89 5A A1
+11198638.40ns INFO     cocotb.tb                          data exchange with n = 3 that began at 11192.620 us (partner: right frame, loss flag 0, right check): node 04 00 9C EB 1F 0A, partner 00 08 15 A6 2A BA
+11265196.00ns INFO     cocotb.tb                          data exchange with n = 3 that began at 11259.180 us (partner: right frame, loss flag 0, right check): node 08 00 82 A7 2D 00, partner 00 04 A5 9A 80 A5
+11331804.14ns INFO     cocotb.tb                          data exchange with n = 3 that began at 11325.780 us (partner: right frame, loss flag 0, right check): node 10 00 6E D2 6E BC, partner 00 02 96 66 71 A8
+11398402.56ns INFO     cocotb.tb                          data exchange with n = 3 that began at 11392.380 us (partner: right frame, loss flag 0, right check): node 20 00 D5 45 12 5B, partner 00 01 C3 53 E0 5C
+11464998.38ns INFO     cocotb.tb                          data exchange with n = 3 that began at 11458.980 us (partner: right frame, loss flag 0, right check): node 40 00 84 BB 32 D4, partner 00 00 E8 56 BA 2F
+11531600.41ns INFO     cocotb.tb                          data exchange with n = 3 that began at 11525.580 us (partner: right frame, loss flag 0, right check): node 7F FF 46 6A 09 BB, partner 7F FF 1F 94 E1 F2
+11598202.49ns INFO     cocotb.tb                          data exchange with n = 3 that began at 11592.180 us (partner: right frame, loss flag 0, right check): node 7F FF 95 C4 26 0E, partner 00 00 1F 1C 56 87
+11748380.00ns INFO     cocotb.regression                  test_inv_fm.start_values passed
+11748380.00ns INFO     cocotb.regression                  running test_inv_fm.delays_of_dp (5/12)
+                                                              R10: every delay of DP from 5 to 25 ns, the short and the long ones in turn, then both ends from bit to bit. The payload
+12726676.00ns INFO     cocotb.tb                          data exchange with n = 2 that began at 12721.620 us (partner: right frame, loss flag 0, right check): node 77 33 59 69 ED, partner 41 64 AA 55 4A
+12785836.00ns INFO     cocotb.tb                          data exchange with n = 2 that began at 12780.780 us (partner: right frame, loss flag 0, right check): node 61 79 32 8D 37, partner 5F 2D 55 AA 28
+12845045.00ns INFO     cocotb.tb                          data exchange with n = 2 that began at 12839.980 us (partner: right frame, loss flag 0, right check): node 37 7B 11 F0 01, partner 1A 1A AA 55 78
+12904285.00ns INFO     cocotb.tb                          data exchange with n = 2 that began at 12899.220 us (partner: right frame, loss flag 0, right check): node 23 86 16 29 59, partner 63 B2 55 AA 56
+12963476.00ns INFO     cocotb.tb                          data exchange with n = 2 that began at 12958.420 us (partner: right frame, loss flag 0, right check): node 00 74 40 AA 23, partner 71 E0 AA 55 86
+13022676.00ns INFO     cocotb.tb                          data exchange with n = 2 that began at 13017.620 us (partner: right frame, loss flag 0, right check): node 2A 9E 3B 69 CD, partner 35 9E 55 AA DA
+13081845.00ns INFO     cocotb.tb                          data exchange with n = 2 that began at 13076.780 us (partner: right frame, loss flag 0, right check): node 2E 81 38 6A 92, partner 50 4B AA 55 6C
+13141085.00ns INFO     cocotb.tb                          data exchange with n = 2 that began at 13136.020 us (partner: right frame, loss flag 0, right check): node 05 85 CF 93 F7, partner 32 66 55 AA 70
+13200276.00ns INFO     cocotb.tb                          data exchange with n = 2 that began at 13195.220 us (partner: right frame, loss flag 0, right check): node 10 AC 6B DE 53, partner 2A 7C AA 55 B8
+13259436.00ns INFO     cocotb.tb                          data exchange with n = 2 that began at 13254.380 us (partner: right frame, loss flag 0, right check): node 56 80 37 00 0F, partner 54 F4 55 AA D8
+13318645.00ns INFO     cocotb.tb                          data exchange with n = 2 that began at 13313.580 us (partner: right frame, loss flag 0, right check): node 78 F8 AF 07 8D, partner 50 D7 AA 55 22
+13377885.00ns INFO     cocotb.tb                          data exchange with n = 2 that began at 13372.820 us (partner: right frame, loss flag 0, right check): node 05 DA 16 37 91, partner 2D 16 55 AA 2C
+13437076.00ns INFO     cocotb.tb                          data exchange with n = 2 that began at 13432.020 us (partner: right frame, loss flag 0, right check): node 5D BE B2 AA DF, partner 67 7F AA 55 B2
+13496236.00ns INFO     cocotb.tb                          data exchange with n = 2 that began at 13491.180 us (partner: right frame, loss flag 0, right check): node 0B F6 13 0A 0A, partner 60 59 55 AA 82
+13555445.00ns INFO     cocotb.tb                          data exchange with n = 2 that began at 13550.380 us (partner: right frame, loss flag 0, right check): node 3E FF 19 C3 7D, partner 2E 50 AA 55 42
+13614645.00ns INFO     cocotb.tb                          data exchange with n = 2 that began at 13609.580 us (partner: right frame, loss flag 0, right check): node 40 3A 30 C0 38, partner 76 53 55 AA 86
+13673836.00ns INFO     cocotb.tb                          data exchange with n = 2 that began at 13668.780 us (partner: right frame, loss flag 0, right check): node 17 57 3C 72 61, partner 4B BD AA 55 7E
+13733036.00ns INFO     cocotb.tb                          data exchange with n = 2 that began at 13727.980 us (partner: right frame, loss flag 0, right check): node 17 92 81 A9 76, partner 25 F0 55 AA FE
+13792285.00ns INFO     cocotb.tb                          data exchange with n = 2 that began at 13787.220 us (partner: right frame, loss flag 0, right check): node 4F 2E B6 10 3E, partner 2D 6F AA 55 60
+13851445.00ns INFO     cocotb.tb                          data exchange with n = 2 that began at 13846.380 us (partner: right frame, loss flag 0, right check): node 14 B9 7B 6A 01, partner 7B D9 55 AA DC
+13910636.00ns INFO     cocotb.tb                          data exchange with n = 2 that began at 13905.580 us (partner: right frame, loss flag 0, right check): node 58 05 A0 73 35, partner 67 E8 AA 55 BA
+13969876.00ns INFO     cocotb.tb                          data exchange with n = 2 that began at 13964.820 us (partner: right frame, loss flag 0, right check): node 08 60 5A DC CC, partner 6B F8 55 AA 14
+14029045.00ns INFO     cocotb.tb                          data exchange with n = 2 that began at 14023.980 us (partner: right frame, loss flag 0, right check): node 21 6D E9 B1 FA, partner 7E 5A AA 55 60
+14177780.00ns INFO     cocotb.regression                  test_inv_fm.delays_of_dp passed
+14177780.00ns INFO     cocotb.regression                  running test_inv_fm.one_wrong_bit (6/12)
+                                                              R12, R13, R26: one wrong bit at each of the 32 places of a frame with n = 1, the loss flag 0 and 1 in turn, and at the
+15137924.52ns INFO     cocotb.tb                          data exchange with n = 1 that began at 15133.820 us (partner: frame with wrong bit 0, loss flag 1, wrong check): node 09 6D 97 F3, partner 94 A0 D1 B8
+15175124.05ns INFO     cocotb.tb                          data exchange with n = 1 that began at 15171.020 us (partner: right frame, loss flag 0, right check): node 25 44 4A 2B, partner 78 62 4F 22
+15214678.62ns INFO     cocotb.tb                          data exchange with n = 1 that began at 15210.580 us (partner: frame with wrong bit 1, loss flag 1, wrong check): node 7D 24 71 82, partner 91 C3 A8 16
+15251922.19ns INFO     cocotb.tb                          data exchange with n = 1 that began at 15247.820 us (partner: frame with wrong bit 2, loss flag 0, wrong check): node 31 67 52 20, partner 12 B7 B6 88
+15289123.94ns INFO     cocotb.tb                          data exchange with n = 1 that began at 15285.020 us (partner: frame with wrong bit 3, loss flag 1, wrong check): node 55 E8 72 DE, partner D3 F9 AA F9
+15326282.66ns INFO     cocotb.tb                          data exchange with n = 1 that began at 15322.180 us (partner: frame with wrong bit 4, loss flag 0, wrong check): node 40 1F 51 A2, partner 1F D7 96 74
+15363518.82ns INFO     cocotb.tb                          data exchange with n = 1 that began at 15359.420 us (partner: frame with wrong bit 5, loss flag 1, wrong check): node 4A 8B F1 47, partner F5 F9 D3 24
+15400721.62ns INFO     cocotb.tb                          data exchange with n = 1 that began at 15396.620 us (partner: frame with wrong bit 6, loss flag 0, wrong check): node 5C 41 DE BB, partner 1A F9 26 94
+15437924.48ns INFO     cocotb.tb                          data exchange with n = 1 that began at 15433.820 us (partner: frame with wrong bit 7, loss flag 1, wrong check): node 5C 83 B7 16, partner FD 98 9A D5
+15475079.74ns INFO     cocotb.tb                          data exchange with n = 1 that began at 15470.980 us (partner: frame with wrong bit 8, loss flag 0, wrong check): node 5B 7D 2D B6, partner 3E 31 A1 9A
+15512279.89ns INFO     cocotb.tb                          data exchange with n = 1 that began at 15508.180 us (partner: frame with wrong bit 9, loss flag 1, wrong check): node 1D E8 5E 19, partner 9E DD 10 D6
+15549521.15ns INFO     cocotb.tb                          data exchange with n = 1 that began at 15545.420 us (partner: frame with wrong bit 10, loss flag 0, wrong check): node 61 3B A6 B7, partner 44 B4 16 50
+15586684.95ns INFO     cocotb.tb                          data exchange with n = 1 that began at 15582.580 us (partner: frame with wrong bit 11, loss flag 1, wrong check): node 35 BB 2D F9, partner FB C6 85 D6
+15623916.01ns INFO     cocotb.tb                          data exchange with n = 1 that began at 15619.820 us (partner: frame with wrong bit 12, loss flag 0, wrong check): node 04 5D 5E 86, partner 03 3C 66 13
+15661079.27ns INFO     cocotb.tb                          data exchange with n = 1 that began at 15656.980 us (partner: frame with wrong bit 13, loss flag 1, wrong check): node 60 9D 7E DF, partner D5 3D 36 2C
+15698283.73ns INFO     cocotb.tb                          data exchange with n = 1 that began at 15694.180 us (partner: frame with wrong bit 14, loss flag 0, wrong check): node 7D 1F BA 36, partner 63 A2 53 81
+15735520.64ns INFO     cocotb.tb                          data exchange with n = 1 that began at 15731.420 us (partner: frame with wrong bit 15, loss flag 1, wrong check): node 65 D3 13 96, partner 8D C6 45 FF
+15772678.28ns INFO     cocotb.tb                          data exchange with n = 1 that began at 15768.580 us (partner: right frame, loss flag 0, right check): node 70 F5 D0 A5, partner 3E CC 50 BA
+15812276.76ns INFO     cocotb.tb                          data exchange with n = 1 that began at 15808.180 us (partner: frame with wrong bit 16, loss flag 0, wrong check): node 13 93 E5 7B, partner 72 34 80 37
+15849524.19ns INFO     cocotb.tb                          data exchange with n = 1 that began at 15845.420 us (partner: frame with wrong bit 17, loss flag 1, wrong check): node 68 B8 4A 95, partner ED 29 6B B3
+15886680.99ns INFO     cocotb.tb                          data exchange with n = 1 that began at 15882.580 us (partner: frame with wrong bit 18, loss flag 0, wrong check): node 73 8C 6F 5C, partner 15 FF 69 18
+15923876.01ns INFO     cocotb.tb                          data exchange with n = 1 that began at 15919.780 us (partner: frame with wrong bit 19, loss flag 1, wrong check): node 05 99 02 E0, partner FC D7 B1 26
+15961078.17ns INFO     cocotb.tb                          data exchange with n = 1 that began at 15956.980 us (partner: frame with wrong bit 20, loss flag 0, wrong check): node 30 03 D8 B1, partner 1F 9D B7 52
+15998318.81ns INFO     cocotb.tb                          data exchange with n = 1 that began at 15994.220 us (partner: frame with wrong bit 21, loss flag 1, wrong check): node 41 38 2A F9, partner C1 9D 60 A7
+16035476.01ns INFO     cocotb.tb                          data exchange with n = 1 that began at 16031.380 us (partner: frame with wrong bit 22, loss flag 0, wrong check): node 44 97 71 EF, partner 69 1B 07 1E
+16072720.87ns INFO     cocotb.tb                          data exchange with n = 1 that began at 16068.620 us (partner: frame with wrong bit 23, loss flag 1, wrong check): node 24 66 B3 08, partner F9 86 07 F8
+16109884.48ns INFO     cocotb.tb                          data exchange with n = 1 that began at 16105.780 us (partner: right frame, loss flag 0, right check): node 7F 24 3F A1, partner 4E 40 73 6C
+16149476.93ns INFO     cocotb.tb                          data exchange with n = 1 that began at 16145.380 us (partner: frame with wrong bit 24, loss flag 0, wrong check): node 60 44 93 74, partner 52 C9 1E 21
+16186676.32ns INFO     cocotb.tb                          data exchange with n = 1 that began at 16182.580 us (partner: frame with wrong bit 25, loss flag 1, wrong check): node 7C ED 32 DB, partner C4 0B 2B 89
+16223919.72ns INFO     cocotb.tb                          data exchange with n = 1 that began at 16219.820 us (partner: frame with wrong bit 26, loss flag 0, wrong check): node 73 09 E5 17, partner 28 7E C4 78
+16261124.07ns INFO     cocotb.tb                          data exchange with n = 1 that began at 16257.020 us (partner: frame with wrong bit 27, loss flag 1, wrong check): node 1C B5 36 6F, partner 8E 9E 40 5E
+16298283.44ns INFO     cocotb.tb                          data exchange with n = 1 that began at 16294.180 us (partner: frame with wrong bit 28, loss flag 0, wrong check): node 0F F1 E1 D5, partner 5E F3 04 51
+16335479.24ns INFO     cocotb.tb                          data exchange with n = 1 that began at 16331.380 us (partner: frame with wrong bit 29, loss flag 1, wrong check): node 03 CB 8E 62, partner B1 50 2D F4
+16372724.24ns INFO     cocotb.tb                          data exchange with n = 1 that began at 16368.620 us (partner: frame with wrong bit 30, loss flag 0, wrong check): node 78 09 D6 29, partner 6C 0F 23 E1
+16409917.49ns INFO     cocotb.tb                          data exchange with n = 1 that began at 16405.820 us (partner: frame with wrong bit 31, loss flag 1, wrong check): node 5C AA 04 15, partner BB 68 45 FE
+16447116.01ns INFO     cocotb.tb                          data exchange with n = 1 that began at 16443.020 us (partner: right frame, loss flag 0, right check): node 3E 4C 36 99, partner 51 7D EB 02
+16696963.64ns INFO     cocotb.tb                          data exchange with n = 24 that began at 16670.780 us (partner: frame with wrong bit 207, loss flag 0, wrong check): node 57 EE 15 4E 7F 42 DA 3C 55 AB AD 65 6D 19 F1 48 CB 34 AF 2B B1 F2 D2 DD 03 40 15, partner 09 A5 22 7E 58 8D 47 A0 3E 63 0C C4 19 14 A8 0C 24 24 AC D8 DC 02 23 F8 E4 1C B3
+16730880.70ns INFO     cocotb.tb                          data exchange with n = 1 that began at 16726.780 us (partner: right frame, loss flag 0, right check): node 28 5A 77 63, partner 1D 31 F6 E0
+16871580.00ns INFO     cocotb.regression                  test_inv_fm.one_wrong_bit passed
+16871580.00ns INFO     cocotb.regression                  running test_inv_fm.no_answer_or_a_late_one (7/12)
+                                                              R12, R13, R14: a silent partner, a frame of zeros, frames that come some bits late or stop before their end. After each a
+17831720.48ns INFO     cocotb.tb                          data exchange with n = 1 that began at 17827.620 us (partner: silent partner, loss flag 1, wrong check): node 0C 5C D2 BE, partner FF FF FF FF
+17921359.57ns INFO     cocotb.tb                          data exchange with n = 1 that began at 17917.260 us (partner: right frame, loss flag 0, right check): node 09 99 7E 44, partner 16 00 F2 8D
+18171239.79ns INFO     cocotb.tb                          data exchange with n = 24 that began at 18145.060 us (partner: silent partner, loss flag 1, wrong check): node 7D 2C E4 31 17 5B 4E 36 2D AA 6D CE 8F 7F F4 28 77 88 0C F0 83 3B 6D 37 BB 02 BC, partner FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+18238598.32ns INFO     cocotb.tb                          data exchange with n = 2 that began at 18233.540 us (partner: right frame, loss flag 0, right check): node 59 A5 13 E4 20, partner 7F 26 17 6F FC
+18297796.10ns INFO     cocotb.tb                          data exchange with n = 2 that began at 18292.740 us (partner: frame of zeros, loss flag 0, wrong check): node 4F 42 BF 9A D8, partner 00 00 00 00 00
+18365599.46ns INFO     cocotb.tb                          data exchange with n = 3 that began at 18359.580 us (partner: right frame, loss flag 0, right check): node 5A FF 04 F5 50 20, partner 2B 05 6D F7 C8 1C
+18408042.25ns INFO     cocotb.tb                          data exchange with n = 1 that began at 18403.940 us (partner: frame that comes 1 bits late, loss flag 1, wrong check): node 3F 63 3C 90, partner 9B EE 7E 7B
+18482437.06ns INFO     cocotb.tb                          data exchange with n = 2 that began at 18477.380 us (partner: right frame, loss flag 0, right check): node 6E 36 52 2A 4F, partner 47 46 5A 3B 4D
+18547597.32ns INFO     cocotb.tb                          data exchange with n = 3 that began at 18541.580 us (partner: frame that comes 8 bits late, loss flag 1, wrong check): node 3B BB 2D 3B 5D CD, partner FF 61 64 B4 85 BD
+18595157.66ns INFO     cocotb.tb                          data exchange with n = 1 that began at 18591.060 us (partner: right frame, loss flag 0, right check): node 6B 40 9C A9, partner 5E 87 1E E3
+18652876.93ns INFO     cocotb.tb                          data exchange with n = 2 that began at 18647.820 us (partner: frame that comes 13 bits late, loss flag 1, wrong check): node 66 23 04 8C 5D, partner FF F9 01 02 DD
+18732917.49ns INFO     cocotb.tb                          data exchange with n = 2 that began at 18727.860 us (partner: right frame, loss flag 0, right check): node 70 CC C3 F2 FA, partner 29 8C 6B B7 2A
+18792119.99ns INFO     cocotb.tb                          data exchange with n = 2 that began at 18787.060 us (partner: frame that stops after 1 bits, loss flag 0, wrong check): node 5D 15 F7 19 95, partner 7F FF FF FF FF
+18909798.79ns INFO     cocotb.tb                          data exchange with n = 3 that began at 18903.780 us (partner: right frame, loss flag 0, right check): node 5D 39 F6 F2 A7 E3, partner 79 61 CC F8 6E 9F
+18952278.40ns INFO     cocotb.tb                          data exchange with n = 1 that began at 18948.180 us (partner: frame that stops after 16 bits, loss flag 0, wrong check): node 4F D5 68 D9, partner 77 4B FF FF
+19041876.01ns INFO     cocotb.tb                          data exchange with n = 1 that began at 19037.780 us (partner: right frame, loss flag 0, right check): node 29 54 A7 01, partner 05 E9 62 8E
+19099603.09ns INFO     cocotb.tb                          data exchange with n = 2 that began at 19094.540 us (partner: frame that stops after 21 bits, loss flag 0, wrong check): node 42 D8 1D 9F CA, partner 5C 9B F7 FF FF
+19180917.84ns INFO     cocotb.tb                          data exchange with n = 3 that began at 19174.900 us (partner: right frame, loss flag 0, right check): node 3D 48 D2 E2 8B 15, partner 66 93 B9 41 88 38
+19247522.86ns INFO     cocotb.tb                          data exchange with n = 3 that began at 19241.500 us (partner: frame that stops after 44 bits, loss flag 0, wrong check): node 58 22 41 C1 B8 4D, partner 5B 06 B8 02 7D 1F
+19300919.31ns INFO     cocotb.tb                          data exchange with n = 2 that began at 19295.860 us (partner: right frame, loss flag 0, right check): node 56 75 5C 8E 70, partner 34 51 9F A2 40
+19449680.01ns INFO     cocotb.regression                  test_inv_fm.no_answer_or_a_late_one passed
+19449680.01ns INFO     cocotb.regression                  running test_inv_fm.loss_flag_in_data_exchanges (8/12)
+                                                              R25, R26, R11: loss flag 1 in right frames, also twice in a row and for the ends of n and of the start value, gives 0xE3
+20409824.02ns INFO     cocotb.tb                          data exchange with n = 1 that began at 20405.720 us (partner: right frame, loss flag 1, right check): node 60 18 7D D8, partner 80 00 74 A8
+20662056.15ns INFO     cocotb.tb                          data exchange with n = 24 that began at 20635.880 us (partner: right frame, loss flag 1, right check): node 22 8D 7F 9F C5 83 5F C6 FA A5 27 4F C5 B9 5E 47 BB 62 EE 0C 99 67 8B 8D 80 38 1A, partner FF FF BF 9C 2E CB 38 7E 8B CC F0 17 88 28 3B FC A2 CD D2 00 94 8B 70 D3 72 C5 80
+20835783.88ns INFO     cocotb.tb                          data exchange with n = 1 that began at 20831.680 us (partner: right frame, loss flag 1, right check): node 50 54 91 E2, partner FF FF AE 46
+20904296.01ns INFO     cocotb.tb                          data exchange with n = 3 that began at 20898.280 us (partner: right frame, loss flag 1, right check): node 48 CB 0F DB 6E 7D, partner 80 00 B6 FD 65 94
+20969940.79ns INFO     cocotb.tb                          data exchange with n = 2 that began at 20964.880 us (partner: right frame, loss flag 0, right check): node 4B B3 EB 61 D8, partner 12 48 54 20 B7
+21029144.87ns INFO     cocotb.tb                          data exchange with n = 2 that began at 21024.080 us (partner: frame with wrong bit 0, loss flag 1, wrong check): node 41 38 93 A9 DC, partner D7 DE DF 34 0D
+21065423.67ns INFO     cocotb.tb                          data exchange with n = 1 that began at 21061.320 us (partner: right frame, loss flag 0, right check): node 2C DD 8C 82, partner 60 7E 58 37
+21123141.66ns INFO     cocotb.tb                          data exchange with n = 2 that began at 21118.080 us (partner: frame with wrong bit 12, loss flag 1, wrong check): node 29 22 5F 23 77, partner E5 79 F1 B6 CB
+21159379.78ns INFO     cocotb.tb                          data exchange with n = 1 that began at 21155.280 us (partner: right frame, loss flag 1, right check): node 61 65 C4 7B, partner CC CF A2 20
+21219581.52ns INFO     cocotb.tb                          data exchange with n = 2 that began at 21214.520 us (partner: frame with wrong bit 30, loss flag 1, wrong check): node 68 FC A7 BF 31, partner D7 81 F8 DE EB
+21255820.95ns INFO     cocotb.tb                          data exchange with n = 1 that began at 21251.720 us (partner: right frame, loss flag 0, right check): node 14 84 FC E4, partner 72 30 34 F8
+21313538.35ns INFO     cocotb.tb                          data exchange with n = 2 that began at 21308.480 us (partner: frame with wrong bit 39, loss flag 1, wrong check): node 1B 45 27 A0 8A, partner 91 E9 B0 E2 0F
+21349824.18ns INFO     cocotb.tb                          data exchange with n = 1 that began at 21345.720 us (partner: right frame, loss flag 1, right check): node 26 06 B5 9A, partner DC 33 F6 DC
+21487280.01ns INFO     cocotb.regression                  test_inv_fm.loss_flag_in_data_exchanges passed
+21487280.01ns INFO     cocotb.regression                  running test_inv_fm.shortest_gap (9/12)
+                                                              R5: the last byte of a command comes 1 to 19 us after the end of the exchange before, when a node that is quick with a
+22525740.75ns INFO     cocotb.tb                          data exchange with n = 8 that began at 22514.920 us (partner: silent partner, loss flag 1, wrong check): node 3C EE D2 C9 9A F9 BD C5 46 B0 E7, partner FF FF FF FF FF FF FF FF FF FF FF
+22557144.47ns INFO     cocotb.tb                          data exchange with n = 1 that began at 22553.040 us (partner: right frame, loss flag 0, right check): node 1C 67 22 59, partner 21 E6 63 07
+22674136.01ns INFO     cocotb.tb                          data exchange with n = 8 that began at 22663.320 us (partner: right frame, loss flag 0, right check): node 60 FA 0A 7A 89 1D 4D 7B AB D7 AB, partner 62 37 F0 FB 28 B6 D6 93 74 88 3B
+22750983.52ns INFO     cocotb.tb                          data exchange with n = 1 that began at 22746.880 us (partner: right frame, loss flag 0, right check): node 23 9E BC AD, partner 06 02 75 A3
+22871297.74ns INFO     cocotb.tb                          data exchange with n = 8 that began at 22860.480 us (partner: silent partner, loss flag 1, wrong check): node 31 31 26 6A BD FB FA 22 AD E5 D1, partner FF FF FF FF FF FF FF FF FF FF FF
+22902701.33ns INFO     cocotb.tb                          data exchange with n = 1 that began at 22898.600 us (partner: right frame, loss flag 0, right check): node 25 36 65 2A, partner 2C 2C 4D 6F
+23023862.10ns INFO     cocotb.tb                          data exchange with n = 8 that began at 23013.040 us (partner: right frame, loss flag 0, right check): node 66 F4 DB 53 A6 30 0B D4 73 3E 11, partner 0D DE 91 F1 0E 9B 79 27 C1 98 21
+23108863.00ns INFO     cocotb.tb                          data exchange with n = 1 that began at 23104.760 us (partner: right frame, loss flag 0, right check): node 04 B3 6C 18, partner 61 02 6A 9F
+23229179.53ns INFO     cocotb.tb                          data exchange with n = 8 that began at 23218.360 us (partner: silent partner, loss flag 1, wrong check): node 58 98 2C A0 7F 1E C2 39 1C E9 7F, partner FF FF FF FF FF FF FF FF FF FF FF
+23260577.56ns INFO     cocotb.tb                          data exchange with n = 1 that began at 23256.480 us (partner: right frame, loss flag 0, right check): node 10 F7 5E 1A, partner 6C CD AF A2
+23406880.01ns INFO     cocotb.tb                          last bytes came after the end before (us): 6.8, 6.8, 11.0, 15.0, 19.0
+23406880.01ns INFO     cocotb.regression                  test_inv_fm.shortest_gap passed
+23406880.01ns INFO     cocotb.regression                  running test_inv_fm.missing_signs_of_life (10/12)
+                                                              R17, R18, R20 to R26 in one row of 14 signs of life. From the start of the node on three are missing, with a wrong data
+25271784.83ns INFO     cocotb.tb                          sign of life that began at 25268.640 us (partner: silent partner, loss flag 1, wrong check): node 00 00 3C, partner FF FF FF
+26285936.51ns INFO     cocotb.tb                          sign of life that began at 26282.800 us (partner: frame with wrong bit 0, loss flag 1, wrong check): node 00 00 3C, partner ED CB 65
+26316223.70ns INFO     cocotb.tb                          data exchange with n = 1 that began at 26312.120 us (partner: frame with wrong bit 20, loss flag 0, wrong check): node 76 6B 85 4C, partner 7B 89 F8 9D
+27330379.55ns INFO     cocotb.tb                          sign of life that began at 27327.240 us (partner: frame that comes 1 bits late, loss flag 1, wrong check): node 00 00 3C, partner FE E2 A3
+28344542.19ns INFO     cocotb.tb                          sign of life that began at 28341.400 us (partner: silent partner, loss flag 1, wrong check): node 00 00 3C, partner FF FF FF
+29358701.65ns INFO     cocotb.tb                          sign of life that began at 29355.560 us (partner: frame of zeros, loss flag 0, wrong check): node 00 00 3C, partner 00 00 00
+30372858.42ns INFO     cocotb.tb                          sign of life that began at 30369.720 us (partner: frame with wrong bit 23, loss flag 0, wrong check): node 00 00 3C, partner 08 CE D6
+31387016.01ns INFO     cocotb.tb                          sign of life that began at 31383.880 us (partner: right frame, loss flag 1, right check): node 00 00 3C, partner FD 76 8B
+32401178.98ns INFO     cocotb.tb                          sign of life that began at 32398.040 us (partner: frame that stops after 12 bits, loss flag 1, wrong check): node 00 00 3C, partner D3 EF FF
+33415339.59ns INFO     cocotb.tb                          sign of life that began at 33412.200 us (partner: frame with wrong bit 9, loss flag 0, wrong check): node 00 00 3C, partner 13 3A CC
+34429498.46ns INFO     cocotb.tb                          sign of life that began at 34426.360 us (partner: silent partner, loss flag 1, wrong check): node 00 00 3C, partner FF FF FF
+34459856.01ns INFO     cocotb.tb                          data exchange with n = 1 that began at 34455.760 us (partner: silent partner, loss flag 1, wrong check): node 6B 9F C1 81, partner FF FF FF FF
+35474017.48ns INFO     cocotb.tb                          sign of life that began at 35470.880 us (partner: right frame, loss flag 0, right check): node 00 00 3C, partner 00 00 3C
+36488181.28ns INFO     cocotb.tb                          sign of life that began at 36485.040 us (partner: frame that stops after 16 bits, loss flag 0, wrong check): node 00 00 3C, partner 5A E6 FF
+37502341.47ns INFO     cocotb.tb                          sign of life that began at 37499.200 us (partner: frame with wrong bit 2, loss flag 1, wrong check): node 00 00 3C, partner C1 B0 3E
+38850901.48ns INFO     cocotb.tb                          data exchange with n = 24 that began at 38824.720 us (partner: right frame, loss flag 1, right check): node 3E D7 DB FF 6A 87 DE 3E C2 E4 61 7A 19 E5 8C E6 E8 0C C7 5E 34 33 22 6E 9C 8F 1B, partner EB D7 46 28 8A 62 2B C1 29 B2 D5 BD 06 61 62 88 9E D4 C5 02 F6 4E 27 3E 45 4F E0
+39865061.05ns INFO     cocotb.tb                          sign of life that began at 39861.920 us (partner: frame that comes 1 bits late, loss flag 1, wrong check): node 00 00 3C, partner A3 29 28
+39988680.01ns INFO     cocotb.regression                  test_inv_fm.missing_signs_of_life passed
+39988680.01ns INFO     cocotb.regression                  running test_inv_fm.command_stops_after_its_first_byte (11/12)
+                                                              R19: 5000 us between the first and the second byte of a command without a sign of life, then its exchange. The partner has
+45954738.16ns INFO     cocotb.tb                          data exchange with n = 2 that began at 45949.680 us (partner: right frame, loss flag 1, right check): node 73 AB 00 B9 86, partner B0 9D 3F C8 45
+46105860.01ns INFO     cocotb.regression                  test_inv_fm.command_stops_after_its_first_byte passed
+46105860.01ns INFO     cocotb.regression                  running test_inv_fm.slow_computer (12/12)
+                                                              R27, R16: the computer takes no report byte for about 1900 us. First the 26 bytes of one exchange wait so long that a sign
+47276280.01ns INFO     cocotb.tb                          data exchange with n = 24 that began at 47250.100 us (partner: right frame, loss flag 1, right check): node 62 B6 DA 1E 25 75 40 05 05 84 2A 8B 0D 0C 6C B4 6D 73 E1 74 21 9C EE 76 C1 BF 8F, partner F9 7D 7B 49 FA 46 D9 27 5B 29 0E 81 67 41 58 8D 0A E6 A0 F4 A8 31 DE AD 9E 9E 6D
+49419476.01ns INFO     cocotb.tb                          data exchange with n = 24 that began at 49393.300 us (partner: right frame, loss flag 0, right check): node 6E F8 43 CB 0B CD 0A F9 98 14 B5 20 C9 7B 4F F7 96 89 B1 AE 1E A6 DE 2B 15 2C 1F, partner 46 CB 72 27 FD 3E DF BA 71 B5 F2 DC 39 D0 92 4C 02 17 56 2F 9C DC 21 18 0B 90 96
+49803437.97ns INFO     cocotb.tb                          data exchange with n = 24 that began at 49777.260 us (partner: right frame, loss flag 0, right check): node 41 43 96 F9 C1 FF 59 4A 57 58 39 7A 00 74 99 0B 06 FD EF 8A FE 92 F1 F8 A6 CD C7, partner 07 4C 0F 94 79 F5 1A 17 D4 2C C3 C3 6A 7F 8E 76 82 BB F5 01 58 4B F0 14 B5 67 E8
+49974716.01ns INFO     cocotb.tb                          data exchange with n = 1 that began at 49970.620 us (partner: silent partner, loss flag 1, wrong check): node 6A 5C F1 9B, partner FF FF FF FF
+50050436.79ns INFO     cocotb.tb                          data exchange with n = 5 that began at 50042.500 us (partner: right frame, loss flag 0, right check): node 4F E6 F9 0E 98 75 1A 74, partner 45 4C 71 A7 7B 00 73 BE
+50159120.61ns INFO     cocotb.tb                          data exchange with n = 3 that began at 50153.100 us (partner: right frame, loss flag 0, right check): node 17 2D 04 F1 73 3D, partner 4F FE 00 A0 75 37
+50193120.42ns INFO     cocotb.tb                          data exchange with n = 1 that began at 50189.020 us (partner: silent partner, loss flag 1, wrong check): node 2D 01 E1 91, partner FF FF FF FF
+50336078.32ns INFO     cocotb.tb                          data exchange with n = 3 that began at 50330.060 us (partner: right frame, loss flag 0, right check): node 71 95 EC 41 6D 9F, partner 7C 41 A3 9E 2F 8C
+50370236.05ns INFO     cocotb.tb                          data exchange with n = 1 that began at 50366.140 us (partner: right frame, loss flag 1, right check): node 3D 04 93 99, partner DB 13 13 18
+50577060.01ns INFO     cocotb.regression                  test_inv_fm.slow_computer passed
+50577060.01ns INFO     cocotb.regression                  ********************************************************************************************************
+                                                          ** TEST                                            STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ********************************************************************************************************
+                                                          ** test_inv_fm.example_1_data_exchange              PASS     1134380.00          14.98      75728.60  **
+                                                          ** test_inv_fm.example_2_sign_of_life               PASS     2000000.00          28.12      71120.22  **
+                                                          ** test_inv_fm.every_n_with_random_contents         PASS     6214200.00         110.47      56253.54  **
+                                                          ** test_inv_fm.start_values                         PASS     2399800.00          35.22      68140.64  **
+                                                          ** test_inv_fm.delays_of_dp                         PASS     2429400.00          41.20      58962.75  **
+                                                          ** test_inv_fm.one_wrong_bit                        PASS     2693800.00          46.69      57693.10  **
+                                                          ** test_inv_fm.no_answer_or_a_late_one              PASS     2578100.00          42.30      60945.24  **
+                                                          ** test_inv_fm.loss_flag_in_data_exchanges          PASS     2037600.00          27.16      75034.99  **
+                                                          ** test_inv_fm.shortest_gap                         PASS     1919600.00          27.20      70584.13  **
+                                                          ** test_inv_fm.missing_signs_of_life                PASS    16581800.00         268.60      61733.45  **
+                                                          ** test_inv_fm.command_stops_after_its_first_byte   PASS     6117180.00          85.21      71788.31  **
+                                                          ** test_inv_fm.slow_computer                        PASS     4471200.00          57.02      78417.04  **
+                                                          ********************************************************************************************************
+                                                          ** TESTS=12 PASS=12 FAIL=0 SKIP=0                           50577060.01         784.19      64495.94  **
+                                                          ********************************************************************************************************
+make[1]: 디렉터리 '<temporary folder>' 나감

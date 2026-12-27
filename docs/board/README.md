@@ -9,8 +9,12 @@ Here the chip runs in an FPGA at its 50 MHz, joined to hardware that was not mad
 | [Another I2C host, over real wires](#another-i2c-host-over-real-wires) | the I2C controller of the STM32G474 | 2,880 searches: 2,863 within one step of the host's own sweep, the other 17 within two |
 | [CAN, where the other side needs no program](#on-can-the-other-side-needs-no-program) | the CAN controller built into the Zynq chip, run by its maker's driver | 7,200 searches, each within 56 ns of the read moment set in the controller |
 | [An SD card, with no program of ours on the host](#an-sd-card-with-no-program-of-ours-on-the-host) | an STM32G474 running Zephyr's SD driver, FAT and file shell, unchanged | from the blocks that the driver read again, at 0.664, 1.328 and 2.656 MHz: both ends within 1 clock (20 ns) of those found with our own host program; every byte of the files right |
+| [A debugger that fails, and works after the chip has searched](#a-debugger-that-fails-and-works-after-the-chip-has-searched) | ARM's probe firmware on the STM32G474 and OpenOCD on the PC, both unchanged, over JTAG | at 1.70 MHz 0 of 100 starts right with our ordinary program, 100 of 100 after a search |
+| [A debugger, with no program of ours behind it](#a-debugger-with-no-program-of-ours-behind-it) | ARM's probe firmware on the STM32G474 and OpenOCD on the PC, both unchanged | 300 searches at 3 clock speeds: both ends within 59 ns of the moments that the probe's own timers measured |
 | [A device that sets its reply to its host](../../evidence/board_selftune_c16c4d8b_20261226/README.md) | the SPI unit of the STM32G474; during the search our program there sends back what it read | the program that waits for the falling clock edge was right at 1.125 MHz, not always right at 2.25 MHz and wrong at 3.0 and 4.5 MHz; the one that measured its host first was right at 1.125, 2.25, 3.0, 4.5, 5.0 and 5.5 MHz, 202,000 reads each at 1.125, 2.25 and 3.0 MHz and 2,000 at the others |
+| [The same host, reading at the other clock edge](#the-same-host-reading-at-the-other-clock-edge) | the SPI unit of the STM32G474, set to read at the rising or at the falling clock edge | wrong reads, searching first: none of 1,236,000; with the fixed setting of the run above: none of 12,000 at the rising edge, all 12,000 at the falling edge |
 | [When a UART receiver reads a bit](#when-a-uart-receiver-reads-a-bit) | the UART of the STM32G474, and the FT4232H USB serial converter of the FPGA board | STM32G474: 320 reads, an early and a late end of each, all within 40 ns of its manual's place; FT4232H, whose data sheet does not say: sample 5 of 10 in a bit decides |
+| [A debugger that is not ours](../../evidence/board_dap_c16c4d8b_20261227/README.md) | ARM's CMSIS-DAP probe code on the STM32G474 and OpenOCD on the PC, both unchanged; the chip is the device that they debug | SWD: 100,005 transfers and 100 connections, none wrong. JTAG: 60,056 scans and 60 connections, none wrong. 6 of 6 planted mistakes noticed |
 | [Judged by hardware that is not ours](#judged-by-hardware-that-is-not-ours) | the serial, CAN, I2C, SPI, CRC and timer units of the STM32G474 | eleven protocols, nine of them in both directions, 55 settings: the units found no error; in 22 control runs they noticed what was wrong on purpose |
 | [Two protocols that the chip only received](#two-protocols-that-the-chip-only-received) | the trace unit and the SAI audio unit of the STM32G474, which send | SWO and I2S, 14 settings: no error; in 7 control runs the error showed |
 | [Protocols from the lottery, and PS/2](#protocols-from-the-lottery-and-ps2) | the UART, SPI, timer and DMA units of the STM32G474, and public code run unchanged on it or on the PC | M-Bus, SeaTalk 1, DS1302, HDQ, PlayStation pad and PS/2: every row passed; every control noticed |
@@ -132,6 +136,94 @@ Offsets are chip clocks of 20 ns from the falling clock edge; negative is before
 
 Tuning, on the host's side, the moment at which a host reads a card is known (TI's application report SPRACT9; a thread of the Parallax forums). We did not find an example of a device that finds it. Evidence: [`evidence/board_sdcard_c16c4d8b_20261226`](../../evidence/board_sdcard_c16c4d8b_20261226/summary.md).
 
+## A debugger, with no program of ours behind it
+
+![The chip's data wire over two clock cycles, for seven replies. The probe must read 1 at the first red line and 0 at the second. While the wire falls before the first reading, OpenOCD asks again. When it falls just behind that reading, OpenOCD goes on: the early end. Then the wire falls after the second reading and moves earlier until OpenOCD goes on again: the late end. From then on the chip changes its data in the middle.](../../evidence/board_dapfind_c16c4d8b_20261227/swd_search.png)
+
+*The reply begins with 1, 0. The chip moves the fall between the two bits until OpenOCD goes on. Not to scale; a search needs more tries than the picture shows.*
+
+On 2026-12-27 the chip, in an FPGA, played the debug port of an ARM microcontroller (SWD). The probe was an STM32G474 with ARM's own firmware (CMSIS-DAP 2.1.2), and OpenOCD ran on the PC; neither was changed. OpenOCD first asks for an identification number. After a wrong reply it asks again, and after a right one it goes on. The chip had no other sign. A hash chose the clock of every search, and nobody told it to the chip.
+
+| Clock | Searches right | The probe reads the first bit | The chip's early end | The probe reads the second bit | The chip's late end |
+|---|---|---|---|---|---|
+| 0.28 MHz | 113 of 113 | 1,649 ns after the clock falls | -11 to +29 ns from it | 1,649 ns after the clock falls | -31 to +9 ns from it |
+| 0.53 MHz | 93 of 93 | 816 ns after the clock falls | -18 to +22 ns from it | 816 ns after the clock falls | -18 to +2 ns from it |
+| 0.82 MHz | 94 of 94 | 483 ns after the clock falls | -5 to +35 ns from it | 483 ns after the clock falls | -25 to +15 ns from it |
+
+**How the true moments are known.** The chip was silent, and a timer of the probe's microcontroller pulled the data wire low, 7 ns later each time, while ARM's code read. What the code returned told which bit it had read before the fall. So the chip had no part in it.
+
+**The controls.** 53 of 53 searches with a planted mistake were judged wrong: a chip that does not search, a chip that takes a wrong reply for a right one, and a clock that did not change when the list said so.
+
+**What it does not show.** One probe firmware, one program on the PC, one set of wires. The host has to ask again after a wrong reply. Only a change from 1 to 0 was moved. The chip is the submitted design in an FPGA, not silicon. The rows, the rules and the files were time-stamped before the run.
+
+Evidence: [`evidence/board_dapfind_c16c4d8b_20261227`](../../evidence/board_dapfind_c16c4d8b_20261227/summary.md).
+
+## A debugger that fails, and works after the chip has searched
+
+![The chip's data wire over two clock cycles, for six cases. The probe must read 1 at the first red line and 0 at the second. At first the wire falls after the second reading, and OpenOCD sends one more reset. At each new start the wire falls 40 ns earlier. When it falls before the second reading, OpenOCD goes on: the late end. When it falls before the first reading, the extra reset comes again: the early end was the case before. From then on the chip changes its data in the middle.](../../evidence/board_dapjfind_c16c4d8b_20261227/jtag_search.png)
+
+*The chip moves the change of its data until it has seen both ends. Not to scale; a search needs more tries than the picture shows.*
+
+On 2026-12-27 the chip, in an FPGA, was the device on the JTAG port of a debug probe. The probe was an STM32G474 with ARM's own firmware (CMSIS-DAP 2.1.2), and OpenOCD ran on the PC; neither was changed. Our ordinary program puts each bit out after the falling edge of the clock, as the JTAG standard says. At 1.70 MHz that is too late on this bench: the probe reads before a 1 has arrived, and OpenOCD believes in a second device that does not exist.
+
+| The chip's program | Clock | Starts of OpenOCD right | Commands to ARM's code answered right |
+|---|---|---|---|
+| the ordinary program | 1.70 MHz | 0 of 100 | 3 of 106 |
+| the ordinary program | 1.14 MHz | 100 of 100 | 101 of 101 |
+| the program with the search, after its search | 1.70 MHz | 100 of 100 | 87 of 87 |
+| the program with the search, after its search | 1.14 MHz | 100 of 100 | 111 of 111 |
+| the same program without a search, always as early as it can be | 1.70 MHz | 50 of 50 | 53 of 53 |
+| the same program without a search, always as early as it can be | 1.14 MHz | 50 of 50 | 49 of 49 |
+
+What OpenOCD printed at 1.70 MHz with the ordinary program:
+
+```
+Info : JTAG tap: chip.tap tap/device found: 0x03000067 (mfg: 0x033 (IDT), part: 0x3000, ver: 0x0)
+Error: JTAG tap: chip.tap  expected 1 of 1: 0x4ba00477 (mfg: 0x23b (ARM Ltd), part: 0xba00, ver: 0x4)
+Error: Trying to use configured scan chain anyway...
+Error: auto0.tap: IR capture error; saw 0x0002 not 0x0001
+```
+
+and after a search:
+
+```
+Info : JTAG tap: chip.tap tap/device found: 0x4ba00477 (mfg: 0x23b (ARM Ltd), part: 0xba00, ver: 0x4)
+```
+
+**The only sign that the chip has.** At each start OpenOCD checks the chain with a short scan. If it goes wrong, OpenOCD sends one more reset. The chip puts its data out 40 ns earlier at each new start and watches for this reset. Nobody tells it the clock or what is on the other side.
+
+**How the true ends are known.** We set each place by hand, and ARM's code said what it read there. Places are counted in steps of 40 ns:
+
+| Clock | Searches right | Starts of OpenOCD for a search | ARM's code reads right at the places | The chip's early end | The chip's late end |
+|---|---|---|---|---|---|
+| 1.70 MHz | 11 of 11 | 15 to 17 | 2 to 15 | 2 to 3 | 14 to 15 |
+| 1.14 MHz | 10 of 10 | 22 to 23 | 6 to 26 | 6 to 7 | 25 to 26 |
+
+**The controls.** After a search with a planted mistake nothing may work: 0 of 20 connections right with the two answers exchanged and 0 of 20 connections right with every answer taken as a refusal.
+
+**What it does not show.** That a search is needed: as the third program shows, a fixed early setting works here too, if somebody knows that it is right. Early data leave the rule of the JTAG standard on purpose. One probe firmware, one program on the PC, one set of wires. The chip is the submitted design in an FPGA, not silicon. The rows, the rules and the files were time-stamped before the run.
+
+Evidence: [`evidence/board_dapjfind_c16c4d8b_20261227`](../../evidence/board_dapjfind_c16c4d8b_20261227/summary.md).
+
+## The same host, reading at the other clock edge
+
+SPI hosts differ: some read a bit when the clock rises, others half a bit later, when it falls. We switched the microcontroller between the two at six clocks, 1.125 to 5.5 MHz, and did not tell the chip. In the run before, one fixed setting, "change the reply 4 clocks (80 ns) before the clock falls", would have been right at every clock. Here that setting runs beside the program that searches first.
+
+| Clock | Window, host reads at the rise | Window, host reads at the fall | Fixed setting, rise: wrong reads | Fixed setting, fall: wrong reads | Searches first, rise: wrong reads | Searches first, fall: wrong reads |
+|---|---|---|---:|---:|---:|---:|
+| 1.125 MHz | -24 to +16 | -1 to +37 | 0 of 2,000 | 2,000 of 2,000 | 0 of 202,000 | 0 of 202,000 |
+| 2.25 MHz | -13 to +5 | -1 to +15 | 0 of 2,000 | 2,000 of 2,000 | 0 of 2,000 | 0 of 2,000 |
+| 3.0 MHz | -10 to +3 | -2 to +9 | 0 of 2,000 | 2,000 of 2,000 | 0 of 202,000 | 0 of 202,000 |
+| 4.5 MHz | -7 to -1 | -1 to +4 | 0 of 2,000 | 2,000 of 2,000 | 0 of 202,000 | 0 of 202,000 |
+| 5.0 MHz | -8 to -1 | -2 to +2 | 0 of 2,000 | 2,000 of 2,000 | 0 of 2,000 | 0 of 2,000 |
+| 5.5 MHz | -6 to -2 | -1 to +2 | 0 of 2,000 | 2,000 of 2,000 | 0 of 2,000 | 0 of 2,000 |
+
+A window is the range in which the reply may change and is still read right, in clocks of 20 ns after the falling clock edge.
+
+Then 60 rounds with one load of the chip: a hash picked the edge and the clock for each round, and the commands to the chip were always the same. Wrong reads: none of 12,000.
+
+Counted from the records, no single setting lies inside all twelve windows; it misses by 1 clock (20 ns): the latest window begins at -1, the earliest ends at -2. So the run shows that the setting for the first host does not carry over to the second, not that a search is the only way. The host has to start each search with a command and send back what it read ([record](../../evidence/board_spi_phase_c16c4d8b_20261227/README.md)).
+
 ## When a UART receiver reads a bit
 
 ![One bit of a UART line, from its start (0) to its end (1), and where in it the receiver reads. Top, the STM32G474: for each setting a bar where the chip found the read, inside a dashed box where the manual puts it. Bottom, the FT4232H converter: a bar for each speed; its data sheet does not say where it reads.](fig_uart_moment.png)
@@ -236,7 +328,7 @@ Twelve protocols were [put together by a public random number](../../heldout/inv
 | [`inv_ds`](../../heldout/invented/inv_ds/spec.md) | data and strobe, a pair each way | 500 of 500 | 110 of 110 | 62,316, none outside |
 | [`inv_fd`](../../heldout/invented/inv_fd/spec.md) | a clock, a select and a data wire each way | 500 of 500 | 100 of 100 | 4,815, none outside |
 
-A mistake on purpose is, for example, a wrong check sum, a missing answer or a wrong length. In 20 more runs the chip got a program with a planted error; the judge noticed each. 35 of the 36 lists of exchanges also ran in a simulation of the chip, with the same programs. The 16 without a planted error came out the same; in two of the 19 with one, the number of right exchanges was slightly different ([table](../../evidence/board_invented_c16c4d8b_20261227/simulation/board_against_simulation.tsv)).
+A mistake on purpose is, for example, a wrong check sum, a missing answer or a wrong length. In 20 more runs the chip got a program with a planted error; the judge noticed each. All 36 lists of exchanges also ran in a simulation of the chip, with the same programs. The 16 without a planted error came out the same; in three of the 20 with one, the number of right exchanges was slightly different ([table](../../evidence/board_invented_c16c4d8b_20261227/simulation/board_against_simulation.tsv)).
 
 ![Vivado's logic analyzer shows the two wires of Slowtail, one of the twelve protocols that did not exist. The microcontroller asks with the letters J a n e, and the chip answers with S t r e e t. Each frame also carries the time since the last reset, 3.0 seconds, and a check.](vivado_v4_slowtail.png)
 
@@ -288,8 +380,10 @@ Bit `c16c4d8b`, with the four wires of [the runs with this microcontroller](#jud
 | ![Vivado recording of the same SPI transfer after the search: the chip's data change 60 ns before the falling clock edge, and the microcontroller reads them right](vivado_v4_spi_tuned.png) | **After the search** the chip knows when it is read, and its data change 60 ns before that edge. `C9 F6 F1 1C` comes back as it was written, and so do the other 4 replies. | [`spi_tuned.vcd`](../../evidence/board_recordings_c16c4d8b_20261227/spi_tuned.vcd) | [run](../../evidence/board_selftune_c16c4d8b_20261226) |
 | ![Vivado recording of an SD card read over SPI: the first bytes of the block that the chip sends, which spell HELLO](vivado_v4_sd.png) | **SD card**: the microcontroller's driver asks for block 65, and the chip answers as the card: `HELLO`. | [`sd.vcd`](../../evidence/board_recordings_c16c4d8b_20261227/sd.vcd) | [run](../../evidence/board_sdcard_c16c4d8b_20261226) |
 | ![Vivado recording of the start of a CAN frame, with the identifier, the length and the first bytes that sigrok reads](vivado_v4_can.png) | **CAN**, 500 kbit/s: a frame from the microcontroller; the chip acknowledges it. | [`can.vcd`](../../evidence/board_recordings_c16c4d8b_20261227/can.vcd) | [run](../../evidence/board_g474_units_c16c4d8b_20261226) |
+| ![Vivado recording of the two SWD wires, clock and data. Below them what they say: the debugger asks A5, the chip answers OK and 0BB11477](vivado_v4_swd.png) | **SWD**, 538 kHz: ARM's CMSIS-DAP code on the microcontroller reads the ID of the chip, its debug target. sigrok calls the request `IDCODE`; its eight bits are `A5`. | [`swd.vcd`](../../evidence/board_recordings_dap_c16c4d8b_20261227/swd.vcd) | [run](../../evidence/board_dap_c16c4d8b_20261227/README.md) |
+| ![Vivado recording of the four JTAG wires. Below them what they say: the debugger resets the chip's test port, and the chip sends 4BA00477](vivado_v4_jtag.png) | **JTAG**, 1.1 MHz: the same code resets the test port of the chip and shifts out its 32-bit `IDCODE`, the lowest bit first. | [`jtag.vcd`](../../evidence/board_recordings_dap_c16c4d8b_20261227/jtag.vcd) | [run](../../evidence/board_dap_c16c4d8b_20261227/README.md) |
 
-[A script](src/make_vivado_waves.py) added the rows with the bytes of sigrok to [the unchanged screens](src/vivado_v4). Everything else is Vivado's.
+[A script](src/make_vivado_waves.py) added the rows with the bytes of sigrok to [the unchanged screens](src/vivado_v4). For SWD and JTAG it was [another one](src/make_dap_wave.py). Everything else is Vivado's.
 
 ## Setups and screens of earlier versions
 

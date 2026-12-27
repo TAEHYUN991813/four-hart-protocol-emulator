@@ -1,0 +1,577 @@
+; OpenOCD 의 접속이 되는지 안 되는지만 보고, 호스트가 TDO 를 읽는 때를 찾아 TDO 를 바꾸는 때를 스스로 정하는 JTAG TAP 대상
+; Made by jtag_search/make_jfind.py after firmware/jtag_tap.pe: the same TAP (16 states, 4-bit IR, IDCODE, BYPASS, 8-bit USER register,
+; Exit1/Pause/Exit2 entered with call). Pins: P0=TCK, P1=TDO, P2=TDI, P3=TMS. Run with one hart.
+; What is new: when TDO changes. IEEE 1149.1 lets TDO change after the falling edge of TCK. A host cannot see when TDO changes, as
+; long as each bit is there when it reads it. In every shift loop here the next bit goes out at the falling edge or when the
+; timer ends, whichever comes first. The timer starts with the falling edge before, so J_K sets the place: 255 has the timing of the
+; ordinary TAP, a small J_K puts the next bit out right behind the rising edge, four ticks (160 ns) after TDI and TMS have been seen.
+; With any J_K the pin is driven again right behind the rising edge when a scan goes on after Pause; the ordinary TAP waits for the fall.
+; The search. OpenOCD begins each start with a reset, a data scan, a reset and an instruction scan, the check scan. The check scan
+; must come back as 1,0,0,0 and then what the host sent. If it does, OpenOCD goes on with an ordinary scan; if not, it sends one more
+; reset. So each start is one answer. The chip moves the bits of the check scan: J_P is the number of ticks (40 ns) from the falling
+; edge in front of the host's reading of one bit to the change to the next bit. The first J_P is 160 ns before the rising edge at
+; which the next bit is due, and it gets one tick smaller after each answer. The first place that the host takes is the late end of
+; the window, the last one before a refusal is the early end. Then J_K is set to the middle of the two, for all scans. All
+; instruction bits are known three clock cycles ahead, so the check scan can also be too early.
+.equ TCK, 0
+.equ TDO, 1
+.equ TDI, 2
+.equ TMS, 3
+.equ IDC, 0x10            ; IDCODE, 4 bytes LSB first, written by the host before the run
+.equ IRV_CAP, 0x10        ; Capture-IR value 0001 in bits 7..4
+.equ IRV_IDCODE, 0x10
+.equ IRV_USER, 0x20
+; Frame buffer: the host may write and read these while the program runs
+.equ J_FIND, 0x40         ; 1: search; 0: off or done
+.equ J_K, 0x41            ; all scans: the next bit goes out J_K + 2 ticks after the falling edge
+.equ J_P, 0x42            ; the place that the check scan tries (0: not started)
+.equ J_SEL, 0x43          ; check scan: 0 like all scans, 1 right behind the falling edge, 2 counted from it, 3 by the timer
+.equ J_M, 0x44            ; the count for it: J_P - J_SEL + 1
+.equ J_ST, 0x45           ; what the host did: 1 reset, 2 data scan, 3 reset, 4 check scan, 5 one more scan (accepted)
+.equ J_LATE, 0x46         ; the two ends of the window
+.equ J_EARLY, 0x47
+.equ J_RL, 0x48           ; timer at the end of a low phase of TCK, and of a whole period
+.equ J_RT, 0x49
+.equ TR, 0x50             ; tables: the next J_ST after a reset, a data scan, an instruction scan
+.equ TD, 0x56
+.equ TI, 0x5C
+.equ CL, 7                ; low phase + 5 = CL - J_RL
+.equ CP, 255              ; first place = period + low phase - 4 = CP - (J_RL + J_RT)
+
+        rel TDO
+        ld r0, IDC
+        ldi r1, 1
+        or r0, r1
+        st r0, IDC              ; IDCODE bit 0 is 1
+
+; Test-Logic-Reset, left with IDCODE selected. The timer measures TCK. No edge for 255 ticks (10 us): the host pauses, and the
+; chip looks at what the host did with its last answer.
+tlr:    tset 255
+tl1:    waitp.to TCK, 0
+        jz pause
+        tgetl r2
+tl2:    tset 255
+        waitp TCK, 1
+        tgetl r1
+        shin.lsb r4, TMS
+        jz rti_id
+        st r1, J_RL
+        st r2, J_RT
+        jmp tl1
+
+pause:  ld r3, J_ST
+        mov r1, r3
+        addi r1, TR
+        ld r1, [r1]
+        st r1, J_ST
+        ld r0, J_FIND
+        cmpi r0, 1
+        jnz pw
+        ld r0, J_P
+        cmpi r0, 0
+        jz begin
+        cmpi r3, 4
+        jc pw                   ; no check scan since the last reset but one
+        ld r5, J_LATE
+        jz refd                 ; 4: a reset directly after the check scan
+        cmpi r5, 0              ; 5: accepted
+        jnz go
+        st r0, J_LATE           ; the first accepted place
+go:     addi r0, 255            ; one tick earlier
+        cmpi r0, 1
+        jc fin                  ; the program cannot be earlier than 1
+put:    st r0, J_P
+        ld r1, J_RL
+        ldi r2, CL
+        sub r2, r1              ; low phase + 5
+        ldi r1, 2
+        cmp r0, r2
+        jc p1
+        ldi r1, 3
+p1:     cmpi r0, 1
+        jnz p2
+        ldi r1, 1
+p2:     st r1, J_SEL
+        sub r0, r1
+        addi r0, 1
+        st r0, J_M
+        jmp pw
+begin:  ld r1, J_RL
+        cmpi r1, 0
+        jz pw                   ; TCK has not run yet
+        ld r2, J_RT
+        add r2, r1
+        ldi r0, CP
+        sub r0, r2
+        jmp put
+refd:   cmpi r5, 0
+        jz go                   ; refused in front of the late end
+fin:    addi r0, 1              ; the last accepted place
+        st r0, J_EARLY
+        ldi r1, 255             ; nothing accepted: the ordinary TAP
+        cmpi r5, 0
+        jz f1
+        mov r1, r0
+        add r1, r5
+        shr r1
+        addi r1, 254            ; middle - 2
+f1:     st r1, J_K
+        ldi r1, 0
+        st r1, J_SEL
+        st r1, J_FIND
+pw:     waitp TCK, 0
+        jmp tl2
+
+evd:    ld r1, J_ST             ; a data scan has ended
+        addi r1, TD
+        ld r1, [r1]
+        st r1, J_ST
+        ret
+
+; ================= IDCODE selected
+rti_id: waitp TCK, 0
+        waitp TCK, 1
+        shin.lsb r4, TMS
+        jz rti_id
+sdr_id: waitp TCK, 0
+        waitp TCK, 1
+        shin.lsb r4, TMS
+        jnz sir
+        ld r0, IDC+0
+        ld r1, IDC+1
+        ld r2, IDC+2
+        ld r3, IDC+3
+        ldi r6, 0
+        ld r7, J_K
+        waitp TCK, 0            ; Capture-DR
+        tsetr r6, r7
+        waitp TCK, 1
+        shin r4, TMS
+        jmp id_in
+; byte 0: seven bits follow from r0, the last one from r1
+id0:    waitp TCK, 1
+        shin.lsb r0, TDI
+        shin r4, TMS
+        waitp.to TCK, 0
+        shout.lsb r0, TDO
+        shl r0
+        shr r4
+        jnc id0a
+        call ex1_id
+id0a: waitp TCK, 0
+        tsetr r6, r7
+        djnz r5, id0
+        waitp TCK, 1
+        shin.lsb r0, TDI
+        shin r4, TMS
+        waitp.to TCK, 0
+        shout.lsb r1, TDO
+        shl r1
+        shr r4
+        jnc id0b
+        call ex1_id
+id0b: waitp TCK, 0
+        tsetr r6, r7
+        ldi r5, 7
+; byte 1: seven bits follow from r1, the last one from r2
+id1:    waitp TCK, 1
+        shin.lsb r1, TDI
+        shin r4, TMS
+        waitp.to TCK, 0
+        shout.lsb r1, TDO
+        shl r1
+        shr r4
+        jnc id1a
+        call ex1_id
+id1a: waitp TCK, 0
+        tsetr r6, r7
+        djnz r5, id1
+        waitp TCK, 1
+        shin.lsb r1, TDI
+        shin r4, TMS
+        waitp.to TCK, 0
+        shout.lsb r2, TDO
+        shl r2
+        shr r4
+        jnc id1b
+        call ex1_id
+id1b: waitp TCK, 0
+        tsetr r6, r7
+        ldi r5, 7
+; byte 2: seven bits follow from r2, the last one from r3
+id2:    waitp TCK, 1
+        shin.lsb r2, TDI
+        shin r4, TMS
+        waitp.to TCK, 0
+        shout.lsb r2, TDO
+        shl r2
+        shr r4
+        jnc id2a
+        call ex1_id
+id2a: waitp TCK, 0
+        tsetr r6, r7
+        djnz r5, id2
+        waitp TCK, 1
+        shin.lsb r2, TDI
+        shin r4, TMS
+        waitp.to TCK, 0
+        shout.lsb r3, TDO
+        shl r3
+        shr r4
+        jnc id2b
+        call ex1_id
+id2b: waitp TCK, 0
+        tsetr r6, r7
+        ldi r5, 7
+; byte 3: seven bits follow from r3, the last one from r0
+id3:    waitp TCK, 1
+        shin.lsb r3, TDI
+        shin r4, TMS
+        waitp.to TCK, 0
+        shout.lsb r3, TDO
+        shl r3
+        shr r4
+        jnc id3a
+        call ex1_id
+id3a: waitp TCK, 0
+        tsetr r6, r7
+        djnz r5, id3
+        waitp TCK, 1
+        shin.lsb r3, TDI
+        shin r4, TMS
+id_in:
+        waitp.to TCK, 0
+        shout.lsb r0, TDO
+        shl r0
+        shr r4
+        jnc id3b
+        call ex1_id
+id3b: waitp TCK, 0
+        tsetr r6, r7
+        ldi r5, 7
+        jmp id0
+ex1_id: waitp TCK, 0            ; Exit1
+        woe r6
+        waitp TCK, 1
+        shin.lsb r4, TMS
+        jnz udr_id
+pau_id: waitp TCK, 0
+        waitp TCK, 1
+        shin.lsb r4, TMS
+        jz pau_id
+        waitp TCK, 0            ; Exit2
+        waitp TCK, 1
+        shin.lsb r4, TMS
+        jnz udr_id
+        ldi r4, 2
+        woe r4
+        ret                     ; back in the shift state
+udr_id: call evd                ; Update-DR
+        waitp TCK, 0
+        waitp TCK, 1
+        shin.lsb r4, TMS
+        jz rti_id
+        jmp sdr_id
+
+; ================= USER selected
+rti_us: waitp TCK, 0
+        waitp TCK, 1
+        shin.lsb r4, TMS
+        jz rti_us
+sdr_us: waitp TCK, 0
+        waitp TCK, 1
+        shin.lsb r4, TMS
+        jnz sir
+        ldi r6, 0
+        ld r7, J_K
+        waitp TCK, 0            ; Capture-DR: {000, gpi}
+        tsetr r6, r7
+        waitp TCK, 1
+        shin r4, TMS
+        gpi r0
+        jmp us_in
+us:     waitp TCK, 1
+        shin.lsb r0, TDI
+        shin r4, TMS
+us_in:
+        waitp.to TCK, 0
+        shout.lsb r0, TDO
+        shr r4
+        jnc us_a
+        call ex1_us
+us_a: shl r0
+        waitp TCK, 0
+        tsetr r6, r7
+        jmp us
+ex1_us: waitp TCK, 0            ; Exit1
+        woe r6
+        waitp TCK, 1
+        shin.lsb r4, TMS
+        jnz udr_us
+pau_us: waitp TCK, 0
+        waitp TCK, 1
+        shin.lsb r4, TMS
+        jz pau_us
+        waitp TCK, 0            ; Exit2
+        waitp TCK, 1
+        shin.lsb r4, TMS
+        jnz udr_us
+        ldi r4, 2
+        woe r4
+        ret                     ; back in the shift state
+udr_us: call evd
+        mov r1, r0              ; undo the rotation by the last shout.lsb
+        shl r1
+        rlc r0
+        waitp TCK, 0            ; Update-DR: USER bits 5..0 to gpo
+        gpo r0
+        waitp TCK, 1
+        shin.lsb r4, TMS
+        jz rti_us
+        jmp sdr_us
+
+; ================= BYPASS selected
+rti_bp: waitp TCK, 0
+        waitp TCK, 1
+        shin.lsb r4, TMS
+        jz rti_bp
+sdr_bp: waitp TCK, 0
+        waitp TCK, 1
+        shin.lsb r4, TMS
+        jnz sir
+        ldi r6, 0
+        ld r7, J_K
+        waitp TCK, 0            ; Capture-DR: the bypass bit is 0
+        tsetr r6, r7
+        waitp TCK, 1
+        shin r4, TMS
+        ldi r0, 0
+        jmp bp_in
+bp:     waitp TCK, 1
+        shin r0, TDI
+        shin r4, TMS
+bp_in:
+        waitp.to TCK, 0
+        shout.lsb r0, TDO
+        shr r4
+        jnc bp_a
+        call ex1_bp
+bp_a: waitp TCK, 0
+        tsetr r6, r7
+        jmp bp
+ex1_bp: waitp TCK, 0            ; Exit1
+        woe r6
+        waitp TCK, 1
+        shin.lsb r4, TMS
+        jnz udr_bp
+pau_bp: waitp TCK, 0
+        waitp TCK, 1
+        shin.lsb r4, TMS
+        jz pau_bp
+        waitp TCK, 0            ; Exit2
+        waitp TCK, 1
+        shin.lsb r4, TMS
+        jnz udr_bp
+        ldi r4, 2
+        woe r4
+        ret                     ; back in the shift state
+udr_bp: call evd
+        waitp TCK, 0
+        waitp TCK, 1
+        shin.lsb r4, TMS
+        jz rti_bp
+        jmp sdr_bp
+
+; ================= instruction register: four one-bit cells r0 to r3 used in turn, and r6
+sir: waitp TCK, 0
+        waitp TCK, 1
+        shin.lsb r4, TMS
+        jnz tlr
+        ldi r0, 1               ; Capture-IR value 0001
+        ldi r1, 0
+        ldi r2, 0
+        ldi r3, 0
+        ldi r6, IRV_CAP
+        ldi r5, 0
+        ld r7, J_ST
+        cmpi r7, 3
+        jz chk
+gen:    ld r7, J_K
+        waitp TCK, 0            ; Capture-IR
+        tsetr r5, r7
+        waitp TCK, 1
+        shin r4, TMS
+        jmp ir_in
+ir0:    waitp TCK, 1
+        shin r0, TDI
+        shin.lsb r6, TDI
+        shin r4, TMS
+        waitp.to TCK, 0
+        shout.lsb r1, TDO
+        shr r4
+        jnc ir0a
+        call ex1_ir
+ir0a: waitp TCK, 0
+        tsetr r5, r7
+ir1:    waitp TCK, 1
+        shin r1, TDI
+        shin.lsb r6, TDI
+        shin r4, TMS
+        waitp.to TCK, 0
+        shout.lsb r2, TDO
+        shr r4
+        jnc ir1a
+        call ex1_ir
+ir1a: waitp TCK, 0
+        tsetr r5, r7
+ir2:    waitp TCK, 1
+        shin r2, TDI
+        shin.lsb r6, TDI
+        shin r4, TMS
+        waitp.to TCK, 0
+        shout.lsb r3, TDO
+        shr r4
+        jnc ir2a
+        call ex1_ir
+ir2a: waitp TCK, 0
+        tsetr r5, r7
+ir3:    waitp TCK, 1
+        shin r3, TDI
+        shin.lsb r6, TDI
+        shin r4, TMS
+ir_in:
+        waitp.to TCK, 0
+        shout.lsb r0, TDO
+        shr r4
+        jnc ir3a
+        call ex1_ir
+ir3a: waitp TCK, 0
+        tsetr r5, r7
+        jmp ir0
+ex1_ir: waitp TCK, 0            ; Exit1
+        woe r5
+        ldi r4, 0xF0
+        and r6, r4
+        waitp TCK, 1
+        shin.lsb r4, TMS
+        jnz udr_ir
+pau_ir: waitp TCK, 0
+        waitp TCK, 1
+        shin.lsb r4, TMS
+        jz pau_ir
+        waitp TCK, 0            ; Exit2
+        waitp TCK, 1
+        shin.lsb r4, TMS
+        jnz udr_ir
+        ldi r4, 2
+        woe r4
+        ret                     ; back in the shift state
+udr_ir: ld r1, J_ST             ; an instruction scan has ended
+        addi r1, TI
+        ld r1, [r1]
+        st r1, J_ST
+        waitp TCK, 0            ; Update-IR: the new instruction takes effect here
+        cmpi r6, IRV_IDCODE
+        jz uir_id
+        cmpi r6, IRV_USER
+        jz uir_us
+        waitp TCK, 1            ; BYPASS: 1111 and every unused code
+        shin.lsb r4, TMS
+        jz rti_bp
+        jmp sdr_bp
+uir_id: waitp TCK, 1
+        shin.lsb r4, TMS
+        jz rti_id
+        jmp sdr_id
+uir_us: waitp TCK, 1
+        shin.lsb r4, TMS
+        jz rti_us
+        jmp sdr_us
+
+; ================= the check scan of a search: the change behind bit 0 (1 to 0) and the one behind bit 3 (0 to what TDI brought with
+; bit 0) come J_P ticks after the falling edge at which the host reads bit 0 or bit 3. Bits 1 to 3 are 0, so nothing moves between.
+chk:    ld r7, J_SEL
+        cmpi r7, 0
+        jz gen
+        waitp TCK, 0            ; Capture-IR
+        ld r7, J_M
+        waitp TCK, 1
+        shin.lsb r4, TMS
+        jz ck0
+        call ex1_ir
+ck0:    shout.lsb r0, TDO       ; bit 0
+        ld r4, J_SEL
+        cmpi r4, 2
+        jnz kb0
+ka0:    waitp TCK, 0
+ka0w:   djnz r7, ka0w
+        shout.lsb r1, TDO
+ka0x:
+        waitp TCK, 1
+        shin r0, TDI
+        shin.lsb r6, TDI
+        shin.lsb r4, TMS
+        jz k1
+        call ex1_ir
+k1:     waitp TCK, 0
+        shout.lsb r2, TDO
+        waitp TCK, 1
+        shin r1, TDI
+        shin.lsb r6, TDI
+        shin.lsb r4, TMS
+        jz k2
+        call ex1_ir
+k2:     waitp TCK, 0
+        shout.lsb r3, TDO
+        ld r7, J_M
+        waitp TCK, 1
+        shin r2, TDI
+        shin.lsb r6, TDI
+        shin.lsb r4, TMS
+        jz k3
+        call ex1_ir
+k3:     ld r4, J_SEL
+        cmpi r4, 2
+        jnz kb3
+ka3:    waitp TCK, 0
+ka3w:   djnz r7, ka3w
+        shout.lsb r0, TDO
+ka3x:
+        waitp TCK, 1
+        shin r3, TDI
+        shin.lsb r6, TDI
+        shin.lsb r4, TMS
+        jz k4
+        call ex1_ir
+k4:     ld r7, J_K
+        jmp ir3a
+kb0:    jc kc0
+        waitp TCK, 0
+        tsetr r5, r7
+        waitp TCK, 1
+        shin r0, TDI
+        shin.lsb r6, TDI
+        shin.lsb r4, TMS
+        jz kb0t
+        call ex1_ir
+kb0t:   twait
+        shout.lsb r1, TDO
+        jmp k1
+kb3:    jc kc3
+        waitp TCK, 0
+        tsetr r5, r7
+        waitp TCK, 1
+        shin r3, TDI
+        shin.lsb r6, TDI
+        shin.lsb r4, TMS
+        jz kb3t
+        call ex1_ir
+kb3t:   twait
+        shout.lsb r0, TDO
+        jmp k4
+kc0:    waitp TCK, 0
+        shout.lsb r1, TDO
+        jmp ka0x
+kc3:    waitp TCK, 0
+        shout.lsb r0, TDO
+        jmp ka3x

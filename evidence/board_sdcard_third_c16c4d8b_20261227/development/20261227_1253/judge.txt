@@ -1,0 +1,33 @@
+COUNT truth_664 search -39 30 -5
+COUNT truth_664 search -39 31 -4
+COUNT truth_664 pairs 500 2377149699 0 0
+ROW truth_664 [truth] PASS: right from -39 to 30, set to -5, bit 75.29; right from -39 to 31, set to -4, bit 75.32; 0 of 500 reads wrong
+COUNT truth_2656 search -11 3 -4
+COUNT truth_2656 search -11 3 -4
+COUNT truth_2656 pairs 500 3013542671 0 0
+ROW truth_2656 [truth] PASS: right from -11 to 3, set to -4, bit 18.86; right from -11 to 3, set to -4, bit 18.81; 0 of 500 reads wrong
+COUNT nodma_664_prev crc 180 by 0 0 0 10 170
+COUNT nodma_664_prev other_errors 0
+COUNT nodma_664_prev bytes 20480 differ 0 sectors 0
+COUNT nodma_664_prev card state middle first 2 last 30 bit 75.33 blocks 27 again 10 searches 1 tried 292 wrong 224 place 16 plain_wrong 0 plant 0 recent 0
+COUNT nodma_664_prev refused 170 folded 6000 ms 5053
+COUNT nodma_664_prev meter between 6951 longest 1415 class 436051 4480 0 42 3 143 56 18 0 0 0 1 0 0 0 0 last 18004 17961 40171 18112 18069 17770 17983 40171 18112 18069 18026 17983 17940 72149 18090 18303
+COUNT nodma_664_prev_long captures 1 bits 179 13478 pauses 25 2443 97 99 regular 23 held 363
+COUNT nodma_664_prev captures 1 bits 154 11595 pauses 20 1973 97 116 regular 18
+ROW nodma_664_prev [fault] PASS: files NOT right, 20480 bytes compared, 0 differ; "Bad data CRC" 180 (by command 0 0 0 10 170), card: 224 of 292 launched blocks wrong, 0 ordinary ones wrong; state middle, range 2..30, last block at 16, bit 75.33, search 27 blocks, 10 wrong; in the last command 170 of 253 blocks refused, 5053 ms; meter, pauses between two clocks inside a transfer: 0.21 to 0.53 us 436051, 0.53 to 1.17 us 4480, 1.81 to 3.09 us 42, 3.09 to 4.37 us 3, 4.37 to 6.93 us 143, 6.93 to 9.49 us 56, 9.49 to 14.61 us 18, 40.21 to 60.69 us 1; 263 of them long, inside a block, the longest 55.85 us; the last ones 2.0 2.0 2.0 2.0 2.0 2.0 2.0 2.0 2.0 2.0 2.0 2.0 2.1 5.5 5.5 10.5 us; 6951 long ones between two transfers; second capture: held up for 5.75 us; around it pause 448 ns (434 to 474) at 25 places; pause 467 ns (434 to 814) at 20 places, 154 bits without one; NOT JUDGED, not kept: the shell lost log messages; the two witnesses do not agree: host 180, card 224; fs read_test /SD:/DATA.BIN 1 NOT as expected: File size: 126.5KiB | Loop #1 done in 5053ms. | Total: 5053ms, Per loop: ~5053ms, Speed: ~25.0KiBps | --- 44 messages dr
+COUNT nodma_2656_new crc 2 by 0 0 0 2 0
+COUNT nodma_2656_new other_errors 0
+COUNT nodma_2656_new bytes 20480 differ 0 sectors 0
+COUNT nodma_2656_new card state no_window first 0 last 0 bit 18.79 blocks 2 again 2 searches 0 tried 2 wrong 2 place -3 plain_wrong 0 plant 0 recent 0
+COUNT nodma_2656_new refused 0 folded 0 ms 1215
+COUNT nodma_2656_new meter between 6775 longest 312 class 317784 2326 0 0 0 0 71 16 0 0 0 0 0 0 0 0 last 70175 63356 63449 63079 63684 78934 63155 63088 63181 74586 63671 75847 70308 76593 70030 63467
+COUNT nodma_2656_new_long captures 1 bits 553 10412 pauses 77 5353 69 71 regular 75 held 507
+COUNT nodma_2656_new captures 1 bits 476 8961 pauses 67 4677 69 87 regular 65
+ROW nodma_2656_new [right] PASS: files right, 20480 bytes compared, 0 differ; "Bad data CRC" 2 (by command 0 0 0 2 0), card: 2 of 2 launched blocks wrong, 0 ordinary ones wrong; state no_window, range 0..0, last block at -3, bit 18.79, search 2 blocks, 2 wrong; in the last command 0 of 253 blocks refused, 1215 ms; meter, pauses between two clocks inside a transfer: 0.77 to 1.09 us 317784, 1.09 to 1.73 us 2326, 7.49 to 10.05 us 71, 10.05 to 15.17 us 16; 87 of them long, inside a block, the longest 12.29 us; the last ones 9.7 9.7 9.7 9.7 9.7 9.7 9.7 9.7 9.7 10.7 10.8 10.8 11.5 11.7 11.8 12.1 us; 6775 long ones between two transfers; second capture: held up for 9.76 us; around it pause 1014 ns (1004 to 1044) at 77 places; pause 1020 ns (1004 to 1364) at 67 places, 476 bits without one
+SDCARD_REFUSED nodma_664_prev: 170 of 253 blocks in the last command, 5053 ms, card at the end: middle
+SDCARD_REFUSED nodma_2656_new: 0 of 253 blocks in the last command, 1215 ms, card at the end: no_window
+SDCARD_CAUSE nodma_664_prev, log times: 170 refused blocks, modulo 20 ms within 6.0 ms -> FITS
+SDCARD_CAUSE nodma_664_prev, meter: 263 long pauses inside blocks, 1.04 for every 20 ms of the last command -> FITS
+SDCARD_CAUSE nodma_2656_new, meter: 87 long pauses inside blocks, 1.43 for every 20 ms of the last command -> DOES NOT FIT
+SDCARD_CAUSE an interrupt every 20 ms (inference): 2 of 3 observations fit; observed only, no part of PASS or FAIL
+SDCARD_JUDGE PASS

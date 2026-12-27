@@ -193,7 +193,7 @@ one place the depth is set), each a word with up to 15 repeats; the TX FIFO hold
 
 ### Instructions
 
-The SU needs a blocking push and pop, so `ld`/`st` alone do not fit: they never stall, and
+The SU needs a blocking push and pop, so `ld`/`st` alone do not fit: they wait for the SRAM port only, never for a unit, and
 every address of the load/store space is taken (data memory, frame buffer; SpaceWire already
 overlays frame bytes). Polling a status byte before each push costs three ticks per byte,
 which is the bottleneck the SU removes. Two instruction forms are enough, both in the
@@ -213,7 +213,7 @@ above, in any case):
   `.nb` form sets Z = 1 and does nothing when it would stall. C is kept. One tick when it
   does not stall.
 - Only the owner hart reaches the SU. For the other hart both forms do nothing: `pbread`
-  writes 0, the `.nb` form sets Z = 1, and neither stalls.
+  writes 0, the `.nb` form sets Z = 1, the plain form keeps Z, and neither stalls.
 - No existing word changes meaning: these words were no-ops before the unit was added (the 0xF allocation of
   [tickgen.md](tickgen.md#0xf-allocation)), and `test/check_asm_compat.py --rev 0346f7f`
   assembles every firmware file to the same words [measured: 145 files, 32,857 words].

@@ -1,0 +1,442 @@
+; Lamplight 노드: hart 0 은 Protocol Block 으로 DOWN 의 틀을 받아 검사하고 UP 으로 답하며 LOST 를 재고, hart 1 은 컴퓨터와 바이트를 주고받는 펌웨어
+; The node of Lamplight (inv_f2) on core 0. P0 = DOWN (in), P1 = UP (out, always driven).
+;
+; Hart 0 owns the Protocol Block (the default owner, no .host file).
+;   Receive: EDGE emode 2 takes the level after each middle change of DOWN. The sync ends at the first repeated 0,
+;   bits 16 and 17 of a frame; the levels after it go through the NRZI path, because only there LMOD rtail hands over
+;   the last, unfinished word with its number of bits. A right frame is 78 bits: nine words and a tail of six bits.
+;   1000 ns without a change end the frame; a change between 160 and 1000 ns ends it with SLNK cviol.
+;   After the frame the program finds the start word at any place of the row, puts the nine bytes together, checks them
+;   and starts the answer about 30 us after the end of the frame.
+;   Send: table mode, half-clock units of 6 and 7 in turn: a bit is 13 half clocks, its border lies 5 ns off the middle.
+; Hart 0 also has the watch, on its timer, so all reports come from one hart, in the order of their causes.
+; Hart 1 moves the bytes of the computer and never waits for anything.
+; Limit: a start word more than 240 bits after the first repeated 0 of one row of bits is not seen.
+;
+; Shared memory: page 2 ring of the report bytes (hart 0 writes, hart 1 sends), page 3 ring of the LOADs, four bytes each
+; (hart 1 writes, hart 0 uses); SETUP lies in bytes 1 to 3 of page 3 before the first LOAD. A pointer moves only when the
+; whole report or command is there.
+.equ LW,   0x00            ; end of the LOADs, 0 until SETUP is complete (hart 1)
+.equ LR,   0x01            ; the next LOAD (hart 0)
+.equ WP,   0x02            ; end of the reports (hart 0)
+.equ OWN,  0x03            ; own address
+.equ GRP,  0x04            ; group AND mask
+.equ MSK,  0x05            ; mask
+.equ BAD,  0x06            ; not 0: DOWN changed late or was low at the end of the frame, or too many words came
+.equ FRM,  0x10            ; the nine bytes after the start word: address, kind, check low, high, d1 to d4, payload check
+.equ RAW,  0xA0            ; the words of the receiver
+.equ MOST, 30              ; more words than this in one row of bits: too long in any case
+
+; Protocol Block registers behind the page bits of LEN
+.equ EDGE, 24              ; page 1
+.equ ECNT, 25
+.equ MIDMIN, 26
+.equ MIDWIN, 27
+.equ ENDGAP, 28
+.equ SPVH, 25              ; page 3
+.equ QIET, 28
+.equ LMOD, 26              ; page 2
+.equ SLNK, 27
+.equ RXN,  29
+.equ SNL,  30
+
+        high 1                  ; UP rests high; the Protocol Block pulls it low (wired AND)
+        ldi r0, 0x10            ; txp 1, rxp 0, UP driven between frames
+        pbwrite PINS, r0
+        ldi r0, 0x12            ; didle 1, hm: units count half clocks
+        pbwrite CLKC, r0
+        ldi r0, 6               ; a unit, half a bit: 6 + 1/2 half clocks = 65 ns
+        pbwrite DIVI, r0
+        ldi r0, 2
+        pbwrite DIVM, r0
+        ldi r0, 1
+        pbwrite DIVK, r0
+        pbwrite W00, r0
+        pbwrite W01, r0
+        pbwrite W10, r0
+        pbwrite W11, r0
+        ldi r0, 0x41            ; 0: high, low; 1: low, high
+        pbwrite LVL, r0
+        ldi r0, 0x80            ; nrzi: a 1 is the level of the bit before
+        pbwrite SMP, r0
+        ldi r0, 0x88            ; page 3
+        pbwrite LEN, r0
+        ldi r0, 0x40            ; se_on, se_val 0: the sync ends at a repeated 0
+        pbwrite SPVH, r0
+        ldi r0, 104             ; FLAG quiet: DOWN has kept its level for 2.08 us
+        pbwrite QIET, r0
+        ldi r0, 0x80            ; page 1
+        pbwrite LEN, r0
+        ldi r0, 1
+        pbwrite ECNT, r0
+        ldi r0, 10              ; middle to middle 100 to 160 ns
+        pbwrite MIDMIN, r0
+        ldi r0, 16
+        pbwrite MIDWIN, r0
+        ldi r0, 80              ; PLANTED FAULT: 800 ns in place of 1000 ns (was: ldi r0, 100)
+        pbwrite ENDGAP, r0
+        ldi r0, 0x80            ; emode 2
+        pbwrite EDGE, r0
+        ldi r0, 0x08            ; page 2, for good
+        pbwrite LEN, r0
+        pbwrite LMOD, r0        ; rtail
+        ldi r0, 0xB2            ; the header check, x^11 + 0x595, at the left end of 16 bits
+        ldi r1, 0xA0
+        crcpoly r0, r1
+
+w_set:  ld r0, LW               ; nothing happens before SETUP is complete
+        cmpi r0, 0
+        jz w_set
+        ldi r1, 1
+        ldx r0, 3:[r1]
+        st r0, OWN
+        ldi r1, 3
+        ldx r2, 3:[r1]
+        st r2, MSK
+        ldi r1, 2
+        ldx r0, 3:[r1]
+        and r0, r2
+        st r0, GRP
+        ldi r0, 0xF4            ; the watch: 62500 ticks = 2500 us, looked at by its high byte, so 10 us less
+        ldi r1, 0x24
+        tsetr r0, r1
+        ldi r7, 1               ; r7: the watch runs
+        ldi r0, 0xA4            ; on, table mode, one lane, LSB first
+        pbwrite CTRL, r0
+
+; ---- one row of bits on DOWN
+idle:   ldi r4, RAW
+        ldi r5, 0               ; r5: bits of the tail word in bits 7..5, 0 = the last word is whole
+        ldi r6, 0xFF            ; r6: the pins at the last look with an empty FIFO
+rx:     pbread r2, RXN
+        pbread r0, SNL
+        shl r2                  ; C: empty
+        jc rx_e
+        st r0, [r4]
+        addi r4, 1
+        mov r5, r2
+        jnz fe_t                ; the tail word: the frame has ended
+        ldi r6, 0xFF
+        cmpi r4, RAW + MOST
+        jnz rx
+        ldi r6, 1               ; endless bits
+        jmp fe_bad
+rx_e:   mov r3, r6
+        rdp r6
+        pbread r0, FLAG
+        ldi r1, 0x20            ; fend
+        and r0, r1
+        jnz fe
+        call watch
+        jmp rx
+
+fe:     mov r6, r3
+fe_t:   ldi r0, 1               ; r6 bit 0: DOWN at the last look before the end flag, 400 to 1000 ns after the last middle;
+        xor r6, r0              ; if it changed in that time, cviol is set. A look now could already see the next frame
+        and r6, r0
+        pbread r3, SLNK         ; bit 7: a change came too late
+        ldi r0, 0x80
+        pbwrite SLNK, r0
+        and r3, r0
+        or r6, r3
+        ldi r0, 0x20
+        pbwrite FLAG, r0
+        jmp fe_x
+fe_w:   pbread r2, RXN          ; what is left in the FIFO, up to the tail word
+        pbread r0, SNL
+        shl r2
+        jc fe_bad
+        st r0, [r4]
+        addi r4, 1
+        mov r5, r2
+fe_x:   cmpi r5, 0
+        jz fe_w
+fe_bad: st r6, BAD
+
+; ---- the number of bits: r3
+        mov r3, r4
+        addi r3, 0x60           ; - RAW
+        jz idle                 ; nothing after the two zeros
+        cmpi r5, 0
+        jz nb_w
+        addi r3, -1
+nb_w:   shl r3
+        shl r3
+        shl r3
+        shr r5
+        shr r5
+        shr r5
+        shr r5
+        shr r5
+        add r3, r5
+
+; ---- the start word: where the last eight bits are D8 for the first time
+        ldi r4, RAW
+        ldi r6, 0               ; the level before the first word is 0
+        ldi r1, 0x3F            ; the last eight bits, the newest on top: the two zeros, and ones that nobody sent
+s_word: call levels
+s_bit:  shr r0
+        rrc r1
+        cmpi r1, 0xD8
+        jz found
+        djnz r3, s_more
+        jmp none
+s_more: djnz r2, s_bit
+        jmp s_word
+
+none:   ld r0, BAD              ; no start word: no answer and no report
+        cmpi r0, 1
+        jz ign
+        jmp idle
+
+found:  ld r5, BAD
+        cmpi r5, 0
+        jnz f1
+        cmpi r3, 73             ; 72 bits have to follow this one
+        jnz f1
+        ldi r3, FRM
+a_byte: ldi r1, 0x80            ; this 1 falls out with the eighth bit
+a_bit:  djnz r2, a_more
+        call levels
+a_more: shr r0
+        rrc r1
+        jnc a_bit
+        st r1, [r3]
+        addi r3, 1
+        cmpi r3, FRM + 9
+        jnz a_byte
+
+; ---- the checks
+        ld r4, FRM              ; r4: address
+        ld r5, FRM + 1          ; r5: kind
+        ld r2, FRM + 2
+        ld r3, FRM + 3
+        ldi r0, 0xFF            ; 0x7FF at the left end
+        ldi r1, 0xE0
+        crcset r0, r1
+        crc r4, 8
+        crc r5, 8
+        crc r3, 3               ; the check itself, from bit 10 down: 0 is left if it is right
+        crc r2, 8
+        crcgh r0
+        crcgl r1
+        or r0, r1
+        ldi r1, 0xF8            ; the fill bits
+        and r3, r1
+        or r0, r3
+        jnz f2
+        ldi r0, 0               ; the sum with the carry added at the low end
+        ldi r1, 0
+        ld r2, FRM + 4
+        add r0, r2
+        adc r0, r1
+        ld r2, FRM + 5
+        add r0, r2
+        adc r0, r1
+        ld r2, FRM + 6
+        add r0, r2
+        adc r0, r1
+        ld r2, FRM + 7
+        add r0, r2
+        adc r0, r1
+        cmpi r0, 0xFF
+        jnz p_ok
+        ldi r0, 0
+p_ok:   ld r2, FRM + 8
+        cmp r0, r2
+        jnz f3
+        cmpi r5, 0x11
+        jz right
+        cmpi r5, 0x22
+        jnz f4
+
+; ---- a right frame
+right:  ldi r0, 0xF4            ; the watch starts again
+        ldi r1, 0x24
+        tsetr r0, r1
+        ldi r7, 1
+        ldi r6, 1               ; r6: own address
+        ld r0, OWN
+        cmp r4, r0
+        jz taken
+        ldi r6, 0
+        cmpi r4, 0xFF
+        jz taken
+        ld r0, MSK
+        mov r1, r4
+        and r1, r0
+        ld r0, GRP
+        cmp r1, r0
+        jnz idle
+taken:  cmpi r5, 0x11
+        jnz no_got
+        ld r1, WP               ; GOT, address, d1 to d4
+        ldi r0, 0xD1
+        stx r0, 2:[r1]
+        addi r1, 1
+        stx r4, 2:[r1]
+        addi r1, 1
+        ldi r2, FRM + 4
+        ldi r3, 4
+got_d:  ld r0, [r2]
+        stx r0, 2:[r1]
+        addi r2, 1
+        addi r1, 1
+        djnz r3, got_d
+        st r1, WP
+no_got: cmpi r6, 0
+        jz idle
+
+; ---- the answer: r2 kind, r3 and r4 header check, r1 the LOAD
+        ldi r2, 0x22
+        ldi r3, 0x94
+        ldi r4, 0x05
+        ldi r6, 0               ; r6: a LOAD is used
+        cmpi r5, 0x22
+        jz ans
+        ldi r2, 0x44
+        ldi r3, 0xBD
+        ldi r4, 0x07
+        ld r0, LW
+        ld r1, LR
+        cmp r0, r1
+        jz ans
+        ldi r2, 0x33
+        ldi r3, 0xAD
+        ldi r4, 0x03
+        ldi r6, 1
+ans:    ldi r0, 0xAA
+        pbwrite TXO, r0
+        pbwrite TXO, r0
+        ldi r0, 0xD8
+        pbwrite TXO, r0
+        ldi r0, 0x00
+        pbwrite TXO, r0
+        pbwrite TXO, r2
+        pbwrite TXO, r3
+        pbwrite TXO, r4
+        ldi r3, 0               ; zero
+        ldi r2, 0               ; the payload check
+        ldi r4, 4
+ans_d:  ldi r0, 0
+        cmpi r6, 0
+        jz ans_0
+        ldx r0, 3:[r1]
+        addi r1, 1
+ans_0:  add r2, r0
+        adc r2, r3
+        pbwrite TXO, r0
+        djnz r4, ans_d
+        cmpi r2, 0xFF
+        jnz ans_c
+        ldi r2, 0
+ans_c:  pbwrite TXO, r2
+        cmpi r6, 0
+        jz idle
+        st r1, LR
+        jmp idle
+
+; ---- a wrong frame: WRONG and its number, then DOWN has to be high for 2 us
+f1:     ldi r3, 1
+        jmp wrong
+f2:     ldi r3, 2
+        jmp wrong
+f3:     ldi r3, 3
+        jmp wrong
+f4:     ldi r3, 4
+wrong:  ld r1, WP
+        ldi r0, 0xD2
+        stx r0, 2:[r1]
+        addi r1, 1
+        stx r3, 2:[r1]
+        addi r1, 1
+        st r1, WP
+ign:    call watch              ; DOWN may stay low for long
+        rdp r0
+        shr r0
+        jnc ign                 ; DOWN is low
+        ldi r1, 0x80
+        nop                     ; a change that rdp saw reaches the quiet watch some clocks later
+        nop
+        pbwrite FLAG, r1        ; quiet comes again at once if DOWN has not changed for 2 us
+        nop
+        pbread r0, FLAG
+        shl r0
+        jnc ign
+        ldi r0, 0x02            ; forget all that came meanwhile
+        pbwrite CMD, r0
+        ldi r0, 0x20
+        pbwrite FLAG, r0
+        pbwrite SLNK, r1
+        jmp idle
+
+; ---- the watch: LOST when no right frame has ended for 2500 us, then nothing until the next one; uses r0 and r1
+watch:  tgeth r0
+        cmpi r0, 0
+        jnz w_ret
+        cmpi r7, 0
+        jz w_ret
+        ldi r7, 0
+        ld r1, WP
+        ldi r0, 0xD3
+        stx r0, 2:[r1]
+        addi r1, 1
+        st r1, WP
+w_ret:  ret
+
+; ---- the next word as levels: r0, r2 = 8; r6 = 0xFF if its last level is a 1; uses r5
+levels: ld r0, [r4]
+        addi r4, 1
+        ldi r5, 0xFF
+        xor r0, r5              ; 1 = the level changes with this bit
+        mov r5, r0              ; each level is the XOR of all the changes up to it
+        shl r5
+        xor r0, r5
+        mov r5, r0
+        shl r5
+        shl r5
+        xor r0, r5
+        mov r5, r0
+        shl r5
+        shl r5
+        shl r5
+        shl r5
+        xor r0, r5
+        xor r0, r6
+        mov r5, r0
+        shl r5
+        sbc r6, r6
+        ldi r2, 8
+        ret
+
+; ---- hart 1: the computer
+hart1:  ldi r1, 0               ; r1: the next report byte
+        st r1, LW
+        st r1, WP
+        ldi r0, 4
+        st r0, LR
+        ldi r5, 1               ; r5: the place of the next command byte: SETUP 1 to 3, LOADs from 4 on
+        ldi r6, 0               ; r6: bytes that belong to the command and have not come
+h_tx:   ld r0, WP
+        cmp r0, r1
+        jz h_rx
+        ldx r2, 2:[r1]
+        txb.nb r2
+        jz h_rx                 ; the computer is slow
+        addi r1, 1
+h_rx:   ld r0, LR
+        sub r0, r5
+        cmpi r0, 4
+        jz h_tx                 ; the ring is full of LOADs
+        rxb.nb r2
+        jz h_tx
+        cmpi r6, 0
+        jnz h_data
+        mov r6, r2              ; C1 is followed by three bytes, C2 by four
+        addi r6, 0x42           ; - 0xBE
+        jmp h_tx
+h_data: stx r2, 3:[r5]
+        addi r5, 1
+        djnz r6, h_tx
+        st r5, LW
+        jmp h_tx

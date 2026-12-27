@@ -10,7 +10,7 @@ Four firmwares:
 |---|---|---|
 | `firmware/swd_target.pe` | The chip is a minimal ADIv5 SW-DP (DPv1, SWD protocol version 1). A real probe connects to it. Main use: measure how a real debug probe behaves against a target whose response time we control. | 114 of 512 |
 | `firmware/swd_host.pe` | The chip is the debugger: line reset, JTAG-to-SWD, line reset, DP DPIDR read, result to the host FIFO. | 63 of 512 |
-| `firmware/swd_target_gen.pe` | Generalized target: WDATA parity check with WDATAERR, ABORT, RDBUFF, a MEM-AP model with posted reads, same drive timing as `swd_target.pe`. On the FPGA board against `swd_host_gen.pe` on the same chip (self test section 15) and, on 2026-11-19, against an ST-Link V2-1 probe with OpenOCD (DPIDR read at 100, 240 and 480 kHz; Real-hardware tests below). See [Generalized firmwares](#generalized-firmwares). | 255 of 512 |
+| `firmware/swd_target_gen.pe` | Generalized target: WDATA parity check with WDATAERR, ABORT, RDBUFF, a MEM-AP model with posted reads, same drive timing as `swd_target.pe`. On the FPGA board against `swd_host_gen.pe` on the same chip (self test section 15) and, on 2026-11-19, against an ST-Link V2-1 probe with OpenOCD (DPIDR read at 100, 240 and 480 kHz; Real-hardware tests below). With the submitted RTL ARM's probe code and OpenOCD, both unchanged, read and wrote it on 2026-12-27 ([counts](#2026-12-27-a-debugger-that-is-not-ours)). See [Generalized firmwares](#generalized-firmwares). | 255 of 512 |
 | `firmware/swd_host_gen.pe` | Generalized debugger: any DP or AP read or write ordered through the FIFO, WAIT retries, FAULT and parity errors reported, speed from the data memory. On the FPGA board against `swd_target_gen.pe` on the same chip (self test section 15) and, on 2026-11-19, against an STM32G474: it powered up the debug domain and read CPUID and DBGMCU_IDCODE through the MEM-AP (Real-hardware tests below). | 173 of 512 |
 
 All run on one hart (CTRL `0x01` with value 1). Load and start them like the other firmwares (`docs/architecture.md`, Host SPI).
@@ -329,7 +329,7 @@ The ZCU104 with the chip at 50 MHz, bit `ad022a41` (the RTL of `e0716a4`, the lo
 - 950 kHz fails below the simulated limit of this firmware (1150 kHz back to back, 1200 kHz with idle cycles; the 925 kHz limit is that of `swd_target.pe`). The simulations used a test host that samples SWDIO at the very end of the low phase; either the ST-Link samples earlier, which leaves the target less time (the caveat of [Measured speed](#measured-speed)), or its 950 kHz step has another period on the wire. The two are not separated: SWCLK and SWDIO were not recorded.
 - After a failed connection the next one fails too and the one after it succeeds. Recovery test: 480 kHz three times, then (950, 480, 480) three times, then 1200, 480, 480: the first 480 kHz connection after each of the four failures ended in `init mode failed (unable to connect to the target)`, the second read `0x1ba01477` (4 of 4 each). In the earlier repeat of 480 and 950 kHz in turn (ten pairs, the first 480 kHz right after a 950 kHz failure) every connection failed. Not found out why one more connection is needed.
 - The probe reads the target voltage as 0.006 to 0.017 V, with CN4 pin 1 wired to 3.3 V as well, and warns `target voltage may be too low for reliable debugging`; the connections above were made in spite of it. Not found out whether the broken-off part senses the voltage at another pin.
-- Not tested: an AP access and the MEM-AP model (OpenOCD stopped after `init`, no target defined), and the response delay N.
+- Not tested in this run: an AP access and the MEM-AP model (OpenOCD stopped after `init`, no target defined), and the response delay N. The MEM-AP model was read and written on 2026-12-27 ([counts](#2026-12-27-a-debugger-that-is-not-ours)).
 
 Logs, the probe script and the image: [evidence/board_swd_stlink_20261119](../evidence/board_swd_stlink_20261119).
 
@@ -377,4 +377,28 @@ The same wiring, bit `cc9fbbae` (the area-reduced RTL of `1ea8457`; its Verilog 
 Every request got ACK OK. The same values at HALF 10, 8, 6, 5, 4 and 3 (one run each), five runs each at HALF 10 and at HALF 3, and one run each at HALF 2 and 1; `swd_host.pe` read the DPIDR 20 of 20 times on this bit; loop mode on gave no reply 0 of 3, off again 3 of 3. HALF 10 to 1 are 1.25 to 12.5 MHz nominal: the firmware stretches the cycles between bits and at byte boundaries ([Measured speed](#measured-speed)), and SWCLK on the wire was not measured, so these are no speed figures. The first posted DRW read of a session returns what the AP held before (the posted-read rule); the value comes with the RDBUFF read after it.
 
 Logs, the script and the image: [evidence/board_swd_mem_g474_cc9fbbae_20261119](../evidence/board_swd_mem_g474_cc9fbbae_20261119).
+
+### 2026-12-27: a debugger that is not ours
+
+The submitted RTL in an FPGA (bit `c16c4d8b`, 50 MHz) ran `swd_target_gen.pe`. The debugger was not ours. ARM's CMSIS-DAP firmware 2.1.2 ran unchanged on an STM32G474 and made every edge on the wires; OpenOCD, also unchanged, ran on the PC. The rows, their amounts and the rules had a time stamp before the run ([record](../evidence/board_dap_c16c4d8b_20261227/README.md)).
+
+| Program of the chip | SWCLK in a run of bits, kHz | Average with the pauses, kHz | Connections of OpenOCD right | Transfers by ARM's code alone | Commands answered right |
+|---|---|---|---|---|---|
+| as in the repository | 192 | 153 | 20 of 20 | 20,002 | 1,188 of 1,188 |
+| as in the repository | 369 | 297 | 20 of 20 | 20,000 | 1,263 of 1,263 |
+| as in the repository | 532 | 428 | 20 of 20 | 20,003 | 1,245 of 1,245 |
+| copy with SWCLK on `uio[2]` | 825 | 676 | 20 of 20 | 20,000 | 1,204 of 1,204 |
+| copy with SWCLK on `uio[2]` | 956 | 788 | 20 of 20 | 20,000 | 1,217 of 1,217 |
+
+- A connection is a new start of OpenOCD. It reads the DPIDR, the IDR and BASE of the MEM-AP, writes 64 random bytes and reads them back. The FPGA board reads the same bytes from the inside.
+- The transfers of ARM's code alone are random: single reads and writes, reads that it compares by itself, blocks, all registers of both ports.
+- In this FPGA build the first wire, SWCLK, is also the input `ui[7]`. So the unchanged program read a reply delay of 16 steps from `ui[7:3]` at each start bit, and ran below the speed measured above. The copy has the delay 0.
+- 4 of 4 planted mistakes were noticed: an acknowledge that does not exist, a wrong parity bit, data one clock late, and a write that is lost. OpenOCD does not compare what it writes, so only ARM's compare reads noticed the lost write.
+- What this did not show: other probes and programs, a processor behind the port (there is only a memory), and WAIT, which the program never answers.
+
+### 2026-12-27: the chip finds when the debugger reads
+
+`swd_target_find.pe` is `swd_target_gen.pe` with a search in front. It moves the first fall of its reply until OpenOCD goes on, first from too early to later, then from too late to earlier. Then it changes its data half a clock away from both ends.
+
+In 300 searches at 3 clock speeds (0.28, 0.53 and 0.82 MHz) both ends lay within 59 ns of the two moments at which ARM's probe firmware reads. [Picture and table](board/README.md#a-debugger-with-no-program-of-ours-behind-it), [evidence](../evidence/board_dapfind_c16c4d8b_20261227/summary.md), [program](../evidence/board_dapfind_c16c4d8b_20261227/tools/search/swd_target_find.pe).
 

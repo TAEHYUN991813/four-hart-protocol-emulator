@@ -1,0 +1,51 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '<temporary folder>' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -I<temporary folder> -f sim_build/rtl/cmds.f  <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder>
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_q1 COCOTB_TESTCASE= COCOTB_TEST_FILTER=t09_new_request_in_open_exchange$ COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M <work>/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <work>/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798351077
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <work>/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_q1.t09_new_request_in_open_exchange (1/1)
+                                                            R19: a request with the other s closes the open exchange: 82, then 81, and 82 00 if the reply had not begun. If both sides
+   180.00ns WARNING  py.warnings                        <temporary folder>:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='<temporary folder>' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_q1.pe sha256=a6f56356acbdcbd8 words=429 defines=0
+4326041.00ns WARNING  ..t09_new_request_in_open_exchange section 5 broken at 4326.04 us. The text demands: a D wire that goes low before the reply has begun cancels the planned send. Seen: the node pulled D3 low.
+                                                           last changes of drive: node A low 4065.12; partner D0 released 4065.62; node A released 4066.28; partner D0 low 4066.78; node A low 4067.52; partner D0 released 4068.02; node A released 4068.68; partner D1 low 4069.18; node A low 4069.92; partner D1 released 4070.42; node A released 4071.24; node D3 low 4326.04
+                                                           last bytes at the computer: 82 at 3999.0; 01 at 3999.0; 81 at 4191.4; 02 at 4191.4; B7 at 4215.8; B7 at 4215.8
+                                                         Traceback (most recent call last):
+                                                           File "<temporary folder>", line 410, in t09_new_request_in_open_exchange
+                                                             await k.request(1, a, race=True, start=t0 + max(150, delay - 0.3), name="a repeat that begins together with the reply", quiet=CANCELS)
+                                                           File "<temporary folder>", line 614, in request
+                                                             return await self.frame(request(s, payload), start=max(start, self.ready),
+                                                           File "<temporary folder>", line 608, in frame
+                                                             t0 = await self.p.send(pulses or pulses_of(data), start=max(start or 0, self.earliest(rest)), name=name, **style)
+                                                           File "<temporary folder>", line 316, in send
+                                                             await self.until(max(start or 0, now()) - 0.03)
+                                                           File "<temporary folder>", line 179, in until
+                                                             self.check()
+                                                           File "<temporary folder>", line 122, in check
+                                                             raise Broken(self.failed)
+                                                         partner_inv_q1.Broken: section 5 broken at 4326.04 us. The text demands: a D wire that goes low before the reply has begun cancels the planned send. Seen: the node pulled D3 low.
+                                                           last changes of drive: node A low 4065.12; partner D0 released 4065.62; node A released 4066.28; partner D0 low 4066.78; node A low 4067.52; partner D0 released 4068.02; node A released 4068.68; partner D1 low 4069.18; node A low 4069.92; partner D1 released 4070.42; node A released 4071.24; node D3 low 4326.04
+                                                           last bytes at the computer: 82 at 3999.0; 01 at 3999.0; 81 at 4191.4; 02 at 4191.4; B7 at 4215.8; B7 at 4215.8
+4326041.00ns WARNING  cocotb.regression                  test_inv_q1.t09_new_request_in_open_exchange failed
+4326041.00ns INFO     cocotb.regression                  ******************************************************************************************************
+                                                         ** TEST                                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         ******************************************************************************************************
+                                                         ** test_inv_q1.t09_new_request_in_open_exchange   FAIL     4326041.00          52.37      82607.81  **
+                                                         ******************************************************************************************************
+                                                         ** TESTS=1 PASS=0 FAIL=1 SKIP=0                            4326041.00          52.38      82582.49  **
+                                                         ******************************************************************************************************
+FST info: dumpfile tb.fst opened for output.
+make[1]: *** [<work>/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: results.xml] 오류 1
+make[1]: 디렉터리 '<temporary folder>' 나감
+make: *** [<work>/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] 오류 2

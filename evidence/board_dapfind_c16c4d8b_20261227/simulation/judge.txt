@@ -1,0 +1,26 @@
+TRUTH asked 300 kHz: ARM's code reads ACK[0] between 242 and 243 clocks after the fall of SWCLK, ACK[1] between 242 and 243 (1684 ns, 1684 ns)
+TRUTH asked 600 kHz: ARM's code reads ACK[0] between 122 and 123 clocks after the fall of SWCLK, ACK[1] between 122 and 123 (851 ns, 851 ns)
+TRUTH asked 1000 kHz: ARM's code reads ACK[0] between 74 and 75 clocks after the fall of SWCLK, ACK[1] between 74 and 75 (517 ns, 517 ns)
+CONSTANT 175.3 ns from the chip's place 0 to the fall on the wire: mean of 6854 falls, single ones 153 to 200 ns
+find1 asked 300 kHz: 34 searches; early end at place 75 to 76, -9 to 11 ns after the reading of ACK[0]; late end at place 74 to 76, -11 to 29 ns before the reading of ACK[1]; 784 reads of DPIDR, 716 of them refused
+find1 asked 600 kHz: 31 searches; early end at place 33 to 34, -15 to 5 ns after the reading of ACK[0]; late end at place 32 to 34, -5 to 35 ns before the reading of ACK[1]; 700 reads of DPIDR, 638 of them refused
+find1 asked 1000 kHz: 35 searches; early end at place 16 to 18, -22 to 18 ns after the reading of ACK[0]; late end at place 15 to 17, 2 to 42 ns before the reading of ACK[1]; 785 reads of DPIDR, 715 of them refused
+find1: 100 of 100 searches right, 200 starts of OpenOCD
+ROW find1 PASS
+find2 asked 300 kHz: 32 searches; early end at place 75 to 76, -9 to 11 ns after the reading of ACK[0]; late end at place 74 to 76, -11 to 29 ns before the reading of ACK[1]; 750 reads of DPIDR, 686 of them refused
+find2 asked 600 kHz: 36 searches; early end at place 33 to 34, -15 to 5 ns after the reading of ACK[0]; late end at place 32 to 34, -5 to 35 ns before the reading of ACK[1]; 803 reads of DPIDR, 731 of them refused
+find2 asked 1000 kHz: 32 searches; early end at place 16 to 18, -22 to 18 ns after the reading of ACK[0]; late end at place 15 to 17, 2 to 42 ns before the reading of ACK[1]; 740 reads of DPIDR, 676 of them refused
+find2: 100 of 100 searches right, 200 starts of OpenOCD
+ROW find2 PASS
+find3 asked 300 kHz: 47 searches; early end at place 75 to 76, -9 to 11 ns after the reading of ACK[0]; late end at place 74 to 76, -11 to 29 ns before the reading of ACK[1]; 1094 reads of DPIDR, 1000 of them refused
+find3 asked 600 kHz: 26 searches; early end at place 33 to 34, -15 to 5 ns after the reading of ACK[0]; late end at place 32 to 34, -5 to 35 ns before the reading of ACK[1]; 579 reads of DPIDR, 527 of them refused
+find3 asked 1000 kHz: 27 searches; early end at place 16 to 18, -22 to 18 ns after the reading of ACK[0]; late end at place 15 to 17, 2 to 42 ns before the reading of ACK[1]; 619 reads of DPIDR, 565 of them refused
+find3: 100 of 100 searches right, 200 starts of OpenOCD
+ROW find3 PASS
+ctl_no_search: 20 searches, 20 wrong: the mistake is noticed
+ROW ctl_no_search PASS
+ctl_polarity: 20 searches, 20 wrong: the mistake is noticed
+ROW ctl_polarity PASS
+ctl_frozen: 20 searches, 13 wrong (the clock stood still at 300 kHz; the list has another one in 13 of them): the mistake is noticed
+ROW ctl_frozen PASS
+FIND_JUDGE PASS 8 rows: 300 searches with an unchanged OpenOCD, largest distance between an end that the chip found and ARM's reading 52 ns (limit 60 ns by the chip's own numbers, 66 ns in the timer's notes)

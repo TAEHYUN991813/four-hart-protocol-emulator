@@ -1,0 +1,53 @@
+G474_PINS truth GPIOA_MODER=ebffffaf GPIOA_AFRL=0000cc00 GPIOA_AFRH=00000000 GPIOA_ODR=00000000 GPIOB_MODER=fffffeff SPI2_CR1=00000000 SPI3_CR1=00000000 SPI3_CR2=00000000 DBGMCU_CR=00000007 -> OK
+G474_HELLO TUNE ERR hello
+ROW_RUN truth_664 rc 0 0 lines "Bad data CRC"
+BOARD truth_664 BS_MMIO_OK state kind=chip gen=948 boot=7f2d7aad-76e5-43f6-b43b-e6ff925ba116 sha=5ac6524decd1a8f8c459f0e24f1b562728facc68542b4d68c74429d5601df0f9 map=v4k3b_8c316b21_y03 pl=<board home>
+BOARD truth_664 1620041990.514 LOADED core 0 spi_device_selftune.pe 501 words, sha256 c72cd3f86d85d79b, .equ {}, read back the same
+BOARD truth_664 1620041990.515 READY truth settings [] run bits 1
+BOARD truth_664 1620041994.122 STATUS Status(10 68 00 00 00 50 00 00 00 00 00 10 50 50 50 50)
+BOARD truth_664 1620041994.122 END after 3.6 s (END file)
+CAPTURES_READY try 1
+G474_PINS nodma_700000 GPIOA_MODER=abffa9af GPIOA_AFRL=5550cc00 GPIOA_AFRH=60000000 GPIOA_ODR=00000010 GPIOB_MODER=aafffebf SPI2_CR1=00000000 SPI3_CR1=00000000 SPI3_CR2=00000700 DBGMCU_CR=00000007 -> OK
+ROW_RUN nodma_664_prev rc 0 220 lines "Bad data CRC"
+BOARD nodma_664_prev 1620042011.210 READY search_prev_m settings [[0, 0, 1]] run bits 27
+BOARD nodma_664_prev 1620042038.854 STATUS Status(30 06 10 00 80 50 08 00 00 00 00 10 50 50 50 50)
+BOARD nodma_664_prev 1620042038.855 DUMP 1 core 0 addr 0x00 01 00 c9 00 00 00 00 00 00 35 02 00 00 59 1b 31 00 0e 40 03 02 1e 4b 56 15 06 00 01 01 24 00 dc
+BOARD nodma_664_prev 1620042038.858 DUMP 1 core 1 addr 0x00 17 5c 05 87 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+BOARD nodma_664_prev 1620042038.862 DUMP 2 core 0 addr 0x00 01 00 c9 00 00 00 00 00 00 35 02 00 00 59 1b 31 00 0e 40 03 02 1e 4b 56 15 06 00 01 01 24 00 dc
+BOARD nodma_664_prev 1620042038.865 DUMP 2 core 1 addr 0x00 17 5c 05 87 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+BOARD nodma_664_prev 1620042038.868 END after 27.7 s (END file)
+COUNT truth_664 search -39 30 -5
+COUNT truth_664 search -39 30 -5
+COUNT truth_664 pairs 500 2377149699 0 0
+ROW truth_664 [truth] PASS: right from -39 to 30, set to -5, bit 75.27; right from -39 to 30, set to -5, bit 75.30; 0 of 500 reads wrong
+COUNT nodma_664_prev crc 220 by 0 0 0 6 214
+COUNT nodma_664_prev other_errors 0
+COUNT nodma_664_prev bytes 20480 differ 0 sectors 0
+COUNT nodma_664_prev card state middle first 2 last 30 bit 75.34 blocks 21 again 6 searches 1 tried 292 wrong 220 place 16 plain_wrong 0 plant 0 recent 0
+COUNT nodma_664_prev refused 214 folded 6000 ms 5053
+COUNT nodma_664_prev meter between 5980 longest 1415 class 386413 3891 1 5 1 174 17 16 0 0 0 1 0 0 0 0 last 41300 41513 62443 41408 41621 41322 41535 62699 41664 41109 41322 41279 41492 72405 41386 41343
+COUNT nodma_664_prev_long captures 1 bits 179 13478 pauses 25 2445 97 99 regular 23 held 363
+COUNT nodma_664_prev captures 1 bits 154 11596 pauses 20 1972 97 116 regular 18
+ROW nodma_664_prev [fault] PASS: files right, 20480 bytes compared, 0 differ; "Bad data CRC" 220 (by command 0 0 0 6 214), card: 220 of 292 launched blocks wrong, 0 ordinary ones wrong; state middle, range 2..30, last block at 16, bit 75.34, search 21 blocks, 6 wrong; in the last command 214 of 253 blocks refused, 5053 ms; meter, pauses between two clocks inside a transfer: 0.21 to 0.53 us 386413, 0.53 to 1.17 us 3891, 1.17 to 1.81 us 1, 1.81 to 3.09 us 5, 3.09 to 4.37 us 1, 4.37 to 6.93 us 174, 6.93 to 9.49 us 17, 9.49 to 14.61 us 16, 40.21 to 60.69 us 1; 215 of them long, inside a block, the longest 55.85 us; the last ones 5.6 5.7 5.7 5.7 5.7 5.7 5.7 5.7 5.7 5.7 5.7 5.7 5.7 9.0 9.0 10.5 us; 5980 long ones between two transfers; second capture: held up for 5.75 us; around it pause 450 ns (434 to 474) at 25 places; pause 466 ns (434 to 814) at 20 places, 154 bits without one; NOT JUDGED, all rules of "right" kept
+SDCARD_REFUSED nodma_664_prev: 214 of 253 blocks in the last command by the log, 214 behind the search by the card, 5053 ms, card at the end: middle
+SDCARD_CAUSE nodma_664_prev, log times: 214 refused blocks, modulo 20 ms within 6.0 ms -> FITS
+SDCARD_CAUSE nodma_664_prev, meter: 215 long pauses inside blocks, 0.85 for every 20 ms of the last command -> FITS
+SDCARD_CAUSE an interrupt every 20 ms (inference): 2 of 2 observations fit; observed only, no part of PASS or FAIL
+SDCARD_JUDGE PASS
+COUNT truth_664 search -39 30 -5
+COUNT truth_664 search -39 30 -5
+COUNT truth_664 pairs 500 2377149699 0 0
+COUNT nodma_664_prev crc 220 by 0 0 0 6 214
+COUNT nodma_664_prev other_errors 0
+COUNT nodma_664_prev bytes 20480 differ 0 sectors 0
+COUNT nodma_664_prev card state middle first 2 last 30 bit 75.34 blocks 21 again 6 searches 1 tried 292 wrong 220 place 16 plain_wrong 0 plant 0 recent 0
+COUNT nodma_664_prev refused 214 folded 6000 ms 5053
+COUNT nodma_664_prev meter between 5980 longest 1415 class 386413 3891 1 5 1 174 17 16 0 0 0 1 0 0 0 0 last 41300 41513 62443 41408 41621 41322 41535 62699 41664 41109 41322 41279 41492 72405 41386 41343
+COUNT nodma_664_prev_long captures 1 bits 179 13478 pauses 25 2445 97 99 regular 23 held 363
+COUNT nodma_664_prev captures 1 bits 154 11596 pauses 20 1972 97 116 regular 18
+RECOUNT nodma_664_prev: the host asked for 293 sectors of DATA.BIN, the card launched 292
+RECOUNT_END trouble 0
+COUNTS_AGREE yes
+RTL_REV 0x10
+G474_RESTORE OK sdcard_dev_c16c4d8b_20261227_1629/03_logs/g474_flash_before.bin verified, HOLD
+SDCARD_DONE <work>/40_BOARD_EVIDENCE_20261119/sdcard_dev_c16c4d8b_20261227_1629 development (the judge would say PASS)

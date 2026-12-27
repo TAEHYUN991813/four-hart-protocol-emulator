@@ -1,0 +1,69 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '<temporary folder>' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I<temporary folder> -f sim_build/rtl/cmds.f  <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder>
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_t3 COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M <work>/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <work>/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798349742
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <work>/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_t3.examples (1/11)
+                                                            Both examples of section 10, byte by byte (R3 to R7, R10, R16, R20).
+   180.00ns WARNING  py.warnings                        <temporary folder>:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='<temporary folder>' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_t3.pe sha256=a7625ba99160f14c words=373 defines=0
+3429380.00ns INFO     cocotb.regression                  test_inv_t3.examples passed
+3429380.00ns INFO     cocotb.regression                  running test_inv_t3.silent_partner (2/11)
+                                                             The wires at rest from the reset on (R1), the rhythm of the node's signs (R18), and the timer for the missing sign (R19).
+15757360.00ns INFO     cocotb.regression                  test_inv_t3.silent_partner passed
+15757360.00ns INFO     cocotb.regression                  running test_inv_t3.slow_computer (3/11)
+                                                              The computer stops reading in the middle of a report (section 9): the node's signs go on (R18), its timer goes on, and
+25839140.00ns INFO     cocotb.regression                  test_inv_t3.slow_computer passed
+25839140.00ns INFO     cocotb.regression                  running test_inv_t3.lost_calls (4/11)
+                                                              The partner does not call. The deadline and the next sendings (R9), no fifth one (R11), the cause of the fourth attempt
+30698540.00ns INFO     cocotb.regression                  test_inv_t3.lost_calls passed
+30698540.00ns INFO     cocotb.regression                  running test_inv_t3.call_window (5/11)
+                                                              The ends of the time for a call (R8, R9): 5, 100 and 118.9 us after the FRM rise are in time and get FRM low 4 to 10 us
+35212140.00ns INFO     cocotb.regression                  test_inv_t3.call_window passed
+35212140.00ns INFO     cocotb.regression                  running test_inv_t3.fourth_attempt (6/11)
+                                                              Three failures, then a success, for the reset frame and again for the data frame: attempts count for each frame (R10,
+40233540.01ns INFO     cocotb.regression                  test_inv_t3.fourth_attempt passed
+40233540.01ns INFO     cocotb.regression                  running test_inv_t3.wrong_responses (7/11)
+                                                              Every wrong response of section 7, one thing broken at a time, brings an identical request (R10, R14, R15); the cause in
+49239740.01ns INFO     cocotb.regression                  test_inv_t3.wrong_responses passed
+49239740.01ns INFO     cocotb.regression                  running test_inv_t3.bad_commands (8/11)
+                                                              Section 9: a first byte other than 53 is discarded alone, n = 65 with all its bytes, each with one 42 after its last byte
+53605740.01ns INFO     cocotb.regression                  test_inv_t3.bad_commands passed
+53605740.01ns INFO     cocotb.regression                  running test_inv_t3.lengths (9/11)
+                                                              The ends of LEN, one right after the other, in both directions (R3 to R5, R16): none out and 64 back, one out and nine
+62333920.01ns INFO     cocotb.regression                  test_inv_t3.lengths passed
+62333920.01ns INFO     cocotb.regression                  running test_inv_t3.random_frames (10/11)
+                                                              Twenty commands with random contents and answers, random allowed times of the partner, some wrong responses and lost
+72547520.01ns INFO     cocotb.regression                  test_inv_t3.random_frames passed
+72547520.01ns INFO     cocotb.regression                  running test_inv_t3.signs_meet_frames (11/11)
+                                                              A command becomes complete right when a sign is on the wires (section 7 Start, section 8, R18): the first FRM fall keeps
+79984120.01ns INFO     cocotb.regression                  test_inv_t3.signs_meet_frames passed
+79984120.01ns INFO     cocotb.regression                  ****************************************************************************************
+                                                          ** TEST                            STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ****************************************************************************************
+                                                          ** test_inv_t3.examples             PASS     3429380.00          36.49      93988.75  **
+                                                          ** test_inv_t3.silent_partner       PASS    12327980.00         380.46      32402.85  **
+                                                          ** test_inv_t3.slow_computer        PASS    10081780.00         305.59      32990.96  **
+                                                          ** test_inv_t3.lost_calls           PASS     4859400.00         125.32      38775.52  **
+                                                          ** test_inv_t3.call_window          PASS     4513600.00         101.94      44278.13  **
+                                                          ** test_inv_t3.fourth_attempt       PASS     5021400.00         149.52      33583.18  **
+                                                          ** test_inv_t3.wrong_responses      PASS     9006200.00         218.09      41296.60  **
+                                                          ** test_inv_t3.bad_commands         PASS     4366000.00         118.95      36703.71  **
+                                                          ** test_inv_t3.lengths              PASS     8728180.00         286.66      30447.41  **
+                                                          ** test_inv_t3.random_frames        PASS    10213600.00         212.00      48176.41  **
+                                                          ** test_inv_t3.signs_meet_frames    PASS     7436600.00         117.73      63164.26  **
+                                                          ****************************************************************************************
+                                                          ** TESTS=11 PASS=11 FAIL=0 SKIP=0           79984120.01        2052.78      38963.79  **
+                                                          ****************************************************************************************
+make[1]: 디렉터리 '<temporary folder>' 나감

@@ -1,0 +1,185 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '<home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test'
+mkdir -p sim_build/rtl
+<home>/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I<home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/../src -f sim_build/rtl/cmds.f  <home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/../src/project.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/../src/pe_core.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/../src/pe_pad.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/../src/pe_tickgen.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/../src/pe_hart_regs.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/../src/pe_ffmem.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/../src/pe_rf.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/../src/pe_shm.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/../src/pe_progmem.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/../src/pe_progmem1k.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/../src/pe_fifo.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/../src/pe_capture.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/../src/pe_hostif.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/../src/pe_pel.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/../src/pe_dly.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/../src/pe_dbg.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/../src/pe_mbist.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/../src/pe_mbist_col.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/../src/pe_pblock.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/../src/pe_pulse.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/../src/pe_frule.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/../src/pe_sym.v <home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_ra COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         <home>/jane_sim/bin/vvp -M <home>/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <home>/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798355000
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <home>/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_ra.example_1 (1/8)
+                                                            Example 1 symbol by symbol: R1, R2, R3, R11, R12. Then a DATA frame with N=0: 42 02 (R7), and the NAK has E=0 (R8):
+   180.00ns WARNING  py.warnings                        <home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='<home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/../firmware/inv_ra.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_ra.pe sha256=76fa1a7f40f59910 words=488 defines=0
+5980780.00ns INFO     cocotb.regression                  test_inv_ra.example_1 passed
+5980780.00ns INFO     cocotb.regression                  running test_inv_ra.example_2 (2/8)
+                                                             Example 2 symbol by symbol: R5, R17, R6. The 10 ms between its two DATA frames are filled with wrong frames that are
+22076620.00ns WARNING  cocotb.Test example_2.example_2    R3 broken at 15464.66 us, frame 12 (fetched NAK S=0 E=1 N=0, a wrong frame in WAIT): the text demands D0..D3 released 100 to 150 us after the end mark; seen: released by 71.02 us after it [and 2 more, below]
+                                                          R3 broken at 18171.66 us, frame 22 (fetched NAK S=0 E=1 N=0, a wrong frame in WAIT): the text demands D0..D3 released 100 to 150 us after the end mark; seen: released by 71.02 us after it
+                                                          R3 broken at 20833.86 us, frame 32 (fetched NAK S=0 E=1 N=0, a wrong frame in WAIT): the text demands D0..D3 released 100 to 150 us after the end mark; seen: released by 71.02 us after it
+                                                          What went before (us):
+                                                            18300.6 frame 23 (pushed POLL cut after 8 symbols)
+                                                            18554.2 frame 24 (fetched NAK S=0 E=1 N=0, a wrong frame in WAIT), first 1 symbols
+                                                            18760.3 frame 25 (pushed TYPE 3 in WAIT)
+                                                            19020.7 frame 26 (fetched NAK S=0 E=1 N=0, a wrong frame in WAIT)
+                                                            19294.4 frame 27 (pushed POLL with H0 bit 6)
+                                                            19592.8 frame 28 (fetched NAK S=0 E=1 N=0, a wrong frame in WAIT)
+                                                            19902.5 frame 29 (pushed POLL with N=1)
+                                                            20176.4 frame 30 (fetched NAK S=0 E=1 N=0, a wrong frame in WAIT), first 2 symbols
+                                                            20390.8 frame 31 (pushed unknown TYPE 0)
+                                                            20651.1 frame 32 (fetched NAK S=0 E=1 N=0, a wrong frame in WAIT)
+                                                            20962.8 frame 33 (pushed POLL, CRC bit 0)
+                                                            21261.2 frame 34 (fetched NAK S=0 E=1 N=0, a wrong frame in WAIT), first 1 symbols
+                                                            21467.3 frame 35 (pushed DATA S=0 again)
+                                                            21754.9 frame 36 (fetched ACK S=0 E=1 N=0, repeated DATA)
+                                                          Traceback (most recent call last):
+                                                            File "<home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/test_inv_ra.py", line 84, in example_2
+                                                              await over(bench, pc, p)
+                                                            File "<home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/test_inv_ra.py", line 24, in over
+                                                              await p.finish()
+                                                            File "<home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/partner_inv_ra.py", line 712, in finish
+                                                              raise AssertionError(self.summary())
+                                                          AssertionError: R3 broken at 15464.66 us, frame 12 (fetched NAK S=0 E=1 N=0, a wrong frame in WAIT): the text demands D0..D3 released 100 to 150 us after the end mark; seen: released by 71.02 us after it [and 2 more, below]
+                                                          R3 broken at 18171.66 us, frame 22 (fetched NAK S=0 E=1 N=0, a wrong frame in WAIT): the text demands D0..D3 released 100 to 150 us after the end mark; seen: released by 71.02 us after it
+                                                          R3 broken at 20833.86 us, frame 32 (fetched NAK S=0 E=1 N=0, a wrong frame in WAIT): the text demands D0..D3 released 100 to 150 us after the end mark; seen: released by 71.02 us after it
+                                                          What went before (us):
+                                                            18300.6 frame 23 (pushed POLL cut after 8 symbols)
+                                                            18554.2 frame 24 (fetched NAK S=0 E=1 N=0, a wrong frame in WAIT), first 1 symbols
+                                                            18760.3 frame 25 (pushed TYPE 3 in WAIT)
+                                                            19020.7 frame 26 (fetched NAK S=0 E=1 N=0, a wrong frame in WAIT)
+                                                            19294.4 frame 27 (pushed POLL with H0 bit 6)
+                                                            19592.8 frame 28 (fetched NAK S=0 E=1 N=0, a wrong frame in WAIT)
+                                                            19902.5 frame 29 (pushed POLL with N=1)
+                                                            20176.4 frame 30 (fetched NAK S=0 E=1 N=0, a wrong frame in WAIT), first 2 symbols
+                                                            20390.8 frame 31 (pushed unknown TYPE 0)
+                                                            20651.1 frame 32 (fetched NAK S=0 E=1 N=0, a wrong frame in WAIT)
+                                                            20962.8 frame 33 (pushed POLL, CRC bit 0)
+                                                            21261.2 frame 34 (fetched NAK S=0 E=1 N=0, a wrong frame in WAIT), first 1 symbols
+                                                            21467.3 frame 35 (pushed DATA S=0 again)
+                                                            21754.9 frame 36 (fetched ACK S=0 E=1 N=0, repeated DATA)
+22076620.00ns WARNING  cocotb.regression                  test_inv_ra.example_2 failed
+22076620.00ns INFO     cocotb.regression                  running test_inv_ra.two_new_data (3/8)
+                                                              Two new DATA frames, S=0 and S=1 (R5): E has to go to 1 and back to 0. The computer pauses while the 52 of the first
+41929100.00ns WARNING  ..b.Test two_new_data.two_new_data R3 broken at 34902.88 us, frame 14 (fetched DATA S=0 E=1 N=3, payload held, 3 sends failed): the text demands D0..D3 released 100 to 150 us after the end mark; seen: released by 71.02 us after it
+                                                          What went before (us):
+                                                            31926.3 frame 11 (fetched DATA S=0 E=1 N=3, payload held, 2 sends failed)
+                                                            33846.2 frame 12 (pushed closing ACK S=1)
+                                                            34410.6 frame 13 (pushed POLL S=0)
+                                                            34670.9 frame 14 (fetched DATA S=0 E=1 N=3, payload held, 3 sends failed)
+                                                            34841.9 the partner sends no closing frame
+                                                            34931.9 the computer sends 46 02 53 01 FF
+                                                            37330.9 frame 15 (pushed DATA S=1 E=0 N=64, 137 symbols: 11 40 CRC D19 rest E3 44 BB 31 12 45 .. C0 4A 00)
+                                                            38575.6 frame 16 (fetched ACK S=1 E=0 N=0 with fault 02, new DATA), first 4 symbols
+                                                            38806.3 frame 17 (pushed POLL and 256 symbols more)
+                                                            40807.5 frame 18 (fetched NAK S=0 E=0 N=0, a wrong frame in WAIT)
+                                                            41079.2 frame 19 (pushed POLL S=1)
+                                                            41339.6 frame 20 (fetched DATA S=1 E=0 N=1, payload held)
+                                                            41527.7 the computer sends 00 46 09 46 02 46 01 46 03 46
+                                                            41627.7 frame 21 (pushed closing ACK S=1)
+                                                          Traceback (most recent call last):
+                                                            File "<home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/test_inv_ra.py", line 131, in two_new_data
+                                                              await over(bench, pc, p)
+                                                            File "<home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/test_inv_ra.py", line 24, in over
+                                                              await p.finish()
+                                                            File "<home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/partner_inv_ra.py", line 712, in finish
+                                                              raise AssertionError(self.summary())
+                                                          AssertionError: R3 broken at 34902.88 us, frame 14 (fetched DATA S=0 E=1 N=3, payload held, 3 sends failed): the text demands D0..D3 released 100 to 150 us after the end mark; seen: released by 71.02 us after it
+                                                          What went before (us):
+                                                            31926.3 frame 11 (fetched DATA S=0 E=1 N=3, payload held, 2 sends failed)
+                                                            33846.2 frame 12 (pushed closing ACK S=1)
+                                                            34410.6 frame 13 (pushed POLL S=0)
+                                                            34670.9 frame 14 (fetched DATA S=0 E=1 N=3, payload held, 3 sends failed)
+                                                            34841.9 the partner sends no closing frame
+                                                            34931.9 the computer sends 46 02 53 01 FF
+                                                            37330.9 frame 15 (pushed DATA S=1 E=0 N=64, 137 symbols: 11 40 CRC D19 rest E3 44 BB 31 12 45 .. C0 4A 00)
+                                                            38575.6 frame 16 (fetched ACK S=1 E=0 N=0 with fault 02, new DATA), first 4 symbols
+                                                            38806.3 frame 17 (pushed POLL and 256 symbols more)
+                                                            40807.5 frame 18 (fetched NAK S=0 E=0 N=0, a wrong frame in WAIT)
+                                                            41079.2 frame 19 (pushed POLL S=1)
+                                                            41339.6 frame 20 (fetched DATA S=1 E=0 N=1, payload held)
+                                                            41527.7 the computer sends 00 46 09 46 02 46 01 46 03 46
+                                                            41627.7 frame 21 (pushed closing ACK S=1)
+41929100.00ns WARNING  cocotb.regression                  test_inv_ra.two_new_data failed
+41929100.00ns INFO     cocotb.regression                  running test_inv_ra.unfetched_answer (4/8)
+                                                              An answer that is not fetched is no send and leaves the fault armed, the newer of two (R16). Fault 02 cuts a DATA
+55336380.00ns WARNING  ..nfetched_answer.unfetched_answer R3 broken at 49652.92 us, frame 3 (fetched DATA S=0 E=0 N=2 with fault 02, payload held): the text demands D0..D3 released 100 to 150 us after the end mark; seen: released by 71.02 us after it [and 2 more, below]
+                                                          section 8 broken at 49781.90 us, frame 4 (pushed closing DATA), before it: the text demands no report before its cause: 46 02 (faulty frame sent (DATA S=0 E=0 N=2 with fault 02)) not before 49681.9 us; seen: byte 1 of it at 49677.5 us
+                                                          section 8 broken at 49781.90 us, frame 4 (pushed closing DATA), before it: the text demands no report before its cause: 46 02 (faulty frame sent (DATA S=0 E=0 N=2 with fault 02)) not before 49681.9 us; seen: byte 2 of it at 49677.5 us
+                                                          What went before (us):
+                                                            51686.1 frame 11 (pushed POLL S=1 with SUM 10)
+                                                            51946.4 frame 12 (fetched NAK S=0 E=0 N=0, a wrong frame in WAIT), first 2 symbols
+                                                            52160.7 frame 13 (pushed POLL S=1)
+                                                            52421.1 frame 14 (fetched IDLE S=1 E=0 N=0, POLL whose S differs from that of the last send)
+                                                            52692.8 frame 15 (pushed unknown TYPE, 7 symbols, CRC wrong)
+                                                            52939.6 frame 16 (fetched NAK S=0 E=0 N=0, a wrong frame in WAIT), first 1 symbols
+                                                            53145.7 frame 17 (pushed ACK with N=2 and a wrong SUM)
+                                                            53433.3 frame 18 (fetched NAK S=0 E=0 N=0, a wrong frame in WAIT), first 1 symbols
+                                                            53639.4 frame 19 (pushed ACK in WAIT, SUM FF for 00)
+                                                            53899.7 frame 20 (fetched NAK S=0 E=0 N=0, a wrong frame in WAIT), first 1 symbols
+                                                            54362.9 frame 21 (pushed POLL S=1)
+                                                            54623.2 frame 22 (fetched DATA S=1 E=0 N=1, payload held)
+                                                            54811.3 the computer sends 46 01 46 02 46 03 46 01 46 02 46 03
+                                                            54911.3 frame 23 (pushed closing ACK with E=1)
+                                                          Traceback (most recent call last):
+                                                            File "<home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/test_inv_ra.py", line 169, in unfetched_answer
+                                                              await over(bench, pc, p)
+                                                            File "<home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/test_inv_ra.py", line 24, in over
+                                                              await p.finish()
+                                                            File "<home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test/partner_inv_ra.py", line 712, in finish
+                                                              raise AssertionError(self.summary())
+                                                          AssertionError: R3 broken at 49652.92 us, frame 3 (fetched DATA S=0 E=0 N=2 with fault 02, payload held): the text demands D0..D3 released 100 to 150 us after the end mark; seen: released by 71.02 us after it [and 2 more, below]
+                                                          section 8 broken at 49781.90 us, frame 4 (pushed closing DATA), before it: the text demands no report before its cause: 46 02 (faulty frame sent (DATA S=0 E=0 N=2 with fault 02)) not before 49681.9 us; seen: byte 1 of it at 49677.5 us
+                                                          section 8 broken at 49781.90 us, frame 4 (pushed closing DATA), before it: the text demands no report before its cause: 46 02 (faulty frame sent (DATA S=0 E=0 N=2 with fault 02)) not before 49681.9 us; seen: byte 2 of it at 49677.5 us
+                                                          What went before (us):
+                                                            51686.1 frame 11 (pushed POLL S=1 with SUM 10)
+                                                            51946.4 frame 12 (fetched NAK S=0 E=0 N=0, a wrong frame in WAIT), first 2 symbols
+                                                            52160.7 frame 13 (pushed POLL S=1)
+                                                            52421.1 frame 14 (fetched IDLE S=1 E=0 N=0, POLL whose S differs from that of the last send)
+                                                            52692.8 frame 15 (pushed unknown TYPE, 7 symbols, CRC wrong)
+                                                            52939.6 frame 16 (fetched NAK S=0 E=0 N=0, a wrong frame in WAIT), first 1 symbols
+                                                            53145.7 frame 17 (pushed ACK with N=2 and a wrong SUM)
+                                                            53433.3 frame 18 (fetched NAK S=0 E=0 N=0, a wrong frame in WAIT), first 1 symbols
+                                                            53639.4 frame 19 (pushed ACK in WAIT, SUM FF for 00)
+                                                            53899.7 frame 20 (fetched NAK S=0 E=0 N=0, a wrong frame in WAIT), first 1 symbols
+                                                            54362.9 frame 21 (pushed POLL S=1)
+                                                            54623.2 frame 22 (fetched DATA S=1 E=0 N=1, payload held)
+                                                            54811.3 the computer sends 46 01 46 02 46 03 46 01 46 02 46 03
+                                                            54911.3 frame 23 (pushed closing ACK with E=1)
+55336380.00ns WARNING  cocotb.regression                  test_inv_ra.unfetched_answer failed
+55336380.00ns INFO     cocotb.regression                  running test_inv_ra.bad_commands (5/8)
+                                                              R21: unknown first bytes and bad k. The k is dropped even if it looks like a command.
+58279760.00ns INFO     cocotb.regression                  test_inv_ra.bad_commands passed
+58279760.00ns INFO     cocotb.regression                  running test_inv_ra.bad_lengths (6/8)
+                                                              R21: 53 with N = 0 and above 64. No payload byte follows: the next byte is a new command.
+61225960.01ns INFO     cocotb.regression                  test_inv_ra.bad_lengths passed
+61225960.01ns INFO     cocotb.regression                  running test_inv_ra.wrong_data (7/8)
+                                                              A DATA frame with a wrong SUM: 42 03, no 52, NAK, and X stays as it was (R7, R8). Then IDLE with E=0: nothing was
+65831760.01ns INFO     cocotb.regression                  test_inv_ra.wrong_data passed
+65831760.01ns INFO     cocotb.regression                  running test_inv_ra.largest_payload (8/8)
+                                                              64 bytes from the node (R11). Fault 03 in the first send, read to its end (R19). Closing frames of the TYPES IDLE and
+77585160.01ns INFO     cocotb.regression                  test_inv_ra.largest_payload passed
+77585160.01ns INFO     cocotb.regression                  **************************************************************************************
+                                                          ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **************************************************************************************
+                                                          ** test_inv_ra.example_1          PASS     5980780.00         340.31      17574.63  **
+                                                          ** test_inv_ra.example_2          FAIL    16095840.00        1086.09      14820.01  **
+                                                          ** test_inv_ra.two_new_data       FAIL    19852480.00        1240.22      16007.29  **
+                                                          ** test_inv_ra.unfetched_answer   FAIL    13407280.00         504.97      26550.48  **
+                                                          ** test_inv_ra.bad_commands       PASS     2943380.00          95.90      30692.83  **
+                                                          ** test_inv_ra.bad_lengths        PASS     2946200.00          89.30      32992.50  **
+                                                          ** test_inv_ra.wrong_data         PASS     4605800.00         145.12      31738.54  **
+                                                          ** test_inv_ra.largest_payload    PASS    11753400.00         445.86      26361.09  **
+                                                          **************************************************************************************
+                                                          ** TESTS=8 PASS=5 FAIL=3 SKIP=0           77585160.01        3947.79      19652.79  **
+                                                          **************************************************************************************
+make[1]: *** [<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: results.xml] Error 3
+make[1]: Leaving directory '<home>/jane_sim/second_director/real_inv_ra/tmp/invented.C3894U/test'
+make: *** [<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2

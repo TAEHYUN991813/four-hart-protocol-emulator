@@ -1,0 +1,25 @@
+Search for the highest clock in co-simulation (sim/limits.sh, sim/plan_limits.tsv, no OpenOCD, 200 transfers or scans for each clock).
+Conditions: seed=1 ppm=100; seed=2 ppm=-100; seed=3 ppm=40 rise=60,90 push=60,60; seed=4 ppm=-40 rise=216,320 push=216,241.
+ppm: the clock of the chip against the one of the microcontroller. rise: ns until a wire that is let go is high, for the first and the second wire; push: the same when the chip drives the 1.
+Without rise and push the values of the bench stand: 108,160 and 108,120.5. The last column: right answers of all commands, one number for each condition.
+row      asked, kHz  in a run of bits, kHz   average with pauses, kHz   right answers of commands
+swd             600                    526                        445   6 6 6 6 of 6
+swd             650                    563                        475   10 10 10 10 of 10
+swd             700                    606                        509   11 11 11 11 of 11
+swd             750                    638                        545   16 16 16 16 of 16
+swd             800                    674                          -   0 1 0 0 of 8   <- fails
+swd             850                    714                          -   0 0 0 0 of 11   <- fails
+swd             900                    759                          -   0 0 0 0 of 4   <- fails
+swd_s2         1000                    811                        688   11 11 11 11 of 11
+swd_s2         1100                    869                        741   17 17 17 17 of 17
+swd_s2         1200                    937                        799   11 11 11 11 of 11
+swd_s2         1300                   1017                        872   4 4 4 4 of 4
+swd_s2         1400                   1062                        919   11 11 11 11 of 11
+swd_s2         1500                   1111                          -   0 0 0 0 of 10   <- fails
+swd_s2         1600                   1165                          -   0 0 0 0 of 26   <- fails
+jtag           1000                    811                        718   19 19 19 19 of 19
+jtag           1500                   1111                        948   22 22 22 1 of 22   <- fails in 1 of 4 conditions
+jtag           2000                   1363                       1124   20 20 20 0 of 20   <- fails in 1 of 4 conditions
+jtag           2600                   1643                       1316   0 0 20 0 of 20   <- fails in 3 of 4 conditions
+jtag           3000                   1764                       1368   0 0 17 0 of 17   <- fails in 3 of 4 conditions
+jtag           3400                   1904                          -   0 0 0 0 of 21   <- fails

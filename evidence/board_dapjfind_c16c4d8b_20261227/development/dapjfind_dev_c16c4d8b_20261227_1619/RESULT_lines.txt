@@ -1,0 +1,49 @@
+G474_PINS uart_scope3 MODER_A ebffffaf OTYPER_A 00000000 PUPDR_A 24000000 ODR_A 00000000 MODER_B fffffeff -> OK
+G474_HELLO uart_scope3 U_STAT brr=0 cr1=0x00000000 cr2=0x00000000 isr=0x000000C0
+J87_8_IDLE samples 16384 level0 0 level1 16384 changes 0 OK
+F446_SLEEP before_first_row OK U_F446 mode=jtag reads=10 ok=0 ack_ok=0 ack_bad=10 par_bad=0 other=0 dpidr=0x00000000 last_ack=7 swdio=pa7
+G474_PINS dap MODER_A ebc005af OTYPER_A 00000000 PUPDR_A 24155000 ODR_A 000000c0 MODER_B fffffeff -> OK
+G474_HELLO dap CMSIS-DAP firmware 2.1.2, capabilities 3300
+G474_PINS dap MODER_A ebc005af OTYPER_A 00000000 PUPDR_A 24155000 ODR_A 000000c0 MODER_B fffffeff -> OK
+RAN map1 rc 0 SEARCH_RAN map1 in 7.4 s, 1660 commands, 0 broken frames
+RAN plain2 rc 0 ROW_RAN plain2 in 4.9 s, 474 commands, 0 broken frames
+RAN find4 rc 0 ROW_RAN find4 in 2.4 s, 162 commands, 0 broken frames
+RAN find2 rc 0 ROW_RAN find2 in 2.4 s, 163 commands, 0 broken frames
+RAN fixed1 rc 0 ROW_RAN fixed1 in 2.4 s, 163 commands, 0 broken frames
+RAN fixed2 rc 0 ROW_RAN fixed2 in 2.6 s, 170 commands, 0 broken frames
+RAN plain3 rc 0 ROW_RAN plain3 in 2.4 s, 165 commands, 0 broken frames
+RAN ctl_ignore1 rc 0 ROW_RAN ctl_ignore1 in 2.5 s, 127 commands, 0 broken frames
+RAN find3 rc 0 ROW_RAN find3 in 2.4 s, 164 commands, 0 broken frames
+RAN find1 rc 0 ROW_RAN find1 in 2.4 s, 169 commands, 0 broken frames
+RAN fixed4 rc 0 ROW_RAN fixed4 in 2.4 s, 164 commands, 0 broken frames
+RAN fixed3 rc 0 ROW_RAN fixed3 in 2.4 s, 162 commands, 0 broken frames
+RAN ctl_swap1 rc 0 ROW_RAN ctl_swap1 in 4.2 s, 356 commands, 0 broken frames
+RAN plain4 rc 0 ROW_RAN plain4 in 2.4 s, 164 commands, 0 broken frames
+RAN plain1 rc 0 ROW_RAN plain1 in 4.8 s, 475 commands, 0 broken frames
+RAN long1 rc 0 ROW_RAN long1 in 7.2 s, 348 commands, 0 broken frames
+RAN long2 rc 0 ROW_RAN long2 in 3.4 s, 166 commands, 0 broken frames
+RAN map2 rc 0 SEARCH_RAN map2 in 7.1 s, 1660 commands, 0 broken frames
+BOARD 1620041516.453 ENDED by DAP_END
+BOARD 1620041516.453 LATE 1 0
+BOARD 1620041516.455 END
+G474_PINS dap MODER_A ebc005af OTYPER_A 00000000 PUPDR_A 24155000 ODR_A 000000c0 MODER_B fffffeff -> OK
+G474_PINS uart_scope3 MODER_A ebffffaf OTYPER_A 00000000 PUPDR_A 24000000 ODR_A 00000000 MODER_B fffffeff -> OK
+G474_HELLO uart_scope3 U_STAT brr=0 cr1=0x00000000 cr2=0x00000000 isr=0x000000C0
+F446_SLEEP after_last_row OK U_F446 mode=jtag reads=10 ok=0 ack_ok=0 ack_bad=10 par_bad=0 other=0 dpidr=0x00000000 last_ack=7 swdio=pa7
+FAIL  truth, asked 2600 kHz: ARM's code reads the check scan right in all tests at the places 3 to 14, in 7 of 20 at 2, in 15 of 20 at 15, never at the others from 2 to 16 (20 tests at each); NO CLEAR ENDS
+PASS  truth, asked 1500 kHz: ARM's code reads the check scan right in all tests at the places 7 to 25, in 16 of 20 at 6, in 11 of 20 at 26, never at the others from 2 to 27 (20 tests at each); ends by the half: 6 and 26, in the single rows 6..26 6..26
+PASS  find, asked 1500 kHz: 2 blocks, 10 of 10 connections of OpenOCD right, 16 of 16 answers to ARM's commands right; the search: 23 starts of OpenOCD, early end at place 6, late end at 26, setting 14, 2 of 2 searches with both ends near the truth, 0 answers against the truth
+FAIL  find, asked 2600 kHz: 2 blocks, 10 of 10 connections of OpenOCD right, 22 of 22 answers to ARM's commands right; the search: 15 starts of OpenOCD, early end at place 3, late end at 15, setting 7, 0 of 2 searches with both ends near the truth, 0 answers against the truth; not right: find2 find1
+      fixed, asked 1500 kHz: 2 blocks, 10 of 10 connections of OpenOCD right, 16 of 16 answers to ARM's commands right (no claim)
+      fixed, asked 2600 kHz: 2 blocks, 10 of 10 connections of OpenOCD right, 23 of 23 answers to ARM's commands right (no claim)
+PASS  long, asked 1500 kHz: 1 blocks, 2 of 2 connections of OpenOCD right, 98 of 98 answers to ARM's commands right; the search: 22 starts of OpenOCD, early end at place 7, late end at 25, setting 14, 1 of 1 searches with both ends near the truth, 0 answers against the truth
+FAIL  long, asked 2600 kHz: 1 blocks, 2 of 2 connections of OpenOCD right, 280 of 280 answers to ARM's commands right; the search: 16 starts of OpenOCD, early end at place 2, late end at 14, setting 6, 0 of 1 searches with both ends near the truth, 0 answers against the truth; not right: long1
+PASS  plain, asked 1500 kHz: 2 blocks, 10 of 10 connections of OpenOCD right, 19 of 19 answers to ARM's commands right
+PASS  plain, asked 2600 kHz: 2 blocks, 0 of 10 connections of OpenOCD right, 0 of 17 answers to ARM's commands right: this clock is too fast for it
+PASS  ctl_ignore, asked 2600 kHz: 1 blocks, 0 of 5 connections of OpenOCD right, 0 of 15 answers to ARM's commands right; the search: 15 starts of OpenOCD, early end at place 2, late end at 0, setting 255, 0 of 1 searches with both ends near the truth, 0 answers against the truth: the mistake is noticed
+PASS  ctl_swap, asked 2600 kHz: 1 blocks, 0 of 5 connections of OpenOCD right, 0 of 11 answers to ARM's commands right; the search: 2 starts of OpenOCD, early end at place 16, late end at 16, setting 14, 0 of 1 searches with both ends near the truth, 0 answers against the truth: the mistake is noticed
+PASS  18 of 18 rows ran with the program of the plan, and nobody wrote to the chip in them, except in the map rows
+JFIND_JUDGE FAIL 18 rows, 11 verdicts
+RTL_REV 0x10
+G474_RESTORE OK dapjfind_dev_c16c4d8b_20261227_1619/03_logs/g474_flash_before.bin verified, HOLD
+JFIND_DONE <work>/40_BOARD_EVIDENCE_20261119/dapjfind_dev_c16c4d8b_20261227_1619 development run JFIND_JUDGE FAIL

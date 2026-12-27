@@ -1,0 +1,204 @@
+; TWINSTROKE(inv_fm) 노드: Protocol Block 이 CK, DN, DP 를 맡고 hart 0 이 SEL, 섞기, 검사, 보고를 맡는 펌웨어
+; P0 SEL (hart 0), P1 CK, P2 DN, P3 DP (Protocol Block of core 0, owned by hart 0 after reset). A tick is 40 ns.
+; r5 n of the exchange, r6 stages 15 to 8 of a shift register, r7 stages 7 to 1 on top of a 0
+.equ SEL, 0
+.equ RXB, 0x00          ; frame that came, up to 27 bytes
+.equ MISS, 0x1F         ; signs of life missing in a row, 0 to 3
+.equ TXB, 0xA0          ; frame to send, up to 27 bytes
+.equ SIL_H, 0x62        ; 25250 ticks = 1010 us from the end of an exchange to the next sign of life
+.equ SIL_L, 0xA2
+
+        high SEL
+        ldi r0, 0x23
+        pbwrite PINS, r0        ; DN on P2, DP on P3
+        ldi r0, 0x09
+        pbwrite PIN2, r0        ; CK on P1, driven
+        ldi r0, 0x50
+        pbwrite CLKC, r0        ; CK rests low, data changes with its rise, DN rests high
+        ldi r0, 3
+        pbwrite DIVI, r0        ; half a period of CK: 3 clocks
+        ldi r0, 1
+        pbwrite SMP, r0
+        ldi r0, 0
+        pbwrite LEN, r0
+        st r0, MISS
+        ldi r0, 0x80
+        pbwrite CTRL, r0        ; on: CK goes low, the end of the exchange before the first one
+        ldi r0, SIL_H
+        ldi r1, SIL_L
+        tsetr r0, r1
+
+; ---- at rest: 20 us, then the first byte of a command or the end of the silence
+main:   ldi r0, 250
+m1:     djnz r0, m1
+        ldi r0, 250
+m2:     djnz r0, m2
+        ldi r0, 2
+        waite.to r0             ; Z = 0: a byte from the computer
+        jnz cmd
+
+; ---- sign of life: 00 00 3C
+        ldi r2, TXB
+        ldi r0, 0
+        st r0, [r2]
+        addi r2, 1
+        st r0, [r2]
+        addi r2, 1
+        ldi r0, 0x3C
+        st r0, [r2]
+        ldi r5, 0
+        jmp xchg
+
+; ---- command: the frame is mixed and checked while its bytes come
+cmd:    rxb r5
+        call crc0
+        ldi r2, TXB
+        rxb r6
+        st r6, [r2]
+        addi r2, 1
+        crc.lsb r6, 8
+        rxb r7
+        st r7, [r2]
+        addi r2, 1
+        crc.lsb r7, 8
+        shl r7                  ; start value on top of 16 bits
+        rlc r6
+        mov r4, r5
+c1:     rxb r3
+        xor r3, r6
+        st r3, [r2]
+        addi r2, 1
+        crc.lsb r3, 8
+        call step
+        djnz r4, c1
+        crcgl r0
+        call mirror
+        st r1, [r2]
+
+; ---- exchange of n+3 bytes: byte m+2 goes to the block when byte m has come
+xchg:   ldi r2, TXB
+        ldi r3, RXB
+        mov r4, r5
+        addi r4, 1
+        ld r0, [r2]
+        addi r2, 1
+        ld r1, [r2]
+        addi r2, 1
+        low.h SEL               ; 0 ns
+        nop
+        nop
+        nop
+        nop
+        pbwrite TXD, r0         ; CK rises at 240 ns
+        pbwrite TXD, r1
+x1:     pbread r0, RXD          ; byte m
+        st r0, [r3]
+        addi r3, 1
+        ld r1, [r2]
+        addi r2, 1
+        pbwrite TXD, r1         ; byte m+2
+        djnz r4, x1
+        ldi r0, 13
+x2:     djnz r0, x2
+        high SEL                ; with the last fall of CK before the check
+        pbread r0, RXD
+        st r0, [r3]
+        addi r3, 1
+        pbread r0, RXD
+        st r0, [r3]
+        ldi r0, SIL_H
+        ldi r1, SIL_L
+        tsetr r0, r1
+
+; ---- the check of the partner's frame
+        call crc0
+        ldi r2, RXB
+        mov r4, r5
+        addi r4, 2
+k1:     ld r0, [r2]
+        addi r2, 1
+        crc.lsb r0, 8
+        djnz r4, k1
+        ld r0, [r2]
+        call mirror
+        crcgl r0
+        cmp r0, r1
+        jz right
+
+; ---- wrong frame
+        cmpi r5, 0
+        jz w1
+        ldi r0, 0xE1
+        txb r0
+        jmp main
+w1:     ld r0, MISS
+        cmpi r0, 3
+        jz main
+        addi r0, 1
+        st r0, MISS
+        cmpi r0, 3
+        jnz main
+        ldi r0, 0xE2
+        txb r0
+        jmp main
+
+; ---- right frame
+right:  ldi r0, 0
+        st r0, MISS
+        ld r6, RXB
+        ld r7, RXB+1
+        shl r7
+        rlc r6                  ; C = loss flag
+        jnc g1
+        ldi r0, 0xE3
+        txb r0
+g1:     cmpi r5, 0
+        jz main
+        txb r5
+        ldi r2, RXB+2
+        mov r4, r5
+g2:     ld r3, [r2]
+        addi r2, 1
+        xor r3, r6
+        txb r3
+        call step
+        djnz r4, g2
+        jmp main
+
+; ---- check register: polynomial B5 mirrored, start FF
+crc0:   ldi r0, 0
+        ldi r1, 0xAD
+        crcpoly r0, r1
+        ldi r1, 0xFF
+        crcset r0, r1
+        ret
+
+; ---- r1 = r0 with its bits in the other order (r3 is used)
+mirror: ldi r3, 8
+i1:     shr r0
+        rlc r1
+        djnz r3, i1
+        ret
+
+; ---- eight steps of the shift register at once: new bits = x ^ x>>3 ^ x>>6 with x = stages 15..8 ^ stages 3..1 on top
+step:   mov r1, r7
+        shl r1
+        shl r1
+        shl r1
+        shl r1
+        xor r1, r6
+        mov r0, r1
+        shr r1
+        shr r1
+        shr r1
+        xor r0, r1
+        shr r1
+        shr r1
+        shr r1
+        xor r0, r1
+        mov r6, r7
+        shl r0
+        mov r7, r0              ; C stays
+        jnc s1
+        addi r6, 0              ; PLANTED FAULT: was 1; the first new bit of a step does not reach stage 8
+s1:     ret

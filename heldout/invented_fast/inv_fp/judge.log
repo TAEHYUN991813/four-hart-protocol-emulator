@@ -1,0 +1,96 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/inv6_tmp/invented.Is10U0/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/dev/shm/inv6_tmp/invented.Is10U0/test/../src -f sim_build/rtl/cmds.f  /dev/shm/inv6_tmp/invented.Is10U0/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /dev/shm/inv6_tmp/invented.Is10U0/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /dev/shm/inv6_tmp/invented.Is10U0/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /dev/shm/inv6_tmp/invented.Is10U0/test/../src/project.v /dev/shm/inv6_tmp/invented.Is10U0/test/../src/pe_core.v /dev/shm/inv6_tmp/invented.Is10U0/test/../src/pe_pad.v /dev/shm/inv6_tmp/invented.Is10U0/test/../src/pe_tickgen.v /dev/shm/inv6_tmp/invented.Is10U0/test/../src/pe_hart_regs.v /dev/shm/inv6_tmp/invented.Is10U0/test/../src/pe_ffmem.v /dev/shm/inv6_tmp/invented.Is10U0/test/../src/pe_rf.v /dev/shm/inv6_tmp/invented.Is10U0/test/../src/pe_shm.v /dev/shm/inv6_tmp/invented.Is10U0/test/../src/pe_progmem.v /dev/shm/inv6_tmp/invented.Is10U0/test/../src/pe_progmem1k.v /dev/shm/inv6_tmp/invented.Is10U0/test/../src/pe_fifo.v /dev/shm/inv6_tmp/invented.Is10U0/test/../src/pe_capture.v /dev/shm/inv6_tmp/invented.Is10U0/test/../src/pe_hostif.v /dev/shm/inv6_tmp/invented.Is10U0/test/../src/pe_pel.v /dev/shm/inv6_tmp/invented.Is10U0/test/../src/pe_dly.v /dev/shm/inv6_tmp/invented.Is10U0/test/../src/pe_dbg.v /dev/shm/inv6_tmp/invented.Is10U0/test/../src/pe_mbist.v /dev/shm/inv6_tmp/invented.Is10U0/test/../src/pe_mbist_col.v /dev/shm/inv6_tmp/invented.Is10U0/test/../src/pe_pblock.v /dev/shm/inv6_tmp/invented.Is10U0/test/../src/pe_pulse.v /dev/shm/inv6_tmp/invented.Is10U0/test/../src/pe_frule.v /dev/shm/inv6_tmp/invented.Is10U0/test/../src/pe_sym.v /dev/shm/inv6_tmp/invented.Is10U0/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_fp COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798337932
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_fp.examples (1/9)
+   180.00ns WARNING  py.warnings                        /dev/shm/inv6_tmp/invented.Is10U0/test/node.py:27: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/inv6_tmp/invented.Is10U0/test/../firmware/inv_fp.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_fp.pe sha256=3b7234b118069c83 words=350 defines=0
+1692580.00ns WARNING  py.warnings                        /dev/shm/inv6_tmp/invented.Is10U0/test/node.py:27: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/inv6_tmp/invented.Is10U0/test/../firmware/inv_fp_core1.pe' mode='r' encoding='utf8'>
+                                                           words, labels = assemble(open(path, encoding="utf8").read(), None)
+1692580.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_fp_core1.pe sha256=04049562339d6ba7 words=9 defines=0
+4061780.00ns INFO     cocotb.regression                  test_inv_fp.examples passed
+4061780.00ns INFO     cocotb.regression                  running test_inv_fp.copies_loads_restart (2/9)
+14513200.00ns INFO     cocotb.regression                  test_inv_fp.copies_loads_restart passed
+14513200.00ns INFO     cocotb.regression                  running test_inv_fp.slow_computer_and_restarts (3/9)
+19135580.00ns INFO     cocotb.regression                  test_inv_fp.slow_computer_and_restarts passed
+19135580.00ns INFO     cocotb.regression                  running test_inv_fp.wrong_header_check (4/9)
+27019380.00ns INFO     cocotb.regression                  test_inv_fp.wrong_header_check passed
+27019380.00ns INFO     cocotb.regression                  running test_inv_fp.wrong_kind (5/9)
+34913380.00ns INFO     cocotb.regression                  test_inv_fp.wrong_kind passed
+34913380.00ns INFO     cocotb.regression                  running test_inv_fp.wrong_payload_check (6/9)
+40718180.01ns INFO     cocotb.regression                  test_inv_fp.wrong_payload_check passed
+40718180.01ns INFO     cocotb.regression                  running test_inv_fp.eight_equal_bits_missing_end (7/9)
+47649980.01ns INFO     cocotb.regression                  test_inv_fp.eight_equal_bits_missing_end passed
+47649980.01ns INFO     cocotb.regression                  running test_inv_fp.equal_wires (8/9)
+53967780.01ns INFO     cocotb.regression                  test_inv_fp.equal_wires passed
+53967780.01ns INFO     cocotb.regression                  running test_inv_fp.wrong_start_word (9/9)
+62538180.01ns INFO     cocotb.regression                  test_inv_fp.wrong_start_word passed
+62538180.01ns INFO     cocotb.regression                  **************************************************************************************************
+                                                          ** TEST                                      STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **************************************************************************************************
+                                                          ** test_inv_fp.examples                       PASS     4061780.00          86.01      47227.24  **
+                                                          ** test_inv_fp.copies_loads_restart           PASS    10451420.00         231.00      45244.24  **
+                                                          ** test_inv_fp.slow_computer_and_restarts     PASS     4622380.00          97.72      47300.43  **
+                                                          ** test_inv_fp.wrong_header_check             PASS     7883800.00         186.53      42265.93  **
+                                                          ** test_inv_fp.wrong_kind                     PASS     7894000.00         151.67      52047.16  **
+                                                          ** test_inv_fp.wrong_payload_check            PASS     5804800.00          85.42      67957.74  **
+                                                          ** test_inv_fp.eight_equal_bits_missing_end   PASS     6931800.00         107.02      64772.39  **
+                                                          ** test_inv_fp.equal_wires                    PASS     6317800.00          92.99      67940.61  **
+                                                          ** test_inv_fp.wrong_start_word               PASS     8570400.00         139.57      61404.30  **
+                                                          **************************************************************************************************
+                                                          ** TESTS=9 PASS=9 FAIL=0 SKIP=0                       62538180.01        1177.94      53091.04  **
+                                                          **************************************************************************************************
+PE_SU_PINS_B73 tb.user_project.u_pblock t=1750720000 PINS=80
+PE_SU_W0_LONG tb.user_project.u_pblock t=2534720000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_W0_LONG tb.user_project.u_pblock t=3056160000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_W0_LONG tb.user_project.u_pblock t=3677600000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_PINS_B73 tb.user_project.u_pblock t=5812520000 PINS=80
+PE_SU_W0_LONG tb.user_project.u_pblock t=6596400000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_W0_LONG tb.user_project.u_pblock t=7117240000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_W0_LONG tb.user_project.u_pblock t=7638040000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_W0_LONG tb.user_project.u_pblock t=8158960000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_W0_LONG tb.user_project.u_pblock t=9199680000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_W0_LONG tb.user_project.u_pblock t=10720640000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_W0_LONG tb.user_project.u_pblock t=11246880000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_W0_LONG tb.user_project.u_pblock t=14117600000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_PINS_B73 tb.user_project.u_pblock t=16263940000 PINS=80
+PE_SU_W0_LONG tb.user_project.u_pblock t=16799500000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_W0_LONG tb.user_project.u_pblock t=18750580000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_PINS_B73 tb.user_project.u_pblock t=20886320000 PINS=80
+PE_SU_W0_LONG tb.user_project.u_pblock t=21944760000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_W0_LONG tb.user_project.u_pblock t=24550200000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_W0_LONG tb.user_project.u_pblock t=26633320000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_PINS_B73 tb.user_project.u_pblock t=28770120000 PINS=80
+PE_SU_W0_LONG tb.user_project.u_pblock t=30869760000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_W0_LONG tb.user_project.u_pblock t=34515760000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_PINS_B73 tb.user_project.u_pblock t=36664120000 PINS=80
+PE_SU_W0_LONG tb.user_project.u_pblock t=37720880000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_W0_LONG tb.user_project.u_pblock t=39283120000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_W0_LONG tb.user_project.u_pblock t=40325520000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_PINS_B73 tb.user_project.u_pblock t=42468920000 PINS=80
+PE_SU_W0_LONG tb.user_project.u_pblock t=43525440000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_W0_LONG tb.user_project.u_pblock t=45088040000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_W0_LONG tb.user_project.u_pblock t=47253560000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_PINS_B73 tb.user_project.u_pblock t=49400720000 PINS=80
+PE_SU_W0_LONG tb.user_project.u_pblock t=50962000000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_W0_LONG tb.user_project.u_pblock t=52524080000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_W0_LONG tb.user_project.u_pblock t=53580480000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_PINS_B73 tb.user_project.u_pblock t=55718520000 PINS=80
+PE_SU_W0_LONG tb.user_project.u_pblock t=56758080000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_W0_LONG tb.user_project.u_pblock t=57783680000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_W0_LONG tb.user_project.u_pblock t=59856440000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_W0_LONG tb.user_project.u_pblock t=60981960000 W01=00 W11=00 DIVI=0f hm=1
+PE_SU_W0_LONG tb.user_project.u_pblock t=62143640000 W01=00 W11=00 DIVI=0f hm=1
+make[1]: 디렉터리 '/dev/shm/inv6_tmp/invented.Is10U0/test' 나감

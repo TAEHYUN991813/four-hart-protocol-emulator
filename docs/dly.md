@@ -1,6 +1,6 @@
 # Delay lines of P0 to P3
 
-P0 to P3 each have delay lines that shift pin edges in steps of about a nanosecond. A firmware can place output edges later than the clock edge and sample an input earlier, in taps of 0.5 to 1.2 ns depending on voltage, temperature and process. A calibration circuit measures how many taps one clock is on this chip now, so a firmware can turn taps into nanoseconds and notice a drift. The chip's clock is 20 ns, and without the lines every pin edge falls on a clock edge (10 ns for the half-clock units of the Protocol Block).
+P0 to P3 each have delay lines that shift pin edges in steps of about a nanosecond. A firmware can place output edges later than the clock edge and sample an input earlier, in taps of 0.5 to 1.3 ns depending on voltage, temperature and process. A calibration circuit measures how many taps one clock is on this chip now, so a firmware can turn taps into nanoseconds and notice a drift. The chip's clock is 20 ns, and without the lines every pin edge falls on a clock edge (10 ns for the half-clock units of the Protocol Block).
 
 After reset every line is bypassed. A firmware that never writes a delay line register runs on a chip that behaves, clock for clock, like the one without the lines: one multiplexer cell was added to each of the twelve pin paths.
 

@@ -1,0 +1,21 @@
+instructions	Z	C	forms of the model
+`nop halt twait twait.t twait.f tgeth tgetl tset tsetr tpre`	kept	kept	nop halt twait twait_t twait_f tgeth tgetl tset tsetr tpre
+`tfn tfk tfm`, `evs evc`	kept	kept	tfn tfk tfm evs evc
+`ldi`, `djnz`, `jmp jz jnz jc jnc call ret jtab ljmp lcall`	kept	kept	ldi djnz jmp jz jnz jc jnc call ret jtab ljmp lcall
+`low high rel shout wrp woe` (`.h` too), `rdp gpo gpi`	kept	kept	low high rel shout wrp woe low_h high_h rel_h shout_h wrp_h woe_h rdp gpo gpi
+`ld st ldx stx`, `dlyw dlyr dlyr.cal pelper`	kept	kept	ld_a ld_r st_a st_r ldx stx dlyw dlyr dlyr_cal pelper
+`crc crcset crcpoly crcgh crcgl`	kept	kept	crc crc_lsb crcset crcpoly crcgh crcgl
+`plaunch plaunchr pelsel`, `capon capoff`, `rxarm txframe rxbytes`	kept	kept	plaunch plaunchr pelsel capon capoff rxarm txframe rxbytes
+words that do nothing	kept	kept	nothing
+`add addi adc`	1 if the result is 0	carry out	add addi adc
+`sub cmp cmpi sbc cpc`	1 if the result is 0	borrow (1: the unsigned result is below 0)	sub cmp cmpi sbc cpc
+`shl shr rlc rrc`	1 if the result is 0	the bit shifted out	shl shr rlc rrc
+`mov and or xor test`	1 if the result is 0	kept	mov and or xor test
+`mov and or xor` with bit 4, `par`	1 if the result is 0	parity of the result (1: an odd number of ones)	mov_p and_p or_p xor_p par
+`shin`	1 if the pin is low	kept	shin
+`rxb txb rxp txp`	0 when the byte moves; `.nb`: 1 if the FIFO is empty (`rxb rxp`) or full (`txb txp`)	kept	rxb txb rxp txp
+`waitp waitm waite`	with `.to`: 0 on a match, 1 on a timeout; without `.to` kept	kept	waitp waitm waite
+`waitp2`	as `waitp`	1 if the second pin is at its level as the wait ends, else 0 (0 on a timeout)	waitp2
+`rxwait`	0 if a good frame is in the buffer, else 1; 1 for the hart that does not own the Protocol Block	kept	rxwait
+`twait.f.nb`	1 if the generator runs and no tick was pending, else 0 (0 with a stopped generator)	kept	twait_fn
+`pbread pbwrite`	0 when the access completes; `.nb`: 1 if it would stall. For the hart that is not the owner: `.nb` 1, plain form kept	kept	pbread pbwrite

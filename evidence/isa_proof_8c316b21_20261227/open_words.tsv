@@ -1,0 +1,32 @@
+opcode	instructions	bits that the core ignores	words	of these already described before
+0	nop halt capon capoff rxarm rxwait	11 to 4	1530	0
+0	twait	10 to 4	127	0
+0	tgeth tgetl txframe rxbytes	8 to 4	992	0
+0	pelsel	11 to 9	224	0
+0	tpre	11 to 7	248	0
+0	evs evc	11, 7 to 4	248	0
+0	twait.t	7 to 4	120	0
+1	ldi	8	2048	0
+2	addi	8	2048	0
+3	cmpi	8	2048	0
+4	mov add sub and or xor cmp test mov.p adc sbc and.p or.p xor.p cpc par	5	1024	1024
+4	shl shr rlc rrc	8 to 5	480	32
+5	ret	8 to 0	511	0
+5	jtab	5 to 0	504	0
+7	low high rel low.h high.h rel.h	11, 10, 2	336	0
+7	shin	1, 0	384	0
+7	rdp gpo gpi	8 to 6, 2 to 0	1512	0
+7	wrp wrp.h woe woe.h	8 to 6, 2, 1	992	0
+8	waitp	11 to 9, 4	960	960
+8	waitm	4	512	0
+8	waite	8 to 6, 4, 0	992	0
+A	tsetr	5 to 0	4032	0
+B	rxb txb rxp txp	8 to 3	4032	0
+C	plaunchr	6 to 3	1920	0
+D	ld.r st.r	6 to 3	1920	0
+E	crc crc.lsb	8 to 6	896	0
+E	crcset crcpoly	2 to 0	896	0
+E	crcgh crcgl	8 to 6, 2 to 0	1008	0
+0	evs evc with n below 4	none; the word does nothing	256	0
+4	words with bit 3 = 1 and a function other than 2 and 3	none; the word sets the flags of its function and writes no register	1536	0
+7	low high rel with o v = 1 0	none; the word does what low does	128	0

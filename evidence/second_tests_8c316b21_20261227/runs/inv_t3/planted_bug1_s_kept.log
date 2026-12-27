@@ -1,0 +1,115 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '<home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test'
+mkdir -p sim_build/rtl
+<home>/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I<home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/../src -f sim_build/rtl/cmds.f  <home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v <home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v <home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v <home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/../src/project.v <home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/../src/pe_core.v <home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/../src/pe_pad.v <home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/../src/pe_tickgen.v <home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/../src/pe_hart_regs.v <home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/../src/pe_ffmem.v <home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/../src/pe_rf.v <home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/../src/pe_shm.v <home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/../src/pe_progmem.v <home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/../src/pe_progmem1k.v <home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/../src/pe_fifo.v <home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/../src/pe_capture.v <home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/../src/pe_hostif.v <home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/../src/pe_pel.v <home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/../src/pe_dly.v <home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/../src/pe_dbg.v <home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/../src/pe_mbist.v <home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/../src/pe_mbist_col.v <home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/../src/pe_pblock.v <home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/../src/pe_pulse.v <home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/../src/pe_frule.v <home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/../src/pe_sym.v <home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_t3 COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         <home>/jane_sim/bin/vvp -M <home>/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <home>/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798353540
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <home>/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_t3.examples (1/11)
+                                                            Both examples of section 10, byte by byte (R3 to R7, R10, R16, R20).
+   180.00ns WARNING  py.warnings                        <home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='<home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/../firmware/inv_t3.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_t3.pe sha256=72f8592a28b72340 words=373 defines=0
+3429380.00ns INFO     cocotb.regression                  test_inv_t3.examples passed
+3429380.00ns INFO     cocotb.regression                  running test_inv_t3.silent_partner (2/11)
+                                                             The wires at rest from the reset on (R1), the rhythm of the node's signs (R18), and the timer for the missing sign (R19).
+15757360.00ns INFO     cocotb.regression                  test_inv_t3.silent_partner passed
+15757360.00ns INFO     cocotb.regression                  running test_inv_t3.slow_computer (3/11)
+                                                              The computer stops reading in the middle of a report (section 9): the node's signs go on (R18), its timer goes on, and
+25839140.00ns INFO     cocotb.regression                  test_inv_t3.slow_computer passed
+25839140.00ns INFO     cocotb.regression                  running test_inv_t3.lost_calls (4/11)
+                                                              The partner does not call. The deadline and the next sendings (R9), no fifth one (R11), the cause of the fourth attempt
+30458140.00ns WARNING  cocotb.Test lost_calls.lost_calls  R7 broken at 30457.60 us: the text demands the data frame 00 01 04 0E DE (5 slots); seen: 80 01 04 09 B7 (40 CLK pulses)
+                                                            what happened before that (the node's program started at 27649.14 us):
+                                                            29182.40 us to 29278.00 us request 80 02 02 03 05 44
+                                                            29278.00 us the partner does not call
+                                                            29548.36 us to 29643.96 us request 80 02 02 03 05 44
+                                                            29648.96 us the partner calls, 5.00 us after the FRM rise
+                                                            29655.20 us to 29750.80 us response C0 02 03 02 00 EE
+                                                            29750.80 us that response is wrong, cause 03
+                                                            29780.74 us report 46 03
+                                                            29780.74 us report 42
+                                                            30056.94 us the command 53 01 04 has arrived
+                                                            30057.72 us to 30121.32 us request 40 00 07 48
+                                                            30157.88 us the partner calls, 36.56 us after the FRM rise
+                                                            30164.12 us to 30227.72 us response 40 00 07 48
+                                                            30378.00 us to 30457.60 us request 80 01 04 09 B7
+                                                            30457.60 us *** R7
+                                                          Traceback (most recent call last):
+                                                            File "<home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/test_inv_t3.py", line 180, in lost_calls
+                                                              await finish(bench, pc, p, [[0x01], [0x02, 0x03], [0x04]])
+                                                            File "<home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/test_inv_t3.py", line 36, in finish
+                                                              await p.done()
+                                                            File "<home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/partner_inv_t3.py", line 837, in done
+                                                              await self.until(self.quiet, "the end of the commands")
+                                                            File "<home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/partner_inv_t3.py", line 824, in until
+                                                              self.ok()
+                                                            File "<home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test/partner_inv_t3.py", line 817, in ok
+                                                              assert not self.errors, self.story()
+                                                          AssertionError: R7 broken at 30457.60 us: the text demands the data frame 00 01 04 0E DE (5 slots); seen: 80 01 04 09 B7 (40 CLK pulses)
+                                                            what happened before that (the node's program started at 27649.14 us):
+                                                            29182.40 us to 29278.00 us request 80 02 02 03 05 44
+                                                            29278.00 us the partner does not call
+                                                            29548.36 us to 29643.96 us request 80 02 02 03 05 44
+                                                            29648.96 us the partner calls, 5.00 us after the FRM rise
+                                                            29655.20 us to 29750.80 us response C0 02 03 02 00 EE
+                                                            29750.80 us that response is wrong, cause 03
+                                                            29780.74 us report 46 03
+                                                            29780.74 us report 42
+                                                            30056.94 us the command 53 01 04 has arrived
+                                                            30057.72 us to 30121.32 us request 40 00 07 48
+                                                            30157.88 us the partner calls, 36.56 us after the FRM rise
+                                                            30164.12 us to 30227.72 us response 40 00 07 48
+                                                            30378.00 us to 30457.60 us request 80 01 04 09 B7
+                                                            30457.60 us *** R7
+30458140.00ns WARNING  cocotb.regression                  test_inv_t3.lost_calls failed
+30458140.00ns INFO     cocotb.regression                  running test_inv_t3.call_window (5/11)
+                                                              The ends of the time for a call (R8, R9): 5, 100 and 118.9 us after the FRM rise are in time and get FRM low 4 to 10 us
+34971720.00ns INFO     cocotb.regression                  test_inv_t3.call_window passed
+34971720.00ns INFO     cocotb.regression                  running test_inv_t3.fourth_attempt (6/11)
+                                                              Three failures, then a success, for the reset frame and again for the data frame: attempts count for each frame (R10,
+39993120.01ns INFO     cocotb.regression                  test_inv_t3.fourth_attempt passed
+39993120.01ns INFO     cocotb.regression                  running test_inv_t3.wrong_responses (7/11)
+                                                              Every wrong response of section 7, one thing broken at a time, brings an identical request (R10, R14, R15); the cause in
+48999320.01ns INFO     cocotb.regression                  test_inv_t3.wrong_responses passed
+48999320.01ns INFO     cocotb.regression                  running test_inv_t3.bad_commands (8/11)
+                                                              Section 9: a first byte other than 53 is discarded alone, n = 65 with all its bytes, each with one 42 after its last byte
+53365320.01ns INFO     cocotb.regression                  test_inv_t3.bad_commands passed
+53365320.01ns INFO     cocotb.regression                  running test_inv_t3.lengths (9/11)
+                                                              The ends of LEN, one right after the other, in both directions (R3 to R5, R16): none out and 64 back, one out and nine
+62093500.01ns INFO     cocotb.regression                  test_inv_t3.lengths passed
+62093500.01ns INFO     cocotb.regression                  running test_inv_t3.random_frames (10/11)
+                                                              Twenty commands with random contents and answers, random allowed times of the partner, some wrong responses and lost
+72307100.01ns INFO     cocotb.regression                  test_inv_t3.random_frames passed
+72307100.01ns INFO     cocotb.regression                  running test_inv_t3.signs_meet_frames (11/11)
+                                                              A command becomes complete right when a sign is on the wires (section 7 Start, section 8, R18): the first FRM fall keeps
+79743700.01ns INFO     cocotb.regression                  test_inv_t3.signs_meet_frames passed
+79743700.01ns INFO     cocotb.regression                  ****************************************************************************************
+                                                          ** TEST                            STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ****************************************************************************************
+                                                          ** test_inv_t3.examples             PASS     3429380.00         194.13      17665.80  **
+                                                          ** test_inv_t3.silent_partner       PASS    12327980.00         698.65      17645.42  **
+                                                          ** test_inv_t3.slow_computer        PASS    10081780.00         521.71      19324.67  **
+                                                          ** test_inv_t3.lost_calls           FAIL     4619000.00         190.80      24208.07  **
+                                                          ** test_inv_t3.call_window          PASS     4513580.00         182.44      24739.43  **
+                                                          ** test_inv_t3.fourth_attempt       PASS     5021400.00         207.52      24197.63  **
+                                                          ** test_inv_t3.wrong_responses      PASS     9006200.00         432.67      20815.17  **
+                                                          ** test_inv_t3.bad_commands         PASS     4366000.00         189.79      23004.54  **
+                                                          ** test_inv_t3.lengths              PASS     8728180.00         442.55      19722.44  **
+                                                          ** test_inv_t3.random_frames        PASS    10213600.00         459.57      22224.23  **
+                                                          ** test_inv_t3.signs_meet_frames    PASS     7436600.00         312.62      23788.35  **
+                                                          ****************************************************************************************
+                                                          ** TESTS=11 PASS=10 FAIL=1 SKIP=0           79743700.01        3832.49      20807.28  **
+                                                          ****************************************************************************************
+make[1]: *** [<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: results.xml] Error 1
+make[1]: Leaving directory '<home>/jane_sim/second_director/real_inv_t3/tmp/invented.RMDlPr/test'
+make: *** [<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2

@@ -1,0 +1,132 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '<home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test'
+mkdir -p sim_build/rtl
+<home>/jane_sim/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I<home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/../src -f sim_build/rtl/cmds.f  <home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/../src/project.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/../src/pe_core.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/../src/pe_pad.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/../src/pe_tickgen.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/../src/pe_hart_regs.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/../src/pe_ffmem.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/../src/pe_rf.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/../src/pe_shm.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/../src/pe_progmem.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/../src/pe_progmem1k.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/../src/pe_fifo.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/../src/pe_capture.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/../src/pe_hostif.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/../src/pe_pel.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/../src/pe_dly.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/../src/pe_dbg.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/../src/pe_mbist.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/../src/pe_mbist_col.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/../src/pe_pblock.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/../src/pe_pulse.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/../src/pe_frule.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/../src/pe_sym.v <home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_f4 COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         <home>/jane_sim/bin/vvp -M <home>/jane_sim/venv/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <home>/jane_sim/venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798348012
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <home>/jane_sim/venv/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_f4.examples (1/12)
+                                                            Section 12, both examples byte by byte. R5, R7, R10, R11, R15, R18, R22.
+   180.00ns WARNING  py.warnings                        <home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/node.py:27: ResourceWarning: unclosed file <_io.TextIOWrapper name='<home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/../firmware/inv_f4.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_f4.pe sha256=146c8cf3cdc7ee27 words=149 defines=0
+2075780.00ns INFO     cocotb.regression                  test_inv_f4.examples passed
+2075780.00ns INFO     cocotb.regression                  running test_inv_f4.first_commands (2/12)
+                                                             R17 and R18 before the first ZERO frame, R6 with the shortest payload right after the longest; all sent early (R23).
+3195461.00ns WARNING  ..st first_commands.first_commands R2 broken at 3195.460 us of the simulation, 384.280 us after the start of the node's program (during command 2 since power-on (DATA with 32 payload byte(s), S = 0), try 1). The text: FR rises 140 + 280 x N ns after its fall, within 15 ns. Seen: in this node frame it rises 9780 ns after its fall.
+                                                         Traceback (most recent call last):
+                                                           File "<home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/test_inv_f4.py", line 96, in first_commands
+                                                             await end(p)
+                                                           File "<home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/test_inv_f4.py", line 57, in end
+                                                             await p.finish()
+                                                           File "<home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/partner_inv_f4.py", line 246, in finish
+                                                             await self.until(lambda: all(c.taken is not None for c in self.commands))
+                                                           File "<home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/partner_inv_f4.py", line 242, in until
+                                                             assert self.broken is None, self.broken
+                                                         AssertionError: R2 broken at 3195.460 us of the simulation, 384.280 us after the start of the node's program (during command 2 since power-on (DATA with 32 payload byte(s), S = 0), try 1). The text: FR rises 140 + 280 x N ns after its fall, within 15 ns. Seen: in this node frame it rises 9780 ns after its fall.
+3195461.00ns WARNING  cocotb.regression                  test_inv_f4.first_commands failed
+3195461.00ns INFO     cocotb.regression                  running test_inv_f4.zero_sets_time (3/12)
+                                                             R19, R20: every ZERO frame sets T to 0 at its end, a repeat and one without a good answer too; every frame has its own Count.
+4841542.00ns WARNING  ..st zero_sets_time.zero_sets_time R2 broken at 4841.541 us of the simulation, 910.680 us after the start of the node's program (during command 5 since power-on (DATA with 32 payload byte(s), S = 0), try 1). The text: FR rises 140 + 280 x N ns after its fall, within 15 ns. Seen: in this node frame it rises 9780 ns after its fall.
+                                                         Traceback (most recent call last):
+                                                           File "<home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/test_inv_f4.py", line 109, in zero_sets_time
+                                                             await end(p)
+                                                           File "<home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/test_inv_f4.py", line 57, in end
+                                                             await p.finish()
+                                                           File "<home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/partner_inv_f4.py", line 246, in finish
+                                                             await self.until(lambda: all(c.taken is not None for c in self.commands))
+                                                           File "<home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/partner_inv_f4.py", line 242, in until
+                                                             assert self.broken is None, self.broken
+                                                         AssertionError: R2 broken at 4841.541 us of the simulation, 910.680 us after the start of the node's program (during command 5 since power-on (DATA with 32 payload byte(s), S = 0), try 1). The text: FR rises 140 + 280 x N ns after its fall, within 15 ns. Seen: in this node frame it rises 9780 ns after its fall.
+4841542.00ns WARNING  cocotb.regression                  test_inv_f4.zero_sets_time failed
+4841542.00ns INFO     cocotb.regression                  running test_inv_f4.random_frames (4/12)
+                                                             R13 with each of the 40 bits of an answer inverted once, in 20 commands with random contents: R6, R7, R10, R15, R16, R19.
+9744342.00ns INFO     cocotb.regression                  test_inv_f4.random_frames passed
+9744342.00ns INFO     cocotb.regression                  running test_inv_f4.late_answers (5/12)
+                                                             R12 with every start from 1 to 9 nibbles late, R16 after four of them; a good exchange follows each time.
+11352342.00ns INFO     cocotb.regression                  test_inv_f4.late_answers passed
+11352342.00ns INFO     cocotb.regression                  running test_inv_f4.broken_off_answers (6/12)
+                                                              R13 with an answer that breaks off after 1 to 9 nibbles, and answers whose Check is wrong in many bits; R16.
+13118942.01ns INFO     cocotb.regression                  test_inv_f4.broken_off_answers passed
+13118942.01ns INFO     cocotb.regression                  running test_inv_f4.right_check_wrong_kind (7/12)
+                                                              R14: the other S for all three kinds of node frames, each other bit of Kind inverted, and Kinds that are near at hand; R16.
+15146542.01ns INFO     cocotb.regression                  test_inv_f4.right_check_wrong_kind passed
+15146542.01ns INFO     cocotb.regression                  running test_inv_f4.no_answer (8/12)
+                                                              R11 and R16: the wires stay released once, twice and four times; a give-up out of four different bad answers; R15, R17.
+16762223.01ns WARNING  cocotb.Test no_answer.no_answer    R2 broken at 16762.222 us of the simulation, 880.280 us after the start of the node's program (during command 4 since power-on (DATA with 32 payload byte(s), S = 0), try 1). The text: FR rises 140 + 280 x N ns after its fall, within 15 ns. Seen: in this node frame it rises 9780 ns after its fall.
+                                                          Traceback (most recent call last):
+                                                            File "<home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/test_inv_f4.py", line 187, in no_answer
+                                                              await end(p)
+                                                            File "<home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/test_inv_f4.py", line 57, in end
+                                                              await p.finish()
+                                                            File "<home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/partner_inv_f4.py", line 246, in finish
+                                                              await self.until(lambda: all(c.taken is not None for c in self.commands))
+                                                            File "<home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/partner_inv_f4.py", line 242, in until
+                                                              assert self.broken is None, self.broken
+                                                          AssertionError: R2 broken at 16762.222 us of the simulation, 880.280 us after the start of the node's program (during command 4 since power-on (DATA with 32 payload byte(s), S = 0), try 1). The text: FR rises 140 + 280 x N ns after its fall, within 15 ns. Seen: in this node frame it rises 9780 ns after its fall.
+16762223.01ns WARNING  cocotb.regression                  test_inv_f4.no_answer failed
+16762223.01ns INFO     cocotb.regression                  running test_inv_f4.slow_commands (9/12)
+                                                              R8 with pauses inside the commands, one of them right after a give-up; R19: T runs on while the node waits for bytes.
+20001023.01ns INFO     cocotb.regression                  test_inv_f4.slow_commands passed
+20001023.01ns INFO     cocotb.regression                  running test_inv_f4.late_reports (10/12)
+                                                              R24, R23: for 1.6 ms the computer takes no report, while nine commands of together 84 bytes wait. A node that goes on
+22988504.01ns WARNING  ..b.Test late_reports.late_reports R2 broken at 22988.503 us of the simulation, 2252.080 us after the start of the node's program (during command 8 since power-on (DATA with 32 payload byte(s), S = 1), try 1). The text: FR rises 140 + 280 x N ns after its fall, within 15 ns. Seen: in this node frame it rises 9780 ns after its fall.
+                                                          Traceback (most recent call last):
+                                                            File "<home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/test_inv_f4.py", line 222, in late_reports
+                                                              await end(p)
+                                                            File "<home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/test_inv_f4.py", line 57, in end
+                                                              await p.finish()
+                                                            File "<home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/partner_inv_f4.py", line 246, in finish
+                                                              await self.until(lambda: all(c.taken is not None for c in self.commands))
+                                                            File "<home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test/partner_inv_f4.py", line 242, in until
+                                                              assert self.broken is None, self.broken
+                                                          AssertionError: R2 broken at 22988.503 us of the simulation, 2252.080 us after the start of the node's program (during command 8 since power-on (DATA with 32 payload byte(s), S = 1), try 1). The text: FR rises 140 + 280 x N ns after its fall, within 15 ns. Seen: in this node frame it rises 9780 ns after its fall.
+22988504.01ns WARNING  cocotb.regression                  test_inv_f4.late_reports failed
+22988504.01ns INFO     cocotb.regression                  running test_inv_f4.long_time (11/12)
+                                                              R19 up to 5 ms after the last ZERO frame. Twelve node frames begin just after the low byte of T went from 255 to 0: a Count
+28705564.01ns INFO     cocotb.regression                  test_inv_f4.long_time passed
+28705564.01ns INFO     cocotb.regression                  running test_inv_f4.next_command_and_answer_times (12/12)
+                                                              R1, R8: from when on the node takes the next command, sent before, at and shortly after the end of the last frame.
+30138164.01ns INFO     cocotb.regression                  test_inv_f4.next_command_and_answer_times passed
+30138164.01ns INFO     cocotb.regression                  ***************************************************************************************************
+                                                          ** TEST                                       STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ***************************************************************************************************
+                                                          ** test_inv_f4.examples                        PASS     2075780.00         147.16      14105.86  **
+                                                          ** test_inv_f4.first_commands                  FAIL     1119681.00          70.69      15838.82  **
+                                                          ** test_inv_f4.zero_sets_time                  FAIL     1646081.00         115.11      14300.11  **
+                                                          ** test_inv_f4.random_frames                   PASS     4902800.00         385.01      12734.35  **
+                                                          ** test_inv_f4.late_answers                    PASS     1608000.00         118.99      13513.82  **
+                                                          ** test_inv_f4.broken_off_answers              PASS     1766600.00         149.70      11800.80  **
+                                                          ** test_inv_f4.right_check_wrong_kind          PASS     2027600.00         181.41      11177.10  **
+                                                          ** test_inv_f4.no_answer                       FAIL     1615681.00         145.31      11118.86  **
+                                                          ** test_inv_f4.slow_commands                   PASS     3238800.00         299.66      10808.23  **
+                                                          ** test_inv_f4.late_reports                    FAIL     2987481.00         247.72      12059.88  **
+                                                          ** test_inv_f4.long_time                       PASS     5717060.00         521.47      10963.43  **
+                                                          ** test_inv_f4.next_command_and_answer_times   PASS     1432600.00         127.54      11232.98  **
+                                                          ***************************************************************************************************
+                                                          ** TESTS=12 PASS=8 FAIL=4 SKIP=0                       30138164.01        2509.82      12008.11  **
+                                                          ***************************************************************************************************
+PE_SU_PINS_B73 tb.user_project.u_pblock t=735280000 PINS=a2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=2811080000 PINS=a2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=3930761000 PINS=a2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=5576842000 PINS=a2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=10479642000 PINS=a2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=12087642000 PINS=a2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=13854242000 PINS=a2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=15881842000 PINS=a2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=17497523000 PINS=a2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=20736323000 PINS=a2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=23723804000 PINS=a2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=29440864000 PINS=a2
+make[1]: *** [<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: results.xml] Error 4
+make[1]: Leaving directory '<home>/jane_sim/second_director/real_inv_f4/tmp/invented.rlj7sl/test'
+make: *** [<home>/jane_sim/venv/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2

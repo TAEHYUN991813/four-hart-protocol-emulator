@@ -27,18 +27,33 @@ The brief asks for a chip that can take new protocols after it is made. This fol
 - **Final run**: [`check.sh`](check.sh) on the files as handed in, started by the coordinator; its output is `judge.log`. Two of these runs (`inv_w2`, `inv_ds`) were broken off without a result when their computer stopped, and were started again on another one.
 - **Planted errors**: each author put errors into copies of the own firmware (`bugs/`) and wrote down before the run which test would notice each one. Those of `inv_cb` ran beside the final run, not after it, because its tests take hours.
 
-**Passing all tests is not the same as being right in every case.** The authors looked for the limits of their own programs and wrote them into `notes.md`. In three of them a rule of the specification is broken where no frozen test looks:
+**Passing all tests is not the same as being right in every case.** The authors looked for the limits of their own programs and wrote them into `notes.md`. In three of them a rule of the specification is broken where no frozen test looks. The programs stay as they were handed in; a repaired version stands beside each:
 
-- `inv_ds`, rule 5.1: if the computer leaves the last bytes of a report unread for more than about 1 ms, the next request starts before the computer has the report.
-- `inv_od`, section 7.3: the text says that the chip keeps under 64 bytes beside the running frame, and the program keeps up to 255 bytes of reports.
-- `inv_q1`: an acknowledge wire that is released between about 445.5 and 450 us after the start of a request is reported as a fault, though the text still allows a reply.
+- `inv_ds`, rule 5.1: if the computer leaves the last bytes of a report unread for more than about 1 ms, the next request starts before the computer has the report. This is a limit of the chip: a program cannot see that the queue to the computer is empty. [Repaired version](inv_ds/repair/repair.md): with a wire from `uo[1]` to `ui[3]` it passes two new tests of this rule, which the first program fails with the same wire, and without the wire all 14 tests of the round. The wire was only simulated.
+- `inv_od`, section 7.3: the text says that the chip keeps under 64 bytes beside the running frame, and the program keeps up to 255 bytes of reports. [Repaired version](inv_od/repair/repair.md): it passes a new test of this rule, which the first program fails, and all 11 tests of the round.
+- `inv_q1`: an acknowledge wire that is released between about 445.5 and 450 us after the start of a request is reported as a fault, though the text still allows a reply. [Repaired version](inv_q1/repair/repair.md): it passes a new test of this rule, which the first program fails, and all 10 tests of the round.
 
 All twelve run in simulation, on the source of the submitted circuit. Where the authors left the working rules is in [`slips.md`](slips.md). The table is made by [`collect_results.py`](collect_results.py), a corrected copy of the registered tool; its first lines say what was corrected.
 <!-- /results -->
 
+**On the FPGA.** The firmware of the 12 was also run in an FPGA emulation of the submitted circuit (bit `8ead8296`), with the inputs that each frozen test gave the chip in simulation. 115 of the 130 tests gave the outputs of their simulation in two runs: all tests of `inv_cd`, `inv_ds`, `inv_fd`, `inv_n4`, `inv_od`, `inv_q1`, `inv_ra` and `inv_t3` gave the outputs of their simulation in two runs; not replayed: 3 tests of `inv_cb` (tested on real wires instead); 2 tests of `inv_dp` (longest_frames: table longer than the player: 299761 rows); 2 tests of `inv_w1` (t14_stuck_wire: table longer than the player: 591350 rows; t06_random_frames: table longer than the player: 281337 rows); 8 tests of `inv_w2` (tested on real wires instead). The replay plays recorded inputs into the circuit, so the other side cannot react to what the chip sends; whether the outputs follow the specification is decided by the tests above ([board replay](../../evidence/board_invented_8ead8296_20261227/README.md)).
+
 ## Make up one yourself
 
 The folder [`docs/your_protocol`](../../docs/your_protocol/README.md) has a short form of this path for a protocol of your own: you write the text, your coding agent writes the tests and the program, and one command gives the verdict.
+
+## Second tests
+
+Four of these programs did not run over wires (their wiring does not fit the bench). For them a new agent wrote second tests from the frozen text and the bench alone, and they ran once on the program as handed in.
+
+| Protocol | Second tests passed | Planted mistakes noticed | Failed tests |
+|---|---|---|---|
+| `inv_n4` | 11 of 11 | 3 of 3 | - |
+| `inv_q1` | 11 of 12 | 2 of 3; corrected tests: 2 of 3 | `t09_new_request_in_open_exchange`: judge: The test asks for something that the text does not say. Corrected and frozen again: all 12 pass on the same program |
+| `inv_ra` | 8 of 8 | 3 of 3 | - |
+| `inv_t3` | 11 of 11 | 3 of 3 | - |
+
+The record: [second tests](../../evidence/second_tests_8c316b21_20261227/README.md).
 
 ## Eight of them on real wires
 
@@ -55,7 +70,7 @@ SIM=verilator FST= EXTRA_ARGS="--timing -O3 -Wno-fatal -Wno-lint -Wno-style" \
 heldout/invented/check.sh inv_cd null   # a chip that only halts: every test must fail
 ```
 
-Each run ends in a line like `INVENTED_CHECK inv_cd PASS 14 of 14`. A [workflow](../../.github/workflows/invented.yaml) runs all twelve and their controls on GitHub, with Verilator, whenever these files change.
+Each run ends in a line like `INVENTED_CHECK inv_cd PASS 14 of 14`. A [workflow](../../.github/workflows/invented.yaml) runs all twelve and their controls on GitHub, with Verilator, whenever these files change. It also runs the [five faster ones](../invented_fast/README.md) and the second tests.
 
 ## What was fixed before the draw
 

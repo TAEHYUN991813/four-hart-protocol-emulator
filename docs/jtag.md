@@ -11,6 +11,8 @@
 
 `jtag.pe` is checked in simulation, and on the FPGA board (v1 RTL) against an STM32F446: the debug TAP's IDCODE reads right, the boundary-scan TAP's is not the manual's value ([evidence](../evidence/board_submitted_45bdd3f5_20261208)). Start it on hart 0 (CTRL `0x01` with value 1).
 
+The other side, the chip as a JTAG device, is in [jtag_tap.md](jtag_tap.md); OpenOCD scanned it over wires on 2026-12-27 ([counts](jtag_tap.md#2026-12-27-a-debugger-that-is-not-ours)).
+
 ## Pins
 
 | Pin | Use |

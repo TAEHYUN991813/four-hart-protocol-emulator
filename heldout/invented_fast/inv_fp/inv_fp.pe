@@ -1,0 +1,400 @@
+; Tiltpair(inv_fp) 노드의 core 0 펌웨어: hart 0 은 요청을 받아 검사하고 응답하며, hart 1 은 컴퓨터와 load, 보고를 주고받음
+; Wire P is P0 and wire N is P1. Hart 0 owns the Protocol Block. Core 1 (inv_fp_core1.pe) tells hart 0 through the peer
+; FIFO that both wires were low.
+;
+; A request on hart 0 (one tick is 40 ns; E is the tick in which hart 0 sees the first fall of P):
+;   E+91 .. E+118  the eight bits of the start word, both wires in the middle of each bit
+;   E+123          first word of the Protocol Block: the last six bits of the start word
+;   then           twelve bytes and four pairs of bits (the payload check); X is the tick of the last pair
+;   X+1 .. X+9     the end of the frame: flags, the two bits behind the last one, was a stuffed bit taken out
+;   X+7+ANSD       the answer starts, 15 us after the end of the request
+
+; ---- memory of core 0
+.equ RW, 0x00                   ; report ring: where hart 0 writes next (page 1, 256 bytes)
+.equ LRDY, 0x01                 ; 1: LOAD holds nine bytes (set by hart 1, cleared by hart 0)
+.equ SEQ, 0x02                  ; sequence bit of the last good request, 0xFF: none
+.equ LOAD, 0x03                 ; nine bytes: tag, payload
+.equ ANS, 0x0C                  ; thirteen bytes: the last answer after its start word
+.equ RB, 0x20                   ; thirteen bytes: the request after its start word
+; ---- Protocol Block
+.equ EDGE, 24                   ; page 1
+.equ ECNT, 25                   ; page 1
+.equ ENDGAP, 28                 ; page 1
+.equ XIDX, 24                   ; page 2
+.equ XDAT, 25                   ; page 2
+.equ LMOD, 26                   ; page 2
+.equ SPVH, 25                   ; page 3
+.equ BADF, 0x41                 ; FLAG: a wrong stuffed bit, or both wires high for 120 ns
+.equ ANSD, 363
+
+        ldi r0, 0xFF
+        st r0, SEQ
+        ldi r0, 0x80
+        pbwrite PINS, r0        ; lanes P0 and P1 in and out, released between frames
+        ldi r0, 0x02
+        pbwrite CLKC, r0        ; half clocks; idle level 0, so N rests at 1 and can be enabled at once
+        ldi r0, 15
+        pbwrite DIVI, r0        ; a bit is 15 half clocks = 150 ns
+        ldi r0, 1
+        pbwrite W00, r0
+        pbwrite W10, r0
+        ldi r0, 0
+        pbwrite W01, r0
+        pbwrite W11, r0         ; one segment a bit
+        ldi r0, 0xDC
+        pbwrite LVL, r0         ; 0 low, 1 high; N is the other lane of the pair
+        ldi r0, 0xC7
+        pbwrite STUF, r0        ; after seven equal bits the opposite one, sent and taken out
+        ldi r0, 0x08
+        pbwrite LEN, r0         ; page 2
+        ldi r0, 0x60
+        pbwrite XIDX, r0        ; lane rule: LPAT, then LRUN
+        ldi r0, 0x4F
+        pbwrite XDAT, r0        ; both lanes high: FLAG bit 6
+        ldi r0, 6
+        pbwrite XDAT, r0        ; for six clocks
+        ldi r0, 0x08
+        pbwrite LMOD, r0        ; an unfinished word comes out at the end of a frame: no read waits for ever
+        ldi r0, 0x88
+        pbwrite LEN, r0         ; page 3
+        ldi r0, 0x40
+        pbwrite SPVH, r0        ; the sync ends on a repeated 0 only
+        ldi r0, 0x80
+        pbwrite LEN, r0         ; page 1
+        ldi r0, 8
+        pbwrite ECNT, r0        ; after at least eight alternating bits
+        ldi r0, 200
+        pbwrite ENDGAP, r0      ; 2 us without a change of P end the reception
+        ldi r0, 0xA8
+        pbwrite CTRL, r0        ; on, table mode, pair, highest bit first
+        ldi r0, 0xBE
+        ldi r1, 0x60
+        crcpoly r0, r1          ; 0x5F3, left aligned
+
+; ---- wait until both wires have been high for 2 us, then report r6 (0: nothing) and look for the next frame
+silent: ldi r6, 0
+rest:   ldi r3, 3
+rs1:    waitm r3, r3
+        tset 50
+        waitm.ne.to r3, r3
+        jnz rs1                 ; a wire fell before the 2 us were over
+        or r6, r6
+        jz idle
+        ld r1, RW
+        stx r6, 1:[r1]
+        addi r1, 1
+        st r1, RW
+
+idle:   ldi r0, 0x80
+        pbwrite LEN, r0         ; page 1
+        ldi r0, 0
+        pbwrite EDGE, r0        ; forget what the receiver has seen
+        ldi r0, 0xC0
+        pbwrite EDGE, r0        ; sampling that follows the changes of P
+        ldi r0, 0x60
+        pbwrite LEN, r0         ; page 0, words of six bits
+        ldi r0, 2
+        pbwrite CMD, r0         ; empty the receive FIFO
+        ldi r5, 2               ; a zero on the wires: N high, P low
+        ldi r6, 1               ; a one
+        ldi r1, 0
+
+        waitm.ne r3, r3         ; E: a wire has fallen
+        rdp r0                  ; E+1
+        tset 88                 ; E+2
+        and r0, r3
+        cmp r0, r5
+        jnz notfr
+        rxp.nb r0               ; old news about both wires low: the peer FIFO holds four bytes
+        rxp.nb r0
+        rxp.nb r0
+        rxp.nb r0
+        crcset r1, r1
+        ldi r0, 0xFF
+        pbwrite FLAG, r0
+        twait                   ; ends in E+90
+
+; ---- the start word 00100111, read by time
+        rdp r0                  ; E+91
+        xor r0, r5
+        or r1, r0
+        nop
+        rdp r0                  ; E+95
+        xor r0, r5
+        or r1, r0
+        nop
+        rdp r0                  ; E+99
+        xor r0, r6
+        or r1, r0
+        nop
+        rdp r0                  ; E+103
+        xor r0, r5
+        or r1, r0
+        rdp r0                  ; E+106
+        xor r0, r5
+        or r1, r0
+        nop
+        rdp r0                  ; E+110
+        xor r0, r6
+        or r1, r0
+        nop
+        rdp r0                  ; E+114
+        xor r0, r6
+        or r1, r0
+        nop
+        rdp r0                  ; E+118
+        xor r0, r6
+        or r1, r0
+        and r1, r3
+        jnz silent
+        pbread.nb r0, RXD       ; E+123
+        jz silent
+        cmpi r0, 0x27
+        jnz silent
+        ldi r0, 0
+        pbwrite LEN, r0         ; words of eight bits
+
+; ---- kind, tag, header check, payload
+        ldi r2, RB
+        ldi r4, 0               ; sum of the payload
+        ldi r5, 0               ; not 0: the header check is wrong
+        ldi r7, BADF
+        call getb               ; kind
+        crc r0, 8
+        call getb               ; tag
+        crc r0, 8
+        call getb               ; five zeros and three bits
+        ldi r1, 0xF8
+        and r1, r0
+        or r5, r1
+        crc r0, 3
+        call getb               ; eight bits: the register is 0 after them if they are right
+        crc r0, 8
+        crcgh r0
+        or r5, r0
+        crcgl r0
+        or r5, r0
+        ldi r6, 7
+pl:     call getb
+        add r4, r0
+        adc r4, r1              ; r1 is 0 after getb: end-around carry
+        djnz r6, pl
+        ldi r6, 0x20
+        pbread r0, RXD          ; the last payload byte
+        pbwrite LEN, r6         ; from here on words of two bits
+        st r0, [r2]
+        pbread r1, FLAG
+        and r1, r7
+        jnz broken
+        add r4, r0
+        adc r4, r1
+        cmpi r4, 0xFF
+        jnz s1
+        ldi r4, 0               ; 255 is 0
+s1:     ld r6, LRDY             ; a load that is complete now counts, a later one does not
+
+; ---- payload check, and what follows it
+        pbread r0, RXD
+        shl r0
+        shl r0
+        pbread r1, RXD
+        or r0, r1
+        shl r0
+        shl r0
+        pbread r1, RXD
+        or r0, r1
+        shl r0
+        shl r0
+        pbread r1, RXD          ; X: about when the last bit of the payload check ends
+        pbread r7, FLAG         ; X+1: before the high wires of the right end can show
+        rdp r2                  ; X+2: the bit behind it
+        or r0, r1
+        st r0, RB+12
+        pbread r3, FLAG         ; X+5: was the bit behind it a wrong stuffed bit?
+        rdp r1                  ; X+6: the next one
+        tset ANSD               ; X+7
+        xor r4, r0              ; 0: the payload check is right
+        pbread.nb r0, RXD       ; X+9: two more data bits, or has the block taken one of the two out?
+        jz stfd
+        ldi r3, 3
+        and r2, r3
+        cmp r2, r3
+        jnz broken              ; the end is missing
+        jmp ended
+stfd:   ldi r0, 1
+        and r3, r0
+        or r7, r3               ; of the second look only the wrong stuffed bit counts, not the high wires
+        ldi r3, 3
+        and r1, r3
+        cmp r1, r3
+        jnz broken              ; the end is missing
+        and r2, r3
+        ld r0, RB+12
+        shr r0                  ; C: the last bit
+        ldi r0, 0
+        ldi r1, 1
+        adc r1, r0              ; the opposite bit on the wires: 1 after a zero, 2 after a one
+        cmp r1, r2
+        jz ended                ; the right stuffed bit
+        and r1, r2
+        cmpi r1, 2              ; both high after a one: the last six bits are ones and the resting P looks like the
+        jnz broken              ; seventh; after seven ones it is a wrong stuffed bit, which FLAG told at X+5
+
+ended:  ldi r0, BADF
+        and r7, r0
+        jnz broken
+        rxp.nb r0
+        jnz broken              ; both wires were low inside the frame
+        or r5, r5
+        jnz badh
+        ld r0, RB
+        ldi r1, 0xFE
+        and r0, r1
+        cmpi r0, 0xF0
+        jnz badh
+        or r4, r4
+        jz good
+        ldi r6, 0xE3
+        jmp rest
+badh:   ldi r6, 0xE2
+        jmp rest
+broken: ldi r6, 0xE1
+        jmp rest
+
+; ---- one byte: to r0 and the request buffer; r1 is 0 after it
+getb:   pbread r0, RXD
+        st r0, [r2]
+        addi r2, 1
+        pbread r1, FLAG
+        and r1, r7
+        jnz broken
+        ret
+
+; ---- both wires low from rest?
+notfr:  or r0, r0
+        jnz silent
+        tset 187
+        waitm.ne.to r3, r0
+        jnz silent              ; for less than 7.5 us
+        waitm r3, r3
+        ldi r1, 0xFF
+        st r1, SEQ              ; nothing is remembered
+        ldi r6, 0xB0
+        jmp rest
+
+; ---- a good request
+good:   ld r0, RB
+        ldi r1, 1
+        and r0, r1
+        ld r1, SEQ
+        cmp r0, r1
+        jz send                 ; a repeat: the same answer, no report, no load
+        st r0, SEQ
+        ldi r7, 0
+        ldi r4, 0               ; sum of the payload of the answer
+        ldi r3, ANS+4
+        ldi r5, 8
+        or r6, r6
+        jz empty
+        ldi r1, 0xA0            ; full answer
+        or r0, r1
+        ld r1, LOAD
+        st r1, ANS+1
+        ldi r2, LOAD+1
+cp:     ld r1, [r2]
+        st r1, [r3]
+        addi r2, 1
+        addi r3, 1
+        add r4, r1
+        adc r4, r7
+        djnz r5, cp
+        st r7, LRDY             ; hart 1 may take the next load
+        cmpi r4, 0xFF
+        jnz s2
+        ldi r4, 0
+s2:     ldi r6, 0x61
+        jmp head
+empty:  ldi r1, 0x50            ; empty answer
+        or r0, r1
+        st r7, ANS+1
+clr:    st r7, [r3]
+        addi r3, 1
+        djnz r5, clr
+        ldi r6, 0x60
+head:   st r0, ANS
+        st r4, ANS+12
+        crcset r7, r7           ; the header check: the register shifted right by five
+        crc r0, 8
+        ld r1, ANS+1
+        crc r1, 8
+        crcgh r0
+        crcgl r1
+        ldi r2, 5
+hs:     shr r0
+        rrc r1
+        djnz r2, hs
+        st r0, ANS+2
+        st r1, ANS+3
+; the report: 0x61 or 0x60, tag and payload of the request
+        ld r1, RW
+        stx r6, 1:[r1]
+        addi r1, 1
+        ld r0, RB+1
+        stx r0, 1:[r1]
+        addi r1, 1
+        ldi r2, RB+4
+        ldi r3, 8
+rp:     ld r0, [r2]
+        stx r0, 1:[r1]
+        addi r2, 1
+        addi r1, 1
+        djnz r3, rp
+        st r1, RW               ; now hart 1 sees all ten bytes
+
+send:   ldi r0, 0x80
+        pbwrite LEN, r0         ; page 1, words of eight bits
+        ldi r0, 0
+        pbwrite EDGE, r0        ; the receiver sleeps while the node sends
+        ldi r1, 0x55
+        ldi r0, 0x27
+        ldi r2, ANS
+        ldi r3, 13
+        twait
+        pbwrite TXO, r1         ; the frame starts
+        high 1                  ; N is enabled a clock late by the block, but in time by the hart
+        pbwrite TXO, r1
+        pbwrite TXO, r1
+        rel 1
+        pbwrite TXO, r0
+sl:     ld r1, [r2]
+        addi r2, 1
+        pbwrite TXO, r1
+        djnz r3, sl
+        pbread r1, SYNC         ; until the last bit is over
+        jmp silent
+
+; ==== hart 1: the computer. Reports go out of the ring, the bytes of a load come in; it never waits for one of the two
+hart1:  ldi r7, 0               ; where it reads the ring next
+        st r7, RW
+        st r7, LRDY
+        ldi r6, LOAD            ; where the next byte of a load goes
+h1:     ld r0, RW
+        cmp r0, r7
+        jz h1l
+        ldx r1, 1:[r7]
+        txb.nb r1
+        jz h1l                  ; four bytes wait already
+        addi r7, 1
+h1l:    ld r0, LRDY
+        or r0, r0
+        jnz h1                  ; the node holds a load
+        rxb.nb r1
+        jz h1
+        st r1, [r6]
+        addi r6, 1
+        cmpi r6, LOAD+9
+        jnz h1
+        ldi r6, LOAD
+        ldi r0, 1
+        st r0, LRDY             ; nine bytes: the load is complete
+        jmp h1

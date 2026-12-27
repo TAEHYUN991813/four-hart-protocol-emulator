@@ -48,10 +48,9 @@ def _row(start, rest):
     return r"^\| " + start + r".*\| " + rest
 
 
-_SECRET = "A microcontroller with a secret"
-_CLOSE = "The same, but it reads close to the rise of the clock"
-_ZYNQ = "CAN, I2C and SPI controllers of the AMD Zynq"
-_SD = "SD card host: Zephyr"
+_OFF = N + " ns off on average, " + N + " ns at worst"
+_ZYNQ, _ZYNQ_I2C, _ZYNQ_SPI = "CAN controller of an AMD Zynq", "I2C controller of the same Zynq", "SPI controller of the same Zynq"
+_SD = "SD card host, Zephyr on a microcontroller"
 _WORD = r"(\d+|[Oo]ne|[Tt]wo|[Tt]hree|[Ff]our|[Ff]ive|[Ss]ix|[Ss]even|[Ee]ight|[Nn]ine|[Tt]en)"
 _SOAK_HEAD, _SOAK_TEXT = r"- " + _WORD + " of " + N + r"\.", _WORD + " of " + N + " test runs had lost or wrong"
 _CELL = r"\| (not run|\d+(?:,\d{3})*) "
@@ -59,41 +58,43 @@ _SIGROK = N + " of the " + N + " wire decoders of sigrok"
 
 NUMBERS = collections.OrderedDict()
 NUMBERS["sealed"] = [
-    ("trials", "n", "README", _row(_SECRET, N + r", of them [\d,]+ with a false hash \|")),
-    ("trials with a false hash", "false", "README", _row(_SECRET, r"[\d,]+, of them " + N + r" with a false hash \|")),
-    ("false hashes noticed", "false", "writeup", "In " + N + " trials the hash was of false numbers, on purpose: the comparison noticed every one"),
-    ("trials with a true hash", "true", "writeup", r"In the " + N + " others the chip was off by"),
-    ("mean error, ns", "mean", "README", _row(_SECRET, N + " ns on average")),
-    ("worst error, ns", "worst", "README", _row(_SECRET, r"[\d.]+ ns on average, " + N + " ns at worst"))]
+    ("trials", "n", "README", r"^\| " + N + " trials over real wires"),
+    ("trials with a false hash", "false", "README", "In " + N + " of the first the hash was false on purpose"),
+    ("false hashes noticed", "false", "README", "the hash was false on purpose, and all " + N + " were noticed"),
+    ("first screen, trials with a true hash", "true", "README", "In " + N + " trials, after one calibration, the answers were"),
+    ("first screen, mean error, ns", "mean", "README", r"In [\d,]+ trials, after one calibration, the answers were " + N + " ns off on average"),
+    ("mean error, ns", "mean", "README", r"^\| " + _OFF + r" \| " + _OFF, 0),
+    ("worst error, ns", "worst", "README", r"^\| " + _OFF + r" \| " + _OFF, 1),
+    ("false hashes in the longer text", "false", "writeup", "In " + N + " trials the hash was of false numbers, on purpose: the comparison noticed every one"),
+    ("true hashes in the longer text", "true", "writeup", r"In the " + N + " others the chip was off by")]
 NUMBERS["sealed-near-clock"] = [
-    ("trials", "n", "README", _row(_CLOSE, N + r" \| [\d.]+ ns on average")),
-    ("mean error, ns", "mean", "README", _row(_CLOSE, N + " ns on average")),
-    ("worst error, ns", "worst", "README", _row(_CLOSE, r"[\d.]+ ns on average, " + N + " ns at worst")),
-    ("both sealed runs", "total", "README", r"[Tt]he " + N + " trials ran at")]
+    ("trials", "n", "README", r"^\| [\d,]+ trials over real wires \| " + N + " more, with the read close to the rise of the clock"),
+    ("mean error, ns", "mean", "README", r"^\| " + _OFF + r" \| " + _OFF, 2),
+    ("worst error, ns", "worst", "README", r"^\| " + _OFF + r" \| " + _OFF, 3),
+    ("both sealed runs", "total", "writeup", r"[Tt]he " + N + " trials ran at")]
 NUMBERS["zynq-can"] = [
-    ("CAN searches", "searches", "README", _row(_ZYNQ, "CAN and I2C: " + N + r" each, at [\d,]+ settings;")),
-    ("CAN settings", "settings", "README", _row(_ZYNQ, r"CAN and I2C: [\d,]+ each, at " + N + " settings;")),
-    ("CAN largest difference, ns", "diff", "README", _row(_ZYNQ, "CAN: within " + N + r" ns of its setting\."))]
+    ("CAN searches", "searches", "writeup", _row(_ZYNQ, N + r" searches, [\d,]+ settings")),
+    ("CAN settings", "settings", "writeup", _row(_ZYNQ, r"[\d,]+ searches, " + N + " settings")),
+    ("CAN largest difference, ns", "diff", "writeup", _row(_ZYNQ, "within " + N + " ns of the moment that is set"))]
 NUMBERS["zynq-spi-i2c"] = [
-    ("SPI clock speeds", "spi", "README", _row(_ZYNQ, r"CAN and I2C: [\d,]+ each, at \d+ settings; SPI: " + N + r" clock speeds \|")),
-    ("I2C searches", "searches", "README", _row(_ZYNQ, "CAN and I2C: " + N + r" each, at \d+ settings;")),
-    ("I2C clock speeds", "rates", "README", _row(_ZYNQ, r"CAN and I2C: [\d,]+ each, at " + N + " settings;")),
-    ("SPI and I2C largest difference, ns", "diff", "README", _row(_ZYNQ, r"CAN: within \d+ ns of its setting\. I2C, SPI: within " + N + " ns of a slow sweep in which the host judged every step"))]
+    ("SPI clock speeds", "spi", "writeup", _row(_ZYNQ_SPI, N + " clock speeds")),
+    ("SPI largest difference, ns", "diff", "writeup", _row(_ZYNQ_SPI, "both ends within " + N + " ns of such a sweep")),
+    ("I2C searches", "searches", "writeup", _row(_ZYNQ_I2C, N + r" searches, \d+ clock speeds")),
+    ("I2C clock speeds", "rates", "writeup", _row(_ZYNQ_I2C, r"[\d,]+ searches, " + N + " clock speeds")),
+    ("I2C largest difference, ns", "diff", "writeup", _row(_ZYNQ_I2C, "the read moment within " + N + " ns of a slow sweep in which the host judged every step"))]
 NUMBERS["sdcard"] = [
-    ("SD card clock speeds", "speeds", "README", _row(_SD, N + r" clock speeds \|")),
-    ("SD card largest difference, ns", "diff", "README", _row(_SD, "within " + N + " ns of what our own"))]
+    ("SD card clock speeds", "speeds", "writeup", _row(_SD, N + " clock speeds")),
+    ("SD card largest difference, ns", "diff", "writeup", _row(_SD, "both ends within " + N + " ns of what a host program of ours found"))]
 NUMBERS["selftune"] = [
     ("%s MHz, %s" % (mhz, title), "%s_%d" % (kind, khz), "writeup",
      r"^\| " + re.escape(mhz) + " MHz " + _CELL * 4 + r"\|$", k)
     for mhz, khz in (("2.25", 2250), ("3.0", 3000), ("4.5", 4500), ("5.0", 5000))
     for k, (kind, title) in enumerate((("fall", "waits"), ("rise", "half a bit early"), ("shifter", "shifter"), ("tuned", "searches")))] + [
-    ("highest clock with the search, MHz", "best", "README",
-     r"over real wires it was then right up to " + N + " MHz, the fastest clock that we tried"),
-    ("highest clock without it, MHz", "without", "README", r"Our best program without edge launcher and search was right up to " + N + " MHz"),
-    ("first errors, waits, MHz", "first_fall", "README", r"at " + N + " MHz when a program waits for the clock edge"),
-    ("first errors, half a bit early, MHz", "first_rise", "README", r"at " + N + " MHz when it answers half a bit early"),
-    ("first errors, shifter, MHz", "first_shifter", "README", r"at " + N + " MHz when the chip.s shifter circuit does that"),
-    ("SPI row, after the search, MHz", "best", "README", r"up to " + N + r" MHz after the search \|")]
+    ("highest clock with the search, MHz", "best", "README", r"It was right as an SPI device up to " + N + " MHz, the fastest clock that we tried"),
+    ("first errors, waits, MHz", "first_fall", "README", r"made their first errors at " + N + r", [\d.]+ and [\d.]+ MHz"),
+    ("first errors, half a bit early, MHz", "first_rise", "README", r"made their first errors at [\d.]+, " + N + r" and [\d.]+ MHz"),
+    ("first errors, shifter, MHz", "first_shifter", "README", r"made their first errors at [\d.]+, [\d.]+ and " + N + " MHz"),
+    ("SPI row, after the search, MHz", "best", "README", r"up to " + N + r" MHz with the edge launcher \|")]
 NUMBERS["uart"] = [
     ("characters right", "n", "README", r"\| " + N + r" characters, up to [\d.]+ Mbaud, none wrong"),
     ("fastest, Mbaud", "top", "README", r"characters, up to " + N + " Mbaud, none wrong")]
@@ -107,7 +108,8 @@ NUMBERS["can"] = [
     ("frames right", "n", "README", r"\| " + N + " frames, up to"),
     ("fastest, kbit/s", "top", "README", r"frames, up to " + N + " kbit/s, none wrong")]
 NUMBERS["wires"] = [
-    ("exchanges on real wires", "n", "README", "later changed some waits. " + N + " exchanges, none wrong"),
+    ("exchanges on real wires", "n", "README", "some of its waits longer. " + N + " exchanges, "),
+    ("exchanges with a mistake on purpose, first page", "faulty", "README", N + " of them with a mistake made on purpose: the chip always"),
     ("exchanges with a mistake on purpose", "faulty", "writeup", N + " of them with a mistake made on purpose, and in every one")]
 NUMBERS["ps2"] = [("key codes right", "right", "README", r"keyboard: " + N + " key codes, none wrong")]
 NUMBERS["soak"] = [
@@ -121,32 +123,39 @@ NUMBERS["tests"] = [
 NUMBERS["controls"] = [("planted errors found", "caught", "README", r"All " + N + " mistakes that we planted ourselves were found")]
 NUMBERS["mutation"] = [
     ("changes", "valid", "README", r"changed the circuit at random in " + N + " ways"),
-    ("caught", "killed", "README", r"one at a time\. The tests caught " + N),
-    ("caught later", "later", "README", r"further tests caught " + N),
-    ("proven to change nothing", "same", "README", N + " are proven to change nothing"),
-    ("in an unused module", "unused", "README", r"and " + N + " are in a module that the chip does not use"),
-    ("still open", "open", "README", "The last " + N + " change a detail that no document of ours describes")]
-NUMBERS["sigrok"] = [("decoders that read the chip", "read", "README", _SIGROK, 0),
-                     ("wire decoders", "all", "README", _SIGROK, 1)]
+    ("caught", "caught_all", "README", r"one at a time\. The tests caught " + N + ","),
+    ("caught only by added tests", "later", "README", r"The tests caught [\d,]+, " + N + " of them only after we had added tests"),
+    ("no effect", "no_effect", "README", r"added tests; " + N + " change nothing"),
+    ("still open", "open", "README", "change nothing, and " + N + " are open"),
+    ("caught by the first tests", "killed", "writeup", r"one at a time\. The tests caught " + N),
+    ("proven to change nothing", "same", "writeup", N + " are proven to change nothing"),
+    ("in an unused module", "unused", "writeup", r"and " + N + " are in a module that the chip does not use")]
+NUMBERS["sigrok"] = [
+    ("decoders that read the chip", "read", "README", _SIGROK + " read what the chip sends", 0),
+    ("wire decoders", "all", "README", _SIGROK + " read what the chip sends", 1),
+    ("first screen: decoders that read the chip", "read", "README", _SIGROK + ", a public program", 0),
+    ("first screen: wire decoders", "all", "README", _SIGROK + ", a public program", 1)]
 NUMBERS["replay"] = [
     ("simulated tests played", "played", "README", r"We played " + N + " simulated tests into an FPGA"),
     ("right outputs", "right", "README", N + " gave the right outputs")]
 NUMBERS["draws"] = [
-    ("drawn from our list", "drawn", "README", r"a public random number chose " + N + " more protocols from our list"),
-    ("invented", "invented", "README", r"For " + N + " others, which did not exist, it chose only the features"),
-    ("drawn and invented", "run", "README", r"All " + N + " run, with new programs only"),
-    ("table: drawn", "drawn", "README", r"\| " + N + r" from our list of \d+ \|"),
-    ("list length", "list", "README", r"from our list of " + N + r" \|"),
-    ("table: drawn, pass", "drawn_pass", "README", r"All " + N + " pass in simulation. Seven failed"),
-    ("table: invented", "invented", "README", r"^\| " + N + r" that did not exist \|"),
-    ("table: invented, pass", "invented_pass", "README", r"All " + N + r" pass in simulation, after \d+ to \d+ minutes")]
+    ("drawn, invented and faster", "run", "README", "and " + N + " others, drawn with a public random number"),
+    ("all of them pass", "run", "README", "All " + N + " pass their tests in simulation, with new programs only"),
+    ("first screen: did not exist", "invented_all", "README", "new programs only; " + N + " of them had not existed before"),
+    ("only the features drawn", "invented_all", "README", "The other " + N + " did not exist: the number drew only their features"),
+    ("table: drawn", "drawn", "README", r"\| " + N + r" from our list of \d+,"),
+    ("list length", "list", "README", r"\| \d+ from our list of " + N + ","),
+    ("table: drawn, pass", "drawn_pass", "README", r"^\| \d+ from our list of .*\| all " + N + r" \|"),
+    ("table: invented", "invented", "README", r"^\| " + N + r" that did not exist, each"),
+    ("table: invented, pass", "invented_pass", "README", r"^\| \d+ that did not exist, each .*\| all " + N + r" \|"),
+    ("table: faster", "fast", "README", r"^\| " + N + r" that did not exist and are faster,"),
+    ("table: faster, pass", "fast_pass", "README", r"^\| \d+ that did not exist and are faster, .*\| all " + N + r" \|")]
 
 NUMBERS["uart-moment"] = [
-    ("UART reads found", "reads", "README", _row("UART of the STM32G474", N + r" reads, both ends of each \|")),
-    ("UART ends within 40 ns", "near", "README", _row("UART of the STM32G474", "all " + N + " within 40 ns of the manual")),
-    ("FT4232H look that decides", "which", "README", r"samples the line " + N + " times in each bit, and sample " + N + ", " + N + " % into the bit, decides", 1),
-    ("FT4232H looks in a bit", "looks", "README", r"samples the line " + N + " times in each bit, and sample " + N + ", " + N + " % into the bit, decides", 0),
-    ("FT4232H place of that sample, % of the bit", "pct", "README", r"samples the line " + N + " times in each bit, and sample " + N + ", " + N + " % into the bit, decides", 2)]
+    ("UART reads found, all of them within 40 ns", "reads", "writeup", N + " reads, an early and a late end of each, all within 40 ns"),
+    ("FT4232H look that decides", "which", "writeup", r"samples the line " + N + " times in each bit, and sample " + N + ", " + N + " % into the bit, decides", 1),
+    ("FT4232H looks in a bit", "looks", "writeup", r"samples the line " + N + " times in each bit, and sample " + N + ", " + N + " % into the bit, decides", 0),
+    ("FT4232H place of that sample, % of the bit", "pct", "writeup", r"samples the line " + N + " times in each bit, and sample " + N + ", " + N + " % into the bit, decides", 2)]
 
 
 def check(f):
@@ -257,7 +266,7 @@ def sealed_near_clock():
     need(len(e) == int(true), "two counts of the true trials differ")
     total = int(n) + int(find(r"^sealed trials (\d+)", tool(KA + "/tools/recount.py",
                                                               path(KA + "/run/run_main/vcp.txt.gz")))[0])
-    return {"n": (n, RAW, f), "mean": (sum(map(abs, e)) / len(e), RAW, f), "worst": (max(e), RAW, f),
+    return {"n": (n, RAW, f), "true": (true, RAW, f), "mean": (sum(map(abs, e)) / len(e), RAW, f), "worst": (max(e), RAW, f),
             "total": (total, RAW, f)}
 
 
@@ -573,7 +582,9 @@ def mutation():
     need("open" not in account.values() or 8, "the table has open mutants")
     n = lambda outcome: (sum(o == outcome for o in account.values()), TABLE, t)
     return {"valid": (valid, RAW, f), "killed": (len(killed), RAW, f),
-            "later": n("caught by a later test"), "same": n("same behavior, proven"), "unused": n("module not in the chip"), "open": n("open")}
+            "later": n("caught by a later test"), "same": n("same behavior, proven"), "unused": n("module not in the chip"), "open": n("open"),
+            "caught_all": (len(killed) + n("caught by a later test")[0], RAW, f + ", " + t),
+            "no_effect": (n("same behavior, proven")[0] + n("module not in the chip")[0], TABLE, t)}
 
 
 @check
@@ -639,11 +650,18 @@ def draws():
         ends = re.findall(r"\*\* TESTS=(\d+) PASS=(\d+) FAIL=0 SKIP=0", read(os.path.relpath(p, ROOT)))
         invented += bool(ends) and ends[-1][0] == ends[-1][1]
     n = len(glob.glob(path("heldout/invented/inv_*/spec.md")))
+    fast = 0
+    for p in sorted(glob.glob(path("heldout/invented_fast/inv_*/judge.log"))):
+        ends = re.findall(r"\*\* TESTS=(\d+) PASS=(\d+) FAIL=0 SKIP=0", read(os.path.relpath(p, ROOT)))
+        fast += bool(ends) and ends[-1][0] == ends[-1][1]
+    n_fast = len(glob.glob(path("heldout/invented_fast/inv_*/spec.md")))
     rec, inv = "heldout/record.json, record_r4.json", "heldout/invented/inv_*/judge.log"
     spec = "heldout/invented/inv_*/spec.md"
-    return {"drawn": (len(picks), TABLE, rec), "invented": (n, TABLE, spec), "run": (passed + invented, RAW, d + ", " + inv),
+    return {"drawn": (len(picks), TABLE, rec), "invented": (n, TABLE, spec), "run": (passed + invented + fast, RAW, d + ", " + inv + ", heldout/invented_fast/inv_*/judge.log"),
+            "invented_all": (n + n_fast, TABLE, spec + ", heldout/invented_fast/inv_*/spec.md"),
             "list": (len(candidates), TABLE, "heldout/candidates.tsv"), "drawn_pass": (passed, TABLE, d),
-            "invented_pass": (invented, RAW, inv)}
+            "invented_pass": (invented, RAW, inv), "fast": (n_fast, TABLE, "heldout/invented_fast/inv_*/spec.md"),
+            "fast_pass": (fast, RAW, "heldout/invented_fast/inv_*/judge.log")}
 
 
 # ----------------------------------------------------------------------------- report

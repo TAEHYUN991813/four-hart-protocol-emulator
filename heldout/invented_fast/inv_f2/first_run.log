@@ -1,0 +1,98 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/inv6_tmp/inv_f2.LrFx/test' 들어감
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_f2 COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /dev/shm/inv6_base/vbuild/Vtop     
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.053 devel
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798329728
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_f2.example_1 (1/8)
+                                                            Section 12: DATA to the own address, answered with a LOAD.
+   180.00ns WARNING  py.warnings                        /dev/shm/inv6_tmp/inv_f2.LrFx/test/node.py:27: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/inv6_tmp/inv_f2.LrFx/test/../firmware/inv_f2.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_f2.pe sha256=f9d1d1d343f2b8cc words=369 defines=0
+2729195.00ns INFO     test                               simulated since the start of the program: 0.94 ms
+2757780.00ns INFO     cocotb.regression                  test_inv_f2.example_1 passed
+2757780.00ns INFO     cocotb.regression                  running test_inv_f2.example_2 (2/8)
+                                                             Section 13: DATA to the group, signs of life, then silence.
+8264311.00ns INFO     test                               simulated since the start of the program: 3.71 ms
+8300580.00ns INFO     cocotb.regression                  test_inv_f2.example_2 passed
+8300580.00ns INFO     cocotb.regression                  running test_inv_f2.silence (3/8)
+                                                             R22, R24: only wrong frames after SETUP, whose last byte comes late: LOST on time, also with a wrong frame on DOWN at
+23664677.19ns INFO     test                               simulated since the start of the program: 13.57 ms
+23692360.00ns INFO     cocotb.regression                  test_inv_f2.silence passed
+23692360.00ns INFO     cocotb.regression                  running test_inv_f2.addresses (4/8)
+                                                              R10, R11: DATA to all four group addresses and to 0xFF, and LIFE. R13: DATA and LIFE to addresses that are off the group
+32195511.96ns INFO     test                               simulated since the start of the program: 6.71 ms
+32220160.00ns INFO     cocotb.regression                  test_inv_f2.addresses passed
+32220160.00ns INFO     cocotb.regression                  running test_inv_f2.cut_frames (5/8)
+                                                              R14: frames that are cut, from every state of the node: in the last bit, in the header, in the start word, after a wrong
+38645703.52ns INFO     test                               simulated since the start of the program: 4.63 ms
+38681560.00ns INFO     cocotb.regression                  test_inv_f2.cut_frames passed
+38681560.00ns INFO     cocotb.regression                  running test_inv_f2.long_frames (6/8)
+                                                              R14: frames that are too long, from every state of the node. The good exchange after each of them (R19) is DATA to an
+44718585.57ns INFO     test                               simulated since the start of the program: 4.24 ms
+44747560.01ns INFO     cocotb.regression                  test_inv_f2.long_frames passed
+44747560.01ns INFO     cocotb.regression                  running test_inv_f2.checks_and_kinds (7/8)
+                                                              R15, R16, R17: one fault at a time, in a frame to the own address while a LOAD is ready. R19: after every kind of them
+49603952.27ns WARNING  ..hecks_and_kinds.checks_and_kinds R17: a frame to D8 with kind 12 and right checks, 1.5 us of high, and right DATA that does not count has to give the report D2 04, the computer got D2 01
+                                                          Traceback (most recent call last):
+                                                            File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/regression.py", line 378, in func
+                                                              await with_timeout(f(*args, **kwargs), timeout, self._test.timeout_unit)
+                                                            File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 411, in with_timeout
+                                                              res = await First(timeout_timer, trigger)
+                                                            File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 203, in _wait
+                                                              return completed[0].result()
+                                                            File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                              return cast("Outcome[ResultType]", self._outcome).get()
+                                                            File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                              raise self.error
+                                                            File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 73, in _wait_callback
+                                                              return await trigger
+                                                            File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/task.py", line 493, in __await__
+                                                              return self.result()
+                                                            File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                              return cast("Outcome[ResultType]", self._outcome).get()
+                                                            File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                              raise self.error
+                                                            File "/dev/shm/inv6_tmp/inv_f2.LrFx/test/test_inv_f2.py", line 303, in checks_and_kinds
+                                                              await p.send(frame(own, DATA, data(4)))
+                                                            File "/dev/shm/inv6_tmp/inv_f2.LrFx/test/partner_inv_f2.py", line 396, in send
+                                                              return await self.play(wave(bits, style, self.rng), fault, style=style, **more)
+                                                            File "/dev/shm/inv6_tmp/inv_f2.LrFx/test/partner_inv_f2.py", line 409, in play
+                                                              await self.rest()
+                                                            File "/dev/shm/inv6_tmp/inv_f2.LrFx/test/partner_inv_f2.py", line 373, in rest
+                                                              await self.until(self.free - 15 * US)
+                                                            File "/dev/shm/inv6_tmp/inv_f2.LrFx/test/partner_inv_f2.py", line 367, in until
+                                                              self.look()
+                                                            File "/dev/shm/inv6_tmp/inv_f2.LrFx/test/partner_inv_f2.py", line 329, in look
+                                                              raise Broken(f"{d.rule}: {d.what} has to give the report {hexa(d.data)}, the computer got {seen}")
+                                                          partner_inv_f2.Broken: R17: a frame to D8 with kind 12 and right checks, 1.5 us of high, and right DATA that does not count has to give the report D2 04, the computer got D2 01
+49603952.27ns WARNING  cocotb.regression                  test_inv_f2.checks_and_kinds failed
+49603952.27ns INFO     cocotb.regression                  running test_inv_f2.slow_computer (8/8)
+                                                              The computer stands still when the first frame comes, 1010 us after SETUP, as late as the text allows. R4: the answer
+55748027.27ns INFO     test                               simulated since the start of the program: 4.35 ms
+55777212.27ns INFO     cocotb.regression                  test_inv_f2.slow_computer passed
+55777212.27ns INFO     cocotb.regression                  **************************************************************************************
+                                                          ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **************************************************************************************
+                                                          ** test_inv_f2.example_1          PASS     2757780.00           8.26     333729.71  **
+                                                          ** test_inv_f2.example_2          PASS     5542800.00          18.32     302601.34  **
+                                                          ** test_inv_f2.silence            PASS    15391780.00          50.02     307688.03  **
+                                                          ** test_inv_f2.addresses          PASS     8527800.00          30.37     280825.31  **
+                                                          ** test_inv_f2.cut_frames         PASS     6461400.00          24.14     267667.30  **
+                                                          ** test_inv_f2.long_frames        PASS     6066000.00          20.18     300566.65  **
+                                                          ** test_inv_f2.checks_and_kinds   FAIL     4856392.26          16.60     292491.54  **
+                                                          ** test_inv_f2.slow_computer      PASS     6173260.00          26.28     234943.05  **
+                                                          **************************************************************************************
+                                                          ** TESTS=8 PASS=7 FAIL=1 SKIP=0           55777212.27         194.19     287232.31  **
+                                                          **************************************************************************************
+-Info: /dev/shm/inv6_tmp/vb.q7LG/test/tb.v:14: $dumpvar ignored, as Verilated without --trace
+- :0: Verilog $finish
+make[1]: *** [/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.verilator:70: results.xml] 오류 1
+make[1]: 디렉터리 '/dev/shm/inv6_tmp/inv_f2.LrFx/test' 나감
+make: *** [/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] 오류 2

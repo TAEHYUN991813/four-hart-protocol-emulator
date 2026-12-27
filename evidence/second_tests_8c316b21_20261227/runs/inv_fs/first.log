@@ -1,0 +1,117 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '<temporary folder>' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I<temporary folder> -f sim_build/rtl/cmds.f  <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder> <temporary folder>
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_fs COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M <work>/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <work>/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798348921
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <work>/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_fs.test_examples (1/8)
+                                                            Both examples of section 12, byte by byte. R1 to R9, R13, R14, R16, R21. The partner waits as short as section 6 allows,
+   180.00ns WARNING  py.warnings                        <temporary folder>:27: ResourceWarning: unclosed file <_io.TextIOWrapper name='<temporary folder>' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_fs.pe sha256=f945c2ac8d473a8d words=312 defines=0
+1510180.00ns WARNING  py.warnings                        <temporary folder>:27: ResourceWarning: unclosed file <_io.TextIOWrapper name='<temporary folder>' mode='r' encoding='utf8'>
+                                                           words, labels = assemble(open(path, encoding="utf8").read(), None)
+1510180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_fs_core1.pe sha256=ed25194e3d011787 words=27 defines=0
+2666175.10ns INFO     test                               exchange 1: SEL falls at 1000.000 us, 16 bits, SEL rises at 1011.270 us; partner B2 F6 [good header, P=0, 16 bits]; node B2 F6
+3282890.34ns INFO     test                               exchange 2: SEL falls at 1611.275 us, 32 bits, SEL rises at 1627.985 us; partner B6 C1 3C 3C [right payload with S=0]; node B2 F6 FF FF
+3894160.88ns INFO     test                               exchange 3: SEL falls at 2227.986 us, 16 bits, SEL rises at 2239.256 us; partner B2 F6 [good header, P=0, 16 bits]; node B0 29
+4627795.99ns INFO     test                               exchange 4: SEL falls at 2915.381 us, 152 bits, SEL rises at 2972.891 us; partner B2 F6 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF [good header, P=0, 152 bits]; node B4 1E 10 F7 08 FF FF FF FF FF FF FF FF FF FF FF FF FF FF [sending 1]
+5239076.51ns INFO     test                               exchange 5: SEL falls at 3572.901 us, 16 bits, SEL rises at 3584.171 us; partner B0 29 [good header, P=0, 16 bits]; node B0 29
+5997711.61ns INFO     test                               exchange 6: SEL falls at 4285.297 us, 152 bits, SEL rises at 4342.807 us; partner B5 B5 01 FF 01 FF FF FF FF FF FF FF FF FF FF FF FF FF FF [right payload with S=1]; node B5 B5 5A A5 FF 00 FF FF FF FF FF FF FF FF FF FF FF FF FF [sending 1]
+6608991.35ns INFO     test                               exchange 7: SEL falls at 4942.816 us, 16 bits, SEL rises at 4954.086 us; partner B2 F6 [good header, P=0, 16 bits]; node B2 F6
+6720180.00ns INFO     cocotb.regression                  test_inv_fs.test_examples passed
+6720180.00ns INFO     cocotb.regression                  running test_inv_fs.test_partner_missing_twice (2/8)
+                                                             R10 to R12, R15 to R17, R19, R20, section 8.
+9473171.82ns INFO     test                               exchange 1: SEL falls at 1000.000 us, 276 bits, SEL rises at 1098.067 us; partner 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 + bits 0000 [bits 7 to 3 of the flags 00 are wrong, the check is right]; node B2 F6 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF + bits 1111
+10172644.56ns INFO     test                               exchange 2: SEL falls at 1698.069 us, 276 bits, SEL rises at 1797.539 us; partner B6 41 3D 72 8F D2 12 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF + bits 1111 [header check 41 of flags B6 is wrong]; node B2 F6 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF + bits 1111
+10883250.20ns INFO     test                               exchange 3: SEL falls at 2397.545 us, 0 bits, SEL rises at 2508.145 us; partner nothing [missing end: neither frame counts]; node nothing
+11581325.27ns INFO     test                               exchange 4: SEL falls at 3108.145 us, 276 bits, SEL rises at 3206.220 us; partner BA 98 6A DA 44 90 AA 9B 78 16 69 94 06 A8 D6 8A 20 E6 5B 58 36 31 54 0E 01 EC D8 6E FA B0 41 A1 3B 98 + bits 1000 [bits 7 to 3 of the flags BA are wrong, the check is right]; node B2 F6 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF + bits 1111
+12279412.04ns INFO     test                               exchange 5: SEL falls at 3806.233 us, 276 bits, SEL rises at 3904.307 us; partner B2 F7 32 47 A6 5B 51 CC D8 6D 01 25 44 A6 DE DF 4E 16 B6 33 8E 6D 9E 31 5B 5F 15 E1 3C C6 D4 B9 6B 58 + bits 1001 [header check F7 of flags B2 is wrong]; node B2 F6 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF + bits 1111
+13401455.17ns INFO     test                               exchange 6: SEL falls at 4504.320 us, 330 bits, SEL rises at 5026.350 us; partner 92 C7 48 BB 59 96 3E 25 A1 76 7C FA 19 D8 BF CF A4 8E 8B 70 F0 F5 0E 37 9F 50 12 58 93 0E 1E 36 EF 67 F1 FF FF FF FF FF FF + bits 11 [missing end: neither frame counts]; node B2 F6 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF + bits 11
+14057269.98ns INFO     test                               exchange 7: SEL falls at 5626.358 us, 152 bits, SEL rises at 5682.165 us; partner B6 C1 00 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF [1 bytes stay behind the header without the FF]; node B2 F6 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+14774549.92ns INFO     test                               exchange 8: SEL falls at 6382.165 us, 16 bits, SEL rises at 6399.445 us; partner A0 F5 [bits 7 to 3 of the flags A0 are wrong, the check is right]; node B6 C1 [sending 1]
+15690503.96ns INFO     test                               exchange 9: SEL falls at 7298.455 us, 15 bits, SEL rises at 7315.399 us; partner B0 + bits 1001010 [only 15 bits came]; node B2 + bits 0110111
+16307798.55ns INFO     test                               exchange 10: SEL falls at 7915.412 us, 16 bits, SEL rises at 7932.693 us; partner 90 18 [bits 7 to 3 of the flags 90 are wrong, the check is right]; node B6 C1 [sending 2]
+17317666.08ns INFO     test                               exchange 11: SEL falls at 8932.899 us, 16 bits, SEL rises at 8942.561 us; partner F0 4B [bits 7 to 3 of the flags F0 are wrong, the check is right]; node B6 C1 [sending 3]
+17928943.95ns INFO     test                               exchange 12: SEL falls at 9542.562 us, 16 bits, SEL rises at 9553.839 us; partner 30 ED [bits 7 to 3 of the flags 30 are wrong, the check is right]; node B2 F6
+18565573.20ns INFO     test                               exchange 13: SEL falls at 10182.165 us, 12 bits, SEL rises at 10190.468 us; partner B0 + bits 1001 [only 12 bits came]; node B6 + bits 1000 [sending 4]
+19462465.50ns INFO     test                               exchange 14: SEL falls at 11072.269 us, 32 bits, SEL rises at 11087.360 us; partner B4 1E 94 94 [right payload with S=0]; node B2 F6 FF FF
+19615740.00ns INFO     cocotb.regression                  test_inv_fs.test_partner_missing_twice passed
+19615740.00ns INFO     cocotb.regression                  running test_inv_fs.test_never_acknowledged (3/8)
+                                                              R5, R7 to R12, R14, R15, R17 to R19. The node's first payload is sent four times and fails. Meanwhile the partner sends
+22280325.35ns INFO     test                               exchange 1: SEL falls at 1000.000 us, 16 bits, SEL rises at 1009.660 us; partner B3 5D [good header, P=0, 16 bits]; node B2 F6
+23043941.73ns INFO     test                               exchange 2: SEL falls at 1709.665 us, 152 bits, SEL rises at 1773.277 us; partner B6 C1 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 00 [right payload with S=0]; node B6 C1 D2 C1 2E C2 FF FF FF FF FF FF FF FF FF FF FF FF FF [sending 1]
+23699763.94ns INFO     test                               exchange 3: SEL falls at 2373.294 us, 152 bits, SEL rises at 2429.099 us; partner B6 C1 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF 01 [payload check 01 instead of 00]; node B0 29 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+24360111.38ns INFO     test                               exchange 4: SEL falls at 3029.105 us, 160 bits, SEL rises at 3089.446 us; partner B7 6A F7 D4 CC FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF [payload with 160 bits in the frame]; node B4 1E D2 C1 2E C2 FF FF FF FF FF FF FF FF FF FF FF FF FF FF [sending 2]
+24982838.89ns INFO     test                               exchange 5: SEL falls at 3689.447 us, 32 bits, SEL rises at 3712.174 us; partner B7 6A 00 00 [right payload with S=1]; node B0 29 FF FF
+25638661.41ns INFO     test                               exchange 6: SEL falls at 4312.185 us, 152 bits, SEL rises at 4367.996 us; partner B6 C1 E9 16 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF [payload check 16 instead of E9]; node B6 C1 D2 C1 2E C2 FF FF FF FF FF FF FF FF FF FF FF FF FF [sending 3]
+26336741.20ns INFO     test                               exchange 7: SEL falls at 4968.005 us, 276 bits, SEL rises at 5066.076 us; partner B0 39 58 CC 94 C0 43 25 29 0F 12 06 D6 0B 0C 0A 5B 06 3C D5 9A 31 6B 0E 69 40 67 6D 3C 8A 81 43 C0 4A + bits 0010 [header check 39 of flags B0 is wrong]; node B2 F6 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF + bits 1111
+27962743.98ns INFO     test                               exchange 8: SEL falls at 5666.079 us, 101 bits, SEL rises at 6692.079 us; partner B4 1E 22 DB FD FF FF FF FF FF FF FF + bits 11111 [missing end: neither frame counts]; node B6 C1 D2 C1 2E C2 FF FF FF FF FF FF + bits 11111 [sending 4]
+28572423.10ns INFO     test                               exchange 9: SEL falls at 7292.096 us, 16 bits, SEL rises at 7301.758 us; partner B0 29 [good header, P=0, 16 bits]; node B2 F6
+29254592.11ns INFO     test                               exchange 10: SEL falls at 7956.770 us, 45 bits, SEL rises at 7983.927 us; partner B4 1E C4 8B 50 + bits 11111 [payload with 45 bits in the frame]; node B7 6A FA FA FF + bits 11111 [sending 1]
+29370000.00ns INFO     cocotb.regression                  test_inv_fs.test_never_acknowledged passed
+29370000.00ns INFO     cocotb.regression                  running test_inv_fs.test_slow_computer (4/8)
+                                                              R7, R10, R11, R13, R14, R16, R17, R22. Two commands wait from the start, the first one with 16 bytes. The acknowledgment
+32034585.35ns INFO     test                               exchange 1: SEL falls at 1000.000 us, 16 bits, SEL rises at 1009.660 us; partner B2 F6 [good header, P=0, 16 bits]; node B2 F6
+33128201.73ns INFO     test                               exchange 2: SEL falls at 2039.665 us, 152 bits, SEL rises at 2103.277 us; partner B6 C1 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF [0 bytes stay behind the header without the FF]; node B6 C1 73 B7 5F F2 61 3E 0F FB 5B 1B 26 BD EC 5C C1 FF 8D [sending 1]
+33737875.81ns INFO     test                               exchange 3: SEL falls at 2703.294 us, 16 bits, SEL rises at 2712.951 us; partner B8 47 [bits 7 to 3 of the flags B8 are wrong, the check is right]; node B2 F6
+34395491.46ns INFO     test                               exchange 4: SEL falls at 3312.959 us, 152 bits, SEL rises at 3370.566 us; partner B4 1E 91 2D 26 B2 E6 C9 E2 23 E4 26 67 8C 38 C3 B1 FF FA [right payload with S=0]; node B6 C1 73 B7 5F F2 61 3E 0F FB 5B 1B 26 BD EC 5C C1 FF 8D [sending 2]
+35531307.80ns INFO     test                               exchange 5: SEL falls at 4450.574 us, 152 bits, SEL rises at 4506.383 us; partner B4 1E 91 2D 26 B2 E6 C9 E2 23 E4 26 67 8C 38 C3 B1 FF FA [right payload with S=0, equal to the node's A: it has come again, no report (R7)]; node B5 B5 D8 D8 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF [sending 1]
+35610780.00ns INFO     cocotb.regression                  test_inv_fs.test_slow_computer passed
+35610780.00ns INFO     cocotb.regression                  running test_inv_fs.test_both_ways_at_once (5/8)
+                                                              R4, R6, R8, R9, R11, R13, R14, R16, R21, section 9.3. The first header has 254 bits behind it, which do not count. Then
+38361739.76ns INFO     test                               exchange 1: SEL falls at 1000.000 us, 270 bits, SEL rises at 1096.035 us; partner B2 F6 FD BA C5 E7 5C 3D 06 24 1A B2 42 CD 0E D7 CC CC ED 61 66 AE 0F DC FF 34 C2 09 5B 87 8B B4 52 + bits 100000 [good header, P=0, 270 bits]; node B2 F6 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF + bits 111111
+39097548.56ns INFO     test                               exchange 2: SEL falls at 1776.036 us, 152 bits, SEL rises at 1831.843 us; partner B6 C1 94 6B 00 FF FF FF FF FF FF FF FF FF FF FF FF FF FF [right payload with S=0]; node B6 C1 5B A4 00 FF FF FF FF FF FF FF FF FF FF FF FF FF FF [sending 1]
+39714839.27ns INFO     test                               exchange 3: SEL falls at 2431.850 us, 16 bits, SEL rises at 2449.134 us; partner B5 B5 [0 bytes stay behind the header without the FF]; node B0 29
+40324510.64ns INFO     test                               exchange 4: SEL falls at 3049.148 us, 16 bits, SEL rises at 3058.806 us; partner B2 F6 [good header, P=0, 16 bits]; node B0 29
+41097137.62ns INFO     test                               exchange 5: SEL falls at 3773.817 us, 152 bits, SEL rises at 3831.433 us; partner B5 B5 33 4D 77 00 00 00 00 00 00 00 00 00 00 00 00 08 00 [right payload with S=1]; node B4 1E FF 00 FF 00 FF FF FF FF FF FF FF FF FF FF FF FF FF [sending 1]
+41332180.00ns INFO     cocotb.regression                  test_inv_fs.test_both_ways_at_once passed
+41332180.00ns INFO     cocotb.regression                  running test_inv_fs.test_command_in_pieces (6/8)
+                                                              R4, R10, R13, R14. The last byte of a command comes in the middle of an exchange. Until then the node sends P=0; the
+44004386.12ns INFO     test                               exchange 1: SEL falls at 1000.000 us, 16 bits, SEL rises at 1017.281 us; partner B2 F6 [good header, P=0, 16 bits]; node B2 F6
+44660199.49ns INFO     test                               exchange 2: SEL falls at 1617.286 us, 152 bits, SEL rises at 1673.094 us; partner B4 1F E5 85 1E 9C 61 43 3F 07 85 B9 7C A2 3D 49 1D FC 10 [header check 1F of flags B4 is wrong]; node B2 F6 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+45403824.71ns INFO     test                               exchange 3: SEL falls at 2353.111 us, 152 bits, SEL rises at 2416.720 us; partner B6 C1 43 4D 04 D3 5F C7 FF FF FF FF FF FF FF FF FF FF FF [right payload with S=0]; node B6 C1 89 8A 05 19 FF FF FF FF FF FF FF FF FF FF FF FF FF [sending 1]
+45554580.01ns INFO     cocotb.regression                  test_inv_fs.test_command_in_pieces passed
+45554580.01ns INFO     cocotb.regression                  running test_inv_fs.test_command_just_before_an_exchange (7/8)
+                                                              R3, R4, R6, R13. The last byte of a command comes to the chip 4 us before SEL falls. The payload may be in this exchange
+48226786.12ns INFO     test                               exchange 1: SEL falls at 1000.000 us, 16 bits, SEL rises at 1017.281 us; partner B2 F6 [good header, P=0, 16 bits]; node B2 F6
+48882599.49ns INFO     test                               exchange 2: SEL falls at 1617.286 us, 152 bits, SEL rises at 1673.094 us; partner B6 C1 76 B5 39 84 FA F5 77 E7 EC 7F 58 FE FF FF FF FF FF [right payload with S=0]; node B6 C1 7E F8 03 7A FF FF FF FF FF FF FF FF FF FF FF FF FF [sending 1]
+49599796.66ns INFO     test                               exchange 3: SEL falls at 2368.111 us, 48 bits, SEL rises at 2390.292 us; partner B5 B5 4F 3F 9C 2B [right payload with S=1]; node B0 29 FF FF FF FF
+49745180.01ns INFO     cocotb.regression                  test_inv_fs.test_command_just_before_an_exchange passed
+49745180.01ns INFO     cocotb.regression                  running test_inv_fs.test_select_without_clock (8/8)
+                                                              R10, R19. SEL goes low and high again without a clock: fewer than 16 bits, so 0xE1. The next exchange is judged as usual,
+52404505.11ns INFO     test                               exchange 1: SEL falls at 1000.000 us, 0 bits, SEL rises at 1004.400 us; partner nothing [only 0 bits came]; node nothing
+53035435.94ns INFO     test                               exchange 2: SEL falls at 1604.419 us, 56 bits, SEL rises at 1635.331 us; partner B6 C1 1A 4B 32 B3 4B [right payload with S=0]; node B2 F6 FF FF FF FF FF
+53193980.01ns INFO     cocotb.regression                  test_inv_fs.test_select_without_clock passed
+53193980.01ns INFO     cocotb.regression                  **********************************************************************************************************
+                                                          ** TEST                                              STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **********************************************************************************************************
+                                                          ** test_inv_fs.test_examples                          PASS     6720180.00         167.80      40048.17  **
+                                                          ** test_inv_fs.test_partner_missing_twice             PASS    12895560.00         339.23      38014.29  **
+                                                          ** test_inv_fs.test_never_acknowledged                PASS     9754260.00         248.77      39209.17  **
+                                                          ** test_inv_fs.test_slow_computer                     PASS     6240780.00         199.01      31358.42  **
+                                                          ** test_inv_fs.test_both_ways_at_once                 PASS     5721400.00         174.91      32710.19  **
+                                                          ** test_inv_fs.test_command_in_pieces                 PASS     4222400.00         108.63      38869.44  **
+                                                          ** test_inv_fs.test_command_just_before_an_exchange   PASS     4190600.00          83.04      50463.98  **
+                                                          ** test_inv_fs.test_select_without_clock              PASS     3448800.00          54.60      63164.71  **
+                                                          **********************************************************************************************************
+                                                          ** TESTS=8 PASS=8 FAIL=0 SKIP=0                               53193980.01        1376.02      38657.82  **
+                                                          **********************************************************************************************************
+PE_SU_PINS_B73 tb.user_project.u_pblock t=1654640000 PINS=b2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=8374840000 PINS=b2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=21270400000 PINS=b2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=31024660000 PINS=b2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=37265440000 PINS=b2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=42986840000 PINS=b2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=47209240000 PINS=b2
+PE_SU_PINS_B73 tb.user_project.u_pblock t=51399840000 PINS=b2
+make[1]: 디렉터리 '<temporary folder>' 나감

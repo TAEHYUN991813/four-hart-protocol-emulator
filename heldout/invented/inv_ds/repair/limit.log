@@ -1,0 +1,151 @@
+# 1. limit_cone.ys in src/: how many wires of the two cores depend on the read pointer of the queue to the computer,
+#    first as the chip is, then without the two flags full_q; Yosys 0.69+156; started 2026-12-27T07:21:36Z
+4436 objects.
+0 objects.
+exit 0
+
+# 2. Two computers, no wire; 9d93f8ff326fe76a inv_ds.pe; started 2026-12-27T07:22:20Z
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '<folder>' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -Itest/../src -f sim_build/rtl/cmds.f  test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v src/project.v src/pe_core.v src/pe_pad.v src/pe_tickgen.v src/pe_hart_regs.v src/pe_ffmem.v src/pe_rf.v src/pe_shm.v src/pe_progmem.v src/pe_progmem1k.v src/pe_fifo.v src/pe_capture.v src/pe_hostif.v src/pe_pel.v src/pe_dly.v src/pe_dbg.v src/pe_mbist.v src/pe_mbist_col.v src/pe_pblock.v src/pe_pulse.v src/pe_frule.v src/pe_sym.v test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_ds_limit COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M <folder> -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <folder>
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798356141
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <folder>
+     0.00ns WARNING  py.warnings                        test/test_inv_ds_limit.py:41: ResourceWarning: unclosed file <_io.TextIOWrapper name='src/pe_core.v' mode='r' encoding='utf8'>
+                                                          head = open(os.path.join(HERE, "..", "src", file), encoding="utf8").read().split("\n);")[0]
+     0.00ns WARNING  py.warnings                        test/test_inv_ds_limit.py:41: ResourceWarning: unclosed file <_io.TextIOWrapper name='src/pe_hostif.v' mode='r' encoding='utf8'>
+                                                          head = open(os.path.join(HERE, "..", "src", file), encoding="utf8").read().split("\n);")[0]
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_ds_limit.test_two_computers (1/1)
+   180.00ns WARNING  py.warnings                        test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='firmware/inv_ds.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_ds.pe sha256=9d93f8ff326fe76a words=242 defines=0
+7729360.00ns INFO     cocotb.tb                          LIMIT computer A has the report at 24 us, the request starts at 966.54 us
+7729360.00ns INFO     cocotb.tb                          LIMIT computer B has the report at 2029 us, the request starts at 966.54 us
+7729360.00ns INFO     cocotb.tb                          LIMIT 49 inputs of each core, 48784 changes with A; different with B: none
+7729360.00ns INFO     cocotb.tb                          LIMIT 51 outputs of the host interface; different with B: dbg_addr, dbg_wdata, frame_wdata, in_data, mb_cfg, mb_idx, miso, out_pop, prog_wdata, x_wdata
+7729360.00ns INFO     cocotb.regression                  test_inv_ds_limit.test_two_computers passed
+7729360.00ns INFO     cocotb.regression                  **********************************************************************************************
+                                                         ** TEST                                  STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         **********************************************************************************************
+                                                         ** test_inv_ds_limit.test_two_computers   PASS     7729360.00         133.96      57697.25  **
+                                                         **********************************************************************************************
+                                                         ** TESTS=1 PASS=1 FAIL=0 SKIP=0                    7729360.00         133.97      57695.57  **
+                                                         **********************************************************************************************
+make[1]: 디렉터리 '<folder>' 나감
+
+# 3. Control: the same with the wire uo[1] to ui[3]; 9d93f8ff326fe76a inv_ds.pe; started 2026-12-27T07:24:36Z
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '<folder>' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -Itest/../src -f sim_build/rtl/cmds.f  test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v src/project.v src/pe_core.v src/pe_pad.v src/pe_tickgen.v src/pe_hart_regs.v src/pe_ffmem.v src/pe_rf.v src/pe_shm.v src/pe_progmem.v src/pe_progmem1k.v src/pe_fifo.v src/pe_capture.v src/pe_hostif.v src/pe_pel.v src/pe_dly.v src/pe_dbg.v src/pe_mbist.v src/pe_mbist_col.v src/pe_pblock.v src/pe_pulse.v src/pe_frule.v src/pe_sym.v test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_ds_limit COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M <folder> -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <folder>
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798356277
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <folder>
+     0.00ns WARNING  py.warnings                        test/test_inv_ds_limit.py:41: ResourceWarning: unclosed file <_io.TextIOWrapper name='src/pe_core.v' mode='r' encoding='utf8'>
+                                                          head = open(os.path.join(HERE, "..", "src", file), encoding="utf8").read().split("\n);")[0]
+     0.00ns WARNING  py.warnings                        test/test_inv_ds_limit.py:41: ResourceWarning: unclosed file <_io.TextIOWrapper name='src/pe_hostif.v' mode='r' encoding='utf8'>
+                                                          head = open(os.path.join(HERE, "..", "src", file), encoding="utf8").read().split("\n);")[0]
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_ds_limit.test_two_computers (1/1)
+   180.00ns WARNING  py.warnings                        test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='firmware/inv_ds.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_ds.pe sha256=9d93f8ff326fe76a words=242 defines=0
+7729360.00ns INFO     cocotb.tb                          LIMIT computer A has the report at 24 us, the request starts at 966.54 us
+7729360.00ns INFO     cocotb.tb                          LIMIT computer B has the report at 2029 us, the request starts at 966.54 us
+7729360.00ns INFO     cocotb.tb                          LIMIT 49 inputs of each core, 48786 changes with A; different with B: ['u_core.gpi', 'u_core1.gpi']
+7729360.00ns INFO     cocotb.tb                          LIMIT 51 outputs of the host interface; different with B: dbg_addr, dbg_wdata, frame_wdata, in_data, mb_cfg, mb_idx, miso, out_pop, prog_wdata, x_wdata
+7729360.00ns INFO     cocotb.regression                  test_inv_ds_limit.test_two_computers passed
+7729360.00ns INFO     cocotb.regression                  **********************************************************************************************
+                                                         ** TEST                                  STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         **********************************************************************************************
+                                                         ** test_inv_ds_limit.test_two_computers   PASS     7729360.00         168.35      45912.81  **
+                                                         **********************************************************************************************
+                                                         ** TESTS=1 PASS=1 FAIL=0 SKIP=0                    7729360.00         168.35      45911.74  **
+                                                         **********************************************************************************************
+make[1]: 디렉터리 '<folder>' 나감
+
+# 4. The new tests without the wire (WIRE=0) and the repaired program; 30f99beff507ade2 inv_ds_repaired.pe; started 2026-12-27T07:27:26Z
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '<folder>' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -Itest/../src -f sim_build/rtl/cmds.f  test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v src/project.v src/pe_core.v src/pe_pad.v src/pe_tickgen.v src/pe_hart_regs.v src/pe_ffmem.v src/pe_rf.v src/pe_shm.v src/pe_progmem.v src/pe_progmem1k.v src/pe_fifo.v src/pe_capture.v src/pe_hostif.v src/pe_pel.v src/pe_dly.v src/pe_dbg.v src/pe_mbist.v src/pe_mbist_col.v src/pe_pblock.v src/pe_pulse.v src/pe_frule.v src/pe_sym.v test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_inv_ds_rule COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M <folder> -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <folder>
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798356447
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <folder>
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_inv_ds_rule.test_report_left (1/2)
+                                                            The computer leaves a whole report of two bytes, 15 01. The times lie around the edge of the rule: a node that gives
+   180.00ns WARNING  py.warnings                        test/node.py:26: ResourceWarning: unclosed file <_io.TextIOWrapper name='firmware/inv_ds.pe' mode='r' encoding='utf8'>
+                                                          words, labels = assemble(open(path, encoding="utf8").read(), None)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/inv_ds.pe sha256=30f99beff507ade2 words=245 defines=0
+2721580.00ns INFO     cocotb.tb                          RULE 15 01, left for 800 us: the next request starts 130.1 us after the computer has the report
+4188160.00ns INFO     cocotb.tb                          RULE 15 01, left for 850 us: the next request starts 80.1 us after the computer has the report
+5662740.00ns INFO     cocotb.tb                          RULE 15 01, left for 900 us: the next request starts 30.1 us after the computer has the report
+7125320.00ns INFO     cocotb.tb                          RULE 15 01, left for 930 us: the next request starts 0.1 us after the computer has the report
+8597900.00ns INFO     cocotb.tb                          RULE 15 01, left for 940 us: the next request starts -9.9 us after the computer has the report
+9633480.00ns WARNING  ..est_report_left.test_report_left 15 01, left for 950 us: 5.1: the request starts 20 us before the last report has reached the computer
+                                                         assert 9612920 >= (9632860 - 15000)
+                                                          +  where 9612920 = <partner_inv_ds.Request object at 0x782d0a513070>.t0
+                                                          +  and   9632860 = <partner_inv_ds.Talk object at 0x782d0a553ca0>.reached
+                                                         Traceback (most recent call last):
+                                                           File "test/test_inv_ds_rule.py", line 79, in test_report_left
+                                                             await pair(dut, talk, Step([0x50], report=error(1), hold=us), exchange(0x11 + i, [], []), f"15 01, left for {us} us")
+                                                           File "test/test_inv_ds_rule.py", line 68, in pair
+                                                             raise AssertionError(f"{what}: {e}") from None
+                                                         AssertionError: 15 01, left for 950 us: 5.1: the request starts 20 us before the last report has reached the computer
+                                                         assert 9612920 >= (9632860 - 15000)
+                                                          +  where 9612920 = <partner_inv_ds.Request object at 0x782d0a513070>.t0
+                                                          +  and   9632860 = <partner_inv_ds.Talk object at 0x782d0a553ca0>.reached
+9633480.00ns WARNING  cocotb.regression                  test_inv_ds_rule.test_report_left failed
+9633480.00ns INFO     cocotb.regression                  running test_inv_ds_rule.test_last_bytes_left (2/2)
+                                                             The computer takes a report byte by byte and leaves the last one, or the last three, for about 1 ms and for more.
+12743660.00ns INFO     cocotb.tb                          RULE 1 of 2 bytes left for 900 us: the next request starts 33.7 us after the computer has the report
+14959660.00ns WARNING  .._bytes_left.test_last_bytes_left 1 of 2 bytes left for 960 us: 5.1: the request starts 27 us before the last report has reached the computer
+                                                          assert 14932920 >= (14959440 - 15000)
+                                                           +  where 14932920 = <partner_inv_ds.Request object at 0x782d0a5203a0>.t0
+                                                           +  and   14959440 = <partner_inv_ds.Talk object at 0x782d0a5535e0>.reached
+                                                          Traceback (most recent call last):
+                                                            File "test/test_inv_ds_rule.py", line 91, in test_last_bytes_left
+                                                              await pair(dut, talk, first, exchange(0x41 + i, [], []), f"{left} of {len(first.report)} bytes left for {us} us")
+                                                            File "test/test_inv_ds_rule.py", line 68, in pair
+                                                              raise AssertionError(f"{what}: {e}") from None
+                                                          AssertionError: 1 of 2 bytes left for 960 us: 5.1: the request starts 27 us before the last report has reached the computer
+                                                          assert 14932920 >= (14959440 - 15000)
+                                                           +  where 14932920 = <partner_inv_ds.Request object at 0x782d0a5203a0>.t0
+                                                           +  and   14959440 = <partner_inv_ds.Talk object at 0x782d0a5535e0>.reached
+14959660.00ns WARNING  cocotb.regression                  test_inv_ds_rule.test_last_bytes_left failed
+14959660.00ns INFO     cocotb.regression                  ***********************************************************************************************
+                                                          ** TEST                                   STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          ***********************************************************************************************
+                                                          ** test_inv_ds_rule.test_report_left       FAIL     9633480.00         172.94      55704.70  **
+                                                          ** test_inv_ds_rule.test_last_bytes_left   FAIL     5326180.00          86.28      61734.53  **
+                                                          ***********************************************************************************************
+                                                          ** TESTS=2 PASS=0 FAIL=2 SKIP=0                    14959660.00         259.22      57709.71  **
+                                                          ***********************************************************************************************
+make[1]: *** [<folder>:67: results.xml] 오류 2
+make[1]: 디렉터리 '<folder>' 나감
+make: *** [<folder>:17: sim] 오류 2
+

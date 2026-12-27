@@ -1,0 +1,29 @@
+1a2
+> # [지어낸 프로토콜 5 차 사본 12-26, sub2, PREREG_board_inv5.md] run_board_sg.sh 에서 assemble_inv5.py 로 만듦. 폴더, 행 표 이름, 등록 파일 이름, 증거 폴더 이름, 행 실행기 이름, 보드 전 검사에 이름 대조 한 줄만 다름
+10c11
+< J=<work>; V4=$J/GATE/v3v4_20261222/board_rest_v4_20261225/board_sg; Y03=$J/GATE/v2_20261220/zcu104_g_y03; S=$J/GATE/v2_20261220/soak_v2
+---
+> J=<work>; V4=$J/GATE/v3v4_20261222/board_rest_v4_20261225/board_inv5a4; Y03=$J/GATE/v2_20261220/zcu104_g_y03; S=$J/GATE/v2_20261220/soak_v2
+16,17c17,19
+< LC_ALL=C sha256sum -c --quiet SHA256SUMS_board_sg.txt || stop "a registered file changed"
+< [ -f SHA256SUMS_board_sg.txt.ots ] || stop "the registration is not stamped"
+---
+> LC_ALL=C sha256sum -c --quiet SHA256SUMS_board_inv5.txt || stop "a registered file changed"
+> [ -f SHA256SUMS_board_inv5.txt.ots ] || stop "the registration is not stamped"
+> python3 -B tools/inv5_namecheck.py . replay/inv5_rows.tsv | tail -1 | grep -q "^NAMECHECK PASS" || stop "the row names do not agree (tools/inv5_namecheck.py)"
+27c29
+< for r in sg_rows.tsv; do o=$(ROWS=$r PRECHECK_ONLY=1 REPLAY_OUT=$V4/log/precheck_$r bash run_replay_sg_y03.sh $D 2>&1 | tail -1); echo "$o" | cut -c1-160; case "$o" in PRECHECK_PASS*) ;; *) stop "precheck of $r";; esac; done
+---
+> for r in inv5_rows.tsv; do o=$(ROWS=$r PRECHECK_ONLY=1 REPLAY_OUT=$V4/log/precheck_$r bash run_replay_inv5_y03.sh $D 2>&1 | tail -1); echo "$o" | cut -c1-160; case "$o" in PRECHECK_PASS*) ;; *) stop "precheck of $r";; esac; done
+32,33c34,35
+< O=$E/board_sg_v4_${m}_$(date +%Y%m%d_%H%M); mkdir -p $O; cp $0 PREREG_board_sg.md SHA256SUMS_board_sg.txt* $O/
+< echo "sigrok list firmware replay on the v4 bit pid $$ start $(date '+%F %T') ($O)" > /tmp/jane_zcu104.owner
+---
+> O=$E/board_inv5_v4_${m}_$(date +%Y%m%d_%H%M); mkdir -p $O; cp $0 PREREG_board_inv5.md SHA256SUMS_board_inv5.txt* $O/
+> echo "invented protocol (round 5) firmware replay on the v4 bit pid $$ start $(date '+%F %T') ($O)" > /tmp/jane_zcu104.owner
+58,59c60,61
+<   step RUN$n $O/run$n.out env ROWS=sg_rows.tsv REPLAY_OUT=$O/run$n bash run_replay_sg_y03.sh $D
+<   python3 -B tools/judge_board_newfw.py $O/run$n replay/sg_rows.tsv | tee $O/run$n.verdict
+---
+>   step RUN$n $O/run$n.out env ROWS=inv5_rows.tsv REPLAY_OUT=$O/run$n bash run_replay_inv5_y03.sh $D
+>   python3 -B tools/judge_board_newfw.py $O/run$n replay/inv5_rows.tsv | tee $O/run$n.verdict

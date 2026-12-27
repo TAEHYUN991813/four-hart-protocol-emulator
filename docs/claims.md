@@ -1,6 +1,6 @@
 # Checking the claims from this repository
 
-**The numbers of the README in one command.** `python3 tools/recheck.py` counts the numbers of the [README](../README.md), and one of [writeup.md](writeup.md), again from the logs and result files of this repository, and prints for each the value in the text, the value counted now, whether they are the same, and the file. It needs only Python 3.8 or later and takes under a minute; `--list` shows the checks, a name runs one of them, `--find` only looks for the numbers in the two texts, and the exit code is 1 if a number differs or its sentence is no longer found. The column `counted from` says whether it counted raw log lines or the entries of a table of results; not every number of the README is covered. Some lines of its output:
+**The numbers of the README in one command.** `python3 tools/recheck.py` counts the main numbers of the [README](../README.md) and of [writeup.md](writeup.md) again from the logs and result files of this repository, and prints for each the value in the text, the value counted now, whether they are the same, and the file. It needs only Python 3.8 or later and takes under a minute; `--list` shows the checks, a name runs one of them, `--find` only looks for the numbers in the two texts, and the exit code is 1 if a number differs or its sentence is no longer found. The column `counted from` says whether it counted raw log lines or the entries of a table of results; not every number of the README is covered. Some lines of its output:
 
 ```
 check              number                              text     value       recounted   same  counted from      file
@@ -10,7 +10,7 @@ uart               characters right                    README   18,400,000  18,4
 tests              tests                               README   1,473       1,473       yes   table of results  evidence/regression_r6_8c316b21_20261225/results_xml.tar.xz
 mutation           caught                              README   1,363       1,363       yes   raw lines         evidence/mutation_v4_042dc351_20261227/data/records.jsonl.xz
 ...
-RECHECK PASS (69 numbers, 0 differ)
+RECHECK PASS (91 numbers, 0 differ)
 ```
 
 Each row is a command to paste into a fresh clone of this repository, the last line it prints, the time it took, and the tools it needs. The numbers of the claims are those of [submission_details.md](submission_details.md#claims-and-evidence). The rows marked "this tree" were run on a copy of this repository's one commit, made the way a reviewer gets it:
@@ -113,6 +113,12 @@ python3 evidence/board_g474_soak2_c16c4d8b_20261226/tools/check_rounds.py eviden
 (cd evidence/board_parts_8c316b21_20261227 && python3 run_uart/05_scripts/judge_parts.py uart run_uart | tail -n 1)      # PARTS_JUDGE uart PASS
 # the SD card program of the first test and a corrected one, with hosts that pause between bytes; one row of this run failed, and this second count names it as trouble
 (cd evidence/board_sdcard_fix_c16c4d8b_20261227 && perl tools/board_next/recount_sdcard.pl tools/board_next/plan_compare.tsv run/run_main | tail -n 1)      # RECOUNT_END trouble 1
+# the chip as the target of a debugger, over SWD and JTAG
+(cd evidence/board_dap_c16c4d8b_20261227 && python3 tools/judge_dap.py tools/plan_main.tsv run | tail -n 1)      # DAP_JUDGE PASS 9 rows
+# the chip finds when a debug probe reads its reply
+(cd evidence/board_dapfind_c16c4d8b_20261227 && python3 tools/search/judge_find.py tools/search/plan_find.tsv run | tail -n 1)      # FIND_JUDGE PASS 8 rows: 300 searches with an unchanged OpenOCD, largest distance between an end that the chip found and ARM's reading 59 ns (limit 60 ns by the chip's own numbers, 66 ns in the timer's notes)
+# a debugger that fails, and works after the chip has searched
+(cd evidence/board_dapjfind_c16c4d8b_20261227 && python3 tools/jtag_search/judge_jfind.py tools/jtag_search/plan_jfind.tsv run | tail -n 1)      # JFIND_JUDGE PASS 57 rows, 10 verdicts
 ```
 
 What they print is in the `recount/` folder of each run. The SRAM self test on the board, with the submitted RTL and in an older record of the v1 RTL:

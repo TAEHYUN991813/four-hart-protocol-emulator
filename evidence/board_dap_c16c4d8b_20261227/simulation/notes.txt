@@ -1,0 +1,24 @@
+What went wrong on the way to this run, before the registration
+
+1. In the simulation, ARM's read of RDBUFF after a write got no answer, at every clock. The fault was in our simulator: a question from the PC's side
+   moved the chip's clock on while the microcontroller's code was in the middle of an edge. After the repair 60 of 60 blocks were right at 500 kHz.
+   No file of ARM and no program of the chip was changed for it.
+2. The compare reads of ARM's code gave "mismatch" for right values, because our list did not set their mask first. CMSIS-DAP defines it that way.
+3. One expected answer of our lists was wrong: the first read of RDBUFF depends on what came before the list. The lists now begin with a read of an
+   access port register.
+4. OpenOCD's "verify_image" cannot be used here, because its target type for a memory without a processor has no checksum routine. The script reads
+   the 64 bytes back, and the judge compares them.
+5. ARM's own command for the IDCODE (DAP_JTAG_IDCODE) selects the instruction 1110, which Arm's debug ports use. In the chip's port the IDCODE is
+   0001, and 1110 is BYPASS. So the lists use plain scans.
+6. One row failed in the simulation with two broken frames. The longest command at 200 kHz takes 27.6 ms on the wires, but it took more than 5 s in the
+   simulator on a busy PC. The bridge gave up and took the late answer for the one of the next command. The judge failed the row, as it should. Only
+   the simulation waits longer now.
+7. Over SWD a clock that is too high fails at once and completely; just below it all answers are right (limits_sim.txt).
+8. The first simulation put the highest clock of JTAG at 3800 kHz asked for. On the board 2600 kHz failed in the development run: the microcontroller
+   read 4,428 of 4,523 bits wrong that change from 0 to 1, and none of the 16,737 others. In the simulation a 1 of the chip rose at once; on the
+   board the pins of the FPGA lift a line to about 1.4 V, and the resistor does the rest. We gave that rise a time of its own and searched for the
+   one that fits: 60, 80, 100, 110, 120, 130, 140, 150, 160, 170, 180 and 200 ns, then 120.5, 121 and 122. With 120.5 ns the simulation reads 91 to
+   95 of the rising bits right, the board read 95. The limits were searched again after that.
+9. Our judge refused every JTAG list of the search for the limits after we had made it stricter: in a plan without USER exchanges the command that
+   ends the work stands in the list, and the judge did not expect it there. The plan of the registered run has such exchanges, so it was not
+   concerned. The judge knows the case now.
