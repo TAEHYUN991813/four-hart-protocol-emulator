@@ -17,7 +17,7 @@ States:
 | ledger mention (derived) | 116 |
 | marked | 132 |
 | not generated: ledger `in_repo` | 2 |
-| not generated: no ledger entry | 1275 |
+| not generated: no ledger entry | 1277 |
 
 | Where | Number | State | Ledger entry | Context |
 |---|---|---|---|---|
@@ -31,8 +31,10 @@ States:
 | `README.md:18` | 6 | ledger mention (derived) | `ka_read_mean_ns` | ept its moment secret, the answers were 6 ns off on average. That is th |
 | `README.md:18` | 26 | not generated: no ledger entry |  | the clock, as most SPI hosts do, it was 26 ns. Two fixed delays, measure |
 | `README.md:20` | 31 | not generated: no ledger entry |  | t was not run with this version. Of the 31 others, 17 had not existed be |
-| `README.md:20` | 17 | not generated: no ledger entry |  | un with this version. Of the 31 others, 17 had not existed before, and 1 |
-| `README.md:20` | 13 | not generated: no ledger entry |  |  others, 17 had not existed before, and 13 also ran over real wires. ## |
+| `README.md:20` | 17 | not generated: no ledger entry |  | un with this version. Of the 31 others, 17 had not existed before; 14 ca |
+| `README.md:20` | 14 | not generated: no ledger entry |  | e 31 others, 17 had not existed before; 14 came from a list that we had  |
+| `README.md:20` | 13 | not generated: no ledger entry |  | m a list that we had written ourselves. 13 of the 31 also ran over real  |
+| `README.md:20` | 31 | not generated: no ledger entry |  | hat we had written ourselves. 13 of the 31 also ran over real wires. ## |
 | `README.md:26` | 12,000 | not generated: no ledger entry |  | er clock edge, the same setting got all 12,000 reads wrong. The program that |
 | `README.md:26` | 1,236,000 | not generated: no ledger entry |  | program that searches first got none of 1,236,000 wrong ([run] (evidence/board_s |
 | `README.md:30` | 48 | not generated: no ledger entry |  | the line early enough?** The chip tries 48 moments: first in steps of 80 |
@@ -90,8 +92,8 @@ States:
 | `README.md:85` | 5 | not generated: no ledger entry |  | / **5 that did not exist and are fa |
 | `README.md:85` | 120 | not generated: no ledger entry |  | nd are faster,** with bits or clocks of 120 to 340 ns ([all five] (heldout |
 | `README.md:85` | 340 | not generated: no ledger entry |  | faster,** with bits or clocks of 120 to 340 ns ([all five] (heldout/invent |
-| `README.md:85` | 5 | not generated: no ledger entry |  | heldout/invented_fast/README.md)) / all 5 / none: we tried 3, and the p |
-| `README.md:85` | 3 | not generated: no ledger entry |  | st/README.md)) / all 5 / none: we tried 3, and the pins of our board ar |
+| `README.md:85` | 5 | not generated: no ledger entry |  | heldout/invented_fast/README.md)) / all 5 / none: we tried 3, and on ou |
+| `README.md:85` | 3 | not generated: no ledger entry |  | st/README.md)) / all 5 / none: we tried 3, and on our bench the chip's  |
 | `README.md:87` | 14 | not generated: no ledger entry |  | Of the 14, seven failed at first: four  |
 | `README.md:87` | 14 | not generated: no ledger entry |  | ns; no drawn program uses them, and all 14 pass again on the submitted c |
 | `README.md:87` | 17 | not generated: no ledger entry |  | ain on the submitted circuit. The other 17 did not exist: the number dre |
@@ -150,8 +152,8 @@ States:
 | `README.md:123` | 1 | not generated: no ledger entry |  | , which move a change in steps of about 1 ns, and the capture memory, w |
 | `README.md:123` | 512 | not generated: no ledger entry |  | , and the capture memory, which records 512 pin changes with their times. |
 | `README.md:123` | 20 | not generated: no ledger entry |  |  device; its answer was the same within 20 ns ([record] (evidence/board_s |
-| `README.md:125` | 1,024 | not generated: no ledger entry |  | ch on data and call on a CRC unit, with 1,024 instructions for each core wh |
-| `README.md:125` | 32 | not generated: no ledger entry |  | ons for each core where a PIO block has 32. And the launcher can change  |
+| `README.md:125` | 1,024 | not generated: no ledger entry |  | nd each has a CRC unit; each core holds 1,024 instructions, where the four  |
+| `README.md:125` | 32 | not generated: no ledger entry |  | our state machines of a PIO block share 32. And the launcher can change  |
 | `README.md:129` | 50 | ledger mention (derived) | `clock_mhz` | inal layout: IHP sg13cmos5l, 8x4 tiles, 50 MHz ([full description] (docs/ |
 | `README.md:135` | 65,536 | not generated: no ledger entry |  | / What is proved? / Each of the 65,536 instruction words does what t |
 | `README.md:136` | 1,650 | marked | `mut5v4_valid` | ? / We changed the circuit at random in 1,650 ways, one at a time. The test |

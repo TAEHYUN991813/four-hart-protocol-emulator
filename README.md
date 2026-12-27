@@ -17,7 +17,7 @@ The chip answers its host again and again, and each time it changes the data lin
 
 In 9,388 trials with a host that kept its moment secret, the answers were 6 ns off on average. That is the good case: when the host read close to the rise of the clock, as most SPI hosts do, it was 26 ns. Two fixed delays, measured before, are taken off in both ([how we checked](#is-the-answer-true)).
 
-Of the nine named protocols, all run in simulation and seven ran over real wires; USB failed on our damaged board, and Ethernet was not run with this version. Of the 31 others, 17 had not existed before, and 13 also ran over real wires.
+Of the nine named protocols, all run in simulation and seven ran over real wires; USB failed on our damaged board, and Ethernet was not run with this version. Of the 31 others, 17 had not existed before; 14 came from a list that we had written ourselves. 13 of the 31 also ran over real wires.
 
 ## How the chip finds when the other side reads
 
@@ -27,7 +27,7 @@ Of the nine named protocols, all run in simulation and seven ran over real wires
 
 **How does the chip know what was read right?** CAN and SD card hosts repeat a bad transfer by themselves. OpenOCD, a program that debugs microcontrollers, asks again or sends one more reset. The small program for SPI and I2C hosts sends back what it read.
 
-**How does it change the line early enough?** The chip tries 48 moments: first in steps of 80 ns, then in steps of 20 ns around the two ends of the window. The early end can lie *before* the clock edge that a program waits for, and then the program is too late to find it. So a small circuit, the **edge launcher**, measures the host's clock and predicts the next edge. With it the chip was right as an SPI device up to 5.5 MHz, the fastest clock that we tried; our programs without it made their first errors at 2.25, 4.5 and 5.0 MHz ([table](docs/writeup.md#what-it-is-good-for)).
+**How does it change the line early enough?** The chip tries 48 moments: first in steps of 80 ns, then in steps of 20 ns around the two ends of the window. The early end can lie *before* the clock edge that a program waits for, and then the program is too late to find it. So a small circuit, the **edge launcher**, measures the host's clock and predicts the next edge. With it the chip was right as an SPI device up to 5.5 MHz, the fastest clock that we tried with this version; our programs without it made their first errors at 2.25, 4.5 and 5.0 MHz ([table](docs/writeup.md#what-it-is-good-for)).
 
 ![Two Vivado recordings of the same SPI transfer at 4.5 MHz, a few clocks each. Left, before the search: the chip changes its data 120 ns after the clock falls, just after the microcontroller reads at the rising edge, so it reads 1F CE 1F 3E instead of BF 9E 1F 7E. Right, after the search: the chip changes its data 60 ns before the clock falls, long before the next read, and C9 F6 F1 1C comes back right.](docs/board/vivado_v4_search.png)
 
@@ -82,7 +82,7 @@ Every one that was drawn so far. But 14 of the 31 came from a list of ours that 
 |---|---|---|
 | **14 from our list of <!-- num:heldout_candidates -->28<!-- /num -->,** among them a pager code, the PlayStation controller and TCP over Ethernet ([all](docs/flexibility.md)) | all 14 | [5](evidence/board_g474_lottery_c16c4d8b_20261226/summary.md) |
 | **12 that did not exist,** each with its own wiring, codes and rules ([all twelve](heldout/invented/README.md), [an example](heldout/invented/example/README.md)) | all 12 | [8](docs/board/README.md#protocols-that-did-not-exist-on-real-wires) |
-| **5 that did not exist and are faster,** with bits or clocks of 120 to 340 ns ([all five](heldout/invented_fast/README.md)) | all 5 | none: we tried 3, and the pins of our board are too slow ([record](evidence/board_fast_wires_dev_c16c4d8b_20261227/README.md)) |
+| **5 that did not exist and are faster,** with bits or clocks of 120 to 340 ns ([all five](heldout/invented_fast/README.md)) | all 5 | none: we tried 3, and on our bench the chip's signals arrive too late ([record](evidence/board_fast_wires_dev_c16c4d8b_20261227/README.md)) |
 
 Of the 14, seven failed at first: four times our program was wrong, three times our test, never the circuit. After the first draw the circuit got four small additions; no drawn program uses them, and all 14 pass again on the submitted circuit. The other 17 did not exist: the number drew only their features, and AI agents made them in this way, with 10 to 94 minutes of programming for each:
 
@@ -122,7 +122,7 @@ The partner was a microcontroller, an STM32G474. Its own circuits check parity, 
 
 Two cores hold two harts each, which take turns. Beside the harts stand four helpers (yellow) that a program sets up: the Protocol Blocks, the edge launcher, the delay lines, which move a change in steps of about 1 ns, and the capture memory, which records 512 pin changes with their times. On the board one hart searched while others ran UART and I2C programs, whose pins reached no other device; its answer was the same within 20 ns ([record](evidence/board_search_beside_c16c4d8b_20261226/summary.md)). More: [every block and path](docs/architecture.md).
 
-**Compared with the PIO of an RP2040,** the nearest well-known circuit: PIO has a faster clock, eight state machines and DMA. Our harts are small processors: they calculate, branch on data and call on a CRC unit, with 1,024 instructions for each core where a PIO block has 32. And the launcher can change a pin a chosen time *before* a clock edge of the other side. Perhaps a PIO could make our measurement too; we did not try ([more](docs/faq.md#2-how-is-this-different-from-the-rp2040-pio-or-tis-pru)).
+**Compared with the PIO of an RP2040,** the nearest well-known circuit: PIO has a faster clock, eight state machines and DMA. A PIO program shifts, counts and takes simple branches, but has no instruction to add. Our harts are small processors that calculate, and each has a CRC unit; each core holds 1,024 instructions, where the four state machines of a PIO block share 32. And the launcher can change a pin a chosen time *before* a clock edge of the other side. Perhaps a PIO could make our measurement too; we did not try ([more](docs/faq.md#2-how-is-this-different-from-the-rp2040-pio-or-tis-pru)).
 
 <img src="docs/fig/fig17_die.png" width="620" alt="The final layout, 1.72 mm by 0.71 mm: five memories along the lower edge, and above and between them every flip-flop in the color of its block. The edge launcher, near the upper edge, is small.">
 

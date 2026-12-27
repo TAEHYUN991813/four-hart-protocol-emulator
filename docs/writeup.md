@@ -70,9 +70,9 @@ Most SPI hosts read close to the rise of the clock, and such reads were missing.
 
 ![Left: the first run, 10,000 trials on the FPGA board, the host's secret moment of the read against the chip's answer; the answers lie along the line of an exact answer. Right: answer minus secret. In the first run the answers are 6 ns off on average, as often too early as too late. In the second run, with reads close to the rise of the host's clock, they are 26 ns off on average, most of them too late.](fig/fig_two_sealed_runs.png)
 
-Then came hosts that we did not make. We compared the chip's answer with the best other source that each host gives:
+Then came hosts that we did not make. We compared the chip's answer with the best other source that we had for each:
 
-| Host | How often | Compared with | At most off by |
+| Host | How often | Compared with | Largest difference |
 |---|---|---|---:|
 | CAN controller of an AMD Zynq | 7,200 searches, 72 settings | the moment set in its registers | [56 ns](../evidence/board_can_sp_27f8cb46_20261225/summary.md) |
 | I2C controller of the same Zynq | 7,200 searches, 72 clock speeds | a slow sweep, in which the host judged every step | [20 ns](../evidence/board_i2c_window_27f8cb46_20261225/summary.md) |
@@ -81,7 +81,7 @@ Then came hosts that we did not make. We compared the chip's answer with the bes
 | ARM's debug probe with OpenOCD, JTAG | 21 searches | the two places that the probe showed | [40 ns](../evidence/board_dapjfind_c16c4d8b_20261227/summary.md) |
 | The same probe, SWD | 300 searches, 3 clock speeds | the probe's own timers | [59 ns](../evidence/board_dapfind_c16c4d8b_20261227/summary.md) |
 
-Each number in the last column leads to its record. The Zynq hosts ran AMD's own drivers. Over JTAG at 1.70 MHz 0 of 100 starts of OpenOCD were right with our ordinary program, and 100 of 100 after a search.
+Each number in the last column leads to its record. The sweeps and the SD card program move in steps of 20 ns, and the JTAG run in steps of 40 ns, so a difference can hide up to one more step. The Zynq hosts ran AMD's own drivers. Over JTAG at 1.70 MHz 0 of 100 starts of OpenOCD were right with our ordinary program, and 100 of 100 after a search; a fixed earlier setting works there too.
 
 ## What it is good for
 
@@ -94,7 +94,7 @@ After the search the chip puts its change into the middle of the window. Wrong r
 | 4.5 MHz | 2,000 | 52 | 0 | 0 |
 | 5.0 MHz | not run | not run | 504 | 0 |
 
-With the search the chip was right at 5.5 MHz too, the fastest that we tried. The speed comes from the launcher: one setting, 80 ns before the clock falls, lies in all these windows. The search finds such a setting by itself, if the host's clock runs evenly. A hardware SPI unit is faster (up to 41 MHz), but does not tell when its host reads.
+With the search the chip was right at 5.5 MHz too, the fastest that we tried with this version. The speed comes from the launcher: one setting, 80 ns before the clock falls, lies in all these windows. The search finds such a setting by itself, if the host's clock runs evenly. A hardware SPI unit is faster (up to 41 MHz), but does not tell when its host reads.
 
 **The host reads at the other edge.** SPI hosts differ: some read a bit when the clock rises, others half a bit later, when it falls. We switched the microcontroller between the two at six clocks, 1.125 to 5.5 MHz, and did not tell the chip. Wrong reads of the setting that was right for the first host at every clock: none of 12,000 with the first host, all 12,000 with the second. Wrong reads of the program that searches first: none of 1,236,000, with 60 rounds among them in which a hash picked the edge and the clock. Counted from the records, no single setting lies inside all twelve windows of this bench. It misses by only 20 ns, so on other wires one may fit. ([record](../evidence/board_spi_phase_c16c4d8b_20261227/README.md))
 
