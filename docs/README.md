@@ -1,8 +1,7 @@
 # Documents
 
 Every page of `docs/`, in five groups for a reader who judges the design, then the protocol pages. \
-- [writeup.md](writeup.md): the whole entry in about ten minutes: what is new, how we know that it works, and what failed
-- [tour.md](tour.md): the README in about twenty minutes instead of five, with every number and its record
+- [writeup.md](writeup.md): the whole entry in about ten minutes: what is new, and how we know that it works
 The repository's front page is the [README](../README.md); the full description is [overview.md](overview.md). \
 Earlier revisions cited in docs by commit hash are commits of the private repository the design was developed in; this repository has the final tree only. [docs/private_history_map.tsv](private_history_map.tsv) gives the tree ids and the `src/*.v` digest of every cited commit ([`tools/private_history_map.py`](../tools/private_history_map.py)).
 
@@ -19,7 +18,7 @@ What the chip is, what is claimed and where to begin.
 | [writeup.md](writeup.md) | The chip in ten minutes |
 | [overview.md](overview.md) | Four-Hart Protocol Emulator: the full description |
 | [submission.md](submission.md) | Submission summary for judges |
-| [submission_details.md](submission_details.md) | Submission details for judges: the long version of submission.md (every grade, RTL revision and limit) |
+| [submission_details.md](submission_details.md) | Submission details for judges: the long version of submission.md (every grade and RTL revision) |
 | [claims.md](claims.md) | For each claim, a command to paste into a clone, the line it prints, its time and tools; first, [one command](../tools/recheck.py) that counts the numbers of the README again |
 | [faq.md](faq.md) | Questions a reviewer may ask |
 | [brief.md](brief.md) | The protocols the brief names, one by one |

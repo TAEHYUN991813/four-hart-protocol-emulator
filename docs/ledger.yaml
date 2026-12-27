@@ -54,10 +54,6 @@ allow:
     watch: 'w_setup_slack'
     regex: 'commit `6b7d6b93` \| setup worst slack 1\.813 ns'
     reason: 'the index row of the v2 record physical_rc1_6b7d6b93_20261221 (netlist a00336ae); fin_setup_ws_ns is the v4 layout physical_v4_9cae4381_20261223'
-  - file: 'docs/overview.md'
-    watch: 'w_firmware_files'
-    regex: 'the 152 firmware files of the tree of 2026-11-21'
-    reason: 'tools/petime.py run of 2026-11-21 (evidence/petime_tsetr_range_20261121) on the 152 firmware files of that day; the count of that run, not the count of the tree (154 since 200f45fd)'
   - file: 'docs/novelty.md'
     watch: 'w_firmware_files'
     regex: 'the 152 firmware files of 2026-11-21'
@@ -2771,8 +2767,6 @@ entries:
         regex: 'clock 20 ns \((\d+) MHz\)'
       - file: 'docs/faq.md'
         regex: 'What are the timing margins at (\d+) MHz'
-      - file: 'docs/tour.md'
-        regex: '8x4 tiles, (\d+) MHz, top module'
       - file: 'docs/submission_details.md'
         regex: 'Tiny Tapeout 8x4 tiles, (\d+) MHz \|'
       - file: 'docs/overview.md'
@@ -2802,8 +2796,6 @@ entries:
         regex: 'in steps of one clock \((\d+) ns\)'
       - file: 'docs/brief.md'
         regex: '8 protocol pins, (\d+) ns resolution'
-      - file: 'docs/overview.md'
-        regex: '8 protocol pins, (\d+) ns clock grid'
 
   - id: 'tick_ns'
     value: 40
@@ -2848,8 +2840,6 @@ entries:
     mentions:
       - file: 'README.md'
         regex: 'IHP sg13cmos5l, (\w+) tiles, \d+ MHz'
-      - file: 'docs/tour.md'
-        regex: '(\w+) tiles, 50 MHz, top module'
 
   - id: 'prog_words'
     value: 512
@@ -3339,8 +3329,6 @@ entries:
     mentions:
       - file: 'docs/overview.md'
         regex: '\): `PASS` (\d+), no deadline'
-      - file: 'docs/overview.md'
-        regex: 'That holds for (\d+) of the 183 firmware files'
       - file: 'docs/novelty.md'
         regex: 'a static checker that passes (\d+) of the 183'
       - file: 'docs/novelty.md'
@@ -3364,8 +3352,6 @@ entries:
     mentions:
       - file: 'docs/overview.md'
         regex: 'with every setting at 0, `PASS` (\d+)'
-      - file: 'docs/overview.md'
-        regex: '\((\d+) when every setting is 0\)'
       - file: 'docs/novelty.md'
         regex: 'leaves 73 undecided \((\d+) and 67'
       - file: 'docs/petime.md'
@@ -3385,8 +3371,6 @@ entries:
     mentions:
       - file: 'docs/overview.md'
         regex: 'no deadline (\d+), `VIOLATION`'
-      - file: 'docs/overview.md'
-        regex: '; (\d+) more have no deadline to check'
       - file: 'docs/verification.md'
         regex: '(\d+) have no `twait` that a hart reaches'
       - file: 'docs/petime.md'
@@ -3448,8 +3432,6 @@ entries:
     mentions:
       - file: 'docs/overview.md'
         regex: 'and (\d+) files that the tool cannot read'
-      - file: 'docs/overview.md'
-        regex: ', and (\d+) cannot be read by the tool'
       - file: 'docs/verification.md'
         regex: 'and (\d+) cannot be read by the tool'
       - file: 'docs/petime.md'
@@ -3484,8 +3466,6 @@ entries:
       file: 'heldout/candidates_r4.tsv'
     evidence_status: derived
     mentions:
-      - file: 'docs/tour.md'
-        regex: '6 of the (\d+) that were left'
       - file: 'docs/submission_details.md'
         regex: 'later 6 of the (\d+) that were left'
 
@@ -3682,8 +3662,6 @@ entries:
         regex: 'both lower bounds with (\d+) survivors undecided'
       - file: 'docs/overview.md'
         regex: 'both lower bounds \((\d+) survivors not run'
-      - file: 'docs/submission_details.md'
-        regex: 'lower bounds with (\d+) survivors undecided'
 
   - id: 'mut6_raw_pct'
     value: 78.0
@@ -3707,8 +3685,6 @@ entries:
         regex: 'adjusted 78\.8 % and raw (\d+\.\d) %, both'
       - file: 'docs/overview.md'
         regex: 'adjusted 78\.8 %, raw (\d+\.\d) %'
-      - file: 'docs/submission_details.md'
-        regex: 'adjusted 78\.8 % and raw (\d+\.\d) %'
 
   - id: 'mut6_adjusted_pct'
     value: 78.8
@@ -3734,10 +3710,6 @@ entries:
         regex: 'without the shift unit \(adjusted (\d+\.\d) % as a lower bound'
       - file: 'docs/overview.md'
         regex: 'As first counted: 877 killed, adjusted (\d+\.\d) %, raw'
-      - file: 'docs/overview.md'
-        regex: 'before the shift unit \(adjusted (\d+\.\d) %, a lower bound, as first counted'
-      - file: 'docs/submission_details.md'
-        regex: 'gives adjusted (\d+\.\d) % and raw'
 
   - id: 'mut6_shm_adjusted_pct'
     value: 39.9
@@ -3759,8 +3731,6 @@ entries:
         regex: '`pe_shm` (\d+\.\d) %, 31 mutants'
       - file: 'docs/overview.md'
         regex: 'lowest `pe_shm` (\d+\.\d) %'
-      - file: 'docs/submission_details.md'
-        regex: 'and `pe_shm` (\d+\.\d) % as first counted'
 
   - id: 'mut6r_killed'
     value: 989
@@ -3803,8 +3773,6 @@ entries:
         regex: 'still lower bounds with (\d+) survivors undecided \(291'
       - file: 'docs/overview.md'
         regex: 'still lower bounds \((\d+) undecided\)'
-      - file: 'docs/submission_details.md'
-        regex: 'raw 88\.0 %, (\d+) undecided counted again'
 
   - id: 'mut6r_raw_pct'
     value: 88.0
@@ -3828,8 +3796,6 @@ entries:
         regex: 'it gives adjusted 88\.9 % and raw (\d+\.\d) %'
       - file: 'docs/overview.md'
         regex: 'adjusted 88\.9 %, raw (\d+\.\d) %, still'
-      - file: 'docs/submission_details.md'
-        regex: 'and adjusted 88\.9 %, raw (\d+\.\d) %, 97'
 
   - id: 'mut6r_adjusted_pct'
     value: 88.9
@@ -3855,10 +3821,6 @@ entries:
         regex: 'as first counted, (\d+\.\d) % counted again'
       - file: 'docs/overview.md'
         regex: '989 killed, adjusted (\d+\.\d) %, raw'
-      - file: 'docs/overview.md'
-        regex: 'as first counted; (\d+\.\d) % counted again'
-      - file: 'docs/submission_details.md'
-        regex: 'and adjusted (\d+\.\d) %, raw 88\.0 %'
 
   - id: 'mut6r_shm_pct'
     value: 91.4
@@ -3976,8 +3938,6 @@ entries:
         regex: 'undecided and (\d+) passing cases missing from its case list'
       - file: 'docs/overview.md'
         regex: 'not run against all their cases; (\d+) passing cases missing'
-      - file: 'docs/submission_details.md'
-        regex: 'undecided and (\d+) passing cases missing from the case list'
 
   - id: 'mut6su_scored'
     value: 1575
@@ -4072,8 +4032,6 @@ entries:
         regex: 'because (\d+) survivors were run only against'
       - file: 'docs/overview.md'
         regex: 'both lower bounds \((\d+) survivors run only against'
-      - file: 'docs/submission_details.md'
-        regex: 'raw 91\.2 %, lower bounds, (\d+) survivors undecided'
 
   - id: 'mut6su_raw_pct'
     value: 91.2
@@ -4097,8 +4055,6 @@ entries:
         regex: 'adjusted score 93\.9 % and raw (\d+\.\d) %'
       - file: 'docs/overview.md'
         regex: 'adjusted 93\.9 %, raw (\d+\.\d) %'
-      - file: 'docs/submission_details.md'
-        regex: 'gives adjusted 93\.9 %, raw (\d+\.\d) %'
 
   - id: 'mut6su_adjusted_pct'
     value: 93.9
@@ -4124,10 +4080,6 @@ entries:
         regex: 'the lines it changed \(adjusted (\d+\.\d) % as a lower bound'
       - file: 'docs/overview.md'
         regex: 'killed, 45 equivalent \(all proven formally\), adjusted (\d+\.\d) %'
-      - file: 'docs/overview.md'
-        regex: 'the lines it changed \(adjusted (\d+\.\d) %, a lower bound\)'
-      - file: 'docs/submission_details.md'
-        regex: 'gives adjusted (\d+\.\d) %, raw 91'
 
   - id: 'mut6su_pe_su_adjusted_pct'
     value: 93.9
@@ -4183,8 +4135,6 @@ entries:
     mentions:
       - file: 'docs/mutation.md'
         regex: '\| scored \(the 56 controls left out\) \| (\d[\d,]*) \|'
-      - file: 'docs/submission_details.md'
-        regex: 'a sample of (\d[\d,]*) mutants, gives adjusted'
       - file: 'docs/overview.md'
         regex: 'Mutation testing of the RTL in `src/` \(a sample\) \| (\d[\d,]*) mutants'
 
@@ -4234,8 +4184,6 @@ entries:
     mentions:
       - file: 'docs/mutation.md'
         regex: '\| survived, not decided: infected cases not run \| (\d+) \|'
-      - file: 'docs/submission_details.md'
-        regex: 'raw [\d.]+ %, lower bounds, (\d+) survivors undecided \(\[mutation\.md\]\(mutation\.md#fifth-campaign-v4-src-8c316b21'
 
   - id: 'mut5v4_raw_pct'
     value: 82.6
@@ -4252,8 +4200,6 @@ entries:
     mentions:
       - file: 'docs/mutation.md'
         regex: '(?s)### Results \(fifth campaign\)\n.*?\*\*raw score\*\*, killed / \(scored - invalid\) \| \*\*(\d+\.\d) %'
-      - file: 'docs/submission_details.md'
-        regex: 'gives adjusted [\d.]+ %, raw (\d+\.\d) %, lower bounds, \d+ survivors undecided \(\[mutation\.md\]\(mutation\.md#fifth-campaign-v4-src-8c316b21'
 
   - id: 'mut5v4_adjusted_pct'
     value: 83.6
@@ -4289,8 +4235,6 @@ entries:
           scale: -1
     evidence_status: derived
     mentions:
-      - file: 'docs/tour.md'
-        regex: 'changed the circuit at random in (\d[\d,]*) ways'
       - file: 'README.md'
         regex: 'changed the circuit at random in (\d[\d,]*) ways'
 
@@ -4361,10 +4305,6 @@ entries:
         outcome: 'caught by a later test'
     evidence_status: derived
     mentions:
-      - file: 'README.md'
-        regex: ', (\d+) of them only after we had added tests'
-      - file: 'docs/tour.md'
-        regex: 'further tests caught (\d+)'
 
   - id: 'mut5v4_same_all'
     value: 75
@@ -4379,8 +4319,6 @@ entries:
         outcome: 'same behavior, proven'
     evidence_status: derived
     mentions:
-      - file: 'docs/tour.md'
-        regex: '(\d+) are proven to change nothing'
 
   - id: 'mut5v4_unused'
     value: 4
@@ -4395,8 +4333,6 @@ entries:
         outcome: 'module not in the chip'
     evidence_status: derived
     mentions:
-      - file: 'docs/tour.md'
-        regex: 'and (\d+) are in a module that the chip does not use'
 
   - id: 'mut5v4_open'
     value: 8
@@ -4413,8 +4349,6 @@ entries:
     mentions:
       - file: 'README.md'
         regex: 'change nothing, and (\d+) are open'
-      - file: 'docs/tour.md'
-        regex: 'The last (\d+) change a detail that no document of ours describes'
 
   - id: 'mut5v4_adjusted_now_pct'
     value: 83.4
@@ -4429,8 +4363,6 @@ entries:
     round: 1
     evidence_status: derived
     mentions:
-      - file: 'docs/submission_details.md'
-        regex: 'a sample of [\d,]+ mutants, gives adjusted (\d+\.\d) %'
 
   - id: 'mut5v4_pe_pblock_adjusted_pct'
     value: 88.2
@@ -10440,8 +10372,6 @@ entries:
         regex: 'setup worst slack (\d+\.\d+) ns \(slow\), 3\.127'
       - file: 'docs/submission_details.md'
         regex: 'locally its final layout \(setup (\d+\.\d+) ns slow'
-      - file: 'docs/overview.md'
-        regex: 'a setup slack of (\d\.\d+) ns in the slow corner, with no slew'
       - file: 'docs/submission_details.md'
         regex: 'ns against (\d+\.\d+) ns locally, slow corner'
       - file: 'docs/verification.md'
@@ -10468,8 +10398,6 @@ entries:
         regex: 'hold (\d+\.\d+) ns \(fast\), 0\.171'
       - file: 'docs/submission_details.md'
         regex: 'locally its final layout \(setup [\d.]+ ns slow, hold (\d+\.\d+) ns fast'
-      - file: 'docs/overview.md'
-        regex: 'has a hold slack of (\d\.\d+) ns in the fast corner and'
 
   - id: 'fin_utilization_pct'
     value: 80.6579
@@ -10487,9 +10415,6 @@ entries:
     mentions:
       - file: 'README.md'
         regex: 'Yes: (\d+) % of the area is filled'
-        round: 0
-      - file: 'docs/tour.md'
-        regex: 'at 50 MHz, (\d+) % of the area filled'
         round: 0
       - file: 'docs/overview.md'
         regex: '\| Utilization \(of it standard cells\) \| (\d+\.\d+) %'
@@ -10961,8 +10886,6 @@ entries:
     mentions:
       - file: 'docs/overview.md'
         regex: 'eight scripts, (\d+) of them ending in PASS'
-      - file: 'docs/overview.md'
-        regex: 'eight formal scripts \((\d+) of them ending in PASS'
 
   - id: 'nonint_controls'
     value: 63
@@ -10998,8 +10921,6 @@ entries:
       regex: 'CORE_ISO_BMC PASS \((\d+) clocks from reset'
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
-        regex: 'bounded depth only: on the RTL in `src/` (\d+) clocks from reset'
       - file: 'docs/overview.md'
         regex: 'no counterexample in (\d+) clocks from reset'
       - file: 'docs/verification.md'
@@ -11511,8 +11432,6 @@ entries:
     mentions:
       - file: 'docs/overview.md'
         regex: 'core isolation is checked for (\d+) clocks from reset'
-      - file: 'docs/overview.md'
-        regex: 'core isolation then (\d+) clocks from reset'
       - file: 'docs/revisions.md'
         regex: 'Bounded only: core isolation \((\d+) clocks from reset\)'
       - file: 'docs/verification.md'
@@ -12238,12 +12157,8 @@ entries:
         regex: 'Verilator, the (\d+) runs with the chip''s `test/Makefile`: line'
       - file: 'docs/verification.md'
         regex: 'toggle [\d.]+ % over the (\d+) runs with the chip''s `test/Makefile` \(\[section 1\]'
-      - file: 'docs/overview.md'
-        regex: 'of\ `src/`\ \(`8c316b21`\)\ over\ the\ (\d+) runs with the chip''s `test/Makefile`'
       - file: 'docs/verification.md'
         regex: 'at `e80d7aa8`, the (\d+) that use the chip''s `test/Makefile` ran'
-      - file: 'docs/submission_details.md'
-        regex: 'toggle [\d.]+ % of the\ RTL\ in\ `src/`\ \(`8c316b21`\) over (\d+) runs'
 
   - id: 'cov_line_hit'
     value: 909
@@ -12304,10 +12219,6 @@ entries:
         regex: 'line 909 of 1,004 points \((\d+\.\d) %\)'
       - file: 'docs/verification.md'
         regex: 'only, on\ the\ RTL\ in\ `src/`\ \(`8c316b21`\): line (\d+\.\d) %'
-      - file: 'docs/overview.md'
-        regex: 'under Verilator only: line (\d+\.\d) %'
-      - file: 'docs/submission_details.md'
-        regex: 'regression of record: line (\d+\.\d) %'
 
   - id: 'cov_toggle_hit'
     value: 23883
@@ -12368,10 +12279,6 @@ entries:
         regex: 'toggle 23,883 of 30,320 \((\d+\.\d) %\)'
       - file: 'docs/verification.md'
         regex: 'line [\d.]+ %, toggle (\d+\.\d) % over the 213 runs'
-      - file: 'docs/overview.md'
-        regex: 'under Verilator only: line [\d.]+ %, toggle (\d+\.\d) %'
-      - file: 'docs/submission_details.md'
-        regex: 'regression of record: line [\d.]+ %, toggle (\d+\.\d) %'
 
   - id: 'cov1120_runs'
     value: 142
@@ -12507,8 +12414,6 @@ entries:
     mentions:
       - file: 'docs/revisions.md'
         regex: 'has a setup slack of (\d+\.\d) and \d+\.\d ns in the slow corner'
-      - file: 'docs/submission_details.md'
-        regex: 'has a setup slack of (\d+\.\d) and \d+\.\d ns in the slow corner'
 
   - id: 'hg_bist_din7_setup_capmem_ns'
     value: 7.495192
@@ -12526,8 +12431,6 @@ entries:
     mentions:
       - file: 'docs/revisions.md'
         regex: 'has a setup slack of \d+\.\d and (\d+\.\d) ns in the slow corner'
-      - file: 'docs/submission_details.md'
-        regex: 'has a setup slack of \d+\.\d and (\d+\.\d) ns in the slow corner'
 
   - id: 'hg_kr0_route_drc_errors'
     value: 10
@@ -12542,8 +12445,6 @@ entries:
     evidence_status: derived
     mentions:
       - file: 'docs/revisions.md'
-        regex: 'failed detailed routing with (\d+) DRC errors'
-      - file: 'docs/submission_details.md'
         regex: 'failed detailed routing with (\d+) DRC errors'
 
   - id: 'hg_tdr_route_drc_errors'
@@ -12560,8 +12461,6 @@ entries:
     mentions:
       - file: 'docs/revisions.md'
         regex: 'detailed routing ends with (\d+) DRC errors and LVS'
-      - file: 'docs/submission_details.md'
-        regex: 'detailed routing ends with (\d+) DRC errors and LVS'
 
   - id: 'hg_tdr_lvs_errors'
     value: 0
@@ -12576,8 +12475,6 @@ entries:
     evidence_status: derived
     mentions:
       - file: 'docs/revisions.md'
-        regex: 'DRC errors and LVS with (\d+) errors'
-      - file: 'docs/submission_details.md'
         regex: 'DRC errors and LVS with (\d+) errors'
 
   - id: 'g6_run2_br6_window_lo'
@@ -13187,8 +13084,6 @@ entries:
     mentions:
       - file: 'docs/overview.md'
         regex: 'In all (\d+) repetitions each protocol decoded'
-      - file: 'docs/submission_details.md'
-        regex: 'to the clock in (\d+) of 100 repetitions after the start phase was fixed'
       - file: 'docs/novelty.md'
         regex: 'to the clock in (\d+) of 100 repetitions once the start phase was fixed'
 
@@ -13679,8 +13574,6 @@ entries:
       exclude: ['evidence/ots_verify_20261210/*', 'evidence/ots_verify_20261227/*']
     evidence_status: derived
     mentions:
-      - file: 'docs/tour.md'
-        regex: 'Yes\. (\d+) files, among them the plans, the predictions and the scripts, carry a time stamp'
 
   - id: 'ots_checked_20261210'
     value: 66
@@ -14791,8 +14684,6 @@ entries:
         regex: 'for a public copy of the submitted source \(run (\d+), with'
       - file: 'docs/faq.md'
         regex: '\(run (\d+), \[evidence\]\(\.\./evidence/official_ci_v4_'
-      - file: 'docs/overview.md'
-        regex: 'gate-level test \(run (\d+), \[evidence\]'
 
   - id: 'ci_v4_precheck'
     value: 10
@@ -14981,8 +14872,6 @@ entries:
       regex: 'settings judged: (\d+)'
     evidence_status: derived
     mentions:
-      - file: 'docs/tour.md'
-        regex: 'In simulation, with (\d+) different settings of the host'
       - file: 'docs/overview.md'
         regex: 'in (\d+) settings of the host neither the search'
       - file: 'docs/submission.md'
@@ -15010,12 +14899,6 @@ entries:
         regex: 'Over ([\d,]+) sealed trials, none unreadable'
       - file: 'docs/demo/src/page.html'
         regex: '<b>([\d,]+) trials</b>'
-      - file: 'docs/tour.md'
-        regex: 'In ([\d,]+) trials on SPI a microcontroller hid'
-      - file: 'docs/tour.md'
-        regex: '\*\*([\d,]+) trials, 50 ms each'
-      - file: 'docs/tour.md'
-        regex: 'In the first run of ([\d,]+) trials'
 
   - id: 'ka_true_fit'
     value: 9388
@@ -15054,10 +14937,6 @@ entries:
         regex: '(\d+) of 612 false seals noticed'
       - file: 'docs/board/README.md'
         regex: 'All (\d+) false seals were noticed'
-      - file: 'docs/tour.md'
-        regex: 'In (\d+) of these trials the host sealed false numbers'
-      - file: 'docs/tour.md'
-        regex: 'All (\d+) were noticed, and no other trial was'
 
   - id: 'ka_settings'
     value: 6738
@@ -15097,12 +14976,6 @@ entries:
       - file: 'docs/demo/src/page.html'
         regex: 'moment of the read was off by (\d+) ns on average'
         round: 0
-      - file: 'docs/tour.md'
-        regex: 'The chip.s answer was off by (\d+) ns on average'
-        round: 0
-      - file: 'docs/tour.md'
-        regex: 'moment of the read was off by (\d+) ns on average'
-        round: 0
 
   - id: 'ka_read_worst_ns'
     value: 29.1
@@ -15128,12 +15001,6 @@ entries:
       - file: 'docs/demo/src/page.html'
         regex: 'was off by \d+ ns on average and (\d+) ns at worst'
         round: 0
-      - file: 'docs/tour.md'
-        regex: 'The chip.s answer was off by \d+ ns on average and (\d+) ns at worst'
-        round: 0
-      - file: 'docs/tour.md'
-        regex: 'moment of the read was off by \d+ ns on average and (\d+) ns at worst'
-        round: 0
 
   - id: 'ka_zone_trials'
     value: 5000
@@ -15157,10 +15024,6 @@ entries:
         regex: 'in ([\d,]+) trials \(343 false seals\)'
       - file: 'docs/demo/src/page.html'
         regex: '<strong>([\d,]+) trials</strong>'
-      - file: 'docs/tour.md'
-        regex: '\*\*([\d,]+) more trials'
-      - file: 'docs/tour.md'
-        regex: 'In the second run of ([\d,]+) trials'
 
   - id: 'ka_zone_true_fit'
     value: 4657
@@ -15211,9 +15074,6 @@ entries:
       - file: 'docs/demo/src/page.html'
         regex: 'gave the read to (\d+) ns on average'
         round: 0
-      - file: 'docs/tour.md'
-        regex: 'the early end alone is enough: off by (\d+) ns on average'
-        round: 0
 
   - id: 'ka_zone_early_worst_ns'
     value: 30.5
@@ -15231,9 +15091,6 @@ entries:
         regex: 'the read moment came out within ([\d.]+) ns'
       - file: 'docs/demo/src/page.html'
         regex: 'gave the read to \d+ ns on average and (\d+) ns at worst'
-        round: 0
-      - file: 'docs/tour.md'
-        regex: 'the early end alone is enough: off by \d+ ns on average and (\d+) ns at worst'
         round: 0
 
   - id: 'ka_zone_late_worst_ns'
@@ -15257,9 +15114,6 @@ entries:
       - file: 'docs/demo/src/page.html'
         regex: 'The late end came up to (\d+) ns late there'
         round: 0
-      - file: 'docs/tour.md'
-        regex: 'the late end is found up to (\d+) ns too late'
-        round: 0
 
   - id: 'ka_maps_equal'
     value: 15000
@@ -15280,8 +15134,6 @@ entries:
     mentions:
       - file: 'docs/board/README.md'
         regex: 'in all ([\d,]+) trials, the chip''s map'
-      - file: 'docs/tour.md'
-        regex: 'In all ([\d,]+) trials the chip''s list'
 
   - id: 'k3b_v4_br6_before'
     value: 24
@@ -15363,8 +15215,6 @@ entries:
       regex: '^inv_(?!f[24mps]\t).*\tsame\t'
     evidence_status: derived
     mentions:
-      - file: 'docs/tour.md'
-        regex: 'were played the same way: in (\d+) the outputs were right in two runs'
       - file: 'docs/verification.md'
         regex: '(\d+) of the \d+ frozen tests of the 12 protocols that did not exist give'
       - file: 'docs/submission.md'
@@ -15390,8 +15240,6 @@ entries:
         regex: '\*\*(\d+) protocols from our list of'
       - file: 'docs/faq.md'
         regex: 'All (\d+) run in simulation as firmware'
-      - file: 'docs/tour.md'
-        regex: 'It also runs (\d+) that a public lottery picked'
 
   - id: 'demo_model_tests'
     value: 132
@@ -15428,8 +15276,6 @@ entries:
         regex: 'or \[see (\d+) protocols\]'
       - file: 'docs/writeup.md'
         regex: 'or \[see (\d+) protocols\]'
-      - file: 'docs/tour.md'
-        regex: 'See (\d+) protocols'
       - file: 'docs/demo/README.md'
         regex: '## See (\d+) protocols'
 
@@ -15680,8 +15526,6 @@ entries:
         regex: 'too late for the probe: ([\d,]+) of [\d,]+ starts of OpenOCD were right'
       - file: 'docs/writeup.md'
         regex: 'at [\d.]+ MHz ([\d,]+) of [\d,]+ starts of OpenOCD were right with our ordinary program, and '
-      - file: 'docs/tour.md'
-        regex: 'too late for ARM''s probe firmware, and ([\d,]+) of [\d,]+ starts of OpenOCD were right'
 
   - id: 'dap_jfind_after'
     value: 100
@@ -15702,5 +15546,3 @@ entries:
         regex: 'the chip found both ends, and ([\d,]+) of [\d,]+ starts were right'
       - file: 'docs/writeup.md'
         regex: 'right with our ordinary program, and ([\d,]+) of [\d,]+ after a search'
-      - file: 'docs/tour.md'
-        regex: 'After that ([\d,]+) of [\d,]+ starts were right'

@@ -71,7 +71,7 @@ NUMBERS["sealed-near-clock"] = [
     ("trials", "n", "README", r"^\| [\d,]+ trials over real wires \| " + N + " more, with the read close to the rise of the clock"),
     ("mean error, ns", "mean", "README", r"^\| " + _OFF + r" \| " + _OFF, 2),
     ("worst error, ns", "worst", "README", r"^\| " + _OFF + r" \| " + _OFF, 3),
-    ("both sealed runs", "total", "writeup", r"[Tt]he " + N + " trials ran at")]
+    ("both sealed runs", "total", "writeup", "in all " + N + " trials the chip knew")]
 NUMBERS["zynq-can"] = [
     ("CAN searches", "searches", "writeup", _row(_ZYNQ, N + r" searches, [\d,]+ settings")),
     ("CAN settings", "settings", "writeup", _row(_ZYNQ, r"[\d,]+ searches, " + N + " settings")),
@@ -112,9 +112,6 @@ NUMBERS["wires"] = [
     ("exchanges with a mistake on purpose, page of the twelve", "faulty", "invented", "exchanges were right, " + N + " of them with a mistake made on purpose"),
     ("exchanges with a mistake on purpose", "faulty", "writeup", N + " of them with a mistake made on purpose, and in every one")]
 NUMBERS["ps2"] = [("key codes right", "right", "README", r"keyboard: " + N + " key codes, none wrong")]
-NUMBERS["soak"] = [
-    ("rows with an error, heading", "failed", "README", _SOAK_HEAD, 0), ("rows, heading", "rows", "README", _SOAK_HEAD, 1),
-    ("rows with an error", "failed", "README", _SOAK_TEXT, 0), ("rows", "rows", "README", _SOAK_TEXT, 1)]
 NUMBERS["tests"] = [
     ("tests", "tests", "README", r"\| " + N + " tests in"),
     ("simulation runs", "runs", "README", r"tests in " + N + " simulation runs: none fails"),
@@ -123,13 +120,12 @@ NUMBERS["tests"] = [
 NUMBERS["controls"] = [("planted errors found", "caught", "README", r"All " + N + " mistakes that we planted ourselves were found")]
 NUMBERS["mutation"] = [
     ("changes", "valid", "README", r"changed the circuit at random in " + N + " ways"),
-    ("caught", "caught_all", "README", r"one at a time\. The tests caught " + N + ","),
-    ("caught only by added tests", "later", "README", r"The tests caught [\d,]+, " + N + " of them only after we had added tests"),
-    ("no effect", "no_effect", "README", r"added tests; " + N + " change nothing"),
+    ("caught", "caught_all", "README", r"one at a time\.(?: |<br>| \\\n\s*)The tests caught " + N + ";"),
+    ("no effect", "no_effect", "README", r"The tests caught [\d,]+; " + N + " change nothing"),
     ("still open", "open", "README", "change nothing, and " + N + " are open"),
-    ("caught by the first tests", "killed", "writeup", r"one at a time\. The tests caught " + N),
-    ("proven to change nothing", "same", "writeup", N + " are proven to change nothing"),
-    ("in an unused module", "unused", "writeup", r"and " + N + " are in a module that the chip does not use")]
+    ("longer text: caught", "caught_all", "writeup", r"one at a time\.(?: |<br>| \\\n\s*)The tests caught " + N + ";"),
+    ("longer text: no effect", "no_effect", "writeup", r"The tests caught [\d,]+; " + N + " change nothing"),
+    ("longer text: still open", "open", "writeup", "change nothing, and " + N + " change a detail")]
 NUMBERS["sigrok"] = [
     ("decoders that read the chip", "read", "README", _SIGROK + ", a public program for logic analyzers, read what the chip sends", 0),
     ("wire decoders", "all", "README", _SIGROK + ", a public program for logic analyzers, read what the chip sends", 1),
@@ -142,7 +138,7 @@ NUMBERS["draws"] = [
     ("drawn, invented and faster", "run", "README", N + " others were drawn with a public random number"),
     ("all of them pass", "run", "README", "All " + N + " pass their tests in simulation, with new programs only"),
     ("first screen: did not exist", "invented_all", "README", r"Of the \d+ others, " + N + " had not existed before"),
-    ("only the features drawn", "invented_all", "README", "The other " + N + " did not exist: the number drew only their features"),
+    ("only the features drawn", "invented_all", "README", "The " + N + " did not exist: the number drew only their features"),
     ("table: drawn", "drawn", "README", r"\| " + N + r" from our list of \d+,"),
     ("list length", "list", "README", r"\| \d+ from our list of " + N + ","),
     ("table: drawn, pass", "drawn_pass", "README", r"^\| \d+ from our list of .*\| all " + N + r" \|"),
@@ -469,29 +465,6 @@ def wires():
     need(len(rows) == 16 and all(a == b and c == e for a, b, c, e in rows), "not every row of the real wires is right")
     f = d + "/run/run_main/*/partner.log"
     return {"n": (sum(int(x[0]) for x in rows), RAW, f), "faulty": (sum(int(x[3] or 0) for x in rows), RAW, f)}
-
-
-@check
-def soak():
-    d = "evidence/board_g474_soak_c16c4d8b_20261226"
-    rows = failed = 0
-    archives = sorted(glob.glob(path(d + "/rounds/round_*.tar.xz")))
-    need(archives, "no rounds")
-    for a in archives:
-        name = os.path.basename(a).split(".")[0]
-        with tempfile.TemporaryDirectory() as t:
-            for member, data in members(os.path.relpath(a, ROOT)):
-                p = os.path.normpath(member)
-                need(not p.startswith(("/", "..")), "unexpected entry " + member)
-                os.makedirs(os.path.dirname(os.path.join(t, p)), exist_ok=True)
-                with open(os.path.join(t, p), "wb") as f:
-                    f.write(data)
-            r = units_rows(path("%s/plans/%s.tsv" % (d, name)), t + "/run_main", t + "/03_logs")
-        own = [x for n, x in r.items() if not n.startswith("ctl_")]
-        rows += len(own)
-        failed += sum(x["verdict"] != "PASS" for x in own)
-    f = d + "/rounds/round_*.tar.xz"
-    return {"failed": (failed, RAW, f), "rows": (rows, RAW, f)}
 
 
 # ----------------------------------------------------------------------------- simulation

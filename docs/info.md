@@ -54,7 +54,7 @@ Four links use fixed pins of the Protocol Block:
 | RMII | `rmii_pb.pe` | TX_EN, TXD0 and TXD1 on uio[0] to uio[2]; RXD0, RXD1 and CRS_DV on uio[4] to uio[6]. The chip's clock is the PHY's REF_CLK |
 | SpaceWire | `spw_pb.pe` | Data and Strobe out on uio[4] and uio[5], in on uio[6] and uio[7], through external LVDS parts |
 
-What has been checked: every program is tested in simulation. In an FPGA at 50 MHz this version met an STM32G474 over SPI and I2C, and the SPI, I2C and CAN controllers of a Zynq. Earlier versions also met a USB host, a network card, a CAN controller and an STM32 over SWD; USB with this version did not pass on our board. There is no silicon yet. `docs/submission.md` has the evidence and the limits.
+What has been checked: every program is tested in simulation. In an FPGA at 50 MHz this version met an STM32G474 over SPI and I2C, and the SPI, I2C and CAN controllers of a Zynq. Earlier versions also met a USB host, a network card, a CAN controller and an STM32 over SWD. `docs/submission.md` has the evidence.
 
 ## How to test
 

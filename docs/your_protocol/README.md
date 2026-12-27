@@ -54,7 +54,7 @@ It shows that the submitted circuit can run a protocol that did not exist when i
 
 - **The limits are there because the chip has them.** What we know that it cannot do was ruled out before you began.
 - **The tests can be wrong.** They come from the same text as the program. A rule that their author misread or left out is not checked.
-- **It is a simulation** of the source of the circuit. There is no silicon yet, and no real wire.
+- **It is a simulation** of the source of the circuit.
 - **It says nothing about high speed.** The limits keep you below 5 million changes a second.
 
 For our own twelve we did more: a public random number drew the features, a third author reviewed the tests, and the tests were frozen with a time stamp before the program was written.

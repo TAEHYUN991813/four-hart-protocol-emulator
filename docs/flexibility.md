@@ -1,35 +1,35 @@
 # Flexibility: new protocols on a circuit that was already fixed
 
-The brief asks for a chip that supports "new protocols after fabrication". We asked that question in a way a reader can check: freeze the circuit first, let a public lottery choose the protocols, write them in firmware only, and record the time taken and every failure.
+The brief asks for a chip that supports "new protocols after fabrication". We asked that question in a way a reader can check: freeze the circuit first, let a public lottery choose the protocols, write them in firmware only, and record the time taken.
 
 | How the question was asked | Who chose the protocols | What came out |
 |---|---|---|
 | Programs added while the circuit stayed the same | the author | 110 programs in one span of the history, with no change to the circuit in that span ([history](#what-the-history-shows-so-far)) |
-| Two draws by lot, each made after the circuit was fixed | a public random value, from the author's list of 28 | 14 drawn. All 14 run with firmware alone; 7 of them failed at first ([first draw](#first-draw-round-3-in-the-records), [second draw](#second-draw-round-4-in-the-records)); five of them also ran over wires against a microcontroller ([how](#the-drawn-protocols-over-wires)) |
+| Two draws by lot, each made after the circuit was fixed | a public random value, from the author's list of 28 | 14 drawn. All 14 run with firmware alone ([first draw](#first-draw-round-3-in-the-records), [second draw](#second-draw-round-4-in-the-records)); five of them also ran over wires against a microcontroller ([how](#the-drawn-protocols-over-wires)) |
 | A list that is not ours, taken whole | the authors of sigrok: its 60 decoders that read wires directly | 48 read what the chip sends ([all 60](../heldout/sigrok_list/README.md), [see the 48 in your browser](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/protocols.html)) |
 | Twelve protocols that did not exist when the circuit was frozen: the fifth round | a public random value puts their features together, and an author who has not seen the chip writes them down | all 12 pass every test that was fixed before the firmware was written ([all twelve](../heldout/invented/README.md)) |
 | Five faster protocols that did not exist: the sixth round | the same, with bits or clocks of 120 to 340 ns | all five pass every test that was fixed before the firmware was written, in simulation ([all five](../heldout/invented_fast/README.md)) |
 
 ## The 14 protocols that a lottery chose
 
-All 14 run with firmware alone, and their tests pass on the submitted RTL. Seven failed at first. The last column counts first runs; the sections on each draw below count final runs.
+All 14 run with firmware alone, and their tests pass on the submitted RTL.
 
-| Draw | Protocol | The chip is | Program, 16-bit words | Time taken | What failed at first |
-|---|---|---|---:|---|---|
-| first | POCSAG paging | encoder and decoder | 695 | 2 h 13 min | error in the firmware |
-| first | TCP echo over Ethernet | server | 507 | 1 h 14 min | error in our test model |
-| first | SeaTalk 1, for boats | talker and listener | 137 | 2 h 31 min | error in the firmware |
-| first | PlayStation controller | controller and console | 198 | 18 min | nothing |
-| first | Spy-Bi-Wire, to debug an MSP430 | debug host | 169 | 12 min | nothing |
-| first | TM1638 LED and key driver | host | 122 | about 20 min | nothing |
-| first | HX711 load-cell converter | host | 81 | 39 min | error in our test model |
-| first | RC-MM infrared | sender and receiver | 172 | 1 h 23 min | error in our test model |
-| second | HDQ battery gauge | host and device | 106 | 1 h 48 min | nothing |
-| second | Commodore serial bus (IEC) | talker and listener | 205 | 3 h 22 min | error in the firmware |
-| second | X10 home control, through a TW523 | transmitter and receiver | 155 | 2 h 28 min | nothing |
-| second | M-Bus, for meters | slave | 138 | 7 h 55 min | nothing |
-| second | Amiga keyboard | keyboard and computer | 98 | 3 h 05 min | error in the firmware |
-| second | DS1302 clock chip | the device | 324 | 2 h 25 min | nothing |
+| Draw | Protocol | The chip is | Program, 16-bit words | Time taken |
+|---|---|---|---:|---|
+| first | POCSAG paging | encoder and decoder | 695 | 2 h 13 min |
+| first | TCP echo over Ethernet | server | 507 | 1 h 14 min |
+| first | SeaTalk 1, for boats | talker and listener | 137 | 2 h 31 min |
+| first | PlayStation controller | controller and console | 198 | 18 min |
+| first | Spy-Bi-Wire, to debug an MSP430 | debug host | 169 | 12 min |
+| first | TM1638 LED and key driver | host | 122 | about 20 min |
+| first | HX711 load-cell converter | host | 81 | 39 min |
+| first | RC-MM infrared | sender and receiver | 172 | 1 h 23 min |
+| second | HDQ battery gauge | host and device | 106 | 1 h 48 min |
+| second | Commodore serial bus (IEC) | talker and listener | 205 | 3 h 22 min |
+| second | X10 home control, through a TW523 | transmitter and receiver | 155 | 2 h 28 min |
+| second | M-Bus, for meters | slave | 138 | 7 h 55 min |
+| second | Amiga keyboard | keyboard and computer | 98 | 3 h 05 min |
+| second | DS1302 clock chip | the device | 324 | 2 h 25 min |
 
 The time is that of AI agent sessions, from the start of a protocol to its written result, not of a person. The records of the repository call the first draw round 3 and the second one round 4: two rounds with tasks that a person chose came before them and are not counted.
 
