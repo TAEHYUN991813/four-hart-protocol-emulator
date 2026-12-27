@@ -70,7 +70,7 @@ More: [flexibility.md](flexibility.md).
 
 ### 6. The layout passes the Tiny Tapeout precheck
 
-- The official GDS action on eight commits of the branch that is entered: every job passed, precheck 10 of 10, gate-level test 19 of 19 ([runs](../evidence/official_ci_submission_20261226)).
+- The official GDS action on nine commits of the branch that is entered: every job passed, precheck 10 of 10, gate-level test 19 of 19 ([runs](../evidence/official_ci_submission_20261226)).
 - On our machine the same netlist was routed differently, and that layout passes too ([evidence](../evidence/layout_v4_local_9cae4381_20261223)).
 
 ### 7. The hardened netlist behaves like its RTL

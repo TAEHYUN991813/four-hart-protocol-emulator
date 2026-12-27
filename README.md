@@ -3,9 +3,9 @@
 # Four-Hart Protocol Emulator
 
 **Load a program, and this chip speaks a bus protocol. A program can also do what a normal bus controller does not do: when the chip plays a device, it finds out when its host reads each bit.** \
-A probe cannot show that moment: it shows when a line changes, not when somebody reads it.
+A probe cannot show that moment: it shows when a line changes, not when somebody reads it. The host has to show what it read: CAN and SD card hosts do so by themselves, and most SPI and I2C hosts need a small program of ours.
 
-All nine protocols that the competition names run in simulation, and seven of them ran over real wires; USB failed on our damaged board, and Ethernet was not run with this version. 31 others were drawn with a public random number after the circuit was frozen: 14 from our own list, and 17 that had not existed before. All 31 pass their tests in simulation, with new programs only, and 13 of them also ran over real wires.
+Besides the nine protocols that the competition names, 31 others were drawn with a public random number after the circuit was frozen. All 31 pass their tests in simulation, with new programs only.
 
 An entry to the Jane Street Protocol Emulator ASIC Competition, made for [Tiny Tapeout](https://tinytapeout.com). It runs in an FPGA today; there is no silicon yet.
 
@@ -15,17 +15,19 @@ An entry to the Jane Street Protocol Emulator ASIC Competition, made for [Tiny T
 
 The chip answers its host again and again, and each time it changes the data line at another moment. The answers that are read right form a window, and its two ends are the moments when the host reads. Then the chip answers in the middle.
 
-In 9,388 trials with a host that kept its moment secret, the answers were 6 ns off on average, with two fixed delays, measured before, taken off. When the host read close to the rise of the clock, as most SPI hosts do, it was 26 ns ([both runs](#is-the-answer-true)).
+In 9,388 trials with a host that kept its moment secret, the answers were 6 ns off on average. That is the good case: when the host read close to the rise of the clock, as most SPI hosts do, it was 26 ns. Two fixed delays, measured before, are taken off in both ([how we checked](#is-the-answer-true)).
+
+Of the nine named protocols, all run in simulation and seven ran over real wires; USB failed on our damaged board, and Ethernet was not run with this version. Of the 31 others, 17 had not existed before, and 13 also ran over real wires.
 
 ## How the chip finds when the other side reads
 
 **What is new?** A device that finds when its own host reads, on SPI, I2C or an SD card, on real hardware. We found this nowhere else ([what we searched](docs/novelty.md#the-measuring-idea), [what is not new](docs/writeup.md#what-it-is-good-for), [limits](docs/writeup.md#what-it-cannot-do-and-what-failed)).
 
-**What is it good for?** A data sheet gives only limits that fit every chip of a type, and a timing that fits one host can fail with the next. One fixed setting was right for one SPI host at six clocks, up to 5.5 MHz. When the host read at the other clock edge, the same setting got all 12,000 reads wrong. The program that searches first got none of 1,236,000 wrong ([run](evidence/board_spi_phase_c16c4d8b_20261227/README.md)). It was right as an SPI device up to 5.5 MHz, the fastest clock that we tried; our programs without the launcher, the circuit below, made their first errors at 2.25, 4.5 and 5.0 MHz ([table](docs/writeup.md#what-it-is-good-for)).
+**What is it good for?** A timing that fits one host can fail with the next. One fixed setting was right for one SPI host at six clocks. When the host read at the other clock edge, the same setting got all 12,000 reads wrong. The program that searches first got none of 1,236,000 wrong ([run](evidence/board_spi_phase_c16c4d8b_20261227/README.md)).
 
-**How does the chip know what was read right?** The host has to show it. CAN and SD card hosts repeat a bad transfer by themselves. OpenOCD, a program that debugs microcontrollers, asks again or sends one more reset. Most SPI and I2C hosts need a small program of ours that sends back what it read.
+**How does the chip know what was read right?** CAN and SD card hosts repeat a bad transfer by themselves. OpenOCD, a program that debugs microcontrollers, asks again or sends one more reset. The small program for SPI and I2C hosts sends back what it read.
 
-**How does it change the line early enough?** The chip tries 48 moments: first in steps of 80 ns, then in steps of 20 ns around the two ends of the window. The early end can lie *before* the clock edge that a program waits for, and then the program is too late to find it. So a small circuit, the **edge launcher**, measures the host's clock and predicts the next edge.
+**How does it change the line early enough?** The chip tries 48 moments: first in steps of 80 ns, then in steps of 20 ns around the two ends of the window. The early end can lie *before* the clock edge that a program waits for, and then the program is too late to find it. So a small circuit, the **edge launcher**, measures the host's clock and predicts the next edge. With it the chip was right as an SPI device up to 5.5 MHz, the fastest clock that we tried; our programs without it made their first errors at 2.25, 4.5 and 5.0 MHz ([table](docs/writeup.md#what-it-is-good-for)).
 
 ![Two Vivado recordings of the same SPI transfer at 4.5 MHz, a few clocks each. Left, before the search: the chip changes its data 120 ns after the clock falls, just after the microcontroller reads at the rising edge, so it reads 1F CE 1F 3E instead of BF 9E 1F 7E. Right, after the search: the chip changes its data 60 ns before the clock falls, long before the next read, and C9 F6 F1 1C comes back right.](docs/board/vivado_v4_search.png)
 
@@ -80,7 +82,7 @@ Every one that was drawn so far. But 14 of the 31 came from a list of ours that 
 |---|---|---|
 | **14 from our list of <!-- num:heldout_candidates -->28<!-- /num -->,** among them a pager code, the PlayStation controller and TCP over Ethernet ([all](docs/flexibility.md)) | all 14 | [5](evidence/board_g474_lottery_c16c4d8b_20261226/summary.md) |
 | **12 that did not exist,** each with its own wiring, codes and rules ([all twelve](heldout/invented/README.md), [an example](heldout/invented/example/README.md)) | all 12 | [8](docs/board/README.md#protocols-that-did-not-exist-on-real-wires) |
-| **5 that did not exist and are faster,** with bits or clocks of 120 to 340 ns ([all five](heldout/invented_fast/README.md)) | all 5 | not run |
+| **5 that did not exist and are faster,** with bits or clocks of 120 to 340 ns ([all five](heldout/invented_fast/README.md)) | all 5 | none: we tried 3, and the pins of our board are too slow ([record](evidence/board_fast_wires_dev_c16c4d8b_20261227/README.md)) |
 
 Of the 14, seven failed at first: four times our program was wrong, three times our test, never the circuit. After the first draw the circuit got four small additions; no drawn program uses them, and all 14 pass again on the submitted circuit. The other 17 did not exist: the number drew only their features, and AI agents made them in this way, with 10 to 94 minutes of programming for each:
 
@@ -118,7 +120,9 @@ The partner was a microcontroller, an STM32G474. Its own circuits check parity, 
 
 ![Simplified block diagram, from left to right: your PC or microcontroller, SPI, the host link, the two cores, the pin logic and the eight pins. Each core has a program memory, a shared memory and two harts. Four helpers have numbers. 1: a Protocol Block in each core, the one in core 1 a smaller copy. 2: the edge launcher and 4: the capture memory, both at the pin logic. 3: the delay lines between the pin logic and the pins.](docs/fig/chip_helpers.png)
 
-Two cores hold two harts each, which take turns. Beside the harts stand four helpers (yellow) that a program sets up: the Protocol Blocks, the edge launcher, the delay lines, which move a change in steps of about 1 ns, and the capture memory, which records 512 pin changes with their times. On the board one hart searched while others ran UART and I2C programs, whose pins reached no other device; its answer was the same within 20 ns ([record](evidence/board_search_beside_c16c4d8b_20261226/summary.md)). More: [every block and path](docs/architecture.md), [compared with the PIO of an RP2040](docs/faq.md#2-how-is-this-different-from-the-rp2040-pio-or-tis-pru).
+Two cores hold two harts each, which take turns. Beside the harts stand four helpers (yellow) that a program sets up: the Protocol Blocks, the edge launcher, the delay lines, which move a change in steps of about 1 ns, and the capture memory, which records 512 pin changes with their times. On the board one hart searched while others ran UART and I2C programs, whose pins reached no other device; its answer was the same within 20 ns ([record](evidence/board_search_beside_c16c4d8b_20261226/summary.md)). More: [every block and path](docs/architecture.md).
+
+**Compared with the PIO of an RP2040,** the nearest well-known circuit: PIO has a faster clock, eight state machines and DMA. Our harts are small processors: they calculate, branch on data and call on a CRC unit, with 1,024 instructions for each core where a PIO block has 32. And the launcher can change a pin a chosen time *before* a clock edge of the other side. Perhaps a PIO could make our measurement too; we did not try ([more](docs/faq.md#2-how-is-this-different-from-the-rp2040-pio-or-tis-pru)).
 
 <img src="docs/fig/fig17_die.png" width="620" alt="The final layout, 1.72 mm by 0.71 mm: five memories along the lower edge, and above and between them every flip-flop in the color of its block. The edge launcher, near the upper edge, is small.">
 

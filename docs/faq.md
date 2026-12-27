@@ -68,7 +68,7 @@ No LED or sensor has been attached, and no PS/2 device of a maker: in the PS/2 r
 Can the results be reproduced?
 
 - **Simulation:** yes, with the commands in the README. On GitHub's machines the workflow `test_all` gave the same result for every test (238 of the 239 runs, [evidence](../evidence/ci_test_all_51777783606)).
-- **Layout:** yes. Tiny Tapeout's `gds` action built the GDS and passed the precheck (10 of 10) and the gate-level test (19 of 19) on a GitHub machine, from this source; only the viewer job failed, because GitHub Pages was off (run 51475500121, [evidence](../evidence/official_ci_v4_51475500121)). On eight commits of the branch that is entered every job passed, with the same layout ([runs](../evidence/official_ci_submission_20261226)).
+- **Layout:** yes. Tiny Tapeout's `gds` action built the GDS and passed the precheck (10 of 10) and the gate-level test (19 of 19) on a GitHub machine, from this source; only the viewer job failed, because GitHub Pages was off (run 51475500121, [evidence](../evidence/official_ci_v4_51475500121)). On nine commits of the branch that is entered every job passed, with the same layout ([runs](../evidence/official_ci_submission_20261226)).
 - **Board runs** need the board. `evidence/` holds the verdicts and judges of the runs that we cite, and [claims.md](claims.md) names the command that checks each claim; the 15,000 trials of the main measurement can be counted again one by one. Some captures and logs are not in the repository; [verification.md](verification.md) marks them.
 
 ## 5. How do you know the test models do not share the firmware's misreading of a specification?

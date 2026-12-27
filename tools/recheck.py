@@ -75,22 +75,22 @@ NUMBERS["sealed-near-clock"] = [
 NUMBERS["zynq-can"] = [
     ("CAN searches", "searches", "writeup", _row(_ZYNQ, N + r" searches, [\d,]+ settings")),
     ("CAN settings", "settings", "writeup", _row(_ZYNQ, r"[\d,]+ searches, " + N + " settings")),
-    ("CAN largest difference, ns", "diff", "writeup", _row(_ZYNQ, "within " + N + " ns of the moment that is set"))]
+    ("CAN largest difference, ns", "diff", "writeup", _row(_ZYNQ, r"the moment set in its registers \| " + N + " ns"))]
 NUMBERS["zynq-spi-i2c"] = [
     ("SPI clock speeds", "spi", "writeup", _row(_ZYNQ_SPI, N + " clock speeds")),
-    ("SPI largest difference, ns", "diff", "writeup", _row(_ZYNQ_SPI, "both ends within " + N + " ns of such a sweep")),
+    ("SPI largest difference, ns", "diff", "writeup", _row(_ZYNQ_SPI, r"such a sweep \| " + N + " ns")),
     ("I2C searches", "searches", "writeup", _row(_ZYNQ_I2C, N + r" searches, \d+ clock speeds")),
     ("I2C clock speeds", "rates", "writeup", _row(_ZYNQ_I2C, r"[\d,]+ searches, " + N + " clock speeds")),
-    ("I2C largest difference, ns", "diff", "writeup", _row(_ZYNQ_I2C, "the read moment within " + N + " ns of a slow sweep in which the host judged every step"))]
+    ("I2C largest difference, ns", "diff", "writeup", _row(_ZYNQ_I2C, r"a slow sweep, in which the host judged every step \| " + N + " ns"))]
 NUMBERS["sdcard"] = [
     ("SD card clock speeds", "speeds", "writeup", _row(_SD, N + " clock speeds")),
-    ("SD card largest difference, ns", "diff", "writeup", _row(_SD, "both ends within " + N + " ns of what a host program of ours found"))]
+    ("SD card largest difference, ns", "diff", "writeup", _row(_SD, r"a host program of ours \| " + N + " ns"))]
 NUMBERS["selftune"] = [
     ("%s MHz, %s" % (mhz, title), "%s_%d" % (kind, khz), "writeup",
      r"^\| " + re.escape(mhz) + " MHz " + _CELL * 4 + r"\|$", k)
     for mhz, khz in (("2.25", 2250), ("3.0", 3000), ("4.5", 4500), ("5.0", 5000))
     for k, (kind, title) in enumerate((("fall", "waits"), ("rise", "half a bit early"), ("shifter", "shifter"), ("tuned", "searches")))] + [
-    ("highest clock with the search, MHz", "best", "README", r"It was right as an SPI device up to " + N + " MHz, the fastest clock that we tried"),
+    ("highest clock with the search, MHz", "best", "README", r"the chip was right as an SPI device up to " + N + " MHz, the fastest clock that we tried"),
     ("first errors, waits, MHz", "first_fall", "README", r"made their first errors at " + N + r", [\d.]+ and [\d.]+ MHz"),
     ("first errors, half a bit early, MHz", "first_rise", "README", r"made their first errors at [\d.]+, " + N + r" and [\d.]+ MHz"),
     ("first errors, shifter, MHz", "first_shifter", "README", r"made their first errors at [\d.]+, [\d.]+ and " + N + " MHz"),
@@ -141,7 +141,7 @@ NUMBERS["replay"] = [
 NUMBERS["draws"] = [
     ("drawn, invented and faster", "run", "README", N + " others were drawn with a public random number"),
     ("all of them pass", "run", "README", "All " + N + " pass their tests in simulation, with new programs only"),
-    ("first screen: did not exist", "invented_all", "README", "from our own list, and " + N + " that had not existed before"),
+    ("first screen: did not exist", "invented_all", "README", r"Of the \d+ others, " + N + " had not existed before"),
     ("only the features drawn", "invented_all", "README", "The other " + N + " did not exist: the number drew only their features"),
     ("table: drawn", "drawn", "README", r"\| " + N + r" from our list of \d+,"),
     ("list length", "list", "README", r"\| \d+ from our list of " + N + ","),

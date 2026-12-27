@@ -1,6 +1,6 @@
 # The official GDS action on commits of the branch that is entered
 
-8 runs of the official Tiny Tapeout GDS action (`gds` workflow, `TinyTapeout/tt-gds-action@ttihp27a`, GitHub-hosted runners) on the public branch `submission`. The `src/` (tree `8c316b21`), `macro/` (tree `76c290df`) and `info.yaml` (blob `82190b69`) of each commit are those of this repository; the commits differ in documents and evidence.
+9 runs of the official Tiny Tapeout GDS action (`gds` workflow, `TinyTapeout/tt-gds-action@ttihp27a`, GitHub-hosted runners) on the public branch `submission`. The `src/` (tree `8c316b21`), `macro/` (tree `76c290df`) and `info.yaml` (blob `82190b69`) of each commit are those of this repository; the commits differ in documents and evidence.
 
 | Run | Commit | Day | `gds` (UTC) | `precheck` | `gl_test` | `viewer` | Layout against run 51475500121 | Whole run |
 |---|---|---|---|---|---|---|---|---|
@@ -12,6 +12,7 @@
 | [51972930013](https://github.com/TAEHYUN991813/four-hart-protocol-emulator/actions/runs/51972930013) | `446e4c4f` | 2026-12-26 | success, 16:08:16 to 21:34:10 | success, 21:34:12 to 21:42:42: 10 of 10 | success, 21:34:17 to 22:20:06: 19 of 19 | success, 21:34:13 to 21:34:51 | the same | success |
 | [51983240474](https://github.com/TAEHYUN991813/four-hart-protocol-emulator/actions/runs/51983240474) | `f8fc7bed` | 2026-12-26 | success, 17:33:30 to 23:03:56 | success, 23:03:58 to 23:12:47: 10 of 10 | success, 23:03:58 to 23:45:24: 19 of 19 | success, 23:03:59 to 23:04:23 | the same | success |
 | [52048552239](https://github.com/TAEHYUN991813/four-hart-protocol-emulator/actions/runs/52048552239) | `a506de46` | 2026-12-27 | success, 03:08:01 to 06:25:11 | success, 06:25:13 to 06:35:36: 10 of 10 | success, 06:25:14 to 07:11:01: 19 of 19 | success, 06:25:14 to 06:25:38 | the same | success |
+| [52089132473](https://github.com/TAEHYUN991813/four-hart-protocol-emulator/actions/runs/52089132473) | `ca824d4d` | 2026-12-27 | success, 09:37:00 to 13:06:10 | success, 13:06:12 to 13:15:17: 10 of 10 | success, 13:06:12 to 13:39:28: 19 of 19 | success, 13:06:12 to 13:06:41 | the same | success |
 
 "The same" means that `CMP_CI PASS` ends `run_*/cmp_previous.txt`: the GDS with its time fields blanked, the OAS, the LEF, the placed and routed netlist, the SPEF without its date line, and all 260 metrics but the 10 run times are those of [run 51475500121](../official_ci_v4_51475500121/README.md), which built the same source on another branch two days before. `cmp_ci.py` in that folder makes the comparison. So the official flow gives one layout for this source, not a new one each time.
 

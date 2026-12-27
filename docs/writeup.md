@@ -70,16 +70,18 @@ Most SPI hosts read close to the rise of the clock, and such reads were missing.
 
 ![Left: the first run, 10,000 trials on the FPGA board, the host's secret moment of the read against the chip's answer; the answers lie along the line of an exact answer. Right: answer minus secret. In the first run the answers are 6 ns off on average, as often too early as too late. In the second run, with reads close to the rise of the host's clock, they are 26 ns off on average, most of them too late.](fig/fig_two_sealed_runs.png)
 
-Then came hosts that we did not make. Only the CAN controller has its moment in a register, and the debug probe measured its own with a timer; the others are compared with a slow sweep:
+Then came hosts that we did not make. We compared the chip's answer with the best other source that each host gives:
 
-| Host | How often | How far off |
-|---|---|---|
-| CAN controller of an AMD Zynq, AMD's driver | 7,200 searches, 72 settings | within 56 ns of the moment that is set in its registers ([record](../evidence/board_can_sp_27f8cb46_20261225/summary.md)) |
-| I2C controller of the same Zynq, AMD's driver | 7,200 searches, 72 clock speeds | the read moment within 20 ns of a slow sweep in which the host judged every step ([record](../evidence/board_i2c_window_27f8cb46_20261225/summary.md)) |
-| SPI controller of the same Zynq, AMD's driver | 2 clock speeds | both ends within 20 ns of such a sweep ([record](../evidence/board_ps_spi_v2_27f8cb46_20261225/summary.md)) |
-| SD card host, Zephyr on a microcontroller, over wires; the card speaks SPI | 3 clock speeds | both ends within 20 ns of what a host program of ours found, and every byte of the files right ([record](../evidence/board_sdcard_c16c4d8b_20261226/summary.md)) |
-| Debug probe with ARM's firmware, and OpenOCD, over wires; the chip is the device on its JTAG port | 21 of 21 searches | both ends within 40 ns of the two places that the probe showed; at 1.70 MHz 0 of 100 starts of OpenOCD right with our ordinary program and 100 of 100 after a search ([record](../evidence/board_dapjfind_c16c4d8b_20261227/summary.md)) |
-| Debug probe with ARM's firmware, and OpenOCD, over wires; the chip is the microcontroller that they debug (SWD) | 300 searches at 3 clock speeds | both ends within 59 ns of the two moments that the probe measured with its own timers ([record](../evidence/board_dapfind_c16c4d8b_20261227/summary.md)) |
+| Host | How often | Compared with | At most off by |
+|---|---|---|---:|
+| CAN controller of an AMD Zynq | 7,200 searches, 72 settings | the moment set in its registers | [56 ns](../evidence/board_can_sp_27f8cb46_20261225/summary.md) |
+| I2C controller of the same Zynq | 7,200 searches, 72 clock speeds | a slow sweep, in which the host judged every step | [20 ns](../evidence/board_i2c_window_27f8cb46_20261225/summary.md) |
+| SPI controller of the same Zynq | 2 clock speeds | such a sweep | [20 ns](../evidence/board_ps_spi_v2_27f8cb46_20261225/summary.md) |
+| SD card host, Zephyr on a microcontroller | 3 clock speeds | a host program of ours | [20 ns](../evidence/board_sdcard_c16c4d8b_20261226/summary.md) |
+| ARM's debug probe with OpenOCD, JTAG | 21 searches | the two places that the probe showed | [40 ns](../evidence/board_dapjfind_c16c4d8b_20261227/summary.md) |
+| The same probe, SWD | 300 searches, 3 clock speeds | the probe's own timers | [59 ns](../evidence/board_dapfind_c16c4d8b_20261227/summary.md) |
+
+Each number in the last column leads to its record. The Zynq hosts ran AMD's own drivers. Over JTAG at 1.70 MHz 0 of 100 starts of OpenOCD were right with our ordinary program, and 100 of 100 after a search.
 
 ## What it is good for
 
