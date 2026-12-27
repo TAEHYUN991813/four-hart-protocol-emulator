@@ -19,7 +19,7 @@ Here the chip runs in an FPGA at its 50 MHz, joined to hardware that was not mad
 | [Two protocols that the chip only received](#two-protocols-that-the-chip-only-received) | the trace unit and the SAI audio unit of the STM32G474, which send | SWO and I2S, 14 settings: no error; in 7 control runs the error showed |
 | [Protocols from the lottery, and PS/2](#protocols-from-the-lottery-and-ps2) | the UART, SPI, timer and DMA units of the STM32G474, and public code run unchanged on it or on the PC | M-Bus, SeaTalk 1, DS1302, HDQ, PlayStation pad and PS/2: every row passed; every control noticed |
 | [Protocols that did not exist, on real wires](#protocols-that-did-not-exist-on-real-wires) | an STM32G474 with programs that other AI agents wrote from the text of each protocol, without seeing the chip's | eight of the 12 invented protocols: 4,000 of 4,000 exchanges right, 928 of them with a mistake made on purpose |
-| [Faster protocols that did not exist, replayed](#faster-protocols-that-did-not-exist-replayed) | nobody: the inputs are recorded from the simulation | first run **not passed**: 37 of 39 tests as simulated; the cause was in our tools |
+| [Faster protocols that did not exist, replayed](#faster-protocols-that-did-not-exist-replayed) | nobody: the inputs are recorded from the simulation | 39 of 39 tests as simulated, in two runs; an earlier run **did not pass**, by errors of our tools |
 | [Finished parts of the FPGA board](#finished-parts-of-the-fpga-board) | an FTDI FT4232H USB serial converter and the PC's driver; an M24C08 EEPROM, an INA226 power monitor, a TCA6416A port expander and a TCA9548A I2C switch, read also by Linux | UART: PASS; I2C: PASS |
 | [A web page for Chrome](#a-web-page-for-chrome) | the network stack of Linux, ping, curl and Chrome on the PC, all unchanged, over the FPGA board's USB serial converter | PASS: 47,400 page requests of curl and 2,180 pings, none answered wrong; Chrome showed the page. An earlier registered run failed because of our script |
 | [The submitted version, seen in Vivado](#the-submitted-version-seen-in-vivado) | the SPI controller built into the Zynq chip, for the second screen | the circuit inside the FPGA with its timing, and the moment at which the edge launcher has learned a clock |
@@ -344,13 +344,15 @@ Evidence: [`evidence/board_invented_c16c4d8b_20261227`](../../evidence/board_inv
 
 The [five faster protocols](../../heldout/invented_fast/README.md) have bits or clocks of 120 to 340 ns. The inputs that their tests give the chip in simulation were recorded and played into the submitted circuit in the FPGA, and the pins were compared with the simulation. No other device takes part, and nobody reacts to what the chip sends.
 
+**With corrected tools it passed, in two runs of two.** All 39 tests gave the outputs of their simulation, and every control did what was predicted ([record](../../evidence/board_fast_second_8ead8296_20261227/README.md)). The registration was written after we knew the result of the first run. The circuit, the programs, the tests and the rules of the judge were the same.
+
 **The first run did not pass.** 37 of 39 tests gave the outputs of their simulation. Two of `inv_fp` did not, and all 8 input controls of `inv_fs` missed their prediction. By the rule that we had registered, the second run was not made.
 
 - **The two tests.** Only the two wires that the test drives differed, by one clock, in four places. There the test changes a wire less than 0.2 ns before a clock edge. One of our tools rounded this moment down, another one up. An RTL simulation of the same inputs differs in the same places, and its pin changes are those of the board.
 - **The controls.** A control runs a program with an error put in on purpose. Here the error makes the chip drive a wire that the test drives too. The FPGA shows the AND of both; the bench for the prediction showed the value of the chip. With the AND in the bench, all 8 predictions are those of the board.
 - **We could have known.** One of our checks had found both tests before the run, and our script did not look at it.
 
-Seven more tests cannot be played this way: the replayer changes its outputs once per clock, and the Protocol Block samples twice ([record](../../evidence/board_fast_first_8ead8296_20261227/README.md)).
+Seven more tests cannot be played this way: the replayer changes its outputs once per clock, and the Protocol Block samples twice ([record of the first run](../../evidence/board_fast_first_8ead8296_20261227/README.md)).
 
 ## Finished parts of the FPGA board
 

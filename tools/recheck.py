@@ -5,7 +5,7 @@
   recheck.py                 every check
   recheck.py NAME [NAME..]   only these checks
   recheck.py --list          the names
-  recheck.py --find          count nothing: only look for every number in the two texts (under a second)
+  recheck.py --find          count nothing: only look for every number in the texts (under a second)
 
 Options: --root DIR (another copy of the repository; default: the parent of tools/).
 
@@ -13,7 +13,7 @@ Every number is read from a text with the pattern around it in the table NUMBERS
 gives NOT FOUND, which fails: then change its pattern there. The recount runs the counting tools of the
 evidence folders where they exist.
 
-Column `text`: the number is read from README.md (README) or from docs/writeup.md (writeup).
+Column `text`: the number is read from README.md (README), docs/writeup.md (writeup) or heldout/invented/README.md (invented).
 Column `counted from`:
   raw lines          serial logs, board logs, simulator logs or run records, line by line
   table of results   a list with one entry per test, row or candidate; the entries are counted
@@ -38,7 +38,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 N = r"(\d+(?:,\d{3})*(?:\.\d+)?)"
 RAW, TABLE = "raw lines", "table of results"
 CHECKS = collections.OrderedDict()   # name -> function returning {key: (counted, kind, file)}
-TEXTS = {"README": "README.md", "writeup": "docs/writeup.md"}
+TEXTS = {"README": "README.md", "writeup": "docs/writeup.md", "invented": "heldout/invented/README.md"}
 
 
 # ----------------------------------------------------------------------------- where each number stands
@@ -61,8 +61,8 @@ NUMBERS["sealed"] = [
     ("trials", "n", "README", r"^\| " + N + " trials over real wires"),
     ("trials with a false hash", "false", "README", "In " + N + " of the first the hash was false on purpose"),
     ("false hashes noticed", "false", "README", "the hash was false on purpose, and all " + N + " were noticed"),
-    ("first screen, trials with a true hash", "true", "README", "In " + N + " trials, after one calibration, the answers were"),
-    ("first screen, mean error, ns", "mean", "README", r"In [\d,]+ trials, after one calibration, the answers were " + N + " ns off on average"),
+    ("first screen, trials with a true hash", "true", "README", "In " + N + " trials with a host that kept its moment secret, the answers were"),
+    ("first screen, mean error, ns", "mean", "README", r"In [\d,]+ trials with a host that kept its moment secret, the answers were " + N + " ns off on average"),
     ("mean error, ns", "mean", "README", r"^\| " + _OFF + r" \| " + _OFF, 0),
     ("worst error, ns", "worst", "README", r"^\| " + _OFF + r" \| " + _OFF, 1),
     ("false hashes in the longer text", "false", "writeup", "In " + N + " trials the hash was of false numbers, on purpose: the comparison noticed every one"),
@@ -108,8 +108,8 @@ NUMBERS["can"] = [
     ("frames right", "n", "README", r"\| " + N + " frames, up to"),
     ("fastest, kbit/s", "top", "README", r"frames, up to " + N + " kbit/s, none wrong")]
 NUMBERS["wires"] = [
-    ("exchanges on real wires", "n", "README", "some of its waits longer. " + N + " exchanges, "),
-    ("exchanges with a mistake on purpose, first page", "faulty", "README", N + " of them with a mistake made on purpose: the chip always"),
+    ("exchanges on real wires", "n", "README", "in " + N + " exchanges the chip always did what the text says"),
+    ("exchanges with a mistake on purpose, page of the twelve", "faulty", "invented", "exchanges were right, " + N + " of them with a mistake made on purpose"),
     ("exchanges with a mistake on purpose", "faulty", "writeup", N + " of them with a mistake made on purpose, and in every one")]
 NUMBERS["ps2"] = [("key codes right", "right", "README", r"keyboard: " + N + " key codes, none wrong")]
 NUMBERS["soak"] = [
@@ -131,17 +131,17 @@ NUMBERS["mutation"] = [
     ("proven to change nothing", "same", "writeup", N + " are proven to change nothing"),
     ("in an unused module", "unused", "writeup", r"and " + N + " are in a module that the chip does not use")]
 NUMBERS["sigrok"] = [
-    ("decoders that read the chip", "read", "README", _SIGROK + " read what the chip sends", 0),
-    ("wire decoders", "all", "README", _SIGROK + " read what the chip sends", 1),
-    ("first screen: decoders that read the chip", "read", "README", _SIGROK + ", a public program", 0),
-    ("first screen: wire decoders", "all", "README", _SIGROK + ", a public program", 1)]
+    ("decoders that read the chip", "read", "README", _SIGROK + ", a public program for logic analyzers, read what the chip sends", 0),
+    ("wire decoders", "all", "README", _SIGROK + ", a public program for logic analyzers, read what the chip sends", 1),
+    ("longer text: decoders that read the chip", "read", "writeup", "read the recorded wires directly, and " + N + " of them read what the chip sends"),
+    ("longer text: wire decoders", "all", "writeup", "It has " + N + " decoders that read the recorded wires directly")]
 NUMBERS["replay"] = [
     ("simulated tests played", "played", "README", r"We played " + N + " simulated tests into an FPGA"),
     ("right outputs", "right", "README", N + " gave the right outputs")]
 NUMBERS["draws"] = [
-    ("drawn, invented and faster", "run", "README", "and " + N + " others, drawn with a public random number"),
+    ("drawn, invented and faster", "run", "README", N + " others were drawn with a public random number"),
     ("all of them pass", "run", "README", "All " + N + " pass their tests in simulation, with new programs only"),
-    ("first screen: did not exist", "invented_all", "README", "new programs only; " + N + " of them had not existed before"),
+    ("first screen: did not exist", "invented_all", "README", "from our own list, and " + N + " that had not existed before"),
     ("only the features drawn", "invented_all", "README", "The other " + N + " did not exist: the number drew only their features"),
     ("table: drawn", "drawn", "README", r"\| " + N + r" from our list of \d+,"),
     ("list length", "list", "README", r"\| \d+ from our list of " + N + ","),
@@ -622,10 +622,14 @@ def replay():
     for d in ("evidence/board_rest2_8ead8296_20261225", "evidence/board_rest3_8ead8296_20261226"):
         a, z = rows([d + "/runs/run1/RESULT_lines.txt"]), rows([d + "/runs/run2/RESULT_lines.txt"])
         later.append({k: a[k] and z.get(k, False) for k in a})     # right in both runs
-    more = (set(r1) | set(later[0]) | set(later[1])) - controls_
+    for d in ("evidence/board_invented_8ead8296_20261227/runs/board_inv5a4", "evidence/board_invented_8ead8296_20261227/runs/board_inv5b8a",
+              "evidence/board_fast_second_8ead8296_20261227/runs/board_inv6g"):      # protocols that did not exist
+        a, z = rows([d + "/run1/RESULT_lines.txt"]), rows([d + "/run2/RESULT_lines.txt"])
+        later.append({k: a[k] and z.get(k, False) for k in a})
+    more = set(r1).union(*later) - controls_
     need(not more & set(first), "a test is in two sets")
     passed = sum(first.values()) + sum(any(s.get(k) for s in later) for k in more)
-    f = "evidence/board_{v4,rest1,rest2,rest3}_8ead8296_*"
+    f = "evidence/board_{v4,rest1,rest2,rest3,invented,fast_second}_8ead8296_*"
     return {"played": (len(first) + len(more), TABLE, f), "right": (passed, TABLE, f)}
 
 

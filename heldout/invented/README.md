@@ -36,7 +36,7 @@ The brief asks for a chip that can take new protocols after it is made. This fol
 All twelve run in simulation, on the source of the submitted circuit. Where the authors left the working rules is in [`slips.md`](slips.md). The table is made by [`collect_results.py`](collect_results.py), a corrected copy of the registered tool; its first lines say what was corrected.
 <!-- /results -->
 
-**On the FPGA.** The firmware of the 12 was also run in an FPGA emulation of the submitted circuit (bit `8ead8296`), with the inputs that each frozen test gave the chip in simulation. 115 of the 130 tests gave the outputs of their simulation in two runs: all tests of `inv_cd`, `inv_ds`, `inv_fd`, `inv_n4`, `inv_od`, `inv_q1`, `inv_ra` and `inv_t3` gave the outputs of their simulation in two runs; not replayed: 3 tests of `inv_cb` (tested on real wires instead); 2 tests of `inv_dp` (longest_frames: table longer than the player: 299761 rows); 2 tests of `inv_w1` (t14_stuck_wire: table longer than the player: 591350 rows; t06_random_frames: table longer than the player: 281337 rows); 8 tests of `inv_w2` (tested on real wires instead). The replay plays recorded inputs into the circuit, so the other side cannot react to what the chip sends; whether the outputs follow the specification is decided by the tests above ([board replay](../../evidence/board_invented_8ead8296_20261227/README.md)).
+**On the FPGA.** The firmware of the 12 was also run in an FPGA emulation of the submitted circuit (bit `8ead8296`), with the inputs that each frozen test gave the chip in simulation. 121 of the 130 tests gave the outputs of their simulation in two runs. The other 9 were not replayed, because their recordings need more than the 262,144 lines that the table of the replayer has: `inv_cb` example_1 (850,309), longest_request (1,769,113), too_long_request (2,141,308); `inv_dp` longest_frames (299,761), random_frames (285,419); `inv_w1` t06_random_frames (281,337), t14_stuck_wire (591,350); `inv_w2` random (493,006), wrong_length_and_low_end (356,197). The replay plays recorded inputs into the circuit, so the other side cannot react to what the chip sends; whether the outputs follow the specification is decided by the tests above ([board replay](../../evidence/board_invented_8ead8296_20261227/README.md), [`inv_w2`](../../evidence/board_fast_second_8ead8296_20261227/README.md)).
 
 ## Make up one yourself
 
@@ -53,11 +53,11 @@ Four of these programs did not run over wires (their wiring does not fit the ben
 | `inv_ra` | 8 of 8 | 3 of 3 | - |
 | `inv_t3` | 11 of 11 | 3 of 3 | - |
 
-The record: [second tests](../../evidence/second_tests_8c316b21_20261227/README.md).
+With the five [faster protocols](../invented_fast/README.md), which got second tests too, 89 of 90 tests passed at the first run, and they noticed 23 of 27 planted mistakes ([what this means](../../docs/flexibility.md), [record](../../evidence/second_tests_8c316b21_20261227/README.md)).
 
 ## Eight of them on real wires
 
-After these results three other authors, again AI agents, wrote the other side of eight protocols for a microcontroller. They had the texts and the wiring, but not the chip's programs or tests. On real wires 4,000 of 4,000 exchanges were right, 928 of them with a mistake made on purpose ([how, with a table](../../docs/board/README.md#protocols-that-did-not-exist-on-real-wires)). The programs of the chip are the ones above, unchanged; in `inv_fd` only the pin numbers differ.
+After these results three other authors, again AI agents, wrote the other side of eight protocols for a microcontroller. They had the texts and the wiring, but not the chip's programs or tests. After the first runs on the board we made some waits of the other side longer. On real wires 4,000 of 4,000 exchanges were right, 928 of them with a mistake made on purpose ([how, with a table](../../docs/board/README.md#protocols-that-did-not-exist-on-real-wires)). The programs of the chip are the ones above, unchanged; in `inv_fd` only the pin numbers differ.
 
 ## Run one again
 

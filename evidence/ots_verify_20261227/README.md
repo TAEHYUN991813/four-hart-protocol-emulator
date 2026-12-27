@@ -1,9 +1,9 @@
 # OpenTimestamps proofs of this repository, checked against their files and against Bitcoin
 
-301 proofs (`*.ots`) stamp 263 different files: registrations, predictions, hash lists of scripts and tests, and the held-out commitments. (A file whose copy stands in more than one evidence folder counts once.) `ots_check.py` read them all from this repository's tree:
+336 proofs (`*.ots`) stamp 298 different files: registrations, predictions, hash lists of scripts and tests, and the held-out commitments. (A file whose copy stands in more than one evidence folder counts once.) `ots_check.py` read them all from this repository's tree:
 
-- **260 of the 263 files are here with the stamped bytes.** 3 were changed later for other work and their stamped bytes are kept in `evidence/ots_verify_20261210/stamped_originals/`. Three of them are here with something taken out, so the proof fits only the original: `evidence/board_k3b_v2_504654b1_20261223/registration/PREREG_k3b_v2_sub2.md` (the serial number of a debug probe), `evidence/gl_sdf_official_4ea9936d_20261225/registration/PREREG_sdf_official_v4.md` (the name of an account and the address of a PC) and `evidence/mutation_v4_042dc351_20261227/registration/PREREG_mut_v4_ADD2.md.txt` (the name of an account).
-- **258 of the 263 reach a Bitcoin block whose merkle root is the one the blockstream.info explorer gives** (140 blocks, `blocks.json`); 5 were not in a block yet when this was made. 228 proofs in the tree still hold only the promise of the calendar servers; the copies that reach a block are in `upgraded/`, named by the first 16 digits of the file's SHA-256, and the proofs in the tree are unchanged.
+- **295 of the 298 files are here with the stamped bytes.** 3 were changed later for other work and their stamped bytes are kept in `evidence/ots_verify_20261210/stamped_originals/`. Three of them are here with something taken out, so the proof fits only the original: `evidence/board_k3b_v2_504654b1_20261223/registration/PREREG_k3b_v2_sub2.md` (the serial number of a debug probe), `evidence/gl_sdf_official_4ea9936d_20261225/registration/PREREG_sdf_official_v4.md` (the name of an account and the address of a PC) and `evidence/mutation_v4_042dc351_20261227/registration/PREREG_mut_v4_ADD2.md.txt` (the name of an account).
+- **298 of the 298 reach a Bitcoin block whose merkle root is the one the blockstream.info explorer gives** (175 blocks, `blocks.json`). 268 proofs in the tree still hold only the promise of the calendar servers; the copies that reach a block are in `upgraded/`, named by the first 16 digits of the file's SHA-256, and the proofs in the tree are unchanged.
 
 ## What a proof shows, and what it does not
 
@@ -48,6 +48,13 @@ It shows that the file existed before the time of its block. The block comes som
 | Replay of simulation runs on the board, third part | 12-26 02:08 | 12-26 02:13 | 12-26 02:58 | the first run, by 5 minutes |
 | All 60 wire-level decoders of sigrok, the new rows | 12-26 00:46 | 12-26 00:28 | 12-26 02:53 | the end of the runs, not their start (18 minutes after it) |
 | The I2C search over wires against an STM32G474 | 12-26 03:19 | 12-26 03:14 | 12-26 03:41 | the end of the runs, not their start (5 minutes after it) |
+| The twelve bus units of an STM32G474 against the chip | 12-26 10:58 | 12-26 10:26 | 12-26 11:13 | the end of the runs, not their start (33 minutes after it) |
+| Eight hours against the STM32G474, second run | 12-26 22:32 | 12-26 23:47 | 12-27 08:29 | the first run, by 75 minutes |
+| Eight protocols that did not exist, over real wires | 12-27 10:20 | 12-27 10:08 | 12-27 10:23 | the end of the runs, not their start (12 minutes after it) |
+| When a UART receiver reads | 12-27 10:20 | 12-27 10:23 | 12-27 10:43 | the first run, by 3 minutes |
+| OpenOCD and ARM's probe code against the chip | 12-27 14:11 | 12-27 16:33 | 12-27 16:42 | the first run, by 2.4 hours |
+| An SPI host that reads at the other clock edge | 12-27 16:42 | 12-27 16:42 | 12-27 16:53 | the end of the runs, not their start (1 minutes after it) |
+| A web page for Chrome, second registration | 12-27 19:42 | 12-27 19:15 | 12-27 19:28 | neither: the runs were over |
 
 In the sealed trials the order inside a run does not rest on the time stamp: the host printed the SHA-256 of its numbers before the chip answered, and the log holds every seal, answer and opened envelope.
 

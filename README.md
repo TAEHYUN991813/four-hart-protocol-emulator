@@ -2,8 +2,10 @@
 
 # Four-Hart Protocol Emulator
 
-**Load a program, and this chip speaks a bus protocol. As a device it can also find out when its host reads each bit. A probe cannot show that moment: it shows when a line changes, not when somebody reads it.** \
-Everything that the chip speaks is a program for its four small processors, called harts: the nine protocols that the competition names, and 31 others, drawn with a public random number after the circuit was frozen: 14 known ones, and 17 that had not existed before.
+**Load a program, and this chip speaks a bus protocol. A program can also do what a normal bus controller does not do: when the chip plays a device, it finds out when its host reads each bit.** \
+A probe cannot show that moment: it shows when a line changes, not when somebody reads it.
+
+All nine protocols that the competition names run in simulation, and seven of them ran over real wires; USB failed on our damaged board, and Ethernet was not run with this version. 31 others were drawn with a public random number after the circuit was frozen: 14 from our own list, and 17 that had not existed before. All 31 pass their tests in simulation, with new programs only, and 13 of them also ran over real wires.
 
 An entry to the Jane Street Protocol Emulator ASIC Competition, made for [Tiny Tapeout](https://tinytapeout.com). It runs in an FPGA today; there is no silicon yet.
 
@@ -11,18 +13,43 @@ An entry to the Jane Street Protocol Emulator ASIC Competition, made for [Tiny T
 
 ![Four replies of the chip under the host's clock, each changing from bit 1 to bit 2 at another moment. The time from the host's read of bit 1, the early end, to its read of bit 2, the late end, is shaded and called the window. A reply that changes inside the window is read right; one that changes before or after it is read wrong.](docs/fig/fig00_claim.png)
 
-The chip answers its host again and again, and each time it changes the data line at another moment. The answers that are read right form a window, and its two ends are the moments when the host reads. Then the chip answers in the middle. **Why it matters:** a timing that fits one host can fail with the next. One fixed setting was right for one SPI host at six clocks, up to 5.5 MHz. When the host read at the other clock edge, the same setting got all 12,000 reads wrong. The program that searches first got none of 1,236,000 wrong ([run](evidence/board_spi_phase_c16c4d8b_20261227/README.md)).
+The chip answers its host again and again, and each time it changes the data line at another moment. The answers that are read right form a window, and its two ends are the moments when the host reads. Then the chip answers in the middle.
+
+In 9,388 trials with a host that kept its moment secret, the answers were 6 ns off on average, with two fixed delays, measured before, taken off. When the host read close to the rise of the clock, as most SPI hosts do, it was 26 ns ([both runs](#is-the-answer-true)).
+
+## How the chip finds when the other side reads
+
+**What is new?** A device that finds when its own host reads, on SPI, I2C or an SD card, on real hardware. We found this nowhere else ([what we searched](docs/novelty.md#the-measuring-idea), [what is not new](docs/writeup.md#what-it-is-good-for), [limits](docs/writeup.md#what-it-cannot-do-and-what-failed)).
+
+**What is it good for?** A data sheet gives only limits that fit every chip of a type, and a timing that fits one host can fail with the next. One fixed setting was right for one SPI host at six clocks, up to 5.5 MHz. When the host read at the other clock edge, the same setting got all 12,000 reads wrong. The program that searches first got none of 1,236,000 wrong ([run](evidence/board_spi_phase_c16c4d8b_20261227/README.md)). It was right as an SPI device up to 5.5 MHz, the fastest clock that we tried; our programs without the launcher, the circuit below, made their first errors at 2.25, 4.5 and 5.0 MHz ([table](docs/writeup.md#what-it-is-good-for)).
 
 **How does the chip know what was read right?** The host has to show it. CAN and SD card hosts repeat a bad transfer by themselves. OpenOCD, a program that debugs microcontrollers, asks again or sends one more reset. Most SPI and I2C hosts need a small program of ours that sends back what it read.
 
-- **Flexible.** Three times we froze the circuit and let a public random number choose protocols. All 31 pass their tests in simulation, with new programs only; 17 of them had not existed before.
-- **Checked.** A microcontroller kept its read moment secret until the chip had answered. In 9,388 trials, after one calibration, the answers were 6 ns off on average. When the host read close to the rise of the clock, as most SPI hosts do, it was 26 ns ([both runs](#is-the-answer-true)).
-- **On real wires.** With a microcontroller the chip ran 29 protocols, among them seven of the nine. USB failed on our damaged board.
-- **Understood by others.** 48 of the 60 wire decoders of [sigrok](https://sigrok.org), a public program, read what the chip sends.
+**How does it change the line early enough?** The chip tries 48 moments: first in steps of 80 ns, then in steps of 20 ns around the two ends of the window. The early end can lie *before* the clock edge that a program waits for, and then the program is too late to find it. So a small circuit, the **edge launcher**, measures the host's clock and predicts the next edge.
+
+![Two Vivado recordings of the same SPI transfer at 4.5 MHz, a few clocks each. Left, before the search: the chip changes its data 120 ns after the clock falls, just after the microcontroller reads at the rising edge, so it reads 1F CE 1F 3E instead of BF 9E 1F 7E. Right, after the search: the chip changes its data 60 ns before the clock falls, long before the next read, and C9 F6 F1 1C comes back right.](docs/board/vivado_v4_search.png)
+
+The real wires, recorded in Vivado, with an SPI clock of 4.5 MHz (SCK). Before the search the chip waits for the clock to fall, and its bit (MISO) comes after the microcontroller has read. After the search it changes the line 60 ns *before* the clock falls.
+
+<a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/"><img src="docs/demo/search.gif" width="620" alt="A recording of the page. Two numbers are hidden. The chip moves the change of its reply through 48 positions; the page marks each one as read right or wrong. Then the chip's two answers appear beside the secret numbers, each 5 ns off."></a>
+
+The same search in your browser: you hide two numbers, and the simulated chip finds both ([open the page](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/)).
+
+### Is the answer true?
+
+A microcontroller chose its read moment at random. Before the chip's answer it printed a hash of this moment and of a long random number, and after the answer the moment itself ([both runs](docs/board/README.md#known-answer-the-host-hides-its-timing-the-chip-finds-it)). Two fixed delays, from wires, pins and the host, are taken off; they were measured before, in 64 trials with known numbers:
+
+| 10,000 trials over real wires | 5,000 more, with the read close to the rise of the clock, as most SPI hosts do it |
+|---|---|
+| 6 ns off on average, 29 ns at worst | 26 ns off on average, 85 ns at worst |
+
+In 612 of the first the hash was false on purpose, and all 612 were noticed. Both runs used an earlier version of the search, at clocks of 0.6 to 1.1 MHz.
+
+It also works with hosts that we did not make: the SPI, I2C and CAN controllers of an AMD processor, the SD card driver of a public operating system, and ARM's debug probe. Over JTAG at 1.70 MHz, our ordinary program got 0 of 100 starts of OpenOCD right on this board, and 100 of 100 after a search; a fixed earlier setting works there too ([run](evidence/board_dapjfind_c16c4d8b_20261227/summary.md)). On a UART it finds when the receiver reads ([each host, and how far off](docs/writeup.md#is-the-answer-true)).
 
 ## A protocol is a program
 
-A PC or a microcontroller loads the program into the chip over SPI. The harts run it and set or read eight pins, each hart one instruction every 40 ns, whatever the others do. This is the sending half of a UART, [`firmware/uart.pe`](firmware/uart.pe), and below it the wire:
+The search is only one program. A PC or a microcontroller loads a program into the chip over SPI. Four small processors, called harts, run it and set or read eight pins, each hart one instruction every 40 ns, whatever the others do. This is the sending half of a UART, [`firmware/uart.pe`](firmware/uart.pe), and below it the wire:
 
 ```asm
         high TX             ; the line rests high
@@ -47,7 +74,7 @@ No block of the chip is made for one protocol. For slow buses a program sets and
 
 ## Can it run a protocol that it was not designed for?
 
-Every one that was drawn so far. We knew the nine protocols while we built the chip, so three times we froze the circuit and let a public random number choose others:
+Every one that was drawn so far. But 14 of the 31 came from a list of ours that we knew while we built much of the circuit, the second core among it ([what changed](docs/flexibility.md)). We knew the nine named protocols too, so three times we froze the circuit and let a public random number choose others:
 
 | Drawn | Pass in simulation | Ran over real wires |
 |---|---|---|
@@ -59,7 +86,7 @@ Of the 14, seven failed at first: four times our program was wrong, three times 
 
 ![Five numbered steps from left to right. The circuit is frozen before step 1. 1: a public random number draws the features: speed, codes, checks and special rules. 2: AI agent A writes the protocol; it sees one page of limits, not the chip. 3: AI agent B writes the tests; it sees the protocol and the test bench. Then the tests are frozen. 4: AI agent C writes the program; it sees the protocol, the tests and the chip's manual. 5: all tests run again on the frozen circuit, and they must notice mistakes planted on purpose.](docs/fig/invented_flow.png)
 
-**Eight of the 17 met a partner over wires.** Other agents wrote its side for a microcontroller, from the text alone; after the first runs we made some of its waits longer. 4,000 exchanges, 928 of them with a mistake made on purpose: the chip always did what the text says. Later, new agents wrote second tests from the text alone, for the nine that had not met a real partner: 89 of 90 passed at the first run, and the last one was a mistake in the new test; corrected, it passes too. They noticed 23 of 27 planted mistakes ([record](evidence/second_tests_8c316b21_20261227/README.md)).
+**Eight of the 17 met a partner over wires.** Other agents wrote its side for a microcontroller, from the text alone, and in 4,000 exchanges the chip always did what the text says; after the first runs we made some of the partner's waits longer ([results, also of second tests for the other nine](heldout/invented/README.md#second-tests)).
 
 ![Vivado's logic analyzer shows the two wires of Slowtail, one of the twelve protocols that did not exist. The microcontroller asks with the letters J a n e, and the chip answers with S t r e e t. Each frame also carries the time since the last reset, 3.0 seconds, and a check.](docs/board/vivado_v4_slowtail.png)
 
@@ -67,7 +94,7 @@ Of the 14, seven failed at first: four times our program was wrong, three times 
 
 **Try your own.** You write a page or two of text, your coding agent writes the tests and the program, and one command gives the verdict ([how](docs/your_protocol/README.md)). A hard one, with four wires each way and no clock, took 30 minutes and passes all ten tests ([trial](evidence/your_protocol_trial_8c316b21_20261227/README.md)). Or look at our [<!-- num:docs_protocol_pages -->99<!-- /num --> protocol pages](docs/protocols.md).
 
-**What this does not show.** We knew the list of 28 while we built much of the circuit, the second core among it ([what changed](docs/flexibility.md)). The 12 are slow: two changes are at least 200 ns apart. Three of their programs broke a rule of the text that no test checked; each now has a repaired version beside it. One rule is beyond the chip alone, because a program cannot see that the queue to the computer is empty; its repair needs an extra wire and ran only in simulation ([which](heldout/invented/README.md#results)). And fast buses such as high-speed USB are out of reach: the chip follows an SPI clock of up to 5.9 MHz and sends one of up to 25 MHz ([limits](docs/overview.md#12-limits-and-known-issues)).
+**What this does not show.** The 12 are slow: two changes are at least 200 ns apart. Three of their programs broke a rule of the text that no test checked. Each now has a repaired version beside it; one of these needs an extra wire, because the chip alone cannot keep that rule, and ran only in simulation ([which](heldout/invented/README.md#results)). And fast buses such as high-speed USB are out of reach: the chip follows an SPI clock of up to 5.9 MHz and sends one of up to 25 MHz ([limits](docs/overview.md#12-limits-and-known-issues)).
 
 ## The nine protocols that the competition names
 
@@ -87,36 +114,6 @@ A host starts a transfer; a device answers. The last column is the same circuit 
 
 The partner was a microcontroller, an STM32G474. Its own circuits check parity, CRC and acknowledge, and cannot share a mistake with our programs. For SWD and JTAG it ran ARM's own probe program, with OpenOCD on the PC, neither changed. Our test code checks the rest ([every run](docs/board/README.md#judged-by-hardware-that-is-not-ours), [the nine, one by one](docs/brief.md)). A later run of eight hours had errors in [five of 550 tests](#not-done-and-what-failed). With this partner the chip also ran 14 known protocols that are not in this table: SMBus, LIN, smart card, DMX512, Modbus, encoder and servo (only sent), SWO and I2S (only received), and five of the drawn ones: M-Bus, SeaTalk, HDQ, DS1302 and the PlayStation controller.
 
-## How the chip finds when the other side reads
-
-For each clock the host reads the data line once. The moment depends on the host, its settings and the wires, and a data sheet gives only limits that fit every chip of a type.
-
-The chip tries 48 moments: first in steps of 80 ns, then in steps of 20 ns around the two ends of the window. The early end can lie *before* the clock edge that a program waits for, and then the program is too late to find it. So a small circuit, the **edge launcher**, measures the host's clock and predicts the next edge.
-
-![Two Vivado recordings of the same SPI transfer at 4.5 MHz, a few clocks each. Left, before the search: the chip changes its data 120 ns after the clock falls, just after the microcontroller reads at the rising edge, so it reads 1F CE 1F 3E instead of BF 9E 1F 7E. Right, after the search: the chip changes its data 60 ns before the clock falls, long before the next read, and C9 F6 F1 1C comes back right.](docs/board/vivado_v4_search.png)
-
-The real wires, recorded in Vivado, with an SPI clock of 4.5 MHz (SCK). Before the search the chip waits for the clock to fall, and its bit (MISO) comes after the microcontroller has read. After the search it changes the line 60 ns *before* the clock falls.
-
-<a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/"><img src="docs/demo/search.gif" width="620" alt="A recording of the page. Two numbers are hidden. The chip moves the change of its reply through 48 positions; the page marks each one as read right or wrong. Then the chip's two answers appear beside the secret numbers, each 5 ns off."></a>
-
-The same search in your browser: you hide two numbers, and the simulated chip finds both ([open the page](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/)).
-
-### Is the answer true?
-
-A microcontroller chose its read moment at random. Before the chip's answer it printed a hash of this moment and of a long random number, and after the answer the moment itself ([both runs](docs/board/README.md#known-answer-the-host-hides-its-timing-the-chip-finds-it)):
-
-| 10,000 trials over real wires | 5,000 more, with the read close to the rise of the clock, as most SPI hosts do it |
-|---|---|
-| 6 ns off on average, 29 ns at worst | 26 ns off on average, 85 ns at worst |
-
-In 612 of the first the hash was false on purpose, and all 612 were noticed. Two fixed delays, from wires, pins and the host, are taken off; they were measured before, in 64 trials with known numbers.
-
-It also works with hosts that we did not make: the SPI, I2C and CAN controllers of an AMD processor, the SD card driver of a public operating system, and ARM's debug probe. Over JTAG at 1.70 MHz, our ordinary program got 0 of 100 starts of OpenOCD right on this board, and 100 of 100 after a search; a fixed earlier setting works there too ([run](evidence/board_dapjfind_c16c4d8b_20261227/summary.md)). On a UART it finds when the receiver reads ([each host, and how far off](docs/writeup.md#is-the-answer-true)).
-
-**What is it good for?** When a host starts the search, the chip sets its own timing for it. It was right as an SPI device up to 5.5 MHz, the fastest clock that we tried. Our programs without the launcher made their first errors at 2.25, 4.5 and 5.0 MHz ([table](docs/writeup.md#what-it-is-good-for)). The launcher gives the speed: on our board one fixed setting, 80 ns before the clock falls, fits all these clocks. The search finds such a setting by itself, also for a host that reads at the other clock edge.
-
-**What is new?** A device that finds when its own host reads, on SPI, I2C or an SD card, on real hardware. We found this nowhere else ([what we searched](docs/novelty.md#the-measuring-idea), [what is not new](docs/writeup.md#what-it-is-good-for), [limits](docs/writeup.md#what-it-cannot-do-and-what-failed)).
-
 ## How it is built
 
 ![Simplified block diagram, from left to right: your PC or microcontroller, SPI, the host link, the two cores, the pin logic and the eight pins. Each core has a program memory, a shared memory and two harts. Four helpers have numbers. 1: a Protocol Block in each core, the one in core 1 a smaller copy. 2: the edge launcher and 4: the capture memory, both at the pin logic. 3: the delay lines between the pin logic and the pins.](docs/fig/chip_helpers.png)
@@ -134,8 +131,8 @@ The final layout: IHP sg13cmos5l, 8x4 tiles, 50 MHz ([full description](docs/ove
 | What is proved? | Each of the 65,536 instruction words does what the manual says, on both harts of a core, from any state ([proof](evidence/isa_proof_8c316b21_20261227/README.md)). Harts cannot disturb each other, except through what they share, such as pins, the launcher and the memory of their core. After a reset, the netlist of the final layout does the same as the source, with the memories left out of both ([verification](docs/verification.md#proved-not-proved-and-tried-to-break)) |
 | Would the tests see a mistake? | We changed the circuit at random in <!-- num:mut5v4_valid -->1,650<!-- /num --> ways, one at a time. The tests caught 1,563, 200 of them only after we had added tests; 79 change nothing, and <!-- num:mut5v4_open -->8<!-- /num --> are open ([record](docs/mutation.md#fifth-campaign-v4-src-8c316b21)). All <!-- num:sub_controls_caught -->477<!-- /num --> mistakes that we planted ourselves were found ([evidence](evidence/controls_e80d7aa8_20261225)) |
 | Do the tests pass? | <!-- num:sub_reg_tests -->1,473<!-- /num --> tests in <!-- num:sub_reg_runs -->239<!-- /num --> simulation runs: none fails, <!-- num:sub_reg_skip -->38<!-- /num --> are skipped for stated reasons ([evidence](evidence/regression_r6_8c316b21_20261225), [238 of the runs again on GitHub](evidence/ci_test_all_51777783606), where the last one takes too long) |
-| Do others understand the chip? | 48 of the 60 wire decoders of sigrok read what the chip sends; seven of these protocols do not run at their own speed ([all 60](heldout/sigrok_list/README.md)) |
-| Does the circuit work in hardware? | We played 180 simulated tests into an FPGA. 175 gave the right outputs. The other five count as failed: both sides drive one pin at once, which this replay cannot show ([evidence](docs/submission.md#8-the-design-runs-on-an-fpga-at-50-mhz)) |
+| Do others understand the chip? | 48 of the 60 wire decoders of [sigrok](https://sigrok.org), a public program for logic analyzers, read what the chip sends; seven of these protocols do not run at their own speed ([all 60](heldout/sigrok_list/README.md)) |
+| Does the circuit work in hardware? | We played 340 simulated tests into an FPGA. 335 gave the right outputs, some once we fixed our tools. Five failed: both sides drive one pin, which a replay cannot show ([evidence](docs/submission.md#8-the-design-runs-on-an-fpga-at-50-mhz)) |
 | Does it fit? | Yes: 81 % of the area is filled, and the timing holds at 50 MHz ([layout](docs/overview.md#11-physical-implementation)). The Tiny Tapeout flow passes, with precheck and gate-level test ([official](evidence/official_ci_submission_20261226/README.md)) |
 
 We wrote down what a hardware run had to show before it started, and a public service stamped the text ([how, and what this proves](docs/verification.md#time-stamps-of-the-records)).
@@ -146,10 +143,7 @@ We wrote down what a hardware run had to show before it started, and a public se
 - **USB.** A PC noticed the submitted version but could not read it. Our FPGA is damaged, which is the likely cause, not proved ([record](evidence/board_usb_reenum2_29a6e79a_20261225/summary.md)).
 - **Three small defects in the circuit,** found after the freeze: in rare cases a pin write undoes a launch, a short conflict on a pin is not reported, or one bit is wrong after a very short select pulse. No program here is affected ([errata](docs/errata.md)).
 - **Five of 550.** In eight hours, five of 550 test runs had lost or wrong UART or SPI data; a second run, with the likely causes corrected, had none in 550, which can also be chance. Our test bench is the likely cause, not proved ([both](evidence/board_g474_soak2_c16c4d8b_20261226/summary.md)).
-- **An SD card host that pauses after every byte.** Tested at one clock: our first correction failed ([record](evidence/board_sdcard_fix_c16c4d8b_20261227/summary.md#rows-that-did-not-pass)); a third version passed ([record](evidence/board_sdcard_third_c16c4d8b_20261227/summary.md)).
-- **Few products of other makers.** Besides the microcontroller, the submitted version met five parts of the FPGA board: a USB serial converter and four I2C parts ([record](evidence/board_parts_8c316b21_20261227/summary.md)).
-- **A web page over a serial line, after a failed run.** The chip answered 47,400 page requests of curl, and Chrome showed its page; the run before had failed, because our script on the PC ended before it had recorded the answer to the last packet ([both](docs/board/README.md#a-web-page-for-chrome)). It is not a full TCP: the chip never sends again by itself, and it closes after one answer. It is no test of Ethernet.
-- **More:** [failures, also of earlier versions](docs/tour.md#not-done-and-what-failed), [every known limit](docs/overview.md#12-limits-and-known-issues).
+- **More:** [the failures in full](docs/tour.md#not-done-and-what-failed), among them an SD card program whose first correction failed, a web page whose first run failed, and how few products of other makers the chip has met; [every known limit](docs/overview.md#12-limits-and-known-issues).
 
 ## Try it
 

@@ -1,0 +1,129 @@
+<!-- 지어낸 프로토콜(5 차)의 합격 펌웨어를 v4 재생기 비트로 재생하는 보드 시험의 사전 등록 초안: sigrok 목록 재생(board_sg)과 같은 규칙, 명단을 닫은 시각(2026-12-27 19:30:53 KST)까지 준비된 행을 보드 실행 전에 고정 (sub2) -->
+# PREREG board_inv5: 지어낸 프로토콜 6 개의 시험 45 행을 v4 비트로 재생하는 ZCU104 시험
+
+보드 실행 전에 적었습니다. 행 명단은 2026-12-27 19:30:53 KST 에 닫았습니다(이 시각은 명단을 만든 도구가 받은 `date` 의 값). 이 문서와 `SHA256SUMS_board_inv5.txt` 의 파일은 도장 뒤에 바꾸지 않습니다. 도장과 보드 실행은 지휘가 합니다. 이 폴더는 `J/GATE/v3v4_20261222/board_rest_v4_20261225/board_inv6g` 입니다(J = `<work>`).
+
+## 0. 첫 실행의 결과와 이번에 바꾼 것
+
+같은 시험 39 행은 이미 한 번 보드에서 돌았고 **PASS 가 아니었습니다**(`../board_inv6f`, 증거 `40_BOARD_EVIDENCE_20261119/board_inv5_v4_8ead8296_20261227_1806`, 12-27 18:06 시작). 그 폴더와 증거는 고치지 않았습니다. 이 등록은 그 결과를 안 뒤에 쓴 두 번째 등록입니다.
+
+- 결과: own 39 행 가운데 37 행 PASS, 2 행 FAIL. 입력 대조군 39 개 가운데 31 개 CONTROL_OK, 8 개 CONTROL_BAD(`inv_fs` 의 여덟 모두). 규칙대로 둘째 실행은 하지 않았습니다.
+- 틀린 두 행: `i5_inv_fp_slow_computer_and_restarts`(불일치 2, 상태 2198/2200), `i5_inv_fp_eight_equal_bits_missing_end`(불일치 6, 상태 5495/5499). 틀린 핀은 시험 쪽이 모는 입력 P0, P1 뿐이고, 그때 칩은 그 두 핀을 몰지 않았습니다.
+- 두 행의 원인: 입력이 클럭 에지 바로 앞(0.2 ns 안)에서 바뀔 때 재생표는 앞 clock 으로 내리고 기대값 도구는 다음 clock 으로 올렸습니다. 재생표를 넣은 RTL 시뮬레이션의 캡처도 같은 자리에서 틀리며, 보드 캡처와 변화 목록이 모두 같습니다(2,201 개와 5,501 개).
+- 준비의 잘못: RTL 모의 캡처의 판정이 보드 실행 전에 이미 이 두 행을 FAIL 로 냈는데, 준비 도구가 그 판정을 보지 않고 READY 로 적었습니다.
+- CONTROL_BAD 의 원인: 프로그램 한 bit 를 뒤집은 대조군에서 칩이 시험 쪽과 같은 핀을 함께 몹니다. 보드의 핀 모형은 두 값의 AND 인데, 예측을 만든 시험대는 칩의 값을 보여 주었습니다. AND 로 바꾼 시험대의 예측은 첫 실행의 보드 값과 여덟 모두 같습니다(clock 132943, 132993, 133243, 157993).
+- 두 `inv_fp` 행의 대조군: 첫 실행의 CONTROL_OK 는 첫 불일치가 진짜 행의 불일치와 같은 clock 이어서 근거가 되지 못했습니다(`slow_computer_and_restarts` 는 불일치 수도 진짜 행과 같은 2 개).
+- 대조군의 전체 불일치 수는 예측과 1 ~ 3 개 달랐습니다. 까닭은 주기 표본(8,192 clock 마다 하나)의 위상입니다. 보드의 위상을 넣어 다시 세면 견준 여섯 가운데 다섯이 보드와 같은 수입니다. `i5_inv_fs_given_up__in` 은 2 개(보드 11,760, 예측 11,762)가 다른 채로 남으며 그 까닭은 모릅니다. 핀의 변화 목록은 여섯 모두 보드와 같습니다.
+
+바꾼 것은 준비 도구 둘입니다(차이 전부: `tools_diff_inv6g.txt`).
+
+1. 기대값의 반올림(`tools/own_replay_expect_e.py`): 재생표와 같이 앞 clock 으로 내립니다.
+2. 입력 대조군의 예측(`tools/tb_replay_board.v`, `tools/mock_capture.py`): 두 쪽이 모는 핀은 AND 입니다. 예측은 주기 표본의 위상마다 적습니다(`rexp/<행>__in.phase.json`, `tools/phase.py`; 실행기에 전부터 있던 방식이며 허용 폭 4 clock 은 그대로).
+
+기대값이 바뀐 행은 여덟입니다(에지 바로 앞의 입력 변화가 있는 행: `inv_f2` 의 addresses, long_frames, cut_frames, checks_and_kinds, slow_computer, `inv_fp` 의 slow_computer_and_restarts, eight_equal_bits_missing_end, `inv_fs` 의 payloads_both_ways). 이 여덟은 시뮬레이션을 다시 해서 기대값을 만들었고, 새 파형은 첫 준비의 파형과 `$date` 줄만 다릅니다(`tools/samevcd.py`, sha256 으로 확인). `slow_computer_and_restarts` 의 대조군은 한 bit 를 뒤집어도 출력이 바뀌지 않아, 명령어 0 ~ 3 을 뒤집는 판(try 1)으로 바꾸었습니다.
+
+결과를 모르고 쓴 등록이 아닙니다. 첫 실행의 보드 캡처를 새 기대값으로 다시 견주면 own 39 행이 모두 불일치 0 이고, 새 예측표로는 대조군 39 개 가운데 38 개가 맞습니다(나머지 하나가 위의 `slow_computer_and_restarts`). 이 비교는 분석이며 첫 실행의 판정을 바꾸지 않습니다. 새로 알게 되는 것은 같은 결과가 새 실행 두 번에서도 나오는지와 `inv_w2` 의 6 행입니다.
+
+판정 규칙, 허용 폭, 비트, 펌웨어, 얼린 시험, own 행의 재생표와 창 계획은 첫 등록과 같습니다. 보드 전 검사에는 `tools/inv6g_mockcheck.py` 한 줄이 늘었습니다: 모든 own 행의 RTL 모의 판정이 PASS 인지, 대조군마다 불일치가 10 개 이상인지(진짜 행은 0), 행과 대조군의 수가 `replay/expected_counts.tsv` 와 같은지 봅니다.
+
+`inv_w2`(앞선 차례의 느린 프로토콜, 비트 하나가 800 ns 이상)의 6 행은 첫 실행에 없던 것이고, 같은 묶음에 더했습니다.
+
+## 1. 무엇을, 무엇으로
+
+- 대상: `<work>/07_WT/inv6`(`inv_w2` 는 `07_WT/inv5`)의 프로토콜 가운데 지어낸 프로토콜 판정(`judge/result.txt` 의 `INVENTED_CHECK <id> PASS`)을 통과한 것의 펌웨어(`f/firmware/<id>.pe`, 있으면 `<id>_core1.pe`)입니다. 판정 기록(`judge/firmware.sha256`)과 sha256 이 같은 펌웨어만 씁니다. 시험은 얼린 시험 `frozen/test_<id>.py` 의 `cocotb.test` 함수 하나가 한 행이고, 얼린 파일은 모두 `SHA256SUMS_frozen_<id>`(도장 `.ots` 있음)와 sha256 이 같습니다(`tools/inv5_stage.py`).
+- 기대값: 트리 e2efae78(`inv5_base` 와 src·`test/tb.v` 가 같음)의 시험대와 kit 의 `node.py`·`wires.py` 에 그 프로토콜의 얼린 시험과 펌웨어를 넣고, 비트와 같은 `-DSYNTHESIS` 를 더해 돌린 Icarus 11.0·cocotb 2.0.1 시뮬레이션(`tools/sim_inv5.sh`, 시험 하나씩, 그 시험이 이름으로 한 번 돌아 PASS 한 것만). 재생표, 창 계획, 기대값, 음성은 남은 펌웨어 재생·sigrok 목록 재생과 같은 도구와 규칙(`tools/pipe_rest.sh`, `tools/inv5_prepare.sh`)입니다.
+- 비트: md5 8ead829630165cd6dbc4a3b185615acc(`BIT_MD5`), 앞선 재생과 같음.
+- 실행기: `../board_sg` 의 `run_board_sg.sh`, `run_replay_sg_y03.sh` 사본입니다. 다른 점은 폴더, 행 표 이름, 등록 파일 이름, 증거 폴더 이름(`board_inv5_v4_<md5 8>_<시각>`), 보드 전 검사에 이름 대조(`tools/inv5_namecheck.py`) 한 줄, 그리고 행 실행기에서 무장 재시도마다 창 기록을 먼저 비우는 한 줄입니다(board_sg 2 차 실행의 NOTRUN 원인, `../stage/why_not_pass_sg.md`). 차이 전부: `runner_diff_board.txt`, `runner_diff_replay.txt`.
+
+| 프로토콜 | 펌웨어 sha256 | 행 수 |
+|---|---|---|
+| `inv_f2` | inv_f2.pe=a80021e2b39c393e20d8bf8431cfc6af49a1ef200849e7b47b9dbb287323872b | 7 |
+| `inv_f4` | inv_f4.pe=b8ad2e065818fadcdea700cb23eb2b7a74f33f35286054c772d9956a0cfadef6 | 12 |
+| `inv_fm` | inv_fm.pe=814780a221080b8f163674b946ba7ae3c31378454f18417aec991bbe1d460a67 | 9 |
+| `inv_fp` | inv_fp.pe=3b7234b118069c83aeaedb63ae888371624e05b33a067258eb49aababc36da31<br>inv_fp_core1.pe=04049562339d6ba7aa973988f49e5386dddcc50c13fa26abffbf221fde6b917e | 3 |
+| `inv_fs` | inv_fs.pe=f945c2ac8d473a8d735fb87af53f2f028183dc3ce1293bb0232ae17fed3bd5d0<br>inv_fs_core1.pe=ed25194e3d01178786c775e4dfd5af6c6012361c6975b055744f078d32d5e9f6 | 8 |
+| `inv_w2` | inv_w2.pe=454a58974236c49c4f214d73b5fd0595a495504d700ce029dd35998873e8ce99 | 6 |
+
+## 2. 규칙
+
+sigrok 목록 재생과 같습니다(`tools/judge_board_newfw.py`, 바이트 그대로). 한 실행 PASS 는 055·000 PASS, own 행 모두 BOARD_OWN_JUDGE:PASS(불일치 0, 상태 98 % 이상), 기대값 음성 모두 FAIL, 입력 대조군 모두 CONTROL_OK(`phase.json` 의 예측과 4 clock 안), INVALID 0. 전체 PASS 는 이어진 두 실행 모두 PASS. 첫 실행이 PASS 가 아니면 둘째를 하지 않습니다. 도구 오류(ILA 무장, 케이블, cs_server)로 INCOMPLETE 이면 전체를 한 번 더 하고, 두 번째도 INCOMPLETE 이면 멈춥니다. 행에 드는 조건도 같습니다: 시뮬레이션 PASS, RTL 재생 SAME, 모의 판정 PASS, 기대값 음성 FAIL, 입력 음성 FAIL, 재생표 262,144 행 이하, 그리고 시뮬레이션에서 칩과 시험 쪽이 같은 핀을 동시에 다른 값으로 모는 clock 이 0(이 시험대는 그때 칩의 값을 보이지만 재생은 그것을 재현하지 못함). 두 쪽이 같은 값으로 함께 모는 clock 은 행에서 빼지 않고(앞선 등록과 같음) 3 절의 겹침 열에 적습니다. 입력 대조군은 행마다 첫 적재의 1 bit 를 바꾼 판(시도 0)을 먼저 만들고, 그 판이 시뮬레이션에서 출력 차이를 내지 못하면 첫 적재의 명령어 0~3 을 반전한 판(시도 1)을 씁니다(`tools/make_negs_rest.py` 의 NEG_TRY 0, 1). 이 범위는 지휘가 정했고, 정한 때는 2026-12-26 09:42(지휘가 알린 시각), 펌웨어가 아직 하나도 없을 때입니다. 어느 행의 결과를 보고 넓힌 것이 아닙니다. 3 절의 시도 열이 행마다 쓴 판입니다. 행 표의 이름은 등록 전에 창 계획·재생표·보드 표·기대값·예측·파이프 기록·시험 목록의 이름과 대조했고(`log/namecheck.txt`), 보드 실행 전에 다시 대조합니다.
+
+## 3. 행 `replay/inv5_rows.tsv`
+
+own 45 행, 입력 대조군 45 개, 대조 055·000. 한 실행은 행 92 개, 창 128 개입니다.
+
+| 행 | 시험 | 펌웨어 | clock 수 | 재생표 행 수 | 창 | 입력 대조군의 예측 첫 불일치 clock(시도) | 겹침 |
+|---|---|---|---|---|---|---|---|
+| `i5_inv_f4_power_on` | `power_on` | inv_f4.pe | 66781 | 9709 | 1 | 36784 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_f4_both_examples` | `both_examples` | inv_f4.pe | 106810 | 13589 | 1 | 36784 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_f4_lengths` | `lengths` | inv_f4.pe | 157760 | 22399 | 1 | 36784 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_f4_no_answer` | `no_answer` | inv_f4.pe | 85730 | 11682 | 1 | 36784 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_f4_answer_breaks_off` | `answer_breaks_off` | inv_f4.pe | 84680 | 11592 | 1 | 36784 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_f4_late_answer` | `late_answer` | inv_f4.pe | 80890 | 11061 | 1 | 36784 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_f4_other_s_or_kind` | `other_s_or_kind` | inv_f4.pe | 104670 | 14167 | 1 | 36784 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_f4_random_frames` | `random_frames` | inv_f4.pe | 265260 | 37948 | 1 | 36784 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_f4_count_of_time` | `count_of_time` | inv_f4.pe | 286920 | 33823 | 1 | 36784 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_f4_count_carries` | `count_carries` | inv_f4.pe | 127208 | 10239 | 1 | 36784 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_fm_one_wrong_bit_anywhere` | `one_wrong_bit_anywhere` | inv_fm.pe | 179050 | 27713 | 1 | 42540 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_fm_command_that_stops` | `command_that_stops` | inv_fm.pe | 352550 | 41493 | 1 | 42540 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_fm_slow_computer` | `slow_computer` | inv_fm.pe | 202865 | 19312 | 1 | 42540 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_fm_random_traffic` | `random_traffic` | inv_fm.pe | 158119 | 21289 | 1 | 42540 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_f2_example_1` | `example_1` | inv_f2.pe | 139560 | 20295 | 1 | 98326 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_f2_example_2` | `example_2` | inv_f2.pe | 278810 | 35713 | 1 | 98326 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_f2_addresses` | `addresses` | inv_f2.pe | 428060 | 54318 | 2 | 98326 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_f2_long_frames` | `long_frames` | inv_f2.pe | 304970 | 40041 | 1 | 98326 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_fp_slow_computer_and_restarts` | `slow_computer_and_restarts` | inv_fp.pe | 231109 | 27919 | 1 | 87606 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_fs_wrong_payloads` | `wrong_payloads` | inv_fs.pe | 367210 | 53169 | 1 | 132993 (try 0) | overlap 0 differ 0 bits {} |
+| `i5_inv_fs_partner_missing` | `partner_missing` | inv_fs.pe | 394980 | 48548 | 1 | 132993 (try 0) | overlap 0 differ 0 bits {} |
+| `i5_inv_f4_report_times` | `report_times` | inv_f4.pe | 69216 | 9804 | 1 | 36784 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_f4_slow_computer` | `slow_computer` | inv_f4.pe | 326998 | 19276 | 1 | 36784 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_fm_example_1_data_exchange` | `example_1_data_exchange` | inv_fm.pe | 60720 | 8804 | 1 | 42540 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_fm_example_2_sign_of_life` | `example_2_sign_of_life` | inv_fm.pe | 100880 | 13011 | 1 | 42540 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_fm_every_length_and_every_delay` | `every_length_and_every_delay` | inv_fm.pe | 309810 | 46629 | 1 | 42540 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_fm_every_kind_of_wrong_frame` | `every_kind_of_wrong_frame` | inv_fm.pe | 137230 | 20742 | 1 | 42540 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_fm_missing_partner` | `missing_partner` | inv_fm.pe | 832864 | 84062 | 2 | 42540 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_f2_cut_frames` | `cut_frames` | inv_f2.pe | 324740 | 45239 | 1 | 98326 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_f2_checks_and_kinds` | `checks_and_kinds` | inv_f2.pe | 327840 | 43149 | 1 | 98326 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_f2_slow_computer` | `slow_computer` | inv_f2.pe | 310334 | 28019 | 1 | 98326 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_fp_examples` | `examples` | inv_fp.pe | 203080 | 27228 | 1 | 126385 (try 0) | overlap 0 differ 0 bits {} |
+| `i5_inv_fp_eight_equal_bits_missing_end` | `eight_equal_bits_missing_end` | inv_fp.pe | 346580 | 45285 | 1 | 139933 (try 0) | overlap 0 differ 0 bits {} |
+| `i5_inv_fs_examples_of_the_text` | `examples_of_the_text` | inv_fs.pe | 475450 | 57601 | 2 | 157993 (try 0) | overlap 0 differ 0 bits {} |
+| `i5_inv_fs_payloads_both_ways` | `payloads_both_ways` | inv_fs.pe | 236800 | 31785 | 1 | 132943 (try 0) | overlap 0 differ 0 bits {} |
+| `i5_inv_fs_wrong_headers` | `wrong_headers` | inv_fs.pe | 333850 | 47073 | 1 | 132993 (try 0) | overlap 0 differ 0 bits {} |
+| `i5_inv_fs_missing_end` | `missing_end` | inv_fs.pe | 267850 | 35179 | 1 | 133243 (try 0) | overlap 0 differ 0 bits {} |
+| `i5_inv_fs_given_up` | `given_up` | inv_fs.pe | 503370 | 62083 | 2 | 133243 (try 0) | overlap 0 differ 0 bits {} |
+| `i5_inv_fs_slow_computer` | `slow_computer` | inv_fs.pe | 256959 | 31330 | 1 | 132993 (try 0) | overlap 0 differ 0 bits {} |
+| `i5_inv_w2_examples` | `test_examples` | inv_w2.pe | 1229760 | 140200 | 3 | 584911 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_w2_loads_and_wrong_commands` | `test_loads_and_wrong_commands` | inv_w2.pe | 650480 | 89709 | 2 | 598315 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_w2_counts_and_shifted_changes` | `test_counts_and_shifted_changes` | inv_w2.pe | 1427010 | 163960 | 4 | 599007 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_w2_wrong_check_and_kind` | `test_wrong_check_and_kind` | inv_w2.pe | 1630230 | 184799 | 4 | 840140 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_w2_too_long` | `test_too_long` | inv_w2.pe | 1713870 | 195607 | 4 | 865235 (try 1) | overlap 0 differ 0 bits {} |
+| `i5_inv_w2_slow_and_early_computer` | `test_slow_and_early_computer` | inv_w2.pe | 1179179 | 121130 | 3 | 598819 (try 1) | overlap 0 differ 0 bits {} |
+
+## 4. 들지 않은 프로토콜·시험과 까닭
+
+| 프로토콜 | 시험 | 까닭 |
+|---|---|---|
+| `inv_fp` | wrong_kind | the RTL replay of the table differs from the simulation: the player gives inputs at the rising clock edge only, the test changes a line in the second half of a clock, and the Protocol Block samples on both edges (with half-clock inputs the replay gives the same outputs) |
+| `inv_fp` | wrong_start_word | the RTL replay of the table differs from the simulation: the player gives inputs at the rising clock edge only, the test changes a line in the second half of a clock, and the Protocol Block samples on both edges (with half-clock inputs the replay gives the same outputs) |
+| `inv_f2` | silence | the RTL replay of the table differs from the simulation: the player gives inputs at the rising clock edge only, the test changes a line in the second half of a clock, and the Protocol Block samples on both edges (with half-clock inputs the replay gives the same outputs) |
+| `inv_fp` | copies_loads_restart | the RTL replay of the table differs from the simulation: the player gives inputs at the rising clock edge only, the test changes a line in the second half of a clock, and the Protocol Block samples on both edges (with half-clock inputs the replay gives the same outputs) |
+| `inv_fp` | wrong_header_check | the RTL replay of the table differs from the simulation: the player gives inputs at the rising clock edge only, the test changes a line in the second half of a clock, and the Protocol Block samples on both edges (with half-clock inputs the replay gives the same outputs) |
+| `inv_fp` | wrong_payload_check | the RTL replay of the table differs from the simulation: the player gives inputs at the rising clock edge only, the test changes a line in the second half of a clock, and the Protocol Block samples on both edges (with half-clock inputs the replay gives the same outputs) |
+| `inv_fp` | equal_wires | the RTL replay of the table differs from the simulation: the player gives inputs at the rising clock edge only, the test changes a line in the second half of a clock, and the Protocol Block samples on both edges (with half-clock inputs the replay gives the same outputs) |
+| `inv_w2` | test_random | table longer than the player: 493006 rows (pipeline stopped by hand at 19:07, the rows of its PLAY step) |
+| `inv_w2` | test_wrong_length_and_low_end | table longer than the player: 356197 rows (pipeline stopped by hand at 19:07, the rows of its PLAY step) |
+
+## 5. 실행과 시간
+
+```
+cd J/GATE/v3v4_20261222/board_rest_v4_20261225/board_inv6g
+PRECHECK_ONLY=1 bash run_board_inv5.sh      # 보드에 닿지 않음
+bash run_board_inv5.sh
+```
+
+첫 실행은 창 88 개에 60 분이었으므로, 한 실행 87 분 안팎, 두 실행 177 분 안팎으로 어림합니다. 시작 조건과 정지 조건은 앞선 재생과 같습니다.
+
+## 6. 예측과 볼 수 없는 것
+
+두 실행 모두 PASS, 입력 대조군의 첫 불일치는 캡처의 주기 표본 위상에서 `phase.json` 이 주는 값과 4 clock 안(3 절의 값은 모의 캡처의 위상에서 나온 것입니다). FPGA 에뮬레이션이고 입력은 시뮬레이션의 재생이며, 기대값은 RTL 시뮬레이션에서 나왔습니다. 프로토콜 규격과 그 판정은 지어낸 프로토콜 시험의 몫이고, 이 시험은 합격한 펌웨어가 칩의 FPGA 에서도 시뮬레이션과 같은 출력을 내는지를 봅니다.

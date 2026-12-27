@@ -13668,7 +13668,7 @@ entries:
         regex: '(\d+) of 477 planted errors caught, and the one intact case passes'
 
   - id: 'ots_proofs'
-    value: 297
+    value: 298
     unit: 'files'
     what: 'different files stamped by the OpenTimestamps proofs (*.ots) of the tree, without the upgraded copies of evidence/ots_verify_20261210 and evidence/ots_verify_20261227; a copy of a file with its proof counts once'
     rtl: 'none (time evidence)'
@@ -15334,16 +15334,33 @@ entries:
       - file: 'docs/overview.md'
         regex: 'may change at the same (\d+) positions'
 
+  - id: 'invented_fast_board_same'
+    value: 39
+    unit: 'tests'
+    what: 'frozen tests of the five faster protocols that did not exist whose recorded inputs, played into the v4 replayer bit 8ead8296, gave the outputs of their simulation in both runs of the second registration'
+    rtl: 'v4, src/ 8c316b21 (FPGA emulation)'
+    source: ['evidence/board_fast_second_8ead8296_20261227/tests.tsv']
+    derive:
+      kind: 'count_regex'
+      files: ['evidence/board_fast_second_8ead8296_20261227/tests.tsv']
+      regex: '^inv_f[24mps]\t.*\tsame\t'
+    evidence_status: derived
+    mentions:
+      - file: 'docs/submission.md'
+        regex: 'tests of the five faster ones, (\d+) gave the simulated outputs in two runs'
+      - file: 'heldout/invented_fast/README.md'
+        regex: 'All (\d+) gave the outputs of their simulation, in two runs'
+
   - id: 'invented_board_same'
-    value: 115
+    value: 121
     unit: 'tests'
     what: 'frozen tests of the twelve protocols that did not exist whose recorded inputs, played into the v4 replayer bit 8ead8296, gave the outputs of their simulation in both runs'
     rtl: 'v4, src/ 8c316b21 (FPGA emulation)'
-    source: ['evidence/board_invented_8ead8296_20261227/tests.tsv']
+    source: ['evidence/board_invented_8ead8296_20261227/tests.tsv', 'evidence/board_fast_second_8ead8296_20261227/tests.tsv']
     derive:
       kind: 'count_regex'
-      files: ['evidence/board_invented_8ead8296_20261227/tests.tsv']
-      regex: '\tsame\t'
+      files: ['evidence/board_invented_8ead8296_20261227/tests.tsv', 'evidence/board_fast_second_8ead8296_20261227/tests.tsv']
+      regex: '^inv_(?!f[24mps]\t).*\tsame\t'
     evidence_status: derived
     mentions:
       - file: 'docs/tour.md'
@@ -15465,7 +15482,7 @@ entries:
     evidence_status: derived
     mentions:
       - file: 'README.md'
-        regex: 'some of its waits longer\. ([\d,]+) exchanges'
+        regex: 'in ([\d,]+) exchanges the chip always did what the text says'
       - file: 'docs/writeup.md'
         regex: 'met on real wires: ([\d,]+) exchanges'
 
