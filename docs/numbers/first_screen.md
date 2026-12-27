@@ -17,7 +17,7 @@ States:
 | ledger mention (derived) | 115 |
 | marked | 132 |
 | not generated: ledger `in_repo` | 2 |
-| not generated: no ledger entry | 1261 |
+| not generated: no ledger entry | 1266 |
 
 | Where | Number | State | Ledger entry | Context |
 |---|---|---|---|---|
@@ -28,10 +28,9 @@ States:
 | `README.md:12` | 2 | not generated: no ledger entry |  |  clock, each changing from bit 1 to bit 2 at another moment. The time f |
 | `README.md:12` | 1 | not generated: no ledger entry |  | t. The time from the host's read of bit 1, the early end, to its read o |
 | `README.md:12` | 2 | not generated: no ledger entry |  | it 1, the early end, to its read of bit 2, the late end, is shaded and  |
-| `README.md:14` | 2,000 | not generated: no ledger entry |  |  when the clock falls, got every one of 2,000 reads wrong at an SPI clock o |
-| `README.md:14` | 3 | not generated: no ledger entry |  | of 2,000 reads wrong at an SPI clock of 3 MHz. Our best program without |
-| `README.md:14` | 5.0 | not generated: no ledger entry |  | out the search made its first errors at 5.0 MHz. After the search none wa |
-| `README.md:14` | 5.5 | not generated: no ledger entry |  |  After the search none was wrong, up to 5.5 MHz, the fastest clock that w |
+| `README.md:14` | 5.5 | not generated: no ledger entry |  | t for one SPI host at six clocks, up to 5.5 MHz. When the host read at th |
+| `README.md:14` | 12,000 | not generated: no ledger entry |  | er clock edge, the same setting got all 12,000 reads wrong. The program that |
+| `README.md:14` | 1,236,000 | not generated: no ledger entry |  | program that searches first got none of 1,236,000 wrong ([run] (evidence/board_s |
 | `README.md:18` | 31 | not generated: no ledger entry |  | lic random number choose protocols. All 31 pass their tests in simulatio |
 | `README.md:18` | 17 | not generated: no ledger entry |  |  in simulation, with new programs only; 17 of them had not existed befor |
 | `README.md:19` | 9,388 | not generated: no ledger entry |  |  secret until the chip had answered. In 9,388 trials, after one calibration |
@@ -82,11 +81,13 @@ States:
 | `README.md:62` | 928 | not generated: no ledger entry |  | e of its waits longer. 4,000 exchanges, 928 of them with a mistake made o |
 | `README.md:62` | 89 | not generated: no ledger entry |  | e nine that had not met a real partner: 89 of 90 passed at the first run |
 | `README.md:62` | 90 | not generated: no ledger entry |  |  that had not met a real partner: 89 of 90 passed at the first run, and  |
+| `README.md:62` | 23 | not generated: no ledger entry |  |  corrected, it passes too. They noticed 23 of 27 planted mistakes ([reco |
+| `README.md:62` | 27 | not generated: no ledger entry |  | cted, it passes too. They noticed 23 of 27 planted mistakes ([record] (ev |
 | `README.md:64` | 3.0 | not generated: no ledger entry |  |  carries the time since the last reset, 3.0 seconds, and a check.] (docs/b |
 | `README.md:68` | 30 | not generated: no ledger entry |  |  four wires each way and no clock, took 30 minutes and passes all ten te |
 | `README.md:68` | 99 | marked | `docs_protocol_pages` | 1_20261227/README.md)). Or look at our [99 protocol pages] (docs/protocol |
-| `README.md:70` | 28 | not generated: no ledger entry |  | is does not show.** We knew the list of 28 while we finished the circuit |
-| `README.md:70` | 12 | not generated: no ledger entry |  | f 28 while we finished the circuit. The 12 are slow: two changes are at  |
+| `README.md:70` | 28 | not generated: no ledger entry |  | is does not show.** We knew the list of 28 while we built much of the ci |
+| `README.md:70` | 12 | not generated: no ledger entry |  | hat changed] (docs/flexibility.md)). The 12 are slow: two changes are at  |
 | `README.md:70` | 200 | not generated: no ledger entry |  | e 12 are slow: two changes are at least 200 ns apart. Three of their prog |
 | `README.md:70` | 5.9 | not generated: no ledger entry |  |  the chip follows an SPI clock of up to 5.9 MHz and sends one of up to 25 |
 | `README.md:70` | 25 | not generated: no ledger entry |  | of up to 5.9 MHz and sends one of up to 25 MHz ([limits] (docs/overview.m |
@@ -142,12 +143,11 @@ States:
 | `README.md:114` | 100 | not generated: no ledger entry |  | 1.70 MHz, our ordinary program got 0 of 100 starts of OpenOCD right on th |
 | `README.md:114` | 100 | ledger mention (derived) | `dap_jfind_after` | rts of OpenOCD right on this board, and 100 of 100 after a search; a fixe |
 | `README.md:114` | 100 | not generated: no ledger entry |  | OpenOCD right on this board, and 100 of 100 after a search; a fixed earli |
-| `README.md:116` | 5.5 | not generated: no ledger entry |  | ow. It was right as an SPI device up to 5.5 MHz, the fastest clock that w |
+| `README.md:116` | 5.5 | not generated: no ledger entry |  | it. It was right as an SPI device up to 5.5 MHz, the fastest clock that w |
 | `README.md:116` | 2.25 | not generated: no ledger entry |  | the launcher made their first errors at 2.25, 4.5 and 5.0 MHz ([table] (doc |
 | `README.md:116` | 4.5 | not generated: no ledger entry |  | uncher made their first errors at 2.25, 4.5 and 5.0 MHz ([table] (docs/wri |
 | `README.md:116` | 5.0 | not generated: no ledger entry |  | ade their first errors at 2.25, 4.5 and 5.0 MHz ([table] (docs/writeup.md# |
 | `README.md:116` | 80 | not generated: no ledger entry |  |  speed: on our board one fixed setting, 80 ns before the clock falls, fi |
-| `README.md:116` | 80 | not generated: no ledger entry |  | at the other clock edge, the setting of 80 ns was wrong at every clock,  |
 | `README.md:122` | 1 | not generated: no ledger entry |  | d two harts. Four helpers have numbers. 1: a Protocol Block in each cor |
 | `README.md:122` | 1 | not generated: no ledger entry |  | col Block in each core, the one in core 1 a smaller copy. 2: the edge l |
 | `README.md:122` | 2 | not generated: no ledger entry |  | core, the one in core 1 a smaller copy. 2: the edge launcher and 4: the |
@@ -155,7 +155,7 @@ States:
 | `README.md:122` | 3 | not generated: no ledger entry |  |  capture memory, both at the pin logic. 3: the delay lines between the  |
 | `README.md:124` | 1 | not generated: no ledger entry |  | , which move a change in steps of about 1 ns, and the capture memory, w |
 | `README.md:124` | 512 | not generated: no ledger entry |  | , and the capture memory, which records 512 pin changes with their times. |
-| `README.md:124` | 20 | not generated: no ledger entry |  | and I2C; its answer was the same within 20 ns ([record] (evidence/board_s |
+| `README.md:124` | 20 | not generated: no ledger entry |  |  device; its answer was the same within 20 ns ([record] (evidence/board_s |
 | `README.md:128` | 50 | ledger mention (derived) | `clock_mhz` | inal layout: IHP sg13cmos5l, 8x4 tiles, 50 MHz ([full description] (docs/ |
 | `README.md:134` | 65,536 | not generated: no ledger entry |  | / What is proved? / Each of the 65,536 instruction words does what t |
 | `README.md:135` | 1,650 | marked | `mut5v4_valid` | ? / We changed the circuit at random in 1,650 ways, one at a time. The test |
@@ -178,22 +178,23 @@ States:
 | `README.md:148` | 550 | not generated: no ledger entry |  | - **Five of 550.** In eight hours, five of 55 |
 | `README.md:148` | 550 | not generated: no ledger entry |  | *Five of 550.** In eight hours, five of 550 test runs had lost or wrong U |
 | `README.md:148` | 550 | not generated: no ledger entry |  | he likely causes corrected, had none in 550, which can also be chance. Ou |
-| `README.md:155` | 48 | ledger mention (derived) | `demo_protocols` | ol-emulator/demo/program.html), or [see 48 protocols] (https://taehyun991 |
-| `README.md:175` | 10,000 | not generated: no ledger entry |  | (docs/claims.md); one of them opens the 10,000 secrets and counts the trials |
-| `README.md:179` | 50 | not generated: no ledger entry |  | A, shows the submitted version here, at 50 MHz and in the colors of the  |
-| `README.md:183` | 100 | not generated: no ledger entry |  | am waits for the clock edge and answers 100 ns after it. After 35 clocks  |
-| `README.md:183` | 35 | not generated: no ledger entry |  | edge and answers 100 ns after it. After 35 clocks the launcher has learn |
-| `README.md:183` | 20 | not generated: no ledger entry |  | itself, and now the answer comes within 20 ns. ![The Vivado window with |
-| `README.md:185` | 40 | not generated: no ledger entry |  | with a recording of one SPI transfer of 40 clocks: chip select, clock an |
-| `README.md:185` | 100 | not generated: no ledger entry |  | the first, the data of the chip changes 100 ns after the falling clock ed |
-| `README.md:185` | 20 | not generated: no ledger entry |  | In the second, near the end, it changes 20 ns after it.] (docs/board/viva |
-| `README.md:190` | 1 | not generated: no ledger entry |  | d width="50%" valign="top"><b>UART</b>, 1 Mbaud: the chip sends each by |
-| `README.md:190` | 417 | not generated: no ledger entry |  | td width="50%" valign="top"><b>I2C</b>, 417 kHz: the microcontroller read |
-| `README.md:191` | 65 | not generated: no ledger entry |  | >SD card</b>: the driver asks for block 65, and the chip answers: <code> |
-| `README.md:191` | 500 | not generated: no ledger entry |  | td width="50%" valign="top"><b>CAN</b>, 500 kbit/s: the chip acknowledges |
-| `README.md:192` | 538 | not generated: no ledger entry |  | td width="50%" valign="top"><b>SWD</b>, 538 kHz: ARM's probe program asks |
-| `README.md:192` | 1.1 | not generated: no ledger entry |  | d width="50%" valign="top"><b>JTAG</b>, 1.1 MHz: the same question over J |
-| `README.md:212` | 2.0 | not generated: no ledger entry |  | Apache License 2.0 ([`LICENSE`] (LICENSE)). [Thir |
+| `README.md:151` | 47,400 | not generated: no ledger entry |  | after a failed run.** The chip answered 47,400 page requests of curl, and Ch |
+| `README.md:156` | 48 | ledger mention (derived) | `demo_protocols` | ol-emulator/demo/program.html), or [see 48 protocols] (https://taehyun991 |
+| `README.md:177` | 10,000 | not generated: no ledger entry |  | (docs/claims.md); one of them opens the 10,000 secrets and counts the trials |
+| `README.md:181` | 50 | not generated: no ledger entry |  | A, shows the submitted version here, at 50 MHz and in the colors of the  |
+| `README.md:185` | 100 | not generated: no ledger entry |  | am waits for the clock edge and answers 100 ns after it. After 35 clocks  |
+| `README.md:185` | 35 | not generated: no ledger entry |  | edge and answers 100 ns after it. After 35 clocks the launcher has learn |
+| `README.md:185` | 20 | not generated: no ledger entry |  | itself, and now the answer comes within 20 ns. ![The Vivado window with |
+| `README.md:187` | 40 | not generated: no ledger entry |  | with a recording of one SPI transfer of 40 clocks: chip select, clock an |
+| `README.md:187` | 100 | not generated: no ledger entry |  | the first, the data of the chip changes 100 ns after the falling clock ed |
+| `README.md:187` | 20 | not generated: no ledger entry |  | In the second, near the end, it changes 20 ns after it.] (docs/board/viva |
+| `README.md:192` | 1 | not generated: no ledger entry |  | d width="50%" valign="top"><b>UART</b>, 1 Mbaud: the chip sends each by |
+| `README.md:192` | 417 | not generated: no ledger entry |  | td width="50%" valign="top"><b>I2C</b>, 417 kHz: the microcontroller read |
+| `README.md:193` | 65 | not generated: no ledger entry |  | >SD card</b>: the driver asks for block 65, and the chip answers: <code> |
+| `README.md:193` | 500 | not generated: no ledger entry |  | td width="50%" valign="top"><b>CAN</b>, 500 kbit/s: the chip acknowledges |
+| `README.md:194` | 538 | not generated: no ledger entry |  | td width="50%" valign="top"><b>SWD</b>, 538 kHz: ARM's probe program asks |
+| `README.md:194` | 1.1 | not generated: no ledger entry |  | d width="50%" valign="top"><b>JTAG</b>, 1.1 MHz: the same question over J |
+| `README.md:214` | 2.0 | not generated: no ledger entry |  | Apache License 2.0 ([`LICENSE`] (LICENSE)). [Thir |
 | `docs/tour.md:8` | 48 | ledger mention (derived) | `demo_protocols` | -emulator/demo/program.html)** / **[See 48 protocols] (https://taehyun991 |
 | `docs/tour.md:10` | 40 | not generated: no ledger entry |  |  threads), set or read eight pins every 40 ns. A protocol is a program t |
 | `docs/tour.md:11` | 14 | ledger mention (derived) | `heldout_drawn_r3_r4` | USB and 10BASE-T Ethernet. It also runs 14 that a public lottery picked  |
@@ -241,8 +242,8 @@ States:
 | `docs/tour.md:34` | 695 | not generated: no ledger entry |  | e 14 programs of the lottery have 81 to 695 instructions. What was drawn, |
 | `docs/tour.md:36` | 14 | not generated: no ledger entry |  | **Over real wires.** Five of the 14 also ran against an STM32G474 |
 | `docs/tour.md:36` | 1 | not generated: no ledger entry |  | , unchanged, on the other side; SeaTalk 1 and the PlayStation pad with  |
-| `docs/tour.md:38` | 5 | not generated: no ledger entry |  | does not show.** The other nine and the 5 ran in simulation only. Of th |
-| `docs/tour.md:38` | 12 | not generated: no ledger entry |  | nd the 5 ran in simulation only. Of the 12, eight also met a microcontro |
+| `docs/tour.md:38` | 5 | not generated: no ledger entry |  |  other nine ran in simulation only. The 5 were also played into the cir |
+| `docs/tour.md:38` | 12 | not generated: no ledger entry |  | hy] (#not-done-and-what-failed)). Of the 12, eight also met a microcontro |
 | `docs/tour.md:38` | 4,000 | not generated: no ledger entry |  | so met a microcontroller on real wires: 4,000 of 4,000 exchanges were right |
 | `docs/tour.md:38` | 4,000 | not generated: no ledger entry |  | microcontroller on real wires: 4,000 of 4,000 exchanges were right ([how] (b |
 | `docs/tour.md:38` | 115 | not generated: no ledger entry |  | not-exist-on-real-wires)). On the FPGA, 115 of the 130 tests of the 12 ga |
@@ -444,7 +445,7 @@ States:
 | `docs/tour.md:191` | 81 | ledger mention (derived) | `fin_utilization_pct` | it? / 8x4 Tiny Tapeout tiles at 50 MHz, 81 % of the area filled. Timing  |
 | `docs/tour.md:191` | 1.63 | not generated: no ledger entry |  | out each time. The smallest margins are 1.63 ns for setup and 0.078 ns for |
 | `docs/tour.md:191` | 0.078 | not generated: no ledger entry |  | llest margins are 1.63 ns for setup and 0.078 ns for hold / [official] (../e |
-| `docs/tour.md:192` | 294 | marked | `ots_proofs` | e plans written before the runs? / Yes. 294 files, among them the plans,  |
+| `docs/tour.md:192` | 297 | marked | `ots_proofs` | e plans written before the runs? / Yes. 297 files, among them the plans,  |
 | `docs/tour.md:200` | 55 | not generated: no ledger entry |  | In 55 settings of eleven protocols  |
 | `docs/tour.md:200` | 22 | not generated: no ledger entry |  | d no error, and all data were right. In 22 more runs something was wrong |
 | `docs/tour.md:202` | 8.3 | not generated: no ledger entry |  | he same list then ran ten more times in 8.3 hours, each time with new dat |
@@ -468,13 +469,17 @@ States:
 | `docs/tour.md:216` | 8 | not generated: no ledger entry |  | - **The 8-hour run against the microcon |
 | `docs/tour.md:216` | 550 | not generated: no ledger entry |  | ainst the microcontroller failed.** All 550 test runs had to be right, an |
 | `docs/tour.md:216` | 550 | not generated: no ledger entry |  |  likely causes removed, passed: none of 550 test runs had an error ([reco |
-| `docs/tour.md:217` | 15 | not generated: no ledger entry |  | he layout missed its goal.** We planted 15 errors to test it. The proof  |
-| `docs/tour.md:217` | 12 | not generated: no ledger entry |  | d 15 errors to test it. The proof found 12 in its time limit, two short  |
-| `docs/tour.md:218` | 77 | not generated: no ledger entry |  | *A rule of ours was wrong.** One of the 77 rows of the run against the S |
-| `docs/tour.md:219` | 1.125 | not generated: no ledger entry |  | over our wires than in simulation.** At 1.125 MHz all was right. At 2.25 MH |
-| `docs/tour.md:219` | 2.25 | not generated: no ledger entry |  | ation.** At 1.125 MHz all was right. At 2.25 MHz the answers of the progra |
-| `docs/tour.md:219` | 4.5 | not generated: no ledger entry |  | Block was still right there, but not at 4.5 MHz ([wires] (board/README.md# |
-| `docs/tour.md:219` | 5.5 | not generated: no ledger entry |  | ght at every clock that we tried, up to 5.5 MHz ([table] (#what-the-found- |
+| `docs/tour.md:217` | 39 | not generated: no ledger entry |  | e faster made-up protocols failed.** Of 39 tests 37 gave the outputs of  |
+| `docs/tour.md:217` | 37 | not generated: no ledger entry |  | made-up protocols failed.** Of 39 tests 37 gave the outputs of their sim |
+| `docs/tour.md:217` | 8 | not generated: no ledger entry |  | s of their simulation, two did not, and 8 of 39 input controls missed t |
+| `docs/tour.md:217` | 39 | not generated: no ledger entry |  | their simulation, two did not, and 8 of 39 input controls missed their p |
+| `docs/tour.md:218` | 15 | not generated: no ledger entry |  | he layout missed its goal.** We planted 15 errors to test it. The proof  |
+| `docs/tour.md:218` | 12 | not generated: no ledger entry |  | d 15 errors to test it. The proof found 12 in its time limit, two short  |
+| `docs/tour.md:219` | 77 | not generated: no ledger entry |  | *A rule of ours was wrong.** One of the 77 rows of the run against the S |
+| `docs/tour.md:220` | 1.125 | not generated: no ledger entry |  | over our wires than in simulation.** At 1.125 MHz all was right. At 2.25 MH |
+| `docs/tour.md:220` | 2.25 | not generated: no ledger entry |  | ation.** At 1.125 MHz all was right. At 2.25 MHz the answers of the progra |
+| `docs/tour.md:220` | 4.5 | not generated: no ledger entry |  | Block was still right there, but not at 4.5 MHz ([wires] (board/README.md# |
+| `docs/tour.md:220` | 5.5 | not generated: no ledger entry |  | ght at every clock that we tried, up to 5.5 MHz ([table] (#what-the-found- |
 | `docs/overview.md:98` | 239 | not generated: no ledger entry |  | ` of v4) every run of this tree passes: 239 runs, 1,473 tests, 1,435 pass |
 | `docs/overview.md:98` | 1,473 | not generated: no ledger entry |  | very run of this tree passes: 239 runs, 1,473 tests, 1,435 pass, none fail, |
 | `docs/overview.md:98` | 1,435 | not generated: no ledger entry |  | his tree passes: 239 runs, 1,473 tests, 1,435 pass, none fail, 38 skipped,  |

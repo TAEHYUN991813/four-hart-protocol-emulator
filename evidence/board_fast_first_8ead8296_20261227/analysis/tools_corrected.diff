@@ -1,0 +1,47 @@
+--- ../../tools/own_replay_expect_e.py	2026-12-23 00:22:07.715550241 +0900
++++ tools/own_replay_expect_e.py	2026-12-27 19:09:09.470002742 +0900
+@@ -54,7 +54,7 @@
+ steps = []
+ for tt, s in ev:
+     q = (tt - t0) / per
+-    k = round(q) if abs(q - round(q)) <= 0.01 else int(q // 1)  # ADD9e 3: on-grid -> that clock, between edges (host) -> floor, as the player applies it
++    k = round(q) if abs(q - round(q)) <= 1e-6 else int(q // 1)  # inv6g 12-27: the tolerance was 0.01, so an input less than 0.2 ns before an edge went one clock later than in the replay table. ADD9e 3: on-grid -> that clock, between edges (host) -> floor, as the player applies it
+     st = "%04x" % s
+     if steps and steps[-1][0] == k:
+         steps[-1][1] = st
+--- ../../tools/tb_replay_board.v	2026-12-23 00:22:07.715550241 +0900
++++ tools/tb_replay_board.v	2026-12-27 19:09:09.474002667 +0900
+@@ -1,3 +1,4 @@
++// inv6g(sub2 12-27): 두 쪽이 한 핀을 몰면 보드 핀 모형처럼 AND 를 내는 판
+ // ADD14c 보드 재생기 모형 벤치(tb_replay.v 사본): 표 시각은 재생기 클럭(0 행 = 0), 칩 리셋은 0 행 뒤 3 클럭(crst_sr 3 단)에 풀림
+ `default_nettype none
+ `timescale 1ns / 1ps
+@@ -7,7 +8,7 @@
+   reg [7:0] ui_in = 8'h02, ext_oe_m = 8'h00, ext_out_m = 8'h00;
+   wire [7:0] uo_out, uio_out, uio_oe;
+   // same bus as test/tb.v: the chip where uio_oe, else the bench where ext_oe_m, else pull-up
+-  wire [7:0] bus = (uio_out & uio_oe) | (ext_out_m & ext_oe_m & ~uio_oe) | (~uio_oe & ~ext_oe_m);
++  wire [7:0] bus = (uio_out | ~uio_oe) & (ext_out_m | ~ext_oe_m);
+   tt_um_taehyun9999_protocol_emulator user_project (
+       .ui_in(ui_in), .uo_out(uo_out), .uio_in(bus), .uio_out(uio_out), .uio_oe(uio_oe),
+       .ena(1'b1), .clk(clk), .rst_n(rst_n));
+--- ../../tools/mock_capture.py	2026-12-23 03:08:51.536480628 +0900
++++ tools/mock_capture.py	2026-12-27 19:09:09.474002667 +0900
+@@ -29,7 +29,7 @@
+ os.remove(log)
+ rows = {t + 1: r for t, *r in tab}
+ last_t = tab[-1][0] + 1
+-BASE = 0x1C0000A0                          # ila_ts at t_now = 0
++BASE = int(os.environ.get("MOCK_BASE", "1C0000A0"), 16)                          # ila_ts at t_now = 0
+ smp, ui, dv, en, uo, uio, oe, prev, fight = [], 0x82, 0, 0, 0, 0, 0, None, 0
+ hbs = {t for t in range(-30000, end + 4) if (BASE + t) & 0x1FFF == 0x1000}
+ for t in sorted(set(rows) | set(ev) | hbs | {-20000, 0}):
+@@ -39,7 +39,7 @@
+         ui, dv, en = rows[t]
+     if t in ev:
+         uo, uio, oe = ev[t]
+-    bus = (uio & oe) | (dv & en & ~oe & 255) | (~oe & ~en & 255)
++    bus = (uio | ~oe) & (dv | ~en) & 255
+     s = (ui, uo, oe, bus)
+     fight += bool(oe & en & (uio ^ dv))    # chip and player drive one pin to different levels (the bench gives the chip, the board an AND)
+     if s != prev or t in hbs:

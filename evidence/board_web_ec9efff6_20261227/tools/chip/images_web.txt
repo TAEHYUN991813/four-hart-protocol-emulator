@@ -1,0 +1,27 @@
+656cf9ea765b2f140fedbd2389bf15b0acedec53b6e76266bf8dfe3b042992eb  web.pe
+3fea64cc800c2dc9fae0f5ca953eab6e09904e176fdb0a841e789a0ab538368c  page.html
+the answer to GET / has 460 bytes, 362 of them HTML; visit number at byte 377, pin at byte 403
+web           886 words  sha256 of the words 7f6dd8f71b757d265bb56445aaecb9821fb1134d3e912f158530d31218a1b52c  the program as it is
+bug_ack       888 words  sha256 of the words de2abbd97548790fb770de9e55d9c640bc665e75b299a0e8b5ab0ca31db414dc  the acknowledgment number of every answer is one too high (with the right checksum for it)
+             +        addi r0, 1
+             +        adc r1, r6
+bug_char      886 words  sha256 of the words c4ed9fe2346b3a905b1641c0a90dc1506eaeec8cf38dd68117b401e21f6e3e15  one character of the page is wrong, after its checksum has been made
+             +.equ WRONG, 0x33
+             -s2:     ldi r2, TXT             ; the page
+             +s2:     ldi r2, WRONG
+             +        ldi r0, '?'
+             +        stx r0, 3:[r2]
+             +        ldi r2, TXT             ; the page
+             -s9:     ldi r0, END
+             +s9:     ldi r2, WRONG
+             +        ldi r0, 'c'
+             +        stx r0, 3:[r2]
+             +        ldi r0, END
+bug_ipsum     886 words  sha256 of the words 5e247c4046497faea82689fbd76af013f2e25369d50af7e05bb427a8f95f01f5  the header checksum of every answer is wrong by one
+             +        addi r2, 1
+bug_nocheck   882 words  sha256 of the words 3fe115fa658b526fe77c7d66c39771146c4c4343e0c17d764d1b1d3e946b6871  the program does not look at the TCP checksum of the packets that it gets
+             -        and r0, r2
+             -        cmpi r0, 0xFF
+             -        jnz bad
+bug_tcpsum    887 words  sha256 of the words f4487d3e91b50a94feb47186bd40966a7d63bc95c47f55491a2188da0acd59fe  the TCP checksum of every answer is wrong by one
+             +        addi r2, 1

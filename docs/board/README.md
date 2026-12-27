@@ -19,7 +19,9 @@ Here the chip runs in an FPGA at its 50 MHz, joined to hardware that was not mad
 | [Two protocols that the chip only received](#two-protocols-that-the-chip-only-received) | the trace unit and the SAI audio unit of the STM32G474, which send | SWO and I2S, 14 settings: no error; in 7 control runs the error showed |
 | [Protocols from the lottery, and PS/2](#protocols-from-the-lottery-and-ps2) | the UART, SPI, timer and DMA units of the STM32G474, and public code run unchanged on it or on the PC | M-Bus, SeaTalk 1, DS1302, HDQ, PlayStation pad and PS/2: every row passed; every control noticed |
 | [Protocols that did not exist, on real wires](#protocols-that-did-not-exist-on-real-wires) | an STM32G474 with programs that other AI agents wrote from the text of each protocol, without seeing the chip's | eight of the 12 invented protocols: 4,000 of 4,000 exchanges right, 928 of them with a mistake made on purpose |
+| [Faster protocols that did not exist, replayed](#faster-protocols-that-did-not-exist-replayed) | nobody: the inputs are recorded from the simulation | first run **not passed**: 37 of 39 tests as simulated; the cause was in our tools |
 | [Finished parts of the FPGA board](#finished-parts-of-the-fpga-board) | an FTDI FT4232H USB serial converter and the PC's driver; an M24C08 EEPROM, an INA226 power monitor, a TCA6416A port expander and a TCA9548A I2C switch, read also by Linux | UART: PASS; I2C: PASS |
+| [A web page for Chrome](#a-web-page-for-chrome) | the network stack of Linux, ping, curl and Chrome on the PC, all unchanged, over the FPGA board's USB serial converter | PASS: 47,400 page requests of curl and 2,180 pings, none answered wrong; Chrome showed the page. An earlier registered run failed because of our script |
 | [The submitted version, seen in Vivado](#the-submitted-version-seen-in-vivado) | the SPI controller built into the Zynq chip, for the second screen | the circuit inside the FPGA with its timing, and the moment at which the edge launcher has learned a clock |
 | [Setups and screens of earlier versions](#setups-and-screens-of-earlier-versions) | a PC over USB, a KD240 board over CAN, a PC network card over 10BASE-T, an STM32 over SWD and SPI | pictures of the wiring, and of the signals as the FPGA saw them |
 
@@ -338,6 +340,18 @@ Slowtail, one of the twelve, on real wires, recorded in Vivado. The microcontrol
 
 Evidence: [`evidence/board_invented_c16c4d8b_20261227`](../../evidence/board_invented_c16c4d8b_20261227/README.md).
 
+## Faster protocols that did not exist, replayed
+
+The [five faster protocols](../../heldout/invented_fast/README.md) have bits or clocks of 120 to 340 ns. The inputs that their tests give the chip in simulation were recorded and played into the submitted circuit in the FPGA, and the pins were compared with the simulation. No other device takes part, and nobody reacts to what the chip sends.
+
+**The first run did not pass.** 37 of 39 tests gave the outputs of their simulation. Two of `inv_fp` did not, and all 8 input controls of `inv_fs` missed their prediction. By the rule that we had registered, the second run was not made.
+
+- **The two tests.** Only the two wires that the test drives differed, by one clock, in four places. There the test changes a wire less than 0.2 ns before a clock edge. One of our tools rounded this moment down, another one up. An RTL simulation of the same inputs differs in the same places, and its pin changes are those of the board.
+- **The controls.** A control runs a program with an error put in on purpose. Here the error makes the chip drive a wire that the test drives too. The FPGA shows the AND of both; the bench for the prediction showed the value of the chip. With the AND in the bench, all 8 predictions are those of the board.
+- **We could have known.** One of our checks had found both tests before the run, and our script did not look at it.
+
+Seven more tests cannot be played this way: the replayer changes its outputs once per clock, and the Protocol Block samples twice ([record](../../evidence/board_fast_first_8ead8296_20261227/README.md)).
+
 ## Finished parts of the FPGA board
 
 The FPGA board carries parts that we did not make and cannot program. The submitted circuit (`src/` 8c316b21) ran at 50 MHz, in two bits, one for each test:
@@ -348,6 +362,33 @@ The FPGA board carries parts that we did not make and cannot program. The submit
 | M24C08 EEPROM, INA226, TCA6416A behind a TCA9548A switch | talked to them over I2C at settings of 100 and 400 kHz (the second is about 350 kHz with these rise times, by our model), between two readings of Linux | the readings of Linux before and after each window, and a list of allowed transfers | PASS: at 100 kHz 20 of 20 windows good; at 400 kHz 20 of 20 windows good, 40,960 EEPROM bytes read in all |
 
 On I2C the chip wrote only to the switch: the channel values 0x01 and 0x08 and the value that it had at the start. From the memory, the power meter and the port expander it only read, each time after sending the address of what it read. The contents of the EEPROM are not published, only their hash and counts. The UART and I2C lines pass level shifters on the board, so this says nothing about the chip's own pads ([evidence](../../evidence/board_parts_8c316b21_20261227/summary.md)).
+
+## A web page for Chrome
+
+![Chrome's window with the page from the chip: visit number and the level of a pin, with two links that set it. Below, five boxes from the browser to the chip: Chrome and Linux, not ours; a small script that frames packets, ours; a USB converter, not ours; this chip, the web server, ours.](web_page.png)
+
+A program of 886 words in one core speaks UART, SLIP, IPv4, ping, and as much TCP and HTTP as one page needs. The partner was Linux with ping, curl and Chrome, all unchanged. A small script of ours stood between Linux and the USB serial converter of the FPGA board. It adds and removes the SLIP frame, writes down every packet, and in two rows it turns single bits.
+
+**The run that failed.** It was registered, and 14 of 15 rows were right. In the row with turned bits the record holds no answer to one packet, the last one. Linux had sent this packet three times, because our script had turned a bit in the two copies before. The third copy came 0.6 seconds after the last curl had ended; our script sent it and ended before an answer could come. The chip counted the packet as right. With the same bytes the simulated chip answered, and the answer was missing from the record in 2 of 2 trials; with a corrected script it was there in 2 of 2. That the chip on the board answered is likely, not proved ([record](../../evidence/board_web_ec9efff6_20261227/README.md)).
+
+**The second registration.** The script was corrected and the plan got new seeds. The chip's program, the judge, the rules and the amounts stayed the same. All 15 rows passed ([record](../../evidence/board_web2_ec9efff6_20261227/README.md)):
+
+| Bit rate | Amount | What | Packets with a turned bit | Result |
+|---|---|---|---|---|
+| 921,600 | 1,090 pings | pings of many sizes, data drawn by the seed | 0 | PASS |
+| 3,000,000 | 1,090 pings | pings of many sizes, data drawn by the seed | 0 | PASS |
+| 921,600 | 6,000 page requests | one client, one page after the other | 0 | PASS |
+| 2,000,000 | 12,000 page requests | one client, one page after the other | 0 | PASS |
+| 3,000,000 | 15,000 page requests | one client, one page after the other | 0 | PASS |
+| 3,000,000 | 12,000 page requests | eight clients at the same time: the page, the pin to 1 and to 0, a page that is not there | 0 | PASS |
+| 3,000,000 | 2,400 page requests | four clients, some packets to the chip get one turned bit | 636 | PASS |
+| 921,600 | Chrome | Chrome: a window with the page, a click on the link that moves the pin, the text of the page | 0 | PASS |
+| 2,000,000 | Chrome | Chrome: a window with the page, a click on the link that moves the pin, the text of the page | 0 | PASS |
+| 3,000,000 | Chrome | Chrome: a window with the page, a click on the link that moves the pin, the text of the page | 0 | PASS |
+
+Every packet from the chip was compared with the expected one, byte for byte. 5 of 5 planted mistakes were noticed.
+
+**What this does not show.** It is not a full TCP: the chip never sends again by itself, and it closes after one answer. It is no test of Ethernet. The chip keeps no table of connections, and when many requests come at once it drops some, which Linux sends again. The pin that the page sets does not leave the FPGA in this build.
 
 ## The submitted version, seen in Vivado
 

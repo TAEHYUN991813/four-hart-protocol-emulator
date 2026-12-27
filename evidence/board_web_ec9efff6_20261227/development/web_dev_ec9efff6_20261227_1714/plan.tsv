@@ -1,0 +1,14 @@
+plan	name	key	rate	setting	flip	rto	limit	seed	kind	what
+dev	ping_921k	web	921600	36010646	-	-	120	d9064841	ping 2 0 217 7	pings of many sizes, data drawn by the seed
+dev	ping_3M	web	3000000	1002030e	-	-	120	5ff82530	ping 2 0 217 7	pings of many sizes, data drawn by the seed
+dev	pages_921k	web	921600	36010646	-	-	120	5d1fbdf6	pages 1 300 0	one client, one page after the other
+dev	pages_2M	web	2000000	1900011a	-	-	120	7fde7769	pages 1 300 0	one client, one page after the other
+dev	pages_3M	web	3000000	1002030e	-	-	120	4a2ae950	pages 1 500 0	one client, one page after the other
+dev	eight_3M	web	3000000	1002030e	-	-	120	fe5821d1	pages 8 40 1	eight clients at the same time: the page, the pin to 1 and to 0, a page that is not there
+dev	broken_3M	web	3000000	1002030e	16	-	120	f85f667e	pages 4 60 1	four clients, some packets to the chip get one turned bit
+dev	chrome_3M	web	3000000	1002030e	-	-	120	7542310d	chrome	Chrome: a window with the page, a click on the link that moves the pin, the text of the page
+dev	ctl_ipsum	bug_ipsum	3000000	1002030e	-	-	120	efe1b647	refuse 2	control: a planted mistake in the answers
+dev	ctl_tcpsum	bug_tcpsum	3000000	1002030e	-	-	120	cb1ab560	refuse 2	control: a planted mistake in the answers
+dev	ctl_ack	bug_ack	3000000	1002030e	-	-	120	adbf397f	refuse 2	control: a planted mistake in the answers
+dev	ctl_char	bug_char	3000000	1002030e	-	-	120	df1a51ad	refuse 2	control: a planted mistake in the answers
+dev	ctl_nocheck	bug_nocheck	3000000	1002030e	16	-	120	46bca76c	pages 4 30 0	control: a program that does not test the TCP checksum

@@ -34,6 +34,8 @@ The [round before this one](../invented/README.md) drew twelve protocols by a pu
 - **Tool**: the table is made by [`collect_fast.py`](collect_fast.py), a corrected copy of the registered `kit/collect6.py`; its first lines say what was corrected.
 <!-- /results -->
 
+**On the FPGA, first run: not passed.** The inputs of 39 of the 46 tests were played into an FPGA copy of the submitted circuit. In 37 the outputs were those of the simulation. Two tests of `inv_fp` differed, and all 8 input controls of `inv_fs` missed their prediction. Both came from our own preparation tools, not from the circuit: an RTL simulation of the same inputs shows the same differences, in the same places. One of our checks had found the two tests before the run, and our script did not look at it. The other 7 tests cannot be played this way, because the replayer changes its outputs once per clock and the Protocol Block samples twice ([what went wrong](../../evidence/board_fast_first_8ead8296_20261227/README.md)).
+
 ## Second tests
 
 A new agent wrote second tests for each of the five from the frozen text and the bench alone, without the first tests or the program; they were frozen and run once on the program as handed in.

@@ -1,0 +1,901 @@
+; 직렬선 하나로 작은 웹 페이지를 내주는 프로그램: UART, SLIP, IPv4, ICMP echo, 연결 표 없는 TCP, HTTP (hart 0 응답과 송신, hart 1 수신)
+; A web server for one serial line: SLIP (RFC 1055), IPv4, ping, and as much TCP and HTTP as one small page needs. One core, both harts.
+; P0 = TX, P1 = RX (8N1), P2 = the pin that the page can move. The computer at the other end is a normal host with a SLIP line.
+;
+; There is no table of connections. Every answer is made from the packet that asks for it:
+;   SYN                                  -> SYN+ACK. The chip's first sequence number is the client's own first one.
+;   data, and SEG.SEQ = SEG.ACK          -> the first data of a connection, the request: the whole page and FIN in one segment
+;   FIN without data, SEG.SEQ = SEG.ACK  -> FIN+ACK: the client closes and has asked for nothing
+;   any other data or FIN                -> ACK
+;   a segment for another port           -> RST, by the rules of RFC 9293, 3.10.7.1. SYN+ACK to port 80 -> RST
+;   ACK alone (to any port), RST         -> nothing
+; If an answer is lost, the client sends its packet again and gets the answer again. A packet with a wrong checksum gets no answer.
+; The last 32 requests that were counted are kept (by sequence number), so a request that comes again gets its old visit number.
+;
+; Hart 1 takes the bytes from the line. It adds up every packet and keeps its first 47 bytes (ICMP: all of it, at most 245) in a ring of
+; 256 bytes. Hart 0 takes the packets from the ring, checks them and sends the answers.
+; Data memory (ld/st addresses). The host writes the settings and zeros before the start, and the text of the page once into the FIFO:
+.equ BN, 0x00           ; setting: clocks a bit, whole part (at most 177: 283,000 bit/s and faster)
+.equ BK, 0x01           ; setting: clocks a bit, fraction BK / BM
+.equ BM, 0x02
+.equ B1, 0x03           ; setting: clocks from the start edge to the first look at the line: 1.5 bits - 11
+.equ READY, 0x04        ; 1: the page is in, the line is served
+.equ WP, 0x05           ; the ring: where the next packet begins
+.equ RP, 0x06           ; the ring: the oldest packet that is still needed
+.equ HEAD, 0x07         ; hart 1: begin of the packet that comes in, NEXT its end so far
+.equ NEXT, 0x08
+.equ LIM, 0x09          ; hart 1: how many bytes to keep
+.equ LENH, 0x0A         ; hart 1: length above 255, in units of 128
+.equ CDROP, 0x0B        ; packets for which there was no room (counters: low byte first)
+.equ CGOOD, 0x0D        ; packets with right checksums, ICMP or TCP
+.equ CBAD, 0x0F         ; packets with a wrong checksum or a wrong length
+.equ CSKIP, 0x11        ; packets of another kind, or for another address
+.equ LP, 0x13           ; the next place in the list of requests
+.equ IP, 0x14           ; setting: the chip's address, 4 bytes
+.equ SH, 0x18           ; sum over the whole packet
+.equ SL, 0x19
+.equ LH, 0x1A           ; its length
+.equ LL, 0x1B
+.equ RE, 0x1C           ; its end in the ring
+.equ PK, 0x1D           ; what follows the headers of the answer: 0 nothing, 1 the page, 2 "404", 3 the data of the ping
+.equ DH, 0x1E           ; bytes of data in the segment
+.equ DL, 0x1F
+.equ BUF, 0x20          ; the first 47 bytes of the packet; the headers of the answer are made in the same place
+.equ HE, 0x50           ; end of these headers
+.equ ACKL, 0x51         ; hart 1: 40 as long as the packet can be an ACK without data, else 0
+.equ T404, 0xA0         ; setting: the text of the 404 answer, 64 bytes (page 0 from 0x20 on)
+.equ DIG, 0xE0          ; the number of visits, 6 digits (ASCII)
+.equ DIGB, 0xDF         ; the place before them
+.equ PINC, 0xE6         ; the level of P2 as a digit
+.equ LN, 0xE7           ; how many of the last requests are in the list, at most 32
+; Memory that only the program reaches (ldx/stx): page 0 from 0x80 on = the 32 requests, page 1 = the ring, page 2 from TXT on and page 3 = the page
+.equ TXT, 0x34          ; the text of the page begins in page 2 here
+.equ TXE, 0x00          ; and ends in page 3 before this (0: at the end of the page)
+.equ TLENH, 0x01        ; its length, 460
+.equ TLENL, 0xCC
+.equ DP, 0xAD           ; the place of the visit number in page 3
+.equ PP, 0xC7           ; the place of the level of P2
+.equ DB0, 0x2F          ; the character before '0' and the one after '9'
+.equ DB9, 0x3A
+.equ TX, 0
+.equ RX, 1
+.equ PIN, 2
+.equ END, 0xC0          ; SLIP
+.equ ESC, 0xDB
+.equ KEEP, 47           ; bytes kept of a packet
+.equ KEEPI, 250         ; of an ICMP packet
+
+; ================= hart 0: answers
+; r5 clocks a bit, r6 0. The rest is free, but r0 r1 r7 belong to the sender (txe)
+        high TX
+        low PIN
+        ldi r6, 0
+        ld r7, BK
+        tfk r6, r7
+        ld r7, BM
+        tfm r6, r7
+        ld r5, BN
+        ldi r1, TXT             ; the text of the page, once, from the host
+i1:     rxb r0
+        stx r0, 2:[r1]
+        addi r1, 1
+        jnc i1
+i2:     rxb r0
+        stx r0, 3:[r1]
+        addi r1, 1
+        cmpi r1, TXE
+        jnz i2
+        ldi r7, 0x80
+        st r7, LP
+        ldi r7, 1
+        st r7, READY
+        jmp main
+
+skip:   ldi r3, CSKIP
+        jmp cnt
+bad:    ldi r3, CBAD
+cnt:    call count
+done:   ld r7, RE               ; the place in the ring is free again
+        st r7, RP
+main:   ld r2, RP
+        ld r7, WP
+        cmp r2, r7
+        jz main
+; a packet: its sum, its length, its end in the ring
+        ldx r0, 1:[r2]
+        addi r2, 1
+        ldx r1, 1:[r2]
+        addi r2, 1
+        ldx r3, 1:[r2]
+        addi r2, 1
+        ldx r4, 1:[r2]
+        addi r2, 1
+        shr r4                  ; units of 128: an odd one goes to the low byte (which is 128 or more then)
+        jnc m1
+        addi r3, 128
+        adc r4, r6
+m1:     st r4, LH
+        st r3, LL
+        shr r3                  ; an odd length: the halves of the sum have changed places
+        jnc m2
+        mov r7, r0
+        mov r0, r1
+        mov r1, r7
+m2:     st r0, SH
+        st r1, SL
+        ldx r4, 1:[r2]
+        addi r2, 1
+        st r4, RE
+        ldi r3, BUF             ; its first bytes, then zeros
+m3:     ldx r0, 1:[r2]
+        st r0, [r3]
+        addi r2, 1
+        addi r3, 1
+        cmp r2, r4
+        jz m4
+        cmpi r3, BUF+KEEP
+        jnz m3
+m4:     cmpi r3, BUF+KEEP
+        jz m5
+        st r6, [r3]
+        addi r3, 1
+        jmp m4
+; IPv4: header checksum, 20 bytes of header, length, no fragment, address
+m5:     ldi r0, 0
+        ldi r2, 0
+        ldi r3, BUF
+        ldi r1, 10
+        call sums
+        and r0, r2
+        cmpi r0, 0xFF
+        jnz bad
+        ld r0, BUF+0
+        cmpi r0, 0x45
+        jnz skip
+        ld r0, BUF+2
+        ld r7, LH
+        cmp r0, r7
+        jnz bad
+        ld r0, BUF+3
+        ld r7, LL
+        cmp r0, r7
+        jnz bad
+        ld r0, BUF+6
+        ldi r7, 0x3F
+        and r0, r7
+        ld r7, BUF+7
+        or r0, r7
+        jnz skip
+        ldi r1, 4
+        ldi r3, BUF+16
+        ldi r4, IP
+m6:     ld r0, [r3]
+        ld r7, [r4]
+        cmp r0, r7
+        jnz skip
+        addi r3, 1
+        addi r4, 1
+        djnz r1, m6
+        ld r0, BUF+9
+        cmpi r0, 6
+        jz tcp
+        cmpi r0, 1
+        jnz skip
+; ICMP: checksum, then an echo request becomes the reply
+        ld r0, SH
+        ld r7, SL
+        and r0, r7
+        cmpi r0, 0xFF
+        jnz bad
+        ld r0, LL
+        cmpi r0, 28
+        jc bad
+        ldi r3, CGOOD
+        call count
+        ld r0, BUF+20
+        cmpi r0, 8
+        jnz done
+        ld r0, BUF+21
+        cmpi r0, 0
+        jnz done
+        st r6, BUF+20
+        ld r0, BUF+22           ; 8 less in the type is 8 more in the checksum
+        ld r7, BUF+23
+        addi r0, 8
+        adc r7, r6
+        adc r0, r6
+        st r0, BUF+22
+        st r7, BUF+23
+        ldi r0, BUF+28
+        st r0, HE
+        ldi r0, 3
+        st r0, PK
+        jmp snd
+
+; one more in the counter [r3]
+count:  ld r7, [r3]
+        addi r7, 1
+        st r7, [r3]
+        jnc cn1
+        addi r3, 1
+        ld r7, [r3]
+        addi r7, 1
+        st r7, [r3]
+cn1:    ret
+
+; the header of the answer: addresses changed over, 64 hops, no fragments; then the sum over it in r0 r2
+iphd:   st r6, BUF+1
+        st r6, BUF+4
+        st r6, BUF+5
+        ldi r0, 0x40
+        st r0, BUF+6
+        st r6, BUF+7
+        st r0, BUF+8
+        st r6, BUF+10
+        st r6, BUF+11
+        ldi r1, 4
+        ldi r3, BUF+12
+        ldi r4, BUF+16
+ih1:    ld r0, [r3]
+        ld r7, [r4]
+        st r0, [r4]
+        st r7, [r3]
+        addi r3, 1
+        addi r4, 1
+        djnz r1, ih1
+        ldi r0, 0
+        ldi r2, 0
+        ldi r3, BUF
+        ldi r1, 10
+; adds r1 words from [r3] on to the sum r0 (high) r2 (low)
+sums:   ld r4, [r3]
+        addi r3, 1
+        ld r7, [r3]
+        addi r3, 1
+        add r2, r7
+        adc r0, r4
+        adc r2, r6
+        adc r0, r6
+        djnz r1, sums
+        ret
+
+; ---- sends the answer: END, the headers from BUF to HE, what follows, END
+snd:    call iphd
+        ldi r7, 0xFF
+        xor r0, r7
+        xor r2, r7
+        st r0, BUF+10
+        st r2, BUF+11
+        ldi r0, END
+        call txr
+        ldi r3, BUF
+        ld r4, HE
+s1:     ld r0, [r3]
+        call txe
+        addi r3, 1
+        cmp r3, r4
+        jnz s1
+        twait.f                 ; the stop bit is over. What follows may take longer than two bits, so the grid stops
+        tfn r6, r6
+        ld r7, PK
+        cmpi r7, 1
+        jc s9
+        jz s2
+        cmpi r7, 3
+        jz s4
+        st r6, PK               ; the text of the 404 answer
+        ldi r3, T404
+        ldi r4, T404+64
+        jmp s1
+s2:     ldi r2, TXT             ; the page
+s2a:    ldx r0, 2:[r2]
+        call txe
+        addi r2, 1
+        jnc s2a
+s3:     ldx r0, 3:[r2]
+        call txe
+        addi r2, 1
+        cmpi r2, TXE
+        jnz s3
+        jmp s9
+s4:     ld r2, RP               ; the data of the ping
+        addi r2, 5+28
+        ld r4, RE
+        cmp r2, r4
+        jz s9
+s5:     ldx r0, 1:[r2]
+        call txe
+        addi r2, 1
+        cmp r2, r4
+        jnz s5
+s9:     ldi r0, END
+        call txr
+        twait.f
+        tfn r6, r6
+        jmp done
+
+; one byte r0 with the escapes of SLIP (txr: as it is). Comes back in the stop bit
+txe:    cmpi r0, END
+        jz te1
+        cmpi r0, ESC
+        jz te2
+txr:    ldi r7, 0
+tx1:    twait.f                 ; the stop bit of the byte before is over (a stopped grid does not wait)
+        tfn r6, r5              ; every byte starts its own grid
+        low TX
+        ldi r1, 8
+tx2:    twait.f
+        shout.lsb r0, TX
+        djnz r1, tx2
+        cmpi r7, 0
+        jnz tx3
+        twait.f
+        high TX
+        ret
+tx3:    twait.f
+        high TX
+        mov r0, r7
+        jmp txr
+te1:    ldi r7, 0xDC
+        jmp te3
+te2:    ldi r7, 0xDD
+te3:    ldi r0, ESC
+        jmp tx1
+; ================= hart 1: takes packets from the line into the ring (page 1)
+; r0 the byte that comes in, r1 the byte before it, r2 r3 the sum (r2: the half that gets the next byte), r4 the next free place,
+; r5 bytes so far, r6 0, r7 for everything else. A look at the line every bit; between two looks at most six instructions.
+hart1:  ld r7, READY
+        cmpi r7, 0
+        jz hart1
+        ldi r6, 0
+        ld r7, BK
+        tfk r6, r7
+        ld r7, BM
+        tfm r6, r7
+        waitp RX, 1
+; the first byte of a packet. The line is at 1 here: it comes after an END, whose last bits are ones
+rf:     ld r7, B1
+        waitp RX, 0
+        ld r4, WP
+        tfn r6, r7
+        st r4, HEAD
+        ld r7, BN
+        twait.f
+        tfn r6, r7
+        shin.lsb r0, RX         ; bit 0
+        addi r4, 5              ; the head: sum (2), length (2), end of the record
+        ldi r2, 0
+        ldi r3, 0
+        ldi r5, 0
+        st r6, LENH
+        ldi r7, KEEP
+        twait.f
+        shin.lsb r0, RX         ; bit 1
+        st r7, LIM
+        ld r7, HEAD
+        st r7, NEXT
+        ldi r7, 40
+        st r7, ACKL
+        ldi r7, 5
+rf1:    twait.f
+        shin.lsb r0, RX         ; bits 2 to 6
+        djnz r7, rf1
+        jmp rend
+; any other byte
+rn:     waitp RX, 1
+        ld r7, B1
+        waitp RX, 0
+        mov r1, r0              ; the byte before: now there is time for it
+        tfn r6, r7
+        ld r7, BN
+        twait.f
+        tfn r6, r7
+        shin.lsb r0, RX         ; bit 0
+        add r2, r1
+        adc r3, r6
+        adc r2, r6
+        mov r7, r2
+        mov r2, r3
+        mov r3, r7
+        twait.f
+        shin.lsb r0, RX         ; bit 1
+        cmpi r5, 9
+        jnz rn1
+        cmpi r1, 1
+        jnz rn1
+        ldi r7, KEEPI           ; an ICMP packet is kept as a whole
+        st r7, LIM
+        st r6, ACKL
+rn1:    twait.f
+        shin.lsb r0, RX         ; bit 2
+        ld r7, LIM
+        cmp r5, r7
+        jnc rn4
+        stx r1, 1:[r4]
+        addi r4, 1
+        ld r7, RP
+        twait.f
+        shin.lsb r0, RX         ; bit 3
+        sub r7, r4
+        cmpi r7, 6
+        jc rfull
+rn2:    twait.f
+        shin.lsb r0, RX         ; bit 4
+        addi r5, 1
+        jc rn5
+        cmpi r5, 34
+        jnz rn3
+        cmpi r1, 0x10           ; the flags of a TCP packet: is it an ACK and nothing else?
+        jz rn3
+        st r6, ACKL
+rn3:    twait.f
+        shin.lsb r0, RX         ; bit 5
+        ld r7, HEAD             ; the head as it would be if this were the last byte
+        stx r2, 1:[r7]
+        addi r7, 1
+        stx r3, 1:[r7]
+        addi r7, 1
+        stx r5, 1:[r7]
+        twait.f
+        shin.lsb r0, RX         ; bit 6
+        addi r7, 1
+        ld r1, LENH
+        stx r1, 1:[r7]
+        addi r7, 1
+        stx r4, 1:[r7]
+        st r4, NEXT
+rend:   twait.f
+        shin.lsb r0, RX         ; bit 7
+        tfn r6, r6
+        cmpi r0, END
+        jz re
+        cmpi r0, ESC
+        jnz rn
+; the byte after an ESC
+        waitp RX, 1
+        ld r7, B1
+        waitp RX, 0
+        nop
+        tfn r6, r7
+        ld r7, BN
+        twait.f
+        tfn r6, r7
+        shin.lsb r0, RX
+        ldi r7, 7
+rx1:    twait.f
+        shin.lsb r0, RX
+        djnz r7, rx1
+        tfn r6, r6
+        cmpi r0, 0xDC
+        jz rx2
+        cmpi r0, 0xDD
+        jnz rn                  ; RFC 1055: anything else is kept as it is
+        ldi r0, ESC
+        jmp rn
+rx2:    ldi r0, END
+        jmp rn
+re:     ld r7, ACKL             ; an ACK without data needs no answer: forget it
+        cmp r5, r7
+        jz rf
+        ld r7, NEXT             ; the packet is complete: hart 0 may have it
+        st r7, WP
+        jmp rf
+rn5:    ld r7, LENH             ; 256: goes on with 128, so that a small number never comes again
+        addi r7, 1
+        st r7, LENH
+        ldi r5, 128
+        jmp rn3
+rn4:    st r6, LIM              ; from here on nothing is kept
+        twait.f
+        shin.lsb r0, RX         ; bit 3
+        jmp rn2
+; no room: the rest of the packet goes by
+rfull:  ld r7, CDROP
+        addi r7, 1
+        st r7, CDROP
+        twait.f
+        shin.lsb r0, RX         ; bit 4
+        ld r7, CDROP+1
+        adc r7, r6
+        st r7, CDROP+1
+        ldi r7, 3
+rd1:    twait.f
+        shin.lsb r0, RX
+        djnz r7, rd1
+        tfn r6, r6
+        cmpi r0, END
+        jz rf
+        waitp RX, 1
+        ld r7, B1
+        waitp RX, 0
+        nop
+        tfn r6, r7
+        ld r7, BN
+        twait.f
+        tfn r6, r7
+        shin.lsb r0, RX
+        ldi r7, 7
+        jmp rd1
+
+        .org 512
+
+; ================= hart 0, second half of the program: TCP
+; The sum over the packet also holds the IP header, which adds nothing. So the checksum is right if the sum, the two addresses,
+; the protocol number and the length of the segment give 0xFFFF.
+tcp:    ld r3, LL
+        ld r4, LH
+        addi r3, -14            ; length of the segment + 6
+        jc t1
+        addi r4, -1
+        jnc bad                 ; (shorter than 14)
+t1:     ld r0, SH
+        ld r2, SL
+        add r2, r3
+        adc r0, r4
+        adc r2, r6
+        adc r0, r6
+        ldi r3, BUF+12
+        ldi r1, 4
+        call sums
+        and r0, r2
+        cmpi r0, 0xFF
+        jnz bad
+        ldi r3, CGOOD
+        call count
+        ld r7, RE               ; everything that is needed is in BUF
+        st r7, RP
+        ld r0, BUF+32           ; length of the TCP header, 20 to 60
+        shr r0
+        shr r0
+        ldi r7, 0x3C
+        and r0, r7
+        cmpi r0, 20
+        jc done
+        addi r0, 20
+        ld r3, LL
+        ld r4, LH
+        sub r3, r0
+        sbc r4, r6
+        jc done
+        st r3, DL
+        st r4, DH
+        st r6, PK
+        ldi r7, BUF+40
+        st r7, HE
+        ld r4, BUF+33           ; the flags: FIN 1, SYN 2, RST 4, ACK 16
+        ldi r7, 4
+        test r4, r7
+        jnz done                ; RST
+        ld r0, BUF+22
+        cmpi r0, 0
+        jnz rst
+        ld r0, BUF+23
+        cmpi r0, 80
+        jnz rst
+        ldi r7, 2
+        test r4, r7
+        jnz syn
+        ldi r7, 16
+        test r4, r7
+        jz done                 ; neither SYN nor ACK
+        ldi r1, 4               ; SEG.SEQ = SEG.ACK: Z = 1 at t3
+        ldi r2, BUF+24
+        ldi r3, BUF+28
+t2:     ld r0, [r2]
+        ld r7, [r3]
+        addi r2, 1
+        addi r3, 1
+        cmp r0, r7
+        jnz t3
+        djnz r1, t2
+t3:     ld r0, DL
+        ld r7, DH
+        jnz t4
+        or r0, r7
+        jnz req                 ; the first data of a connection
+        ldi r7, 1
+        test r4, r7
+        jz done                 ; ACK alone: the end of the handshake
+        ldi r4, 0x11            ; the client closes and has asked for nothing: FIN+ACK
+        jmp rep
+t4:     or r0, r7
+        jnz t5
+        ldi r7, 1
+        test r4, r7
+        jz done                 ; ACK alone
+t5:     ldi r4, 0x10            ; more data, or FIN: ACK
+        jmp rep
+
+; no such port, or a SYN+ACK to our own
+rst:    ld r4, BUF+33
+        ldi r7, 16
+        test r4, r7
+        ldi r4, 0x04            ; RST with SEQ = SEG.ACK
+        jnz rep
+        st r6, BUF+28           ; RST+ACK with SEQ = 0
+        st r6, BUF+29
+        st r6, BUF+30
+        st r6, BUF+31
+        ldi r4, 0x14
+        jmp rep
+
+syn:    ldi r7, 16
+        test r4, r7
+        jnz rst
+        ldi r1, 4               ; our first sequence number is the client's own
+        ldi r2, BUF+24
+        ldi r3, BUF+28
+sy1:    ld r0, [r2]
+        st r0, [r3]
+        addi r2, 1
+        addi r3, 1
+        djnz r1, sy1
+        st r6, DL               ; data in a SYN is not taken: the client sends it again
+        st r6, DH
+        ldi r0, 2               ; option: segments of 1,460 bytes
+        st r0, BUF+40
+        ldi r0, 4
+        st r0, BUF+41
+        ldi r0, 0x05
+        st r0, BUF+42
+        ldi r0, 0xB4
+        st r0, BUF+43
+        ldi r7, BUF+44
+        st r7, HE
+        ldi r4, 0x12            ; SYN+ACK
+
+; ---- the answer: r4 its flags, HE, PK, DH and DL are set. SEQ = SEG.ACK, ACK = SEG.SEQ + data + SYN + FIN
+rep:    ld r1, DH
+        ld r0, DL
+        ld r3, BUF+33
+        shr r3
+        adc r0, r6
+        adc r1, r6
+        shr r3
+        adc r0, r6
+        adc r1, r6
+        st r4, BUF+33
+        ld r3, BUF+27
+        ld r4, BUF+31
+        st r4, BUF+27
+        add r3, r0
+        st r3, BUF+31
+        ld r3, BUF+26
+        ld r4, BUF+30
+        st r4, BUF+26
+        adc r3, r1
+        st r3, BUF+30
+        ld r3, BUF+25
+        ld r4, BUF+29
+        st r4, BUF+25
+        adc r3, r6
+        st r3, BUF+29
+        ld r3, BUF+24
+        ld r4, BUF+28
+        st r4, BUF+24
+        adc r3, r6
+        st r3, BUF+28
+        ld r0, BUF+20           ; the ports change over
+        ld r7, BUF+22
+        st r7, BUF+20
+        st r0, BUF+22
+        ld r0, BUF+21
+        ld r7, BUF+23
+        st r7, BUF+21
+        st r0, BUF+23
+        ld r0, HE               ; length of the TCP header: 20 becomes 0x50, 24 becomes 0x60
+        ldi r7, BUF+20
+        sub r0, r7
+        shl r0
+        shl r0
+        st r0, BUF+32
+        ldi r0, 0x20            ; window 8,192
+        st r0, BUF+34
+        st r6, BUF+35
+        st r6, BUF+36
+        st r6, BUF+37
+        st r6, BUF+38
+        st r6, BUF+39
+; the whole length, and the sum over what follows the headers
+        ldi r0, 0
+        ldi r2, 0
+        ld r7, PK
+        cmpi r7, 1
+        jc r5
+        jz r1p
+        ldi r3, T404            ; "404"
+        ldi r1, 32
+        call sums
+        ldi r3, 64
+        jmp r4p
+r1p:    ldi r3, TXT             ; the page: page 2, then page 3
+r2p:    ldx r4, 2:[r3]
+        addi r3, 1
+        ldx r7, 2:[r3]
+        add r2, r7
+        adc r0, r4
+        adc r2, r6
+        adc r0, r6
+        addi r3, 1
+        jnc r2p
+r3p:    ldx r4, 3:[r3]
+        addi r3, 1
+        ldx r7, 3:[r3]
+        add r2, r7
+        adc r0, r4
+        adc r2, r6
+        adc r0, r6
+        addi r3, 1
+        cmpi r3, TXE
+        jnz r3p
+        ldi r4, TLENH
+        ldi r3, TLENL
+        jmp r5a
+r5:     ldi r3, 0
+r4p:    ldi r4, 0
+r5a:    ld r7, HE
+        ldi r1, BUF
+        sub r7, r1
+        add r3, r7
+        adc r4, r6
+        st r4, BUF+2
+        st r3, BUF+3
+        addi r3, -14            ; length of the segment + protocol number 6 (never below 0: at least 40 - 14)
+        jc r6p
+        addi r4, -1
+r6p:    add r2, r3
+        adc r0, r4
+        adc r2, r6
+        adc r0, r6
+        ldi r3, BUF+12          ; the addresses and the TCP header
+        ldi r1, 14
+        ld r7, HE
+        cmpi r7, BUF+40
+        jz r7p
+        ldi r1, 16
+r7p:    call sums
+        ldi r7, 0xFF
+        xor r0, r7
+        xor r2, r7
+        st r0, BUF+36
+        st r2, BUF+37
+        jmp snd
+
+; ---- the first data of a connection: "GET / ", "GET /1 " or "GET /0 " gets the page, everything else gets 404
+req:    ldi r4, 2
+        st r4, PK
+        ld r0, BUF+32           ; TCP options: the data are at another place
+        cmpi r0, 0x50
+        jnz rq9
+        ld r0, BUF+40
+        cmpi r0, 'G'
+        jnz rq9
+        ld r0, BUF+41
+        cmpi r0, 'E'
+        jnz rq9
+        ld r0, BUF+42
+        cmpi r0, 'T'
+        jnz rq9
+        ld r0, BUF+43
+        cmpi r0, ' '
+        jnz rq9
+        ld r0, BUF+44
+        cmpi r0, '/'
+        jnz rq9
+        ld r4, BUF+45           ; r4: ' ', '0' or '1'
+        cmpi r4, ' '
+        jz rq1
+        ld r0, BUF+46
+        cmpi r0, ' '
+        jnz rq9
+        cmpi r4, '0'
+        jz rq1
+        cmpi r4, '1'
+        jnz rq9
+; has it been counted already? r1: how many requests ago
+rq1:    ldi r7, 1
+        st r7, PK
+        ldi r1, 0
+        ld r3, LP
+rq2:    ldi r7, LN              ; all of them seen: it is new
+        ld r7, [r7]
+        cmp r1, r7
+        jz rqn
+        addi r3, -4             ; from the newest one back
+        ldi r7, 0x80
+        or r3, r7
+        ldx r0, 0:[r3]
+        ld r7, BUF+27
+        cmp r0, r7
+        jnz rq3
+        mov r2, r3
+        addi r2, 1
+        ldx r0, 0:[r2]
+        ld r7, BUF+26
+        cmp r0, r7
+        jnz rq3
+        addi r2, 1
+        ldx r0, 0:[r2]
+        ld r7, BUF+25
+        cmp r0, r7
+        jnz rq3
+        addi r2, 1
+        ldx r0, 0:[r2]
+        ld r7, BUF+24
+        cmp r0, r7
+        jz rq6
+rq3:    addi r1, 1
+        jmp rq2
+; a new one: into the list, one more visit, and the pin
+rqn:    ldi r3, LN
+        ld r7, [r3]
+        cmpi r7, 32
+        jz rqn1
+        addi r7, 1
+        st r7, [r3]
+rqn1:   ld r3, LP
+        ld r0, BUF+27
+        stx r0, 0:[r3]
+        addi r3, 1
+        ld r0, BUF+26
+        stx r0, 0:[r3]
+        addi r3, 1
+        ld r0, BUF+25
+        stx r0, 0:[r3]
+        addi r3, 1
+        ld r0, BUF+24
+        stx r0, 0:[r3]
+        addi r3, 1
+        ldi r7, 0x80
+        or r3, r7
+        st r3, LP
+        ldi r3, DIG+5
+rq4:    ld r7, [r3]
+        addi r7, 1
+        st r7, [r3]
+        cmpi r7, DB9
+        jnz rq5
+        ldi r7, '0'
+        st r7, [r3]
+        addi r3, -1
+        cmpi r3, DIGB
+        jnz rq4
+rq5:    ldi r1, 0
+        cmpi r4, ' '
+        jz rq6
+        ldi r3, PINC
+        st r4, [r3]
+        shr r4
+        jc rq5a
+        low PIN
+        jmp rq6
+rq5a:   high PIN
+; the numbers in the page
+rq6:    ldi r2, DP
+        ldi r3, DIG
+rq7:    ld r0, [r3]
+        stx r0, 3:[r2]
+        addi r2, 1
+        addi r3, 1
+        cmpi r2, DP+6
+        jnz rq7
+        ldi r3, PINC
+        ld r0, [r3]
+        ldi r2, PP
+        stx r0, 3:[r2]
+rq8:    cmpi r1, 0              ; a request that came again: its old number
+        jz rq9
+        ldi r2, DP+5
+rq8a:   ldx r0, 3:[r2]
+        addi r0, -1
+        stx r0, 3:[r2]
+        cmpi r0, DB0
+        jnz rq8b
+        ldi r0, '9'
+        stx r0, 3:[r2]
+        addi r2, -1
+        jmp rq8a
+rq8b:   addi r1, -1
+        jmp rq8
+rq9:    ldi r4, 0x19            ; FIN, PSH, ACK
+        jmp rep
