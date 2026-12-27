@@ -2,7 +2,7 @@
 
 The [round before this one](../invented/README.md) drew twelve protocols by a public lottery and ran them all, but their bits lasted 800 ns or longer. A program can make such bits itself, one pin change after the other. This round draws five protocols that are too fast for that: one bit lasts 110 to 210 ns, or a clock has a period of 80 to 340 ns. The bits have to come from the chip's [Protocol Block](../../docs/pblock.md), and the question is whether its settings reach a protocol that nobody had in mind.
 
-**Status: registered. The features will be drawn from the public random value of 2026-12-26 20:00 UTC, drand round 6762806. There is no result yet.** All five outcomes will be added here, whatever they are.
+**Status: registered. The features were drawn from the public random value of 2026-12-26 20:00 UTC, drand round 6762806 ([`draw.json`](draw.json)). There is no published result yet.** All five outcomes will be added here, whatever they are.
 
 | File | What it fixes |
 |---|---|
@@ -20,7 +20,7 @@ The [round before this one](../invented/README.md) drew twelve protocols by a pu
 ## Results
 
 <!-- results -->
-None yet.
+None published yet.
 <!-- /results -->
 
 ## The lottery

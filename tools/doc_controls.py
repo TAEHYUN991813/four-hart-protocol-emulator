@@ -70,7 +70,7 @@ CONTROLS = [
     ("MD5SUMS: one character of the GDS line", "MD5SUMS", "54fab8aa5a30fa917389cb63d05ba1e5  gds/", "54fab8aa5a30fa917389cb63d05ba1e6  gds/", "doclinks"),
     ("draft placeholder left in a document", "docs/faq.md", "# Questions a reviewer may ask\n", "# Questions a reviewer may ask\n" + "\u27e6TBD:planted\u27e7\n", "doclinks"),
     ("README marker: skip count", "docs/submission_details.md", "none fail, <!-- num:sub_reg_skip -->38<!-- /num --> skipped |", "none fail, <!-- num:sub_reg_skip -->39<!-- /num --> skipped |", "numbers"),
-    ("submission marker: mutation score", "docs/submission_details.md", "<!-- num:mut5v4_adjusted_pct -->83.6<!-- /num -->", "<!-- num:mut5v4_adjusted_pct -->83.5<!-- /num -->", "numbers"),
+    ("submission marker: mutation score", "docs/submission_details.md", "<!-- num:mut5v4_adjusted_now_pct -->83.4<!-- /num -->", "<!-- num:mut5v4_adjusted_now_pct -->84.5<!-- /num -->", "numbers"),
     ("raw file behind a marker: 10BASE-T frames", "evidence/board_retest_submitted_0eeefc8d_20261123/eth/tcpdump_run2.out", "20 packets captured", "19 packets captured", "numbers"),
     ("first-screen inventory: unmarked number", "docs/overview.md", "UART 3.125 Mbaud full duplex", "UART 3.126 Mbaud full duplex", "numbers"),
     ("revisions marker: deep core isolation clocks", "docs/revisions.md", "no counterexample at <!-- num:int8_coreiso_deep_clocks -->46<!-- /num --> clocks", "no counterexample at <!-- num:int8_coreiso_deep_clocks -->47<!-- /num --> clocks", "numbers"),
@@ -93,7 +93,7 @@ def tree_copy(dst):
         os.makedirs(os.path.dirname(os.path.join(dst, rel)), exist_ok=True)
         shutil.copy2(src, os.path.join(dst, rel))
     subprocess.run(["git", "init", "-q"], cwd=dst, check=True)
-    subprocess.run(["git", "add", "-A"], cwd=dst, check=True)
+    subprocess.run(["git", "add", "-A", "-f"], cwd=dst, check=True)      # -f: tracked files that .gitignore names, such as recordings
 
 
 MARK = re.compile(r"<!-- num:[\w.-]+ -->|<!-- /num -->")

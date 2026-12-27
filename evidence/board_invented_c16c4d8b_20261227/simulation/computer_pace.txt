@@ -1,0 +1,18 @@
+# The control ctl_dp_gap_core1 (list with faults, seed daa02adc, 200 exchanges): the board and two simulations with the same images of the chip and the partner.
+# Only the pace of the computer differs. The real one looked at the chip 45,978 times a second in this row, and its longest pause was 189 us. The simulated one looks at the chip every 17 to 25 us and is held for 1 to 5 ms at one look in 1,000; in the last run it is never held. To repeat that run, write look_due = clocks + rnd(850, 1250) in link_pace of iwsim.cpp and start: RISE=108,160 SEEN=50,75 bash run.sh dp faults daa02adc 200 1
+
+                                          the judge                    reports of the chip   at another place than on the board
+the board, registered run                 right=103 faulty=79/130      1899
+simulation                                right=100 faulty=79/130      1899 (the same)       6
+simulation, the computer is never held    right=101 faulty=78/130      1899 (the same)       1
+
+From the end of the last report to the end of the next command of 59 bytes: the board 408 us, the simulation 337 us.
+The computer waits for a number of report bytes and not for their content. After an exchange that the planted mistake spoils, it is a step ahead; then two reports, one for a command and one for a frame, can change places.
+
+the board's reports (hex) that stand at another place in the simulation, in brackets
+  report 305: 5701 55cd 4503 [4b] 41 56 56
+  report 345: 4506 4506 4506 [4505] 41 5708 55c5
+  report 547: 4402 47 4506 [41] 53 5700 47
+  report 592: 5500 4468 4467 [4b] 4439 4441 4450
+  report 665: 4b 41 53 [4b] 5725 44d1 4406
+  report 750: 4400 4501 4505 [4b] 5710 44b2 44d0

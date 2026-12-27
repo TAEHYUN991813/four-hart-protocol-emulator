@@ -1,0 +1,65 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '<run>/test'
+mkdir -p sim_build/rtl
+<bin>/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I<run>/test/../src -f sim_build/rtl/cmds.f  <run>/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v <run>/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v <run>/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v <run>/test/../src/project.v <run>/test/../src/pe_core.v <run>/test/../src/pe_pad.v <run>/test/../src/pe_tickgen.v <run>/test/../src/pe_hart_regs.v <run>/test/../src/pe_ffmem.v <run>/test/../src/pe_rf.v <run>/test/../src/pe_shm.v <run>/test/../src/pe_progmem.v <run>/test/../src/pe_progmem1k.v <run>/test/../src/pe_fifo.v <run>/test/../src/pe_capture.v <run>/test/../src/pe_hostif.v <run>/test/../src/pe_pel.v <run>/test/../src/pe_dly.v <run>/test/../src/pe_dbg.v <run>/test/../src/pe_mbist.v <run>/test/../src/pe_mbist_col.v <run>/test/../src/pe_pblock.v <run>/test/../src/pe_pulse.v <run>/test/../src/pe_frule.v <run>/test/../src/pe_sym.v <run>/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_su_chip COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_su_chip_fine_edges$ COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         <bin>/vvp -M <venv>/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <venv>/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798316103
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <venv>/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns WARNING  py.warnings                        <run>/test/test_su.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='<run>/test/../src/pe_pblock.v' mode='r' encoding='utf8'>
+                                                          RX_DEPTH = int(re.search(r"`define PE_SU_RXD (\d+)", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "pe_pblock.v"), encoding="utf8").read()).group(1))
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_su_chip.test_su_chip_fine_edges (1/1)
+                                                            G4 tap address: with CLK bits 1 and 0 (half-clock units of 25/3 and fine edges) and the
+  2980.00ns WARNING  py.warnings                        <run>/test/test_su_chip.py:1111: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(b.line(dpin))
+ 12980.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=6788ad88ce85d3c2 words=45 defines=0
+321180.00ns INFO     cocotb.tb                          SU CHIP fine edges p0: gaps ns [100.0, 170.0, 170.0, 160.0, 170.0, 170.0, 160.0, 170.0]
+331180.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=502aab4d03423873 words=45 defines=0
+639380.00ns INFO     cocotb.tb                          SU CHIP fine edges p2: gaps ns [100.0, 170.0, 170.0, 160.0, 170.0, 170.0, 160.0, 170.0]
+649380.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=8a9471a7026bf9f7 words=45 defines=0
+957580.00ns INFO     cocotb.tb                          SU CHIP fine edges off: gaps ns [100.0, 170.0, 170.0, 160.0, 170.0, 170.0, 160.0, 170.0]
+957580.00ns INFO     cocotb.tb                          SU CHIP fine edges: (changes, spread ps against the 166.667 ns grid) {'p0': (31, 6666.666666666919), 'p2': (31, 6666.666666666919), 'off': (31, 6666.666666666919)}
+957580.00ns WARNING  ..ne_edges.test_su_chip_fine_edges {'p0': (31, 6666.666666666919), 'p2': (31, 6666.666666666919), 'off': (31, 6666.666666666919)}
+                                                        Traceback (most recent call last):
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/regression.py", line 378, in func
+                                                            await with_timeout(f(*args, **kwargs), timeout, self._test.timeout_unit)
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 411, in with_timeout
+                                                            res = await First(timeout_timer, trigger)
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 203, in _wait
+                                                            return completed[0].result()
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                            return cast("Outcome[ResultType]", self._outcome).get()
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                            raise self.error
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 73, in _wait_callback
+                                                            return await trigger
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/task.py", line 493, in __await__
+                                                            return self.result()
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                            return cast("Outcome[ResultType]", self._outcome).get()
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                            raise self.error
+                                                          File "<run>/test/late_check.py", line 77, in run
+                                                            await fn(dut, *args, **kwargs)
+                                                          File "<run>/test/test_su_chip.py", line 1128, in test_su_chip_fine_edges
+                                                            assert all(spread[k][0] >= 20 and spread[k][1] <= 1000 for k in ("p0", "p2")), spread
+                                                        AssertionError: {'p0': (31, 6666.666666666919), 'p2': (31, 6666.666666666919), 'off': (31, 6666.666666666919)}
+957580.00ns WARNING  cocotb.regression                  test_su_chip.test_su_chip_fine_edges failed
+957580.00ns INFO     cocotb.regression                  **********************************************************************************************
+                                                        ** TEST                                  STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **********************************************************************************************
+                                                        ** test_su_chip.test_su_chip_fine_edges   FAIL      957580.00          77.47      12361.12  **
+                                                        **********************************************************************************************
+                                                        ** TESTS=1 PASS=0 FAIL=1 SKIP=0                     957580.00          77.54      12349.85  **
+                                                        **********************************************************************************************
+make[1]: *** [<venv>/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: results.xml] Error 1
+make[1]: Leaving directory '<run>/test'
+make: *** [<venv>/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2

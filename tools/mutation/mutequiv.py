@@ -10,8 +10,15 @@ flip-flop or port does not count.
 
 One-step induction is a statement about a single clock step from any state in which
 the matched signals agree, so it holds for any clocking (the design has falling-edge
-flip-flops too) and any reset timing. The check can only miss equivalences, never
-claim a false one: "equivalent" requires 0 unproven matches.
+flip-flops too) and any reset timing. "equivalent" requires 0 unproven matches.
+
+What the check cannot open is cut out of both copies: the SRAM macros and the delay taps
+(pe_dly_tap). Every input pin of such a cell, also one tied to a constant, becomes an output
+that must match, and its outputs become inputs that both copies share. Up to 2026-12-27 the
+check compared only the macro pins that a wire drives and read a delay tap as a plain wire,
+so it called three mutants "equivalent" that are not: pe_progmem_001 (a constant pin of the
+memory), pe_dly_000 and pe_dly_003 (which line delays: with taps of no delay the calibration
+never comes into its range and every line stays bypassed).
 
 Result: ("equivalent" | "not_proven" | "error", detail).
 
@@ -34,7 +41,8 @@ YOSYS = os.environ.get("MUT_YOSYS", os.path.join(
 FILES = ["project.v", "pe_core.v", "pe_tickgen.v", "pe_hart_regs.v", "pe_ffmem.v", "pe_rf.v",
          "pe_shm.v", "pe_progmem.v", "pe_progmem1k.v", "pe_fifo.v", "pe_capture.v",
          "pe_hostif.v",
-         "pe_pel.v", "pe_dly.v", "pe_dbg.v", "pe_mbist.v", "pe_mbist_col.v", "pe_pblock.v", "pe_pad.v",
+         "pe_pel.v", "pe_dly.v", "pe_dbg.v", "pe_mbist.v", "pe_mbist_col.v", "pe_pblock.v", "pe_pad.v", "pe_pulse.v",
+         "pe_frule.v", "pe_sym.v",
          "RM_IHPSG13_1P_512x16_c2_bm_bist.v", "RM_IHPSG13_1P_1024x16_c2_bm_bist.v"]
 TOP = {"project": "tt_um_taehyun9999_protocol_emulator"}
 # pe_ffmem is generic; it is checked at each parameter set the design uses.
@@ -43,14 +51,19 @@ PARAMS = {"pe_ffmem": [{"WIDTH": 8, "DEPTH": 16, "ABITS": 4},
                        {"WIDTH": 16, "DEPTH": 64, "ABITS": 6}],
           # the chip has collars of both sizes and shared-SRAM units with and without line
           # writers (project.v u_mbc0..4, u_shm and u_shm1)
-          "pe_mbist_col": [{"BIG": 0}, {"BIG": 1}],
+          # v4 (commit 042dc351): project.v 327 and 339 BIG 1 FIRST 1, 331, 335 and 343 BIG 0
+          "pe_mbist_col": [{"BIG": 0, "FIRST": 0}, {"BIG": 1, "FIRST": 1}],
+          # project.v 694 u_pblock (default ADV 1) and 780 u_pblock1 (ADV 0)
+          "pe_pblock": [{"ADV": 1}, {"ADV": 0}],
           "pe_shm": [{"LINE": 1}, {"LINE": 0}]}
-SRAMS = ["RM_IHPSG13_1P_512x16_c2_bm_bist", "RM_IHPSG13_1P_1024x16_c2_bm_bist"]
-# tops whose hierarchy holds an SRAM macro (the top level, the shared-SRAM unit with its
-# wrapper, the program memories)
-SRAM_TOPS = {"tt_um_taehyun9999_protocol_emulator", "pe_shm", "pe_sram512bm", "pe_progmem",
-             "pe_progmem1k"}
+# cells that are cut out: the SRAM macros and one tap of a delay line
+CUT = ["RM_IHPSG13_1P_512x16_c2_bm_bist", "RM_IHPSG13_1P_1024x16_c2_bm_bist", "pe_dly_tap"]
+# tops whose hierarchy holds such a cell (the top level, the shared-SRAM unit with its
+# wrapper, the program memories, the delay lines)
+CUT_TOPS = {"tt_um_taehyun9999_protocol_emulator", "pe_shm", "pe_sram512bm", "pe_progmem",
+            "pe_progmem1k", "pe_dly", "pe_dly_line", "pe_dly_chain"}
 TIMEOUT_S = 900
+RUN = subprocess.run  # mutrun.py puts its own starter here, so a stop also ends yosys
 
 
 def prep(src_dir, top, params, name):
@@ -58,18 +71,15 @@ def prep(src_dir, top, params, name):
     chp = "".join(f" -chparam {k} {v}" for k, v in params.items())
     lines = [
         f"read_verilog -sv {files}",
+        "blackbox pe_dly_tap",
         f"hierarchy -top {top}{chp}",
         "proc",
         "flatten",
     ]
-    if top in SRAM_TOPS:
-        # An SRAM macro is a blackbox: its inputs become outputs that must match, its
-        # output becomes an input shared by both designs (same inputs, same word).
-        for sram in SRAMS:
-            lines += [
-                f"expose t:{sram} %ci1:-[A_CLK] w:* %i",
-                f"delete t:{sram}",
-            ]
+    if top in CUT_TOPS:
+        # Every input pin of a cut cell, constants too, becomes an output that must match, its
+        # outputs become inputs shared by both designs (same inputs, same word or edge).
+        lines += [f"expose -evert t:{c}" for c in CUT]
         lines += ["setundef -undriven -expose"]
     lines += [
         "select -set ffq t:$*ff* t:$*latch* %u %co:+[Q] w:* %i",
@@ -113,9 +123,9 @@ def check(mutant, mut_src_dir, work_dir, orig_src_dir=None):
         with open(os.path.join(work_dir, f"equiv{k}.ys"), "w", encoding="utf8") as fh:
             fh.write(script(top, params))
         try:
-            p = subprocess.run([YOSYS, "-q", "-l", f"equiv{k}.log", "-s", f"equiv{k}.ys"], cwd=work_dir,
-                               stdout=subprocess.PIPE,
-                               stderr=subprocess.STDOUT, text=True, timeout=TIMEOUT_S)
+            p = RUN([YOSYS, "-q", "-l", f"equiv{k}.log", "-s", f"equiv{k}.ys"], cwd=work_dir,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT, text=True, timeout=TIMEOUT_S)
         except subprocess.TimeoutExpired:
             return "not_proven", f"timeout after {TIMEOUT_S} s"
         out = p.stdout.strip().splitlines()
@@ -123,7 +133,7 @@ def check(mutant, mut_src_dir, work_dir, orig_src_dir=None):
             last = out[-1] if out else ""
             if "unproven $equiv" in last:
                 return "not_proven", last[:200] + (f" (params {params})" if params else "")
-            return "error", last[:300]
+            return "error", next((ln for ln in out if "ERROR" in ln), last or f"exit code {p.returncode}")[:300]
     shutil.rmtree(work_dir, ignore_errors=True)
     return "equivalent", "all matched ports and flip-flops proven"
 

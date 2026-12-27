@@ -1,0 +1,28 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/jane_tmp/surv/run/lim_19_short/test' 들어감
+mkdir -p sim_build/wand
+/usr/bin/iverilog -o sim_build/wand/sim.vvp -s tb -g2012 -DFUNCTIONAL -DWAND_BUS -DWAND_DLY=19 -DNODUMP -I/dev/shm/jane_tmp/surv/run/lim_19_short/test/../src -f sim_build/wand/cmds.f  /dev/shm/jane_tmp/surv/run/lim_19_short/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /dev/shm/jane_tmp/surv/run/lim_19_short/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /dev/shm/jane_tmp/surv/run/lim_19_short/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /dev/shm/jane_tmp/surv/run/lim_19_short/test/../src/project.v /dev/shm/jane_tmp/surv/run/lim_19_short/test/../src/pe_core.v /dev/shm/jane_tmp/surv/run/lim_19_short/test/../src/pe_pad.v /dev/shm/jane_tmp/surv/run/lim_19_short/test/../src/pe_tickgen.v /dev/shm/jane_tmp/surv/run/lim_19_short/test/../src/pe_hart_regs.v /dev/shm/jane_tmp/surv/run/lim_19_short/test/../src/pe_ffmem.v /dev/shm/jane_tmp/surv/run/lim_19_short/test/../src/pe_rf.v /dev/shm/jane_tmp/surv/run/lim_19_short/test/../src/pe_shm.v /dev/shm/jane_tmp/surv/run/lim_19_short/test/../src/pe_progmem.v /dev/shm/jane_tmp/surv/run/lim_19_short/test/../src/pe_progmem1k.v /dev/shm/jane_tmp/surv/run/lim_19_short/test/../src/pe_fifo.v /dev/shm/jane_tmp/surv/run/lim_19_short/test/../src/pe_capture.v /dev/shm/jane_tmp/surv/run/lim_19_short/test/../src/pe_hostif.v /dev/shm/jane_tmp/surv/run/lim_19_short/test/../src/pe_pel.v /dev/shm/jane_tmp/surv/run/lim_19_short/test/../src/pe_dly.v /dev/shm/jane_tmp/surv/run/lim_19_short/test/../src/pe_dbg.v /dev/shm/jane_tmp/surv/run/lim_19_short/test/../src/pe_mbist.v /dev/shm/jane_tmp/surv/run/lim_19_short/test/../src/pe_mbist_col.v /dev/shm/jane_tmp/surv/run/lim_19_short/test/../src/pe_pblock.v /dev/shm/jane_tmp/surv/run/lim_19_short/test/../src/pe_pulse.v /dev/shm/jane_tmp/surv/run/lim_19_short/test/../src/pe_frule.v /dev/shm/jane_tmp/surv/run/lim_19_short/test/../src/pe_sym.v /dev/shm/jane_tmp/surv/run/lim_19_short/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_delay_flag_limit COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_shortest_pulse COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/wand/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798305847
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_delay_flag_limit.test_shortest_pulse (1/1)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=3837fefd7cbee738 words=20 defines=0
+256180.00ns INFO     cocotb.tb                          SV DLY FLAG: bench line 19 ns, shortest pulses, cpol 0: 280 low and 320 high pulses, (level, clocks, phase of the start) [('high', 1.5, 0.0), ('high', 1.5, 0.5), ('low', 1.0, 0.0), ('low', 1.0, 0.5)], flags 0x00
+512380.00ns INFO     cocotb.tb                          SV DLY FLAG: bench line 19 ns, shortest pulses, cpol 1: 320 low and 280 high pulses, (level, clocks, phase of the start) [('high', 1.0, 0.0), ('high', 1.0, 0.5), ('low', 1.5, 0.0), ('low', 1.5, 0.5)], flags 0x00
+537000.00ns INFO     cocotb.regression                  test_delay_flag_limit.test_shortest_pulse passed
+537000.00ns INFO     cocotb.regression                  ***************************************************************************************************
+                                                        ** TEST                                       STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ***************************************************************************************************
+                                                        ** test_delay_flag_limit.test_shortest_pulse   PASS      537000.00           7.31      73450.65  **
+                                                        ***************************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                          537000.00           7.32      73357.06  **
+                                                        ***************************************************************************************************
+make[1]: 디렉터리 '/dev/shm/jane_tmp/surv/run/lim_19_short/test' 나감

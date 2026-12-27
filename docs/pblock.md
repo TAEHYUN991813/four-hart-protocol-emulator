@@ -300,6 +300,12 @@ bit appears two to three clocks after the select edge in the same way, so the ma
 leave about three clocks (60 ns) plus its setup time between select and its first sampling
 edge (the bench left two half periods, 70 ns at 14.3 MHz).
 
+Two rules for the select line. The host must hold it high for more than 40 ns between two
+transfers; after a shorter pulse the first bit can be wrong ([erratum 3](errata.md#3-after-a-very-short-select-pulse-one-bit-can-be-wrong)).
+And with CPHA 0, push the first word of a transfer after the line has gone high: the last edge of
+the clock has already taken the next waiting word out of the FIFO, and the end of the transfer
+drops it (`test_erratum_select.py` in [the evidence](../evidence/errata_8c316b21_20261227/summary.md)).
+
 ### Stuffing, NRZI, read-back
 
 With `STUF.tx` and one lane, a stuff bit is inserted after n equal bits (rule 0, CAN:

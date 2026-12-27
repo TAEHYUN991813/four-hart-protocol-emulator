@@ -1,0 +1,42 @@
+--- a/src/pe_pblock.v
++++ b/src/pe_pblock.v
+@@ -597,6 +597,7 @@
+   wire [7:0] hd  = nhead[7:0];
+   wire [2:0] hL  = lcount(hl);
+ 
++  wire       act_n;           // act, but not in the clock in which the select ends the word
+   reg        nx_ok, nx_st, nx_pop, nx_drv;
+   reg  [3:0] nx_cur, nx_tleft, nx_wn;
+   reg  [7:0] nx_tsr, nx_rrep;
+@@ -613,19 +614,19 @@
+     nx_kind  = wkind;
+     nx_wl    = wl;
+     nx_wn    = wn;
+-    if (act && need_st) begin
++    if (act_n && need_st) begin
+       // The stuff bit goes before the rest of the word (or the next word, or the end).
+       nx_cur = {3'd0, st_v};
+       nx_st  = 1'b1;
+-    end else if (act && tleft != 4'd0) begin
++    end else if (act_n && tleft != 4'd0) begin
+       nx_cur   = take(tsr, wl);
+       nx_tsr   = shf(tsr, wl);
+       nx_tleft = (tleft > {1'b0, cL}) ? tleft - {1'b0, cL} : 4'd0;
+-    end else if (act && wkind == K_RXO && rrep != 8'd0) begin
++    end else if (act_n && wkind == K_RXO && rrep != 8'd0) begin
+       nx_cur   = 4'hF;
+       nx_tleft = (wn > {1'b0, cL}) ? wn - {1'b0, cL} : 4'd0;
+       nx_rrep  = rrep - 8'd1;
+-    end else if (act && wkind == K_RAW && rrep != 8'd0) begin
++    end else if (act_n && wkind == K_RAW && rrep != 8'd0) begin
+       // a raw entry held for more units (G7): the same lane values, no fraction restart
+       nx_cur   = {2'b00, cur[1:0]};
+       nx_rrep  = rrep - 8'd1;
+@@ -751,6 +752,7 @@
+   wire d_start  = dsel && !dsel_q && !wr_q;            // select: show the first bit
+   wire d_on     = dsel && dsel_q;
+   wire d_off    = dsel_q && !dsel;
++  assign act_n  = act && !d_off;
+   wire d_lau    = d_on && e_lau && !dfirst;
+   wire d_bit    = (d_lau && go) || (d_start && go);
+   wire d_stop   = d_lau && !go;

@@ -1,5 +1,18 @@
 # Checking the claims from this repository
 
+**The numbers of the README in one command.** `python3 tools/recheck.py` counts the numbers of the [README](../README.md), and one of [writeup.md](writeup.md), again from the logs and result files of this repository, and prints for each the value in the text, the value counted now, whether they are the same, and the file. It needs only Python 3.8 or later and takes under a minute; `--list` shows the checks, a name runs one of them, `--find` only looks for the numbers in the two texts, and the exit code is 1 if a number differs or its sentence is no longer found. The column `counted from` says whether it counted raw log lines or the entries of a table of results; not every number of the README is covered. Some lines of its output:
+
+```
+check              number                              text     value       recounted   same  counted from      file
+sealed             trials                              README   10,000      10,000      yes   raw lines         evidence/board_known_answer_c16c4d8b_20261225/run/run_main/vcp.txt.gz
+sealed             trials with a true hash             writeup  9,388       9,388       yes   raw lines         evidence/board_known_answer_c16c4d8b_20261225/run/run_main/vcp.txt.gz
+uart               characters right                    README   18,400,000  18,400,000  yes   raw lines         evidence/board_g474_units_c16c4d8b_20261226/run/run_main/uart_*.txt
+tests              tests                               README   1,473       1,473       yes   table of results  evidence/regression_r6_8c316b21_20261225/results_xml.tar.xz
+mutation           caught                              README   1,363       1,363       yes   raw lines         evidence/mutation_v4_042dc351_20261227/data/records.jsonl.xz
+...
+RECHECK PASS (69 numbers, 0 differ)
+```
+
 Each row is a command to paste into a fresh clone of this repository, the last line it prints, the time it took, and the tools it needs. The numbers of the claims are those of [submission_details.md](submission_details.md#claims-and-evidence). The rows marked "this tree" were run on a copy of this repository's one commit, made the way a reviewer gets it:
 
 ```sh
@@ -82,6 +95,8 @@ python3 evidence/board_can_sp_27f8cb46_20261225/tools/recount_can_sp.py evidence
 (cd evidence/board_g474_units_c16c4d8b_20261226 && python3 tools/recount_units.py tools/plan_main.tsv run/run_main run/03_logs)      # UNITS_RECOUNT PASS, with the corrected rule for one control
 # the same list for eight hours, with the rows that failed
 python3 evidence/board_g474_soak_c16c4d8b_20261226/tools/check_rounds.py evidence/board_g474_soak_c16c4d8b_20261226      # CHECK_ROUNDS AGREE
+# the same list for eight hours again, with both likely causes removed
+python3 evidence/board_g474_soak2_c16c4d8b_20261226/tools/check_rounds.py evidence/board_g474_soak2_c16c4d8b_20261226      # CHECK_ROUNDS AGREE
 # an SD card and Zephyr's unchanged SD driver: the counts again, from the bytes as they came from the port
 (cd evidence/board_sdcard_c16c4d8b_20261226 && perl tools/board/recount_sdcard.pl tools/board/plan_main.tsv run/run_main)      # RECOUNT_END trouble 0
 # an SPI device that sets its reply to its host, against the SPI unit of an STM32G474 (needs Perl)
@@ -90,6 +105,14 @@ python3 evidence/board_g474_soak_c16c4d8b_20261226/tools/check_rounds.py evidenc
 (cd evidence/board_g474_lottery_c16c4d8b_20261226 && python3 tools/recount_lottery.py tools/plan_main.tsv run)      # RECOUNT_DONE rows=31 pass=26 fail=0 missing=0 not_ruled=5
 # two protocols that the chip only received, SWO and I2S, from units of an STM32G474
 (cd evidence/board_g474_swo_i2s_c16c4d8b_20261226 && python3 tools/recount_swo_i2s.py tools/plan_main.tsv run)      # RECOUNT_DONE rows=16 pass=16 fail=0 missing=0
+# eight protocols that did not exist, against programs that other agents wrote from the texts: every exchange and every time again
+(cd evidence/board_invented_c16c4d8b_20261227 && python3 tools/judge_inv.py tools/plan_main.tsv run | tail -n 1)      # INV_JUDGE PASS rows=36 controls=20 pass=36 fail=0
+# when a UART receiver looks at the line: the microcontroller, whose manual says it, and the USB converter of the FPGA board, whose data sheet does not
+(cd evidence/board_uart_moment_8c316b21_20261227 && python3 tools/judge/judge_um.py g474 g474 | tail -n 1; python3 tools/judge/judge_um.py conv conv | tail -n 1)      # UM_JUDGE conv PASS
+# the USB converter of the FPGA board: ten speeds, both directions (the I2C judge needs the contents of the memory chip, which are not copied)
+(cd evidence/board_parts_8c316b21_20261227 && python3 run_uart/05_scripts/judge_parts.py uart run_uart | tail -n 1)      # PARTS_JUDGE uart PASS
+# the SD card program of the first test and a corrected one, with hosts that pause between bytes; one row of this run failed, and this second count names it as trouble
+(cd evidence/board_sdcard_fix_c16c4d8b_20261227 && perl tools/board_next/recount_sdcard.pl tools/board_next/plan_compare.tsv run/run_main | tail -n 1)      # RECOUNT_END trouble 1
 ```
 
 What they print is in the `recount/` folder of each run. The SRAM self test on the board, with the submitted RTL and in an older record of the v1 RTL:
@@ -109,6 +132,17 @@ What they print is in the `recount/` folder of each run. The SRAM self test on t
 | `timebox` | `TIMEBOX PASS (0 boxes, 0 events)` | 0.1 s | no box was recorded with this tool | `python3 tools/timebox.py check` | Python |
 
 The commitment of the blind round and its freeze record: [README](../README.md) and [heldout/README.md](../heldout/README.md).
+
+Protocols that did not exist when the circuit was frozen ([the twelve](../heldout/invented/README.md), [one of your own](your_protocol/README.md)):
+
+```sh
+# the features of the twelve follow from the public random number
+python3 heldout/invented/draw_features.py verify heldout/invented/draw.json      # VERIFY PASS (12 protocols, round 6760166 of 2026-12-25T22:00:00Z)
+# the frozen tests of one of them on the circuit in src/, over an hour in Icarus Verilog (a few minutes with Verilator, see the page of the twelve)
+heldout/invented/check.sh inv_cd      # INVENTED_CHECK inv_cd PASS 14 of 14
+# the protocol of the trial, which an AI agent made up in the role of a judge
+mkdir -p ~/your_protocol && cp -r evidence/your_protocol_trial_8c316b21_20261227/stretto ~/your_protocol/ && docs/your_protocol/check.sh stretto      # YOUR_PROTOCOL stretto PASS 10 of 10
+```
 
 ## The documents
 

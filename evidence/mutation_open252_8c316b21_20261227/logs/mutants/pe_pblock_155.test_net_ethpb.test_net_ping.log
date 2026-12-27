@@ -1,0 +1,73 @@
+bash: -c: line 1: syntax error near unexpected token `|'
+bash: -c: line 1: `COCOTB_TEST_MODULES=eth_pb_mode,test_net COCOTB_TESTCASE= COCOTB_TEST_FILTER=(^|\.)test_net_ping(/.*)?$ COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \'
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <venv>/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with supplied seed 1
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <venv>/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns WARNING  py.warnings                        <run>/test/test_su.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='<run>/test/../src/pe_pblock.v' mode='r' encoding='utf8'>
+                                                          RX_DEPTH = int(re.search(r"`define PE_SU_RXD (\d+)", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "pe_pblock.v"), encoding="utf8").read()).group(1))
+     0.00ns WARNING  py.warnings                        <venv>/lib/python3.10/site-packages/cocotb/_init.py:283: UserWarning: No tests were discovered in module: eth_pb_mode
+                                                          cocotb._regression_manager.discover_tests(*modules)
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_net.test_net_ping (1/1)
+                                                            ICMP echo requests answered in place: Linux default (98-byte frame), Windows default
+ 31980.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/eth_pb.pe sha256=48cd39ea2cbd7af2 words=601 defines=0
+3041380.00ns INFO     cocotb.peasm                       FWLOAD name=firmware/net.pe sha256=bc87e7c0c478192b words=360 defines=0
+3041380.00ns WARNING  py.warnings                        <run>/test/test_eth.py:72: DeprecationWarning: Use `signal.value_change` instead.
+                                                           await Edge(sig)
+6480120.00ns INFO     cocotb.tb                          decoded 880 bits, 110 bytes
+6480120.00ns INFO     cocotb.tb                          edge deviation from 50 ns grid: min 0.0 ps, max 0.0 ps
+6480120.00ns INFO     cocotb.tb                          edge gaps: min 50000.0 ps, max 100000.0 ps
+6480120.00ns INFO     cocotb.tb                          TP_IDL: 300000.0 ps after the last cell, 300000.0 ps after the last rising edge
+6487500.00ns INFO     cocotb.tb                          echo Linux 98: 98 bytes, response time 28480 ns, reply ends 116780 ns after the request
+6705880.00ns INFO     cocotb.tb                          decoded 688 bits, 86 bytes
+6705880.00ns INFO     cocotb.tb                          edge deviation from 50 ns grid: min 0.0 ps, max 0.0 ps
+6705880.00ns INFO     cocotb.tb                          edge gaps: min 50000.0 ps, max 100000.0 ps
+6705880.00ns INFO     cocotb.tb                          TP_IDL: 300000.0 ps after the last cell, 350000.0 ps after the last rising edge
+6713260.00ns INFO     cocotb.tb                          echo Windows 74: 74 bytes, response time 24380 ns, reply ends 93480 ns after the request
+7028780.00ns INFO     cocotb.tb                          decoded 1120 bits, 140 bytes
+7028780.00ns INFO     cocotb.tb                          edge deviation from 50 ns grid: min 0.0 ps, max 0.0 ps
+7028780.00ns INFO     cocotb.tb                          edge gaps: min 50000.0 ps, max 100000.0 ps
+7028780.00ns INFO     cocotb.tb                          TP_IDL: 300000.0 ps after the last cell, 350000.0 ps after the last rising edge
+7036160.00ns INFO     cocotb.tb                          echo largest 128: 128 bytes, response time 34420 ns, reply ends 146720 ns after the request
+7147440.00ns WARNING  ..Test test_net_ping.test_net_ping status 0x50, want 0x2
+                                                         Traceback (most recent call last):
+                                                           File "<venv>/lib/python3.10/site-packages/cocotb/regression.py", line 378, in func
+                                                             await with_timeout(f(*args, **kwargs), timeout, self._test.timeout_unit)
+                                                           File "<venv>/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 411, in with_timeout
+                                                             res = await First(timeout_timer, trigger)
+                                                           File "<venv>/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 203, in _wait
+                                                             return completed[0].result()
+                                                           File "<venv>/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                             return cast("Outcome[ResultType]", self._outcome).get()
+                                                           File "<venv>/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                             raise self.error
+                                                           File "<venv>/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 73, in _wait_callback
+                                                             return await trigger
+                                                           File "<venv>/lib/python3.10/site-packages/cocotb/task.py", line 493, in __await__
+                                                             return self.result()
+                                                           File "<venv>/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                             return cast("Outcome[ResultType]", self._outcome).get()
+                                                           File "<venv>/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                             raise self.error
+                                                           File "<run>/test/late_check.py", line 77, in run
+                                                             await fn(dut, *args, **kwargs)
+                                                           File "<run>/test/test_net.py", line 341, in test_net_ping
+                                                             t, e = await net_exchange(b, rec, req, body, code=0x02)
+                                                           File "<run>/test/test_net.py", line 274, in net_exchange
+                                                             assert st[0] == code, f"status {st[0]:#x}, want {code:#x}"
+                                                         AssertionError: status 0x50, want 0x2
+7147440.00ns WARNING  cocotb.regression                  test_net.test_net_ping failed
+7147440.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                         ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         **************************************************************************************
+                                                         ** test_net.test_net_ping         FAIL     7147440.00         158.92      44973.83  **
+                                                         **************************************************************************************
+                                                         ** TESTS=1 PASS=0 FAIL=1 SKIP=0            7147440.00         158.94      44968.74  **
+                                                         **************************************************************************************
+VCD info: dumping is suppressed.
+make[1]: *** [<venv>/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: <run>/test/results_test_net_ethpb.test_net_ping.xml] Error 1
+make: *** [<venv>/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2

@@ -1,0 +1,71 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/../src -f sim_build/rtl/cmds.f  /dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/../src/project.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/../src/pe_core.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/../src/pe_pad.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/../src/pe_tickgen.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/../src/pe_hart_regs.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/../src/pe_ffmem.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/../src/pe_rf.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/../src/pe_shm.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/../src/pe_progmem.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/../src/pe_progmem1k.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/../src/pe_fifo.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/../src/pe_capture.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/../src/pe_hostif.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/../src/pe_pel.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/../src/pe_dly.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/../src/pe_dbg.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/../src/pe_mbist.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/../src/pe_mbist_col.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/../src/pe_pblock.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/../src/pe_pulse.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/../src/pe_frule.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/../src/pe_sym.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_sv_linemode COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798305460
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/test_su.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test/../src/pe_pblock.v' mode='r' encoding='utf8'>
+                                                          RX_DEPTH = int(re.search(r"`define PE_SU_RXD (\d+)", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "pe_pblock.v"), encoding="utf8").read()).group(1))
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_sv_linemode.test_linemode_tail_units (1/2)
+ 10180.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=184772bc8634503e words=20 defines=0
+1416340.00ns INFO     cocotb.tb                          SV LINE tail: 32 frames, (units high, units low) as set in 32; wrong (set high, set low, measured high, measured low): []
+1440960.00ns INFO     cocotb.regression                  test_sv_linemode.test_linemode_tail_units passed
+1440960.00ns INFO     cocotb.regression                  running test_sv_linemode.test_linemode_rx_crc_init0 (2/2)
+1451160.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=12d2ced469040167 words=15 defines=0
+1843720.00ns INFO     cocotb.tb                          SV LINE rx crc: CRC-16/ARC, good: done 1, length 8, bytes right True, crc ok 1 (expected 1)
+1843720.00ns INFO     cocotb.tb                          SV LINE rx crc: CRC-16/ARC, bit 43 wrong: done 1, length 8, bytes right True, crc ok 0 (expected 0)
+1843720.00ns INFO     cocotb.tb                          SV LINE rx crc: CRC-16/MAXIM-DOW, good: done 1, length 8, bytes right True, crc ok 1 (expected 1)
+1843720.00ns INFO     cocotb.tb                          SV LINE rx crc: CRC-16/MAXIM-DOW, bit 56 wrong: done 1, length 8, bytes right True, crc ok 0 (expected 0)
+1868340.00ns INFO     cocotb.regression                  test_sv_linemode.test_linemode_rx_crc_init0 passed
+1868340.00ns INFO     cocotb.regression                  *****************************************************************************************************
+                                                         ** TEST                                         STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         *****************************************************************************************************
+                                                         ** test_sv_linemode.test_linemode_tail_units     PASS     1440960.00          25.30      56956.73  **
+                                                         ** test_sv_linemode.test_linemode_rx_crc_init0   PASS      427380.00           6.32      67654.12  **
+                                                         *****************************************************************************************************
+                                                         ** TESTS=2 PASS=2 FAIL=0 SKIP=0                           1868340.00          31.62      59081.79  **
+                                                         *****************************************************************************************************
+PE_SU_PINS_B73 tb.user_project.u_pblock t=160240000 PINS=c6
+PE_SU_W0_LONG tb.user_project.u_pblock t=219280000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=257720000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=296200000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=334680000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=373160000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=411640000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=450120000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=488600000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=527080000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=565560000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=604040000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=642520000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=681000000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=719480000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=757960000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=796440000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=834920000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=873400000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=911880000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=950360000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=988840000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=1027320000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=1065800000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=1104280000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=1142760000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=1181240000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=1219720000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=1258200000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=1296680000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=1335160000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=1373640000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_W0_LONG tb.user_project.u_pblock t=1412120000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_PINS_B73 tb.user_project.u_pblock t=1577220000 PINS=86
+make[1]: 디렉터리 '/dev/shm/jane_tmp/surv/rs/run/base.test_sv_linemode.icarus/test' 나감

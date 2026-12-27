@@ -16,7 +16,7 @@ What was checked on this version:
 What shows flexibility:
 
 - **Protocols that we did not choose.** Twice the circuit was frozen first, and then a public source of random numbers (drand) picked protocols from our list of 28 candidates: 8, and later 6 more. All 14 run in simulation as firmware, without a change to the circuit, and their tests also pass on the submitted version. Seven of the 14 failed at first: three because of errors in our test models, four because of errors in the firmware. The weak point is that the list was ours ([rules and every result](flexibility.md)).
-- **A list that is not ours.** Of the 60 decoders of sigrok that read wires directly, 48 read what the chip sends ([all 60](../heldout/sigrok_list/README.md)). A public lottery put together twelve protocols that did not exist when the circuit was frozen, and AI agents that had not seen the chip wrote them down: with firmware alone, all 12 pass all their tests ([all twelve](../heldout/invented/README.md)).
+- **A list that is not ours.** Of the 60 decoders of sigrok that read wires directly, 48 read what the chip sends ([all 60](../heldout/sigrok_list/README.md)). A public lottery put together twelve protocols that did not exist when the circuit was frozen, and AI agents that had not seen the chip wrote them down: with firmware alone, all 12 pass all their tests, and eight also worked with a microcontroller over real wires ([all twelve](../heldout/invented/README.md)).
 
 ## 2. How is this different from the RP2040 PIO or TI's PRU?
 
@@ -67,7 +67,7 @@ No LED or sensor has been attached, and no PS/2 device of a maker: in the PS/2 r
 Can the results be reproduced?
 
 - **Simulation:** yes, with the commands in the README. On GitHub's machines the workflow `test_all` gave the same result for every test (238 of the 239 runs, [evidence](../evidence/ci_test_all_51777783606)).
-- **Layout:** yes. Tiny Tapeout's `gds` action built the GDS and passed the precheck (10 of 10) and the gate-level test (19 of 19) on a GitHub machine, from this source; only the viewer job failed, because GitHub Pages was off (run 51475500121, [evidence](../evidence/official_ci_v4_51475500121)). On four commits of the branch that is entered every job passed, with the same layout ([runs](../evidence/official_ci_submission_20261226)).
+- **Layout:** yes. Tiny Tapeout's `gds` action built the GDS and passed the precheck (10 of 10) and the gate-level test (19 of 19) on a GitHub machine, from this source; only the viewer job failed, because GitHub Pages was off (run 51475500121, [evidence](../evidence/official_ci_v4_51475500121)). On seven commits of the branch that is entered every job passed, with the same layout ([runs](../evidence/official_ci_submission_20261226)).
 - **Board runs** need the board. `evidence/` holds the verdicts and judges of the runs that we cite, and [claims.md](claims.md) names the command that checks each claim; the 15,000 trials of the main measurement can be counted again one by one. Some captures and logs are not in the repository; [verification.md](verification.md) marks them.
 
 ## 5. How do you know the test models do not share the firmware's misreading of a specification?

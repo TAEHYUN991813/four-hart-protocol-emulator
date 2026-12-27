@@ -10,9 +10,12 @@ Here the chip runs in an FPGA at its 50 MHz, joined to hardware that was not mad
 | [CAN, where the other side needs no program](#on-can-the-other-side-needs-no-program) | the CAN controller built into the Zynq chip, run by its maker's driver | 7,200 searches, each within 56 ns of the read moment set in the controller |
 | [An SD card, with no program of ours on the host](#an-sd-card-with-no-program-of-ours-on-the-host) | an STM32G474 running Zephyr's SD driver, FAT and file shell, unchanged | from the blocks that the driver read again, at 0.664, 1.328 and 2.656 MHz: both ends within 1 clock (20 ns) of those found with our own host program; every byte of the files right |
 | [A device that sets its reply to its host](../../evidence/board_selftune_c16c4d8b_20261226/README.md) | the SPI unit of the STM32G474; during the search our program there sends back what it read | the program that waits for the falling clock edge was right at 1.125 MHz, not always right at 2.25 MHz and wrong at 3.0 and 4.5 MHz; the one that measured its host first was right at 1.125, 2.25, 3.0, 4.5, 5.0 and 5.5 MHz, 202,000 reads each at 1.125, 2.25 and 3.0 MHz and 2,000 at the others |
+| [When a UART receiver reads a bit](#when-a-uart-receiver-reads-a-bit) | the UART of the STM32G474, and the FT4232H USB serial converter of the FPGA board | STM32G474: 320 reads, an early and a late end of each, all within 40 ns of its manual's place; FT4232H, whose data sheet does not say: sample 5 of 10 in a bit decides |
 | [Judged by hardware that is not ours](#judged-by-hardware-that-is-not-ours) | the serial, CAN, I2C, SPI, CRC and timer units of the STM32G474 | eleven protocols, nine of them in both directions, 55 settings: the units found no error; in 22 control runs they noticed what was wrong on purpose |
 | [Two protocols that the chip only received](#two-protocols-that-the-chip-only-received) | the trace unit and the SAI audio unit of the STM32G474, which send | SWO and I2S, 14 settings: no error; in 7 control runs the error showed |
 | [Protocols from the lottery, and PS/2](#protocols-from-the-lottery-and-ps2) | the UART, SPI, timer and DMA units of the STM32G474, and public code run unchanged on it or on the PC | M-Bus, SeaTalk 1, DS1302, HDQ, PlayStation pad and PS/2: every row passed; every control noticed |
+| [Protocols that did not exist, on real wires](#protocols-that-did-not-exist-on-real-wires) | an STM32G474 with programs that other AI agents wrote from the text of each protocol, without seeing the chip's | eight of the 12 invented protocols: 4,000 of 4,000 exchanges right, 928 of them with a mistake made on purpose |
+| [Finished parts of the FPGA board](#finished-parts-of-the-fpga-board) | an FTDI FT4232H USB serial converter and the PC's driver; an M24C08 EEPROM, an INA226 power monitor, a TCA6416A port expander and a TCA9548A I2C switch, read also by Linux | UART: PASS; I2C: PASS |
 | [The submitted version, seen in Vivado](#the-submitted-version-seen-in-vivado) | the SPI controller built into the Zynq chip, for the second screen | the circuit inside the FPGA with its timing, and the moment at which the edge launcher has learned a clock |
 | [Setups and screens of earlier versions](#setups-and-screens-of-earlier-versions) | a PC over USB, a KD240 board over CAN, a PC network card over 10BASE-T, an STM32 over SWD and SPI | pictures of the wiring, and of the signals as the FPGA saw them |
 
@@ -121,13 +124,27 @@ On 2026-12-26 the chip, in an FPGA, played an SD card with a FAT volume and two 
 | 1.328 MHz | -21 to 11 | -21 to 12 | 22 | 989, 0 | PASS |
 | 2.656 MHz | -11 to 3 | -11 to 3 | 18 | 993, 0 | PASS |
 
-Offsets are chip clocks of 20 ns from the falling clock edge; negative is before it. In every row of the search the files were right in every byte, and after the search 2,964 blocks went out in the middle of the range and none was asked for again. An ordinary card, which answers after the clock falls, worked at 0.664 and 1.328 MHz and could not be used at 2.656 MHz. A card that moved its blocks 320 ns later than it believed was refused each time. One block sent once with a wrong check sum was asked for again once. The program is made for a host that reads a block in one piece, as this one does. With a host that waits 100 ns after each byte, 4 of 60 simulated blocks reached the reader with wrong data ([limits](../../evidence/board_sdcard_c16c4d8b_20261226/summary.md#what-this-run-does-not-show)).
+Offsets are chip clocks of 20 ns from the falling clock edge; negative is before it. In every row of the search the files were right in every byte, and after the search 2,964 blocks went out in the middle of the range and none was asked for again. An ordinary card, which answers after the clock falls, worked at 0.664 and 1.328 MHz and could not be used at 2.656 MHz. A card that moved its blocks 320 ns later than it believed was refused each time. One block sent once with a wrong check sum was asked for again once. The program is made for a host that reads a block in one piece, as this one does. With a host that waits 100 ns after each byte, 4 of 60 simulated blocks reached the reader with wrong data ([limits](../../evidence/board_sdcard_c16c4d8b_20261226/summary.md#what-this-run-does-not-show)). On the board this fault did not appear. A host whose bytes came at the beat of a timer paused for 99 to 100, 117 and 140 to 141 ns (measured on the wires), and neither this program nor a corrected one passed a wrong block on, in 9 rows each. So these rows show no difference between the two. The run as a whole counts as failed, for another row: with a host without DMA, which pauses longer and after every byte, the search did not work. At 0.664 MHz it ended at a moment that did not hold, and the driver refused 214 of the next 268 blocks and read them again. At 1.328 and 2.656 MHz the program found no window and answered without the launcher. Every file was right. These hosts run Zephyr's driver source; the one with the timer has a DMA request number and a timer of ours ([evidence](../../evidence/board_sdcard_fix_c16c4d8b_20261227/summary.md#rows-that-did-not-pass)).
 
 **Two limits.** The driver writes `<err> sdhc_spi: Bad data CRC` on the console for each repeat, so a reader of the log sees the search; no command fails and no byte is wrong. The card can be mounted at 2.656 MHz because its ordinary answers come after the rising clock edge there, not because of the search, which moves only the data of the blocks of `DATA.BIN`.
 
 **What it does not show.** One host, one driver, one set of wires. The host has to switch the check sums on (CMD59) and repeat a wrong block. The card was read only. The chip is the submitted design in an FPGA, not silicon. The rows, the rules and the files were time-stamped before the run.
 
 Tuning, on the host's side, the moment at which a host reads a card is known (TI's application report SPRACT9; a thread of the Parallax forums). We did not find an example of a device that finds it. Evidence: [`evidence/board_sdcard_c16c4d8b_20261226`](../../evidence/board_sdcard_c16c4d8b_20261226/summary.md).
+
+## When a UART receiver reads a bit
+
+![One bit of a UART line, from its start (0) to its end (1), and where in it the receiver reads. Top, the STM32G474: for each setting a bar where the chip found the read, inside a dashed box where the manual puts it. Bottom, the FT4232H converter: a bar for each speed; its data sheet does not say where it reads.](fig_uart_moment.png)
+
+For an STM32G474, whose manual says when its UART reads, the chip found the reads where the manual puts them. In 8 settings from 57,600 to 921,600 baud, both ends of all 320 reads lay within 2 steps (40 ns) of that place. Its noise flag was set with three samples and never with one, as the manual says. A control whose bit was 2 % longer than the chip was told was noticed in 5 of 5 runs. This part is a check of the method.
+
+The chip, the submitted circuit in the FPGA, sends one low pulse. The receiver takes its fall as a start bit, and every data bit that it reads inside the pulse is a zero. The chip lengthens the pulse in steps of 20 ns; the length at which the returned byte gains one more 0 bit is the moment of that read. A receiver that samples N times in a bit notices the start edge up to 1/N bit late, so each read is a zone 1/N bit wide.
+
+**The FT4232H, measured without a known answer.** Its channel D is the USB serial converter of the FPGA board; a program on the PC sent every character back. Its data sheet does not say when it reads a bit. The earliest read of each data bit comes 40 % into the bit: 1.3998 ± 0.0002 + j bits after the start edge, for bit j. It samples the line 10 times in each bit, and sample 5 decides, counting the one that sees the start edge as sample 1. A low pulse has the same length at the converter as at the chip, to 1 ns, so its rising edge is not later than its falling edge. A short run before the registration had already given most of this answer.
+
+**What this does not show.** One microcontroller, one converter and one set of wires; the chip is the submitted design in an FPGA, not silicon. One pulse has one rising edge, so two of three samples cannot be told from one middle sample. Another entry finds the sample point of a UART device in simulation, by changing its own bit rate; here one kind of low pulse, made longer step by step, gives all eight reads and the number of samples in a bit, on hardware. The settings, the amounts, the rules and the conditions for "no answer" were time-stamped before the runs.
+
+Evidence: [`evidence/board_uart_moment_8c316b21_20261227`](../../evidence/board_uart_moment_8c316b21_20261227/README.md).
 
 ## Judged by hardware that is not ours
 
@@ -157,7 +174,7 @@ A test bench that we write can share a mistake with the program that we write. T
 
 In 22 more runs something was wrong on purpose: a planted error, two sides set differently, or, on a full CAN bus, the program that never competes for the bus. It showed each time.
 
-**Eight hours, and five rows that failed.** The list then ran ten times in a row, for 8.3 hours, each time with new data: 184 million UART characters, 351,000 CAN frames, 649,600 SPI transfers, 70,000 I2C and 110,000 SMBus messages. Of 550 rows five had errors, in two of the ten rounds: some of what the chip sent as UART or as SPI controller did not arrive, or arrived wrong ([what we know](../../evidence/board_g474_soak_c16c4d8b_20261226/summary.md#the-rows-that-failed)). Later tests point to our test bench, not to the chip: a second board on the same wires can pull a line low ([measured](../../evidence/board_line_voltage_c16c4d8b_20261226/summary.md)), and our program on the microcontroller stopped waiting for one late byte. This run did not record the voltage, so neither is proved. A second run, with both likely causes removed, began on 2026-12-26; its result will be told here, whatever it is. What was wrong on purpose showed in all 220 control runs.
+**Eight hours, and five rows that failed.** The list then ran ten times in a row, for 8.3 hours, each time with new data: 184 million UART characters, 351,000 CAN frames, 649,600 SPI transfers, 70,000 I2C and 110,000 SMBus messages. Of 550 rows five had errors, in two of the ten rounds: some of what the chip sent as UART or as SPI controller did not arrive, or arrived wrong ([what we know](../../evidence/board_g474_soak_c16c4d8b_20261226/summary.md#the-rows-that-failed)). Later tests point to our test bench, not to the chip: a second board on the same wires can pull a line low ([measured](../../evidence/board_line_voltage_c16c4d8b_20261226/summary.md)), and our program on the microcontroller stopped waiting for one late byte. This run did not record the voltage, so neither is proved. A second run, with both likely causes removed, passed: ten rounds in 8.7 hours, none of 550 rows wrong ([record](../../evidence/board_g474_soak2_c16c4d8b_20261226/summary.md)). That does not prove the causes: ten clean rounds in a row would still come about once in nine runs if errors still came at the rate of the first run (two of ten rounds) and nothing had been corrected. What was wrong on purpose showed in all 220 control runs.
 
 **A limit that only the real controller showed.** On a CAN bus without a pause both sides often start together, and the lower identifier has to win. In these contests the chip lost 913, 2,410 and 1,062 times at 125, 250 and 500 kbit/s, and it won at least 248, 175 and 303 times. The lower identifier won each time: the microcontroller checked that for the frames of the chip, and our host for the losses that it saw. Our CAN program could not do this: when the other side started first, it gave way and sent later. Nothing was lost, but the standard lets both start together. The rows with a full bus therefore run a changed copy of it ([how](../can.md#a-node-that-starts-first-2026-12-26)). The chip did not change.
 
@@ -202,6 +219,44 @@ In 12 more runs something was wrong on purpose; it showed each time.
 
 Evidence: [`evidence/board_g474_lottery_c16c4d8b_20261226`](../../evidence/board_g474_lottery_c16c4d8b_20261226/summary.md).
 
+### Protocols that did not exist, on real wires
+
+![How the test on real wires was made. From the text of one protocol, AI agent C had written the chip's program, and AI agent D, who sees the text and the wiring but nothing of the chip, writes the other side for a microcontroller. The chip, in an FPGA, and the microcontroller meet on one to four wires. D's judge compares every byte, and every time that the text limits.](../fig/invented_wires.png)
+
+Twelve protocols were [put together by a public random number](../../heldout/invented/README.md) after the circuit was frozen, and had run in simulation only. For eight of them other AI agents, three in all, wrote the other side for the STM32G474. They got the text of the protocol, the wiring and the number of planted errors, and nothing of the chip: not the program, not the tests, not the manual ([what they opened](../../evidence/board_invented_c16c4d8b_20261227/authors.md)). A fourth agent, which knows the chip's programs, put the bench together. After the first runs on the board it changed how the code of the other side is compiled and stored, the moment at which `inv_od` notes one edge, and some waits in three lists of exchanges; the eight judges stayed as they were. The chip ran the program that had been judged in simulation (in `inv_fd` the pin numbers were changed to fit the wires, and the frozen tests pass with them). The rows, the amounts and the rules were time-stamped before the run.
+
+| Protocol | Wires | Exchanges that were right | Those with a mistake made on purpose, handled as the text says | Times of the chip checked against the text |
+|---|---|---|---|---|
+| [`inv_w1`](../../heldout/invented/inv_w1/spec.md) | one wire, both directions | 500 of 500 | 100 of 100 | 37,416, none outside |
+| [`inv_w2`](../../heldout/invented/inv_w2/spec.md) Slowtail | one wire each way | 500 of 500 | 134 of 134 | 54,048, none outside |
+| [`inv_cd`](../../heldout/invented/inv_cd/spec.md) | a clock and one data wire | 500 of 500 | 100 of 100 | 610,143, none outside |
+| [`inv_od`](../../heldout/invented/inv_od/spec.md) | open-drain clock and data | 500 of 500 | 152 of 152 | 109,731, none outside |
+| [`inv_cb`](../../heldout/invented/inv_cb/spec.md) Longburst | bursts of a carrier, one wire each way | 500 of 500 | 100 of 100 | 766,824, none outside |
+| [`inv_dp`](../../heldout/invented/inv_dp/spec.md) | two wires with opposite levels | 500 of 500 | 132 of 132 | 40,940, none outside |
+| [`inv_ds`](../../heldout/invented/inv_ds/spec.md) | data and strobe, a pair each way | 500 of 500 | 110 of 110 | 62,316, none outside |
+| [`inv_fd`](../../heldout/invented/inv_fd/spec.md) | a clock, a select and a data wire each way | 500 of 500 | 100 of 100 | 4,815, none outside |
+
+A mistake on purpose is, for example, a wrong check sum, a missing answer or a wrong length. In 20 more runs the chip got a program with a planted error; the judge noticed each. 35 of the 36 lists of exchanges also ran in a simulation of the chip, with the same programs. The 16 without a planted error came out the same; in two of the 19 with one, the number of right exchanges was slightly different ([table](../../evidence/board_invented_c16c4d8b_20261227/simulation/board_against_simulation.tsv)).
+
+![Vivado's logic analyzer shows the two wires of Slowtail, one of the twelve protocols that did not exist. The microcontroller asks with the letters J a n e, and the chip answers with S t r e e t. Each frame also carries the time since the last reset, 3.0 seconds, and a check.](vivado_v4_slowtail.png)
+
+Slowtail, one of the twelve, on real wires, recorded in Vivado. The microcontroller asks, the chip answers, and each frame carries the time since the last reset. The two rows below the waves were added: the same recording, read by the rules of the text. The recording and the program that reads it are in the folder [`picture`](../../evidence/board_invented_c16c4d8b_20261227/picture) of the evidence, [the unchanged screen](src/vivado_v4/slowtail.png) is here. For this picture alone the words were chosen; the test itself uses random bytes.
+
+**What this does not show.** The other four protocols need more wires than this bench has, or more wires that the chip drives. The other side is one microcontroller, programmed for this test, a few centimetres away. The agents share one kind of AI model, so a sentence of the text that both read in the same wrong way would not show. The chip is the submitted design in an FPGA, not silicon.
+
+Evidence: [`evidence/board_invented_c16c4d8b_20261227`](../../evidence/board_invented_c16c4d8b_20261227/README.md).
+
+## Finished parts of the FPGA board
+
+The FPGA board carries parts that we did not make and cannot program. The submitted circuit (`src/` 8c316b21) ran at 50 MHz, in two bits, one for each test:
+
+| Part | What the chip did | What judged it | Result |
+|---|---|---|---|
+| FTDI FT4232H, channel D, and the Linux driver `ftdi_sio` of the PC | sent back every character that it received, at 115,200 baud to 3.1 Mbaud, in five formats | the bytes that came back, and the errors that the driver and the chip counted | PASS: 10 of 10 rows right, 5,636,096 bytes echoed without an error; 4 of 4 controls failed as they must |
+| M24C08 EEPROM, INA226, TCA6416A behind a TCA9548A switch | talked to them over I2C at settings of 100 and 400 kHz (the second is about 350 kHz with these rise times, by our model), between two readings of Linux | the readings of Linux before and after each window, and a list of allowed transfers | PASS: at 100 kHz 20 of 20 windows good; at 400 kHz 20 of 20 windows good, 40,960 EEPROM bytes read in all |
+
+On I2C the chip wrote only to the switch: the channel values 0x01 and 0x08 and the value that it had at the start. From the memory, the power meter and the port expander it only read, each time after sending the address of what it read. The contents of the EEPROM are not published, only their hash and counts. The UART and I2C lines pass level shifters on the board, so this says nothing about the chip's own pads ([evidence](../../evidence/board_parts_8c316b21_20261227/summary.md)).
+
 ## The submitted version, seen in Vivado
 
 ![The Vivado window with the submitted version inside the FPGA. On the left the list of its blocks. In the middle the FPGA, with the blocks of the chip in color: the two cores, their two Protocol Blocks, the memories and, small and red, the launcher; beside them Vivado's own logic analyzer. Below, the timing summary: all timing constraints are met, with 4.019 ns to spare at 50 MHz.](vivado_v4_device.png)
@@ -220,6 +275,21 @@ This is the read before the ones that count: in it the launcher learns the clock
 | 36 and 38 | 1 sample later, 20 ns | the launcher, told to aim at the clock edge itself |
 
 The samples are in [sck_edges.csv](../../evidence/board_ps_spi_v2_27f8cb46_20261225/run/04_capture_data/sck_edges.csv). The names and colors of the four rows were set in Vivado. The name tags, red boxes, titles and time marks were added by [a script](src/make_vivado_v4.py) to [the unchanged screens](src/vivado_v4).
+
+### Recordings of the submitted version with an STM32G474
+
+Bit `c16c4d8b`, with the four wires of [the runs with this microcontroller](#judged-by-hardware-that-is-not-ours). These recordings are for looking; the runs that count have rules fixed before them (last column).
+
+| Recording | What it shows | File | The run that counts |
+|---|---|---|---|
+| ![Vivado recording of the UART lines to and from the chip, with the bytes that sigrok reads: the chip returns each byte it gets](vivado_v4_uart.png) | **UART**, 1 Mbaud: the microcontroller sends bytes, and the chip sends each one back. | [`uart.vcd`](../../evidence/board_recordings_c16c4d8b_20261227/uart.vcd) | [run](../../evidence/board_g474_units_c16c4d8b_20261226) |
+| ![Vivado recording of I2C clock and data, with the address and the bytes that sigrok reads](vivado_v4_i2c.png) | **I2C**, 417 kHz: the microcontroller reads from the chip. | [`i2c.vcd`](../../evidence/board_recordings_c16c4d8b_20261227/i2c.vcd) | [run](../../evidence/board_g474_units_c16c4d8b_20261226) |
+| ![Vivado recording of an SPI transfer: the chip's data change 120 ns after the falling clock edge, just after the rising edge at which the microcontroller reads](vivado_v4_spi_fall.png) | **SPI**, 4.5 MHz, **before the search**: the chip waits for each falling clock edge and answers 120 ns after it. `BF 9E 1F 7E` should come back. When the clock rises, and the microcontroller reads, the wire shows `1F CE 1F 3E`. All 5 replies in the recording are wrong. | [`spi_fall.vcd`](../../evidence/board_recordings_c16c4d8b_20261227/spi_fall.vcd) | [run](../../evidence/board_selftune_c16c4d8b_20261226) |
+| ![Vivado recording of the same SPI transfer after the search: the chip's data change 60 ns before the falling clock edge, and the microcontroller reads them right](vivado_v4_spi_tuned.png) | **After the search** the chip knows when it is read, and its data change 60 ns before that edge. `C9 F6 F1 1C` comes back as it was written, and so do the other 4 replies. | [`spi_tuned.vcd`](../../evidence/board_recordings_c16c4d8b_20261227/spi_tuned.vcd) | [run](../../evidence/board_selftune_c16c4d8b_20261226) |
+| ![Vivado recording of an SD card read over SPI: the first bytes of the block that the chip sends, which spell HELLO](vivado_v4_sd.png) | **SD card**: the microcontroller's driver asks for block 65, and the chip answers as the card: `HELLO`. | [`sd.vcd`](../../evidence/board_recordings_c16c4d8b_20261227/sd.vcd) | [run](../../evidence/board_sdcard_c16c4d8b_20261226) |
+| ![Vivado recording of the start of a CAN frame, with the identifier, the length and the first bytes that sigrok reads](vivado_v4_can.png) | **CAN**, 500 kbit/s: a frame from the microcontroller; the chip acknowledges it. | [`can.vcd`](../../evidence/board_recordings_c16c4d8b_20261227/can.vcd) | [run](../../evidence/board_g474_units_c16c4d8b_20261226) |
+
+[A script](src/make_vivado_waves.py) added the rows with the bytes of sigrok to [the unchanged screens](src/vivado_v4). Everything else is Vivado's.
 
 ## Setups and screens of earlier versions
 

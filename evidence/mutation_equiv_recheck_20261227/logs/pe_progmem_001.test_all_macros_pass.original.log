@@ -1,0 +1,38 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: Entering directory '<run>/test'
+mkdir -p sim_build/rtl
+<bin>/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I<run>/test/../src -f sim_build/rtl/cmds.f  <run>/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v <run>/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v <run>/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v <run>/test/../src/project.v <run>/test/../src/pe_core.v <run>/test/../src/pe_pad.v <run>/test/../src/pe_tickgen.v <run>/test/../src/pe_hart_regs.v <run>/test/../src/pe_ffmem.v <run>/test/../src/pe_rf.v <run>/test/../src/pe_shm.v <run>/test/../src/pe_progmem.v <run>/test/../src/pe_progmem1k.v <run>/test/../src/pe_fifo.v <run>/test/../src/pe_capture.v <run>/test/../src/pe_hostif.v <run>/test/../src/pe_pel.v <run>/test/../src/pe_dly.v <run>/test/../src/pe_dbg.v <run>/test/../src/pe_mbist.v <run>/test/../src/pe_mbist_col.v <run>/test/../src/pe_pblock.v <run>/test/../src/pe_pulse.v <run>/test/../src/pe_frule.v <run>/test/../src/pe_sym.v <run>/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_mbist_chip COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_all_macros_pass$ COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         <bin>/vvp -M <venv>/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <venv>/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798315122
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <venv>/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_mbist_chip.test_all_macros_pass (1/1)
+                                                            Every macro, both algorithms, five backgrounds: pass, no failing read, the clock
+1252780.00ns INFO     cocotb.tb                          MBIST macro 0 (core 0 program) alg 0 5 bg: pass, 51204 clocks
+3566980.00ns INFO     cocotb.tb                          MBIST macro 0 (core 0 program) alg 1 5 bg: pass, 112644 clocks
+4154180.00ns INFO     cocotb.tb                          MBIST macro 1 (core 0 shared) alg 0 5 bg: pass, 25604 clocks
+5337980.00ns INFO     cocotb.tb                          MBIST macro 1 (core 0 shared) alg 1 5 bg: pass, 56324 clocks
+5934980.00ns INFO     cocotb.tb                          MBIST macro 2 (capture) alg 0 5 bg: pass, 25604 clocks
+7128580.00ns INFO     cocotb.tb                          MBIST macro 2 (capture) alg 1 5 bg: pass, 56324 clocks
+8218180.00ns INFO     cocotb.tb                          MBIST macro 3 (core 1 program) alg 0 5 bg: pass, 51204 clocks
+10532380.00ns INFO     cocotb.tb                          MBIST macro 3 (core 1 program) alg 1 5 bg: pass, 112644 clocks
+11119580.00ns INFO     cocotb.tb                          MBIST macro 4 (core 1 shared) alg 0 5 bg: pass, 25604 clocks
+12303380.00ns INFO     cocotb.tb                          MBIST macro 4 (core 1 shared) alg 1 5 bg: pass, 56324 clocks
+12375580.00ns INFO     cocotb.tb                          MBIST all macros, both algorithms, 5 backgrounds: 573480 clocks
+12400200.00ns INFO     cocotb.regression                  test_mbist_chip.test_all_macros_pass passed
+12400200.00ns INFO     cocotb.regression                  **********************************************************************************************
+                                                          ** TEST                                  STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          **********************************************************************************************
+                                                          ** test_mbist_chip.test_all_macros_pass   PASS    12400200.00         618.15      20060.23  **
+                                                          **********************************************************************************************
+                                                          ** TESTS=1 PASS=1 FAIL=0 SKIP=0                   12400200.00         618.19      20058.98  **
+                                                          **********************************************************************************************
+make[1]: Leaving directory '<run>/test'

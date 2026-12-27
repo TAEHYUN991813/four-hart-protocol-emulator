@@ -1,0 +1,197 @@
+mutant	test	new	reason
+pe_capture_007	test_open_host.test_default_capture_word_by_word	yes	FRAME_W of words 16 to 31 no longer ends the view of that capture word, and one of words 32 to 47 ends a view: the test writes words 18, 34 and 48 and reads every entry
+pe_capture_029	test_open_host.test_capture_prescale_and_pretrigger	yes	the trigger index stays over a soft reset: the test resets after a capture with trigger index 256 and reads STATUS
+pe_core_006	test_open_core.test_timer_units_and_periods	yes	after tpre the prescaler starts at 1, so the first unit is one tick short: the test measures the ticks between timed writes
+pe_core_008	test_rx_arm_void.test_rx_void_not_owner	no	the receiver is armed by every instruction of a running hart: found by the run of all cases; the test arms from the hart that does not own the receiver
+pe_core_010	test_open_core.test_ticks_of_both_generators	yes	tfn, tfk and tfm of hart 0 write the wrong register of its tick generator: the test sets a period of 30 + 1/4 clocks and measures it
+pe_core_019	test_net:ethpb.test_net_ping	no	rxbytes loses bit 7: the ping frames are longer than 127 bytes
+pe_core_024	test_open_core.test_calls_far_memory_and_full_fifo	yes	ldx does not write its register: the test writes a byte of page 1 and reads it back
+pe_core_028	test_open_core.test_protocol_block_access_of_both_harts	yes	pbread by the hart that does not own the Protocol Block gives 0xFF in place of 0: the test reads from that hart
+pe_core_035	test_open_core.test_calls_far_memory_and_full_fifo	yes	txb.nb into a full FIFO leaves Z as it was: the test sends until Z says full and counts the bytes
+pe_core_038	test_open_core.test_launch_mode_of_reset_and_of_core1	yes	the oe bit of pelsel is taken from the wrong place: the test selects it on core 1 and launches
+pe_core_051	test_open_core.test_calls_far_memory_and_full_fifo	yes	ldx and stx do not reach the memory: the test writes and reads a byte of page 1
+pe_core_053	test_open_core.test_protocol_block_access_of_both_harts	yes	pbread.nb of the owner leaves Z as it was: the test sets Z = 1 before it
+pe_core_071	test_open_core.test_timer_units_and_periods	yes	the period after tset loses bit 11: the test uses a period of 3000
+pe_core_076	test_open_core.test_timer_units_and_periods	yes	the timer unit of tpre is not stored: the test measures periods with a unit above 1
+pe_core_078	test_open_mem.test_host_reads_beside_one_loading_hart	yes	every instruction asks for the data memory, so a hart without ld or st has no free edges: the test reads from the host beside such a hart and the steal flag must stay 0
+pe_core_080	test_open_core.test_timer_units_and_periods	yes	after tset from registers the first unit is too short, because the prescaler starts at 127: the test measures the first period
+pe_core_090	test_open_core.test_ticks_of_both_generators	yes	the tick generator of hart 0 runs only while the hart is halted: the test measures ticks of both generators
+pe_core_105	test_open_host.test_flags_of_each_hart	yes	debug register 13 shows the C flag of the other hart: the test sets C in one hart at a time
+pe_core_109	test_open_core.test_core1_selects_the_reference	yes	pelsel of core 1 loses the top bit of the reference pin: the test puts the clock on P6
+pe_core_110	test_open_core.test_ticks_of_both_generators	yes	every instruction of hart 0 takes a waiting tick: in the test a tick comes while the hart is busy, and the next twait.f must not wait
+pe_core_111	test_open_core.test_timer_units_and_periods	yes	tset does not start a frozen timer again: the test freezes the timer, writes tset and waits
+pe_core_115	test_open_core.test_calls_far_memory_and_full_fifo	yes	lcall does not keep the return address and ljmp does: the test calls a routine that goes on with ljmp and then returns
+pe_core_124	test_open_core.test_open_drain_low_word	yes	an open-drain write of 0 pulls its pin only if it was enabled before, and releases the others: the test pulls P2 while P5 is low
+pe_core_127	test_open_core.test_half_tick_write_of_a_released_pin	yes	a .h write does not move the output enable: the test uses low.h and rel.h on a pin that nothing drives
+pe_core_139	test_open_core.test_ticks_of_both_generators	yes	tfn, tfk and tfm of hart 1 write the wrong register of its tick generator: the test sets a period of 30 + 1/4 clocks and measures it
+pe_core_141	test_open_core.test_open_drain_low_word	yes	an injected jmp leaves the PC, and another word with the same bits 11 to 9 moves it: the test injects a jmp and an ldi r0 and reads the PC
+pe_core_147	test_open_core.test_launch_mode_of_reset_and_of_core1	yes	after power-on a launch moves the enable bit in place of the output bit: the test launches with no soft reset and no pelsel before
+pe_dbg_000	test_open_host.test_waiting_injection_is_dropped	yes	after a soft reset the last injected word runs again: the test injects a word, resets and looks at the FIFO
+pe_dbg_008	test_open_host.test_breakpoint_on_the_first_word	yes	after a soft reset the first word of hart 0 is compared as word 1: the test holds each hart with a breakpoint on its first word
+pe_dbg_014	test_open_host.test_injection_registers	yes	the upper byte of the injected word reads back shifted by one bit: the test reads back four values
+pe_dbg_024	test_open_host.test_flags_of_each_hart	yes	debug register 13 shows the breakpoint stops in place of the flags: the test sets the flags of one hart at a time
+pe_dbg_025	test_open_host.test_waiting_injection_is_dropped	yes	writing the upper byte of the injected word does not drop a waiting injection: the test does this while a self test keeps the injection waiting
+pe_dly_001	test_open_chip.test_fine_bit_written_by_each_core	yes	core 0 cannot write the fine bit: each core writes it and reads all registers
+pe_dly_002	test_open_chip.test_fine_bit_written_by_each_core	yes	core 1 writes the fine bit with every register except register 0: each core writes it and reads all registers
+pe_dly_005	test_open_poweron.test_delay_lines_and_fifos_after_power_on	yes	the tap of line 0 is 1 after power-on: the test reads the registers before any write and any soft reset
+pe_dly_012	test_open_dly.test_busy_input_line_stays_off	yes	the history of input P3 misses one clock, so its line can turn on in a short gap: the test writes the line on while the pin changes every three clocks
+pe_dly_014	test_open_dly.test_fine_bit_and_order_of_the_settings	yes	with fine edges on, line 0 never counts as still and does not turn on: in the test the line registers are written after the fine setting
+pe_dly_016	test_open_dly.test_line_of_a_high_output_turns_on	yes	a pin that is driven high counts as changing in every clock, so its line never turns on: the test turns lines on while their pins are high
+pe_dly_018	test_open_poweron.test_fine_bit_and_full_fifos_after_soft_reset	yes	the fine bit stays set over a soft reset: the test sets it, resets and reads it
+pe_dly_021	test_open_chip.test_fine_bit_written_by_each_core	yes	core 1 reads the fine bit in all eight registers: each core reads all registers with the bit set
+pe_dly_026	test_open_chip.test_fine_bit_written_by_each_core	yes	core 0 reads the fine bit in all eight registers: each core reads all registers with the bit set
+pe_dly_038	test_open_dly.test_fine_bit_and_order_of_the_settings	yes	the edges stay on the fine grid although bit 6 of register 0 is clear: the test measures the data edges with the bit clear
+pe_dly_039	test_su_chip.test_su_chip_fine_edges	no	the fine tap is not taken from the register of its line: this test measures the fine edges to 1 ns
+pe_fifo_013	test_open_poweron.test_fine_bit_and_full_fifos_after_soft_reset	yes	the full flag stays over a soft reset: the test resets while all six FIFOs are full
+pe_frule_001	test_open_frule.test_rules_after_a_soft_reset	yes	the flag "last byte seen" stays over a soft reset: the test receives bytes, gives a soft reset and receives again, with no frame start
+pe_frule_010	test_open_frule.test_rules_after_the_end_of_a_frame	yes	the flags "equal so far" stay over the end of a frame: after a frame of three bytes the test receives bytes with no frame start
+pe_frule_016	test_open_frule.test_rules_after_a_soft_reset	yes	the flags "equal so far" stay over a soft reset: the test receives bytes, gives a soft reset and receives again, with no frame start
+pe_frule_022	test_open_frule.test_rules_after_a_soft_reset	yes	the flags "all ones so far" stay over a soft reset: the test receives bytes, gives a soft reset and receives again, with no frame start
+pe_frule_026	test_open_frule.test_rules_after_power_on	yes	the flags "all ones so far" are 0 after power-on: the test receives bytes with no soft reset and no frame start before them
+pe_frule_039	test_open_poweron.test_protocol_block_registers_after_power_on	yes	the rule hits read 15 after power-on: the test reads them before any frame
+pe_frule_043	test_open_frule.test_rules_after_the_end_of_a_frame	yes	the flag "last byte seen" stays over the end of a frame: after a frame of three bytes the test receives bytes with no frame start
+pe_frule_055	test_open_frule.test_rules_after_power_on	yes	the flags "equal so far" are 0 after power-on: the test receives bytes with no soft reset and no frame start before them
+pe_frule_059	test_open_frule.test_rules_after_the_end_of_a_frame	yes	the flags "all ones so far" stay over the end of a frame: after a frame of three bytes the test receives bytes with no frame start
+pe_frule_071	test_open_frule.test_rules_after_power_on	yes	every byte is dropped after power-on until a frame starts: the test receives bytes with no soft reset and no frame start before them
+pe_hart_regs_014	test_open_regs.test_return_address_after_power_on	yes	ret with no call before it goes to word 1023 in place of 0: the test does this after power-on
+pe_hostif_001	test_open_host.test_dummy_bytes_and_start_address	yes	the dummy byte of DATA_RD and CAP_RD is 0xFF in place of 0: the test reads it
+pe_hostif_003	test_open_second_reset.test_capture_settings_after_a_second_reset	yes	the edge trigger has no reset value: the test sets it, gives a second reset and captures with no CAP_CFG after it
+pe_hostif_018	test_open_host.test_pc_bits_in_status	yes	the start address of hart 1 is 1023 after power-on: the test reads the four PCs after a soft reset, with no START1 before
+pe_hostif_023	test_open_second_reset.test_capture_settings_after_a_second_reset	yes	the pin mask of the capture has no reset value: the test sets it, gives a second reset and captures with no CAP_CFG after it
+pe_hostif_025	test_open_mem.test_host_reads_beside_one_loading_hart	yes	commands that read no SRAM ask for its port: the test gives them beside a hart that loads in every tick, and the steal flag must stay 0
+pe_hostif_029	test_capture_deep.test_pretrigger_ring_wraps_and_fills_512	no	the pre-trigger length loses its top bit: this test keeps 512 entries
+pe_hostif_031	test_open_frame.test_firmware_arm_after_a_host_cancel	yes	after RX_ARM 0 every later arm is cancelled: the firmware of the test arms the receiver afterwards
+pe_hostif_042	test_open_mem.test_host_reads_beside_one_loading_hart	yes	the word read ahead for DATA_R is the wrong one, so the read itself takes the port: the test reads beside a hart that loads in every tick, and the steal flag must stay 0
+pe_hostif_057	test_open_frame.test_arm_after_cancel_and_long_length	yes	RX_STATUS loses bit 7 of the length: the test receives a frame of 400 bytes
+pe_hostif_061	test_open_frame.test_longest_frame_is_sent_once	yes	FRAME_TX starts the frame again and again: the test counts the frames on the line
+pe_hostif_062	test_open_frame.test_arm_after_cancel_and_long_length	yes	RX_STATUS does not repeat its two bytes: the test reads four
+pe_hostif_063	test_open_host.test_capture_as_reset_leaves_it	yes	the trigger mask is 255 after power-on: the test captures with no CAP_CFG before
+pe_hostif_070	test_open_host.test_capture_prescale_and_pretrigger	yes	the prescale loses its top bit: the test uses prescale 9
+pe_hostif_071	test_open_second_reset.test_trigger_value_after_a_second_reset	yes	the trigger value has no reset value: the test sets it, gives a second reset and sends a CAP_CFG that ends before it
+pe_hostif_078	test_open_frame.test_longest_frame_is_sent_once	yes	FRAME_TX 128 is refused: the test sends the whole buffer
+pe_hostif_090	test_capture_deep.test_pretrigger_ring_wraps_and_fills_512	no	a deep read starts at the wrong entry: this test reads a full ring of 512 entries
+pe_hostif_091	test_open_host.test_pc_bits_in_status	yes	STATUS shows bit 7 of hart 0's PC in place of bit 8: the test moves the PCs to addresses in which the two bits differ
+pe_hostif_110	test_open_host.test_deep_capture_count_and_address	yes	STATUS loses bit 7 of the capture count: the test captures 456 entries
+pe_hostif_115	test_open_second_reset.test_capture_settings_after_a_second_reset	yes	the deep bit of the capture has no reset value: the test sets it, gives a second reset and captures with no CAP_CFG after it
+pe_hostif_117	test_open_poweron.test_host_clock_high_at_the_end_of_reset	yes	the host clock counts as high during the reset: in the test the host holds select low and the clock high while the reset ends, the only case in which it shows
+pe_hostif_121	test_open_wand.test_other_commands_keep_the_flags	yes	every host command clears the contention flags that CONT_R shows: the test reads STATUS, DATA_R and PEL_R between a contention and CONT_R
+pe_hostif_124	test_capture_deep.test_pretrigger_ring_wraps_and_fills_512	no	the first address of a deep read has six bits in place of nine: this test reads a full ring of 512 entries
+pe_mbist_007	test_open_mbist.test_host_read_after_a_self_test_reads_the_memory	yes	the memory's own port is not held during a self test, so a word read ahead before it survives: the test reads that word from the host afterwards
+pe_mbist_011	test_open_mbist.test_five_backgrounds_while_the_data_memory_is_read	yes	the clock count of a self test loses bit 15: the test runs five backgrounds, 51,204 clocks
+pe_mbist_031	test_open_fault.test_count_of_many_failing_reads	yes	the upper byte of the count of failing reads is shifted by one bit: a stuck bit gives more than 255 failing reads
+pe_mbist_036	test_mbist_chip.test_fault_is_found	no	the top bit of the failing pattern is lost: found by the run of all cases; this test puts a fault into the memory
+pe_mbist_040	test_open_mbist.test_every_macro_passes_and_works_afterwards	yes	the memory's own port stays held after a self test: the test uses every memory afterwards
+pe_pad_002	test_open_regs.test_pad_rule_after_half_clock_edges	yes	a pin that the Protocol Block has turned at a falling edge counts as high when it is low: the test drives and releases P0 after an odd number of half-clock turns
+pe_pblock_015	test_open_poweron.test_protocol_block_registers_after_soft_reset	yes	MIDMIN stays over a soft reset: the test writes all registers, resets and reads them
+pe_pblock_031	test_open_edge.test_valid_lane_opens_and_closes_frames	yes	a sync while the valid lane is low starts a frame: the test sends one
+pe_pblock_037	test_open_edge.test_emode2_nrzi_after_a_two_lane_word	yes	the lane count of the word before stays for a frame of emode 2: the test receives on two lanes first
+pe_pblock_058	test_open_edge.test_resync_with_a_large_fraction_base	yes	the fraction carries at the wrong bits: the test uses a base of 4000 and runs of eight equal bits
+pe_pblock_068	test_usb_pb_fw.test_pbfw_store_while_rx_pb	no	with rbw a byte goes to the wrong word of the buffer: found by the run of all cases; this firmware receives with rbw on
+pe_pblock_073	test_open_edge.test_middle_edges_at_every_limit	yes	after a middle edge at the first sample of a clock the distance counts from 3 in place of 1: the test sets the limits to the bit itself
+pe_pblock_090	test_open_line.test_fast_start_and_the_free_line	yes	the fast start never comes: the test counts the clocks to the first enabled clock
+pe_pblock_111	test_open_second_reset.test_protocol_block_registers_after_a_second_reset	yes	ECNT has no reset value: the test writes all registers, gives a second reset and reads them
+pe_pblock_124	test_open_edge.test_middle_edges_at_every_limit	yes	the end of a frame needs one half clock more, and with ENDGAP 255 it never comes, because the counter stops at 255: the test uses ENDGAP 255
+pe_pblock_125	test_open_edge.test_lane_event_ends_the_frame_only_with_eend	yes	the lane event ends a frame when another bit of EDGE is set (glitch 8): the test sends an event with eend off and glitch 8
+pe_pblock_136	test_open_line.test_receive_buffer_word_by_word	yes	a received byte at an even place is written at once, as if rbw were on: the test cancels a receive in the fourth byte and reads the buffer
+pe_pblock_149	test_open_poweron.test_line_settings_after_soft_reset	yes	the CRC width is 2 bits after a soft reset in place of 1: the test counts the bits of a frame
+pe_pblock_155	test_net:ethpb.test_net_ping	no	the odd last byte of a frame above 63 bytes goes to the wrong word: found by the run of all cases; the ping frames are that long
+pe_pblock_164	test_open_regs.test_push_right_after_a_soft_reset_is_kept	yes	a push in the first tick after a soft reset is lost when the reset came right after a FIFO flush: the test makes that case
+pe_pblock_172	test_open_edge.test_resync_with_a_large_fraction_base	yes	a bit of emode 3 counts as a clock-recovered one and sets FLAG lost: the test looks at FLAG after the frame
+pe_pblock_175	test_su_edge.test_su_edge_interval_scale	no	a sum of edge distances loses bit 15: this test measures one above 32,768
+pe_pblock_176	test_open_edge.test_valid_lane_opens_and_closes_frames	yes	after a frame that a rule ended the receiver does not wait for the valid lane to fall: the test sends a second sync while the lane is still high
+pe_pblock_193	test_open_poweron.test_protocol_block_registers_after_power_on	yes	bit 7 of the FIFO count register reads 1: the test reads all registers after power-on
+pe_pblock_194	test_su_edge.test_su_edge_interval_scale	no	the rest below one unit grows at every carry: this test sums edges with a scale
+pe_pblock_204	test_open_line.test_msb_first_and_two_lanes	yes	with the high bit first every byte of the buffer goes out as 0: the test sends two frames this way
+pe_pblock_219	test_open_line.test_quiet_event_at_the_longest_count	yes	the quiet event never comes for the longest count: the test waits with QIET 255
+pe_pblock_225	test_open_line.test_lane_pair_flags	yes	two lanes that change one at a time count as a double change: the test sends every kind of bit change and pdbl must stay 0
+pe_pblock_226	test_open_line.test_residue_setting_is_zero_after_power_on	yes	the CRC residue has no value after power-on: the test checks a frame without writing it
+pe_pblock_233	test_usb_pb_rx_cases.test_usb_pb_rx_stuff_value_line	no	a frame with a stuffing error has crc_ok 0 also when sbad is off: this test has a frame with a stuffing error and a right CRC
+pe_pblock_249	test_open_line.test_msb_first_and_two_lanes	yes	the line counts as free while a frame is sent, so the next one follows without a gap: the test sends two frames one after the other
+pe_pblock_262	test_open_line.test_msb_first_and_two_lanes	yes	the line counts as free while the last word is still on it, so the next frame follows without a gap: the test sends two frames one after the other
+pe_pblock_279	test_open_edge.test_edge_sums_scaled_and_long	yes	a pulse of one half clock reads as 65,535: the test measures pulses of one half clock
+pe_pblock_289	test_open_regs.test_flags_clear_one_at_a_time	yes	writing FLAG bit 5 clears flev and bit 6 does not: the test clears one flag at a time
+pe_pblock_297	test_su_edge.test_su_edge_interval_scale	no	the upper byte of a sum of edge distances loses its top bit: this test measures one above 32,768
+pe_pblock_308	test_open_line.test_msb_first_and_two_lanes	yes	buffer bytes go out on two lanes without llan and on one with it: the test sends both ways
+pe_pblock_328	test_usb_pb_rx_cases.test_usb_pb_rx_stuff_value_line_sbad	no	the stuffing error of a frame is cleared at once, so sbad has no effect: this test needs crc_ok 0 for such a frame
+pe_pblock_343	test_eth_rx:ethpb.test_rx_preamble_threshold_exact	no	the distance between middle edges comes from the wrong sample: this test counts the preamble edges to the clock
+pe_pblock_349	test_open_edge.test_edge_sums_scaled_and_long	yes	with a scale, a sum that starts at the first sample of a clock is one half clock short: the test has a sum one half clock below and one at a multiple
+pe_pblock_375	test_open_edge.test_valid_lane_is_sampled_with_the_bit	yes	the valid lane is sampled at the other half of the clock than the bit: the test moves it 5 ns before and after the sample
+pe_pblock_386	test_eth_rx:ethpb.test_rx_bad_fcs_and_odd_length	no	the odd last byte of a frame is not written: this test receives frames of odd length
+pe_pblock_441	test_open_select.test_receive_entry_after_a_select_pulse	yes	after the end of a word the count of a receive-only entry is not kept: it shows only after a select pulse that the chip sees for one clock (erratum 3); the test counts the clocks that such an entry still takes
+pe_pblock_442	test_open_line.test_crc_skip_of_eight_bytes	yes	the count of bytes that stay outside the CRC loses its top bit: the test skips eight bytes
+pe_pblock_446	test_su_edge.test_su_edge_interval_scale	no	half clocks below one unit are taken off in place of added: this test sums edges with a scale
+pe_pblock_454	test_open_edge.test_valid_lane_opens_and_closes_frames	yes	after a frame that a rule ended the receiver does not wait for the valid lane to fall: the test sends a second sync while the lane is still high
+pe_pblock_463	test_eth_rx:ethpb.test_rx_clock_offset_jitter_phase	no	a middle edge exactly at MIDMIN is not taken: this test sweeps the bit rate and the phase
+pe_pblock_464	test_open_line.test_tail2_between_and_in_frames	yes	a tail2 write that is taken sets FLAG late, a refused one does not: the test makes both
+pe_pblock_488	test_open_line.test_quiet_event_at_the_longest_count	yes	the quiet event does not come while the lane is still: the test waits with QIET 255
+pe_pblock_491	test_open_regs.test_tail_word_is_no_repeat	yes	a repeat is compared with the tag of another entry: in the test a tail word has the value of the word before it
+pe_pblock_494	test_open_edge.test_emode2_nrzi_after_a_two_lane_word	yes	a bit of emode 2 counts as a clock-recovered one and sets FLAG lost: the test looks at FLAG after the frame
+pe_pblock_506	test_open_line.test_fast_start_and_the_free_line	yes	a fast start sends too many prefix entries: the test compares the frames bit for bit
+pe_pblock_531	test_open_edge.test_emode2_nrzi_after_a_two_lane_word	yes	the sync bits of emode 2 count as data: the test compares the bytes that come out
+pe_pblock_551	test_open_line.test_fast_start_and_the_free_line	yes	one prefix word too many is sent when the prefix count is 0, and also with the prefix off when a count of 1 was left in setting 11: the test tries both
+pe_pblock_557	test_open_line.test_lane_pair_flags	yes	a data-strobe bit counts as a clock-recovered one and sets FLAG lost: the test looks at lost after four bytes
+pe_pblock_571	test_usb_pb_fw.test_pbfw_store_while_rx_pb	no	every bit sets the stuffing error of the frame: found by the run of all cases; with sbad on this test needs crc_ok 1
+pe_pblock_572	test_open_line.test_fast_start_and_the_free_line	yes	with fast start and lead1 the lanes turn on at the wrong clock: the test measures the first enabled clock
+pe_pblock_576	test_open_poweron.test_protocol_block_registers_after_power_on	yes	PIN2 is 255 after power-on: the test reads all registers before any write and any soft reset
+pe_pblock_580	test_open_line.test_batch_read_of_an_empty_fifo	yes	an entry that was read keeps a repeat count of 1: the test empties the FIFO and reads its empty state
+pe_pblock_584	test_open_second_reset.test_protocol_block_registers_after_a_second_reset	yes	SPMH has no reset value: the test writes all registers, gives a second reset and reads them
+pe_pblock_591	test_open_tail.test_two_frames_with_a_tail	yes	a frame with TAIL and without TAIL2 never ends, so the line does not get free: the test sends two such frames
+pe_pel_002	test_open_pel.test_launch_after_a_pause_to_the_clock	yes	the phase correction is -1/256 clock after a pause in place of 0: it shows only when the period has no fraction, so the test makes an estimate of exactly 100 clocks
+pe_pel_004	test_open_pel.test_launch_with_the_longest_period	yes	a launch more than 32,767 clocks ahead counts as passed: the test uses a reference of 32,700 clocks and an offset of 100
+pe_pel_027	test_open_pel.test_launch_after_lock_and_after_pauses	yes	the phase correction is not cleared after a pause of the reference: the test launches after pauses
+pe_pel_030	test_open_pel.test_launch_after_lock_and_after_pauses	yes	a pause more than 16,383 clocks longer than the period counts as a short interval, so the launcher loses its lock: the test launches after a pause of 20,000 clocks
+pe_pulse_015	test_open_regs.test_pulse_and_frame_rule_registers_read_back	yes	the pulse period reads back without bit 15: the test reads back two patterns that differ in every bit
+pe_rf_007	test_ds1302.test_ds1302_figure4	no	a load writes the wrong byte into the registers of hart 0: found by the run of all cases; this firmware loads in both harts
+pe_shm_000	test_open_mbist.test_host_read_during_a_self_test_shows_the_word_before	yes	an idle data memory reads word 0 in every clock. It shows only in a host read of the memory while it is under test, which docs/mbist.md calls lost; the test records what the chip does
+pe_shm_004	test_open_frame.test_longest_frame_is_sent_once	yes	the flags of the line unit's cache are not moved up: the test sends 128 different bytes
+pe_shm_029	test_open_frame.test_longest_frame_is_sent_once	yes	the window of the line unit's cache does not move: the test sends 128 different bytes
+pe_shm_037	test_open_frame.test_longest_frame_is_sent_once	yes	the window of the line unit's cache moves backwards: the test sends 128 different bytes
+pe_shm_041	test_open_mem.test_sending_beside_one_busy_hart	yes	a store drops the wrong word of the line unit's cache: the test stores while a frame is sent, and the hart must not wait
+pe_shm_060	test_open_mem.test_sending_beside_one_busy_hart	yes	the line unit's cache asks for a word only when it is full: the test sends beside a hart that loads in nearly every tick, and the hart must not wait
+pe_shm_069	test_open_frame.test_longest_frame_is_sent_once	yes	one word of the line unit's cache is not moved up: the test sends 128 different bytes
+pe_shm_077	test_open_known_state.test_hundred_bytes_of_a_full_buffer	yes	the words read two and three places ahead change places in the line unit's cache: the test fills the buffer with 128 different bytes and sends the first 100
+pe_sym_001	test_open_sym.test_class_units_are_no_fill	yes	the second symbol of a class H unit counts as fill: the test sends one with fill_two set
+pe_sym_003	test_open_sym.test_parity_error_drops_the_held_symbol	yes	a symbol is still held after a parity error: the test reads STAT
+pe_sym_007	test_open_sym.test_transmitter_off_empties_the_classes	yes	a class M symbol that waits is sent after the transmitter was off: the test turns it off and on
+pe_sym_032	test_open_sym.test_layer_registers_read_back	yes	LENB reads as the register that was read before it: the test reads back every register
+pe_sym_080	test_open_sym.test_class_units_are_no_fill	yes	every second symbol of a unit counts as fill: the test sends a class H unit of two symbols, and "fill sent" must stay 0
+pe_sym_090	test_open_sym.test_layer_registers_read_back	yes	TQL reads as the register that was read before it: the test reads back every register
+pe_sym_118	test_open_sym.test_queue_write_in_the_clock_of_a_load	yes	a symbol written into the full queue, in the clock in which the first one leaves, is lost: the test sweeps the clock of the write
+pe_sym_124	test_open_sym.test_class_units_are_no_fill	yes	a class symbol loses bit 9: the test sends symbols with that bit set
+pe_tickgen_007	test_open_pel.test_tick_fraction_of_twelve_bits	yes	the tick fraction loses bit 11: the test uses 3000 / 4000
+project_008	test_open_chip.test_both_cores_read_the_period_and_the_lines	yes	pelper gives core 0 the upper byte of the period for the middle one: both cores read all three bytes of a period above 255
+project_010	test_open_core.test_launch_mode_of_reset_and_of_core1	yes	a launch goes to the pin that the other core named: the test launches from core 0 while core 1's pin field differs
+project_013	test_open_mem.test_word_in_the_buffer_needs_no_slot	yes	core 1's read-ahead runs for reads of core 0: a word that is held in the buffer is read again; the test looks at the steal flag of such reads
+project_014	test_open_mbist.test_self_test_of_the_capture_memory_with_known_contents	yes	the capture memory is switched by the self test of another memory: the memory holds known words, so the test must see them replaced
+project_023	test_open_mem.test_steal_flag_rises_and_stays	yes	the steal flag is always 0: in the test all harts load in every tick and the host reads
+project_024	test_su_linemode.test_su_linemode_tx	no	the line unit asks for words of another page than the one its cache holds, so no frame leaves: this test sends one
+project_027	test_open_host.test_default_capture_word_by_word	yes	FRAME_W of a word above 31 ends the view of the capture word 32 places below it: the test writes words 18, 34 and 48 and reads every entry
+project_029	test_open_chip.test_both_cores_read_the_period_and_the_lines	yes	dlyr.cal gives the period and pelper the calibration value on core 0: both cores read both
+project_030	test_v2_c1.test_pelsel_mode0_moves_output_as_v1	no	a launch takes the offset that the other core has set: this test arms launches with two offsets and none of them comes
+project_035	test_open_known_state.test_data_memory_is_read_during_another_self_test	yes	the data memory is switched to the self test of program memory 0: the test reads it while that test runs, after a read of other bytes
+project_039	test_open_mbist.test_self_test_of_memories_with_known_contents	yes	the self test of program memory 0 gets its read enable from the collar of another memory: the memory holds known words, so the test must see them replaced
+project_040	test_open_frame.test_arm_after_cancel_and_long_length	yes	the receiver is armed when nobody asks: after a cancel the test reads RX_STATUS, which must stay 0
+project_041	test_open_frame.test_arm_after_cancel_and_long_length	yes	a receive counts as done before the frame ends: the test reads RX_STATUS between the arm and the frame
+project_042	test_open_mem.test_host_reads_beside_one_loading_hart	yes	core 1's memory gets a host access in every clock: the test reads from the host beside a loading hart, and the steal flag must stay 0
+project_044	test_two_pb.test_two_pb_lcfg_refused_rx_kept	no	core 1's Protocol Block never starts a word: found by the run of all cases; this test sends from both cores
+project_045	test_open_mbist.test_self_test_of_memories_with_known_contents	yes	program memory 0 is not enabled during its self test: the memory holds known words, so the test must see them replaced
+project_047	test_open_frame.test_arm_after_cancel_and_long_length	yes	RX_STATUS never shows done in line mode: the test reads it after a frame
+project_049	test_open_known_state.test_data_memory_is_read_during_another_self_test	yes	the data memory is held during the self test of program memory 0: the test reads it while that test runs, after a read of other bytes
+project_050	test_open_mbist.test_self_test_of_memories_with_known_contents	yes	program memory 0 is not written during its self test: the memory holds known words, so the test must see them replaced
+project_052	test_rx_arm_void.test_rx_void_capture_line	no	every store counts as one to the frame buffer, so a store to other memory is refused while a capture uses the buffer: this test stores its results while the capture is armed
+project_055	test_open_mbist.test_every_macro_passes_and_works_afterwards	yes	the self test of memory 4 uses eight of the nine address bits, so it meets its own writes again and reports an error: the test expects a pass
+project_059	test_su_linemode.test_su_linemode_rx_status_clear	no	done stays after a cancel in line mode: this test reads RX_STATUS after RX_ARM 0
+project_060	test_open_mem.test_load_that_waits_keeps_its_address	yes	a load of core 0 that waits for the memory still writes its register: the test loads through a ring of pointers while the host reads
+project_067	test_two_pb.test_two_pb_lcfg_refused_rx_kept	no	core 1's Protocol Block drops all received data of a frame: found by the run of all cases; this test receives on both cores
+project_075	test_open_core.test_core1_finds_an_idle_empty_receiver	yes	rxbytes reads 1 on core 1, which has no receiver: the test reads it there
+project_076	test_open_mem.test_load_that_waits_keeps_its_address	yes	a load of core 1 that waits for the memory still writes its register: the test loads through a ring of pointers while the host reads
+project_079	test_open_mbist.test_self_test_of_the_capture_memory_with_known_contents	yes	the capture memory gets its read enable from another memory's self test: the memory holds known words, so the test must see them replaced
+project_083	test_open_chip.test_fine_bit_written_by_each_core	yes	core 1 reads the launcher's period in place of its delay line registers: each core reads all registers
+project_084	test_open_frame.test_arm_after_cancel_and_long_length	yes	the receiver of the frame buffer never leaves its reset: the test arms it and receives a frame
+project_085	test_open_frame.test_arm_after_cancel_and_long_length	yes	done is cleared in nearly every clock, so the end of a received frame is not recorded: the test reads RX_STATUS after a frame
+project_089	test_open_mbist.test_self_test_of_memories_with_known_contents	yes	program memory 0 is not switched to its self test: the memory holds known words, so the test must see them replaced
+project_091	test_open_mbist.test_every_macro_passes_and_works_afterwards	yes	the capture memory gets its self test address shifted by one bit, so two addresses share a word and the self test reports an error: the test expects a pass
+project_092	test_open_mbist.test_self_test_of_memories_with_known_contents	yes	program memory 1 is not written during its self test: the memory holds known words, so the test must see them replaced
+project_093	test_open_chip.test_both_cores_read_the_period_and_the_lines	yes	pelper gives core 1 the wrong byte of the period: both cores read all three bytes
+project_095	test_open_mbist.test_self_test_of_memories_with_known_contents	yes	program memory 1 is not read during its self test: the memory holds known words, so the test must see them replaced
+project_097	test_open_chip.test_fifo_full_flag_of_each_core	yes	the host sees the FIFO-full flag of the other core: the test fills one FIFO and sends to the other core

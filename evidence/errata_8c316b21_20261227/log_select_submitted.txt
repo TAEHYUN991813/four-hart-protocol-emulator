@@ -1,0 +1,28 @@
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798322746
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /dev/shm/jane_tmp/err3/s/test/test_su.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/jane_tmp/err3/s/test/../src/pe_pblock.v' mode='r' encoding='utf8'>
+                                                          RX_DEPTH = int(re.search(r"`define PE_SU_RXD (\d+)", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "pe_pblock.v"), encoding="utf8").read()).group(1))
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_erratum_select.test_erratum_is_present (1/2)
+                                                            PASS = the erratum is present: after a select pulse of 20 ns in the middle of 0x00 the next word,
+ 10180.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=ede67431b5f59f37 words=17 defines=0
+637740.00ns INFO     cocotb.tb                          ERRATUM SELECT: 0x00 cut after 3 bits by 20 ns of select high, then 0xFF comes as ['01111111', '01111111', '01111111', '01111111']
+662360.00ns INFO     cocotb.regression                  test_erratum_select.test_erratum_is_present passed
+662360.00ns INFO     cocotb.regression                  running test_erratum_select.test_workaround (2/2)
+                                                            41 ns of select high: the next word is right from its first bit on, at four places inside a clock.
+1310400.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=90117af2dedefd65 words=19 defines=0
+1481040.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=6e2b768352889417 words=19 defines=0
+1641480.00ns INFO     cocotb.tb                          ERRATUM SELECT: 41 ns of select high, 0xFF right at four places; 0x0F, 0xA5, 0xC3 waiting, after the first word comes {1: '0xa5', 0: '0xc3'} (by CPHA)
+1666100.00ns INFO     cocotb.regression                  test_erratum_select.test_workaround passed
+1666100.00ns INFO     cocotb.regression                  *****************************************************************************************************
+                                                         ** TEST                                         STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         *****************************************************************************************************
+                                                         ** test_erratum_select.test_erratum_is_present   PASS      662360.00          17.44      37980.14  **
+                                                         ** test_erratum_select.test_workaround           PASS     1003740.00          32.95      30463.67  **
+                                                         *****************************************************************************************************
+                                                         ** TESTS=2 PASS=2 FAIL=0 SKIP=0                           1666100.00          50.40      33059.31  **
+                                                         *****************************************************************************************************

@@ -1,0 +1,169 @@
+{
+ "commitment": {
+  "rule": "invented-fast-v1",
+  "table": "heldout/invented_fast/features.tsv",
+  "table_sha256": "d34f2bd5bc9faa80b4e68b195ac84173a022851c515148f2aa2ede3e5770042c",
+  "protocols": 5,
+  "tool": "heldout/invented_fast/draw_features.py",
+  "tool_sha256": "ec11c80ba854419ca4c9701f16ae680c0649efc15b5ca5d7b23c2879fbf1143d",
+  "stream_tool": "tools/heldout.py",
+  "stream_tool_sha256": "3d233b7bf77311edbddc5590463411448ef1406924b85c4833752e9a8b552787",
+  "beacon": {
+   "name": "drand",
+   "chain_hash": "8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce",
+   "genesis_time": 1595431050,
+   "period": 30,
+   "url": "https://api.drand.sh/8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce/public/6762806"
+  },
+  "draw_utc": "2026-12-26T20:00:00Z",
+  "round": 6762806,
+  "round_utc": "2026-12-26T20:00:00Z"
+ },
+ "beacon_value": {
+  "round": 6762806,
+  "randomness": "fc333f4f691c7fc777a14d34b4de7398d4c1b1fe64445f5391e826dfd58e742b",
+  "signature": "ab5d2c89168b904d2d50b6a99ae0bd8ef2c804bfaa8c108dee84b376197e753f633f5e7ff749fab57dfe186d035b1b1317ebb2735a3a818155c21fce25d41deacf435ec54d0950bd31ef21cebd55431a0ea60df0a531dd26f321e99431f97be9"
+ },
+ "protocols": [
+  {
+   "id": "inv_f2",
+   "shape": "F2",
+   "role": "resp",
+   "rate": "b130",
+   "code": "manch",
+   "order": "lsb",
+   "end": "fix",
+   "check": "two",
+   "twists": [
+    "beat",
+    "addr"
+   ],
+   "stuff_after": 3,
+   "crc": {
+    "width": 11,
+    "poly": "0x595",
+    "start": "ones",
+    "input": "most significant bit first"
+   },
+   "scrambler": {
+    "length": 15,
+    "taps": [
+     15,
+     13
+    ]
+   }
+  },
+  {
+   "id": "inv_fp",
+   "shape": "FP",
+   "role": "resp",
+   "rate": "b150",
+   "code": "plain",
+   "order": "msb",
+   "end": "fix",
+   "check": "two",
+   "twists": [
+    "seq",
+    "win"
+   ],
+   "stuff_after": 7,
+   "crc": {
+    "width": 11,
+    "poly": "0x5f3",
+    "start": "zeros",
+    "input": "most significant bit first"
+   },
+   "scrambler": {
+    "length": 9,
+    "taps": [
+     9,
+     7
+    ]
+   }
+  },
+  {
+   "id": "inv_fm",
+   "shape": "FM",
+   "role": "init",
+   "rate": "c120",
+   "code": "fall",
+   "order": "msb",
+   "end": "wire",
+   "check": "crc",
+   "twists": [
+    "beat",
+    "scr"
+   ],
+   "stuff_after": 6,
+   "crc": {
+    "width": 8,
+    "poly": "0xb5",
+    "start": "ones",
+    "input": "least significant bit first"
+   },
+   "scrambler": {
+    "length": 15,
+    "taps": [
+     15,
+     3
+    ]
+   }
+  },
+  {
+   "id": "inv_fs",
+   "shape": "FS",
+   "role": "resp",
+   "rate": "c340",
+   "code": "fall",
+   "order": "lsb",
+   "end": "wire",
+   "check": "two",
+   "twists": [
+    "beat",
+    "seq"
+   ],
+   "stuff_after": 3,
+   "crc": {
+    "width": 8,
+    "poly": "0x23",
+    "start": "zeros",
+    "input": "least significant bit first"
+   },
+   "scrambler": {
+    "length": 15,
+    "taps": [
+     15,
+     2
+    ]
+   }
+  },
+  {
+   "id": "inv_f4",
+   "shape": "F4",
+   "role": "init",
+   "rate": "c140",
+   "code": "fall",
+   "order": "lsb",
+   "end": "wire",
+   "check": "crcinv",
+   "twists": [
+    "seq",
+    "time"
+   ],
+   "stuff_after": 5,
+   "crc": {
+    "width": 16,
+    "poly": "0x1651",
+    "start": "ones",
+    "input": "least significant bit first"
+   },
+   "scrambler": {
+    "length": 11,
+    "taps": [
+     11,
+     10
+    ]
+   }
+  }
+ ]
+}

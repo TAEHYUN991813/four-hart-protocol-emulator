@@ -1,0 +1,88 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/jane_tmp/surv/run/vl_base/test' 들어감
+rm -f results.xml
+COCOTB_TEST_MODULES=test_pel_overlaps COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         sim_build/rtl/Vtop  --timing -O3 -Wno-fatal -Wno-lint -Wno-style   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.053 devel
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798305526
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_pel_overlaps.test_stop_while_pending (1/6)
+                                                            The host clears the run bits: the launch fires at its clock all the same and lasts.
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=a2d79e84e7664ad3 words=18 defines=0
+608160.00ns INFO     cocotb.tb                          SV OVL stop: hart 0, value 1: run bits cleared -14 .. 14 clocks after the launch, 29 moments, wrong 0
+613160.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=26bf4c11112e5f61 words=19 defines=0
+1220640.00ns INFO     cocotb.tb                          SV OVL stop: hart 3, value 1: run bits cleared -14 .. 14 clocks after the launch, 29 moments, wrong 0
+1220640.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=82ef82f25c83fd53 words=18 defines=0
+1225640.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=ca079a03fa61ecdf words=19 defines=0
+1833120.00ns INFO     cocotb.tb                          SV OVL stop: hart 1, value 0: run bits cleared -14 .. 14 clocks after the launch, 29 moments, wrong 0
+2440800.00ns INFO     cocotb.tb                          SV OVL stop: hart 2, value 0: run bits cleared -14 .. 14 clocks after the launch, 29 moments, wrong 0
+2465420.00ns INFO     cocotb.regression                  test_pel_overlaps.test_stop_while_pending passed
+2465420.00ns INFO     cocotb.regression                  running test_pel_overlaps.test_debug_while_pending (2/6)
+                                                             The hart that armed stands at a breakpoint: the launch fires and lasts, also when the hart is
+2465620.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=fce9359954c3a940 words=1 defines=0
+2465620.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=9aa18182ecef7ba6 words=1 defines=0
+4760640.00ns INFO     cocotb.tb                          SV OVL debug: hart 0, value 1: at the breakpoint, stepped, injected high 5: wrong []; injected high.h 5 undid it at moments [(-2, 'launch 40.00 clocks after the rise, P4 (clocks after it, level) [(1.0, 0), (2.0, 1)]'), (-1, 'launch 40.00 clocks after the rise, P4 (clocks after it, level) [(1.0, 0), (2.0, 1)]')]
+7059840.00ns INFO     cocotb.tb                          SV OVL debug: hart 3, value 0: at the breakpoint, stepped, injected high 5: wrong []; injected high.h 5 undid it at moments [(-2, 'launch 40.00 clocks after the rise, P4 (clocks after it, level) [(1.0, 1), (2.0, 0)]'), (-1, 'launch 40.00 clocks after the rise, P4 (clocks after it, level) [(1.0, 1), (2.0, 0)]')]
+7059840.00ns INFO     cocotb.tb                          SV OVL debug: (0, 1, 'step'): clocks from the change of P4 to the change of P5 [-14, -12, -12, -10, -10, -8, -8, -6, -6, -4, -4, -2, -2, 0, 0, 2, 2, 4, 4, 6, 6, 8, 8, 10, 10, 12, 12, 14, 14]
+7059840.00ns INFO     cocotb.tb                          SV OVL debug: (0, 1, 'injected high 5'): clocks from the change of P4 to the change of P5 [-12, -12, -10, -10, -8, -8, -6, -6, -4, -4, -2, -2, 0, 0, 2, 2, 4, 4, 6, 6, 8, 8, 10, 10, 12, 12, 14, 14, 16]
+7059840.00ns INFO     cocotb.tb                          SV OVL debug: (0, 1, 'injected high.h 5'): clocks from the change of P4 to the change of P5 [-11, -11, -9, -9, -7, -7, -5, -5, -3, -3, -1, -1, 1, 1, 3, 3, 5, 5, 7, 7, 9, 9, 11, 11, 13, 13, 15, 15, 17]
+7059840.00ns INFO     cocotb.tb                          SV OVL debug: (3, 0, 'step'): clocks from the change of P4 to the change of P5 [-14, -12, -12, -10, -10, -8, -8, -6, -6, -4, -4, -2, -2, 0, 0, 2, 2, 4, 4, 6, 6, 8, 8, 10, 10, 12, 12, 14, 14]
+7059840.00ns INFO     cocotb.tb                          SV OVL debug: (3, 0, 'injected high 5'): clocks from the change of P4 to the change of P5 [-12, -12, -10, -10, -8, -8, -6, -6, -4, -4, -2, -2, 0, 0, 2, 2, 4, 4, 6, 6, 8, 8, 10, 10, 12, 12, 14, 14, 16]
+7059840.00ns INFO     cocotb.tb                          SV OVL debug: (3, 0, 'injected high.h 5'): clocks from the change of P4 to the change of P5 [-11, -11, -9, -9, -7, -7, -5, -5, -3, -3, -1, -1, 1, 1, 3, 3, 5, 5, 7, 7, 9, 9, 11, 11, 13, 13, 15, 15, 17]
+7084460.00ns INFO     cocotb.regression                  test_pel_overlaps.test_debug_while_pending passed
+7084460.00ns INFO     cocotb.regression                  running test_pel_overlaps.test_soft_reset_while_pending (3/6)
+                                                             A soft reset at any clock around the launch: P4 is released and stays released; nothing fires later.
+8793680.00ns INFO     cocotb.tb                          SV OVL soft reset: clocks from the launch to the reset (None: the launch never fired) [None, None, None, None, None, None, None, None, None, None, None, None, None, None, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], wrong []
+8798680.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=32ea767571963dce words=9 defines=0
+8904120.00ns INFO     cocotb.tb                          SV OVL soft reset: then a launch without pelsel: 1 launch, P4 enable 1, output 1
+8928740.00ns INFO     cocotb.regression                  test_pel_overlaps.test_soft_reset_while_pending passed
+8928740.00ns INFO     cocotb.regression                  running test_pel_overlaps.test_pelsel_while_pending (4/6)
+                                                             pelsel with the other mode, from the arming hart, the other hart of its core and a hart of the other
+8928940.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=2098187e8b6e4907 words=26 defines=0
+9068740.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=3464fd1871ec6e74 words=1 defines=0
+9210420.00ns INFO     cocotb.tb                          SV OVL pelsel: armed with pelsel.oe, value 0; hart 0 then executes pelsel at 14 moments: wrong [] []
+9210420.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=7338c30f5710d530 words=23 defines=0
+9477300.00ns INFO     cocotb.tb                          SV OVL pelsel: armed with pelsel.oe, value 0; hart 1 then executes pelsel at 14 moments: wrong [] []
+9602700.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=98b9e12762b2f372 words=11 defines=0
+9792180.00ns INFO     cocotb.tb                          SV OVL pelsel: armed with pelsel.oe, value 0; hart 2 then executes pelsel at 14 moments: wrong [] []
+9792180.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=5e001fe28be0044e words=26 defines=0
+10073460.00ns INFO     cocotb.tb                          SV OVL pelsel: armed with pelsel, value 1; hart 0 then executes pelsel.oe at 14 moments: wrong [] []
+10073460.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=dee20643a20cd905 words=23 defines=0
+10340340.00ns INFO     cocotb.tb                          SV OVL pelsel: armed with pelsel, value 1; hart 1 then executes pelsel.oe at 14 moments: wrong [] []
+10465740.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=e39b20e2bc058e26 words=11 defines=0
+10655220.00ns INFO     cocotb.tb                          SV OVL pelsel: armed with pelsel, value 1; hart 2 then executes pelsel.oe at 14 moments: wrong [] []
+10679840.00ns INFO     cocotb.regression                  test_pel_overlaps.test_pelsel_while_pending passed
+10679840.00ns INFO     cocotb.regression                  running test_pel_overlaps.test_launch_times_with_pelper (5/6)
+                                                              The arming hart and the three others read the estimate in nearly every tick, or do nop in its place:
+10680040.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=4ac2a021212a3449 words=24 defines=0
+10805240.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=43c8cee9a0aedab9 words=25 defines=0
+11098600.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=83a7a5ab76b9ca79 words=24 defines=0
+11223800.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=4e9edec5348d1659 words=25 defines=0
+11517160.00ns INFO     cocotb.tb                          SV OVL pelper: 120 changes of P4 without reads, 120 with reads of all four harts, different 0 []
+11541780.00ns INFO     cocotb.regression                  test_pel_overlaps.test_launch_times_with_pelper passed
+11541780.00ns INFO     cocotb.regression                  running test_pel_overlaps.test_pelper_at_the_edge (6/6)
+                                                              Three reads (integer, fraction, integer) by a hart of each core at eight distances around the clock in
+11541980.01ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=3d6ebc257810eb21 words=42 defines=0
+11753580.01ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=eb4712d12aa9c712 words=18 defines=0
+13396560.01ns INFO     cocotb.tb                          SV OVL pelper at the edge: hart 1: (distance, parity) that fit all 64 rounds [(6, 0)]; first read -62 .. 10 clocks after the change of the estimate; reads in the clock of the change: integer 5, fraction 4
+13396560.01ns INFO     cocotb.tb                          SV OVL pelper at the edge: hart 2: (distance, parity) that fit all 64 rounds [(6, 1)]; first read -61 .. 9 clocks after the change of the estimate; reads in the clock of the change: integer 7, fraction 5
+13421180.01ns INFO     cocotb.regression                  test_pel_overlaps.test_pelper_at_the_edge passed
+13421180.01ns INFO     cocotb.regression                  *********************************************************************************************************
+                                                          ** TEST                                             STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                          *********************************************************************************************************
+                                                          ** test_pel_overlaps.test_stop_while_pending         PASS     2465420.00          11.85     208005.51  **
+                                                          ** test_pel_overlaps.test_debug_while_pending        PASS     4619040.00          21.21     217805.09  **
+                                                          ** test_pel_overlaps.test_soft_reset_while_pending   PASS     1844280.00           9.09     202961.67  **
+                                                          ** test_pel_overlaps.test_pelsel_while_pending       PASS     1751100.00           8.27     211863.57  **
+                                                          ** test_pel_overlaps.test_launch_times_with_pelper   PASS      861940.00           2.99     288128.10  **
+                                                          ** test_pel_overlaps.test_pelper_at_the_edge         PASS     1879400.00           9.05     207598.06  **
+                                                          *********************************************************************************************************
+                                                          ** TESTS=6 PASS=6 FAIL=0 SKIP=0                              13421180.01          62.47     214851.89  **
+                                                          *********************************************************************************************************
+-Info: /dev/shm/jane_tmp/surv/run/vl_base/test/tb.v:14: $dumpvar ignored, as Verilated without --trace
+- :0: Verilog $finish
+make[1]: 디렉터리 '/dev/shm/jane_tmp/surv/run/vl_base/test' 나감

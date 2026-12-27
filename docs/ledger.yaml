@@ -294,9 +294,9 @@ entries:
         regex: '\| Firmware \| (\d+) files, assembled by'
 
   - id: 'doclinks_historical'
-    value: 24
+    value: 25
     unit: 'paths'
-    what: 'paths that tools/doclinks.py counts apart as historical (the entries of tools/doclinks_historical.txt: not in the tree, in the commit named or, with commit -, named as absent by a verbatim copy, at the line named)'
+    what: 'paths that tools/doclinks.py counts apart as historical (the entries of tools/doclinks_historical.txt: not in the tree, in the commit named or, with commit -, a path that this tree never had and a verbatim copy names, at the line named)'
     rtl: 'tree'
     source: ['tools/doclinks_historical.txt']
     derive:
@@ -2983,15 +2983,15 @@ entries:
   - id: 'docs_protocol_pages'
     value: 99
     unit: 'pages'
-    what: 'protocol pages in docs/ (docs/*.md without the 41 general pages)'
+    what: 'protocol pages in docs/ (docs/*.md without the 42 general pages)'
     rtl: 'tree'
     source: ['docs']
     derive:
       kind: 'count_files'
       glob: 'docs/*.md'
-      exclude: ['docs/files.md', 'docs/ai-use.md', 'docs/submission_details.md', 'docs/spare_bit_audit.md', 'docs/architecture.md', 'docs/capture.md', 'docs/dual_role.md', 'docs/faq.md', 'docs/flexibility.md', 'docs/info.md', 'docs/iss.md', 'docs/mutation.md', 'docs/novelty.md', 'docs/margin.md', 'docs/can_dist.md', 'docs/inject.md', 'docs/witness.md', 'docs/spec_tables.md', 'docs/sigrok.md', 'docs/pegen.md', 'docs/verification.md', 'docs/test_gaps.md', 'docs/evidence_grades.md', 'docs/reset_clock.md', 'docs/bringup.md', 'docs/petime.md', 'docs/thirdparty.md', 'evidence/docs_record_20261211/int5.md', 'docs/host_read_steal.md', 'docs/dly.md', 'docs/brief.md', 'docs/ledger*.md', 'docs/revisions.md', 'docs/submission.md', 'docs/mbist.md', 'docs/debug.md', 'docs/tickgen.md', 'docs/isa3.md', 'docs/overview.md', 'docs/README.md', 'docs/protocols.md', 'docs/claims.md', 'docs/tour.md', 'docs/errata.md']
+      exclude: ['docs/files.md', 'docs/ai-use.md', 'docs/submission_details.md', 'docs/spare_bit_audit.md', 'docs/architecture.md', 'docs/capture.md', 'docs/dual_role.md', 'docs/faq.md', 'docs/flexibility.md', 'docs/info.md', 'docs/iss.md', 'docs/mutation.md', 'docs/novelty.md', 'docs/margin.md', 'docs/can_dist.md', 'docs/inject.md', 'docs/witness.md', 'docs/spec_tables.md', 'docs/sigrok.md', 'docs/pegen.md', 'docs/verification.md', 'docs/test_gaps.md', 'docs/evidence_grades.md', 'docs/reset_clock.md', 'docs/bringup.md', 'docs/petime.md', 'docs/thirdparty.md', 'evidence/docs_record_20261211/int5.md', 'docs/host_read_steal.md', 'docs/dly.md', 'docs/brief.md', 'docs/ledger*.md', 'docs/revisions.md', 'docs/submission.md', 'docs/mbist.md', 'docs/debug.md', 'docs/tickgen.md', 'docs/isa3.md', 'docs/overview.md', 'docs/README.md', 'docs/protocols.md', 'docs/claims.md', 'docs/tour.md', 'docs/errata.md', 'docs/writeup.md']
     evidence_status: derived
-    note: 'files.md (2026-12-26, the source files in English) and errata.md (2026-12-27) are left out too. The pages left out are the 18 the README Documents table lists by name outside its protocol row, and test_gaps.md, evidence_grades.md, reset_clock.md, bringup.md, petime.md and thirdparty.md, and on int5b int5.md and host_read_steal.md, and dly.md (int5 part D1), and brief.md (the table the README had in a details block), and on int6 revisions.md, submission.md and the four pages of the int6 blocks (mbist.md, debug.md, tickgen.md, isa3.md); the three protocol pages new against mem512 are rmii.md, spacewire.md and canfd.md; on v4 submission_details.md (the long version of submission.md, 2026-12-25). A new general page must be added to `exclude`.'
+    note: 'files.md (2026-12-26, the source files in English), errata.md and writeup.md (2026-12-27) are left out too. The pages left out are the 18 the README Documents table lists by name outside its protocol row, and test_gaps.md, evidence_grades.md, reset_clock.md, bringup.md, petime.md and thirdparty.md, and on int5b int5.md and host_read_steal.md, and dly.md (int5 part D1), and brief.md (the table the README had in a details block), and on int6 revisions.md, submission.md and the four pages of the int6 blocks (mbist.md, debug.md, tickgen.md, isa3.md); the three protocol pages new against mem512 are rmii.md, spacewire.md and canfd.md; on v4 submission_details.md (the long version of submission.md, 2026-12-25). A new general page must be added to `exclude`.'
     mentions:
       - file: 'docs/overview.md'
         regex: '\((\d+) pages\) that gives pins'
@@ -4265,8 +4265,6 @@ entries:
     mentions:
       - file: 'docs/mutation.md'
         regex: '(?s)### Results \(fifth campaign\)\n.*?\*\*adjusted score\*\*, killed / \(scored - invalid - equivalent\) \| \*\*(\d+\.\d) %'
-      - file: 'docs/submission_details.md'
-        regex: 'a sample of [\d,]+ mutants, gives adjusted (\d+\.\d) %'
 
   - id: 'mut5v4_valid'
     value: 1650
@@ -4287,9 +4285,9 @@ entries:
     evidence_status: derived
     mentions:
       - file: 'docs/tour.md'
-        regex: 'In a random sample of (\d[\d,]*) changes to the circuit'
+        regex: 'changed the circuit at random in (\d[\d,]*) ways'
       - file: 'README.md'
-        regex: 'In a random sample of (\d[\d,]*) changes to the circuit'
+        regex: 'changed the circuit at random in (\d[\d,]*) ways'
 
   - id: 'mut5v4_survived'
     value: 268
@@ -4311,10 +4309,127 @@ entries:
           regex: '^\| \*\*total\*\* \| (?:\d+ \| ){7}(\d+) \|'
     evidence_status: derived
     mentions:
-      - file: 'docs/tour.md'
-        regex: 'proven to behave as before and (\d[\d,]*) were not caught'
+      - file: 'docs/mutation.md'
+        regex: 'were not caught in the registered run, not (\d+)'
+
+  - id: 'mut5v4_equivalent_now'
+    value: 16
+    unit: 'mutants'
+    what: 'fifth campaign (v4): equivalent mutants after every formal check was done again'
+    rtl: 'v4: src/ 8c316b21'
+    source: ['evidence/mutation_equiv_recheck_20261227/equiv_recheck.tsv']
+    derive:
+      kind: 'tsv_rows'
+      file: 'evidence/mutation_equiv_recheck_20261227/equiv_recheck.tsv'
+      where:
+        now: 'equivalent'
+    evidence_status: derived
+    mentions:
+      - file: 'docs/overview.md'
+        regex: '1,363 killed, (\d+) equivalent \(all proven formally\), raw 82\.6 %'
+
+  - id: 'mut5v4_not_caught_now'
+    value: 271
+    unit: 'mutants'
+    what: 'fifth campaign (v4): mutants not caught in the registered run, with the withdrawn labels counted as not caught'
+    rtl: 'v4: src/ 8c316b21'
+    source: ['evidence/mutation_equiv_recheck_20261227/recount.txt']
+    derive:
+      kind: 'regex_in_file'
+      file: 'evidence/mutation_equiv_recheck_20261227/recount.txt'
+      regex: '^corrected: equivalent \d+, not caught (\d+),'
+    evidence_status: derived
+    mentions:
+      - file: 'docs/mutation.md'
+        regex: 'and (\d+) mutants were not caught in the registered run'
+
+  - id: 'mut5v4_later_caught'
+    value: 200
+    unit: 'mutants'
+    what: 'fifth campaign (v4): mutants that the registered run did not catch and a later test does'
+    rtl: 'v4: src/ 8c316b21'
+    source: ['evidence/mutation_open252_8c316b21_20261227/account_1650.tsv']
+    derive:
+      kind: 'tsv_rows'
+      file: 'evidence/mutation_open252_8c316b21_20261227/account_1650.tsv'
+      where:
+        outcome: 'caught by a later test'
+    evidence_status: derived
+    mentions:
       - file: 'README.md'
-        regex: 'proven to behave as before and (\d[\d,]*) were not caught'
+        regex: 'further tests caught (\d+)'
+      - file: 'docs/tour.md'
+        regex: 'further tests caught (\d+)'
+
+  - id: 'mut5v4_same_all'
+    value: 75
+    unit: 'mutants'
+    what: 'fifth campaign (v4): mutants proven to behave as the original'
+    rtl: 'v4: src/ 8c316b21'
+    source: ['evidence/mutation_open252_8c316b21_20261227/account_1650.tsv']
+    derive:
+      kind: 'tsv_rows'
+      file: 'evidence/mutation_open252_8c316b21_20261227/account_1650.tsv'
+      where:
+        outcome: 'same behavior, proven'
+    evidence_status: derived
+    mentions:
+      - file: 'README.md'
+        regex: '(\d+) are proven to change nothing'
+      - file: 'docs/tour.md'
+        regex: '(\d+) are proven to change nothing'
+
+  - id: 'mut5v4_unused'
+    value: 4
+    unit: 'mutants'
+    what: 'fifth campaign (v4): mutants in a module that the chip does not use'
+    rtl: 'v4: src/ 8c316b21'
+    source: ['evidence/mutation_open252_8c316b21_20261227/account_1650.tsv']
+    derive:
+      kind: 'tsv_rows'
+      file: 'evidence/mutation_open252_8c316b21_20261227/account_1650.tsv'
+      where:
+        outcome: 'module not in the chip'
+    evidence_status: derived
+    mentions:
+      - file: 'README.md'
+        regex: 'and (\d+) are in a module that the chip does not use'
+      - file: 'docs/tour.md'
+        regex: 'and (\d+) are in a module that the chip does not use'
+
+  - id: 'mut5v4_open'
+    value: 8
+    unit: 'mutants'
+    what: 'fifth campaign (v4): mutants with a difference at the pins that no document describes'
+    rtl: 'v4: src/ 8c316b21'
+    source: ['evidence/mutation_open252_8c316b21_20261227/account_1650.tsv']
+    derive:
+      kind: 'tsv_rows'
+      file: 'evidence/mutation_open252_8c316b21_20261227/account_1650.tsv'
+      where:
+        outcome: 'open'
+    evidence_status: derived
+    mentions:
+      - file: 'README.md'
+        regex: 'The last (\d+) change a detail that no document of ours describes'
+      - file: 'docs/tour.md'
+        regex: 'The last (\d+) change a detail that no document of ours describes'
+
+  - id: 'mut5v4_adjusted_now_pct'
+    value: 83.4
+    unit: '%'
+    what: 'fifth campaign (v4): adjusted score after the wrong labels were withdrawn'
+    rtl: 'v4: src/ 8c316b21'
+    source: ['evidence/mutation_equiv_recheck_20261227/recount.txt']
+    derive:
+      kind: 'regex_in_file'
+      file: 'evidence/mutation_equiv_recheck_20261227/recount.txt'
+      regex: 'adjusted score (\d+\.\d) % = '
+    round: 1
+    evidence_status: derived
+    mentions:
+      - file: 'docs/submission_details.md'
+        regex: 'a sample of [\d,]+ mutants, gives adjusted (\d+\.\d) %'
 
   - id: 'mut5v4_pe_pblock_adjusted_pct'
     value: 88.2
@@ -10370,7 +10485,7 @@ entries:
     evidence_status: derived
     mentions:
       - file: 'README.md'
-        regex: 'Yes\. (\d+) % of the area is filled'
+        regex: 'Yes: (\d+) % of the area is filled'
         round: 0
       - file: 'docs/tour.md'
         regex: 'at 50 MHz, (\d+) % of the area filled'
@@ -13552,7 +13667,7 @@ entries:
         regex: '(\d+) of 477 planted errors caught, and the one intact case passes'
 
   - id: 'ots_proofs'
-    value: 263
+    value: 276
     unit: 'files'
     what: 'different files stamped by the OpenTimestamps proofs (*.ots) of the tree, without the upgraded copies of evidence/ots_verify_20261210 and evidence/ots_verify_20261227; a copy of a file with its proof counts once'
     rtl: 'none (time evidence)'
@@ -14885,7 +15000,9 @@ entries:
     evidence_status: derived
     mentions:
       - file: 'README.md'
-        regex: 'We did this ([\d,]+) times'
+        regex: 'over real wires \| ([\d,]+), of them'
+      - file: 'docs/writeup.md'
+        regex: 'We did this ([\d,]+) times over real wires'
       - file: 'docs/submission_details.md'
         regex: 'before the first sealed trial: ([\d,]+) trials'
       - file: 'docs/board/README.md'
@@ -14911,8 +15028,8 @@ entries:
       regex: '\t1\t1\t1$'
     evidence_status: derived
     mentions:
-      - file: 'README.md'
-        regex: 'In the other ([\d,]+) the answer was off by'
+      - file: 'docs/writeup.md'
+        regex: 'In the ([\d,]+) others the chip was off by'
       - file: 'docs/submission_details.md'
         regex: '([\d,]+) of 9,388 true seals within 2\.5 clocks'
       - file: 'docs/board/README.md'
@@ -14930,8 +15047,8 @@ entries:
       regex: '\t0\t0\t1$'
     evidence_status: derived
     mentions:
-      - file: 'README.md'
-        regex: 'In (\d+) of these trials the hash was of a wrong moment'
+      - file: 'docs/writeup.md'
+        regex: 'In (\d+) trials the hash was of false numbers'
       - file: 'docs/submission_details.md'
         regex: '(\d+) of 612 false seals noticed'
       - file: 'docs/board/README.md'
@@ -14969,7 +15086,10 @@ entries:
     evidence_status: derived
     mentions:
       - file: 'README.md'
-        regex: 'the answer was off by (\d+) ns on average and \d+ ns at worst'
+        regex: '\| (\d+) ns on average, 29 ns at worst'
+        round: 0
+      - file: 'docs/writeup.md'
+        regex: 'the chip was off by (\d+) ns on average and by \d+ ns at worst'
         round: 0
       - file: 'docs/board/README.md'
         regex: 'differs from the hidden one by ([\d.]+) ns on average'
@@ -14996,7 +15116,10 @@ entries:
     evidence_status: derived
     mentions:
       - file: 'README.md'
-        regex: 'the answer was off by \d+ ns on average and (\d+) ns at worst'
+        regex: '\| 6 ns on average, (\d+) ns at worst'
+        round: 0
+      - file: 'docs/writeup.md'
+        regex: 'the chip was off by \d+ ns on average and by (\d+) ns at worst'
         round: 0
       - file: 'docs/board/README.md'
         regex: '\(mean absolute difference\) and by (\d+) ns at most'
@@ -15024,7 +15147,9 @@ entries:
     evidence_status: derived
     mentions:
       - file: 'README.md'
-        regex: 'In ([\d,]+) more trials we took only those'
+        regex: 'as most SPI hosts do \| ([\d,]+) \|'
+      - file: 'docs/writeup.md'
+        regex: 'In ([\d,]+) more trials with only such reads'
       - file: 'docs/submission_details.md'
         regex: 'A second registered run of ([\d,]+) trials'
       - file: 'docs/board/README.md'
@@ -15048,8 +15173,6 @@ entries:
       regex: '\t1\t1\t1$'
     evidence_status: derived
     mentions:
-      - file: 'README.md'
-        regex: 'In the other ([\d,]+) the answer was up to'
       - file: 'docs/submission_details.md'
         regex: '([\d,]+) of 4,657 true seals within the limits'
 
@@ -15065,8 +15188,6 @@ entries:
       regex: '\t0\t0\t1$'
     evidence_status: derived
     mentions:
-      - file: 'README.md'
-        regex: 'All (\d+) wrong hashes were noticed again'
       - file: 'docs/submission_details.md'
         regex: '(\d+) of 343 false seals noticed'
       - file: 'docs/board/README.md'
@@ -15127,7 +15248,10 @@ entries:
     evidence_status: derived
     mentions:
       - file: 'README.md'
-        regex: 'up to (\d+) ns too late, \d+ ns off on average'
+        regex: '\| 26 ns on average, (\d+) ns at worst'
+        round: 0
+      - file: 'docs/writeup.md'
+        regex: 'the late end came out up to (\d+) ns too late'
         round: 0
       - file: 'docs/demo/src/page.html'
         regex: 'The late end came up to (\d+) ns late there'
@@ -15225,6 +15349,8 @@ entries:
     mentions:
       - file: 'README.md'
         regex: '\*\*(\d+) from our list of'
+      - file: 'docs/writeup.md'
+        regex: '\*\*(\d+) protocols from our list of'
       - file: 'docs/faq.md'
         regex: 'All (\d+) run in simulation as firmware'
       - file: 'docs/tour.md'
@@ -15247,6 +15373,30 @@ entries:
         regex: 'On (\d+) recorded tests'
       - file: 'docs/demo/README.md'
         regex: 'The recorded inputs of (\d+) tests'
+
+  - id: 'demo_protocols'
+    value: 48
+    unit: 'protocols'
+    what: 'protocols that docs/demo/protocols.html runs with the outputs of the Verilog'
+    rtl: 'v4, src/ 8c316b21'
+    source: ['evidence/demo_protocols_8c316b21_20261227/result.tsv']
+    derive:
+      kind: 'tsv_rows'
+      file: 'evidence/demo_protocols_8c316b21_20261227/result.tsv'
+      where:
+        verdict: 'SAME'
+    evidence_status: derived
+    mentions:
+      - file: 'README.md'
+        regex: 'See (\d+) protocols in your browser'
+      - file: 'README.md'
+        regex: 'or \[see (\d+) protocols\]'
+      - file: 'docs/writeup.md'
+        regex: 'or \[see (\d+) protocols\]'
+      - file: 'docs/tour.md'
+        regex: 'See (\d+) protocols'
+      - file: 'docs/demo/README.md'
+        regex: '## See (\d+) protocols'
 
   - id: 'demo_model_mclocks'
     value: 190
@@ -15282,3 +15432,54 @@ entries:
         regex: 'in each of (\d+) copies of the Verilog'
       - file: 'docs/demo/README.md'
         regex: 'it reported all (\d+)'
+
+  - id: 'inv_wires_exchanges'
+    value: 4000
+    unit: 'exchanges'
+    what: 'exchanges of the invented protocols with a microcontroller over real wires, main run, without the controls'
+    rtl: 'v4, src/ 8c316b21, FPGA'
+    source: ['evidence/board_invented_c16c4d8b_20261227/rerun/judge.txt']
+    derive:
+      kind: 'sum_regex'
+      file: 'evidence/board_invented_c16c4d8b_20261227/rerun/judge.txt'
+      regex: '^ROW (?!ctl_)\S+ \S+ INV .*? exchanges=(\d+) '
+      group: 1
+    evidence_status: derived
+    mentions:
+      - file: 'README.md'
+        regex: 'later changed some waits\. ([\d,]+) exchanges'
+      - file: 'docs/writeup.md'
+        regex: 'met on real wires: ([\d,]+) exchanges'
+
+  - id: 'inv_wires_faulty'
+    value: 928
+    unit: 'exchanges'
+    what: 'those of them with a mistake made on purpose'
+    rtl: 'v4, src/ 8c316b21, FPGA'
+    source: ['evidence/board_invented_c16c4d8b_20261227/rerun/judge.txt']
+    derive:
+      kind: 'sum_regex'
+      file: 'evidence/board_invented_c16c4d8b_20261227/rerun/judge.txt'
+      regex: '^ROW (?!ctl_)\S+ \S+ INV .*? faulty=\d+/(\d+) '
+      group: 1
+    evidence_status: derived
+    mentions:
+      - file: 'docs/writeup.md'
+        regex: '([\d,]+) of them with a mistake made on purpose'
+
+  - id: 'uart_moment_g474_ends'
+    value: 640
+    unit: 'zone ends'
+    what: 'ends of the zones that the chip found for the UART of the STM32G474, all runs of the settings without the control'
+    rtl: 'v4, src/ 8c316b21, FPGA'
+    source: ['evidence/board_uart_moment_8c316b21_20261227/rerun/judge_g474.txt']
+    derive:
+      kind: 'sum_regex'
+      file: 'evidence/board_uart_moment_8c316b21_20261227/rerun/judge_g474.txt'
+      regex: '^SETTING (?!ctl_)\S+\s+(\d+) runs:'
+      group: 1
+      scale: 16
+    evidence_status: derived
+    mentions:
+      - file: 'README.md'
+        regex: 'all ([\d,]+) within 40 ns of the manual'

@@ -1,0 +1,506 @@
+; 낮은 펄스 하나의 길이를 바꿔 가며 UART 수신기가 각 비트를 읽는 순간을 찾는 펌웨어 (hart 0 펄스와 탐색, hart 1 되돌아온 글자 세기)
+; P0 = TX to the receiver, P1 = RX from it. Core 0 only: hart 0 and hart 1 (START1 = hart1).
+;
+; One low pulse of length L on TX. The receiver takes its falling edge as a start bit and reads eight
+; bits. The character has as many zero bits, from the lowest one on, as it read inside the pulse:
+; FF, FE, FC, F8, F0, E0, C0, 80, 00. Something behind the receiver sends the character back.
+; For each data bit j the program finds the lengths at which j zeros become j + 1 zeros. It gives
+;   the last length before the first answer with j + 1 zeros and
+;   the first length after the last answer with j zeros. Between them lies the gray zone.
+; A length is counted in clocks of 20 ns.
+;
+; A burst is NPB pulses of one length. The time from one start edge to the next one is SP ticks and a
+; random part of 0 to 255 ticks, so the looks of the receiver meet the pulses in every phase. The
+; answers of a burst may come at any time and in any lumps: all pulses of a burst are alike, and only
+; the answers are counted. If fewer or more than NPB answers come, the burst is thrown away, counted
+; and sent again.
+;
+; For each bit: (0) search: halve the interval from j + 1 to j + 2 bit times by the majority;
+; (1) from the middle down in steps of one clock until KEEP lengths in a row gave only j zeros;
+; (2) from the middle up until KEEP lengths in a row gave only j + 1 zeros.
+; In (1) and (2) every length gets BMIN bursts, and up to BMAX bursts while all answers are alike.
+;
+; To the host, 8 bytes for each burst, for each bit and at the end:
+;   B0 + j  L (2)  answers with j zeros  with j + 1 zeros  others     step (0, 1, 2)  number
+;   D0 + j  L (2)  0                     0                 answers    step            number    thrown away
+;   E0 + j  last length with j zeros only (2)  first length with j + 1 zeros only (2)  thrown away (2)  number
+;   F0      error (0 none, 1 no end of a zone, 2 too many bursts thrown away)  0 0 0  thrown away (2)  number
+; "number" counts the records, modulo 256.
+.equ TX, 0
+.equ RX, 1
+; settings, written with DATA_W before the start (pc/um_set.py makes them)
+.equ TBH, 0x00          ; bit time of the receiver in clocks, about: 16 bits and 8 bits of fraction
+.equ TBL, 0x01
+.equ TBF, 0x02
+.equ RDH, 0x03          ; answers: ticks from the start edge to the middle of data bit 0
+.equ RDL, 0x04
+.equ NH, 0x05           ; answers: bit time N + K / M clocks
+.equ NL, 0x06
+.equ KH, 0x07
+.equ KL, 0x08
+.equ MH, 0x09
+.equ ML, 0x0A
+.equ SPH, 0x0B          ; shortest time from start edge to start edge, in ticks
+.equ SPL, 0x0C
+.equ NPB, 0x0D          ; pulses in a burst, 1 to 255
+.equ BMIN, 0x0E
+.equ BMAX, 0x0F
+.equ KEEP, 0x10
+.equ TOUT, 0x11         ; how long to wait for the last answer, in units of 13.1 ms
+.equ SEEDH, 0x12        ; start of the random numbers, not 0
+.equ SEEDL, 0x13
+; variables
+.equ TOTAL, 0x14        ; answers so far, modulo 256 (hart 1)
+.equ J, 0x15
+.equ LH, 0x16           ; the length in work
+.equ LL, 0x17
+.equ CODS, 0x18         ; the character with j zeros, and with j + 1 zeros
+.equ CODL, 0x19
+.equ T0, 0x1A           ; the three counters at the start of the burst
+.equ S0, 0x1B
+.equ G0, 0x1C
+.equ CS, 0x1D           ; result of the burst: j zeros, j + 1 zeros, others
+.equ CL, 0x1E
+.equ CO, 0x1F
+.equ ILH, 0x20          ; lower end of the interval of the next search, 16.8 bits
+.equ ILL, 0x21
+.equ ILF, 0x22
+.equ AH, 0x23           ; search: mostly j zeros at A, mostly j + 1 zeros at B
+.equ AL, 0x24
+.equ BH, 0x25
+.equ BL, 0x26
+.equ ESH, 0x27          ; shortest length with an answer other than j zeros
+.equ ESL, 0x28
+.equ ELH, 0x29          ; longest length with an answer other than j + 1 zeros
+.equ ELL, 0x2A
+.equ SEQ, 0x2B
+.equ THR, 0x2C          ; bursts thrown away in a row, and in all
+.equ THH, 0x2D
+.equ THL, 0x2E
+.equ ANS, 0x2F          ; not 0: this length has had an answer other than j zeros
+.equ ANL, 0x30          ; not 0: this length has had an answer other than j + 1 zeros
+.equ NB, 0x31
+.equ RUN, 0x32
+.equ STEPS, 0x33
+.equ KIND, 0x34
+.equ ERR, 0x35
+.equ BAD, 0x36
+
+; ---- hart 0: pulses and search
+        high TX
+        ldi r7, 0
+        ldi r0, 0x10          ; the CRC unit makes the random numbers: x^16 + x^12 + x^3 + x + 1
+        ldi r1, 0x0B
+        crcpoly r0, r1
+        ld r0, SEEDH
+        ld r1, SEEDL
+        crcset r0, r1
+        st r7, SEQ
+        st r7, THR
+        st r7, THH
+        st r7, THL
+        st r7, ERR
+        st r7, J
+        ldi r0, 0xFF
+        st r0, CODS
+        ldi r0, 0xFE
+        st r0, CODL
+        ld r0, TBH            ; bit 0 is searched from 1 to 2 bit times
+        st r0, ILH
+        ld r0, TBL
+        st r0, ILL
+        ld r0, TBF
+        st r0, ILF
+        ld r0, SPH            ; the line rests before the first pulse
+        ld r1, SPL
+        tsetr r0, r1
+        twait
+        twait
+        twait
+
+bit:    ld r0, ILF            ; A = here, B = one bit time later
+        ld r1, ILL
+        ld r2, ILH
+        st r1, AL
+        st r2, AH
+        ld r3, TBF
+        add r0, r3
+        ld r3, TBL
+        adc r1, r3
+        ld r3, TBH
+        adc r2, r3
+        st r0, ILF
+        st r1, ILL
+        st r2, ILH
+        st r1, BL
+        st r2, BH
+        st r7, KIND
+srch:   ld r0, AL
+        ld r1, AH
+        ld r2, BL
+        ld r3, BH
+        mov r4, r2
+        mov r5, r3
+        sub r4, r0
+        sbc r5, r1
+        jnz srch1
+        cmpi r4, 2
+        jc found              ; B - A < 2
+srch1:  add r0, r2
+        adc r1, r3
+        rrc r1
+        rrc r0
+        st r0, LL
+        st r1, LH
+        call burst
+        ld r0, LL
+        ld r1, LH
+        ld r2, CL
+        ld r3, CS
+        cmp r2, r3
+        jc srch2
+        st r0, BL
+        st r1, BH
+        jmp srch
+srch2:  st r0, AL
+        st r1, AH
+        jmp srch
+
+found:  ldi r0, 0xFF
+        st r0, ESH
+        st r0, ESL
+        st r7, ELH
+        st r7, ELL
+        ldi r0, 1             ; down from B
+        st r0, KIND
+        ld r0, BL
+        ld r1, BH
+scan:   st r0, LL
+        st r1, LH
+        st r7, RUN
+        st r7, STEPS
+len:    st r7, ANS
+        st r7, ANL
+        st r7, NB
+more:   call burst
+        ld r0, CO
+        ld r1, CL
+        ld r2, CS
+        ld r3, ANS
+        or r3, r0
+        or r3, r1
+        st r3, ANS
+        ld r4, ANL
+        or r4, r0
+        or r4, r2
+        st r4, ANL
+        ld r5, NB
+        addi r5, 1
+        st r5, NB
+        ld r0, BMIN
+        cmp r5, r0
+        jc more
+        test r3, r3
+        jz more1
+        test r4, r4
+        jnz lend              ; both kinds of answers: this length needs no more bursts
+more1:  ld r0, BMAX
+        cmp r5, r0
+        jc more
+lend:   ld r0, LL
+        ld r1, LH
+        test r3, r3
+        jz le1
+        ld r2, ESL            ; ES = the smaller one of ES and L
+        ld r5, ESH
+        cmp r0, r2
+        cpc r1, r5
+        jnc le1
+        st r0, ESL
+        st r1, ESH
+le1:    test r4, r4
+        jz le2
+        ld r2, ELL            ; EL = the larger one of EL and L
+        ld r5, ELH
+        cmp r2, r0
+        cpc r5, r1
+        jnc le2
+        st r0, ELL
+        st r1, ELH
+le2:    ld r6, KIND
+        cmpi r6, 1
+        jnz le3
+        mov r4, r3
+le3:    ld r5, RUN            ; lengths in a row with only the answers of this end
+        test r4, r4
+        jz le4
+        ldi r5, -1
+le4:    addi r5, 1
+        st r5, RUN
+        ld r2, KEEP
+        cmp r5, r2
+        jz sdone
+        ld r2, STEPS
+        addi r2, 1
+        st r2, STEPS
+        jz wide
+        cmpi r6, 1
+        jz le5
+        addi r0, 1            ; up
+        adc r1, r7
+        jmp le6
+le5:    ldi r2, 1             ; down
+        sub r0, r2
+        sbc r1, r7
+le6:    st r0, LL
+        st r1, LH
+        jmp len
+sdone:  addi r6, 1
+        st r6, KIND
+        cmpi r6, 3
+        jz rslt
+        ld r0, BL             ; up from B + 1
+        ld r1, BH
+        addi r0, 1
+        adc r1, r7
+        jmp scan
+
+rslt:   ld r0, J
+        ldi r1, 0xE0
+        or r0, r1
+        txb r0
+        ld r0, ESL
+        ld r1, ESH
+        ldi r2, 1
+        sub r0, r2
+        sbc r1, r7
+        txb r1
+        txb r0
+        ld r0, ELL
+        ld r1, ELH
+        addi r0, 1
+        adc r1, r7
+        txb r1
+        txb r0
+        ld r0, THH
+        txb r0
+        ld r0, THL
+        txb r0
+        ld r0, SEQ
+        txb r0
+        addi r0, 1
+        st r0, SEQ
+        ld r0, CODL           ; the next bit
+        st r0, CODS
+        shl r0
+        st r0, CODL
+        ld r0, J
+        addi r0, 1
+        st r0, J
+        cmpi r0, 8
+        jnz bit
+fin:    ldi r0, 0xF0
+        txb r0
+        ld r0, ERR
+        txb r0
+        txb r7
+        txb r7
+        txb r7
+        ld r0, THH
+        txb r0
+        ld r0, THL
+        txb r0
+        ld r0, SEQ
+        txb r0
+        halt
+wide:   ldi r0, 1
+        st r0, ERR
+        jmp fin
+
+; one burst of NPB pulses of length L, with the answers counted into CS, CL and CO
+burst:  ld r0, CODS
+        ldx r1, 1:[r0]
+        st r1, S0
+        ld r0, CODL
+        ldx r1, 1:[r0]
+        st r1, G0
+        ld r1, TOTAL
+        st r1, T0
+        ld r2, LH             ; r2:r3 = L / 2 ticks low
+        ld r3, LL
+        shr r2
+        rrc r3
+        ldi r0, 0
+        rlc r0                ; r0 = 1 when L is odd
+        ld r4, SPH            ; r4:r5 = the shortest gap: the loop itself takes 4 ticks
+        ld r5, SPL
+        sub r5, r3
+        sbc r4, r2
+        ldi r1, 4
+        sub r5, r1
+        sbc r4, r7
+        crc r7, 8             ; r1:r0 = the first gap
+        test r0, r0
+        crcgl r0
+        jnz bodd0
+        mov r1, r4
+        add r0, r5
+        adc r1, r7
+        ld r6, NPB
+bev:    tsetr r2, r3
+        low TX                ; start edge
+        twait
+        high TX               ; end edge, 2 P clocks later
+        tsetr r1, r0
+        crc r7, 8
+        crcgl r0
+        mov r1, r4
+        add r0, r5
+        adc r1, r7
+        twait
+        djnz r6, bev
+        jmp bwait
+bodd0:  mov r1, r4
+        add r0, r5
+        adc r1, r7
+        ld r6, NPB
+bodd:   tsetr r2, r3
+        low TX                ; start edge
+        twait
+        high.h TX             ; end edge, 2 P + 1 clocks later
+        tsetr r1, r0
+        crc r7, 8
+        crcgl r0
+        mov r1, r4
+        add r0, r5
+        adc r1, r7
+        twait
+        djnz r6, bodd
+bwait:  ld r2, T0             ; wait until NPB answers are there
+        ld r6, NPB
+        ldi r3, 0
+        ldi r4, 0
+        ld r5, TOUT
+bw1:    ld r0, TOTAL
+        sub r0, r2
+        cmp r0, r6
+        jz bfull
+        djnz r3, bw1
+        djnz r4, bw1
+        djnz r5, bw1
+        jmp bbad
+bfull:  ld r0, SPH            ; time enough for one that nobody asked for
+        ld r1, SPL
+        tsetr r0, r1
+        twait
+        twait
+        twait
+        ld r0, TOTAL
+        sub r0, r2
+        cmp r0, r6
+        jnz bbad
+        ld r0, CODS
+        ldx r1, 1:[r0]
+        ld r3, S0
+        sub r1, r3
+        st r1, CS
+        ld r0, CODL
+        ldx r4, 1:[r0]
+        ld r3, G0
+        sub r4, r3
+        st r4, CL
+        sub r6, r1
+        sub r6, r4
+        st r6, CO
+        st r7, THR
+        st r7, BAD
+        ldi r0, 0xB0
+        jmp brec
+bbad:   ld r0, TOTAL          ; fewer or more than NPB answers
+        sub r0, r2
+        st r0, CO
+        st r7, CS
+        st r7, CL
+        ldi r0, 1
+        st r0, BAD
+        ldi r0, 0xD0
+brec:   ld r1, J
+        or r0, r1
+        txb r0
+        ld r0, LH
+        txb r0
+        ld r0, LL
+        txb r0
+        ld r0, CS
+        txb r0
+        ld r0, CL
+        txb r0
+        ld r0, CO
+        txb r0
+        ld r0, KIND
+        txb r0
+        ld r0, SEQ
+        txb r0
+        addi r0, 1
+        st r0, SEQ
+        ld r0, BAD
+        test r0, r0
+        jnz bagain
+        ret
+bagain: ld r0, THL
+        addi r0, 1
+        st r0, THL
+        ld r0, THH
+        adc r0, r7
+        st r0, THH
+        ld r0, THR
+        addi r0, 1
+        st r0, THR
+        cmpi r0, 16
+        jz many
+bquiet: ld r5, TOUT           ; no answer for as long as we would wait for one, then again
+        ldi r3, 0
+        ldi r4, 0
+        ld r2, TOTAL
+bq1:    ld r0, TOTAL
+        cmp r0, r2
+        jnz bquiet
+        nop
+        djnz r3, bq1
+        djnz r4, bq1
+        djnz r5, bq1
+        jmp burst
+many:   ldi r0, 2
+        st r0, ERR
+        jmp fin
+
+; ---- hart 1: the answers. One more in the table of page 1 for each character, and one more in TOTAL
+hart1:  ld r2, KH
+        ld r3, KL
+        tfk r2, r3
+        ld r2, MH
+        ld r3, ML
+        tfm r2, r3
+        ld r2, RDH
+        ld r3, RDL
+        ld r4, NH
+        ld r5, NL
+        ldi r6, 0
+        ldi r7, 0
+rxi:    waitp RX, 1           ; the stop bit, or the resting line
+        st r6, TOTAL
+        waitp RX, 0           ; start edge
+        tsetr r2, r3
+        ldi r1, 7
+        twait
+        tfn r4, r5            ; from here on the tick generator gives the bits
+        shin.lsb r0, RX       ; data bit 0
+rxb:    twait.f
+        shin.lsb r0, RX
+        djnz r1, rxb
+        tfn r7, r7
+        ldx r1, 1:[r0]
+        addi r1, 1
+        stx r1, 1:[r0]
+        addi r6, 1
+        jmp rxi

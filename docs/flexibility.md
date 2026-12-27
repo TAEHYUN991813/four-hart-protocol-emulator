@@ -6,7 +6,7 @@ The brief asks for a chip that supports "new protocols after fabrication". We as
 |---|---|---|
 | Programs added while the circuit stayed the same | the author | 110 programs in one span of the history, with no change to the circuit in that span ([history](#what-the-history-shows-so-far)) |
 | Two draws by lot, each made after the circuit was fixed | a public random value, from the author's list of 28 | 14 drawn. All 14 run with firmware alone; 7 of them failed at first ([first draw](#first-draw-round-3-in-the-records), [second draw](#second-draw-round-4-in-the-records)); five of them also ran over wires against a microcontroller ([how](#the-drawn-protocols-over-wires)) |
-| A list that is not ours, taken whole | the authors of sigrok: its 60 decoders that read wires directly | 48 read what the chip sends ([all 60](../heldout/sigrok_list/README.md)) |
+| A list that is not ours, taken whole | the authors of sigrok: its 60 decoders that read wires directly | 48 read what the chip sends ([all 60](../heldout/sigrok_list/README.md), [see the 48 in your browser](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/protocols.html)) |
 | Twelve protocols that did not exist when the circuit was frozen: the fifth round | a public random value puts their features together, and an author who has not seen the chip writes them down | all 12 pass every test that was fixed before the firmware was written ([all twelve](../heldout/invented/README.md)) |
 
 ## The 14 protocols that a lottery chose
@@ -70,7 +70,11 @@ In 12 more runs something was wrong on purpose; it showed each time. No meter, b
 
 The rounds before it used protocols that exist: six tasks that a person chose, then two draws from a list that the author wrote. This one uses twelve that did not exist when the circuit was frozen. A public random value of 2026-12-25 22:00 UTC put their features together, an author who had not seen the chip wrote each of them down, and others wrote the tests and then the firmware. All of them are AI agents, each in a session of its own. The rules, the lottery and the instructions of each author were fixed before that value existed. All 12 pass every test that was fixed before the firmware was written. At the first run of all tests, eleven of the 12 passed them all. They go from a single open-drain wire to four data wires with a request and an acknowledge, and each has two special features, such as frames that are sent again when they are lost. Passing the tests is not the same as being right in every case: the authors found three rules that their programs break where no test looks. The table of all twelve, these three rules, and the specifications, tests, firmware and times are in [heldout/invented](../heldout/invented/README.md).
 
-**A faster round is registered.** The bits of these twelve last 800 ns or longer, so pin instructions can make most of them. Five more protocols, with bits of 110 to 210 ns or a clock of 80 to 340 ns, need the [Protocol Block](pblock.md). Their table, the lottery, the limits and the rules carry a time stamp from before the draw, whose random value comes out at 2026-12-26 20:00 UTC ([the round](../heldout/invented_fast/README.md)). There is no result yet; all five will be published.
+**Your own protocol.** A short form of this path is open to everybody: [make up a protocol and see whether the chip runs it](your_protocol/README.md).
+
+**On real wires.** Eight of the twelve also met a microcontroller, whose program another agent wrote without seeing the chip's: 4,000 of 4,000 exchanges were right ([board runs](board/README.md#protocols-that-did-not-exist-on-real-wires)).
+
+**A faster round is registered.** The bits of these twelve last 800 ns or longer, so pin instructions can make most of them. Five more protocols, with bits of 110 to 210 ns or a clock of 80 to 340 ns, need the [Protocol Block](pblock.md). Their table, the lottery, the limits and the rules carry a time stamp from before the draw, whose random value comes out at 2026-12-26 20:00 UTC ([the round](../heldout/invented_fast/README.md)). There is no published result yet; all five will be published.
 
 ## First draw (round 3 in the records)
 

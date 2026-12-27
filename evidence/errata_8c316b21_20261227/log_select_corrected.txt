@@ -1,0 +1,57 @@
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798322845
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /dev/shm/jane_tmp/err3/c/test/test_su.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/jane_tmp/err3/c/test/../src/pe_pblock.v' mode='r' encoding='utf8'>
+                                                          RX_DEPTH = int(re.search(r"`define PE_SU_RXD (\d+)", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "pe_pblock.v"), encoding="utf8").read()).group(1))
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_erratum_select.test_erratum_is_present (1/2)
+                                                            PASS = the erratum is present: after a select pulse of 20 ns in the middle of 0x00 the next word,
+ 10180.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=ede67431b5f59f37 words=17 defines=0
+637740.00ns INFO     cocotb.tb                          ERRATUM SELECT: 0x00 cut after 3 bits by 20 ns of select high, then 0xFF comes as ['11111111', '11111111', '11111111', '11111111']
+637740.00ns WARNING  .._present.test_erratum_is_present every first bit was right: the erratum is not present in this circuit
+                                                        assert False
+                                                         +  where False = any(<generator object test_erratum_is_present.<locals>.<genexpr> at 0x70acb7026260>)
+                                                        Traceback (most recent call last):
+                                                          File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/regression.py", line 378, in func
+                                                            await with_timeout(f(*args, **kwargs), timeout, self._test.timeout_unit)
+                                                          File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 411, in with_timeout
+                                                            res = await First(timeout_timer, trigger)
+                                                          File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 203, in _wait
+                                                            return completed[0].result()
+                                                          File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                            return cast("Outcome[ResultType]", self._outcome).get()
+                                                          File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                            raise self.error
+                                                          File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 73, in _wait_callback
+                                                            return await trigger
+                                                          File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/task.py", line 493, in __await__
+                                                            return self.result()
+                                                          File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                            return cast("Outcome[ResultType]", self._outcome).get()
+                                                          File "/mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                            raise self.error
+                                                          File "/dev/shm/jane_tmp/err3/c/test/late_check.py", line 77, in run
+                                                            await fn(dut, *args, **kwargs)
+                                                          File "/dev/shm/jane_tmp/err3/new/test_erratum_select.py", line 91, in test_erratum_is_present
+                                                            assert any(s[0] == "0" for s in seen), "every first bit was right: the erratum is not present in this circuit"
+                                                        AssertionError: every first bit was right: the erratum is not present in this circuit
+                                                        assert False
+                                                         +  where False = any(<generator object test_erratum_is_present.<locals>.<genexpr> at 0x70acb7026260>)
+637740.00ns WARNING  cocotb.regression                  test_erratum_select.test_erratum_is_present failed
+637740.00ns INFO     cocotb.regression                  running test_erratum_select.test_workaround (2/2)
+                                                            41 ns of select high: the next word is right from its first bit on, at four places inside a clock.
+1285780.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=90117af2dedefd65 words=19 defines=0
+1456420.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=6e2b768352889417 words=19 defines=0
+1616860.00ns INFO     cocotb.tb                          ERRATUM SELECT: 41 ns of select high, 0xFF right at four places; 0x0F, 0xA5, 0xC3 waiting, after the first word comes {1: '0xa5', 0: '0xc3'} (by CPHA)
+1641480.00ns INFO     cocotb.regression                  test_erratum_select.test_workaround passed
+1641480.00ns INFO     cocotb.regression                  *****************************************************************************************************
+                                                         ** TEST                                         STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         *****************************************************************************************************
+                                                         ** test_erratum_select.test_erratum_is_present   FAIL      637740.00          80.49       7923.46  **
+                                                         ** test_erratum_select.test_workaround           PASS     1003740.00          26.80      37449.36  **
+                                                         *****************************************************************************************************
+                                                         ** TESTS=2 PASS=1 FAIL=1 SKIP=0                           1641480.00         107.33      15294.42  **
+                                                         *****************************************************************************************************

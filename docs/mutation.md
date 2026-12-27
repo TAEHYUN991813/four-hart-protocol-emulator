@@ -21,7 +21,7 @@ again with the tests added for its gaps and the 41 cases, adjusted 88.9 % and ra
 is not in it. A fourth campaign, on `333edc3a` (the RTL with the shift unit, before v1), takes every candidate of
 `pe_pblock.v` and of the lines the shift unit changed in three other files, at the end of this page
 ([Fourth campaign](#fourth-campaign-the-shift-unit-src-333edc3a-mut6-su)): 1,575 mutants,
-adjusted 93.9 % and raw 91.2 %, both lower bounds with 88 survivors undecided. A fifth campaign, on the RTL in `src/` (`8c316b21`, measured on `042dc351`), takes a sample of every file under a cap per module, at the end of this page ([Fifth campaign](#fifth-campaign-v4-src-8c316b21)): 1,652 mutants, raw 82.6 % and adjusted 83.6 %, both lower bounds with 252 survivors undecided.
+adjusted 93.9 % and raw 91.2 %, both lower bounds with 88 survivors undecided. A fifth campaign, on the RTL in `src/` (`8c316b21`, measured on `042dc351`), takes a sample of every file under a cap per module, at the end of this page ([Fifth campaign](#fifth-campaign-v4-src-8c316b21)): 1,652 mutants, raw 82.6 % and adjusted 83.4 % (registered: 83.6 %, [corrected since](#wrong-labels-fifth-campaign)), both lower bounds with 252 survivors undecided. After that run further tests caught 200 of the 287 that it did not catch, 75 are proven equivalent and 4 are in a module that the chip does not use; 8 are open, because no document says which behavior is right ([account](#the-252-undecided-survivors-fifth-campaign)).
 
 | | before | after the new tests |
 |---|---:|---:|
@@ -1085,7 +1085,7 @@ whose pages are in Korean; `evidence/mutation_mut6_c74b3267` keeps the first cou
 Found on the way and not fixed in this campaign:
 
 - `mutequiv.py`: the constant input pins of the SRAM macros are not outputs of the
-  comparison, so three constant mutants of the BIST tie-offs came out "equivalent"; all
+  comparison ([closed on 2026-12-27](#wrong-labels-fifth-campaign)), so three constant mutants of the BIST tie-offs came out "equivalent"; all
   three were killed by `test_mbist_chip`, and they count as killed. Two other mutants stop
   Yosys ("Async reset yields non-constant value" on a memory array); both were judged by
   simulation.
@@ -1305,3 +1305,72 @@ The evidence folder holds the records (`data/records.jsonl.xz`, and those of the
 sample (`data/mutants.json`), the baseline, the logs of the stages and of the mutant runs, the
 weak run's case table with the PC that ran each case (`weak_case_hosts.tsv`) and the scripts;
 unpacked as its README says, they give `final_tables.md` and `report_final.md`.
+
+### Wrong labels (fifth campaign)
+
+The registered run counted 19 mutants as equivalent, each by the formal check `mutequiv.py`. On 2026-12-27 a new test, written for other mutants, failed on one of the 19. So we checked all of them again with a second tool, and three labels were wrong:
+
+| Mutant | What the change does | Why the check had missed it | The test that fails on it |
+|---|---|---|---|
+| `pe_progmem_001` | in a program memory, the self-test never writes one of the 16 bits | the check compared only the memory pins that a wire drives, and this pin is tied to a constant. We knew this gap from the [third campaign](#tool-gaps-third-campaign) and had not closed it | `test_mbist_chip.test_all_macros_pass` |
+| `pe_dly_000` | the fine edges of a Protocol Block are off when a program turns them on, and the other way round | the check took each tap of a delay line for a plain wire. Then the lines never calibrate, and all of them stay off in both versions | `test_su_chip.test_su_chip_fine_edges` |
+| `pe_dly_003` | with fine edges, the delay line of P1 is turned on by its own setting instead of that of P0 | the same | `test_usb_pb_fw.test_pbfw_tx_pb` |
+
+All three tests are part of the campaign, but none had run on its mutant. After 137 to 333 other tests had passed, the check called the mutant equivalent, and no more tests ran.
+
+The second tool, [`seq_equiv.py`](../evidence/mutation_equiv_recheck_20261227/seq_equiv.py), starts at the reset and follows any number of clocks. It proves the other 16 equivalent. The [corrected check](../tools/mutation/mutequiv.py) finds the three differences too. So the adjusted score is 83.4 %, not 83.6 %, and 271 mutants were not caught in the registered run, not 268. The raw score, 82.6 %, stays. The tables above keep the registered counts ([evidence](../evidence/mutation_equiv_recheck_20261227/summary.md)).
+
+The scores of the four earlier campaigns do not change. Where they have a label of this kind, it is right, or a test had caught the mutant anyway ([list](../evidence/mutation_equiv_recheck_20261227/earlier_campaigns.tsv)).
+
+### The 16 survivors with no case left to run (fifth campaign)
+
+In the results above, 16 mutants have survived although there was no case left to run on them. Five had passed every case in which their change alters a signal ("gap"). For the other eleven no case alters one ("unreached"). On 2026-12-27 we took them one by one. Either the change cannot show at the pins of the chip, and we give the reason, or a new test passes on `src/` and fails on the mutant. The scores above stay as they are: they belong to the registered run, and the new tests are not in it.
+
+| Mutants | What the change breaks | Result |
+|---|---|---|
+| `pe_ffmem_000`, `_001`, `_002`, `_004` | a memory built of flip-flops | not in the chip: no module below the top level is a `pe_ffmem` |
+| `pe_sym_085` | an output of the symbol layer that says "this was a fill symbol" | no effect: the output is not connected. With and without the change, the netlist of the chip is the same once the logic that drives nothing is removed |
+| `pe_sym_002` | a mark kept for the symbol on the line, after that symbol has ended | no effect, proven: the mark is read only while a symbol is on the line |
+| `pe_pulse_004` | the mark "a pulse is running", after a frame has ended the pulse | no effect, proven: the mark is read only while the pulse counter is above zero |
+| `pe_core_137` | which hart's enable bit an open-drain launch changes | caught by `test_launch_enable_each_hart` |
+| `project_031` | which hart of core 0 a launch belongs to | caught by the same test and by `test_launch_output_each_hart` |
+| `project_006`, `project_081` | pin changes of core 1's Protocol Block on the falling clock edge | caught by `test_core1_half_clock_edges` |
+| `pe_pblock_366`, `pe_pblock_468` | reading an inverted line in the `EDGE` modes | caught by `test_edge_inv_manchester`, `_nrz` and `_interval_sum` |
+| `pe_pblock_432` | which setting switches on the CRC check of received frames in line mode | caught by `test_linemode_rx_crc_init0` |
+| `pe_pblock_550` | the length of the second tail entry in line mode, above 16 units | caught by `test_linemode_tail_units` |
+| `pe_sym_098` | the rank of the third symbol class | caught by `test_sym_class_ranks` |
+
+So four of the 16 are in a module that the chip does not use, three change nothing, and nine are caught by nine new tests in five files. The tests use only the pins and the host link. All nine pass on `src/` in Icarus Verilog and in Verilator; the mutants ran in Icarus Verilog. The two proofs (Yosys, k-induction) hold for any inputs after a reset. The same tool finds a difference when we plant a fault that matters.
+
+This work also turned up a defect. One more test, written next to `pe_core_137`, moves a pin write across the moment of an open-drain launch. It failed on the unchanged circuit: [erratum 1](errata.md#1-a-h-pin-write-can-undo-an-open-drain-launch).
+
+The 252 undecided survivors are in the [next section](#the-252-undecided-survivors-fifth-campaign). Not done here: the new tests on the other mutants of the campaign, and any run on the gate netlist or on the FPGA. Tests, logs, proofs and the script that repeats all of it (`run_survivors.sh`, about two minutes on three processor cores) are in the [evidence folder](../evidence/mutation_survivors_8c316b21_20261227).
+
+### The 252 undecided survivors (fifth campaign)
+
+When the registered run stopped, 252 mutants had survived the tests that had run on them, 107 to 385 of 1,373. On 2026-12-27 we gave each of them a result, by written and time-stamped rules:
+
+| Result | Mutants | How |
+|---|---:|---|
+| caught | 188 | 26 by tests that we already had, 162 by new tests; each test passes on `src/` and fails on its mutant |
+| no effect, proven | 56 | equivalence proofs on the whole chip |
+| open | 8 | a new test shows the difference at the pins, but no document says which behavior is right |
+
+"No effect, proven" means: from the first rising clock edge with the reset on, no input sequence makes a pin of the changed RTL differ from the original. The eight open ones change only something that no document of ours promises, for example where hart 1 starts if the host has not sent START1 since power-on. Nobody has written down which value is right, so we do not count them as caught.
+
+The whole campaign: 1,363 caught in the registered run + 29 found later to be caught by tests that we already had + 171 caught later by new tests + 75 proven to have no effect + 4 in a module that the chip does not use + 8 open = 1,650 mutants. The table above has only the 252; the other counts come from the two sections before it: 29 = 26 + the 3 [wrong labels](#wrong-labels-fifth-campaign), 171 = 162 + 9 of the [16 with no case left](#the-16-survivors-with-no-case-left-to-run-fifth-campaign), 75 = 56 + 16 right labels + 3 of those 16. The registered score, 82.6 %, stays as it was published.
+
+A proof tool must not say "no effect" of a mutant that does show at a pin. We tried ours on 56 controls, and it said so of none. On two it stopped with an error and gave no answer (in one it found no partner for a register of the mutant, in the other Yosys refuses a reset value that is not constant); these count as neither. In a first round it had said it of one control, `project_000`. We counted nothing of that round, looked for the cause, chose the controls again by a written rule, and ran its 35 proofs again from the start. The tool had been right: a test catches `project_000` by reading a register inside the chip, but no pin shows the change. The other 21 mutants had their result from two simpler tools. One of these was wrong on a control, because it does not understand the delay lines. So the main tool has proven these 21 too.
+
+"Caught" means that one test fails. Of the 1,363, the first test to fail was a test of one module alone for 841, a test that sees only the pins of the chip for 359, and a test that also reads signals inside the chip for 163. Of the 188 caught here, 187 change a pin of the chip for the same inputs; for one, which removes a reset value, the simulation shows an unknown value at a pin. The 162 were caught by tests of something that the tests which had run on them did not look at:
+
+| What the new test looks at | Mutants | Example of a change |
+|---|---:|---|
+| what must not happen | 42 | the host asks for one frame, and the chip sends it again and again (`pe_hostif_061`) |
+| a function that those tests had not used | 40 | with the high bit first, a frame from the buffer goes out as zeros (`pe_pblock_204`) |
+| what a reset leaves behind | 26 | "FIFO full" stays set over a soft reset (`pe_fifo_013`) |
+| large values, and the ends of a range | 26 | the chip reports a wrong length for a frame of 400 bytes (`pe_hostif_057`) |
+| the same function on the other core or hart | 15 | core 1 reads the period of the edge launcher in place of its delay line registers (`project_083`) |
+| the exact clock | 13 | the first period of a timer is one tick short (`pe_core_006`) |
+
+This work also found the third defect of the circuit ([erratum 3](errata.md#3-after-a-very-short-select-pulse-one-bit-can-be-wrong)). One sentence in our rules was wrong at first: that the netlist has no open value (`x`). It has 34, and a second proof shows that none of them reaches a pin. The new tests were written with these mutants in view, so the numbers say little about other faults, and an old test that has not run may catch some of the 162 too. Not done: the gate netlist, the FPGA, and the new tests on the campaign's other mutants. Rules, tests, logs and proofs: [evidence](../evidence/mutation_open252_8c316b21_20261227/summary.md).

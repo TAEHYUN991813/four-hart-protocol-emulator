@@ -1,0 +1,50 @@
+bash: -c: line 1: syntax error near unexpected token `|'
+bash: -c: line 1: `COCOTB_TEST_MODULES=test_open_chip COCOTB_TESTCASE= COCOTB_TEST_FILTER=(^|\.)test_both_cores_read_the_period_and_the_lines(/.*)?$ COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \'
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <venv>/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with supplied seed 1
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <venv>/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_open_chip.test_both_cores_read_the_period_and_the_lines (1/1)
+                                                            pelper int, hi, frac and dlyr.cal on both cores, then the delay line registers written by
+  5180.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=d48f329939627a79 words=20 defines=0
+  5180.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=59fb32a28bef10eb words=20 defines=0
+313580.00ns WARNING  ..es_read_the_period_and_the_lines (19, [1, 44, 5, 153, 74, 0, 21], [44, 5])
+                                                        Traceback (most recent call last):
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/regression.py", line 378, in func
+                                                            await with_timeout(f(*args, **kwargs), timeout, self._test.timeout_unit)
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 411, in with_timeout
+                                                            res = await First(timeout_timer, trigger)
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 203, in _wait
+                                                            return completed[0].result()
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                            return cast("Outcome[ResultType]", self._outcome).get()
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                            raise self.error
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 73, in _wait_callback
+                                                            return await trigger
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/task.py", line 493, in __await__
+                                                            return self.result()
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                            return cast("Outcome[ResultType]", self._outcome).get()
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                            raise self.error
+                                                          File "<run>/test/late_check.py", line 77, in run
+                                                            await fn(dut, *args, **kwargs)
+                                                          File "<home>/tests_new/test_open_chip.py", line 86, in test_both_cores_read_the_period_and_the_lines
+                                                            assert r[0] == pel[0] == 300 & 0xFF and r[1] == 300 >> 8 and r[2] == pel[1], (cmd, r, pel)
+                                                        AssertionError: (19, [1, 44, 5, 153, 74, 0, 21], [44, 5])
+313580.00ns WARNING  cocotb.regression                  test_open_chip.test_both_cores_read_the_period_and_the_lines failed
+313580.00ns INFO     cocotb.regression                  **********************************************************************************************************************
+                                                        ** TEST                                                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **********************************************************************************************************************
+                                                        ** test_open_chip.test_both_cores_read_the_period_and_the_lines   FAIL      313580.00           5.51      56920.82  **
+                                                        **********************************************************************************************************************
+                                                        ** TESTS=1 PASS=0 FAIL=1 SKIP=0                                             313580.00           5.52      56789.59  **
+                                                        **********************************************************************************************************************
+VCD info: dumping is suppressed.
+make[1]: *** [<venv>/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: <run>/test/results_test_open_chip.test_both_cores_read_the_period_and_the_lines.xml] Error 1
+make: *** [<venv>/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2

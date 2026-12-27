@@ -1,0 +1,67 @@
+; 예제 프로토콜 Ternwire 의 노드: 컴퓨터의 바이트를 3진수 여섯 자리 펄스로 보내고, 답 펄스를 검사 자리와 견주어 보고하는 펌웨어
+; Pin: P0 = W, only driven low or released. Hart 0 of core 0 alone. One tick is 40 ns.
+
+.equ W, 0
+.equ US, 25                     ; ticks in 1 us
+
+next:   rxb r0                  ; the byte B; waits for the computer
+        ldi r3, 0               ; sum of the pulses of the six digits, in us
+        tset 125                ; 5 us of rest, and 1 us more before the first pulse
+        twait
+        tset US                 ; from here on every twait ends one more us
+        ldi r1, 243
+        call digit
+        ldi r1, 81
+        call digit
+        ldi r1, 27
+        call digit
+        ldi r1, 9
+        call digit
+        ldi r1, 3
+        call digit
+        ldi r1, 1
+        call digit
+
+        tset 300                ; the answer begins within 12 us, or there is none
+        waitp.to W, 0
+        jz none
+        ldi r2, 0               ; r2 = digit of the answer
+        tset 36                 ; is it longer than 1.5 us, than 2.5 us, ...
+length: waitp.to W, 1
+        jnz compare
+        addi r2, 1
+        tset US
+        jmp length
+
+compare:
+        cmpi r3, 3              ; r3 modulo 3 is the check: each pulse is its digit + 1, and 6 more do not change it
+        jc judge
+        addi r3, -3
+        jmp compare
+judge:  cmp r2, r3
+        ldi r1, 0x4B            ; ldi keeps the flags
+        jz report
+        ldi r1, 0x45
+        jmp report
+none:   ldi r1, 0x54
+report: txb r1                  ; waits while four reports are waiting
+        jmp next
+
+; ---- one digit: r1 = its weight, r0 = what is left of the byte. The wire is high; the digit is worked out in this time.
+
+digit:  ldi r2, 1               ; length of the pulse in us: digit + 1
+        cmp r0, r1
+        jc pulse
+        sub r0, r1
+        addi r2, 1
+        cmp r0, r1
+        jc pulse
+        sub r0, r1
+        addi r2, 1
+pulse:  twait                   ; end of the time between two pulses
+        add r3, r2              ; one tick, so that low and rel come equally long after their twait
+        low W
+low1:   twait
+        djnz r2, low1
+        rel W
+        ret

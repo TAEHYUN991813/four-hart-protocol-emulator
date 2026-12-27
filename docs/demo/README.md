@@ -1,10 +1,11 @@
-<!-- 브라우저에서 여는 시연 두 쪽(index.html, program.html)의 설명: 여는 법, 무엇이 들어 있는지, 모형이 칩과 같은지 확인하는 법, 다시 만드는 법 -->
+<!-- 브라우저에서 여는 시연 세 쪽(index.html, program.html, protocols.html)의 설명: 여는 법, 무엇이 들어 있는지, 모형이 칩과 같은지 확인하는 법, 다시 만드는 법 -->
 # Demo: the chip in your browser
 
 | Page | What you do |
 |---|---|
 | **[Hide two numbers](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/)** ([index.html](index.html)) | you are the host and keep two numbers secret; the chip finds them |
 | **[Change the program](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/program.html)** ([program.html](program.html)) | you change a line of a UART, LED, I2C or SPI program and see what the other side makes of it |
+| **[See 48 protocols](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/protocols.html)** ([protocols.html](protocols.html)) | you pick a protocol; the chip speaks it, and you see its pins and what sigrok, a public program for logic analyzers, reads from them |
 
 The links open the pages. You can also download a file and open it: each is one file and needs no network and no installation. (GitHub shows the source of an HTML file, not the page; the workflow [`site`](../../.github/workflows/site.yaml) puts them on GitHub Pages.)
 
@@ -41,6 +42,24 @@ Five programs are ready: a UART, a strip of WS2812B LEDs, an I2C temperature sen
 | the computer, the wires, the four devices | [`bench.js`](src/program/bench.js), written by hand. The devices are models: they show what a real one would read, not how a real one behaves at its limits |
 | the page | [`page.html`](src/program/page.html) and [`page.js`](src/program/page.js), written by hand |
 
+## See 48 protocols
+
+![The page with a button for each of the 48 protocols. All are marked green: each ran in the browser and gave the recorded outputs. I2C is chosen. Below are its two wires, and under them the boxes with the words of sigrok: write to address 2A, then the bytes 03, C1 and C2. A line says that every change the chip made equals the recording.](protocols.png)
+
+[sigrok](https://sigrok.org) is a public program that reads the wires between other chips and says what was sent. 60 of its decoders read wires directly, and this chip speaks 48 of them ([the list of all 60](../../heldout/sigrok_list/README.md)). Press a button, and the chip runs the program of that protocol. The page draws the pins while they are computed and puts the words of sigrok under them.
+
+| Part | Where it comes from |
+|---|---|
+| the chip | the same translation as on the first page. Its outputs are computed while you watch |
+| the program | the `.pe` file that the page names. The computer loads it through the pins, as in the test. Four tests set one constant of the program to another value; the page says which |
+| the computer and the other device | a recording. [`record.sh`](src/protocols/record.sh) runs one test of this repository for each protocol in Verilator, and [`rec.v`](src/protocols/rec.v) writes down all pins. The other side does not react to what happens in the browser |
+| the boxes | made before, by `sigrok-cli` 0.7.2 from the pins of the same recording ([`make.js`](src/protocols/make.js)). sigrok does not run in the page |
+| the comparison | [`play.js`](src/protocols/play.js) gives the chip only the recorded inputs and compares its 24 outputs with the recording at every half clock (10 ns). After one difference the page says where it is, and takes the boxes away |
+| the list and its texts | [`catalog.js`](src/protocols/catalog.js), written by hand |
+| the page | [`page.html`](src/protocols/page.html) and [`page.js`](src/protocols/page.js), written by hand |
+
+To see that the comparison can fail, press "Flip one bit of the program".
+
 ## Is the model the chip?
 
 Yes, as far as we could compare them. The recorded inputs of 132 tests, 190 million clocks, went into the model and into the Verilog in a simulator (Verilator). The 24 outputs (`uo_out`, `uio_out`, `uio_oe`) were the same at every half clock ([result of each test](../../evidence/demo_model_8c316b21_20261225/result.tsv)). To see that the comparison notices a wrong chip, we planted one bug in each of 6 copies of the Verilog: it reported all 6 ([how it was done](../../evidence/demo_model_8c316b21_20261225/summary.md)).
@@ -62,12 +81,20 @@ The same trial with the Verilog itself, in the simulator of the main test: `pyth
 ## Build it again
 
 ```sh
-python3 tools/build_demo.py            # both pages; needs yosys, about 15 s
+python3 tools/build_demo.py            # all three pages; needs yosys, about 15 s
 python3 tools/build_demo.py --check    # do the files in the repository come from these sources?
 node docs/demo/src/test.js             # first page: six settings without a browser, about 20 s
 node docs/demo/src/program/test.js     # second page: the assembler, every program and every change, about 10 s
+node docs/demo/src/protocols/test.js   # third page: every recording, and each program again with one wrong bit, about 7 min
 ```
 
 The files were made with Yosys 0.69. Another version can order the cells in another way; `--check` then reports a difference although the model behaves the same.
+
+The recordings of the third page are made in two steps:
+
+```sh
+docs/demo/src/protocols/record.sh rec      # runs the 48 tests; needs cocotb and Verilator, about 45 min
+node docs/demo/src/protocols/make.js rec   # writes recordings.js; needs sigrok-cli 0.7.2
+```
 
 The memory models are from the IHP Open PDK (Copyright IHP PDK Authors, Apache License 2.0), see [`THIRD_PARTY.md`](../../THIRD_PARTY.md).

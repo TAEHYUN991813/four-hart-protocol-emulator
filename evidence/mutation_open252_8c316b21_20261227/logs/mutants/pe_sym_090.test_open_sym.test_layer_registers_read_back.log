@@ -1,0 +1,51 @@
+bash: -c: line 1: syntax error near unexpected token `|'
+bash: -c: line 1: `COCOTB_TEST_MODULES=test_open_sym COCOTB_TESTCASE= COCOTB_TEST_FILTER=(^|\.)test_layer_registers_read_back(/.*)?$ COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \'
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <venv>/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with supplied seed 1
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <venv>/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns WARNING  py.warnings                        <run>/test/test_su.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='<run>/test/../src/pe_pblock.v' mode='r' encoding='utf8'>
+                                                          RX_DEPTH = int(re.search(r"`define PE_SU_RXD (\d+)", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "pe_pblock.v"), encoding="utf8").read()).group(1))
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_open_sym.test_layer_registers_read_back (1/1)
+                                                            Every register of the layer that the list calls "rw" reads what was written.
+ 10180.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=aa6a59b363647fa3 words=173 defines=0
+978580.00ns WARNING  ..k.test_layer_registers_read_back [('0x1', '0x4b', '0x4b'), ('0x2', '0x78', '0x18'), ('0x3', '0x69', '0x69'), ('0x4', '0x1e', '0x1e'), ('0x5', '0xf', '0x1e'), ('0x8', '0x4b', '0x4b'), ('0x9', '0x78', '0x0'), ('0xa', '0x69', '0x69'), ('0xb', '0x1e', '0x2'), ('0xc', '0xf', '0xf'), ('0xd', '0x3c', '0x0'), ('0xe', '0x5a', '0x5a'), ('0xf', '0x4b', '0x3'), ('0x10', '0x78', '0x78'), ('0x11', '0x69', '0x1'), ('0x12', '0x1e', '0x1e'), ('0x15', '0x5a', '0x1a')]
+                                                        Traceback (most recent call last):
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/regression.py", line 378, in func
+                                                            await with_timeout(f(*args, **kwargs), timeout, self._test.timeout_unit)
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 411, in with_timeout
+                                                            res = await First(timeout_timer, trigger)
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 203, in _wait
+                                                            return completed[0].result()
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                            return cast("Outcome[ResultType]", self._outcome).get()
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                            raise self.error
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 73, in _wait_callback
+                                                            return await trigger
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/task.py", line 493, in __await__
+                                                            return self.result()
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                            return cast("Outcome[ResultType]", self._outcome).get()
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                            raise self.error
+                                                          File "<run>/test/late_check.py", line 77, in run
+                                                            await fn(dut, *args, **kwargs)
+                                                          File "<home>/tests_new/test_open_sym.py", line 59, in test_layer_registers_read_back
+                                                            assert got == [v & width.get(a, 0xFF) for a, v in regs], [(hex(a), hex(v), hex(g)) for (a, v), g in zip(regs, got)]
+                                                        AssertionError: [('0x1', '0x4b', '0x4b'), ('0x2', '0x78', '0x18'), ('0x3', '0x69', '0x69'), ('0x4', '0x1e', '0x1e'), ('0x5', '0xf', '0x1e'), ('0x8', '0x4b', '0x4b'), ('0x9', '0x78', '0x0'), ('0xa', '0x69', '0x69'), ('0xb', '0x1e', '0x2'), ('0xc', '0xf', '0xf'), ('0xd', '0x3c', '0x0'), ('0xe', '0x5a', '0x5a'), ('0xf', '0x4b', '0x3'), ('0x10', '0x78', '0x78'), ('0x11', '0x69', '0x1'), ('0x12', '0x1e', '0x1e'), ('0x15', '0x5a', '0x1a')]
+978580.00ns WARNING  cocotb.regression                  test_open_sym.test_layer_registers_read_back failed
+978580.00ns INFO     cocotb.regression                  ******************************************************************************************************
+                                                        ** TEST                                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ******************************************************************************************************
+                                                        ** test_open_sym.test_layer_registers_read_back   FAIL      978580.00          16.28      60101.34  **
+                                                        ******************************************************************************************************
+                                                        ** TESTS=1 PASS=0 FAIL=1 SKIP=0                             978580.00          16.30      60053.71  **
+                                                        ******************************************************************************************************
+VCD info: dumping is suppressed.
+make[1]: *** [<venv>/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: <run>/test/results_test_open_sym.test_layer_registers_read_back.xml] Error 1
+make: *** [<venv>/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2

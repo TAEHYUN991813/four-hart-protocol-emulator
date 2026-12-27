@@ -1,0 +1,32 @@
+pe_ffmem_000	pe_ffmem.v:32	- if (!rst_n) word <= {WIDTH{1'b0}};
+		+ if (!rst_n) word <= {WIDTH{1'b1}};
+pe_ffmem_001	pe_ffmem.v:33	- else if (we && waddr == i[ABITS-1:0]) word <= wdata;
+		+ else if (we || waddr == i[ABITS-1:0]) word <= wdata;
+pe_ffmem_002	pe_ffmem.v:32	- if (!rst_n) word <= {WIDTH{1'b0}};
+		+ if (!rst_n) ;
+pe_ffmem_004	pe_ffmem.v:32	- if (!rst_n) word <= {WIDTH{1'b0}};
+		+ if (rst_n) word <= {WIDTH{1'b0}};
+pe_core_137	pe_core.v:985	- if (pel_fire_hart == slot) oeA_n[pel_fire_pin] = pel_fire_val;
+		+ if (pel_fire_hart != slot) oeA_n[pel_fire_pin] = pel_fire_val;
+pe_sym_002	pe_sym.v:316	- tunit   <= 1'b0;
+		+ tunit   <= 1'b1;
+pe_sym_085	pe_sym.v:315	- st_fill <= 1'b0;
+		+ st_fill <= 1'b1;
+pe_pulse_004	pe_pulse.v:142	- pls <= 1'b0;
+		+ pls <= 1'b1;
+pe_pblock_432	pe_pblock.v:325	- wire        fb_tx  = lcfg[7], fb_rx = lcfg[6], crc_tx = lcfg[5], crc_rx = lcfg[4];
+		+ wire        fb_tx  = lcfg[7], fb_rx = lcfg[6], crc_tx = lcfg[5], crc_rx = lcfg[3];
+pe_pblock_366	pe_pblock.v:1144	- wire        eb     = fin_r[0] ^ edgr[5];
+		+ wire        eb     = fin_r[0] | edgr[5];
+pe_pblock_468	pe_pblock.v:1143	- wire        ea     = rin[0] ^ edgr[5];
+		+ wire        ea     = rin[0] | edgr[5];
+pe_pblock_550	pe_pblock.v:1919	- assign fentry = (f_tail || f_tail2) ? {K_RAW, tlanes, 3'd1, 1'b0, f_tail2 ? tail2[6:0] : tail[6:0]} :
+		+ assign fentry = (f_tail || f_tail2) ? {K_RAW, tlanes, 3'd1, 1'b0, f_tail2 ? tail2[5:0] : tail[6:0]} :
+pe_sym_098	pe_sym.v:241	- wire [3:0] k_h = {cls[1:0], 2'd0}, k_m = {cls[3:2], 2'd1}, k_n = {cls[5:4], 2'd2};
+		+ wire [3:0] k_h = {cls[1:0], 2'd0}, k_m = {cls[3:2], 2'd1}, k_n = {cls[5:3], 2'd2};
+project_031	project.v:538	- .pel_fire_hart(pel_fire_hart[0]),
+		+ .pel_fire_hart(pel_fire_hart[1]),
+project_006	project.v:451	- wire [7:0]  pb_low2 = (su_oe & ~(su_v1 ^ su_flip)) | (su1_oe & ~(su1_v1 ^ su1_flip));
+		+ wire [7:0]  pb_low2 = (su_oe & ~(su_v1 ^ su_flip)) | (su1_oe & ~(su1_v1 | su1_flip));
+project_081	project.v:444	- wire [7:0]  su1_v1 = su1_out ^ su1_x ^ su1_flip;
+		+ wire [7:0]  su1_v1 = su1_out ^ su1_x | su1_flip;

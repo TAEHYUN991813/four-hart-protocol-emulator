@@ -1,0 +1,34 @@
+pe_pblock_508 in the second half of test_su_edge_board_examples (firmware edge_learn.pe), in two simulators. The test
+moves a pin exactly at rising clock edges. "shift" moves these pin edges by the given time; 0 is the test as it is.
+At 0, Icarus shows the pin edge to the chip one half clock later than Verilator does: Icarus catches the mutant and
+Verilator does not. The original passes every time. First the change of the mutant, then one line for each run.
+
+1363c1363
+<         e_hs <= (e0 && e_s0) ? 16'd1 : 16'd0;
+---
+>         e_hs <= (e0 && e_s0) ? 16'd1 : 16'd65535;
+verilator original shift 0 ps: edge_learn.pe count 8, sums [800, 800, 800, 800, 800, 800, 800, 800] half clocks |  * TESTS=1 PASS=1 FAIL=0 SKIP=0 753260.00 7.00 107534.80 *
+verilator mutant shift 0 ps: edge_learn.pe count 8, sums [800, 800, 800, 800, 800, 800, 800, 800] half clocks |  * TESTS=1 PASS=1 FAIL=0 SKIP=0 753260.00 7.02 107346.34 *
+verilator mutant shift -5000 ps: edge_learn.pe count 8, sums [800, 800, 800, 800, 800, 800, 800, 800] half clocks |  * TESTS=1 PASS=1 FAIL=0 SKIP=0 753260.00 6.86 109794.76 *
+verilator original shift -5000 ps: edge_learn.pe count 8, sums [800, 800, 800, 800, 800, 800, 800, 800] half clocks |  * TESTS=1 PASS=1 FAIL=0 SKIP=0 753260.00 6.86 109766.56 *
+verilator mutant shift 5000 ps: edge_learn.pe count 8, sums [65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535] half clocks |  * TESTS=1 PASS=0 FAIL=1 SKIP=0 728660.00 6.89 105766.77 *
+verilator original shift 5000 ps: edge_learn.pe count 8, sums [800, 800, 800, 800, 800, 800, 800, 800] half clocks |  * TESTS=1 PASS=1 FAIL=0 SKIP=0 753280.00 7.07 106587.33 *
+verilator mutant shift -9000 ps: edge_learn.pe count 8, sums [800, 800, 800, 800, 800, 800, 800, 800] half clocks |  * TESTS=1 PASS=1 FAIL=0 SKIP=0 753260.00 7.16 105161.36 *
+verilator original shift -9000 ps: edge_learn.pe count 8, sums [800, 800, 800, 800, 800, 800, 800, 800] half clocks |  * TESTS=1 PASS=1 FAIL=0 SKIP=0 753260.00 7.03 107147.40 *
+verilator mutant shift 9000 ps: edge_learn.pe count 8, sums [65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535] half clocks |  * TESTS=1 PASS=0 FAIL=1 SKIP=0 728660.00 6.80 107187.36 *
+verilator original shift 9000 ps: edge_learn.pe count 8, sums [800, 800, 800, 800, 800, 800, 800, 800] half clocks |  * TESTS=1 PASS=1 FAIL=0 SKIP=0 753280.00 6.96 108276.86 *
+verilator mutant shift 10000 ps: edge_learn.pe count 8, sums [65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535] half clocks |  * TESTS=1 PASS=0 FAIL=1 SKIP=0 728660.00 6.89 105733.67 *
+verilator original shift 10000 ps: edge_learn.pe count 8, sums [800, 800, 800, 800, 800, 800, 800, 800] half clocks |  * TESTS=1 PASS=1 FAIL=0 SKIP=0 753280.00 6.90 109183.48 *
+icarus mutant shift 0 ps: edge_learn.pe count 8, sums [65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535] half clocks |  * TESTS=1 PASS=0 FAIL=1 SKIP=0 728640.00 12.33 59080.58 *
+icarus original shift 0 ps: edge_learn.pe count 8, sums [800, 800, 800, 800, 800, 800, 800, 800] half clocks |  * TESTS=1 PASS=1 FAIL=0 SKIP=0 753260.00 12.64 59613.84 *
+icarus mutant shift -5000 ps: edge_learn.pe count 8, sums [800, 800, 800, 800, 800, 800, 800, 800] half clocks |  * TESTS=1 PASS=1 FAIL=0 SKIP=0 753260.00 13.03 57828.64 *
+icarus original shift -5000 ps: edge_learn.pe count 8, sums [800, 800, 800, 800, 800, 800, 800, 800] half clocks |  * TESTS=1 PASS=1 FAIL=0 SKIP=0 753260.00 12.85 58629.72 *
+icarus mutant shift 5000 ps: edge_learn.pe count 8, sums [65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535] half clocks |  * TESTS=1 PASS=0 FAIL=1 SKIP=0 728660.00 12.17 59891.17 *
+icarus original shift 5000 ps: edge_learn.pe count 8, sums [800, 800, 800, 800, 800, 800, 800, 800] half clocks |  * TESTS=1 PASS=1 FAIL=0 SKIP=0 753280.00 12.60 59804.01 *
+icarus mutant shift -9000 ps: edge_learn.pe count 8, sums [800, 800, 800, 800, 800, 800, 800, 800] half clocks |  * TESTS=1 PASS=1 FAIL=0 SKIP=0 753260.00 12.65 59543.95 *
+icarus original shift -9000 ps: edge_learn.pe count 8, sums [800, 800, 800, 800, 800, 800, 800, 800] half clocks |  * TESTS=1 PASS=1 FAIL=0 SKIP=0 753260.00 12.55 60036.35 *
+icarus mutant shift 9000 ps: edge_learn.pe count 8, sums [65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535] half clocks |  * TESTS=1 PASS=0 FAIL=1 SKIP=0 728660.00 13.03 55912.34 *
+icarus original shift 9000 ps: edge_learn.pe count 8, sums [800, 800, 800, 800, 800, 800, 800, 800] half clocks |  * TESTS=1 PASS=1 FAIL=0 SKIP=0 753280.00 13.87 54328.13 *
+icarus mutant shift 10000 ps: edge_learn.pe count 8, sums [800, 800, 800, 800, 800, 800, 800, 800] half clocks |  * TESTS=1 PASS=1 FAIL=0 SKIP=0 753280.00 14.41 52262.25 *
+icarus original shift 10000 ps: edge_learn.pe count 8, sums [800, 800, 800, 800, 800, 800, 800, 800] half clocks |  * TESTS=1 PASS=1 FAIL=0 SKIP=0 753280.00 14.31 52627.53 *
+2026-12-27 03:01:00

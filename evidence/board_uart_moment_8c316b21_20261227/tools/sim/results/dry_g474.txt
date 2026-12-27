@@ -1,0 +1,72 @@
+ALL_PASS dry run of run_um_g474.sh 2026-12-27 07:17:33, short plan, partner's rise 1.9 steps late, its clock +12 ppm
+START 2026-12-27 06:52:30 um_g474
+G474_PINS uart_scope3 MODER_A ebffffaf OTYPER_A 00000000 PUPDR_A 64000000 ODR_A 00000000 MODER_B fffffeff -> OK
+G474_HELLO uart_scope3 U_STAT dry
+CURRENT after the load, mA: VCCINT 4500 3V3 750, VCCINT 4500 3V3 750
+RTL_REV 0x10
+ILA_NO_FILE try 1 of 3
+J87_8_IDLE samples 1101 level0 0 level1 1101 changes 0 OK
+F446_SLEEP before_first_row OK U_F446 mode=jtag ok=0 ack_bad=10
+G474_PINS uart_echo MODER_A ebc005af OTYPER_A 00000000 PUPDR_A 64155000 ODR_A 00000000 MODER_B fffffeff -> OK
+G474_HELLO uart_echo P uart_echo ready
+S3_LOW uart_echo START OK MODER_A ebc005af OTYPER_A 00000000 ODR_A 00000000
+ROW 06:56:33 rc 0 w81_ra 81 steps, timer n=800 lost=0 min=238 max=239 
+ROW 07:00:17 rc 0 w303_ra 303 steps, timer n=800 lost=0 min=878 max=879 
+ROW 07:04:11 rc 0 w651_ra 651 steps, timer n=800 lost=0 min=1880 max=1881 
+ROW 07:07:00 rc 0 921600_x16_r1 bit 54.156 steps, zone at 0.4665 bit, 1/16.37 bit wide, bit 0: 79 to 83, bit 7: 458 to 462, thrown away 0 
+ROW 07:09:47 rc 0 921600_x8_r1 bit 54.154 steps, zone at 0.4666 bit, 1/8.07 bit wide, bit 0: 79 to 87, bit 7: 458 to 466, thrown away 0 
+ROW 07:17:25 rc 0 ctl_dry_r1 bit 221.202 steps, zone at 0.4904 bit, 1/15.89 bit wide, bit 0: 329 to 344, bit 7: 1878 to 1893, thrown away 0 
+G474 ok off
+G474_PINS uart_echo MODER_A ebc005af OTYPER_A 00000000 PUPDR_A 64155000 ODR_A 00000000 MODER_B fffffeff -> OK
+S3_LOW uart_echo END OK MODER_A ebc005af OTYPER_A 00000000 ODR_A 00000000
+ROW ctl_dry_r1           control noticed: none of the 16 ends fits the told bit time, measured +1.929 % (planted +1.92 %)
+TIMER w81_ra        81 steps sent,    238.762 periods measured, +0.002 from the line
+TIMER w303_ra      303 steps sent,    878.115 periods measured, -0.003 from the line
+TIMER w651_ra      651 steps sent,   1880.355 periods measured, +0.001 from the line
+TIMER OK: 2.879988 periods in a step (2.88 for exact clocks, -4.2 ppm); a pulse is 1.90 steps (38.1 ns) longer at the pin
+SETTING 921600_x16      1 runs: ends +0: 16; start 0.502 bit (manual 0.500), width 1/16.4 bit (manual 1/16), bit time -207 ppm; noise flag 5872, expected about 5889; 8150 characters, 0 bursts thrown away
+SETTING 921600_x8       1 runs: ends +0: 16; start 0.502 bit (manual 0.500), width 1/8.1 bit (manual 1/8), bit time -234 ppm; noise flag 8841, expected about 8901; 10050 characters, 0 bursts thrown away
+SETTING ctl_dry         1 runs: ends -1: 2, +0: 14; start 0.499 bit (manual 0.500), width 1/15.9 bit (manual 1/16), bit time +91 ppm; noise flag 12593, expected about 12598; 13800 characters, 0 bursts thrown away
+ROWS 6 good, 0 failed, 0 missing
+UM_JUDGE g474 PASS
+G474_RESTORE OK the original image verified, HOLD
+END 2026-12-27 07:17:31
+UM_DONE <work folder>/evidence/um_g474_c16c4d8b_20261227_0652 UM_JUDGE g474 PASS
+UM_DRY bench late=1.9 ppm=12 lose=0
+END 185331936 clocks
+G474 characters in 32000, out 32000, pulses timed 2400
+SHA 4b0a204838302112ede1a138b13354213ad455f0972e0067a86935b2dd15fd38 run_um_g474.sh
+SHA 46dd99d0e987f5f2ab10a224084c6441aaf33df1b51abe193902970483ec68a3 board/um_board.py
+SHA b6ff108e8425d94e8038477280b97ba6f0e33c3219bb555c6926765cec716ba1 chip/image.json
+SHA b6546bd7c422479d015f974f610bf284e7015881b0e97fd6b017afe1dac17200 pc/um_set.py
+SHA 422d3782501148f817c5b300678d5665d2445dd5dbe6949e5f76da0927d73462 judge/um_rec.py
+SHA 23ea38ae8e6ae6b23af0346d1e549edbc1ab98f46e53e2358182723b1688b656 pc/um_g474.py
+SHA 3a343e5ad310bcb7a44ec044f979e09170b749eee0e7923d8628e02fc33e4888 pc/bench.py
+SHA 20a5f55f80b0125171c938f664aacb076a98cdcb1717d8660d4d6f52386a07c3 g474/uart_echo_moment.c
+SHA fe663c2aa128d3d8a0e1b6121cd0e263aa97455ec10f3102f0bd38992d56371f g474/startup.c
+SHA ad865c40629250d2fbaa1f1f77fffce5a2449a8eedfe05e0189754079003077c g474/console.h
+SHA dace53e108aebc4060134a3a93da7ac6f3203aadc85db3dd8cc98e702ea8bb08 g474/console_g474.h
+SHA 822fbbbeeccf63c4398bf4f2f59aabd8ddc9a90167b0b6fc42e34ff5f7b7e473 g474/console_text.h
+SHA 4e872e374bae11f079c2657a61e8f7d8b0f70fb906516bb5fb8c7d95d25b1558 g474/build/uart_echo_moment_flash.bin
+SHA dc03e871d71d3b567a276482aaaef27e4be01d4769eab18bc136f789b93523e0 sim/dry/build_dry.sh
+SHA 13493b251db94f939c2f6c5f1c18861737f2b8cff9b47d8a3fd4584ae11b5022 sim/dry/dry_run.sh
+SHA 1498a374431e700ab0d3e9a5414e6fcc8198b15b650ffc9db810a42462523504 sim/dry/drycli.py
+SHA 3521752a93dbd9fcf0ba1c3fa09def2c7d327d96a17398a67d9c460265156476 sim/dry/drypy.py
+SHA 584d0c3b0fbe535f11c30e8cec85d8f1da216271909a3360408c5c8d2864c0f7 sim/dry/g474_model.h
+SHA b44fa060e0a2e64500b0cc39d8637c9e3be0b266378cab57ed8d4b4ea1c35916 sim/dry/stubs.v
+SHA cc5992ff3794094c8906b945f644646f10bd6df7034ba8847acd068daf5558d8 sim/dry/tb_bench.v
+SHA 5d24c7ab703204e5c5356c3b31c07fb4e19d48f98866774d8b46a9728a3f5735 sim/dry/tb_uart.v
+SHA cc26c380db7807d96a22b4e80aa690777d8f59fa057cc0ceff9c476d10ba1365 sim/dry/um_dry.cpp
+SHA 362cdfb29c54efc2896d1d30b7b55b1df70ed52623a301b2c8217f944438ce54 sim/results/dry_g474/plan.tsv
+SHA ef038c84e3283523e8bc9e39d0fb4634da42bc8134d34a9f3d386f37e58e292c sim/results/dry_g474/run_main/921600_x16_r1.board.txt
+SHA 4ae3b1c0bbd64210e350c0abceb81fc894747d4df4f6b41ceb7ce0ae3fee6b04 sim/results/dry_g474/run_main/921600_x16_r1.partner.txt
+SHA ca9af0e4e6da9e600b6cfaf8ee05a8b5d96c10e66d57c4563dcb7dbdcf3fa01f sim/results/dry_g474/run_main/921600_x8_r1.board.txt
+SHA 472c174990b5fd8c54e8fa56e259f3a46590b43ad9189574c193cb471156e34d sim/results/dry_g474/run_main/921600_x8_r1.partner.txt
+SHA 43c91c56dbdea0b023ecb3cc0df3368b5c01f46013fe4dfb081976f1d56a3601 sim/results/dry_g474/run_main/ctl_dry_r1.board.txt
+SHA 5901f374c60bc297e7db08c41823c77906b16ffb469d65c74de07f1bbe0f99b9 sim/results/dry_g474/run_main/ctl_dry_r1.partner.txt
+SHA 6545f799c71095cec39deb749ac188e3f6f47d98474883c97cea31f08c241ecf sim/results/dry_g474/run_main/w303_ra.board.txt
+SHA c2dc4c5638beb904760b7744c43913cd9e8682ab691da379698a1e85ac024918 sim/results/dry_g474/run_main/w303_ra.partner.txt
+SHA 05c9487362d68f786c02c612443ec5a8977958365d5f543630344169446049f7 sim/results/dry_g474/run_main/w651_ra.board.txt
+SHA 3428a7cb2db5d15b51a09bdb5032cdccb35b41fc19d6dffef12b6880deccea04 sim/results/dry_g474/run_main/w651_ra.partner.txt
+SHA 724c3a219ca2f2cc7ffd9ad3572f03b82607e649b86b4a9db041b34c17f5e653 sim/results/dry_g474/run_main/w81_ra.board.txt
+SHA fcadc70f28627e7ff834406b406575ab653d2f1f1a8b8b04118486b1a861b79c sim/results/dry_g474/run_main/w81_ra.partner.txt

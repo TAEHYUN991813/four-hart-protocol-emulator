@@ -1,0 +1,25 @@
+ROW w2_good PASS INV w2 good PASS exchanges=20 right=20 node_times_checked=2366 outside=0 answers=20 answer_after_us=14.75..15.62 change_ns=-146..+146 count_steps=+0.92..+0.93 command_report_ms=0.08 computer_late=0
+ROW cd_good FAIL INV cd good FAIL exchanges=20 right=4 node_times_checked=27328 outside=30 on_the_wires=20 late_starts=0/12 low=1.049..1.479 period=2.174..2.736 set_0=0.549..0.882 set_1=0.465..0.549 turn=10.257..10.340 low_fault_02=39.708..39.771 release=0.583..0.688 low_fault_03=2.417..2.417 period_fault_03=3.618..3.618 after_rise=314.2.. after_high=313.5..
+  exchange 0 (exchange, x line 0): period 2.257 us; set 0 0.882 us
+  exchange 1 (fault 02, x line 1): low 1.479 us; low 1.049 us; period 2.736 us; period 2.208 us
+  exchange 2 (exchange, x line 2): low 1.479 us; low 1.049 us; period 2.257 us
+  exchange 3 (exchange, x line 3): period 2.285 us
+  exchange 5 (exchange, x line 5): period 2.285 us
+ROW od_good FAIL INV od good FAIL exchanges=20 right=19 node_times_checked=5049 outside=1 answers=20 answer_us=7.50..7.61 low_us=1.22..1.37 high_us=1.15..1.27 after_hold_us=1.06..1.17 long_us=3.62..3.73 busy_us=22.36..22.51 ready_us=12.62..12.62 own_pause_us=5.03.. report_and_ready_us=62
+  0 good how=0 stop=0 F=1 holds=[23, 40, 47, 48, 81, 94, 125] abort=0: high time after a hold 1.06 us
+ROW fd_good FAIL INV fd good FAIL exchanges=20 right=0 node_times_checked=313 outside=0 mark_us=19.91..19.97 release_us=3.88..3.94 release_e3_us=0.00..0.00 release_e4_us=0.00..0.00 bit_ns=444..694 partner_lead_ticks=0 partner_ck_ticks=115..159 reports_late=0
+  exchange 0: PARTNER: play() called 0 ticks ahead
+  exchange 1: PARTNER: play() called 24 ticks ahead
+  exchange 2: PARTNER: CK high 116 to 144, low 116 to 144 ticks
+  exchange 3: PARTNER: play() called 0 ticks ahead
+  exchange 4: PARTNER: CK high 115 to 159, low 115 to 159 ticks
+ROW ds_good FAIL INV ds good FAIL exchanges=20 right=19 node_times_checked=2593 outside=2 bit_times_ns=-153..+76 quiet_min_us=1017.35 start_max_us=1062 answers_us=10.01..49.87 partner_lead_ticks=44 reports_late=0
+  exchange 13: PARTNER: end level 0, play() called 44 ticks ahead
+  a request came before its command or before the end of the last report, or a report before its cause (by 62 us)
+  exchange 1: the request starts 1062 us after 5.1 allows it
+PROTOCOL w2 PASS good=20/20 faults=0/0 controls=0/0 times=2366 outside=0
+PROTOCOL cd FAIL good=4/20 faults=0/0 controls=0/0 times=27328 outside=30
+PROTOCOL od FAIL good=19/20 faults=0/0 controls=0/0 times=5049 outside=1
+PROTOCOL fd FAIL good=0/20 faults=0/0 controls=0/0 times=313 outside=0
+PROTOCOL ds FAIL good=19/20 faults=0/0 controls=0/0 times=2593 outside=2
+INV_JUDGE FAIL rows=5 controls=0 pass=1 fail=4

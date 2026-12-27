@@ -1,0 +1,42 @@
+# inv_w1, the list with faults and seed e201 (200 exchanges), in the simulation with the registered files. Run w1_faults_e201_200_1227_103012: the same list as w1_faults_e201_200_1227_101413, with every change of the wires recorded.
+# Exchange 180 (line x 171): the partner starts 0.68 us after the chip (the list asks for 640 ns) and sends the chip's own header d1, but with a low stop bit (bit 10). The chip sends its stop bit as 1, so it lets the wire go.
+
+who pulls W low, in us after the start edge of the chip + 26 x bit
+bit   chip            partner
+  0   +0.000          +0.684
+  4   +0.004          +0.795
+  6   +0.006          +0.809
+ 10   does not pull   +0.886
+
+what the partner wrote (t: falls, smallest, largest, ...; 1000 is 26 x bit, 144 ticks are 1 us)
+r 171 2 2935936 n 2 1 0 0 p 216017 216023 c 0d10d110f t 7 998 1037 8 1008 1021 2 41182 41189 e 0 0
+the largest is 1037: 37 ticks = 0.257 us. No fall of the chip was that late; the partner had waited for one at bit 10 and wrote down when it stopped waiting.
+
+the judge
+INV w1 faults FAIL exchanges=200 right=199 faulty=99/100 node_times_checked=13404 outside=1 on_the_wires=190 starts=276 late_starts=10/172 fall=-0.076..0.257 rise=0.035..0.201 step=285.931..286.090 pause=1500.083..10664.028
+  exchange 180 (frame, x line 171): fall 0.257 us
+
+exchanges of this kind in the lists of the registered run (the wire falls at the stop bit only if the last bit of the header is 1)
+w1_faults: line x 138: header 8c, its last bit is 0; the partner starts 344 ns after the chip and sends its even bits +93 ns late
+the three controls: line x 96: header ca, its last bit is 0; the partner starts 437 ns after the chip and sends its even bits +169 ns late
+
+the recorded changes of the wires, from the start edge to the end of this header
+# us since go, tick of the partner's clock, then for W0 W1 W2 W3: the level, what the partner drives, what the chip drives (- = let go)
+ 2935938.364 2088049910 0100 --00 0---
+ 2935939.048 2088050009 0100 0-00 0---
+ 2935990.366 2088057398 0100 0-00 ----
+ 2935991.041 2088057496 0100 --00 ----
+ 2935991.149 2088057511 1100 --00 ----
+ 2936042.368 2088064887 0100 --00 0---
+ 2936043.159 2088065001 0100 0-00 0---
+ 2936068.369 2088068631 0100 0-00 ----
+ 2936068.847 2088068700 0100 --00 ----
+ 2936068.955 2088068715 1100 --00 ----
+ 2936094.370 2088072375 0100 --00 0---
+ 2936095.173 2088072491 0100 0-00 0---
+ 2936172.373 2088083607 0100 0-00 ----
+ 2936172.833 2088083674 0100 --00 ----
+ 2936172.941 2088083689 1100 --00 ----
+ 2936199.250 2088087478 0100 0-00 ----
+ 2936225.270 2088091225 0100 --00 ----
+ 2936225.378 2088091240 1100 --00 ----

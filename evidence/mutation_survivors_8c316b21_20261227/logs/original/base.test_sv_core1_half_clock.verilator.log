@@ -1,0 +1,42 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/jane_tmp/surv/run/vl_base/test' 들어감
+rm -f results.xml
+COCOTB_TEST_MODULES=test_sv_core1_half_clock COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         sim_build/rtl/Vtop  --timing -O3 -Wno-fatal -Wno-lint -Wno-style   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.053 devel
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798302678
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns WARNING  py.warnings                        /dev/shm/jane_tmp/surv/run/vl_base/test/test_su.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='/dev/shm/jane_tmp/surv/run/vl_base/test/../src/pe_pblock.v' mode='r' encoding='utf8'>
+                                                          RX_DEPTH = int(re.search(r"`define PE_SU_RXD (\d+)", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "pe_pblock.v"), encoding="utf8").read()).group(1))
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_sv_core1_half_clock.test_core1_half_clock_edges (1/1)
+   180.00ns WARNING  py.warnings                        /dev/shm/jane_tmp/surv/run/vl_base/test/test_su_chip.py:109: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(b.line(p))
+  5180.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=5105671aa30ad784 words=25 defines=0
+  5180.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=a54e5494c8280876 words=25 defines=0
+342780.00ns WARNING  py.warnings                        /dev/shm/jane_tmp/surv/run/vl_base/test/test_sv_core1_half_clock.py:105: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(b.line(p))
+405180.00ns INFO     cocotb.tb                          SV HALF: core 0's unit on P4: 54 changes (expected 54), not at their bit boundary 0; first (index, measured (bit, level), expected) []
+405180.00ns INFO     cocotb.tb                          SV HALF: core 1's unit (hart 2) on P5: 38 changes (expected 38), not at their bit boundary 0; first (index, measured (bit, level), expected) []
+405180.00ns INFO     cocotb.tb                          SV HALF: core 1's changes (on a falling clock edge, level after it): {(0, 0): 9, (0, 1): 8, (1, 0): 10, (1, 1): 11}
+545180.00ns INFO     cocotb.tb                          SV HALF: core 0's unit on P4: 52 changes (expected 52), not at their bit boundary 0; first (index, measured (bit, level), expected) []
+545180.00ns INFO     cocotb.tb                          SV HALF: core 1's unit (hart 3) on P5: 50 changes (expected 50), not at their bit boundary 0; first (index, measured (bit, level), expected) []
+545180.00ns INFO     cocotb.tb                          SV HALF: core 1's changes (on a falling clock edge, level after it): {(0, 0): 14, (0, 1): 11, (1, 0): 11, (1, 1): 14}
+545180.00ns INFO     cocotb.tb                          SU CHIP pads (half clock, both units): moves {'up': 4, 'down': 2, 'two_bits': 0, 'one_bit': 200}, violations 0, zero-width pulses 0, bench hazards (tb.v bus expression) 0
+569800.00ns INFO     cocotb.regression                  test_sv_core1_half_clock.test_core1_half_clock_edges passed
+569800.00ns INFO     cocotb.regression                  **************************************************************************************************************
+                                                        ** TEST                                                  STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **************************************************************************************************************
+                                                        ** test_sv_core1_half_clock.test_core1_half_clock_edges   PASS      569800.00           2.00     284377.29  **
+                                                        **************************************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                                     569800.00           2.01     283859.83  **
+                                                        **************************************************************************************************************
+-Info: /dev/shm/jane_tmp/surv/run/vl_base/test/tb.v:14: $dumpvar ignored, as Verilated without --trace
+PE_SU_W0_LONG tb.user_project.u_pblock t=353440000 W01=00 W11=00 DIVI=05 hm=1
+PE_SU_W0_LONG tb.user_project.u_pblock t=493440000 W01=00 W11=00 DIVI=05 hm=1
+- :0: Verilog $finish
+make[1]: 디렉터리 '/dev/shm/jane_tmp/surv/run/vl_base/test' 나감
+3.42 s wall, 54328 KB

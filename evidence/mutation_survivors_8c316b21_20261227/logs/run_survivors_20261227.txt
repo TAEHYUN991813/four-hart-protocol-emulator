@@ -1,0 +1,26 @@
+start 2026-12-27 02:17:27  repository /dev/shm/jane_tmp/surv/base  src 65c4cd6f4a255302  work /dev/shm/jane_tmp/surv/rs
+PASS base test_sv_pel_harts icarus: 2 tests, failing: -
+PASS base test_sv_core1_half_clock icarus: 1 tests, failing: -
+PASS base test_sv_edge_inv icarus: 3 tests, failing: -
+PASS base test_sv_linemode icarus: 2 tests, failing: -
+PASS base test_sv_sym_ranks icarus: 1 tests, failing: -
+PASS pe_core_137 test_sv_pel_harts icarus: 2 tests, failing: test_launch_enable_each_hart  (hart 0, P4: the line made 1 changes, expected 12: a launch and the hart's own instruction do not act on the same register)
+PASS project_031 test_sv_pel_harts icarus: 2 tests, failing: test_launch_enable_each_hart,test_launch_output_each_hart  (hart 1, P5: the line made 1 changes, expected 12: a launch and the hart's own instruction do not act on the same register)
+PASS project_006 test_sv_core1_half_clock icarus: 1 tests, failing: test_core1_half_clock_edges  (P5 (core 1's owner hart 2): 38 changes of 38, wrong [(6, (13.2, 0), (13, 0)), (8, (15.2, 0), (15, 0)), (10, (19.2, 0), (19, 0))])
+PASS project_081 test_sv_core1_half_clock icarus: 1 tests, failing: test_core1_half_clock_edges  (P5 (core 1's owner hart 2): 60 changes of 38, wrong [(1, (0.8, 1), (1, 1)), (2, (1.0, 0), (6, 0)), (3, (1.2, 1), (7, 1))])
+PASS pe_pblock_366 test_sv_edge_inv icarus: 3 tests, failing: test_edge_inv_interval_sum,test_edge_inv_manchester,test_edge_inv_nrz  (Manchester with inv 1: 0 bytes received of 50)
+PASS pe_pblock_468 test_sv_edge_inv icarus: 3 tests, failing: test_edge_inv_interval_sum,test_edge_inv_manchester,test_edge_inv_nrz  (Manchester with inv 1: 0 bytes received of 50)
+PASS pe_pblock_432 test_sv_linemode icarus: 2 tests, failing: test_linemode_rx_crc_init0  (CRC-16/ARC, frame bit 43 wrong: crc ok 1, expected 0)
+PASS pe_pblock_550 test_sv_linemode icarus: 2 tests, failing: test_linemode_tail_units  (tail units (set high, low, measured high, low): [(1, 32, 1.0, 16.0), (2, 31, 2.0, 15.0), (3, 30, 3.0, 14.0), (4, 29, 4.0, 13.0), (5, 28, 5.0, 12.0), ()
+PASS pe_sym_098 test_sv_sym_ranks icarus: 1 tests, failing: test_sym_class_ranks  (the order on the line does not follow CLS for 25 of 64 values: [('rank N 0 M 2 H 1', ['H', 'N', 'M'], ['N', 'H', 'M']), ('rank N 0 M 3 H 1', ['H', 'N')
+PASS unused: pe_ffmem is not among them (pe_pulse, the check of the list, is)
+PASS control: before the clean-up the mutant's netlist differs (1 lines)
+PASS pe_sym_085: the chip without what drives nothing is the same netlist
+PASS control: pe_sym_002 still differs (1 lines)
+PASS chip_netlist.sh
+PASS pe_sym_002: PROVED pe_sym: 8 outputs, 43 flip-flop signals of its own, 10 free inputs; 50 signals equal, tunit equal or tcnt = 0; k-induction (length 3, closed at step 1), base case 12 steps from reset; the two copies do differ in tunit (cover reached within 12 steps)
+PASS pe_pulse_004: PROVED pe_pulse: 4 outputs, 8 flip-flop signals of its own, 10 free inputs; 11 signals equal, pls equal or hc = 0; k-induction (length 3, closed at step 1), base case 12 steps from reset; the two copies do differ in pls (cover reached within 12 steps)
+PASS control pe_pulse with a planted fault: COUNTEREXAMPLE pe_pulse: 4 outputs, 8 flip-flop signals of its own, 10 free inputs; from reset at step 4: assert (a_p_drv == b_p_drv);
+PASS control pe_sym with a planted fault: COUNTEREXAMPLE pe_sym: 8 outputs, 43 flip-flop signals of its own, 10 free inputs; from reset at step 5: assert (a_x_rd == b_x_rd);
+end 2026-12-27 02:19:07  checks: 23 passed, 0 failed
+SURVIVORS PASS

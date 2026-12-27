@@ -1,0 +1,39 @@
+bash: -c: line 1: syntax error near unexpected token `|'
+bash: -c: line 1: `COCOTB_TEST_MODULES=test_open_mem COCOTB_TESTCASE= COCOTB_TEST_FILTER=(^|\.)test_sending_beside_one_busy_hart(/.*)?$ COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \'
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <venv>/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with supplied seed 1
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <venv>/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns WARNING  py.warnings                        <run>/test/test_su.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='<run>/test/../src/pe_pblock.v' mode='r' encoding='utf8'>
+                                                          RX_DEPTH = int(re.search(r"`define PE_SU_RXD (\d+)", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "pe_pblock.v"), encoding="utf8").read()).group(1))
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_open_mem.test_sending_beside_one_busy_hart (1/1)
+                                                            The Protocol Block reads a frame of 40 bytes at the edges that the busy hart, one `ld` or `stx`
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=365cc0392f50dbd8 words=55 defines=0
+483380.00ns INFO     cocotb.tb                          OPEN MEM hart 1, ld r0, 0x10: 38 pulses beside the frame, waits (clocks from the first bit, ticks) [(-4, 1)], steal 1
+483380.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=e184a4b115ebc1fb words=55 defines=0
+966580.00ns INFO     cocotb.tb                          OPEN MEM hart 1, stx r0, 1:[r2]: 38 pulses beside the frame, waits (clocks from the first bit, ticks) [(-4, 1)], steal 1
+966580.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=131e8aa7694d50d2 words=54 defines=0
+1444980.00ns INFO     cocotb.tb                          OPEN MEM hart 0, ld r0, 0x10: 37 pulses beside the frame, waits (clocks from the first bit, ticks) [], steal 0
+1444980.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=191ff67265534d65 words=54 defines=0
+1923380.00ns INFO     cocotb.tb                          OPEN MEM hart 0, stx r0, 1:[r2]: 37 pulses beside the frame, waits (clocks from the first bit, ticks) [], steal 0
+1948000.00ns INFO     cocotb.regression                  test_open_mem.test_sending_beside_one_busy_hart passed
+1948000.00ns INFO     cocotb.regression                  *********************************************************************************************************
+                                                         ** TEST                                             STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         *********************************************************************************************************
+                                                         ** test_open_mem.test_sending_beside_one_busy_hart   PASS     1948000.00          45.06      43234.72  **
+                                                         *********************************************************************************************************
+                                                         ** TESTS=1 PASS=1 FAIL=0 SKIP=0                               1948000.00          45.07      43226.26  **
+                                                         *********************************************************************************************************
+VCD info: dumping is suppressed.
+PE_SU_PINS_B73 tb.user_project.u_pblock t=397440000 PINS=ce
+PE_SU_W0_LONG tb.user_project.u_pblock t=398180000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_PINS_B73 tb.user_project.u_pblock t=880640000 PINS=ce
+PE_SU_W0_LONG tb.user_project.u_pblock t=881380000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_PINS_B73 tb.user_project.u_pblock t=1359040000 PINS=ce
+PE_SU_W0_LONG tb.user_project.u_pblock t=1359760000 W01=00 W11=00 DIVI=04 hm=0
+PE_SU_PINS_B73 tb.user_project.u_pblock t=1837440000 PINS=ce
+PE_SU_W0_LONG tb.user_project.u_pblock t=1838160000 W01=00 W11=00 DIVI=04 hm=0

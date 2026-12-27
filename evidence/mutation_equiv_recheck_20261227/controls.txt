@@ -1,0 +1,37 @@
+Controls of the two corrected checks (2026-12-27, Yosys 0.69+156, src/ of tree 8c316b21).
+Three mutants of the 19 are not equivalent; pe_dly_line_003 and pe_sym_008 are true equivalents.
+
+1. mutequiv.py
+   A mutant that is not the same gives "not_proven" in this tool (the word DIFFER belongs to seq_equiv.py).
+
+   As the campaign ran it (it calls all five equivalent):
+     pe_progmem_001 equivalent all matched ports and flip-flops proven                     0.9 s
+     pe_dly_000 equivalent all matched ports and flip-flops proven                         3.0 s
+     pe_dly_003 equivalent all matched ports and flip-flops proven                         2.9 s
+     pe_dly_line_003 equivalent all matched ports and flip-flops proven                    0.7 s
+     pe_sym_008 equivalent all matched ports and flip-flops proven                        15.9 s
+
+   Corrected (this folder):
+     pe_progmem_001 not_proven ERROR: Found 1 unproven $equiv cells in 'equiv_status -assert'.   0.7 s
+     pe_dly_000 not_proven ERROR: Found 8 unproven $equiv cells in 'equiv_status -assert'.       3.1 s
+     pe_dly_003 not_proven ERROR: Found 2 unproven $equiv cells in 'equiv_status -assert'.       3.1 s
+     pe_dly_line_003 equivalent all matched ports and flip-flops proven                          0.7 s
+     pe_sym_008 equivalent all matched ports and flip-flops proven                              15.7 s
+
+   The unproven pairs are the places that the mutants change:
+     pe_progmem_001   u_sram.A_BIST_BM [0]
+     pe_dly_000       out_dly [3:0], oe_dly [3:0]
+     pe_dly_003       out_dly [1], oe_dly [1]
+   Complete logs: logs/<mutant>.mutequiv.log (.xz: packed).
+
+2. seq_equiv.py (starts from the reset and follows any number of clocks; the table equiv_recheck.tsv is from it)
+     pe_progmem_001    DIFFER always     1.0 s     the pin differs in every clock
+     pe_dly_000        DIFFER 5         18.2 s     an output of pe_dly differs in clock 5 of an input sequence
+     pe_dly_003        DIFFER 5          2.9 s     the same
+     pe_dly_line_003   EQUAL scorr       1.1 s     the comparison became the constant "same" in ABC's scorr step
+     pe_sym_008        EQUAL scorr       3.0 s     the same
+   Logs of ABC: logs/<mutant>.seq_equiv.log. For an EQUAL the log ends with "Property UNDECIDED": nothing is left
+   for the last step (pdr), because the comparison is already the constant 0 (and = 0, lat = 0).
+
+What mutequiv.py still cannot do: it looks at one clock step from any state in which the matching signals agree, so
+"not_proven" can also mean "the same, but only because of the states the chip can reach". It never says why.

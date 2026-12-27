@@ -1,0 +1,10 @@
+/* SPI1 의 보내는 DMA 를 SPI 의 요청 대신 타이머 6 의 박자로 움직이는 overlay (../../host/sdslot.overlay 뒤에 읽힘) */
+
+&spi1 {
+	/*
+	 * DMAMUX request 8 = TIM6_UP in the place of 11 = SPI1_TX: one byte goes to the SPI unit at every update of
+	 * timer 6. The receiving side stays as it was (10 = SPI1_RX). The timer is set with devmem from the shell.
+	 */
+	dmas = <&dmamux1 0 8 (STM32_DMA_PERIPH_TX | STM32_DMA_PRIORITY_HIGH)>,
+	       <&dmamux1 1 10 (STM32_DMA_PERIPH_RX | STM32_DMA_PRIORITY_HIGH)>;
+};

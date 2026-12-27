@@ -1,0 +1,296 @@
+; Stretto 의 노드: 네 S 선의 subject 를 받으면서 7.5 스텝 뒤에 A 선으로 answer 를 내고 컴퓨터에 보고하는 펌웨어
+; Pins: P0..P3 = S0..S3 (only read), P4..P7 = A0..A3 (only hart 1 drives them). Core 0 alone. A tick is 40 ns, a clock 20 ns.
+; Hart 0: computer, receiver of the subject, checks, report.  Hart 1: call and answer.
+; A step is 75 clocks: both harts find t0 for themselves and run the tick generator (tfn, twait.f) with N = 75.
+
+.equ STEP, 75                   ; clocks in a step of 1.5 us
+.equ REST, 800                  ; ticks from the end of the subject to the next command: 32 us
+.equ LEAD, 237                  ; ticks from t0 to one step before the first note of the answer
+.equ LATER, 5                   ; ticks that hart 1 waits before it takes an own byte
+.equ GO, 4                      ; event flag: hart 0 lets hart 1 make the call
+
+; ---- shared memory, page:index
+; 0:[1,2,4,8]   CHW   changed S wires -> 16 x (wire + 1), the row of DEC for the next note
+; 0:[16..143]   DEC   row + changed S wires -> digit 0..3, or NONE, STOP or CHORD. Rows 80.. are those after a silent place
+; 0:[144..176]  bytes of the subject               0:[252..255]  BIT  wire -> bit of the pin A0..A3
+; 1:[x] = 5x mod 251                               3:[x] = 64x mod 251 = 5^7 x
+; 2:[1..16]     ring, one entry for each place     2:[24..56]    own bytes, then 0
+; 2:[145..177]  D(L): the check over d1..dL alone, at the index that the pointer into the subject has at its end
+.equ RING, 16
+.equ OWN, 24
+.equ BYTES, 144
+.equ K, 0x5C                    ; 2:[60]  check over the bytes of the subject so far
+.equ KP, 0x5D                   ; 2:[61]  the same without the last byte
+.equ NONE, 0x40                 ; entries of DEC and of the ring that are no digit
+.equ STOP, 0x80                 ; the second silent place in a row
+.equ CHORD, 0xC0
+
+; ==== hart 0: tables
+        ldi r0, 0               ; x
+        ldi r1, 0               ; 5x mod 251
+        ldi r2, 0               ; 64x mod 251
+tab:    stx r1, 1:[r0]
+        stx r2, 3:[r0]
+        addi r1, 5
+        cmpi r1, 251
+        jc  tab1
+        addi r1, 5              ; - 251
+tab1:   addi r2, 64
+        jc  tab2
+        cmpi r2, 251
+        jc  tab3
+tab2:   addi r2, 5
+tab3:   addi r0, 1
+        jnz tab
+
+        ldi r0, 1               ; changed wires: one alone
+        ldi r1, 16
+        ldi r2, 252
+        ldi r3, 0x10
+one:    stx r1, 0:[r0]          ; CHW
+        stx r3, 0:[r2]          ; BIT
+        addi r1, 16
+        addi r2, 1
+        shl r3
+        shl r0
+        cmpi r0, 16
+        jnz one
+
+        ldi r0, 16              ; first index of a row of DEC
+        ldi r1, 0               ; digit of a change of wire 0 in this row
+        ldi r3, 3
+        ldi r5, NONE
+row:    mov r4, r0
+        ldi r2, CHORD
+        ldi r6, 16
+row1:   stx r2, 0:[r4]
+        addi r4, 1
+        djnz r6, row1
+        stx r5, 0:[r0]          ; no change
+        ldi r2, 1
+row2:   mov r4, r0              ; one wire alone: 1, 2, 4, 8
+        add r4, r2
+        stx r1, 0:[r4]
+        addi r1, 1
+        and r1, r3
+        shl r2
+        cmpi r2, 16
+        jnz row2
+        add r1, r3              ; the next row counts from the next wire: digit - 1
+        and r1, r3
+        addi r0, 16
+        cmpi r0, 80
+        jnz row3
+        ldi r5, STOP
+row3:   cmpi r0, 144
+        jnz row
+
+; ==== hart 0: one command after the other. The timer runs since the end of the frame before.
+main:   ldi r0, 0
+        waitm.ne.to r0, r0      ; never true: only the rest of the time. Hart 1 has sent its last note then
+        rxb r2                  ; n
+        ldi r3, OWN
+        ldi r4, BYTES+1         ; place of D(0)
+        ldi r5, 0
+        ldi r6, 33
+own:    ldi r0, 0               ; 33 own bytes: d1 to dn, then 00
+        cmpi r2, 0
+        jz  own1
+        rxb r0
+        addi r2, -1
+own1:   stx r0, 2:[r3]
+        stx r5, 2:[r4]          ; D(0) = 0 to D(32)
+        addi r3, 1
+        addi r4, 1
+        ldx r5, 1:[r5]          ; D = 5 D + d
+        add r5, r0
+        jnc own2
+        addi r5, 5
+own2:   djnz r6, own
+
+        ldi r0, 1
+        st  r0, K
+        ldi r2, 16              ; row of DEC: the first note counts from S0
+        ldi r3, 1               ; byte of the subject: a one runs ahead of its digits
+        ldi r4, RING
+        ldi r5, BYTES
+        ldi r7, 0x0F
+        rdp r1                  ; levels of S0 to S3 before the subject
+        and r1, r7
+        evs GO                  ; hart 1 makes the call
+        ldi r0, 0x18
+        ldi r6, 0x9C
+        tsetr r0, r6            ; 6300 ticks = 252 us
+        waitm.ne.to r7, r1      ; t0
+        jz  none
+        ldi r0, 0
+        ldi r6, STEP
+        tfn r0, r6              ; the grid: one tick for each place, S is read 220 to 280 ns after it
+        jmp rx1
+
+; ---- one place: 30 of 37 ticks at most. r0 levels now, r1 levels before, r2 row of DEC, r3 byte, r4 ring, r5 -> bytes
+rx:     twait.f
+rx1:    rdp r0
+        ldi r7, 0x0F
+        and r0, r7
+        xor r1, r0              ; the wires that have changed
+        ldx r7, 0:[r1]          ; the next row, if this is a note
+        add r1, r2
+        ldx r6, 0:[r1]          ; digit, NONE, STOP or CHORD
+        mov r1, r0
+        stx r6, 2:[r4]          ; for hart 1
+        djnz r4, rx2
+        ldi r4, RING
+rx2:    cmpi r6, 4
+        jnc nonote
+        mov r2, r7
+        shl r3
+        shl r3
+        or  r3, r6
+        jnc rx                  ; C = 1: the one that ran ahead has gone, so this was the fourth digit
+        stx r3, 0:[r5]
+        addi r5, 1
+        ld  r0, K               ; K = 5 K + byte. Up to 254 instead of the remainder; the table takes that
+        st  r0, KP
+        ldx r0, 1:[r0]
+        add r0, r3
+        jnc rx3
+        addi r0, 5
+rx3:    st  r0, K
+        ldi r3, 1
+        jmp rx
+
+nonote: shl r6
+        jz  stop
+        jc  chord
+        addi r2, 64             ; the rows after a silent place
+        jmp rx
+
+; ---- a chord: only wait for the end
+chord:  ldi r7, 0x0F
+ch1:    ldi r3, 2               ; silent places to come
+ch2:    twait.f
+        rdp r0
+        and r0, r7
+        cmp r0, r1
+        jz  ch3
+        mov r1, r0
+        jmp ch1
+ch3:    djnz r3, ch2
+        jmp bad
+
+; ---- the subject has ended: r5 = BYTES + L + 1. First the check byte of the answer: it is stored at most 53 ticks after the
+; twait.f of this place (L = 27), and hart 1 takes it 62 ticks after it at the earliest.
+; The constants belong to BYTES and OWN: 104 = 256-BYTES-8, 135 = 256+OWN-BYTES-1, 120 = BYTES-OWN, 112 = 256-BYTES
+stop:   cmpi r3, 1
+        jnz bad                 ; no whole bytes
+        ld  r0, KP
+        mov r6, r5
+        addi r6, 104            ; L - 7; C = 1 if L >= 7
+        jnc st2
+st1:    ldx r0, 3:[r0]          ; x 5^7
+        addi r6, -7
+        jc  st1
+st2:    addi r6, 7
+        jz  st4
+st3:    ldx r0, 1:[r0]          ; x 5
+        djnz r6, st3
+st4:    ldx r6, 2:[r5]          ; + D(L)
+        add r0, r6
+        jnc st5
+        addi r0, 5
+st5:    cmpi r0, 251
+        jc  st6
+        addi r0, 5
+st6:    addi r5, 135            ; OWN + L
+        stx r0, 2:[r5]          ; hart 1 takes it as own byte L + 1
+        ldi r7, 0
+        tfn r7, r7
+
+        ld  r0, KP              ; the check byte that the subject should have
+        cmpi r0, 251
+        jc  st7
+        addi r0, 5
+st7:    addi r5, 120            ; BYTES + L
+        ldx r6, 0:[r5]
+        cmp r0, r6
+        jnz bad
+        addi r5, 112            ; L
+        jz  bad                 ; four notes: a check byte alone
+        tset REST
+        ldi r0, 0x4F
+        txb r0
+        txb r5
+        ldi r4, BYTES
+rep:    ldx r0, 0:[r4]
+        txb r0
+        addi r4, 1
+        djnz r5, rep
+        jmp main
+
+bad:    ldi r0, 0x58
+        jmp fault
+none:   ldi r0, 0x54
+fault:  ldi r7, 0
+        tfn r7, r7
+        tset REST
+        txb r0
+        jmp main
+
+; ==== hart 1: the call and the answer
+hart1:  ldi r7, 0xFF            ; bits 4 to 7: the levels of A0 to A3. The bits below are never enabled
+        wrp r7
+        ldi r0, 0xF0
+        woe r0
+        ldi r6, 0xFC
+idle:   ldi r0, 0x10            ; the flag GO, and also the bit of A0
+        waite r0
+        evc GO
+        xor r7, r0
+        wrp r7                  ; the call
+        rdp r1                  ; levels of S0 to S3 before the subject
+        ldi r2, 0x17
+        ldi r3, 0xED
+        tsetr r2, r3            ; 6125 ticks = 245 us: hart 0 gives up later
+        ldi r2, 0x0F
+        ldi r3, 0xFC            ; the wire: only its two low bits count
+        ldi r4, RING
+        ldi r5, 0xC0+OWN        ; two bits: digit in its byte, six bits: index of the byte
+        waitm.ne.to r2, r1      ; t0
+        jz  idle
+        tset LEAD
+        ldi r0, 0
+        ldi r2, STEP
+        twait
+        tfn r0, r2              ; its first tick ends 7.5 steps after t0
+        jmp tx1
+
+; ---- one place: change the wire, then work out the change for the place 6.5 steps ago
+tx:     twait.f
+        wrp.h r7                ; .h: 20 ns later, so that the error of the note is -30 to +30 ns
+tx1:    ldx r0, 2:[r4]
+        djnz r4, tx2
+        ldi r4, RING
+tx2:    cmpi r0, 4
+        jnc tx5
+        ldi r2, LATER           ; hart 0 may still have to put in the check byte
+tx3:    djnz r2, tx3
+        addi r5, 0x40           ; the next digit
+        jnc tx4
+        ldx r1, 2:[r5]          ; the next own byte
+        addi r5, 1
+tx4:    shl r1
+        rlc r2
+        shl r1
+        rlc r2                  ; the two low bits are the own digit. Those above them do not matter
+        xor r0, r2
+        add r3, r0
+        or  r3, r6
+        ldx r0, 0:[r3]
+        xor r7, r0
+        jmp tx
+tx5:    shl r0
+        jnc tx                  ; NONE
+        ldi r0, 0               ; STOP or CHORD: no more notes
+        tfn r0, r0
+        jmp idle

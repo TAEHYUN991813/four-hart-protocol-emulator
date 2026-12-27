@@ -62,7 +62,7 @@ By the rule written before, one row with an error makes the whole run fail.
 - **Four of the five rows** (all but `spic_m1_500`): a second microcontroller board, a NUCLEO-F446RE, was still wired to the same lines. In a separate test it pulled down the line that carries the chip's output, to the voltage that we had seen in a record of an error ([the measurement](../board_line_voltage_c16c4d8b_20261226/summary.md)).
 - **`spic_m1_500`**: our program on the microcontroller gave up a transfer when no byte came for 3 ms. The Linux of the FPGA board, which hands the bytes to the chip, paused longer than that in 35 of the 80 rows of this kind. In an emulator the same program loses exactly one byte when such a pause comes just before the last byte, and none when it comes earlier.
 
-**A second run.** The same list began again at 23:47 on 2026-12-26 (KST), with new data and with both likely causes removed. Its rules were time-stamped at 21:40, before it began. Its result will be told here, whatever it is, and a pass will not take back the failure of this run.
+**A second run passed.** The same list ran again from 23:47 on 2026-12-26 (KST), for 8.7 hours, with new data and with both likely causes removed. Its rules were time-stamped at 21:40, before it began. None of its 550 rows had an error, and every control was noticed ([record](../board_g474_soak2_c16c4d8b_20261226/summary.md)). That does not take back the failure of this run, and it does not prove the two causes: ten clean rounds in a row would still come about once in nine runs if errors still came at the rate of the first run (two of ten rounds) and nothing had been corrected.
 
 ## How it was done
 

@@ -1,0 +1,87 @@
+ILA_V4_START 2026-12-27 08:52:14 items: uart i2c can spi_fall spi_tuned sd -> GATE/v3v4_20261222/board_g474_hw_units_20261226/ila_v4_20261227/runs/c16c4d8b_20261227_085214
+2026-12-27 08:52:14 GATE_OK board1_usbfs_s1m9u pu=ff9f,ff9f,ff9f pd=db9f,db9f,db9f action: before ila_v4 c16c4d8b
+G474_BACKUP 0x80000 bytes, must be f9c168c2
+G474_PINS uart_scope3 MODER_A ebffffaf MODER_B fffffeff: shared-line pins analog, PA13/PA14 SWD 2 2 -> OK
+G474_HELLO uart_scope3 U_STAT brr=0 cr1=0x00000000 cr2=0x00000000 isr=0x000000C0
+BIT_LOADED c16c4d8b over the board's own loader (zcu_exec loadon), not over JTAG
+J87_8_IDLE samples 16384 level0 0 level1 16384 changes 0
+F446_SLEEP before the first item OK U_F446 mode=jtag reads=10 ok=0 ack_ok=0 ack_bad=10 par_bad=0 other=0 dpidr=0x00000000 last_ack=7 swdio=pa7
+ITEM uart start at 111 s
+G474_PINS uart MODER_A ebffffaf MODER_B fffffeff: shared-line pins analog, PA13/PA14 SWD 2 2 -> OK
+G474_HELLO g474_uart_unit_flash U_STAT brr=0 cr1=0x00000000 cr2=0x00000000 isr=0x000000C0
+S3_LOW uart START OK
+PC uart rc 0 DONE uart 1
+ILA uart: ILA_SHOTS_END done 1 of 1 0 without trigger
+BOARD uart 1620014591.631 STATUS2 2000cd00005100000000001050505050
+BOARD uart 1620014591.631 LATE 0 0 0 0
+BOARD uart 1620014591.631 END after 20.7 s (END file), moves left 0
+  ILA_CHECK uart PASS uart_1.csv G474->chip on S1: 28 bytes 5e 29 0d b9 f5 5b 96 8f a5 f3 1e ac ..; chip->G474 on S0: 26 bytes 5e 29 0d b9 f5 5b 96 8f a5 f3 1e ac ..; framing errors 0
+ITEM uart OK at 138 s
+ITEM i2c start at 138 s
+S3_LOW uart END OK
+G474_PINS i2c MODER_A ebffffaf MODER_B fffffeff: shared-line pins analog, PA13/PA14 SWD 2 2 -> OK
+G474_HELLO g474_i2c_unit_flash I_STAT mode=off cr1=0x00000000 cr2=0x00000000 oar1=0x00000000 timingr=0x00000000 isr=0x00000000
+S3_LOW i2c START OK
+ILA i2c: ILA_SHOTS_END done 4 of 4 0 without trigger
+PC i2c rc 0 DONE i2c_pc i2c oa=42 dmax_us=50 seed=2468ace1 answers=5/5
+BOARD i2c 1620014703.339 I2C_BOARD_COUNTS i2c_h30 ack=4000 bw=0 ctl=0 first_bad=- nack=0 other=0 probe_ack=1 probes=20 r_bad=0 r_bytes=17136 r_msgs=2015 rb=0 s=104.0 st_a0=0 st_a1=0 st_a2=0 st_a6=0 st
+BOARD i2c 1620014703.339 I2C_BOARD_STATUS i2c_h30 pc0 3 late0 1 late1 0 halted 0
+BOARD i2c 1620014707.345 I2C_BOARD_END i2c_h30 after 109.1 s (END file)
+  ILA_CHECK i2c FAIL i2c_1.csv START, address 84 (0x42 write) ACK, 0 data bytes , acks A, then window end: no data byte in the window (a write: i2c_master.pe takes its data from the host after the ACK, more than 1.2 ms later)
+  ILA_CHECK i2c PASS i2c_2.csv START, address 85 (0x42 read) ACK, 1 data bytes 88, acks AN, then STOP, in stream R at byte 127
+  ILA_CHECK i2c PASS i2c_3.csv START, address 85 (0x42 read) ACK, 4 data bytes e9 11 16 06, acks AAAAA, then window end, in stream R at byte 3886
+  ILA_CHECK i2c PASS i2c_4.csv START, address 85 (0x42 read) ACK, 4 data bytes 7d ea a1 55, acks AAAAN, then STOP, in stream R at byte 3901
+ITEM i2c OK at 254 s
+ITEM can start at 254 s
+S3_LOW i2c END OK
+G474_PINS can MODER_A ebffffaf MODER_B fffffeff: shared-line pins analog, PA13/PA14 SWD 2 2 -> OK
+G474_HELLO g474_can_unit_flash C_STAT kbit=0 first_bad_element=00000000,00000000,00000000,00000000
+S3_LOW can START OK
+PC can rc 0 DONE can_pc
+ILA can: ILA_SHOTS_END done 2 of 2 0 without trigger
+BOARD can CAN_STATE done TEC=0 BUSOFF=0 REC=0 STATE=0 OVR=29 LOST=0 late=0000, done_s=20.161 loop_max_ms=3.3
+BOARD can CAN_STATE end  TEC=0 BUSOFF=0 REC=0 STATE=0 OVR=29 LOST=0 late=0000
+BOARD can 1620014745.991 CAN_BOARD_END after 32.0 s (END file)
+  ILA_CHECK can PASS can_1.csv SOF at -0.0 us, standard id 0x531, dlc 8, data 5c 90 a6 86 4a 7b 0a c1, crc ok, 1 stuff bits, CRC delimiter 1, ACK slot dominant, ACK delimiter 1, EOF 1111111; frame G474 0 of the list
+  ILA_CHECK can PASS can_2.csv SOF at -0.0 us, standard id 0x2da, dlc 0, data , crc ok, 1 stuff bits, CRC delimiter 1, ACK slot dominant, ACK delimiter 1, EOF 1111111; frame chip 181 of the list
+ITEM can OK at 293 s
+ITEM spi_fall start at 293 s
+S3_LOW can END OK
+G474_PINS spi_fall MODER_A ebffffaf MODER_B fffffeff: shared-line pins analog, PA13/PA14 SWD 2 2 -> OK
+G474_HELLO g474_tune TUNE ERR hello
+S3_LOW spi_fall skipped (the program drives S3 itself)
+PC spi_fall rc 0 # 1798329443.878 finished 1 commands
+ILA spi_fall: ILA_SHOTS_END done 1 of 1 0 without trigger
+BOARD spi_fall 1620014752.347 READY fall 201 words of spi_device_plain.pe, sha256 50c74fc81bd1b765
+BOARD spi_fall 1620014773.178 STATUS Status(10 16 00 00 00 50 00 00 00 00 00 10 50 50 50 50)
+BOARD spi_fall 1620014773.178 END after 20.8 s (END file)
+  ILA_CHECK spi_fall PASS spi_fall_1.csv 5 pairs (write 00 w, read 80); w bf9e1f7e f24dc986 24d8ab38 0649cf07 ..; sampled at the rise at the FPGA pins the read equals w in 0 of 5 (the G474 samples at its own pins); MISO edge against the SCK fall that starts the bit: median +6 clocks (+5 .. +7), 76 edges
+ITEM spi_fall OK at 320 s
+ITEM spi_tuned start at 320 s
+PC spi_tuned rc 0 # 1798329467.651 finished 1 commands
+ILA spi_tuned: ILA_SHOTS_END done 1 of 1 0 without trigger
+BOARD spi_tuned 1620014776.933 READY tuned 501 words of spi_device_selftune.pe, sha256 c72cd3f86d85d79b
+BOARD spi_tuned 1620014796.764 STATUS Status(10 68 00 00 00 50 00 00 00 00 00 10 50 50 50 50)
+BOARD spi_tuned 1620014796.764 END after 19.8 s (END file)
+  ILA_CHECK spi_tuned PASS spi_tuned_1.csv 5 pairs (write 00 w, read 80); w c9f6f11c ed7a2436 966aa9c8 a92ac441 ..; sampled at the rise at the FPGA pins the read equals w in 5 of 5 (the G474 samples at its own pins); MISO edge against the SCK fall that starts the bit: median -3 clocks (-4 .. -3), 89 edges
+ITEM spi_tuned OK at 344 s
+ITEM sd start at 344 s
+G474_PINS zephyr GPIOA_MODER=abffa9af GPIOA_AFRL=5550cc00 GPIOA_AFRH=60000000 GPIOA_ODR=00000010 GPIOB_MODER=aafffebf SPI2_CR1=00000000 SPI3_CR1=00000000 SPI3_CR2=00000700 DBGMCU_CR=00000007 -> OK
+S3_LOW sd skipped (the program drives S3 itself)
+PC sd rc 0 # 1798329525.060 finished 2 steps
+ILA sd: ILA_SHOTS_END done 2 of 2 0 without trigger
+BOARD sd 1620014852.755 DUMP 2 core 0 addr 0x00 01 00 c9 00 00 00 00 00 00 35 02 00 00 59 1b 31 00 0e 40 03 eb 0b 25 a9 16 06 00 01 03 f3 00 06
+BOARD sd 1620014852.757 DUMP 2 core 0 addr 0xa0 00 fb 00 00 eb 0b 16 06 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+BOARD sd 1620014852.757 END after 46.7 s (END file)
+  ILA_CHECK sd FAIL sd_1.csv CMD17 arg 00000041 crc7 ok, R1 00 after 1 bytes; token FE after 2 bytes, data 3 bytes in the window: 48 45 4c ("HEL"), the same as volume.py sector 65 for 3 bytes: fewer than 8 data bytes in the window
+  ILA_CHECK sd FAIL sd_2.csv CMD17 arg 00000041 crc7 ok, R1 00 after 1 bytes; token FE after 2 bytes, data 3 bytes in the window: 48 45 4c ("HEL"), the same as volume.py sector 65 for 3 bytes: fewer than 8 data bytes in the window
+ITEM sd FAIL no capture passes check_ila_v4.py
+G474_PINS uart_scope3 MODER_A ebffffaf MODER_B fffffeff: shared-line pins analog, PA13/PA14 SWD 2 2 -> OK
+G474_HELLO uart_scope3 U_STAT brr=0 cr1=0x00000000 cr2=0x00000000 isr=0x000000C0
+F446_SLEEP after the last item OK U_F446 mode=jtag reads=10 ok=0 ack_ok=0 ack_bad=10 par_bad=0 other=0 dpidr=0x00000000 last_ack=7 swdio=pa7
+RTL_REV 0x10
+IDLE_BIT IDLE_BIT TARGET localhost:3121/xilinx_tcf/Xilinx/<JTAG cable> oe 0000 in db9f (y03 idle via PYNQ)
+G474_RESTORE OK c16c4d8b_20261227_085214/03_logs/g474_flash_before.bin verified, HOLD
+2026-12-27 08:59:46 GATE_OK board1_usbfs_s1m9u pu=ff9f,ff9f,ff9f pd=db9f,db9f,db9f action: after ila_v4 c16c4d8b
+ILA_V4_TIME 527 s
+ILA_V4_DONE ok=5 fail=1 (failed: sd) GATE/v3v4_20261222/board_g474_hw_units_20261226/ila_v4_20261227/runs/c16c4d8b_20261227_085214

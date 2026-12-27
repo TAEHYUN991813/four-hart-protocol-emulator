@@ -38,7 +38,7 @@ import ledger_check as L  # noqa: E402
 
 MARK = re.compile(r"<!-- num:([\w.-]+) -->(.*?)<!-- /num -->")
 LOOSE = re.compile(r"<!-- /?num\b")
-FILES = ["README.md", "docs/tour.md", "docs/overview.md", "docs/submission.md", "docs/submission_details.md", "docs/revisions.md", "docs/verification.md"]
+FILES = ["README.md", "docs/writeup.md", "docs/tour.md", "docs/overview.md", "docs/submission.md", "docs/submission_details.md", "docs/revisions.md", "docs/verification.md"]
 INVENTORY = "docs/numbers/first_screen.md"
 
 # The swept regions: (file, start text, end text); end None = end of file.
@@ -72,8 +72,8 @@ def fmt(e, v):
 
 
 def shown(f, v):
-    """The value as file f writes it: on the first page a four-digit number has a comma, like the numbers in its text."""
-    return f"{int(v):,}" if f == "README.md" and v is not None and re.fullmatch(r"\d{4}", v) else v
+    """The value as file f writes it: on the first two pages a four-digit number has a comma, like the numbers in their text."""
+    return f"{int(v):,}" if f in ("README.md", "docs/writeup.md") and v is not None and re.fullmatch(r"\d{4}", v) else v
 
 
 def derived_values(root, ids, by_id):

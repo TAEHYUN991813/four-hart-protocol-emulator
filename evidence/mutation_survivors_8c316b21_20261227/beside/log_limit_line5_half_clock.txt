@@ -1,0 +1,29 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/jane_tmp/surv/run/lim_5_half/test' 들어감
+mkdir -p sim_build/wand
+/usr/bin/iverilog -o sim_build/wand/sim.vvp -s tb -g2012 -DFUNCTIONAL -DWAND_BUS -DWAND_DLY=5 -DNODUMP -I/dev/shm/jane_tmp/surv/run/lim_5_half/test/../src -f sim_build/wand/cmds.f  /dev/shm/jane_tmp/surv/run/lim_5_half/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /dev/shm/jane_tmp/surv/run/lim_5_half/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /dev/shm/jane_tmp/surv/run/lim_5_half/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /dev/shm/jane_tmp/surv/run/lim_5_half/test/../src/project.v /dev/shm/jane_tmp/surv/run/lim_5_half/test/../src/pe_core.v /dev/shm/jane_tmp/surv/run/lim_5_half/test/../src/pe_pad.v /dev/shm/jane_tmp/surv/run/lim_5_half/test/../src/pe_tickgen.v /dev/shm/jane_tmp/surv/run/lim_5_half/test/../src/pe_hart_regs.v /dev/shm/jane_tmp/surv/run/lim_5_half/test/../src/pe_ffmem.v /dev/shm/jane_tmp/surv/run/lim_5_half/test/../src/pe_rf.v /dev/shm/jane_tmp/surv/run/lim_5_half/test/../src/pe_shm.v /dev/shm/jane_tmp/surv/run/lim_5_half/test/../src/pe_progmem.v /dev/shm/jane_tmp/surv/run/lim_5_half/test/../src/pe_progmem1k.v /dev/shm/jane_tmp/surv/run/lim_5_half/test/../src/pe_fifo.v /dev/shm/jane_tmp/surv/run/lim_5_half/test/../src/pe_capture.v /dev/shm/jane_tmp/surv/run/lim_5_half/test/../src/pe_hostif.v /dev/shm/jane_tmp/surv/run/lim_5_half/test/../src/pe_pel.v /dev/shm/jane_tmp/surv/run/lim_5_half/test/../src/pe_dly.v /dev/shm/jane_tmp/surv/run/lim_5_half/test/../src/pe_dbg.v /dev/shm/jane_tmp/surv/run/lim_5_half/test/../src/pe_mbist.v /dev/shm/jane_tmp/surv/run/lim_5_half/test/../src/pe_mbist_col.v /dev/shm/jane_tmp/surv/run/lim_5_half/test/../src/pe_pblock.v /dev/shm/jane_tmp/surv/run/lim_5_half/test/../src/pe_pulse.v /dev/shm/jane_tmp/surv/run/lim_5_half/test/../src/pe_frule.v /dev/shm/jane_tmp/surv/run/lim_5_half/test/../src/pe_sym.v /dev/shm/jane_tmp/surv/run/lim_5_half/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_delay_flag_limit COCOTB_TESTCASE= COCOTB_TEST_FILTER=test_limit_half COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/wand/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798304894
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_delay_flag_limit.test_limit_half_clock (1/1)
+   180.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=2ad83abb67ebffee words=29 defines=0
+901580.00ns INFO     cocotb.tb                          SV DLY FLAG: bench line 5 ns, output line only: false flags from 33 taps on (30.4 ns), flagged taps 33..46 (14), calculated from 33
+1634780.00ns INFO     cocotb.tb                          SV DLY FLAG: bench line 5 ns, input line only: false flags from 33 taps on (30.4 ns), flagged taps 33..46 (14), calculated from 33
+2367980.00ns INFO     cocotb.tb                          SV DLY FLAG: bench line 5 ns, both, n taps each: false flags from 17 taps on (31.2 ns), flagged taps 17..46 (30), calculated from 17
+2392600.00ns INFO     cocotb.regression                  test_delay_flag_limit.test_limit_half_clock passed
+2392600.00ns INFO     cocotb.regression                  *****************************************************************************************************
+                                                         ** TEST                                         STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         *****************************************************************************************************
+                                                         ** test_delay_flag_limit.test_limit_half_clock   PASS     2392600.00          40.05      59742.09  **
+                                                         *****************************************************************************************************
+                                                         ** TESTS=1 PASS=1 FAIL=0 SKIP=0                           2392600.00          40.05      59736.63  **
+                                                         *****************************************************************************************************
+make[1]: 디렉터리 '/dev/shm/jane_tmp/surv/run/lim_5_half/test' 나감

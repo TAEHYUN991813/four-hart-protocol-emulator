@@ -99,7 +99,7 @@ The other folders have pages of their own: [firmware by protocol](protocols.md),
 
 | File | What it is for |
 |---|---|
-| [build_demo.py](../tools/build_demo.py) | Builds the two pages of the browser demo, each one HTML file with the model of the chip inside |
+| [build_demo.py](../tools/build_demo.py) | Builds the three pages of the browser demo, each one HTML file with the model of the chip inside |
 | [rtl2js.py](../tools/rtl2js.py) | Translates the Verilog of the chip into JavaScript that computes one clock at a time |
 | [sealed_demo.py](../tools/sealed_demo.py) | Hides the length of the host's bit and the moment of its read, lets the chip find both in simulation, then opens the seal |
 | [known_answer_fig.py](../tools/known_answer_fig.py) | Draws the two figures of the board tests with hidden numbers again from their raw records |

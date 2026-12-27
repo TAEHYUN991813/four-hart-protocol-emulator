@@ -1,0 +1,49 @@
+bash: -c: line 1: syntax error near unexpected token `|'
+bash: -c: line 1: `COCOTB_TEST_MODULES=test_mbist_chip COCOTB_TESTCASE= COCOTB_TEST_FILTER=(^|\.)test_fault_is_found(/.*)?$ COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \'
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at <venv>/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with supplied seed 1
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from <venv>/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb.regression                  pytest not found, install it to enable better AssertionError messages
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_mbist_chip.test_fault_is_found (1/1)
+                                                            A cell stuck at 0 in each macro in turn: the run of that macro fails with the
+261580.00ns INFO     cocotb.tb                          stuck-at-0 macro 0 word 1023 bit 15: {'busy': 0, 'done': 1, 'fail': 1, 'alg': 0, 'allbg': 0, 'mac': 0, 'count': 2, 'el': 2, 'op': 0, 'addr': 1023, 'syn': 0, 'bg': 0, 'bit': 15, 'cycles': 10244, 'id': 77}
+261580.00ns WARNING  ..ult_is_found.test_fault_is_found {'busy': 0, 'done': 1, 'fail': 1, 'alg': 0, 'allbg': 0, 'mac': 0, 'count': 2, 'el': 2, 'op': 0, 'addr': 1023, 'syn': 0, 'bg': 0, 'bit': 15, 'cycles': 10244, 'id': 77}
+                                                        Traceback (most recent call last):
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/regression.py", line 378, in func
+                                                            await with_timeout(f(*args, **kwargs), timeout, self._test.timeout_unit)
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 411, in with_timeout
+                                                            res = await First(timeout_timer, trigger)
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 203, in _wait
+                                                            return completed[0].result()
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                            return cast("Outcome[ResultType]", self._outcome).get()
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                            raise self.error
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/_extended_awaitables.py", line 73, in _wait_callback
+                                                            return await trigger
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/task.py", line 493, in __await__
+                                                            return self.result()
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/task.py", line 450, in result
+                                                            return cast("Outcome[ResultType]", self._outcome).get()
+                                                          File "<venv>/lib/python3.10/site-packages/cocotb/_outcomes.py", line 51, in get
+                                                            raise self.error
+                                                          File "<run>/test/late_check.py", line 77, in run
+                                                            await fn(dut, *args, **kwargs)
+                                                          File "<run>/test/test_mbist_chip.py", line 473, in test_fault_is_found
+                                                            assert (d["count"], d["el"], d["op"], d["addr"], d["syn"], d["bg"], d["bit"]) == \
+                                                        AssertionError: {'busy': 0, 'done': 1, 'fail': 1, 'alg': 0, 'allbg': 0, 'mac': 0, 'count': 2, 'el': 2, 'op': 0, 'addr': 1023, 'syn': 0, 'bg': 0, 'bit': 15, 'cycles': 10244, 'id': 77}
+261580.00ns WARNING  cocotb.regression                  test_mbist_chip.test_fault_is_found failed
+261580.00ns INFO     cocotb.regression                  *********************************************************************************************
+                                                        ** TEST                                 STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        *********************************************************************************************
+                                                        ** test_mbist_chip.test_fault_is_found   FAIL      261580.00           5.03      51966.84  **
+                                                        *********************************************************************************************
+                                                        ** TESTS=1 PASS=0 FAIL=1 SKIP=0                    261580.00           5.05      51783.23  **
+                                                        *********************************************************************************************
+VCD info: dumping is suppressed.
+make[1]: *** [<venv>/lib/python3.10/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: <run>/test/results_test_mbist_chip.test_fault_is_found.xml] Error 1
+make: *** [<venv>/lib/python3.10/site-packages/cocotb_tools/makefiles/Makefile.inc:17: sim] Error 2

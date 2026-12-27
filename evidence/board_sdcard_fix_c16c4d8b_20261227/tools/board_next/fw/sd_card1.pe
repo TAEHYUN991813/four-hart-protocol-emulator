@@ -1,0 +1,676 @@
+; SD 카드 펌웨어의 볼륨(코어 1): 코어 0 이 부른 섹터(FAT16 부트 섹터, FAT, 디렉터리, HELLO.TXT, DATA.BIN)와 CID, CSD, SCR 을 규칙으로 만들어 보냄
+; The volume of sd_card0.pe. A request is two bytes in the FIFO from core 0: high and low byte of the sector, or 0x80 and
+; 6 CID, 7 CSD, 8 SCR, 9 four bytes 0. The answer goes back through the other FIFO: 512 bytes, or the number of bytes and the bytes.
+; 8,192 sectors of 512 bytes, FAT16, one sector per cluster (so a file system asks for every sector with its own command):
+;   0 boot sector, 1 to 32 and 33 to 64 the two FATs, 65 root directory, 66 HELLO.TXT (cluster 2), 67 to 319 DATA.BIN (clusters 3 to 255)
+; DATA.BIN, sector n: a 16-bit register starts at {0xA5 ^ (n >> 8), n & 255} and goes through 8 steps for every byte (shift left,
+; XOR 0x100B if a 1 fell out); the byte is its low half. fw/volume.py makes the same volume on a PC.
+; One hart (hart 2, start address 0).
+v0:     rxp  r0
+        rxp  r1
+        mov  r2, r0
+        shl  r2
+        jc   vreg
+        test r0, r0
+        jz   v1
+        cmpi r0, 1
+        jnz  zero
+        cmpi r1, 0x40
+        jc   data
+zero:   ldi  r2, 0
+        call zp
+        jmp  v0
+v1:     cmpi r1, 67
+        jnc  data
+        cmpi r1, 66
+        jz   hello
+        cmpi r1, 65
+        jz   root
+        cmpi r1, 33
+        jz   fat
+        cmpi r1, 1
+        jz   fat
+        jnc  zero
+        jmp  boot
+
+zp:     ldi  r0, 0              ; 2 * r2 bytes 0 (r2 = 0: 512)
+zp1:    txp  r0
+        txp  r0
+        djnz r2, zp1
+        ret
+
+data:   ldi  r2, 0x10
+        ldi  r3, 0x0B
+        crcpoly r2, r3
+        ldi  r2, 0xA5
+        xor  r2, r0
+        crcset r2, r1
+        ldi  r0, 0
+        ldi  r2, 0
+da1:    crc  r0, 8
+        crcgl r1
+        txp  r1
+        crc  r0, 8
+        crcgl r1
+        txp  r1
+        djnz r2, da1
+        jmp  v0
+
+fat:    ldi  r0, 0xF8           ; media byte, end mark, HELLO.TXT in one cluster, then DATA.BIN: every entry points to the next
+        txp  r0
+        ldi  r0, 0xFF
+        txp  r0
+        txp  r0
+        txp  r0
+        txp  r0
+        txp  r0
+        ldi  r1, 4
+        ldi  r2, 0
+fa1:    txp  r1
+        txp  r2
+        addi r1, 1
+        jnz  fa1
+        txp  r0
+        txp  r0
+        jmp  v0
+
+; ---- registers: number of bytes, bytes (CRC7 in the last byte of CID and CSD)
+vreg:   cmpi r1, 6
+        jz   cid
+        cmpi r1, 7
+        jz   csd
+        cmpi r1, 8
+        jz   scr
+        ldi  r0, 4              ; ACMD22: no block has been written
+        txp  r0
+        ldi  r2, 2
+        call zp
+        jmp  v0
+cid:    ldi  r0, 16
+        txp  r0
+        ldi  r0, 0x00               ; PE CHIP4, revision 1.0, serial 26 12 26 01, December 2026
+        txp  r0
+        ldi  r0, 'P'
+        txp  r0
+        ldi  r0, 'E'
+        txp  r0
+        ldi  r0, 'C'
+        txp  r0
+        ldi  r0, 'H'
+        txp  r0
+        ldi  r0, 'I'
+        txp  r0
+        ldi  r0, 'P'
+        txp  r0
+        ldi  r0, '4'
+        txp  r0
+        ldi  r0, 0x10
+        txp  r0
+        ldi  r0, 0x26
+        txp  r0
+        ldi  r0, 0x12
+        txp  r0
+        ldi  r0, 0x26
+        txp  r0
+        ldi  r0, 0x01
+        txp  r0
+        txp  r0
+        ldi  r0, 0xAC
+        txp  r0
+        ldi  r0, 0xE3
+        txp  r0
+        jmp  v0
+csd:    ldi  r0, 16
+        txp  r0
+        ldi  r0, 0x40               ; version 2, 2.5 Mbit/s, 4 MB (C_SIZE 7), classes 0 2 4 5 7 8, permanent write protection
+        txp  r0
+        ldi  r0, 0x0E
+        txp  r0
+        ldi  r0, 0x00
+        txp  r0
+        ldi  r0, 0x31
+        txp  r0
+        ldi  r0, 0x1B
+        txp  r0
+        ldi  r0, 0x59
+        txp  r0
+        ldi  r0, 0x00
+        txp  r0
+        txp  r0
+        txp  r0
+        ldi  r0, 0x07
+        txp  r0
+        ldi  r0, 0x7F
+        txp  r0
+        ldi  r0, 0x80
+        txp  r0
+        ldi  r0, 0x0A
+        txp  r0
+        ldi  r0, 0x40
+        txp  r0
+        ldi  r0, 0x20
+        txp  r0
+        ldi  r0, 0x8F
+        txp  r0
+        jmp  v0
+scr:    ldi  r0, 8
+        txp  r0
+        ldi  r0, 0x02               ; version 2.00, SDHC security, one and four data lines
+        txp  r0
+        ldi  r0, 0x35
+        txp  r0
+        ldi  r0, 0x00
+        txp  r0
+        txp  r0
+        txp  r0
+        txp  r0
+        txp  r0
+        txp  r0
+        jmp  v0
+
+; ---- boot sector
+boot:
+        ldi  r0, 0xEB               ; jump, MSDOS5.0, 512 bytes, 1 sector per cluster, 1 reserved, 2 FATs of 32 sectors, 16 entries, 8192 sectors
+        txp  r0
+        ldi  r0, 0x3C
+        txp  r0
+        ldi  r0, 0x90
+        txp  r0
+        ldi  r0, 'M'
+        txp  r0
+        ldi  r0, 'S'
+        txp  r0
+        ldi  r0, 'D'
+        txp  r0
+        ldi  r0, 'O'
+        txp  r0
+        ldi  r0, 'S'
+        txp  r0
+        ldi  r0, '5'
+        txp  r0
+        ldi  r0, '.'
+        txp  r0
+        ldi  r0, '0'
+        txp  r0
+        ldi  r0, 0x00
+        txp  r0
+        ldi  r0, 0x02
+        txp  r0
+        ldi  r0, 0x01
+        txp  r0
+        txp  r0
+        ldi  r0, 0x00
+        txp  r0
+        ldi  r0, 0x02
+        txp  r0
+        ldi  r0, 0x10
+        txp  r0
+        ldi  r0, 0x00
+        txp  r0
+        txp  r0
+        ldi  r0, 0x20
+        txp  r0
+        ldi  r0, 0xF8
+        txp  r0
+        ldi  r0, 0x20
+        txp  r0
+        ldi  r0, 0x00
+        txp  r0
+        ldi  r0, 0x3F
+        txp  r0
+        ldi  r0, 0x00
+        txp  r0
+        ldi  r0, 0xFF
+        txp  r0
+        ldi  r0, 0x00
+        txp  r0
+        ldi  r2, 4
+        call zp
+        ldi  r0, 0x80               ; NO NAME, FAT16
+        txp  r0
+        ldi  r0, 0x00
+        txp  r0
+        ldi  r0, 0x29
+        txp  r0
+        ldi  r0, 0x26
+        txp  r0
+        ldi  r0, 0x12
+        txp  r0
+        ldi  r0, 0x26
+        txp  r0
+        ldi  r0, 0x20
+        txp  r0
+        ldi  r0, 'N'
+        txp  r0
+        ldi  r0, 'O'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 'N'
+        txp  r0
+        ldi  r0, 'A'
+        txp  r0
+        ldi  r0, 'M'
+        txp  r0
+        ldi  r0, 'E'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        txp  r0
+        txp  r0
+        txp  r0
+        ldi  r0, 'F'
+        txp  r0
+        ldi  r0, 'A'
+        txp  r0
+        ldi  r0, 'T'
+        txp  r0
+        ldi  r0, '1'
+        txp  r0
+        ldi  r0, '6'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        txp  r0
+        txp  r0
+        ldi  r2, 224
+        call zp
+        ldi  r0, 0x55
+        txp  r0
+        ldi  r0, 0xAA
+        txp  r0
+        jmp  v0
+
+; ---- root directory: name, read only, date of the last write, first cluster, size
+root:
+        ldi  r0, 'H'
+        txp  r0
+        ldi  r0, 'E'
+        txp  r0
+        ldi  r0, 'L'
+        txp  r0
+        txp  r0
+        ldi  r0, 'O'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        txp  r0
+        txp  r0
+        ldi  r0, 'T'
+        txp  r0
+        ldi  r0, 'X'
+        txp  r0
+        ldi  r0, 'T'
+        txp  r0
+        ldi  r0, 0x01
+        txp  r0
+        ldi  r2, 6
+        call zp
+        ldi  r0, 0x9A
+        txp  r0
+        ldi  r0, 0x5D
+        txp  r0
+        ldi  r0, 0x02
+        txp  r0
+        ldi  r0, 0x00
+        txp  r0
+        ldi  r0, 0x99
+        txp  r0
+        ldi  r0, 0x00
+        txp  r0
+        txp  r0
+        txp  r0
+        ldi  r0, 'D'
+        txp  r0
+        ldi  r0, 'A'
+        txp  r0
+        ldi  r0, 'T'
+        txp  r0
+        ldi  r0, 'A'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        txp  r0
+        txp  r0
+        txp  r0
+        ldi  r0, 'B'
+        txp  r0
+        ldi  r0, 'I'
+        txp  r0
+        ldi  r0, 'N'
+        txp  r0
+        ldi  r0, 0x01
+        txp  r0
+        ldi  r2, 6
+        call zp
+        ldi  r0, 0x9A
+        txp  r0
+        ldi  r0, 0x5D
+        txp  r0
+        ldi  r0, 0x03
+        txp  r0
+        ldi  r0, 0x00
+        txp  r0
+        txp  r0
+        ldi  r0, 0xFA
+        txp  r0
+        ldi  r0, 0x01
+        txp  r0
+        ldi  r0, 0x00
+        txp  r0
+        ldi  r2, 224
+        call zp
+        jmp  v0
+
+        .org 512
+; ---- HELLO.TXT: I am a protocol chip that plays an SD card: small processors, no memory card.
+; While you read DATA.BIN I look for the moment at which you read my bits.
+hello:
+        ldi  r0, 'I'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 'a'
+        txp  r0
+        ldi  r0, 'm'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 'a'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 'p'
+        txp  r0
+        ldi  r0, 'r'
+        txp  r0
+        ldi  r0, 'o'
+        txp  r0
+        ldi  r0, 't'
+        txp  r0
+        ldi  r0, 'o'
+        txp  r0
+        ldi  r0, 'c'
+        txp  r0
+        ldi  r0, 'o'
+        txp  r0
+        ldi  r0, 'l'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 'c'
+        txp  r0
+        ldi  r0, 'h'
+        txp  r0
+        ldi  r0, 'i'
+        txp  r0
+        ldi  r0, 'p'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 't'
+        txp  r0
+        ldi  r0, 'h'
+        txp  r0
+        ldi  r0, 'a'
+        txp  r0
+        ldi  r0, 't'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 'p'
+        txp  r0
+        ldi  r0, 'l'
+        txp  r0
+        ldi  r0, 'a'
+        txp  r0
+        ldi  r0, 'y'
+        txp  r0
+        ldi  r0, 's'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 'a'
+        txp  r0
+        ldi  r0, 'n'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 'S'
+        txp  r0
+        ldi  r0, 'D'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 'c'
+        txp  r0
+        ldi  r0, 'a'
+        txp  r0
+        ldi  r0, 'r'
+        txp  r0
+        ldi  r0, 'd'
+        txp  r0
+        ldi  r0, 0x3A
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 's'
+        txp  r0
+        ldi  r0, 'm'
+        txp  r0
+        ldi  r0, 'a'
+        txp  r0
+        ldi  r0, 'l'
+        txp  r0
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 'p'
+        txp  r0
+        ldi  r0, 'r'
+        txp  r0
+        ldi  r0, 'o'
+        txp  r0
+        ldi  r0, 'c'
+        txp  r0
+        ldi  r0, 'e'
+        txp  r0
+        ldi  r0, 's'
+        txp  r0
+        txp  r0
+        ldi  r0, 'o'
+        txp  r0
+        ldi  r0, 'r'
+        txp  r0
+        ldi  r0, 's'
+        txp  r0
+        ldi  r0, 0x2C
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 'n'
+        txp  r0
+        ldi  r0, 'o'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 'm'
+        txp  r0
+        ldi  r0, 'e'
+        txp  r0
+        ldi  r0, 'm'
+        txp  r0
+        ldi  r0, 'o'
+        txp  r0
+        ldi  r0, 'r'
+        txp  r0
+        ldi  r0, 'y'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 'c'
+        txp  r0
+        ldi  r0, 'a'
+        txp  r0
+        ldi  r0, 'r'
+        txp  r0
+        ldi  r0, 'd'
+        txp  r0
+        ldi  r0, '.'
+        txp  r0
+        ldi  r0, 0x0D
+        txp  r0
+        ldi  r0, 0x0A
+        txp  r0
+        ldi  r0, 'W'
+        txp  r0
+        ldi  r0, 'h'
+        txp  r0
+        ldi  r0, 'i'
+        txp  r0
+        ldi  r0, 'l'
+        txp  r0
+        ldi  r0, 'e'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 'y'
+        txp  r0
+        ldi  r0, 'o'
+        txp  r0
+        ldi  r0, 'u'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 'r'
+        txp  r0
+        ldi  r0, 'e'
+        txp  r0
+        ldi  r0, 'a'
+        txp  r0
+        ldi  r0, 'd'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 'D'
+        txp  r0
+        ldi  r0, 'A'
+        txp  r0
+        ldi  r0, 'T'
+        txp  r0
+        ldi  r0, 'A'
+        txp  r0
+        ldi  r0, '.'
+        txp  r0
+        ldi  r0, 'B'
+        txp  r0
+        ldi  r0, 'I'
+        txp  r0
+        ldi  r0, 'N'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 'I'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 'l'
+        txp  r0
+        ldi  r0, 'o'
+        txp  r0
+        txp  r0
+        ldi  r0, 'k'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 'f'
+        txp  r0
+        ldi  r0, 'o'
+        txp  r0
+        ldi  r0, 'r'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 't'
+        txp  r0
+        ldi  r0, 'h'
+        txp  r0
+        ldi  r0, 'e'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 'm'
+        txp  r0
+        ldi  r0, 'o'
+        txp  r0
+        ldi  r0, 'm'
+        txp  r0
+        ldi  r0, 'e'
+        txp  r0
+        ldi  r0, 'n'
+        txp  r0
+        ldi  r0, 't'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 'a'
+        txp  r0
+        ldi  r0, 't'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 'w'
+        txp  r0
+        ldi  r0, 'h'
+        txp  r0
+        ldi  r0, 'i'
+        txp  r0
+        ldi  r0, 'c'
+        txp  r0
+        ldi  r0, 'h'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 'y'
+        txp  r0
+        ldi  r0, 'o'
+        txp  r0
+        ldi  r0, 'u'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 'r'
+        txp  r0
+        ldi  r0, 'e'
+        txp  r0
+        ldi  r0, 'a'
+        txp  r0
+        ldi  r0, 'd'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 'm'
+        txp  r0
+        ldi  r0, 'y'
+        txp  r0
+        ldi  r0, ' '
+        txp  r0
+        ldi  r0, 'b'
+        txp  r0
+        ldi  r0, 'i'
+        txp  r0
+        ldi  r0, 't'
+        txp  r0
+        ldi  r0, 's'
+        txp  r0
+        ldi  r0, '.'
+        txp  r0
+        ldi  r0, 0x0D
+        txp  r0
+        ldi  r0, 0x0A
+        txp  r0
+        ldi  r0, 0
+        txp  r0
+        ldi  r2, 179
+        call zp
+        jmp  v0

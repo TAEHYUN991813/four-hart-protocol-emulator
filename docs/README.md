@@ -1,6 +1,7 @@
 # Documents
 
 Every page of `docs/`, in five groups for a reader who judges the design, then the protocol pages. \
+- [writeup.md](writeup.md): the whole entry in about ten minutes: what is new, how we know that it works, and what failed
 - [tour.md](tour.md): the README in about twenty minutes instead of five, with every number and its record
 The repository's front page is the [README](../README.md); the full description is [overview.md](overview.md). \
 Earlier revisions cited in docs by commit hash are commits of the private repository the design was developed in; this repository has the final tree only. [docs/private_history_map.tsv](private_history_map.tsv) gives the tree ids and the `src/*.v` digest of every cited commit ([`tools/private_history_map.py`](../tools/private_history_map.py)).
@@ -15,15 +16,16 @@ What the chip is, what is claimed and where to begin.
 
 | Page | What it is |
 |---|---|
+| [writeup.md](writeup.md) | The chip in ten minutes |
 | [overview.md](overview.md) | Four-Hart Protocol Emulator: the full description |
 | [submission.md](submission.md) | Submission summary for judges |
 | [submission_details.md](submission_details.md) | Submission details for judges: the long version of submission.md (every grade, RTL revision and limit) |
-| [claims.md](claims.md) | For each claim, a command to paste into a clone, the line it prints, its time and tools |
+| [claims.md](claims.md) | For each claim, a command to paste into a clone, the line it prints, its time and tools; first, [one command](../tools/recheck.py) that counts the numbers of the README again |
 | [faq.md](faq.md) | Questions a reviewer may ask |
 | [brief.md](brief.md) | The protocols the brief names, one by one |
 | [protocols.md](protocols.md) | Protocols, one row each |
 | [info.md](info.md) | The Tiny Tapeout datasheet page |
-| [demo/README.md](demo/README.md) | Two pages to open in a browser, with the chip translated from its Verilog. In one you hide two numbers and the chip finds them; in the other you change its program and see what the other side makes of it |
+| [demo/README.md](demo/README.md) | Three pages to open in a browser, with the chip translated from its Verilog. In one you hide two numbers and the chip finds them; in the second you change its program and see what the other side makes of it; in the third you pick one of 48 protocols and see its pins and what sigrok reads from them |
 
 ## Design
 
@@ -39,7 +41,7 @@ How the chip works, block by block.
 | [mbist.md](mbist.md) | SRAM self test (MBIST) |
 | [debug.md](debug.md) | Debug unit: breakpoints, single steps and injected instructions (branch `int6`) |
 | [tickgen.md](tickgen.md) | Fractional tick generator (R7) and `twait.f` |
-| [errata.md](errata.md) | Errata: two known defects of the submitted circuit, and how to avoid them |
+| [errata.md](errata.md) | Errata: three known defects of the submitted circuit, and how to avoid them |
 | [isa3.md](isa3.md) | ISA additions of branch `int6`: edges on every clock, waits on patterns and events |
 | [dual_role.md](dual_role.md) | Same pins, two roles |
 | [reset_clock.md](reset_clock.md) | Clock duty and reset release |
@@ -92,6 +94,7 @@ New protocols without an RTL change, what is new, and how AI tools were used.
 |---|---|
 | [flexibility.md](flexibility.md) | Flexibility: frozen RTL and sealed held-out protocols |
 | [first_protocol/README.md](first_protocol/README.md) | Adding a protocol yourself: a worked example (74HC595) with firmware, model, test and a planted bug; `first_protocol/check.sh` runs it |
+| [your_protocol/README.md](your_protocol/README.md) | A protocol that you make up: you write its text, your own coding agent writes the tests and the program, and `your_protocol/check.sh` says whether the submitted circuit runs it |
 | [novelty.md](novelty.md) | What is new |
 | [pegen.md](pegen.md) | pegen: firmware from a table of levels |
 | [ai-use.md](ai-use.md) | Use of AI tools |

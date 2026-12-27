@@ -1,6 +1,6 @@
 # Submission summary for judges
 
-One page: what we claim, how strong the evidence is, how to check it again, and what is not shown.
+One page: what we claim, how strong the evidence is, how to check it again, and what is not shown. [The same as a story, in ten minutes](writeup.md).
 
 ## What the chip is
 
@@ -41,7 +41,7 @@ The submitted RTL, in an FPGA, against six hosts. The Zynq is the AMD chip that 
 - Seven of the 14 failed at first: three through errors in our test models, four through errors in the firmware.
 - From a list that is not ours, the 60 decoders of sigrok that read wires directly, 48 read what the chip sends ([the 60 decoders](../heldout/sigrok_list/README.md)).
 - Seven of these 48 do not run at the protocol's own speed: six run slower and one with its time shortened.
-- A public lottery put together twelve protocols that did not exist when the circuit was frozen, and AI agents that had not seen the chip wrote them down: with firmware alone, all 12 pass all their tests ([all twelve](../heldout/invented/README.md)).
+- A public lottery put together twelve protocols that did not exist when the circuit was frozen, and AI agents that had not seen the chip wrote them down: with firmware alone, all 12 pass all their tests, and eight also worked with a microcontroller over real wires ([all twelve](../heldout/invented/README.md)).
 - A real CAN controller showed that our CAN program always gave way on a full bus. A changed copy of the program competes for the bus, with no change to the chip ([can.md](can.md#a-node-that-starts-first-2026-12-26)).
 
 More: [flexibility.md](flexibility.md).
@@ -63,7 +63,7 @@ More: [flexibility.md](flexibility.md).
 
 ### 6. The layout passes the Tiny Tapeout precheck
 
-- The official GDS action on four commits of the branch that is entered: every job passed, precheck 10 of 10, gate-level test 19 of 19 ([runs](../evidence/official_ci_submission_20261226)).
+- The official GDS action on seven commits of the branch that is entered: every job passed, precheck 10 of 10, gate-level test 19 of 19 ([runs](../evidence/official_ci_submission_20261226)).
 - On our machine the same netlist was routed differently, and that layout passes too ([evidence](../evidence/layout_v4_local_9cae4381_20261223)).
 
 ### 7. The hardened netlist behaves like its RTL
@@ -98,13 +98,13 @@ python3 tools/doclinks.py                 # every link and cited path of the doc
 ## What is not shown
 
 - **No silicon.** Every hardware result is the circuit in an FPGA.
-- **Two known defects.** A `.h` pin write in the very clock of an open-drain launch undoes the launch after 20 ns, and a short pin conflict during a read of the conflict flags can go unreported. No program here is affected ([errata](errata.md)).
+- **Three known defects.** A `.h` pin write in the very clock of an open-drain launch undoes the launch after 20 ns, a short pin conflict during a read of the conflict flags can go unreported, and after a select pulse of less than 40 ns the Protocol Block as a device can send one wrong bit. No program here is affected ([errata](errata.md)).
 - **Few outside devices met the submitted RTL.** One did over real wires: an STM32G474. Its units ran under our own program and, for the SD card, under Zephyr. As SPI controller the chip sent only clock and data there, at up to 1 MHz. The three pins of our FPGA that we measured raise a line to about 1.4 V only, and only two lines had a pull-up resistor. The SPI, I2C and CAN controllers built into the Zynq chip ran AMD's drivers, but no wire left that chip. USB, Ethernet and SWD met earlier RTL.
 - **USB with the submitted RTL failed on our board.** Twice a PC noticed the chip and could not read it.
   - The chip's first answer started in time, but one of the two USB pins of the FPGA rises 20 to 40 ns late, where a bit lasts 83 ns.
   - Our FPGA was damaged on 2026-12-22 or before. Three other pins, measured since, raise a line to about 1.4 V only; a pull-up resistor has to do the rest ([measurement](../evidence/board_pin_drive_c16c4d8b_20261226/summary.md)). The late USB pin has no such resistor. We have not measured the USB pins themselves, so the cause is not proved.
   - With earlier RTL, before the damage, the same wiring passed 3 of 3 ([record](../evidence/board_usb_reenum2_29a6e79a_20261225/summary.md)).
-- **Three 8-hour board runs failed.** The registered run of the v1 RTL stopped after <!-- num:sub_soak_fail_min -->31<!-- /num --> minutes on one SWD read; the cause is not known. The 8-hour self test of the bit of `333edc3a` failed one round of 10,240 and was not repeated ([both](submission_details.md#what-is-not-shown)). With the submitted RTL and an STM32G474, five of 550 rows had errors; the likely cause is our test bench, not the chip, but that is not proved ([record](../evidence/board_g474_soak_c16c4d8b_20261226/summary.md#the-rows-that-failed)). A second run began on 2026-12-26, and its result will be told whatever it is. The submitted RTL passed 8 hours with no outside device connected, and 8 hours of repeated searches against the STM32G474 with no wrong answer ([record](../evidence/board_k3b_v4_repeat_c16c4d8b_20261225/summary.md)).
+- **Three 8-hour board runs failed.** The registered run of the v1 RTL stopped after <!-- num:sub_soak_fail_min -->31<!-- /num --> minutes on one SWD read; the cause is not known. The 8-hour self test of the bit of `333edc3a` failed one round of 10,240 and was not repeated ([both](submission_details.md#what-is-not-shown)). With the submitted RTL and an STM32G474, five of 550 rows had errors; the likely cause is our test bench, not the chip, but that is not proved ([record](../evidence/board_g474_soak_c16c4d8b_20261226/summary.md#the-rows-that-failed)). A second run, with both likely causes removed, passed with none of 550 rows wrong ([record](../evidence/board_g474_soak2_c16c4d8b_20261226/summary.md)); that does not prove the cause. The submitted RTL passed 8 hours with no outside device connected, and 8 hours of repeated searches against the STM32G474 with no wrong answer ([record](../evidence/board_k3b_v4_repeat_c16c4d8b_20261225/summary.md)).
 - **A 24-hour SPI run of an earlier version had 12 wrong transfers.** The shift unit, the first form of the Protocol Block, read 1,589,690 of 1,589,702 transfers from an STM32G474 right at 12.5 MHz. The 12 wrong ones all fall within 190 s, and the cause is not found ([record](overview.md#spi-the-shift-unit-against-an-stm32g474-at-125-mhz)).
 - **An uneven host clock can give a wrong window.** In simulation, with each bit of the host's clock up to 28 ns longer or shorter, the program of the board runs had both ends within two steps in only 6 of 12 searches; the program without the launcher had 12 of 12. A clock that stops for long inside a transfer defeats both, and a wrong answer cannot be told from the record alone ([table](../evidence/sim_without_launcher_20261225/README.md)).
 - **One simulation of fine USB edges misses our own limit** with the delays of the slowest silicon. The edges stay inside the limits of USB.

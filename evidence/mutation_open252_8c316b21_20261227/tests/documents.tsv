@@ -1,0 +1,171 @@
+mutant	test	document	line	words
+pe_capture_007	test_open_host.test_default_capture_word_by_word	docs/capture.md	20	bit w is set when a default capture writes entry w and cleared when anything writes frame buffer word w
+pe_capture_029	test_open_host.test_capture_prescale_and_pretrigger	-	-	no document says what the chip does here
+pe_core_006	test_open_core.test_timer_units_and_periods	docs/architecture.md	99	The unit restarts at `tset`, `tsetr` and `tpre`
+pe_core_010	test_open_core.test_ticks_of_both_generators	docs/tickgen.md	58	N = `{ra, rb}`, start: the first tick ends N clocks after this edge
+pe_core_024	test_open_core.test_calls_far_memory_and_full_fifo	docs/architecture.md	112	Load or store byte `{p, ra}` of the core's 1 KB shared SRAM
+pe_core_028	test_open_core.test_protocol_block_access_of_both_harts	docs/architecture.md	405	It answers only to its owner, which the host picks: for the other hart its registers read as 0
+pe_core_035	test_open_core.test_calls_far_memory_and_full_fifo	docs/architecture.md	146	the `.nb` forms set Z=1 when the FIFO is empty or full
+pe_core_038	test_open_core.test_launch_mode_of_reset_and_of_core1	docs/architecture.md	126	`.oe`: launches armed afterwards change the enable bit instead of the output bit (open drain)
+pe_core_051	test_open_core.test_calls_far_memory_and_full_fifo	docs/architecture.md	112	Load or store byte `{p, ra}` of the core's 1 KB shared SRAM
+pe_core_053	test_open_core.test_protocol_block_access_of_both_harts	docs/pblock.md	212	Flags: Z = 0 when the access completes (also the blocking form, like `txb`/`rxb`); the
+pe_core_071	test_open_core.test_timer_units_and_periods	docs/architecture.md	123	`imm` is 12 bits (0 to 4095)
+pe_core_076	test_open_core.test_timer_units_and_periods	docs/architecture.md	99	`tpre n` (n = 0 to 7) makes the timer unit 2^n ticks for the hart that runs it
+pe_core_078	test_open_mem.test_host_reads_beside_one_loading_hart	docs/host_read_steal.md	20	With one hart loading in every tick the other hart's edges are free and no steal happens (test).
+pe_core_080	test_open_core.test_timer_units_and_periods	docs/architecture.md	99	The unit restarts at `tset`, `tsetr` and `tpre`
+pe_core_090	test_open_core.test_ticks_of_both_generators	docs/architecture.md	420	A generator counts in every clock while its hart's run bit is set and the hart is not halted
+pe_core_105	test_open_host.test_flags_of_each_hart	docs/debug.md	38	| 13 | | `{z3, c3, z2, c2, z1, c1, z0, c0}` |
+pe_core_109	test_open_core.test_core1_selects_the_reference	docs/architecture.md	126	Reference edge of the launcher: `pin`, `pol` 1 for rising, 0 for falling.
+pe_core_110	test_open_core.test_ticks_of_both_generators	docs/tickgen.md	91	ends at once on the pending tick: the grid stays
+pe_core_111	test_open_core.test_timer_units_and_periods	docs/architecture.md	123	Set the period and the count, and unfreeze the timer
+pe_core_115	test_open_core.test_calls_far_memory_and_full_fifo	docs/architecture.md	111	Jump or call to any of the 1024 words; `ret` returns to a 10-bit address
+pe_core_124	test_open_core.test_open_drain_low_word	-	-	no document says what the chip does here
+pe_core_127	test_open_core.test_half_tick_write_of_a_released_pin	docs/isa3.md	9	| `low.h`, `high.h`, `rel.h` pin | pin set with bit 9 | the write lands one clock later |
+pe_core_139	test_open_core.test_ticks_of_both_generators	docs/tickgen.md	58	N = `{ra, rb}`, start: the first tick ends N clocks after this edge
+pe_core_141	test_open_core.test_open_drain_low_word	docs/debug.md	15	The PC stays where it is, unless the word is `jmp` or `ljmp`.
+pe_core_147	test_open_core.test_launch_mode_of_reset_and_of_core1	docs/architecture.md	323	Without `.oe` a launch changes the output bit.
+pe_dbg_000	test_open_host.test_waiting_injection_is_dropped	docs/debug.md	41	A soft reset drops a waiting step or injection and keeps the breakpoints.
+pe_dbg_008	test_open_host.test_breakpoint_on_the_first_word	docs/debug.md	45	so a breakpoint on a hart's first word holds it
+pe_dbg_014	test_open_host.test_injection_registers	docs/debug.md	35	| 10 | its high byte | the same |
+pe_dbg_024	test_open_host.test_flags_of_each_hart	docs/debug.md	38	| 13 | | `{z3, c3, z2, c2, z1, c1, z0, c0}` |
+pe_dbg_025	test_open_host.test_waiting_injection_is_dropped	docs/debug.md	41	a write of register 9 or 10 drops an injection that still waits
+pe_dly_001	test_open_chip.test_fine_bit_written_by_each_core	docs/dly.md	54	Bit 6 is not kept and reads 0, except in register 0, where it turns the fine USB edges on
+pe_dly_002	test_open_chip.test_fine_bit_written_by_each_core	docs/dly.md	54	Bit 6 is not kept and reads 0, except in register 0, where it turns the fine USB edges on
+pe_dly_005	test_open_poweron.test_delay_lines_and_fifos_after_power_on	docs/dly.md	62	The registers are 0 after reset and after a soft reset (host CTRL bit 2).
+pe_dly_012	test_open_dly.test_busy_input_line_stays_off	docs/dly.md	82	an input line (P0 to P3 in) that changes at least every three clocks is never still for its four clocks
+pe_dly_014	test_open_dly.test_fine_bit_and_order_of_the_settings	docs/dly.md	63	A write that turns a line on takes effect once the line's input has been still for three clocks and `cal` is in range
+pe_dly_016	test_open_dly.test_line_of_a_high_output_turns_on	docs/dly.md	63	A write that turns a line on takes effect once the line's input has been still for three clocks and `cal` is in range
+pe_dly_018	test_open_poweron.test_fine_bit_and_full_fifos_after_soft_reset	docs/dly.md	62	The registers are 0 after reset and after a soft reset (host CTRL bit 2).
+pe_dly_021	test_open_chip.test_fine_bit_written_by_each_core	docs/dly.md	54	Bit 6 is not kept and reads 0, except in register 0, where it turns the fine USB edges on
+pe_dly_026	test_open_chip.test_fine_bit_written_by_each_core	docs/dly.md	54	Bit 6 is not kept and reads 0, except in register 0, where it turns the fine USB edges on
+pe_dly_038	test_open_dly.test_fine_bit_and_order_of_the_settings	docs/dly.md	54	where it turns the fine USB edges on: while it is set and USB is selected
+pe_fifo_013	test_open_poweron.test_fine_bit_and_full_fifos_after_soft_reset	docs/architecture.md	149	the launcher and its reference pin, the host and peer FIFOs
+pe_frule_001	test_open_frule.test_rules_after_a_soft_reset	docs/pblock.md	637	It matches when all `len` bytes arrived and
+pe_frule_010	test_open_frule.test_rules_after_the_end_of_a_frame	docs/pblock.md	637	It matches when all `len` bytes arrived and
+pe_frule_016	test_open_frule.test_rules_after_a_soft_reset	docs/pblock.md	637	It matches when all `len` bytes arrived and
+pe_frule_022	test_open_frule.test_rules_after_a_soft_reset	docs/pblock.md	638	each equals its value, or, with `ones`, each has all its masked bits at 1 (the whole run, not
+pe_frule_026	test_open_frule.test_rules_after_power_on	docs/pblock.md	638	each equals its value, or, with `ones`, each has all its masked bits at 1 (the whole run, not
+pe_frule_039	test_open_poweron.test_protocol_block_registers_after_power_on	docs/pblock.md	113	bits 3..0 are the frame rules' hits (a write cannot change them, and LMOD bits 3..0 cannot be read back) | 0 |
+pe_frule_043	test_open_frule.test_rules_after_the_end_of_a_frame	docs/pblock.md	637	It matches when all `len` bytes arrived and
+pe_frule_055	test_open_frule.test_rules_after_power_on	docs/pblock.md	637	It matches when all `len` bytes arrived and
+pe_frule_059	test_open_frule.test_rules_after_the_end_of_a_frame	docs/pblock.md	638	each equals its value, or, with `ones`, each has all its masked bits at 1 (the whole run, not
+pe_frule_071	test_open_frule.test_rules_after_power_on	docs/pblock.md	640	ended before the line's last byte. A firing line with `drop` holds `f_drop` from the clock
+pe_hart_regs_014	test_open_regs.test_return_address_after_power_on	-	-	no document says what the chip does here
+pe_hostif_001	test_open_host.test_dummy_bytes_and_start_address	docs/architecture.md	231	DATA_RD of core 0, core 1: address, one dummy byte (answered `0x00`), then bytes as DATA_R
+pe_hostif_003	test_open_second_reset.test_capture_settings_after_a_second_reset	docs/architecture.md	77	Reset: `rst_n` low resets every flip-flop at once, with or without a clock
+pe_hostif_018	test_open_host.test_pc_bits_in_status	-	-	no document says what the chip does here
+pe_hostif_023	test_open_second_reset.test_capture_settings_after_a_second_reset	docs/architecture.md	77	Reset: `rst_n` low resets every flip-flop at once, with or without a clock
+pe_hostif_025	test_open_mem.test_host_reads_beside_one_loading_hart	docs/host_read_steal.md	20	With one hart loading in every tick the other hart's edges are free and no steal happens (test).
+pe_hostif_031	test_open_frame.test_firmware_arm_after_a_host_cancel	docs/architecture.md	242	RX_ARM: bit 0 = 1 arms the receiver for one frame
+pe_hostif_042	test_open_mem.test_host_reads_beside_one_loading_hart	docs/host_read_steal.md	20	With one hart loading in every tick the other hart's edges are free and no steal happens (test).
+pe_hostif_057	test_open_frame.test_arm_after_cancel_and_long_length	docs/architecture.md	243	RX_STATUS: `{receiving, done, fcs ok, 0, 0, len[10:8]}`, `len[7:0]`, repeating.
+pe_hostif_061	test_open_frame.test_longest_frame_is_sent_once	docs/architecture.md	240	FRAME_TX: length in bytes after the SFD (max 128; a larger value is ignored and nothing is sent), starts sending
+pe_hostif_062	test_open_frame.test_arm_after_cancel_and_long_length	docs/architecture.md	243	RX_STATUS: `{receiving, done, fcs ok, 0, 0, len[10:8]}`, `len[7:0]`, repeating.
+pe_hostif_063	test_open_host.test_capture_as_reset_leaves_it	docs/capture.md	58	| any watched change (default) | `0x00` | - | `0x00` |
+pe_hostif_070	test_open_host.test_capture_prescale_and_pretrigger	docs/capture.md	41	A tick is 2^n clocks (`prescale` n = 0 to 15
+pe_hostif_071	test_open_second_reset.test_trigger_value_after_a_second_reset	docs/architecture.md	77	Reset: `rst_n` low resets every flip-flop at once, with or without a clock
+pe_hostif_078	test_open_frame.test_longest_frame_is_sent_once	docs/architecture.md	240	FRAME_TX: length in bytes after the SFD (max 128; a larger value is ignored and nothing is sent), starts sending
+pe_hostif_091	test_open_host.test_pc_bits_in_status	docs/architecture.md	228	`{0 x2, steal, wdrop, pc1[9], pc0[9], pc1[8], pc0[8]}`
+pe_hostif_110	test_open_host.test_deep_capture_count_and_address	docs/capture.md	79	7: `{triggered, deep, 0 x4, count[9:8]}`, 8: `count[7:0]`
+pe_hostif_115	test_open_second_reset.test_capture_settings_after_a_second_reset	docs/architecture.md	77	Reset: `rst_n` low resets every flip-flop at once, with or without a clock
+pe_hostif_117	test_open_poweron.test_host_clock_high_at_the_end_of_reset	-	-	no document says what the chip does here
+pe_hostif_121	test_open_wand.test_other_commands_keep_the_flags	docs/architecture.md	353	every byte it clocks after the command carries the eight flags and clears them in the clock they are loaded into the send register
+pe_mbist_007	test_open_mbist.test_host_read_after_a_self_test_reads_the_memory	docs/mbist.md	433	a word the host had read ahead before the test reads 0 after it
+pe_mbist_011	test_open_mbist.test_five_backgrounds_while_the_data_memory_is_read	docs/mbist.md	74	| 8, 9, 10 | clocks of the run, from the start to `done` (18 bits) |
+pe_mbist_031	test_open_fault.test_count_of_many_failing_reads	docs/mbist.md	69	| 1, 2 | failing reads, saturating at 0xFFFF (high byte first) |
+pe_mbist_040	test_open_mbist.test_every_macro_passes_and_works_afterwards	docs/mbist.md	101	compared here), `exit` (`A_BIST_EN` cleared, functional port still held), then `done`. A run
+pe_pad_002	test_open_regs.test_pad_rule_after_half_clock_edges	docs/dual_role.md	46	no pad changes both bits at one edge where the state in between would be low:
+pe_pblock_015	test_open_poweron.test_protocol_block_registers_after_soft_reset	docs/pblock.md	49	| `clear` | 1 | soft reset: every register to its reset value, FIFOs empty, pins released |
+pe_pblock_031	test_open_edge.test_valid_lane_opens_and_closes_frames	docs/pblock.md	1325	The sync ends only at a bit with the lane at 1, and after a frame that a rule's
+pe_pblock_037	test_open_edge.test_emode2_nrzi_after_a_two_lane_word	docs/pblock.md	1350	In EDGE emode 2 the unit takes one bit at each middle edge: the level after it.
+pe_pblock_058	test_open_edge.test_resync_with_a_large_fraction_base	docs/pblock.md	1247	settings: `DIVI` half clocks (0 = 256, 1 = 2) plus the `DIVK`/`DIVM` fraction carry, counted on
+pe_pblock_073	test_open_edge.test_middle_edges_at_every_limit	docs/pblock.md	107	emode 2: the least half clocks from one middle edge to the next
+pe_pblock_090	test_open_line.test_fast_start_and_the_free_line	docs/pblock.md	1119	the start, with `lead1` the lanes are enabled one clock after it (OE one clock, first K two
+pe_pblock_111	test_open_second_reset.test_protocol_block_registers_after_a_second_reset	docs/pblock.md	106	emode 2: alternating bits before the sync ends) | 0 |
+pe_pblock_124	test_open_edge.test_middle_edges_at_every_limit	docs/pblock.md	109	emode 2: half clocks without an edge that end the frame
+pe_pblock_125	test_open_edge.test_lane_event_ends_the_frame_only_with_eend	docs/pblock.md	105	`eend` (the frame rules' lane event with `report` ends the frame in its own clock
+pe_pblock_136	test_open_line.test_receive_buffer_word_by_word	docs/pblock.md	118	`rbw` (the receive writer of line mode writes every byte in its clock
+pe_pblock_149	test_open_poweron.test_line_settings_after_soft_reset	docs/pblock.md	768	`clear` = the chip's soft reset: registers 0, FIFOs empty, pins released.
+pe_pblock_164	test_open_regs.test_push_right_after_a_soft_reset_is_kept	docs/pblock.md	92	| 16 | `TXD` | w | push `wdata` as a full-duplex entry: driven and received; stalls while full |
+pe_pblock_172	test_open_edge.test_resync_with_a_large_fraction_base	docs/pblock.md	97	`lost` (read-back saw 0 for a sent 1)
+pe_pblock_176	test_open_edge.test_valid_lane_opens_and_closes_frames	docs/pblock.md	1326	rearm ended, not before the lane has been 0 for two bits.
+pe_pblock_193	test_open_poweron.test_protocol_block_registers_after_power_on	docs/pblock.md	126	gives `{0, rx count[4], tx count[1:0], rx count[3:0]}`
+pe_pblock_204	test_open_line.test_msb_first_and_two_lanes	docs/pblock.md	242	A TX entry is 1 to 8 bits on 1, 2 or 4 lanes. MSB first sends bit n-1 first and puts the
+pe_pblock_219	test_open_line.test_quiet_event_at_the_longest_count	docs/pblock.md	118	`qevt` (in the clock the quiet count reaches `QIET` with the watched source at 0
+pe_pblock_225	test_open_line.test_lane_pair_flags	docs/pblock.md	1470	It is not silent: `SLNK` bit 4 (`pdbl`, sticky, write 1 to clear) is set, so the firmware can
+pe_pblock_226	test_open_line.test_residue_setting_is_zero_after_power_on	src/pe_pblock.v	59	// Every line setting is 0 after reset and soft reset, and then the unit is the shift unit
+pe_pblock_249	test_open_line.test_msb_first_and_two_lanes	docs/architecture.md	428	`txframe rs` sends `rs` bytes (waiting while a frame is being sent
+pe_pblock_262	test_open_line.test_msb_first_and_two_lanes	docs/architecture.md	428	`txframe rs` sends `rs` bytes (waiting while a frame is being sent
+pe_pblock_279	test_open_edge.test_edge_sums_scaled_and_long	docs/pblock.md	106	the sum of the intervals from the first edge to the n-th edge after it, 0 = 32, in half clocks shifted right by `scale`
+pe_pblock_289	test_open_regs.test_flags_clear_one_at_a_time	docs/pblock.md	97	`serr` (wrong stuff bit); write 1 to clear | 0 |
+pe_pblock_308	test_open_line.test_msb_first_and_two_lanes	docs/pblock.md	1311	- `llan` (bit 7): the line-mode feeder's prefix, buffer and CRC entries go out on `CTRL.lanes`
+pe_pblock_349	test_open_edge.test_edge_sums_scaled_and_long	docs/pblock.md	106	the sum of the intervals from the first edge to the n-th edge after it, 0 = 32, in half clocks shifted right by `scale`
+pe_pblock_375	test_open_edge.test_valid_lane_is_sampled_with_the_bit	docs/pblock.md	1321	- `vln` (bit 4): lane rxp + 2, sampled with each bit, is the frame-valid lane. A bit is data
+pe_pblock_441	test_open_select.test_receive_entry_after_a_select_pulse	-	-	no document says what the chip does here
+pe_pblock_442	test_open_line.test_crc_skip_of_eight_bytes	src/pe_pblock.v	55	the next bit on the line). It takes the buffer bytes after crc_skip bytes
+pe_pblock_454	test_open_edge.test_valid_lane_opens_and_closes_frames	docs/pblock.md	1326	rearm ended, not before the lane has been 0 for two bits.
+pe_pblock_464	test_open_line.test_tail2_between_and_in_frames	docs/pblock.md	121	a write while a frame is fed is not taken and sets `cfg_late`, like the line settings.
+pe_pblock_488	test_open_line.test_quiet_event_at_the_longest_count	docs/pblock.md	118	`qevt` (in the clock the quiet count reaches `QIET` with the watched source at 0
+pe_pblock_491	test_open_regs.test_tail_word_is_no_repeat	docs/pblock.md	91	a word equal to the last unread one adds a repeat to that entry
+pe_pblock_494	test_open_edge.test_emode2_nrzi_after_a_two_lane_word	docs/pblock.md	97	`lost` (read-back saw 0 for a sent 1)
+pe_pblock_506	test_open_line.test_fast_start_and_the_free_line	docs/pblock.md	1123	up to the old amount. The frame itself is the same bit for bit
+pe_pblock_531	test_open_edge.test_emode2_nrzi_after_a_two_lane_word	docs/pblock.md	1357	reference and the stuffing run but are not data.
+pe_pblock_551	test_open_line.test_fast_start_and_the_free_line	docs/pblock.md	1123	up to the old amount. The frame itself is the same bit for bit
+pe_pblock_557	test_open_line.test_lane_pair_flags	docs/pblock.md	97	`lost` (read-back saw 0 for a sent 1)
+pe_pblock_572	test_open_line.test_fast_start_and_the_free_line	docs/pblock.md	1119	the start, with `lead1` the lanes are enabled one clock after it (OE one clock, first K two
+pe_pblock_576	test_open_poweron.test_protocol_block_registers_after_power_on	docs/pblock.md	81	`ckoe` (drive the clock pin, master modes), `ckp[2:0]` | 0 |
+pe_pblock_580	test_open_line.test_batch_read_of_an_empty_fifo	-	-	no document says what the chip does here
+pe_pblock_584	test_open_second_reset.test_protocol_block_registers_after_a_second_reset	docs/pblock.md	118	a pair whose lanes may change alternately; not the same bit as `SLNK` bit 4 `pdbl` of page 2), mask bits 11..8 | 0 |
+pe_pblock_591	test_open_tail.test_two_frames_with_a_tail	docs/pblock.md	1155	- Line setting 14 `TAIL` {on, raw entry bits 6..0}: after the frame's last entry (the last CRC
+pe_pel_002	test_open_pel.test_launch_after_a_pause_to_the_clock	docs/architecture.md	317	An interval more than 7 clocks too long is a pause: the edge that ends it re-anchors the phase and keeps the period, so the lock returns at that edge.
+pe_pel_004	test_open_pel.test_launch_with_the_longest_period	docs/architecture.md	317	keeps a period estimate `per` (15.8 fixed point, 8 to 32767 clocks)
+pe_pel_027	test_open_pel.test_launch_after_lock_and_after_pauses	docs/architecture.md	317	An interval more than 7 clocks too long is a pause: the edge that ends it re-anchors the phase and keeps the period, so the lock returns at that edge.
+pe_pel_030	test_open_pel.test_launch_after_lock_and_after_pauses	docs/architecture.md	317	An interval more than 7 clocks too long is a pause: the edge that ends it re-anchors the phase and keeps the period, so the lock returns at that edge.
+pe_pulse_015	test_open_regs.test_pulse_and_frame_rule_registers_read_back	docs/pblock.md	1038	| 1 | PER1 | [7:0] | P[15:8] |
+pe_shm_000	test_open_mbist.test_host_read_during_a_self_test_shows_the_word_before	-	-	no document says what the chip does here
+pe_shm_004	test_open_frame.test_longest_frame_is_sent_once	docs/architecture.md	240	FRAME_TX: length in bytes after the SFD (max 128; a larger value is ignored and nothing is sent), starts sending
+pe_shm_029	test_open_frame.test_longest_frame_is_sent_once	docs/architecture.md	240	FRAME_TX: length in bytes after the SFD (max 128; a larger value is ignored and nothing is sent), starts sending
+pe_shm_037	test_open_frame.test_longest_frame_is_sent_once	docs/architecture.md	240	FRAME_TX: length in bytes after the SFD (max 128; a larger value is ignored and nothing is sent), starts sending
+pe_shm_041	test_open_mem.test_sending_beside_one_busy_hart	docs/architecture.md	289	The Protocol Block reads the frame through a cache of four words and write it through a queue of four words, filled and drained at free edges.
+pe_shm_060	test_open_mem.test_sending_beside_one_busy_hart	docs/architecture.md	289	The Protocol Block reads the frame through a cache of four words and write it through a queue of four words, filled and drained at free edges.
+pe_shm_069	test_open_frame.test_longest_frame_is_sent_once	docs/architecture.md	240	FRAME_TX: length in bytes after the SFD (max 128; a larger value is ignored and nothing is sent), starts sending
+pe_shm_077	test_open_known_state.test_hundred_bytes_of_a_full_buffer	docs/architecture.md	240	FRAME_TX: length in bytes after the SFD (max 128; a larger value is ignored and nothing is sent), starts sending
+pe_sym_001	test_open_sym.test_class_units_are_no_fill	docs/pblock.md	1587	class N (the queue, one symbol each); fill only when none has one.
+pe_sym_003	test_open_sym.test_parity_error_drops_the_held_symbol	docs/pblock.md	1579	A parity error discards the held symbol, gives `sy_err` and stops
+pe_sym_007	test_open_sym.test_transmitter_off_empties_the_classes	docs/pblock.md	1610	the clock after `tx_on` is 0 empty H, M and a due second symbol
+pe_sym_032	test_open_sym.test_layer_registers_read_back	docs/pblock.md	1599	| 0x04 | LENB | rw | {LEN[3], LEN[2]} |
+pe_sym_080	test_open_sym.test_class_units_are_no_fill	docs/pblock.md	1587	class N (the queue, one symbol each); fill only when none has one.
+pe_sym_090	test_open_sym.test_layer_registers_read_back	docs/pblock.md	1600	| 0x05 | TQL | rw | low 8 bits of the next queue value |
+pe_sym_118	test_open_sym.test_queue_write_in_the_clock_of_a_load	docs/pblock.md	1601	queue {x_wd[1:0], TQL} (not taken when full or tx_on is 0: STAT bit 5)
+pe_sym_124	test_open_sym.test_class_units_are_no_fill	docs/pblock.md	1609	{x_wd[1:0], TUL} into class cls (1 H, 2 M)
+pe_tickgen_007	test_open_pel.test_tick_fraction_of_twelve_bits	docs/tickgen.md	25	65,535 clocks, down to 763 Hz; N = 0 stops), k and M 12 bits
+project_008	test_open_chip.test_both_cores_read_the_period_and_the_lines	docs/architecture.md	337	`pelper rd, frac`, `pelper rd, int` and `pelper rd, hi` read `per[7:0]`, `per[15:8]` and `{0, per[22:16]}` in one tick, on both cores
+project_010	test_open_core.test_launch_mode_of_reset_and_of_core1	docs/architecture.md	125	Launch: change `pin` to `val` at the next predicted reference edge plus `off` clocks
+project_013	test_open_mem.test_word_in_the_buffer_needs_no_slot	docs/host_read_steal.md	11	a host read of a word held in that buffer (`p_hit`) needs no access
+project_014	test_open_mbist.test_self_test_of_the_capture_memory_with_known_contents	docs/mbist.md	416	- The contents of the tested macro are gone. March with the solid background leaves 0x0000
+project_023	test_open_mem.test_steal_flag_rises_and_stays	docs/host_read_steal.md	20	With both harts loading in every tick there is no free edge and the host takes one (test).
+project_027	test_open_host.test_default_capture_word_by_word	docs/capture.md	20	bit w is set when a default capture writes entry w and cleared when anything writes frame buffer word w
+project_029	test_open_chip.test_both_cores_read_the_period_and_the_lines	docs/dly.md	72	| `dlyr.cal rd` | `1111 0 ddd 0100 1 000` | `rd` = `{in range, 0, cal[5:0]}`
+project_035	test_open_known_state.test_data_memory_is_read_during_another_self_test	docs/architecture.md	230	DATA_R reads at any time (0 at the frame buffer addresses)
+project_039	test_open_mbist.test_self_test_of_memories_with_known_contents	docs/mbist.md	416	- The contents of the tested macro are gone. March with the solid background leaves 0x0000
+project_040	test_open_frame.test_arm_after_cancel_and_long_length	docs/architecture.md	242	RX_ARM: bit 0 = 1 arms the receiver for one frame
+project_041	test_open_frame.test_arm_after_cancel_and_long_length	docs/architecture.md	243	RX_STATUS: `{receiving, done, fcs ok, 0, 0, len[10:8]}`, `len[7:0]`, repeating.
+project_042	test_open_mem.test_host_reads_beside_one_loading_hart	docs/host_read_steal.md	20	With one hart loading in every tick the other hart's edges are free and no steal happens (test).
+project_045	test_open_mbist.test_self_test_of_memories_with_known_contents	docs/mbist.md	416	- The contents of the tested macro are gone. March with the solid background leaves 0x0000
+project_047	test_open_frame.test_arm_after_cancel_and_long_length	docs/architecture.md	243	RX_STATUS: `{receiving, done, fcs ok, 0, 0, len[10:8]}`, `len[7:0]`, repeating.
+project_049	test_open_known_state.test_data_memory_is_read_during_another_self_test	docs/architecture.md	230	DATA_R reads at any time (0 at the frame buffer addresses)
+project_050	test_open_mbist.test_self_test_of_memories_with_known_contents	docs/mbist.md	416	- The contents of the tested macro are gone. March with the solid background leaves 0x0000
+project_055	test_open_mbist.test_every_macro_passes_and_works_afterwards	docs/mbist.md	68	| 0 | `{busy, done, fail, alg, allbg, mac[2:0]}` |
+project_060	test_open_mem.test_load_that_waits_keeps_its_address	docs/architecture.md	287	A hart refused at its edge waits one tick like any stall (only its timer moves)
+project_075	test_open_core.test_core1_finds_an_idle_empty_receiver	docs/pblock.md	890	(`rxwait` sets Z, `rxbytes` writes 0)
+project_076	test_open_mem.test_load_that_waits_keeps_its_address	docs/architecture.md	287	A hart refused at its edge waits one tick like any stall (only its timer moves)
+project_079	test_open_mbist.test_self_test_of_the_capture_memory_with_known_contents	docs/mbist.md	416	- The contents of the tested macro are gone. March with the solid background leaves 0x0000
+project_083	test_open_chip.test_fine_bit_written_by_each_core	docs/dly.md	71	| `dlyr rd, sel` | `1111 0 ddd 0000 1 ccc` | `rd` = register `sel` |
+project_084	test_open_frame.test_arm_after_cancel_and_long_length	docs/architecture.md	242	RX_ARM: bit 0 = 1 arms the receiver for one frame
+project_085	test_open_frame.test_arm_after_cancel_and_long_length	docs/architecture.md	243	RX_STATUS: `{receiving, done, fcs ok, 0, 0, len[10:8]}`, `len[7:0]`, repeating.
+project_089	test_open_mbist.test_self_test_of_memories_with_known_contents	docs/mbist.md	416	- The contents of the tested macro are gone. March with the solid background leaves 0x0000
+project_091	test_open_mbist.test_every_macro_passes_and_works_afterwards	docs/mbist.md	68	| 0 | `{busy, done, fail, alg, allbg, mac[2:0]}` |
+project_092	test_open_mbist.test_self_test_of_memories_with_known_contents	docs/mbist.md	416	- The contents of the tested macro are gone. March with the solid background leaves 0x0000
+project_093	test_open_chip.test_both_cores_read_the_period_and_the_lines	docs/architecture.md	337	`pelper rd, frac`, `pelper rd, int` and `pelper rd, hi` read `per[7:0]`, `per[15:8]` and `{0, per[22:16]}` in one tick, on both cores
+project_095	test_open_mbist.test_self_test_of_memories_with_known_contents	docs/mbist.md	416	- The contents of the tested macro are gone. March with the solid background leaves 0x0000
+project_097	test_open_chip.test_fifo_full_flag_of_each_core	docs/architecture.md	227	PROG_W, PROG_R, DATA_W, DATA_R, FIFO_W, FIFO_R of core 1, as `0x10` to `0x13`, `0x20`, `0x21`

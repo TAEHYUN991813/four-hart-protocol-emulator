@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-# 브라우저 시연 두 쪽(docs/demo/index.html, program.html)을 만드는 도구: 칩 모형, 프로그램, 상대, 화면을 쪽마다 파일 하나로 묶음
-"""Build the two pages of docs/demo: each is one file that runs in a browser, without a server and without a network.
+# 브라우저 시연 세 쪽(docs/demo/index.html, program.html, protocols.html)을 만드는 도구: 칩 모형, 프로그램, 상대, 화면을 쪽마다 파일 하나로 묶음
+"""Build the three pages of docs/demo: each is one file that runs in a browser, without a server and without a network.
 
   python3 tools/build_demo.py             needs yosys (made with 0.69), about 15 s
   python3 tools/build_demo.py --check     builds them again and compares them with the files in the repository
 
-In both pages:
+In all three pages:
   src/, macro/              the chip, translated by tools/rtl2js.py
 
 docs/demo/index.html, hide two numbers from the chip:
@@ -21,7 +21,14 @@ docs/demo/program.html, change the program:
   docs/demo/src/program/bench.js             all that is outside the chip: clock, wires, the computer, four devices
   docs/demo/src/program/programs.js          the five programs and the changes to try
 
-The same without a browser (needs node): node docs/demo/src/test.js and node docs/demo/src/program/test.js.
+docs/demo/protocols.html, see the protocols that sigrok reads from the pins:
+  docs/demo/src/protocols/page.html, page.js   the text, the style, the drawings
+  docs/demo/src/protocols/catalog.js           the list: name, pins, program, test, how sigrok is called
+  docs/demo/src/protocols/recordings.js        the recorded inputs and outputs, and what sigrok read (record.sh, make.js)
+  docs/demo/src/protocols/play.js              one run: the recorded inputs go into the chip, its outputs are compared
+
+The same without a browser (needs node): node docs/demo/src/test.js, node docs/demo/src/program/test.js and
+node docs/demo/src/protocols/test.js.
 """
 import argparse
 import base64
@@ -40,6 +47,7 @@ PROGRAM = "fpga/zcu104_demo/pel_auto/spi_device_pel_auto2.pe"
 FIGURE = "docs/fig/fig_known_answer.png"
 OUT = "docs/demo/index.html"
 OUT2 = "docs/demo/program.html"
+OUT3 = "docs/demo/protocols.html"
 
 
 def read(path):
@@ -60,7 +68,7 @@ def bundle(path, scripts):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Build the two pages of docs/demo.")
+    ap = argparse.ArgumentParser(description="Build the three pages of docs/demo.")
     ap.add_argument("--yosys", default="yosys")
     ap.add_argument("--check", action="store_true", help="compare with the files in the repository, write nothing")
     a = ap.parse_args()
@@ -75,6 +83,8 @@ def main():
     })}
     pages[OUT2] = bundle("docs/demo/src/program/page.html", {
         "chip.js": chip, **{n: read("docs/demo/src/program/" + n) for n in ("asm.js", "bench.js", "programs.js", "page.js")}})
+    pages[OUT3] = bundle("docs/demo/src/protocols/page.html", {
+        "chip.js": chip, **{n: read("docs/demo/src/protocols/" + n) for n in ("catalog.js", "recordings.js", "play.js", "page.js")}})
     bad = 0
     for path, page in pages.items():
         out = os.path.join(ROOT, path)

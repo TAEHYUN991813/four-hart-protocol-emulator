@@ -1,0 +1,52 @@
+diff -ru base/src/pe_core.v ctl_ovl/src/pe_core.v
+--- base/src/pe_core.v	2026-12-27 00:53:39.000000000 +0900
++++ ctl_ovl/src/pe_core.v	2026-12-27 02:14:27.202424164 +0900
+@@ -981,7 +981,7 @@
+       else outB_n[pel_fire_pin] = pel_fire_val;
+     end
+     // v2 C1: an open-drain launch moves the enable bit instead (1 pulls, 0 releases)
+-    if (pel_fire && pel_fire_oe) begin
++    if (pel_fire && pel_fire_oe && run != 2'd0) begin
+       if (pel_fire_hart == slot) oeA_n[pel_fire_pin] = pel_fire_val;
+       else oeB_n[pel_fire_pin] = pel_fire_val;
+     end
+diff -ru base/src/pe_pel.v ctl_ovl/src/pe_pel.v
+--- base/src/pe_pel.v	2026-12-27 00:53:39.000000000 +0900
++++ ctl_ovl/src/pe_pel.v	2026-12-27 02:14:27.202424164 +0900
+@@ -125,7 +125,7 @@
+       locked <= 1'b0; pend <= 1'b0; fire <= 1'b0; err <= 1'b0;
+     end else if (soft_rst) begin
+       seen <= 1'b0; per_v <= 1'b0; age <= 5'd0; gap_q <= 1'b0; stale_q <= 1'b0;
+-      locked <= 1'b0; pend <= 1'b0; fire <= 1'b0; err <= 1'b0;
++      locked <= 1'b0; err <= 1'b0; fire <= hit; if (hit) pend <= 1'b0;
+     end else begin
+       fire    <= hit;
+       err     <= err | err_set;
+@@ -165,8 +165,9 @@
+       prev_pin <= cur;
+       tsl      <= edge_hit ? 16'd1 : (tsl[15] ? tsl : tsl + 16'd1);
+       rem      <= arm_acc ? diff : (rem - 17'sd1);
++      fire_oe  <= arm_oe;
+       if (arm_acc) begin
+-        fire_hart <= arm_hart; fire_pin <= arm_pin; fire_val <= arm_val; fire_oe <= arm_oe;
++        fire_hart <= arm_hart; fire_pin <= arm_pin; fire_val <= arm_val;
+       end
+       if (edge_hit) begin
+         if (e_init || e_reinit) begin
+diff -ru base/src/project.v ctl_ovl/src/project.v
+--- base/src/project.v	2026-12-27 00:53:39.000000000 +0900
++++ ctl_ovl/src/project.v	2026-12-27 02:15:05.223001353 +0900
+@@ -265,11 +265,12 @@
+   // 2 the integer part mod 256, 3 its upper 7 bits. sel 0 and 4 to 7 read the calibration
+   // value, as before. The estimate changes at a reference edge only, all bits in one clock.
+   wire [7:0]  dly_rd0, dly_rd1;     // read data of u_dly
++  reg  [22:0] per_late; always @(posedge clk) per_late <= pel_period;   // planted fault 4
+   wire        dly_per0 = dly_rcal0 && !dly_sel0[2] && dly_sel0[1:0] != 2'd0;
+   wire        dly_per1 = dly_rcal1 && !dly_sel1[2] && dly_sel1[1:0] != 2'd0;
+   assign dly_rdata0 = !dly_per0    ? dly_rd0 :
+                       !dly_sel0[1] ? pel_period[7:0] :
+-                      !dly_sel0[0] ? pel_period[15:8] : {1'b0, pel_period[22:16]};
++                      !dly_sel0[0] ? per_late[15:8] : {1'b0, pel_period[22:16]};
+   assign dly_rdata1 = !dly_per1    ? dly_rd1 :
+                       !dly_sel1[1] ? pel_period[7:0] :
+                       !dly_sel1[0] ? pel_period[15:8] : {1'b0, pel_period[22:16]};

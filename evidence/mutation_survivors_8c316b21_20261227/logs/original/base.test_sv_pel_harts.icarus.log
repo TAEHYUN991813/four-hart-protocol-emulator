@@ -1,0 +1,42 @@
+rm -f results.xml
+"make" -f Makefile results.xml
+make[1]: 디렉터리 '/dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test' 들어감
+mkdir -p sim_build/rtl
+/usr/bin/iverilog -o sim_build/rtl/sim.vvp -s tb -g2012 -DFUNCTIONAL -DNODUMP -I/dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test/../src -f sim_build/rtl/cmds.f  /dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test/../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test/../macro/RM_IHPSG13_1P_1024x16_c2_bm_bist/RM_IHPSG13_1P_1024x16_c2_bm_bist.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test/../src/project.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test/../src/pe_core.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test/../src/pe_pad.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test/../src/pe_tickgen.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test/../src/pe_hart_regs.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test/../src/pe_ffmem.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test/../src/pe_rf.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test/../src/pe_shm.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test/../src/pe_progmem.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test/../src/pe_progmem1k.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test/../src/pe_fifo.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test/../src/pe_capture.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test/../src/pe_hostif.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test/../src/pe_pel.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test/../src/pe_dly.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test/../src/pe_dbg.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test/../src/pe_mbist.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test/../src/pe_mbist_col.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test/../src/pe_pblock.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test/../src/pe_pulse.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test/../src/pe_frule.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test/../src/pe_sym.v /dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test/tb.v
+rm -f results.xml
+COCOTB_TEST_MODULES=test_sv_pel_harts COCOTB_TESTCASE= COCOTB_TEST_FILTER= COCOTB_TOPLEVEL=tb TOPLEVEL_LANG=verilog \
+         /usr/bin/vvp -M /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb/libs -m libcocotbvpi_icarus   sim_build/rtl/sim.vvp -fst   
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.10.14 interpreter at /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 11.0 (stable)
+     0.00ns WARNING  gpi                                vpi_iterate returned NULL for type vpiInstance for object NULL
+     0.00ns INFO     cocotb                             Seeding Python random module with 1798305449
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /mnt/ext/60_CONTEST_WORK/62_JANE_STREET_ASIC_20261102/07_WT/static_k/.venv3p/lib/python3.10/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_sv_pel_harts.test_launch_enable_each_hart (1/2)
+  5180.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=020dd58c3138c72b words=28 defines=0
+  5180.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=fde99b1e5af87b9f words=28 defines=0
+305980.00ns WARNING  py.warnings                        /dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test/test_sv_pel_harts.py:88: DeprecationWarning: Use `signal.value_change` instead.
+                                                          await Edge(b.line(p))
+456166.61ns INFO     cocotb.tb                          SV PEL enable: hart 0 on P4: 12 changes of the line (expected 12), levels right True, launches 6, off the P2 rise + offset []
+456166.61ns INFO     cocotb.tb                          SV PEL enable: hart 1 on P5: 12 changes of the line (expected 12), levels right True, launches 6, off the P2 rise + offset []
+456166.61ns INFO     cocotb.tb                          SV PEL enable: hart 2 on P6: 12 changes of the line (expected 12), levels right True, launches 6, off the P2 rise + offset []
+456166.61ns INFO     cocotb.tb                          SV PEL enable: hart 3 on P7: 12 changes of the line (expected 12), levels right True, launches 6, off the P2 rise + offset []
+480780.00ns INFO     cocotb.regression                  test_sv_pel_harts.test_launch_enable_each_hart passed
+480780.00ns INFO     cocotb.regression                  running test_sv_pel_harts.test_launch_output_each_hart (2/2)
+485980.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=019def03672e4e10 words=26 defines=0
+485980.00ns INFO     cocotb.peasm                       FWLOAD name=test text sha256=e5bcca413a170506 words=26 defines=0
+917766.61ns INFO     cocotb.tb                          SV PEL output: hart 0 on P4: 12 changes of the line (expected 12), levels right True, launches 6, off the P2 rise + offset []
+917766.61ns INFO     cocotb.tb                          SV PEL output: hart 1 on P5: 12 changes of the line (expected 12), levels right True, launches 6, off the P2 rise + offset []
+917766.61ns INFO     cocotb.tb                          SV PEL output: hart 2 on P6: 12 changes of the line (expected 12), levels right True, launches 6, off the P2 rise + offset []
+917766.61ns INFO     cocotb.tb                          SV PEL output: hart 3 on P7: 12 changes of the line (expected 12), levels right True, launches 6, off the P2 rise + offset []
+942380.00ns INFO     cocotb.regression                  test_sv_pel_harts.test_launch_output_each_hart passed
+942380.00ns INFO     cocotb.regression                  ********************************************************************************************************
+                                                        ** TEST                                            STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ********************************************************************************************************
+                                                        ** test_sv_pel_harts.test_launch_enable_each_hart   PASS      480780.00           5.86      82065.17  **
+                                                        ** test_sv_pel_harts.test_launch_output_each_hart   PASS      461600.00           5.80      79552.58  **
+                                                        ********************************************************************************************************
+                                                        ** TESTS=2 PASS=2 FAIL=0 SKIP=0                               942380.00          11.67      80782.59  **
+                                                        ********************************************************************************************************
+make[1]: 디렉터리 '/dev/shm/jane_tmp/surv/rs/run/base.test_sv_pel_harts.icarus/test' 나감

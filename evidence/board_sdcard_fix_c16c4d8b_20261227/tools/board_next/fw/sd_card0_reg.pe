@@ -1,0 +1,1108 @@
+; SD 카드(SPI 모드)로 행동하면서, 바뀌지 않은 호스트가 응답을 읽는 순간의 두 끝을 512 바이트 블록의 CRC16 재요청으로 찾는 펌웨어 (코어 0)
+; An SD card in SPI mode (SD Physical Layer Simplified Specification, chapter 7) for a host that nobody has changed, and a search
+; for the moment at which this host reads. The volume (FAT16, 4 MB, write protected) comes from core 1 (sd_card1.pe).
+; Pins: P0 = MOSI, P1 = MISO, P2 = SCK, P3 = CS_N. SPI mode 0, MSB first. Start hart 0 at 0 and hart 1 at the label hart1.
+;
+; The search: in some blocks of DATA.BIN every change of MISO inside the 512 bytes comes d clocks (20 ns) after a fall of SCK
+; (d < 0: before it). Token, CRC and all other answers come at the ordinary moment. A host that reads such a block wrong finds a
+; wrong CRC16, stops with CMD12 and asks again, and gets the repeat the ordinary way. A host that reads it right asks for the
+; status with CMD13. So the next command tells whether d was inside the window of the host.
+;
+; For the PC behind the chip:
+;   0x00  MODE  (DATA_W before the start) 0: one search after the other, 1: one search, then every block of DATA.BIN in the middle of
+;               the window, 2: no search, 3: no search, and sector 100 goes out once with a wrong CRC16
+;   0x13  STATE 0 before the first search or between two, 1 searching, 3 in the middle, 4 no window (the first place was wrong twice),
+;               5 the host did not ask again for a wrong block, 0x16 0x26 0x36 no end up to the last place (early, late, both).
+;               In states 4 and up nothing is launched any more, until the clock of the host changes (5: never again)
+;   0x14  A, B  first and last d of the last search that the host reads right, signed, clocks of 20 ns
+;   0x16  T     length of one bit, clocks and 1/256
+;   0x18  BL    blocks tried in this search, 0x19 RL how many of them came back wrong (the host asked for them again)
+;   0x1A        number of searches, 0x1C blocks tried in all, 0x1E wrong ones in all (16 bits each, high byte first)
+;   0xA0  NSB   wrong blocks that had been sent the ordinary way (should stay 0), 0xA1 PLACE d of the last launched block,
+;   0xA2        PLANT of this program (not 0: a control), 0xA3 0
+;   0xA4        the last 23 searches: A, B, BL, RL
+; DATA_R reads 0 from 0x20 to 0x9F, so everything for the PC stands outside.
+.equ MOSI, 0
+.equ MISO, 1
+.equ SCK, 2
+.equ CS, 3
+; event flags of the core
+.equ CMD, 4                     ; hart 0: five bytes of a command are in C0
+.equ END, 5                     ; hart 1: the last clock but one of the block has risen
+.equ GO, 6                      ; hart 0: the token is out (launched block), or the host wants the next block (CMD18)
+.equ UP, 7                      ; hart 1: the variables are cleared
+; Constants that a test may change
+.equ PLANT, 0                   ; control only: launch this many clocks later than the program believes
+.equ RISE, 30                   ; bits shorter than this: the ordinary answers come after the rise (0: never, always after the fall)
+.equ RMIN, 10                   ; a change at least this many clocks after a rise can be launched from this rise
+.equ TMIN, 18                   ; bits shorter than this are never launched
+.equ BIG, 4                     ; coarse step of the search, clocks
+.equ SMALL, 2                   ;   the same for bits shorter than 32 clocks
+
+.equ MODE, 0x00
+; 0x01 to 0x12: bytes for the wire, the last one at 0x01
+.equ STATE, 0x13
+.equ RA, 0x14
+.equ RB, 0x15
+.equ TI, 0x16
+.equ TF, 0x17
+.equ BL, 0x18
+.equ RL, 0x19
+.equ SRCH, 0x1A
+.equ TRIED, 0x1C
+.equ WRONG, 0x1E
+.equ C0, 0x20                   ; the command, six bytes
+.equ SEQ, 0x26                  ; counts the commands (hart 0)
+.equ RSEQ, 0x27                 ; the command that R1 answers (hart 1)
+.equ R1, 0x28                   ; first byte of the answer
+.equ RN, 0x29                   ; bytes in the answer
+.equ NXT, 0x2A                  ; after the answer: 0 nothing, 1 a block for the host, 2 a block from the host
+.equ VAR, 0x2B                  ; safe moment: 0 after the fall, 1 (bits shorter than 30 clocks) after the rise
+.equ DRDY, 0x2C                 ; the block is ready
+.equ KIND, 0x2D                 ; 0 register, 1 sector, 2 sector with launched bits
+.equ BN, 0x2E                   ; bytes at 0x01 and up that end the block (CRC16 last)
+.equ OFFS, 0x2F                 ; launch: clocks from the predicted edge to the change
+.equ OFF1, 0x30                 ;   the same for bit 1
+.equ POL, 0x31                  ;   edge: 1 rise, 0 fall
+.equ MNX, 0x32                  ; after the block: 0 nothing, 3 the next one (CMD18)
+.equ IDLE, 0x33
+.equ APP, 0x34
+.equ CRCON, 0x35                ; the host has switched CRC on (CMD59)
+.equ WPV, 0x36                  ; second byte of the status
+.equ SAFE, 0x37                 ; from a CMD12 to the next CMD13: no test
+.equ PEND, 0x38                 ; the last command was a CMD17: 1 ordinary block, 2 launched block
+.equ PL, 0x39                   ; sector of the launched block, two bytes
+.equ WREP, 0x3B                 ; it was wrong: the host has to ask for the same sector again
+.equ MULTI, 0x3C
+; the search. A place is a number that grows outwards from the middle: early side 0x80 - d, late side 0x80 + d
+.equ SIDE, 0x3D                 ; 0 early, 1 late
+.equ X, 0x3E                    ; place on trial
+.equ R, 0x3F                    ; last place that was right (0: none yet)
+.equ LIM, 0x40                  ; last place that the launcher can do on this side
+.equ LIML, 0x41                 ;   and on the late side
+.equ COARSE, 0x42               ; 1: steps of STEP clocks, 0: steps of one clock
+.equ STEP, 0x43
+.equ NRI, 0x44                  ; times that R was right
+.equ NWR, 0x45                  ; times that R + 1 was wrong
+.equ OPEN, 0x46                 ; bit 0, 1: no end on the early, late side
+.equ CEN, 0x47                  ; d where a search begins: the middle of the last window
+.equ T0, 0x48                   ; bit length at the beginning
+.equ ANEW, 0x49
+.equ RING, 0x4A
+.equ ONCE, 0x4B                 ; MODE 3: 0 not yet, 1 now, 2 done
+.equ NSB, 0xA0
+.equ PLACE, 0xA1
+.equ LIST, 0xA4                 ; 23 entries, to 0xFF
+
+; ================ hart 0: the wire
+; Between two bytes the last bit of the byte before is on the line and the host has not read it yet. The next bit goes out after
+; the rise at which it is read (loops with R in the name, bits shorter than 30 clocks) or after the fall behind it (F).
+        rel  MISO
+        pelsel SCK, 1           ; the launcher learns the length of a bit from the first command on
+        ldi  r5, 0x80
+        waite r5
+csup:   rel  MISO
+        waitp CS, 0
+        high MISO               ; the host pulls MISO down: a line let go would read as "ready, no error"
+hunt:   waitp SCK, 0
+        waitp2 SCK, 1, CS, 1    ; C = 1: CS went high
+        jc   csup
+        shin r2, MOSI
+        jnz  hunt
+got:    ldi  r3, 7              ; the start bit of a command
+rx0:    waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r2, MOSI
+        djnz r3, rx0
+        st   r2, C0
+        ldi  r3, 8
+rx1:    waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r2, MOSI
+        djnz r3, rx1
+        st   r2, C0+1
+        ldi  r3, 8
+rx2:    waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r2, MOSI
+        djnz r3, rx2
+        st   r2, C0+2
+        ldi  r3, 8
+rx3:    waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r2, MOSI
+        djnz r3, rx3
+        st   r2, C0+3
+        ldi  r3, 8
+rx4:    waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r2, MOSI
+        djnz r3, rx4
+        st   r2, C0+4
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        jc   csup
+        shin r2, MOSI
+        evs  CMD                ; hart 1 works on it while the CRC7 comes in
+        ldi  r7, 1
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r2, MOSI
+        ld   r5, SEQ
+        addi r5, 1
+        st   r5, SEQ
+        ldi  r3, 6
+rx5:    waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r2, MOSI
+        djnz r3, rx5
+        or   r2, r7
+        st   r2, C0+5           ; never 0: hart 1 waits for it
+; One byte FF, then the answer. The Zephyr driver looks for R1 from this place on, and one byte earlier it would not see it.
+        ldi  r3, 3
+nc1:    waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        djnz r3, nc1
+        ldi  r3, 7
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        jc   csup
+        ld   r7, RSEQ
+        cmp  r5, r7
+        jnz  nc1                ; hart 1 is not ready: one more byte FF
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        ld   r7, RN
+        ld   r4, NXT
+        ld   r0, R1
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        ld   r1, VAR
+        test r1, r1             ; Z = 1: after the fall. waitp, waitp2, shout and djnz keep Z
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        jnz  rRx
+        waitp SCK, 0
+        jmp  rFx
+
+; ---- a sector the safe way, then the bytes at r7 to 1 (CRC16 of a block, a register, the rest of an answer)
+sR:     ldx  r0, 1:[r1]         ; even bytes in page 1, odd bytes in page 3
+sRx:    ldi  r3, 8
+sR1:    waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shout r0, MISO
+        djnz r3, sR1
+        ldx  r0, 3:[r1]
+        addi r1, 1              ; Z = 1 after the last pair
+        ldi  r3, 8
+sR2:    waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shout r0, MISO
+        djnz r3, sR2
+        jnz  sR
+rR:     ld   r0, [r7]
+rRx:    ldi  r3, 8
+rR1:    waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shout r0, MISO
+        djnz r3, rR1
+        djnz r7, rR
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1    ; the host has read the last bit
+        high MISO
+next:   jtab r4
+        jmp  hunt               ; 0
+        jmp  ffw                ; 1
+        jmp  wtok               ; 2
+        jmp  ffm                ; 3: CMD18
+
+sF:     ldx  r0, 1:[r1]
+sFx:    ldi  r3, 8
+sF1:    waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r0, MISO
+        djnz r3, sF1
+        jc   csup
+        ldx  r0, 3:[r1]
+        addi r1, 1
+        ldi  r3, 8
+sF2:    waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r0, MISO
+        djnz r3, sF2
+        jnz  sF
+rF:     ld   r0, [r7]
+rFx:    ldi  r3, 8
+rF1:    waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        shout r0, MISO
+        djnz r3, rF1
+        djnz r7, rF
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0
+        high MISO
+        jmp  next
+
+; ---- bytes FF until the block is ready. A start bit from the host ends the wait: after a block of a CMD18 its CMD12 begins in the
+; third byte, so hart 1 fills the buffer again after the fourth
+ffm:    ldi  r3, 32
+fm1:    waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r2, MOSI
+        jz   got
+        djnz r3, fm1
+        evs  GO
+ffw:    waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        ldi  r3, 5
+ff1:    waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r2, MOSI
+        jz   got
+        djnz r3, ff1
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r2, MOSI
+        jz   got
+        jc   csup
+        ld   r5, DRDY
+        ldi  r3, 6
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r2, MOSI
+        jz   got
+        test r5, r5
+        jz   ff1
+; ---- the token FE: seven ones are on the line already
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        ldi  r5, 0
+        st   r5, DRDY
+        ld   r7, BN
+        ld   r4, MNX
+        ldi  r1, 0
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        ld   r5, KIND
+        ld   r2, VAR
+        ldx  r0, 1:[r1]
+        cmpi r5, 1
+        waitp SCK, 0            ; keeps Z and C
+        waitp SCK, 1
+        jz   ks
+        jnc  kl
+        ld   r0, [r7]           ; a register
+        call tkn
+        jnz  rRx
+        jmp  rFx
+ks:     call tkn
+        jnz  sRx
+        jmp  sFx
+; The rest of the token, up to its last bit, which is 0. Back with Z = 1: after the fall
+tkn:    ldi  r3, 3
+tk1:    waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        djnz r3, tk1
+        test r2, r2
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        jz   tkF
+        low  MISO
+        ret
+tkF:    waitp SCK, 0
+        low  MISO
+        ret
+
+; ---- a sector with launched bits. The launcher knows the length of a bit; the pause before the block hides the phase, and it
+; has it again at the first edge of the block. r6 = clocks from the next predicted edge to the change.
+; From the rise (POL = 1): all changes of the block are launched. From the fall (the change would come less than RMIN clocks after
+; a rise): bits 1 and 2 follow the first two rises as fast as the hart can, bit 3 and all others are launched.
+; plaunchr waits until the launch before it is out. The next one has to be there before the edge that it counts from: at most
+; 8 instructions (16 clocks) from one to the next, at the border between two bytes. A hart that falls behind would still send data
+; when CMD12 comes, and the Zephyr driver takes a wrong block for a right one if its first CMD12 fails; so OFFS is never more than
+; the length of a bit and shorter bits than TMIN are not launched.
+kl:     call tkn
+        ld   r6, OFFS
+        ldi  r7, 0              ; 256 pairs of bytes
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        waitp SCK, 0            ; the token is over, the host prepares the transfer of the block
+        jc   csup
+        shout r0, MISO          ; bit 0, at the ordinary moment
+        evc  END
+        evs  GO                 ; hart 1 counts the clocks
+        ld   r5, POL
+        test r5, r5
+        jz   early
+        pelsel SCK, 1
+        ld   r5, OFF1
+        ldi  r3, 6
+        shl  r0
+        jc   late1
+        waitp2 SCK, 1, CS, 1
+        plaunchr MISO, 0, r5    ; bit 1
+        ldi  r5, 0x20
+        jmp  la
+late1:  waitp2 SCK, 1, CS, 1
+        plaunchr MISO, 1, r5
+        ldi  r5, 0x20
+        jmp  la
+early:  pelsel SCK, 0
+        ldi  r3, 4
+        ldi  r5, 0x20           ; bit 3; later the flag END
+        test r0, r5
+        waitp2 SCK, 1, CS, 1
+        shout r0, MISO          ; bit 1
+        waitp SCK, 0
+        jz   er0
+        plaunchr MISO, 1, r6    ; bit 3
+        jmp  er1
+er0:    plaunchr MISO, 0, r6
+er1:    waitp2 SCK, 1, CS, 1
+        shout r0, MISO          ; bit 2
+        shl  r0
+        jmp  la
+lx:     ldx  r0, 1:[r1]
+        ldi  r3, 8
+la:     shl  r0
+        jc   la1
+        plaunchr MISO, 0, r6
+        djnz r3, la
+        jmp  lb
+la1:    plaunchr MISO, 1, r6
+        djnz r3, la
+lb:     ldx  r0, 3:[r1]
+        addi r1, 1
+        ldi  r3, 8
+lc:     shl  r0
+        jc   lc1
+        plaunchr MISO, 0, r6
+        djnz r3, lc
+        jmp  le
+lc1:    plaunchr MISO, 1, r6
+        djnz r3, lc
+le:     djnz r7, lx
+        ldi  r7, 2              ; the CRC16
+        ld   r0, [r7]
+        ldi  r3, 8
+        test r2, r2
+        waite r5                ; END: the last clock but one has risen. From here on the ordinary way
+        jnz  rR1
+        waitp SCK, 0
+        jmp  rF1
+
+; ---- a block from the host. The first 0 on MOSI is bit 0 of the token FE, bit 1 of FC or FD, or the start bit of a command.
+; 512 bytes and the CRC16 pass, then the data response 0 110 1: rejected, write error. CMD13 says "write protected".
+wtok:   ldi  r1, 16             ; 16 * 256 + 16 bits
+        ldi  r5, 17
+wt0:    ldi  r3, 8
+wt1:    waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        jc   csup
+        shin r2, MOSI
+        jz   wz
+        djnz r3, wt1
+        jmp  wt0
+wz:     jtab r3
+        nop
+        jmp  wd                 ; FE
+        jmp  wfc                ; FC or FD
+        jmp  wt0
+        jmp  wt0
+        jmp  wt0
+        jmp  wt0
+        jmp  wt0
+        jmp  got
+wfc:    waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        shin r2, MOSI
+        jnz  wt0                ; FD: the host ends a CMD25
+wd:     waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        djnz r1, wd
+        djnz r5, wd
+        ldi  r7, 1
+        ldi  r4, 2
+        waitp SCK, 0            ; the first three bits of the response may be anything: the ones on the line
+        waitp2 SCK, 1, CS, 1
+        jc   csup
+        ldi  r0, 0x68
+        ldi  r3, 5
+        ld   r2, VAR
+        test r2, r2
+        waitp SCK, 0
+        waitp2 SCK, 1, CS, 1
+        jnz  rR1
+        waitp SCK, 0
+        jmp  rF1
+
+; ================ hart 1, the search (it stands here because the second half of the program memory is full)
+; The host has judged a launched block: r7 = 1 right (CMD13), 0 wrong (CMD12). Find the next place.
+; Coarse: outwards in steps of STEP until a block is wrong. Fine: R is the last right place, R + 1 the first wrong one, when R was
+; right three times and R + 1 wrong twice; every surprise moves R by one clock. The last place has no R + 1; right three times there
+; means "no end on this side".
+verd:   ldi  r0, 1
+        ldi  r1, 0
+        ld   r2, TRIED+1
+        add  r2, r0
+        st   r2, TRIED+1
+        ld   r2, TRIED
+        adc  r2, r1
+        st   r2, TRIED
+        test r7, r7
+        jnz  vd1
+        ld   r2, WRONG+1
+        add  r2, r0
+        st   r2, WRONG+1
+        ld   r2, WRONG
+        adc  r2, r1
+        st   r2, WRONG
+vd1:    ld   r2, STATE
+        cmpi r2, 1
+        jnz  vret
+        ld   r2, BL
+        addi r2, 1
+        st   r2, BL
+        test r7, r7
+        jnz  vd2
+        ld   r2, RL
+        addi r2, 1
+        st   r2, RL
+vd2:    ld   r1, X
+        ld   r2, R
+        ld   r3, COARSE
+        test r3, r3
+        jz   fine
+        test r7, r7
+        jz   cwr
+        mov  r2, r1
+        st   r2, R
+adv:    ld   r4, LIM            ; the next coarse place behind R
+        cmp  r2, r4
+        jz   last
+        ld   r5, STEP
+        mov  r1, r2
+        add  r1, r5
+        cmp  r1, r4
+        jc   vx
+        mov  r1, r4
+vx:     st   r1, X
+vret:   jmp  h1
+cwr:    test r2, r2
+        jz   cfirst
+        ldi  r3, 0
+        st   r3, COARSE
+        ldi  r5, 1
+        ldi  r6, 0
+        jmp  fnx
+cfirst: ld   r3, NWR            ; the very first place
+        addi r3, 1
+        st   r3, NWR
+        cmpi r3, 2
+        jc   vret
+        ldi  r3, 4
+        st   r3, STATE
+        jmp  h1
+fine:   ld   r5, NRI
+        ld   r6, NWR
+        cmp  r1, r2
+        jz   fr
+        test r7, r7
+        jz   fw1
+        mov  r2, r1             ; R + 1 was right: one place further
+        st   r2, R
+        ld   r4, LIM
+        cmp  r2, r4
+        jz   last
+        ldi  r5, 1
+        ldi  r6, 0
+        jmp  fnx
+last:   ldi  r3, 0
+        st   r3, COARSE
+        ldi  r5, 1
+        ldi  r6, 2
+        jmp  fnx
+fw1:    addi r6, 1
+        jmp  fnx
+fr:     addi r5, 1
+        test r7, r7
+        jnz  fnx
+        addi r2, 0xFF           ; R was wrong: one place back
+        st   r2, R
+        ldi  r5, 0
+        ldi  r6, 1
+fnx:    st   r5, NRI
+        st   r6, NWR
+        mov  r1, r2
+        addi r1, 1
+        cmpi r6, 2
+        jc   vx                 ; R + 1 again
+        mov  r1, r2
+        cmpi r5, 3
+        jc   vx                 ; R again
+        ld   r4, LIM
+        cmp  r2, r4
+        jnz  sdone
+        ld   r3, SIDE           ; right at the last place
+        addi r3, 1
+        ld   r4, OPEN
+        or   r4, r3
+        st   r4, OPEN
+sdone:  ld   r3, SIDE
+        test r3, r3
+        jnz  late
+        ldi  r3, 0x80
+        sub  r3, r2
+        st   r3, ANEW
+        ldi  r3, 1
+        st   r3, SIDE
+        st   r3, COARSE
+        ld   r3, LIML
+        st   r3, LIM
+        ld   r2, CEN
+        addi r2, 0x80
+        st   r2, R
+        jmp  adv
+late:   addi r2, 0x80           ; both ends are there
+        st   r2, RB
+        ld   r3, ANEW
+        st   r3, RA
+        ld   r4, RING
+        st   r3, [r4]
+        addi r4, 1
+        st   r2, [r4]
+        addi r4, 1
+        ld   r5, BL
+        st   r5, [r4]
+        addi r4, 1
+        ld   r5, RL
+        st   r5, [r4]
+        addi r4, 1
+        jnz  lt1
+        ldi  r4, LIST
+lt1:    st   r4, RING
+        ldi  r5, 0x80
+        xor  r2, r5
+        xor  r3, r5
+        add  r3, r2
+        rrc  r3
+        xor  r3, r5
+        st   r3, CEN            ; the middle
+        ldi  r5, 1
+        ldi  r6, 0
+        ld   r3, SRCH+1
+        add  r3, r5
+        st   r3, SRCH+1
+        ld   r3, SRCH
+        adc  r3, r6
+        st   r3, SRCH
+        ld   r3, OPEN
+        test r3, r3
+        jz   lt2
+        shl  r3
+        shl  r3
+        shl  r3
+        shl  r3
+        addi r3, 6
+        jmp  lt3
+lt2:    ld   r5, MODE
+        cmpi r5, 1
+        jnz  lt3
+        ldi  r3, 3
+lt3:    st   r3, STATE
+        jmp  h1
+
+; ================ hart 1: the head
+        .org 512
+hart1:  ldi  r1, 1              ; MODE stays, it is from the PC
+        ldi  r0, 0
+ini:    st   r0, [r1]
+        addi r1, 1
+        jnz  ini
+        ldi  r0, 1
+        st   r0, IDLE
+        ldi  r0, 0xFC
+        st   r0, CEN
+        ldi  r0, LIST
+        st   r0, RING
+        ldi  r1, PLACE+1
+        ldi  r0, PLANT
+        st   r0, [r1]
+        evs  UP
+h1:     ldi  r7, 0x50
+        waite r7                ; CMD or GO
+        ldi  r7, 0x10
+        tset 0
+        waite.to r7
+        jz   hgo
+        evc  CMD
+        ldi  r2, 0x12           ; CRC7: x^7 + x^3 + 1, left aligned
+        ldi  r3, 0
+        crcpoly r2, r3
+        crcset r3, r3
+        ld   r5, C0
+        crc  r5, 8
+        ld   r0, C0+1
+        crc  r0, 8
+        ld   r0, C0+2
+        crc  r0, 8
+        ld   r0, C0+3
+        crc  r0, 8
+        ld   r0, C0+4
+        crc  r0, 8
+        pelper r0, hi           ; which moment is safe: by the length of a bit
+        test r0, r0
+        ldi  r1, 0
+        jnz  h2
+        pelper r0, int
+        cmpi r0, RISE
+        jnc  h2
+        ldi  r1, 1
+h2:     st   r1, VAR
+; the answer: r7 = R1, r3 = number of its bytes, r2 = what follows, r6 = what hart 1 does then, r4 = idle bit, r1 = CMD55 was here
+        ld   r7, IDLE
+        mov  r4, r7
+        ldi  r3, 1
+        ldi  r2, 0
+        ldi  r6, 0
+        ld   r1, APP
+        test r1, r1
+        jz   std
+        ldi  r1, 0
+        cmpi r5, 0x69
+        jz   c41
+        cmpi r5, 0x73
+        jz   c51
+        cmpi r5, 0x56
+        jz   c22
+        cmpi r5, 0x4D
+        jz   ill
+std:    cmpi r5, 0x51
+        jz   c17
+        cmpi r5, 0x4D
+        jz   c13
+        cmpi r5, 0x4C
+        jz   c12
+        cmpi r5, 0x77
+        jz   c55
+        cmpi r5, 0x40
+        jz   c0
+        cmpi r5, 0x48
+        jz   c8
+        cmpi r5, 0x7A
+        jz   c58
+        cmpi r5, 0x7B
+        jz   c59
+        cmpi r5, 0x4A
+        jz   c10
+        cmpi r5, 0x49
+        jz   c9
+        cmpi r5, 0x52
+        jz   c18
+        cmpi r5, 0x58
+        jz   c24
+        cmpi r5, 0x59
+        jz   c24
+        cmpi r5, 0x50
+        jz   ans                ; CMD16: the length of a block is 512 whatever it says
+ill:    ldi  r0, 0x04
+        jmp  err
+aerr:   ldi  r0, 0x40           ; outside the card
+err:    or   r7, r0
+        ldi  r2, 0
+        ldi  r6, 0
+        jmp  ans
+c0:     ldi  r7, 1
+        ldi  r4, 1
+        ldi  r6, 1
+        jmp  ans
+c13:    ld   r0, WPV
+        st   r0, 0x01
+        ldi  r3, 2
+        ldi  r6, 2
+        jmp  ans
+c12:    ldi  r6, 3
+        jmp  ans
+c55:    ldi  r1, 1
+        jmp  ans
+c41:    ld   r0, C0+1
+        shl  r0
+        shl  r0
+        jnc  ans                ; a host that does not know high capacity cards waits for ever
+        ldi  r7, 0
+        ldi  r4, 0
+        jmp  ans
+c8:     ldi  r0, 0
+        st   r0, 0x04
+        st   r0, 0x03
+        ld   r0, C0+3
+        ldi  r5, 0x0F
+        and  r0, r5
+        st   r0, 0x02
+        ld   r0, C0+4
+        st   r0, 0x01
+        ldi  r3, 5
+        jmp  ans
+c58:    ldi  r0, 0
+        st   r0, 0x01
+        test r7, r7
+        jnz  c58a
+        ldi  r0, 0xC0           ; ready, block addresses
+c58a:   st   r0, 0x04
+        ldi  r0, 0xFF           ; 2.7 to 3.6 V
+        st   r0, 0x03
+        ldi  r0, 0x80
+        st   r0, 0x02
+        ldi  r3, 5
+        jmp  ans
+c59:    ldi  r6, 10
+        jmp  ans
+c10:    ldi  r6, 6
+        jmp  creg
+c9:     ldi  r6, 7
+        jmp  creg
+c51:    ldi  r6, 8
+        jmp  creg
+c22:    ldi  r6, 9
+creg:   ldi  r2, 1
+        test r7, r7
+        jnz  ill                ; not before ACMD41
+        jmp  ans
+c24:    ldi  r6, 11
+        ldi  r2, 2
+        jmp  cadr
+c18:    ldi  r6, 5
+        ldi  r2, 1
+        jmp  cadr
+c17:    ldi  r6, 4
+        ldi  r2, 1
+cadr:   test r7, r7
+        jnz  ill
+        ld   r0, C0+1
+        ld   r5, C0+2
+        or   r0, r5
+        jnz  aerr
+        ld   r0, C0+3
+        cmpi r0, 0x20           ; 8,192 sectors
+        jnc  aerr
+ans:    st   r7, R1
+        st   r3, RN
+        st   r2, NXT
+a5:     ld   r0, C0+5
+        test r0, r0
+        jz   a5
+        crcgh r2
+        xor  r0, r2             ; 1: the CRC7 is right
+        ldi  r2, 0
+        st   r2, C0+5
+        st   r2, DRDY
+        st   r2, MULTI
+        st   r1, APP
+        cmpi r0, 1
+        jnz  abad
+        st   r4, IDLE
+apub:   ld   r0, SEQ
+        st   r0, RSEQ           ; hart 0 may send it
+        ld   r5, PEND           ; only the very next command judges a block
+        st   r2, PEND
+        jtab r6
+        jmp  h1                 ; 0
+        jmp  jrst               ; 1: CMD0
+        jmp  jgood              ; 2: CMD13
+        jmp  jbad               ; 3: CMD12
+        jmp  jsec               ; 4: CMD17
+        jmp  jmul               ; 5: CMD18
+        jmp  jreg               ; 6 to 9: CID, CSD, SCR, four bytes 0
+        jmp  jreg
+        jmp  jreg
+        jmp  jreg
+        jmp  jcrc               ; 10: CMD59
+        ldi  r0, 0x20           ; 11: CMD24, CMD25: the status will say "write protected"
+        st   r0, WPV
+        jmp  h1
+abad:   ld   r0, IDLE
+        addi r0, 0x08
+        st   r0, R1
+        ldi  r0, 1
+        st   r0, RN
+        st   r2, NXT
+        ldi  r6, 0
+        jmp  apub
+jrst:   ldi  r0, 0
+        st   r0, PEND
+        st   r0, WREP
+        st   r0, SAFE
+        st   r0, WPV
+        st   r0, CRCON
+        jmp  h1
+jcrc:   ld   r0, C0+4
+        ldi  r1, 1
+        and  r0, r1
+        st   r0, CRCON
+        jmp  h1
+
+; ---- data for the host
+jreg:   ldi  r0, 0x80
+        txp  r0
+        txp  r6
+        rxp  r4                 ; number of bytes
+        mov  r5, r4
+        addi r5, 2
+        st   r5, BN
+        ldi  r2, 0x10           ; CRC16: x^16 + x^12 + x^5 + 1
+        ldi  r3, 0x21
+        crcpoly r2, r3
+        ldi  r3, 0
+        crcset r3, r3
+jr1:    rxp  r0
+        crc  r0, 8
+        st   r0, [r5]
+        addi r5, 0xFF
+        djnz r4, jr1
+        st   r3, KIND
+        st   r3, MNX
+        jmp  jend
+jmul:   ldi  r0, 3
+        st   r0, MULTI
+        jmp  jsafe
+jnxt:   ld   r0, C0+4           ; CMD18: the next sector
+        addi r0, 1
+        st   r0, C0+4
+        ld   r0, C0+3
+        ldi  r1, 0
+        adc  r0, r1
+        st   r0, C0+3
+        cmpi r0, 0x20
+        jnc  h1                 ; behind the last one: bytes FF
+jsafe:  ldi  r7, 1
+        jmp  jsx
+; Launch this block? Never the repeat of a wrong one, only DATA.BIN, only if the host asked for CRC and its clock is one that we know
+jsec:   ldi  r7, 1
+        ld   r0, WREP
+        test r0, r0
+        jnz  jrep
+        ld   r0, SAFE
+        test r0, r0
+        jnz  jsp
+        ld   r0, CRCON
+        test r0, r0
+        jz   jsp
+        ld   r1, C0+4
+        ld   r0, MODE
+        cmpi r0, 2
+        jz   jsp
+        jnc  jonce
+        ld   r0, C0+3
+        addi r1, 0xBD           ; minus 67
+        ldi  r2, 0xFF
+        adc  r0, r2
+        jnz  jsp
+        cmpi r1, 253
+        jnc  jsp
+        jmp  plan
+jrep:   ldi  r0, 0
+        st   r0, WREP
+        ld   r0, C0+3
+        ld   r1, PL
+        cmp  r0, r1
+        jnz  jlost
+        ld   r0, C0+4
+        ld   r1, PL+1
+        cmp  r0, r1
+        jz   jsp
+jlost:  ldi  r0, 5
+        st   r0, STATE
+        jmp  jsp
+jonce:  cmpi r1, 100
+        jnz  jsp
+        ld   r0, ONCE
+        test r0, r0
+        jnz  jsp
+        st   r7, ONCE           ; 1: this time
+jsp:    st   r7, PEND
+jsx:    st   r7, KIND
+        ld   r0, MULTI
+        st   r0, MNX
+        ld   r0, C0+3
+        txp  r0
+        ld   r0, C0+4
+        txp  r0
+        ldi  r2, 0x10
+        ldi  r3, 0x21
+        crcpoly r2, r3
+        ldi  r3, 0
+        crcset r3, r3
+        ldi  r1, 0
+js1:    rxp  r0
+        crc  r0, 8
+        stx  r0, 1:[r1]
+        rxp  r0
+        crc  r0, 8
+        stx  r0, 3:[r1]
+        addi r1, 1
+        jnz  js1
+        ldi  r0, 2
+        st   r0, BN
+        ld   r1, ONCE
+        cmpi r1, 1
+        jnz  jend
+        st   r0, ONCE
+        crc  r0, 8              ; one byte too many: a wrong CRC16
+jend:   crcgh r0
+        st   r0, 0x02
+        crcgl r0
+        st   r0, 0x01
+        ldi  r0, 1
+        st   r0, DRDY
+        jmp  h1
+
+hgo:    evc  GO
+        ld   r0, KIND
+        cmpi r0, 2
+        jz   cnt
+        ld   r0, MULTI
+        test r0, r0
+        jnz  jnxt
+        jmp  h1
+cnt:    ldi  r7, 46             ; 46 * 89 = 4,094 clocks, and the rise of the last but one. The first clock counts even if its rise is over
+cn0:    ldi  r6, 89
+cn1:    waitp2 SCK, 1, CS, 1
+        jc   cn2                ; CS went high: the host has given up
+        waitp SCK, 0
+        djnz r6, cn1
+        djnz r7, cn0
+        waitp2 SCK, 1, CS, 1
+cn2:    evs  END
+        jmp  h1
+
+jgood:  ldi  r0, 0
+        st   r0, WPV
+        st   r0, SAFE
+        ldi  r7, 1
+        cmpi r5, 2
+        jz   jv
+        jmp  h1
+jbad:   ldi  r7, 1
+        st   r7, SAFE
+        cmpi r5, 1
+        jc   h1
+        jz   jb1
+        st   r7, WREP
+        ldi  r7, 0
+jv:     jmp  verd
+jb1:    ldi  r1, NSB
+        ld   r0, [r1]
+        addi r0, 1
+        st   r0, [r1]
+        jmp  h1
+
+; ---- the launched block. r4, r5 = T (clocks, 1/256), r3 = d
+plan:   pelper r4, int
+        pelper r5, frac
+        pelper r0, int
+        cmp  r0, r4
+        jnz  plan
+        pelper r0, hi
+        test r0, r0
+        jnz  jsp
+        cmpi r4, TMIN
+        jc   jsp
+        cmpi r4, 121
+        jnc  jsp
+        st   r4, TI
+        st   r5, TF
+        ld   r1, STATE
+        ld   r0, T0
+        sub  r0, r4
+        addi r0, 1
+        cmpi r0, 3
+        jc   pst
+        cmpi r1, 5
+        jz   jsp
+        st   r4, T0             ; another clock: from the next block on, begin at the moment that has worked since CMD0
+        ldi  r3, 5
+        ld   r0, VAR
+        test r0, r0
+        jz   pw
+        mov  r0, r4
+        shr  r0
+        ldi  r3, 6
+        sub  r3, r0
+pw:     st   r3, CEN
+        ldi  r1, 0
+        st   r1, STATE
+        jmp  jsp
+pst:    ld   r3, CEN
+        cmpi r1, 3
+        jz   poff               ; in the middle
+        jnc  jsp
+        cmpi r1, 1
+        jz   pgo
+        ldi  r0, 0              ; a new search
+        st   r0, BL
+        st   r0, RL
+        st   r0, SIDE
+        st   r0, OPEN
+        st   r0, R
+        st   r0, NWR
+        ldi  r0, 1
+        st   r0, STATE
+        st   r0, COARSE
+        ldi  r0, BIG
+        cmpi r4, 32
+        jnc  pn1
+        ldi  r0, SMALL
+pn1:    st   r0, STEP
+        mov  r0, r5
+        shl  r0
+        ldi  r0, 0x7A
+        adc  r0, r4
+        st   r0, LIM            ; d = 6 - T, T rounded
+        mov  r0, r4
+        shr  r0
+        addi r0, 0x7F
+        st   r0, LIML           ; d = T / 2 - 1
+        ldi  r0, 0x80
+        sub  r0, r3
+        st   r0, X
+pgo:    ld   r0, X
+        ldi  r3, 0x80
+        ld   r1, SIDE
+        test r1, r1
+        jz   pea
+        add  r3, r0
+        jmp  poff
+pea:    sub  r3, r0
+poff:   ldi  r0, PLACE
+        st   r3, [r0]
+        addi r3, PLANT
+        ldi  r2, 0
+        shl  r5
+        mov  r5, r4
+        adc  r5, r2             ; T, rounded (mov, ldi and st keep C)
+        mov  r1, r4
+        addi r1, 1
+        shr  r1
+        add  r1, r3             ; clocks from the rise to the change
+        mov  r0, r1
+        shl  r0
+        jc   pe
+        cmpi r1, RMIN
+        jc   pe
+        ldi  r2, 1
+        mov  r3, r1
+        jmp  pl
+pe:     add  r3, r5
+pl:     cmp  r3, r5
+        jc   pl1
+        mov  r3, r5             ; never more than a bit
+pl1:    st   r2, POL
+        st   r3, OFFS
+        sub  r3, r5
+        st   r3, OFF1
+        ld   r0, C0+3
+        st   r0, PL
+        ld   r0, C0+4
+        st   r0, PL+1
+        ldi  r7, 2
+        jmp  jsp

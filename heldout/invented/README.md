@@ -36,6 +36,14 @@ The brief asks for a chip that can take new protocols after it is made. This fol
 All twelve run in simulation, on the source of the submitted circuit. Where the authors left the working rules is in [`slips.md`](slips.md). The table is made by [`collect_results.py`](collect_results.py), a corrected copy of the registered tool; its first lines say what was corrected.
 <!-- /results -->
 
+## Make up one yourself
+
+The folder [`docs/your_protocol`](../../docs/your_protocol/README.md) has a short form of this path for a protocol of your own: you write the text, your coding agent writes the tests and the program, and one command gives the verdict.
+
+## Eight of them on real wires
+
+After these results three other authors, again AI agents, wrote the other side of eight protocols for a microcontroller. They had the texts and the wiring, but not the chip's programs or tests. On real wires 4,000 of 4,000 exchanges were right, 928 of them with a mistake made on purpose ([how, with a table](../../docs/board/README.md#protocols-that-did-not-exist-on-real-wires)). The programs of the chip are the ones above, unchanged; in `inv_fd` only the pin numbers differ.
+
 ## Run one again
 
 ```sh

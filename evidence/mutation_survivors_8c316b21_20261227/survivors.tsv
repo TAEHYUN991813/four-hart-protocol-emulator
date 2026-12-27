@@ -1,0 +1,17 @@
+mutant	file:line	change	verdict	evidence
+pe_ffmem_000	pe_ffmem.v:32	1'b0 -> 1'b1  in  if (!rst_n) word <= {WIDTH{1'b0}};	unused	proofs/logs/chip_modules.txt; proofs/logs/chip_netlist.txt
+pe_ffmem_001	pe_ffmem.v:33	&& -> ||  in  else if (we && waddr == i[ABITS-1:0]) word <= wdata;	unused	proofs/logs/chip_modules.txt; proofs/logs/chip_netlist.txt
+pe_ffmem_002	pe_ffmem.v:32	delete 'word <= {WIDTH{1'b0}};'  in  if (!rst_n) word <= {WIDTH{1'b0}};	unused	proofs/logs/chip_modules.txt; proofs/logs/chip_netlist.txt
+pe_ffmem_004	pe_ffmem.v:32	drop !  in  if (!rst_n) word <= {WIDTH{1'b0}};	unused	proofs/logs/chip_modules.txt; proofs/logs/chip_netlist.txt
+pe_core_137	pe_core.v:985	== -> !=  in  if (pel_fire_hart == slot) oeA_n[pel_fire_pin] = pel_fire_val;	caught	tests/test_sv_pel_harts.py; logs/mutants/pe_core_137.test_sv_pel_harts.icarus.log; logs/original/base.test_sv_pel_harts.icarus.log
+pe_sym_002	pe_sym.v:316	1'b0 -> 1'b1  in  tunit   <= 1'b0;	proven	proofs/logs/pe_sym_002/
+pe_sym_085	pe_sym.v:315	1'b0 -> 1'b1  in  st_fill <= 1'b0;	proven	proofs/logs/chip_netlist.txt
+pe_pulse_004	pe_pulse.v:142	1'b0 -> 1'b1  in  pls <= 1'b0;	proven	proofs/logs/pe_pulse_004/
+pe_pblock_432	pe_pblock.v:325	4 -> 3  in  wire        fb_tx  = lcfg[7], fb_rx = lcfg[6], crc_tx = lcfg[5], crc_rx = lcfg[4];	caught	tests/test_sv_linemode.py; logs/mutants/pe_pblock_432.test_sv_linemode.icarus.log; logs/original/base.test_sv_linemode.icarus.log
+pe_pblock_366	pe_pblock.v:1144	^ -> |  in  wire        eb     = fin_r[0] ^ edgr[5];	caught	tests/test_sv_edge_inv.py; logs/mutants/pe_pblock_366.test_sv_edge_inv.icarus.log; logs/original/base.test_sv_edge_inv.icarus.log
+pe_pblock_468	pe_pblock.v:1143	^ -> |  in  wire        ea     = rin[0] ^ edgr[5];	caught	tests/test_sv_edge_inv.py; logs/mutants/pe_pblock_468.test_sv_edge_inv.icarus.log; logs/original/base.test_sv_edge_inv.icarus.log
+pe_pblock_550	pe_pblock.v:1919	6 -> 5  in  assign fentry = (f_tail || f_tail2) ? {K_RAW, tlanes, 3'd1, 1'b0, f_tail2 ? tail2[6:0] : tail[6:0]} :	caught	tests/test_sv_linemode.py; logs/mutants/pe_pblock_550.test_sv_linemode.icarus.log; logs/original/base.test_sv_linemode.icarus.log
+pe_sym_098	pe_sym.v:241	4 -> 3  in  wire [3:0] k_h = {cls[1:0], 2'd0}, k_m = {cls[3:2], 2'd1}, k_n = {cls[5:4], 2'd2};	caught	tests/test_sv_sym_ranks.py; logs/mutants/pe_sym_098.test_sv_sym_ranks.icarus.log; logs/original/base.test_sv_sym_ranks.icarus.log
+project_031	project.v:538	0 -> 1  in  .pel_fire_hart(pel_fire_hart[0]),	caught	tests/test_sv_pel_harts.py; logs/mutants/project_031.test_sv_pel_harts.icarus.log; logs/original/base.test_sv_pel_harts.icarus.log
+project_006	project.v:451	^ -> |  in  wire [7:0]  pb_low2 = (su_oe & ~(su_v1 ^ su_flip)) | (su1_oe & ~(su1_v1 ^ su1_flip));	caught	tests/test_sv_core1_half_clock.py; logs/mutants/project_006.test_sv_core1_half_clock.icarus.log; logs/original/base.test_sv_core1_half_clock.icarus.log
+project_081	project.v:444	^ -> |  in  wire [7:0]  su1_v1 = su1_out ^ su1_x ^ su1_flip;	caught	tests/test_sv_core1_half_clock.py; logs/mutants/project_081.test_sv_core1_half_clock.icarus.log; logs/original/base.test_sv_core1_half_clock.icarus.log

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<!-- 프로토콜을 골라 JavaScript 로 옮긴 칩에서 돌리고, 핀의 파형과 sigrok 이 읽은 글을 시간에 맞춰 보는 시연 (tools/build_demo.py 가 파일 하나로 묶음) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One chip, 48 protocols</title>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#14171c);--ink:light-dark(#000000,#eef1f4);--soft:light-dark(#4a5058,#aab3bd);--line:light-dark(#000000,#c9d1d9);
+--host:light-dark(#dae8fc,#1f3b63);--hostline:light-dark(#2f62b5,#8fb8f5);--chip:light-dark(#d5e8d4,#23452a);--chipline:light-dark(#2f7d32,#8fd08a);
+--bad:light-dark(#f8cecc,#5a2422);--badline:light-dark(#b3261e,#f2a099);--none:light-dark(#8d959e,#7d8792);--page:light-dark(#f4f6f8,#1b2027)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+main,header,footer{max-width:1240px;margin:0 auto;padding:0 max(18px,3vw)}
+header{padding-top:clamp(16px,2vw,24px)}
+header p{max-width:none}
+h1{font-size:clamp(28px,4vw,36px);line-height:1.08;margin:0 0 8px;text-wrap:balance}
+h2{font-size:21px;line-height:1.25;margin:0 0 8px}
+h3{font-size:15px;line-height:1.25;margin:0 0 6px}
+p{margin:0 0 12px;max-width:88ch}
+a{color:var(--hostline)}
+button{font:inherit;color:inherit;min-height:44px;padding:8px 14px;font-weight:700;border:1.5px solid var(--line);border-radius:0;background:var(--bg);cursor:pointer}
+button.go{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--hostline);outline-offset:2px;position:relative;z-index:1}
+.groups{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin:14px 0}
+.groups button{display:flex;align-items:center;width:100%;min-height:32px;margin-top:-1.5px;padding:3px 8px 3px 7px;border-left-width:7px;border-left-color:var(--none);font-weight:400;font-size:15px;line-height:1.2;text-align:left}
+.groups button.same{border-left-color:var(--chipline)}
+.groups button.other{border-left-color:var(--badline)}
+.groups button[aria-pressed=true]{background:var(--host);font-weight:700}
+.all{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 16px}
+.all p{margin:0}
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 28px;scroll-margin-top:8px}
+.about p{margin:0 0 6px}
+#say{font-size:21px;line-height:1.25;font-weight:700;margin:0 0 4px}
+#say.same{color:var(--chipline)}#say.no{color:var(--badline)}
+#count{min-height:3.1em;font-variant-numeric:tabular-nums}
+#speed b{background:var(--bad);padding:1px 5px}
+#bar{height:6px;border:1.5px solid var(--line);border-bottom:0;background:var(--page)}
+#bar i{display:block;height:100%;width:0;background:var(--chipline)}#bar.no i{background:var(--badline)}
+.wires{border:1.5px solid var(--line);padding:10px 14px 12px;margin-bottom:12px}
+svg{display:block;width:100%;height:auto;font-family:Arial,Helvetica,sans-serif;touch-action:pan-y;cursor:grab;user-select:none}
+.view{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.view button{min-width:44px;padding:6px 10px}
+#at{flex:1 1 220px;font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums}
+.key{font-size:15px;margin:0 0 6px;max-width:none}
+.key b{display:inline-block;width:22px;height:4px;margin:0 6px 4px 0;vertical-align:middle}
+.key span{margin-right:16px;white-space:nowrap}
+.facts{font-size:15px;color:var(--soft);margin-bottom:36px}
+.facts p{margin:0 0 4px;max-width:none;overflow-wrap:anywhere}
+code{font:14px/1.45 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace}
+table{border-collapse:collapse;width:100%;max-width:1000px;margin-bottom:14px}
+td,th{text-align:left;vertical-align:top;padding:7px 18px 7px 0;border-top:1px solid var(--line)}
+th{white-space:nowrap}
+.more{margin-bottom:44px}
+@media(pointer:coarse){.groups button{min-height:44px}}
+@media(max-width:1000px){.groups{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}.about{grid-template-columns:minmax(0,1fr)}th{white-space:normal}}
+</style>
+</head>
+<body>
+<header>
+<h1>One chip, 48 protocols</h1>
+<p>Each button is a program for the same chip. Pick one: the chip runs it here, in your browser, and you see its pins. The boxes under the wires are what <a href="https://sigrok.org">sigrok</a> read from them. sigrok is a public program for logic analyzers; nobody of this project wrote it.</p>
+</header>
+<main>
+<div class="groups" id="groups"></div>
+<div class="all"><button class="go" id="every">Run all 48</button><p id="score" role="status"></p></div>
+<div class="about" id="about">
+<div><h2 id="name"></h2><p id="what"></p><p id="speed"></p></div>
+<div><p id="say" role="status">Loading the chip ...</p><p id="count"></p></div>
+</div>
+<div id="bar"><i></i></div>
+<div class="wires">
+<p class="key"><span><b style="background:var(--chipline)"></b>the chip drives (computed now)</span> <span><b style="background:var(--hostline)"></b>the other side drives (recorded)</span> <span><b style="background:var(--none)"></b>nobody: a resistor holds it high</span></p>
+<svg id="w" role="img" aria-label="The pins of the chip over time, and under them what sigrok read"></svg>
+<div class="view"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">&minus;</button><button id="all">All</button><button id="first">First view</button><span id="at"></span><button id="spoil" aria-pressed="false">Flip one bit of the program</button></div>
+</div>
+<div class="facts" id="facts"></div>
+<section class="more">
+<h2>What is computed here, and what was recorded</h2>
+<table>
+<tbody>
+<tr><th>The chip</th><td>is computed now, in your browser. It is its Verilog, translated to JavaScript. The page gives it a clock, the program and the inputs, all through its pins.</td></tr>
+<tr><th>The other side</th><td>is a recording. What the computer and the other device did to the pins comes from a test of the repository, run once in a Verilog simulator. The other side does not react to what happens here.</td></tr>
+<tr><th>The boxes</th><td>were made before, by <code>sigrok-cli</code> 0.7.2, from the pins of the same recording. The words are sigrok's own. sigrok does not run in this page.</td></tr>
+<tr><th>The comparison</th><td>is done now. The page compares all 24 outputs of the chip with the recording, every 10 ns, from the reset to the end. If all are equal, the pins above are the pins that sigrok read. If one is different, the page says where, and it takes the boxes away.</td></tr>
+</tbody>
+</table>
+<p>To see that the comparison can fail, press &ldquo;Flip one bit of the program&rdquo; under the wires. The chip then runs a program with one wrong bit.</p>
+<p>sigrok has 60 decoders that read wires directly. This chip speaks 48 of them. <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/heldout/sigrok_list/README.md">The list of all 60</a> says how each was judged, and why the other 12 are not here.</p>
+<p>The same chip on two other pages: <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/program.html">change the program</a>, and <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/">hide two numbers, and the chip finds them</a>. More about the chip: <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/">the project page</a>.</p>
+</section>
+</main>
+<footer><p><small>The memory models of the chip are translated from the IHP Open PDK (Copyright IHP PDK Authors, Apache License 2.0).</small></p></footer>
+<script src="chip.js"></script>
+<script src="catalog.js"></script>
+<script src="recordings.js"></script>
+<script src="play.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
