@@ -246,6 +246,7 @@ Over real wires the chip, in an FPGA, has worked with:
 
 - **a microcontroller, an STM32G474,** in 21 protocols, seven of them among the nine that the competition names, and in eight of the 12 that did not exist before;
 - **OpenOCD and ARM's own probe code,** as a device for SWD and JTAG ([record](../evidence/board_dap_c16c4d8b_20261227/README.md));
+- **a PC, over USB at 12 Mbit/s:** it found the chip in three of three runs and read 6,003 reports, none lost ([record](../evidence/board_usb_kd240_f5010159_20261228/summary.md));
 - **five parts of the FPGA board:** a USB serial converter, a memory, a power meter, a port expander and a switch ([record](../evidence/board_parts_8c316b21_20261227/summary.md));
 - **Linux and Chrome:** a program of 886 words serves a small web page over a serial line. \
   It answered 47,400 page requests of curl and 2,180 pings, none wrong ([record](../evidence/board_web2_ec9efff6_20261227/README.md)).

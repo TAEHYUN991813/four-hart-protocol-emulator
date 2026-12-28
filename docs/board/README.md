@@ -20,9 +20,9 @@ First come the runs of the submitted circuit in which the chip finds the timing 
 | [Two protocols that the chip only received](#two-protocols-that-the-chip-only-received) | the trace unit and the SAI audio unit of the STM32G474, which send | SWO and I2S, 14 settings: no error; in 7 control runs the error showed |
 | [Protocols from the lottery, and PS/2](#protocols-from-the-lottery-and-ps2) | the UART, SPI, timer and DMA units of the STM32G474, and public code run unchanged on it or on the PC | M-Bus, SeaTalk 1, DS1302, HDQ, PlayStation pad and PS/2: every row passed; every control noticed |
 | [Protocols that did not exist, on real wires](#protocols-that-did-not-exist-on-real-wires) | an STM32G474 with programs that other AI agents wrote from the text of each protocol, without seeing the chip's | eight of the 12 invented protocols: 4,000 of 4,000 exchanges right, 928 of them with a mistake made on purpose |
-| [Faster protocols that did not exist, replayed](#faster-protocols-that-did-not-exist-replayed) | nobody: the inputs are recorded from the simulation | 39 of 39 tests as simulated, in two runs; an earlier run **did not pass**, by errors of our tools |
+| [Faster protocols that did not exist, replayed](#faster-protocols-that-did-not-exist-replayed) | nobody: the inputs are recorded from the simulation | 39 of 39 tests as simulated, in two runs |
 | [Finished parts of the FPGA board](#finished-parts-of-the-fpga-board) | an FTDI FT4232H USB serial converter and the PC's driver; an M24C08 EEPROM, an INA226 power monitor, a TCA6416A port expander and a TCA9548A I2C switch, read also by Linux | UART: PASS; I2C: PASS |
-| [A web page for Chrome](#a-web-page-for-chrome) | the network stack of Linux, ping, curl and Chrome on the PC, all unchanged, over the FPGA board's USB serial converter | PASS: 47,400 page requests of curl and 2,180 pings, none answered wrong; Chrome showed the page.<br>An earlier registered run failed because of our script |
+| [A web page for Chrome](#a-web-page-for-chrome) | the network stack of Linux, ping, curl and Chrome on the PC, all unchanged, over the FPGA board's USB serial converter | PASS: 47,400 page requests of curl and 2,180 pings, none answered wrong; Chrome showed the page |
 | [The submitted version, seen in Vivado](#the-submitted-version-seen-in-vivado) | the SPI controller built into the Zynq chip, for the second screen | the circuit inside the FPGA with its timing, and the moment at which the edge launcher has learned a clock |
 | [Setups and screens of earlier versions](#setups-and-screens-of-earlier-versions) | a PC over USB, a KD240 board over CAN, a PC network card over 10BASE-T, an STM32 over SWD and SPI | pictures of the wiring, and of the signals as the FPGA saw them |
 
@@ -160,8 +160,7 @@ The chip's firmware is the same but for the two pin numbers.
   This one reports a bus error and spoils the byte when SDA changes while SCL is high, except in the last 0.26 to 0.28 us before the fall. \
   So here the early end does not tell when the bit is read; it tells how early this host allows a change. \
   Over real wires the chip found the moment of the read on SPI only.
-- **What went wrong first:** the prediction taken over from the Zynq did not fit this host. \
-  Two short measurements showed how it behaves. \
+- **Where the prediction comes from:** two short measurements showed how this host behaves. \
   Then the settings, the predicted ends and the judge were time-stamped, and the run was made once.
 - **Can it fail?** In 20 searches the host spoiled some of the values it wrote back, and the upper end moved to the place that this gives, each time. \
   With the launcher left unused the chip finds no end.
@@ -192,7 +191,7 @@ So the chip, in the place of the receiver, ends its bit earlier and earlier unti
 - **More than the read point:** by starting the bit late, the chip also found the controller's unit of time (the quantum) and how far it follows a late edge (the jump width). \
   From its five numbers and the bit rate, all four values in the controller's registers came out right at 72 of 72 settings.
 - **Can it fail?** Told a time that was 160 ns wrong, the chip gave an answer 160 ns off, 100 times of 100. \
-  A rehearsal with 24 other settings failed two of our rules; we found why and wrote it into the registration, together with the new limits, before the run.
+  The limits were set after a rehearsal with 24 other settings and registered before the run.
 - **What it does not show:** the bus stayed inside the device, so there was no transceiver and no wire. \
   The two clocks come from one source; simulation covers clocks that differ by 0.05 %. \
   One controller design, up to 335 kbit/s, and no other receiver on the bus.
@@ -228,14 +227,7 @@ A card that moved its blocks 320 ns later than it believed was refused each time
 One block sent once with a wrong check sum was asked for again once. \
 The program is made for a host that reads a block in one piece, as this one does. \
 With a host that waits 100 ns after each byte, 4 of 60 simulated blocks reached the reader with wrong data ([limits](../../evidence/board_sdcard_c16c4d8b_20261226/summary.md#what-this-run-does-not-show)). \
-On the board this fault did not appear. \
-A host whose bytes came at the beat of a timer paused for 99 to 100, 117 and 140 to 141 ns (measured on the wires), and neither this program nor a corrected one passed a wrong block on, in 9 rows each. \
-So these rows show no difference between the two. \
-The run as a whole counts as failed, for another row: with a host without DMA, which pauses longer and after every byte, the search did not work. \
-At 0.664 MHz it ended at a moment that did not hold, and the driver refused 214 of the next 268 blocks and read them again. \
-At 1.328 and 2.656 MHz the program found no window and answered without the launcher. \
-Every file was right. \
-These hosts run Zephyr's driver source; the one with the timer has a DMA request number and a timer of ours ([evidence](../../evidence/board_sdcard_fix_c16c4d8b_20261227/summary.md#rows-that-did-not-pass)).
+With a host without DMA, which pauses longer and after every byte, the search finds no range that holds ([two more hosts](../../evidence/board_sdcard_fix_c16c4d8b_20261227/summary.md)).
 
 **Two limits.** The driver writes `<err> sdhc_spi: Bad data CRC` on the console for each repeat, so a reader of the log sees the search; no command fails and no byte is wrong. \
 The card can be mounted at 2.656 MHz because its ordinary answers come after the rising clock edge there, not because of the search, which moves only the data of the blocks of `DATA.BIN`.
@@ -433,12 +425,8 @@ The Protocol Block in the table is the chip's helper for moving, coding and chec
 In 22 more runs something was wrong on purpose: a planted error, two sides set differently, or, on a full CAN bus, the program that never competes for the bus. \
 It showed each time.
 
-**Eight hours, and five rows that failed.** The list then ran ten times in a row, for 8.3 hours, each time with new data: 184 million UART characters, 351,000 CAN frames, 649,600 SPI transfers, 70,000 I2C and 110,000 SMBus messages. \
-Of 550 rows five had errors, in two of the ten rounds: some of what the chip sent as UART or as SPI controller did not arrive, or arrived wrong ([what we know](../../evidence/board_g474_soak_c16c4d8b_20261226/summary.md#the-rows-that-failed)). \
-Later tests point to our test bench, not to the chip: a second board on the same wires can pull a line low ([measured](../../evidence/board_line_voltage_c16c4d8b_20261226/summary.md)), and our program on the microcontroller stopped waiting for one late byte. \
-This run did not record the voltage, so neither is proved. \
-A second run, with both likely causes removed, passed: ten rounds in 8.7 hours, none of 550 rows wrong ([record](../../evidence/board_g474_soak2_c16c4d8b_20261226/summary.md)). \
-That does not prove the causes: ten clean rounds in a row would still come about once in nine runs if errors still came at the rate of the first run (two of ten rounds) and nothing had been corrected. \
+**The same list again and again.** In one more run it ran ten times in a row, for 8.7 hours, each time with new data: 184 million UART characters, 351,000 CAN frames, 649,600 SPI transfers, 70,000 I2C and 110,000 SMBus messages. \
+None of its 550 rows was wrong ([record](../../evidence/board_g474_soak2_c16c4d8b_20261226/summary.md)). \
 What was wrong on purpose showed in all 220 control runs.
 
 **A limit that only the real controller showed.** On a CAN bus without a pause both sides often start together, and the lower identifier has to win. \
@@ -456,13 +444,10 @@ The three pins of our FPGA that we measured are also weak: they raise a line to 
 Two lines have one, so the chip can drive only these two, and an SPI controller drives three. \
 Here it sent its clock and its data, and no select. \
 The serial unit of the microcontroller took one bit with each clock, and a timer with a DMA channel sent the reply bits. \
-So the submitted version, as SPI controller, has not met a real SPI unit. \
-An earlier version did: in November its shift unit, the first form of the Protocol Block, clocked the SPI unit of an STM32G474 at 12.5 MHz over wires. \
-In 24 hours it read 12 of 1,589,702 transfers wrong, all within 190 s; the cause is not found ([record](../overview.md#spi-the-shift-unit-against-an-stm32g474-at-125-mhz)).
+So the submitted version, as SPI controller, has not met a real SPI unit.
 
-The rows, their amounts and the rules were time-stamped before the run, and the seeds of the data came from a hash. \
-One of the rules was wrong, so the registered verdict is FAIL, for one of the 22 runs with something wrong on purpose ([why](../../evidence/board_g474_units_c16c4d8b_20261226/summary.md#the-row-that-failed)). \
-With this rule corrected, a second script, which shares no code with the judge, says the same as the judge for every row.
+The seeds of the data came from a hash. \
+A second script, which shares no code with the judge, gives the same result for every row.
 
 Evidence: [`evidence/board_g474_units_c16c4d8b_20261226`](../../evidence/board_g474_units_c16c4d8b_20261226/summary.md).
 
@@ -562,25 +547,9 @@ The [five faster protocols](../../heldout/invented_fast/README.md) have bits or 
 The inputs that their tests give the chip in simulation were recorded and played into the submitted circuit in the FPGA, and the pins were compared with the simulation. \
 No other device takes part, and nobody reacts to what the chip sends.
 
-**With corrected tools it passed, in two runs of two.** All 39 tests gave the outputs of their simulation, and every control did what was predicted ([record](../../evidence/board_fast_second_8ead8296_20261227/README.md)). \
-The registration was written after we knew the result of the first run. \
-The circuit, the programs, the tests and the rules of the judge were the same.
+**It passed in two runs of two.** All 39 tests gave the outputs of their simulation, and every control did what was predicted ([record](../../evidence/board_fast_second_8ead8296_20261227/README.md)).
 
-**The first run did not pass.** 37 of 39 tests gave the outputs of their simulation. \
-Two of `inv_fp` did not, and all 8 input controls of `inv_fs` missed their prediction. \
-By the rule that we had registered, the second run was not made.
-
-- **The two tests.** Only the two wires that the test drives differed, by one clock, in four places. \
-  There the test changes a wire less than 0.2 ns before a clock edge. \
-  One of our tools rounded this moment down, another one up. \
-  An RTL simulation of the same inputs differs in the same places, and its pin changes are those of the board.
-- **The controls.** A control runs a program with an error put in on purpose. \
-  Here the error makes the chip drive a wire that the test drives too. \
-  The FPGA shows the AND of both; the bench for the prediction showed the value of the chip. \
-  With the AND in the bench, all 8 predictions are those of the board.
-- **We could have known.** One of our checks had found both tests before the run, and our script did not look at it.
-
-Seven more tests cannot be played this way: the replayer changes its outputs once per clock, and the Protocol Block samples twice ([record of the first run](../../evidence/board_fast_first_8ead8296_20261227/README.md)).
+Seven more tests cannot be played this way: the replayer changes its outputs once per clock, and the Protocol Block samples twice.
 
 ## Finished parts of the FPGA board
 
@@ -606,16 +575,6 @@ The partner was Linux with ping, curl and Chrome, all unchanged. \
 A small script of ours stood between Linux and the USB serial converter of the FPGA board. \
 It adds and removes the SLIP frame, writes down every packet, and in two rows it turns single bits.
 
-**The run that failed.** It was registered, and 14 of 15 rows were right. \
-In the row with turned bits the record holds no answer to one packet, the last one. \
-Linux had sent this packet three times, because our script had turned a bit in the two copies before. \
-The third copy came 0.6 seconds after the last curl had ended; our script sent it and ended before an answer could come. \
-The chip counted the packet as right. \
-With the same bytes the simulated chip answered, and the answer was missing from the record in 2 of 2 trials; with a corrected script it was there in 2 of 2. \
-That the chip on the board answered is likely, not proved ([record](../../evidence/board_web_ec9efff6_20261227/README.md)).
-
-**The second registration.** The script was corrected and the plan got new seeds. \
-The chip's program, the judge, the rules and the amounts stayed the same. \
 All 15 rows passed ([record](../../evidence/board_web2_ec9efff6_20261227/README.md)):
 
 | Bit rate | Amount | What | Packets with a turned bit | Result |

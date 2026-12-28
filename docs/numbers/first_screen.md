@@ -17,7 +17,7 @@ States:
 | ledger mention (derived) | 82 |
 | marked | 98 |
 | not generated: ledger `in_repo` | 2 |
-| not generated: no ledger entry | 836 |
+| not generated: no ledger entry | 838 |
 
 | Where | Number | State | Ledger entry | Context |
 |---|---|---|---|---|
@@ -128,14 +128,16 @@ States:
 | `README.md:148` | 3.125 | not generated: no ledger entry |  | ] (docs/jtag.md) / host or device / host 3.125 MHz / as device: 60,056 scans |
 | `README.md:148` | 60,056 | ledger mention (derived) | `dap_jtag_scans` | or device / host 3.125 MHz / as device: 60,056 scans, up to 1.14 MHz, none w |
 | `README.md:148` | 1.14 | ledger mention (derived) | `dap_jtag_top_mhz` | 25 MHz / as device: 60,056 scans, up to 1.14 MHz, none wrong. / / [USB] (do |
-| `README.md:149` | 12 | not generated: no ledger entry |  | / [USB] (docs/usb_fs.md) / device / 12 Mbit/s / version 1 of the chi |
-| `README.md:149` | 1 | not generated: no ledger entry |  | b_fs.md) / device / 12 Mbit/s / version 1 of the chip: a PC read it at  |
-| `README.md:149` | 12 | not generated: no ledger entry |  |  version 1 of the chip: a PC read it at 12 Mbit/s / / [Ethernet, 10BASE- |
+| `README.md:149` | 12 | not generated: no ledger entry |  | / [USB] (docs/usb_fs.md) / device / 12 Mbit/s / [a PC found it in 3  |
+| `README.md:149` | 3 | not generated: no ledger entry |  |  device / 12 Mbit/s / [a PC found it in 3 of 3 runs] (evidence/board_usb |
+| `README.md:149` | 3 | not generated: no ledger entry |  | ce / 12 Mbit/s / [a PC found it in 3 of 3 runs] (evidence/board_usb_kd24 |
+| `README.md:149` | 12 | not generated: no ledger entry |  | _kd240_f5010159_20261228/summary.md) at 12 Mbit/s and read 6,003 reports |
+| `README.md:149` | 6,003 | not generated: no ledger entry |  | 61228/summary.md) at 12 Mbit/s and read 6,003 reports, none lost / / [Ether |
 | `README.md:150` | 10 | not generated: no ledger entry |  | ethernet_pb.md) / sender and receiver / 10 Mbit/s / version 1 of the chi |
 | `README.md:150` | 1 | not generated: no ledger entry |  | nder and receiver / 10 Mbit/s / version 1 of the chip, with an Ethernet |
 | `README.md:150` | 50 | not generated: no ledger entry |  |  of the chip, with an Ethernet circuit: 50 of 50 frames reached a PC /  |
 | `README.md:150` | 50 | not generated: no ledger entry |  | e chip, with an Ethernet circuit: 50 of 50 frames reached a PC / The pa |
-| `README.md:156` | 14 | not generated: no ledger entry |  | With this partner the chip also ran 14 known protocols that are not  |
+| `README.md:156` | 14 | not generated: no ledger entry |  | h the microcontroller the chip also ran 14 known protocols that are not  |
 | `README.md:160` | 1 | not generated: no ledger entry |  | d two harts. Four helpers have numbers. 1: a Protocol Block in each cor |
 | `README.md:160` | 1 | not generated: no ledger entry |  | col Block in each core, the one in core 1 a smaller copy. 2: the edge l |
 | `README.md:160` | 2 | not generated: no ledger entry |  | core, the one in core 1 a smaller copy. 2: the edge launcher and 4: the |
@@ -241,9 +243,9 @@ States:
 | `docs/overview.md:117` | 52 | not generated: no ledger entry |  | 296_20261223/summary.md)); eight hours, 52 cycles, `SOAK_END PASS`, two  |
 | `docs/overview.md:117` | 3 | not generated: no ledger entry |  | test and the bring-up (bit `27f8cb46`): 3 of 3 rounds ([evidence] (../ev |
 | `docs/overview.md:117` | 3 | not generated: no ledger entry |  | and the bring-up (bit `27f8cb46`): 3 of 3 rounds ([evidence] (../evidenc |
-| `docs/overview.md:117` | 20 | not generated: no ledger entry |  |  in the damaged part of the FPGA, rises 20 to 40 ns late ([evidence] (../ |
-| `docs/overview.md:117` | 40 | not generated: no ledger entry |  | e damaged part of the FPGA, rises 20 to 40 ns late ([evidence] (../eviden |
-| `docs/overview.md:117` | 1.4 | not generated: no ledger entry |  | ry.md)), but both raise a line to about 1.4 V only, and a pull-up has to  |
+| `docs/overview.md:117` | 3 | not generated: no ledger entry |  | t `f5010159`): the PC found the chip in 3 of 3 runs and read 2,001 repo |
+| `docs/overview.md:117` | 3 | not generated: no ledger entry |  | 010159`): the PC found the chip in 3 of 3 runs and read 2,001 reports i |
+| `docs/overview.md:117` | 2,001 | not generated: no ledger entry |  |  found the chip in 3 of 3 runs and read 2,001 reports in each, none lost ([ |
 | `docs/overview.md:118` | 134 | not generated: no ledger entry |  | 2 (bits `b9921653`, `278a2d1c`): of the 134 replay rows that passed on v1 |
 | `docs/overview.md:118` | 130 | not generated: no ledger entry |  |  the 134 replay rows that passed on v1, 130 PASS at the first judgement;  |
 | `docs/overview.md:118` | 55 | not generated: no ledger entry |  | SS at the first judgement; eight hours, 55 cycles; these runs against th |

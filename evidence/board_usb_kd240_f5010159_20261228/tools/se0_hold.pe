@@ -1,0 +1,6 @@
+; KD240 판에서 시험 끝에 USB 두 선(D+ P0, D- P1)을 0 으로 잡아 호스트가 장치가 빠졌다고 보게 하는 짧은 펌웨어(ZCU104 래퍼의 usb_detach 대신; KD240 래퍼에는 detach 가 닿는 핀이 없음)
+.equ DP, 0
+.equ DM, 1
+        low DP                  ; D+ driven 0
+        low DM                  ; D- driven 0: SE0, the host reads a disconnect after 2.5 us
+end:    jmp end                 ; the outputs stay driven while hart 0 loops here

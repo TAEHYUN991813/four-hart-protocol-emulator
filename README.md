@@ -23,7 +23,7 @@ Then the chip answers in the middle.
 In 9,388 trials with a host that kept its moment secret, the answers were 6 ns off on average; when the host read close to the rise of the clock, as most SPI hosts do, 26 ns. \
 Two fixed delays, measured before, are taken off ([how we checked](#is-the-answer-true)).
 
-All nine named protocols run in simulation, and seven of them also ran over real wires. \
+All nine named protocols run in simulation, and eight of them also ran over real wires. \
 Of the 31 others, 17 had not existed before. \
 13 of the 31 also ran over real wires.
 
@@ -146,14 +146,14 @@ The last column is the same circuit in an FPGA.
 | [PS/2](docs/ps2.md) | host or device | 16.7 kHz, the limit of the standard | keyboard: 6,000 key codes, none wrong |
 | [SWD](docs/swd.md) | host or device | device 1.2 MHz | as device: 100,005 transfers, up to 0.96 MHz, none wrong. |
 | [JTAG](docs/jtag.md) | host or device | host 3.125 MHz | as device: 60,056 scans, up to 1.14 MHz, none wrong. |
-| [USB](docs/usb_fs.md) | device | 12 Mbit/s | version 1 of the chip: a PC read it at 12 Mbit/s |
+| [USB](docs/usb_fs.md) | device | 12 Mbit/s | [a PC found it in 3 of 3 runs](evidence/board_usb_kd240_f5010159_20261228/summary.md) at 12 Mbit/s and read 6,003 reports, none lost |
 | [Ethernet, 10BASE-T](docs/ethernet_pb.md) | sender and receiver | 10 Mbit/s | version 1 of the chip, with an Ethernet circuit: 50 of 50 frames reached a PC |
 
-The partner was a microcontroller, an STM32G474. \
+The partner was a microcontroller, an STM32G474; for USB and Ethernet it was a PC. \
 Its own circuits check parity, CRC and acknowledge, and cannot share a mistake with our programs. \
 For SWD and JTAG it ran ARM's own probe program, with OpenOCD on the PC, neither changed. \
 Our test code checks the rest ([every run](docs/board/README.md#judged-by-hardware-that-is-not-ours), [the nine, one by one](docs/brief.md)). \
-With this partner the chip also ran 14 known protocols that are not in this table: SMBus, LIN, smart card, DMX512, Modbus, encoder and servo (only sent), SWO and I2S (only received), and five of the drawn ones: M-Bus, SeaTalk, HDQ, DS1302 and the PlayStation controller.
+With the microcontroller the chip also ran 14 known protocols that are not in this table: SMBus, LIN, smart card, DMX512, Modbus, encoder and servo (only sent), SWO and I2S (only received), and five of the drawn ones: M-Bus, SeaTalk, HDQ, DS1302 and the PlayStation controller.
 
 ## How it is built
 

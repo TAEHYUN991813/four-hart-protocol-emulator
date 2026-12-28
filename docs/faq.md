@@ -85,6 +85,7 @@ Limits:
   Two more of its units sent SWO and I2S, and the chip received them without an error ([evidence](../evidence/board_g474_swo_i2s_c16c4d8b_20261226/summary.md)). \
   Five drawn protocols and PS/2 also ran against it, checked by its units or by public code that we did not write ([evidence](../evidence/board_g474_lottery_c16c4d8b_20261226/summary.md)). \
   As a target for SWD and JTAG the chip met ARM's probe code and OpenOCD, both unchanged ([evidence](../evidence/board_dap_c16c4d8b_20261227/README.md)).
+- **A PC over USB,** at 12 Mbit/s, with its own driver: found in three of three runs, 6,003 reports read, none lost ([evidence](../evidence/board_usb_kd240_f5010159_20261228/summary.md)).
 - **Replays.** The recorded inputs of simulated tests were played into the chip. \
   The first 130 tests agree with the decoder or with the simulation ([evidence](../evidence/board_v4_8ead8296_20261223/summary.md)). \
   Of 50 more, 45 gave the simulated outputs; in the other 5 both sides drive one pin, which a replay cannot show. \

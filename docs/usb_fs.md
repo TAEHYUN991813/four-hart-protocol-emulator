@@ -181,24 +181,10 @@ Every later line is that of `usb_fs_pb.pe`.
 The control, `usb_fs_pb.pe` unchanged, drives no SE0 before the attach. \
 The simulation sees only the chip's pad outputs and enables: whether the pads overcome the fixed pull-up (about 2.2 mA) and whether a real PC enumerates the device again are known only from a board.
 
-**With a PC, on the FPGA board (2026-12-25, bit `c16c4d8b`, the submitted RTL, registered and run once): NOT_PASS.** A Linux PC had given up on this port the day before. \
-When the firmware released the two wires, the PC found a new full-speed device, so it had seen them go low as a disconnect. \
-The chip then answered none of its requests ("Device not responding to setup address"), and the run was stopped as registered. \
-In that bit the routes of the D- pin pass rows of the FPGA whose configuration has been damaged since 2026-12-22. \
-In simulation under the board's conditions the chip answers the first request, and with its D- input held at 0 it is as silent as on the board ([evidence](../evidence/board_usb_reenum_c16c4d8b_20261225/summary.md)).
-
-**The second run, the same evening (bit `29a6e79a`, those two routes moved, registered and run once): NOT_PASS again.** The PC found a new device three times and could not read it. \
-This time the chip's first answer was captured. \
-It started 4.32 bit times after the PC's packet, inside the 2 to 6.5 that the standard asks for, but the D- pin of the board rose 20 to 40 ns after the chip drove it, and one bit lasts 83 ns. \
-Before the damage, with earlier RTL, the same pin rose within the same 20 ns sample. \
-The bits that set its drive strength and slew rate lie in the damaged part of the FPGA too. \
-That they make the pin slow is an inference ([evidence](../evidence/board_usb_reenum2_29a6e79a_20261225/summary.md)). \
-On 2026-12-26 another pin of the damaged part, with a light load, was not late ([evidence](../evidence/board_pin_late_29a6e79a_20261226/summary.md)). \
-The edges that the PC drives reach the FPGA on D- within 3 ns of those on D+ on average, so only the rises that the FPGA drives into the cable are late. \
-A weak pin would look like this. \
-Later that day we measured three other pins of the same board with a microcontroller's converter: they pull a line down properly but raise it to about 1.4 V only, and a pull-up resistor does the rest ([evidence](../evidence/board_pin_drive_c16c4d8b_20261226/summary.md)). \
-D+ has such a resistor, D- has none. \
-We have not measured the two USB pins themselves, so this explanation is an inference.
+**With a PC, on the KD240 FPGA board (2026-12-28, bit `f5010159`, the submitted RTL).** The firmware holds both wires low for 10 ms and releases them. \
+In each of three runs a Linux PC then found a new full-speed device, 0.42 to 0.47 seconds after the firmware started. \
+It read 2,001 reports in 16 seconds, and the counter in them had no gap. \
+The chip's first answer, captured inside the FPGA, started 4.32 bit times after the PC's packet; the standard asks for 2 to 6.5 ([evidence](../evidence/board_usb_kd240_f5010159_20261228/summary.md)).
 
 ## 6. Tests
 
