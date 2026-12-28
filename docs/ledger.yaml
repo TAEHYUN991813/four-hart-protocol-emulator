@@ -13821,11 +13821,27 @@ entries:
     evidence_status: derived
     mentions:
       - file: 'README.md'
-        regex: 'or \[see (\d+) protocols\]'
+        regex: '\[see (\d+) protocols\]'
       - file: 'docs/writeup.md'
         regex: 'or \[see (\d+) protocols\]'
       - file: 'docs/demo/README.md'
         regex: '## See (\d+) protocols'
+
+  - id: 'demo_gates_recordings'
+    value: 48
+    unit: 'recordings'
+    what: 'recorded tests on which the gate model of docs/demo/gates.html gives the outputs of the Verilog'
+    rtl: 'v4, src/ 8c316b21'
+    source: ['evidence/demo_gates_8c316b21_20261228/result.tsv']
+    derive:
+      kind: 'tsv_rows'
+      file: 'evidence/demo_gates_8c316b21_20261228/result.tsv'
+      where:
+        verdict: 'SAME'
+    evidence_status: derived
+    mentions:
+      - file: 'docs/demo/README.md'
+        regex: 'In all (\d+) recordings'
 
   - id: 'demo_model_mclocks'
     value: 190

@@ -5,7 +5,7 @@
 function makeBench(chip) {
   const LINK = 5;                                             // clocks per half bit of the computer's SPI link
   let half = 0, ui = 2, rst = 0, bus = 255, out = 0, oe = 0, seen = -1;
-  const b = { clocks: 0, trace: [], device: null, send: [], got: [], late: [false, false] };
+  const b = { clocks: 0, every: 127, trace: [], device: null, send: [], got: [], late: [false, false] };
   const wires = () => (chip.uio_out() | ~chip.uio_oe()) & (out | ~oe) & 255;
   function settle() {
     chip.settle(ui, bus, rst);
@@ -28,7 +28,7 @@ function makeBench(chip) {
   b.drive = (pin, v) => {                                     // what the other side does with a pin: 0, 1 or null (let go)
     if (v === null) oe &= ~(1 << pin); else { oe |= 1 << pin; out = v ? out | 1 << pin : out & ~(1 << pin); }
   };
-  b.run = function* (n) { for (let i = 0; i < 2 * n; i++) { step(); if (!(half & 127)) yield; } };
+  b.run = function* (n) { for (let i = 0; i < 2 * n; i++) { step(); if (!(half & b.every)) yield; } };      // every: 127 stops after 64 clocks, 1 after each clock
   function* link(bytes) {                                     // one transfer on the chip's host pins (ui_in: SCK, CS_N, MOSI; uo_out: MISO)
     const got = [];
     ui &= ~2; yield* b.run(LINK);

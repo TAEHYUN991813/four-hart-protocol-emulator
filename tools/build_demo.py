@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-# 브라우저 시연 세 쪽(docs/demo/index.html, program.html, protocols.html)을 만드는 도구: 칩 모형, 프로그램, 상대, 화면을 쪽마다 파일 하나로 묶음
-"""Build the three pages of docs/demo: each is one file that runs in a browser, without a server and without a network.
+# 브라우저 시연 네 쪽(docs/demo/index.html, program.html, protocols.html, gates.html)을 만드는 도구: 칩 모형, 프로그램, 상대, 화면을 쪽마다 파일 하나로 묶음
+"""Build the four pages of docs/demo: each is one file that runs in a browser, without a server and without a network.
 
   python3 tools/build_demo.py             needs yosys (made with 0.69), about 15 s
   python3 tools/build_demo.py --check     builds them again and compares them with the files in the repository
 
-In all three pages:
+In all four pages:
   src/, macro/              the chip, translated by tools/rtl2js.py
 
 docs/demo/index.html, hide two numbers from the chip:
@@ -27,8 +27,17 @@ docs/demo/protocols.html, see the protocols that sigrok reads from the pins:
   docs/demo/src/protocols/recordings.js        the recorded inputs and outputs, and what sigrok read (record.sh, make.js)
   docs/demo/src/protocols/play.js              one run: the recorded inputs go into the chip, its outputs are compared
 
-The same without a browser (needs node): node docs/demo/src/test.js, node docs/demo/src/program/test.js and
-node docs/demo/src/protocols/test.js.
+docs/demo/gates.html, run the finished layout gate by gate:
+  gl/                                      the netlist of the final layout, turned into tables by tools/gl2js.py
+  docs/demo/src/gates/die.json             where every cell stands (make_die.py, from the DEF and LEF of the layout)
+  docs/demo/src/gates/page.html, page.js   the text, the style, the buttons
+  docs/demo/src/gates/die.js               the picture of the layout
+  docs/demo/src/gates/gates.js             computes the cells
+  docs/demo/src/gates/run.js               one run: the gates and the source with the same inputs; asm.js, bench.js and
+                                           programs.js are those of program.html
+
+The same without a browser (needs node): node docs/demo/src/test.js, node docs/demo/src/program/test.js,
+node docs/demo/src/protocols/test.js and node docs/demo/src/gates/test.js.
 """
 import argparse
 import base64
@@ -40,6 +49,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+import gl2js                                                   # noqa: E402
 import rtl2js                                                  # noqa: E402
 from peasm import assemble                                     # noqa: E402
 
@@ -48,6 +58,7 @@ FIGURE = "docs/fig/fig_known_answer.png"
 OUT = "docs/demo/index.html"
 OUT2 = "docs/demo/program.html"
 OUT3 = "docs/demo/protocols.html"
+OUT4 = "docs/demo/gates.html"
 
 
 def read(path):
@@ -68,7 +79,7 @@ def bundle(path, scripts):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Build the three pages of docs/demo.")
+    ap = argparse.ArgumentParser(description="Build the four pages of docs/demo.")
     ap.add_argument("--yosys", default="yosys")
     ap.add_argument("--check", action="store_true", help="compare with the files in the repository, write nothing")
     a = ap.parse_args()
@@ -85,6 +96,10 @@ def main():
         "chip.js": chip, **{n: read("docs/demo/src/program/" + n) for n in ("asm.js", "bench.js", "programs.js", "page.js")}})
     pages[OUT3] = bundle("docs/demo/src/protocols/page.html", {
         "chip.js": chip, **{n: read("docs/demo/src/protocols/" + n) for n in ("catalog.js", "recordings.js", "play.js", "page.js")}})
+    pages[OUT4] = bundle("docs/demo/src/gates/page.html", {
+        "chip.js": chip, "tables.js": gl2js.script(gl2js.tables(ROOT)),
+        **{n: read("docs/demo/src/program/" + n) for n in ("asm.js", "bench.js", "programs.js")},
+        **{n: read("docs/demo/src/gates/" + n) for n in ("gates.js", "die.js", "run.js", "page.js")}})
     bad = 0
     for path, page in pages.items():
         out = os.path.join(ROOT, path)

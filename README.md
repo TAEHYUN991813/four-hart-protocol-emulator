@@ -173,6 +173,12 @@ And the launcher can change a pin a chosen time *before* a clock edge of the oth
 
 The final layout: IHP sg13cmos5l, 8x4 tiles, 50 MHz ([full description](docs/overview.md)).
 
+**[Run this layout in your browser](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/gates.html).** \
+The page computes its 45,300 logic cells one by one, and a cell lights up when it switches. \
+Break one, and see what the other side then reads: with one stored bit held at 0, the terminal reads "Hallo" instead of "Hello".
+
+<a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/gates.html"><img src="docs/demo/gates.png" width="620" alt="The page after a run with one broken cell. On the left the die to scale, with five memories and the cells in the colors of their blocks; the cells that switch are bright, and a red ring marks the broken one. On the right the two wires of a UART and what the terminal read: Hallo instead of Hello."></a>
+
 ## How it was tested
 
 | Question | Answer |
@@ -188,8 +194,8 @@ We wrote down what a hardware run had to show before it started, and a public se
 
 ## Try it
 
-**In your browser:** [hide two numbers and let the chip find them](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/), [change a program](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/program.html), or [see 48 protocols](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/protocols.html). \
-All three run the chip's Verilog, translated to JavaScript.
+**In your browser:** [hide two numbers and let the chip find them](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/), [change a program](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/program.html), [see 48 protocols](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/protocols.html), or [run the finished layout and break a gate](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/gates.html). \
+The first three run the chip's Verilog, translated to JavaScript; the fourth computes the gates of the layout.
 
 <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/protocols.html"><img src="docs/demo/protocols_top.png" width="620" alt="The page: a table of buttons, one for each of the 48 protocols, in six groups from chips on a board to debugging and codes. All are marked green, and a line below says that 48 of 48 ran in the browser and gave the recorded outputs."></a>
 

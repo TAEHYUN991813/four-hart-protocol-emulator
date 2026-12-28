@@ -255,6 +255,7 @@ Over real wires the chip, in an FPGA, has worked with:
 
 - **In the browser:** [hide two numbers and let the chip find them](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/), [change a program](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/program.html) and watch the wires, or [see 48 protocols](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/protocols.html). \
   All three run the chip's own Verilog, translated to JavaScript.
+- **The finished layout in the browser:** [run its gates, and break one](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/gates.html).
 - **On your computer:** the [README](../README.md#try-it) has the commands. \
   One counts its main numbers again from the logs. \
   [Another](claims.md) opens the 10,000 secrets and counts the trials again, in one second.

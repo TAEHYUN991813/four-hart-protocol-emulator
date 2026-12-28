@@ -16,7 +16,7 @@ node docs/demo/src/protocols/test.js
 
 With `sigrok-cli` 0.7.2 installed, `--sigrok` adds the third.
 
-- The first two checks ran on the files as they are now (`protocols.html`, SHA-256 `3505f7c902aa8643efaa42382cb3badd4ded8a643baf0cc69a82c7aa649137a4`), 2026-12-27, in four parts at the same time.
+- The first two checks ran on `protocols.html` with the SHA-256 `3505f7c902aa8643efaa42382cb3badd4ded8a643baf0cc69a82c7aa649137a4`, 2026-12-27, in four parts at the same time. After a link to the fourth page was added to its last line (SHA-256 `13f61a323bf50d802c2f31b756c06fcd2e609ce26ae5bb84f708aa52f4a09a67`), both ran again on 2026-12-28 with the same result for all 48.
 - The third ran before the texts of two protocols and one first view were changed. The chip, the programs and the recordings were the same.
 - The page was also run in Chrome: all 48 gave the recorded outputs. In Firefox three were tried. Safari and phones were not.
 - The other side of the wires is a recording. It does not react to what happens in the browser.

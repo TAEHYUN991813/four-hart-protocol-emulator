@@ -18,8 +18,7 @@ Shorter: the [README](../README.md), and [one page for judges](submission.md).
 | What did it do with real devices? | [Board runs, with figures](board/README.md), and [section 8](#8-measuring-the-other-side) |
 | How do I run it myself? | [13 Repository and how to run it](#13-repository-and-how-to-run-it) |
 
-The [words used on this page](#words-used-on-this-page) are explained below. \
-The design was registered for the contest on 2026-11-02 as "Two-Hart Protocol Emulator" and has since grown to four harts.
+The [words used on this page](#words-used-on-this-page) are explained below.
 
 ## In short
 
@@ -786,6 +785,8 @@ Both are explained, with their limits, in [docs/verification.md, section 11](ver
 One colored mark is one flip-flop (one stored bit), drawn where the tools placed it; its color is the block it belongs to, read from the names in the netlist ([table and script](fig/src/die)). \
 The edge launcher takes 106 of the 5,081 flip-flops.*
 
+**[Run this layout in your browser](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/gates.html):** the page computes its 45,300 logic cells one by one, lights up the ones that switch, and lets you break one ([what runs in it](demo/README.md#run-the-finished-layout)).
+
 The five macros take 295,275 um2, about a quarter of the core area. \
 The block is 1724.16 x 710.64 um. \
 The macros stand 15.12 um above its lower edge, those of core 0 on the left, those of core 1 on the right and the capture memory between them; all 43 signal pins are on the upper edge, at its left end. \
@@ -802,8 +803,7 @@ The LEF files of the memories are the unchanged ones of the PDK. \
 The layout matches its netlist in LVS, and the power report says that all shapes of both supplies are connected ([report](../evidence/physical_v4_9cae4381_20261223/irdrop.rpt)). \
 We described this connection to the organisers. \
 On 2026-12-14 they called it reasonable and said that Tiny Tapeout has the last word; if a change of the power grid is asked for, it can be made after the deadline. \
-Comments in `src/pdn_cfg.tcl` still call two of these parts experiments and "not a submission path". \
-They were written when the parts were first tried; the submitted layout uses both.
+Two of these parts are named "experiment" in the comments of `src/pdn_cfg.tcl`; the submitted layout uses both.
 
 The metrics and reports of the final layout are in [`evidence/physical_v4_9cae4381_20261223`](../evidence/physical_v4_9cae4381_20261223), its gate-level test in [`evidence/gl_test_4ea9936d_20261223`](../evidence/gl_test_4ea9936d_20261223).
 
@@ -852,17 +852,7 @@ python3 tools/ci_shards.py run --all                     # every module, one aft
   Wait 130 clocks after reset. \
   Write the program with `0x10`, set the hart 1 start with `0x02`, soft reset with `0x01` value `0x04`, then start with `0x01` value `0x01` (hart 0) or `0x03` (harts 0 and 1). \
   STATUS (`0x03`) returns the ID `0x50` as its sixth byte and the RTL revision as its twelfth (byte 11; values in [docs/architecture.md](architecture.md#status-revision-byte-and-dropped-writes)).
-- Check a hardening run before citing it: `tools/macro_clk_slew.sh runs/wokwi` (direct SRAM clock pin slew), `tools/half_cycle_paths.sh runs/wokwi`, `tools/pair_skew.sh runs/wokwi` and `tools/rmii_io.sh runs/wokwi` (all need docker), then `python3 tools/hard_gate.py check runs/wokwi` (13 items, listed in its help text); `stamp` records the source tree a run was made from, `verify-src` refuses a netlist of another tree. \
-  Items 1 to 6 and 8 to 11 pass or fail; three items never fail the gate (2026-11-27):
-  - [7] `pair_skew` is a regression alarm (ALARM, not a failure). \
-    For each pair of the function table (USB D+/D- on `uio_out[0]/[1]`, Ethernet TD+/TD- and SpaceWire D/S on `uio_out[4]/[5]`) its source is the last output registers of the two pins through which the Protocol Blocks drive them (`core_pin_out`, `core_pin_x`, `core_pin_oe`: bits 0 and 1 for USB, `pad_p45` bits 4 and 5 for TD and SpW); the dedicated units (`u_eth`, `u_usb`, `u_spw`) are gone since step 4 (`gpo[5:4]` on `uo_out[6]/[7]` are two independent GPIO bits, not a pair). \
-    Each line says whether the late and the early path start at the same register or at two. \
-    Per corner, source, launch edge and transition polarity the value is max(A_late - B_early, B_late - A_early), a conservative upper bound (no common-path credit); the differential pairs take the opposite polarities. \
-    The alarm is at 0.3 ns: introduced in `9fb3b36b` (2026-11-14, the first `hard_gate.py`) from item P-10 of review panel round 1, which gives no numeric basis; it is a project gate, not a physical limit. \
-    The USB value is the bypass path of the delay lines (their tap paths are false paths in the SDC).
-  - [12] `rmii_io` is information only: setup and hold slack of TX_EN, TXD0 and TXD1 against the PHY window (DP83848C: setup 4 ns, hold 2 ns) with an assumed board skew of 1 ns, REF_CLK assumed to be the chip clock (one board clock), and the Tiny Tapeout clock and output paths not in the STA ([rmii.md, Limits](rmii.md#limits)). \
-    100 Mbit/s RMII on silicon is not claimed until setup and hold close over PVT with the PHY and the board.
-  - [13] `pair_spec` compares each pair with its budget; no pair budget is closed yet, so every pair is OPEN with its measured value; the item never passes while a budget is open.
+- Check a hardening run: `python3 tools/hard_gate.py check runs/wokwi` reads its reports; the help text lists the 13 items and the scripts whose output it needs.
 - Figures of this page: drawn by hand in draw.io, sources in [`docs/fig/src/`](fig/src) and [`docs/board/src/`](board/src) (export command in [`docs/fig/src/README.md`](fig/src/README.md)); no figure carries a number of the evidence.
 
 ### Documents
@@ -873,7 +863,7 @@ python3 tools/ci_shards.py run --all                     # every module, one aft
 | [docs/submission.md](submission.md), [docs/revisions.md](revisions.md) | One page for judges: claims, evidence, commands; which RTL each result belongs to, and the hardening runs |
 | [evidence/docs_record_20261211/int5.md](../evidence/docs_record_20261211/int5.md), [docs/dly.md](dly.md) | The steps from the one-core RTL to the two-core RTL with the results of each; the delay lines |
 | [docs/mbist.md](mbist.md), [docs/debug.md](debug.md), [docs/tickgen.md](tickgen.md), [docs/isa3.md](isa3.md) | The four blocks added last: SRAM self test, debug unit, fractional tick generator, instruction additions |
-| [docs/verification.md](verification.md), [docs/brief.md](brief.md) | Claims, evidence and what is not verified; the protocols the brief names, one by one |
+| [docs/verification.md](verification.md), [docs/brief.md](brief.md) | Claims, evidence and what each check covers; the protocols the brief names, one by one |
 | [docs/novelty.md](novelty.md), [docs/flexibility.md](flexibility.md), [docs/faq.md](faq.md) | What is new and prior art; adding protocols without an RTL change; ten questions a reviewer may ask |
 | [docs/evidence_grades.md](evidence_grades.md), [docs/test_gaps.md](test_gaps.md), [docs/ledger.yaml](ledger.yaml) | Who judges the pins in each test module; gaps found in the tests; the numbers with their raw evidence |
 | [docs/reset_clock.md](reset_clock.md), [docs/ai-use.md](ai-use.md), [docs/info.md](info.md) | Clock duty and reset release; use of AI tools; the Tiny Tapeout datasheet page |

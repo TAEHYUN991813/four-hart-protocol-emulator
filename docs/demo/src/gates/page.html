@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<!-- 최종 배치의 셀 45,300 개를 브라우저에서 계산하며, 바뀌는 셀을 배치 그림에서 밝히고, 셀 하나를 고장 내 보는 시연 (tools/build_demo.py 가 파일 하나로 묶음) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Run the finished layout, gate by gate</title>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#14171c);--ink:light-dark(#000000,#eef1f4);--soft:light-dark(#4a5058,#aab3bd);--line:light-dark(#000000,#c9d1d9);
+--host:light-dark(#dae8fc,#1f3b63);--hostline:light-dark(#2f62b5,#8fb8f5);--chip:light-dark(#d5e8d4,#23452a);--chipline:light-dark(#2f7d32,#8fd08a);
+--bad:light-dark(#f8cecc,#5a2422);--badline:light-dark(#b3261e,#f2a099);--none:light-dark(#8d959e,#7d8792);--page:light-dark(#f4f6f8,#1b2027)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+main,header,footer{max-width:1360px;margin:0 auto;padding:0 max(18px,3vw)}
+header{padding-top:clamp(18px,2.6vw,34px)}
+h1{font-size:clamp(28px,3.6vw,42px);line-height:1.08;margin:0 0 10px;text-wrap:balance}
+h2{font-size:21px;line-height:1.25;margin:0 0 8px}
+h3{font-size:16px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:78ch}
+a{color:var(--hostline)}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 14px;font-weight:700;border:1.5px solid var(--line);border-radius:0;background:var(--bg);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--hostline);outline-offset:2px}
+.lab{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(300px,1fr);gap:0 26px;align-items:start;margin:14px 0 40px}
+.lab>:first-child{order:1}
+#die{display:block;width:100%;background:#0b0e13;border:1.5px solid var(--line);touch-action:pan-y;cursor:pointer}
+#die.near{touch-action:none;cursor:grab}
+.view{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px}
+.view button{min-width:44px;padding:6px 10px}
+#spot{flex:1 1 220px;font-size:15px;line-height:1.35;color:var(--soft);font-variant-numeric:tabular-nums}
+#to{flex:0 1 auto;font-size:15px;line-height:1.35}
+#effect{font-weight:700}
+#effect:empty{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:0 4px;margin:0 0 4px -8px}
+.legend button{min-height:30px;padding:2px 8px;font-size:14px;font-weight:400;border-color:transparent;text-align:left}
+.legend button[aria-pressed=true]{border-color:var(--line);background:var(--page)}
+.legend i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border:1px solid var(--line)}
+.legend span{color:var(--soft)}
+.fine{font-size:14px;line-height:1.45;color:var(--soft)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
+.pick button{padding:8px 6px}
+.pick button[aria-pressed=true]{background:var(--host)}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#go{min-height:60px;font-size:22px}
+input[type=range]{display:block;width:100%;height:32px;margin:0;accent-color:var(--hostline)}
+.speed{display:block;margin:10px 0 6px;font-size:15px}
+#say{min-height:2.5em;margin:6px 0 8px;font-size:18px;line-height:1.25;font-weight:700}
+#say.no{color:var(--badline)}
+.box{border:1.5px solid var(--line);padding:10px 12px}
+.box+.box{border-top:0}
+#dev{background:var(--host)}
+.big{font-size:24px;font-weight:700;line-height:1.25;overflow-wrap:anywhere;margin:0;min-height:1.25em}
+.big.no{color:var(--badline)}
+svg{display:block;width:100%;height:auto;font-family:Arial,Helvetica,sans-serif}
+.key{font-size:14px;line-height:1.4;margin:0 0 4px}
+.key b{display:inline-block;width:20px;height:4px;margin:0 5px 4px 0;vertical-align:middle}
+.key span{margin-right:12px;white-space:nowrap}
+.row{display:flex;gap:6px;margin:4px 0}
+.row i{flex:1 1 0;max-width:34px;aspect-ratio:1;border:1.5px solid var(--line);border-radius:50%;background:var(--none)}
+#same p{margin:0;font-variant-numeric:tabular-nums}
+#break{margin-top:14px;border:1.5px solid var(--line);padding:14px 16px;scroll-margin-top:8px}
+#break p{margin-bottom:8px}
+.tries,.hold{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.tries button{font-weight:400;text-align:left}
+.tries button[aria-pressed=true]{background:var(--bad);font-weight:700}
+.cell{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 14px;margin:0 0 10px;font-variant-numeric:tabular-nums}
+.cell dt{color:var(--soft)}
+.cell dd{margin:0;overflow-wrap:anywhere}
+code{font:14px/1.45 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace}
+.more{margin-bottom:36px}
+[hidden]{display:none!important}
+@media(max-width:900px){
+.lab{display:flex;flex-direction:column;align-items:stretch;gap:0}
+.lab>div{display:contents}
+.ctl{order:1}.chip{order:2;margin-top:4px}.out{order:3;margin:8px 0 14px}#break{order:4;margin-top:0}
+.pick{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:560px){.pick{grid-template-columns:1fr 1fr}.pick button{min-height:40px;padding:4px 6px}#go{min-height:54px}.cell{grid-template-columns:minmax(0,1fr)}.cell dd{margin-bottom:4px}}
+</style>
+</head>
+<body>
+<header>
+<h1>Run the finished layout, gate by gate</h1>
+<p>Below is the layout of a chip with four small processors, drawn to scale. Press Run: your browser computes all <span id="n1">45,300</span> cells that do its logic, and a cell lights up when its output changes.</p>
+</header>
+<main>
+<div class="lab">
+<div>
+<div class="ctl">
+<div class="pick" id="pick" role="group" aria-label="Programs"></div>
+<div class="acts"><button class="go" id="go">Run</button><button id="step">One clock</button></div>
+<label class="speed">Speed: <b id="rate"></b><input type="range" id="speed" min="0" max="9" step="1"></label>
+<p id="say" role="status"></p>
+</div>
+<div class="out">
+<div class="box">
+<p class="key"><span><b style="background:var(--chipline)"></b>the chip drives</span> <span><b style="background:var(--hostline)"></b>the other side</span> <span><b style="background:var(--none)"></b>nobody</span></p>
+<svg id="w" role="img" aria-label="The wires between the chip and the other side, over time"></svg>
+</div>
+<div class="box" id="dev"></div>
+<div class="box" id="same"><h3>Beside it, the Verilog source</h3><p id="eq"></p></div>
+</div>
+</div>
+<div>
+<div class="chip">
+<canvas id="die" tabindex="0" role="application" aria-label="The layout of the chip. Arrow keys go from cell to cell, plus and minus zoom, 0 shows the whole chip." aria-describedby="spot"></canvas>
+<div class="view"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">&minus;</button><button id="all">All</button><span id="spot"></span><span aria-live="polite"><a id="to" href="#break" hidden></a></span></div>
+<div class="legend" id="legend" role="group" aria-label="Blocks of the chip: press one to see only its cells"></div>
+<p class="fine">A cell has the color of the block that its output wire is named after. If the wire has no such name, it is the block that most of the cells it drives belong to. The almost black space between them holds fillers.</p>
+</div>
+<section id="break" aria-labelledby="bt">
+<h2 id="bt">Break one gate</h2>
+<p id="how">Press any cell on the chip, or try one of these. The program then runs again on the broken chip.</p>
+<div class="tries" id="tries" role="group" aria-label="Cells to break"></div>
+<p id="effect" role="status"></p>
+<div id="card" hidden>
+<dl class="cell" id="facts"></dl>
+<div class="hold"><button id="h0">Hold its output at 0</button><button id="h1">Hold its output at 1</button><button id="fix" class="go">Repair it</button><button id="near">Zoom to it</button></div>
+</div>
+</section>
+</div>
+</div>
+<section class="more">
+<h2>What runs on this page</h2>
+<p>The layout tools wrote a list of all cells and their connections together with the GDSII file. This page reads that list. <span id="n2"></span></p>
+<p>The model computes the logic of the gates without their delays; the timing was checked by the flow's own analysis. A count says how often an output had another value after the chip had settled.</p>
+<p>Beside the gates runs the Verilog source of the chip, translated to JavaScript as on the other pages. It gets the same inputs, and the page compares the 24 outputs of the two at every half clock. The gates were also compared with recorded simulations of the Verilog, one for each of the 48 protocols (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/demo/README.md#run-the-finished-layout">how, and what came out</a>).</p>
+<p>The chip is made for 50 million clocks a second; the slider says how many of them your browser computes. The other pages run the source alone, which is faster: <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/program.html">change the program</a>, <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/protocols.html">one chip, 48 protocols</a>, <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/">hide two numbers, and the chip finds them</a>. The same layout with all its metal: <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/layout.html">the 3D viewer</a>. More about the chip: <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/">the project page</a>.</p>
+</section>
+</main>
+<footer><p><small>The netlist uses the standard cells of the IHP Open PDK, and the memory models are translated from it (Copyright IHP PDK Authors, Apache License 2.0).</small></p></footer>
+<script src="tables.js"></script>
+<script src="gates.js"></script>
+<script src="die.js"></script>
+<script src="chip.js"></script>
+<script src="asm.js"></script>
+<script src="bench.js"></script>
+<script src="programs.js"></script>
+<script src="run.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

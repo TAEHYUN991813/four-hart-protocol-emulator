@@ -1,4 +1,4 @@
-<!-- 브라우저에서 여는 시연 세 쪽(index.html, program.html, protocols.html)의 설명: 여는 법, 무엇이 들어 있는지, 모형이 칩과 같은지 확인하는 법, 다시 만드는 법 -->
+<!-- 브라우저에서 여는 시연 네 쪽(index.html, program.html, protocols.html, gates.html)의 설명: 여는 법, 무엇이 들어 있는지, 모형이 칩과 같은지 확인하는 법, 다시 만드는 법 -->
 # Demo: the chip in your browser
 
 | Page | What you do |
@@ -6,6 +6,7 @@
 | **[Hide two numbers](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/)** ([index.html](index.html)) | you are the host and keep two numbers secret; the chip finds them |
 | **[Change the program](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/program.html)** ([program.html](program.html)) | you change a line of a UART, LED, I2C or SPI program and see what the other side makes of it |
 | **[See 48 protocols](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/protocols.html)** ([protocols.html](protocols.html)) | you pick a protocol; the chip speaks it, and you see its pins and what sigrok, a public program for logic analyzers, reads from them |
+| **[Run the finished layout](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/gates.html)** ([gates.html](gates.html)) | you run the gates of the final layout, see which ones switch, break one, and see what the other side then reads |
 
 The links open the pages. You can also download a file and open it: each is one file and needs no network and no installation. (GitHub shows the source of an HTML file, not the page; the workflow [`site`](../../.github/workflows/site.yaml) puts them on GitHub Pages.)
 
@@ -60,9 +61,40 @@ Five programs are ready: a UART, a strip of WS2812B LEDs, an I2C temperature sen
 
 To see that the comparison can fail, press "Flip one bit of the program".
 
+## Run the finished layout
+
+![The page after a run with one broken cell. On the left the die to scale, with five memories and the cells in the colors of their blocks; the cells that switch are bright, and a red ring marks the broken one, a flip-flop. On the right the two wires of a UART and what the terminal read: Hallo instead of Hello.](gates.png)
+
+Four programs are ready: a UART, an I2C temperature sensor, an SPI flash memory and a strip of LEDs. The page computes the 45,300 logic cells of the final layout one by one. A cell lights up, where it stands on the die, when its output changes. Press a cell to see what it is and how often it switched. Hold its output at 0 or 1, and the program runs again on the broken chip.
+
+| Part | Where it comes from |
+|---|---|
+| the gates | [`gl/`](../../gl/tt_um_taehyun9999_protocol_emulator.v), the netlist that the layout tools wrote together with the GDSII file. [`tools/gl2js.py`](../../tools/gl2js.py) turns it into tables: the kind of each cell, and which cell drives each input |
+| what a cell does | a truth table for each of the 48 kinds of cells. `python3 tools/gl2js.py --check-cells <folder>` compares them with the Verilog of the PDK for all inputs |
+| the computation | [`gates.js`](src/gates/gates.js). A cell is computed again only when one of its inputs has changed. The 1,069 buffers and inverters of the clock tree change at every edge and are followed only once. The memories are written after the simulation model in [`macro/`](../../macro). There are no delays in it; the timing was checked by the flow's own analysis |
+| where a cell stands | [`die.json`](src/gates/die.json), read from the DEF and LEF files of the layout by [`make_die.py`](src/gates/make_die.py) |
+| the color of a cell | the block that its output wire is named after, by the rule of the [picture of the die](../fig/src/die/die_map.py). A wire without such a name takes the block to which most of the cells that it drives belong |
+| the chip beside it | the same translation of the Verilog source as on the first page. It gets the same inputs, and the page compares the 24 outputs of the two at every half clock |
+| the programs, the wires, the devices | those of the second page |
+| the cells to try | [`run.js`](src/gates/run.js), with what the other side reads after each. We held the flip-flops of the byte queues and the pins, and the buffers of the clock tree, and took cells whose effect is easy to see |
+| the page | [`page.html`](src/gates/page.html), [`page.js`](src/gates/page.js) and [`die.js`](src/gates/die.js), written by hand |
+
+A count is the number of times that an output had another value after the chip had settled. Short pulses that the delays of gates can make are not in it.
+
+### Are the gates computed right?
+
+The recorded inputs of the third page went into the gate model, and its 24 outputs were compared with the recordings, which come from a simulation of the Verilog. In all 48 recordings, 30,320,849 clocks, they were the same at every half clock ([result of each recording](../../evidence/demo_gates_8c316b21_20261228/result.tsv), [how it was done and what it does not show](../../evidence/demo_gates_8c316b21_20261228/summary.md)).
+
+To see that the comparison notices a wrong netlist, one cell was changed in each of 12 copies: another kind of gate, two inputs exchanged, an output stuck at 0 or 1, a flip-flop on another wire. The cells were drawn at random. All 12 were reported: 7 by the first 15 recordings, and 5, in parts of the chip that send nothing to the pins in those 15, by tests of these parts ([planted.tsv](../../evidence/demo_gates_8c316b21_20261228/planted.tsv)).
+
+```sh
+node docs/demo/src/gates/compare.js              # 15 recordings, about a minute; with all: 48, about 8 min
+node docs/demo/src/gates/compare.js --control    # the 12 changes, about 3 min
+```
+
 ## Is the model the chip?
 
-Yes, as far as we could compare them. The recorded inputs of 132 tests, 190 million clocks, went into the model and into the Verilog in a simulator (Verilator). The 24 outputs (`uo_out`, `uio_out`, `uio_oe`) were the same at every half clock ([result of each test](../../evidence/demo_model_8c316b21_20261225/result.tsv)). To see that the comparison notices a wrong chip, we planted one bug in each of 6 copies of the Verilog: it reported all 6 ([how it was done](../../evidence/demo_model_8c316b21_20261225/summary.md)).
+This part is about the translation of the source, which all four pages use. Yes, as far as we could compare them. The recorded inputs of 132 tests, 190 million clocks, went into the model and into the Verilog in a simulator (Verilator). The 24 outputs (`uo_out`, `uio_out`, `uio_oe`) were the same at every half clock ([result of each test](../../evidence/demo_model_8c316b21_20261225/result.tsv)). To see that the comparison notices a wrong chip, we planted one bug in each of 6 copies of the Verilog: it reported all 6 ([how it was done](../../evidence/demo_model_8c316b21_20261225/summary.md)).
 
 You can compare it with any test of this repository. A test leaves a waveform; the tool feeds the recorded inputs into the model and compares the outputs before every edge of the clock:
 
@@ -81,11 +113,12 @@ The same trial with the Verilog itself, in the simulator of the main test: `pyth
 ## Build it again
 
 ```sh
-python3 tools/build_demo.py            # all three pages; needs yosys, about 15 s
+python3 tools/build_demo.py            # all four pages; needs yosys, about 20 s
 python3 tools/build_demo.py --check    # do the files in the repository come from these sources?
 node docs/demo/src/test.js             # first page: six settings without a browser, about 20 s
 node docs/demo/src/program/test.js     # second page: the assembler, every program and every change, about 10 s
 node docs/demo/src/protocols/test.js   # third page: every recording, and each program again with one wrong bit, about 7 min
+node docs/demo/src/gates/test.js       # fourth page: every program, and every cell to try with what is then read, about 20 s
 ```
 
 The files were made with Yosys 0.69. Another version can order the cells in another way; `--check` then reports a difference although the model behaves the same.
