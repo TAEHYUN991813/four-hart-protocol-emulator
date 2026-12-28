@@ -443,15 +443,7 @@ device's packets from the pin edges and checks CRC16 and PIDs itself.
 | `test_usb_dev_rx_margin` | spec points and sweep, see Timing | PASS | 57.4 ms | 364 s |
 | `test_usb_dev_late_flag` (added 2026-11-13) | the late flag after each kind of answer; DATA packets of 12, 20, 25 and 51 bytes with a CRC16 made to fit, and of 1 and 2 bytes, after an armed OUT | PASS | 31.5 ms | 169 s |
 
-All 8 PASS in one run (`COCOTB_TEST_MODULES=test_usb_gen`), 658 s; the margin test
-was run again alone after its sweep was widened (PASS, 364 s, numbers above).
-`test_usb.py` (6 tests, `usb_ls.pe`) still passes, 92 s.
-
-Rerun of the whole module on commit `b4edcc2` (2026-11-11 22:28, Icarus Verilog 11.0, cocotb 2.0.1, RTL, two simulations sharing the machine): `test_usb_gen` TESTS=8 PASS=8 FAIL=0 SKIP=0, 631 s wall; every test listed above passed.
-
-Rerun with the length check and the ninth test (2026-11-13, RTL of `92b38df`, same tools, three simulations sharing the machine): `test_usb_gen` TESTS=9 PASS=9 FAIL=0 SKIP=0, 138.2 ms simulated, 756 s wall.
-
-Rerun of the whole module on commit `b4edcc2` (2026-11-12 00:26, Icarus Verilog 11.0, cocotb 2.0.1, RTL, two simulations sharing the machine): `test_usb` TESTS=6 PASS=6 FAIL=0 SKIP=0, 68 s wall: `test_usb_tx`, `test_usb_rx`, `test_usb_rx_margin`, `test_usb_rx_fifo_limit`, `test_usb_rx_stuff_error` and `test_usb_tx_burst_limit` all passed.
+Tests that pass on the submitted design: `test_usb_gen` 9 of 9, and `test_usb` 7 of 7 for `usb_ls.pe` ([table of the runs](../evidence/regression_r6_8c316b21_20261225/summary.tsv)).
 
 ## Controls
 

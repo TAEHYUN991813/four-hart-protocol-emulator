@@ -126,7 +126,7 @@ Run from a private directory:
 One run of the whole module on 2026-11-11: TESTS=12 PASS=12 FAIL=0, 177 ms of simulated time (about 27 minutes of wall time on a loaded machine; `COCOTB_TEST_FILTER` runs one test). \
 `test/test.py` passed 19 of 19 on the same branch.
 
-Rerun of the whole module on commit `b4edcc2` (2026-11-11 22:38, Icarus Verilog 11.0, cocotb 2.0.1, RTL, two simulations sharing the machine): `test_ps2` TESTS=12 PASS=12 FAIL=0 SKIP=0, 946 s wall; every test listed above passed.
+Tests that pass on the submitted design: `test_ps2` 12 of 12 ([table of the runs](../evidence/regression_r6_8c316b21_20261225/summary.tsv)).
 
 | Test | What | Result (2026-11-11) |
 |---|---|---|

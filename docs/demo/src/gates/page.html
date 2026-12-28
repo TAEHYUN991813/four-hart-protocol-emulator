@@ -84,7 +84,7 @@ code{font:14px/1.45 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace}
 <body>
 <header>
 <h1>Run the finished layout, gate by gate</h1>
-<p>Below is the layout of a chip with four small processors, drawn to scale. Press Run: your browser computes all <span id="n1">45,300</span> cells that do its logic, and a cell lights up when its output changes.</p>
+<p>Below is the layout of a chip with four small processors, drawn to scale. Press Run: your browser computes its logic cell by cell (<span id="n1">45,300</span> cells with the clock tree, without delays), and a cell lights up when its output changes.</p>
 </header>
 <main>
 <div class="lab">
@@ -107,18 +107,19 @@ code{font:14px/1.45 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace}
 <div>
 <div class="chip">
 <canvas id="die" tabindex="0" role="application" aria-label="The layout of the chip. Arrow keys go from cell to cell, plus and minus zoom, 0 shows the whole chip." aria-describedby="spot"></canvas>
-<div class="view"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">&minus;</button><button id="all">All</button><span id="spot"></span><span aria-live="polite"><a id="to" href="#break" hidden></a></span></div>
+<div class="view"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">&minus;</button><button id="all">All</button><span id="spot"></span></div>
+<div class="view" id="quick" hidden><a id="to" href="#break" aria-live="polite"></a> <button id="q0">Hold at 0</button><button id="q1">Hold at 1</button></div>
 <div class="legend" id="legend" role="group" aria-label="Blocks of the chip: press one to see only its cells"></div>
-<p class="fine">A cell has the color of the block that its output wire is named after. If the wire has no such name, it is the block that most of the cells it drives belong to. The almost black space between them holds fillers.</p>
+<p class="fine">A cell has the color of the block that its output wire is named after. If the wire has no such name, it is the block that most of the cells it drives belong to. The almost black space between them holds filler cells, which do nothing. This page computes no delays, so the delay lines at the pins pass a signal on at once. <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/architecture.md">What each block does</a>.</p>
 </div>
 <section id="break" aria-labelledby="bt">
 <h2 id="bt">Break one gate</h2>
-<p id="how">Press any cell on the chip, or try one of these. The program then runs again on the broken chip.</p>
+<p id="how">Press any cell on the chip, then hold its output at 0 or at 1. Or try one of these. The program then runs again on the broken chip.</p>
 <div class="tries" id="tries" role="group" aria-label="Cells to break"></div>
 <p id="effect" role="status"></p>
 <div id="card" hidden>
 <dl class="cell" id="facts"></dl>
-<div class="hold"><button id="h0">Hold its output at 0</button><button id="h1">Hold its output at 1</button><button id="fix" class="go">Repair it</button><button id="near">Zoom to it</button></div>
+<div class="hold"><button id="h0">Hold its output at 0</button><button id="h1">Hold its output at 1</button><button id="fix" class="go">Repair the chip</button><button id="near">Zoom to it</button></div>
 </div>
 </section>
 </div>
@@ -126,7 +127,7 @@ code{font:14px/1.45 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace}
 <section class="more">
 <h2>What runs on this page</h2>
 <p>The layout tools wrote a list of all cells and their connections together with the GDSII file. This page reads that list. <span id="n2"></span></p>
-<p>The model computes the logic of the gates without their delays; the timing was checked by the flow's own analysis. A count says how often an output had another value after the chip had settled.</p>
+<p>The model computes the logic of the gates without their delays; the timing was checked by the flow's own analysis. Registers and memories start at 0 here; in a real chip they start with unknown values. A count says how often an output had another value after the chip had settled.</p>
 <p>Beside the gates runs the Verilog source of the chip, translated to JavaScript as on the other pages. It gets the same inputs, and the page compares the 24 outputs of the two at every half clock. The gates were also compared with recorded simulations of the Verilog, one for each of the 48 protocols (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/demo/README.md#run-the-finished-layout">how, and what came out</a>).</p>
 <p>The chip is made for 50 million clocks a second; the slider says how many of them your browser computes. The other pages run the source alone, which is faster: <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/program.html">change the program</a>, <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/protocols.html">one chip, 48 protocols</a>, <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/">hide two numbers, and the chip finds them</a>. The same layout with all its metal: <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/layout.html">the 3D viewer</a>. More about the chip: <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/">the project page</a>.</p>
 </section>

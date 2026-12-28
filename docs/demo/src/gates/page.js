@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id), W = $("w"), T = TABLES, F = T.first;
   const make = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
   const num = v => v.toLocaleString("en-US");
-  const BLOCK = { core0: "Core 0 (harts 0 and 1)", pblock0: "Protocol Block 0", core1: "Core 1 (harts 2 and 3)", pblock1: "Protocol Block 1", delay: "Delay lines at the pins", capture: "Capture", launcher: "Edge launcher", rest: "Host link, self test, queues", clock: "Clock tree" };
+  const BLOCK = { core0: "Core 0 (processors 0 and 1)", pblock0: "Protocol Block 0", core1: "Core 1 (processors 2 and 3)", pblock1: "Protocol Block 1", delay: "Delay lines at the pins", capture: "Capture", launcher: "Edge launcher", rest: "Host link, self test, queues", clock: "Clock tree" };
   const ONE = "Its output is ";
   const KIND = {                                              // what a cell does, in words
     inv: "Inverter. " + ONE + "the opposite of its input.", buf: "Buffer. It passes its input on, stronger.", dlygate4sd3: "Delay cell. It passes its input on, a little later.",
@@ -19,7 +19,7 @@
   const what = k => { const s = KIND[k.replace(/_\d+$/, "")]; return GATE[s] ? `${s} gate. ${ONE}${GATE[s]}` : s; };
   const NAME = { uart: "UART", i2c: "I2C sensor", spi: "SPI flash", leds: "LED strip" }, OTHER = { uart: "terminal", i2c: "computer", spi: "computer", leds: "LED strip" };
   const RATES = [1, 5, 20, 100, 300, 1000, 3000, 10000, 20000, Infinity];
-  let id = "uart", run = null, work = null, playing = false, last = 0, credit = 0, reached = null, chosen = null, broken = null, drawn = 0, timer = 0, from = [0, 0];
+  let id = "uart", run = null, work = null, playing = false, last = 0, credit = 0, reached = null, chosen = null, broken = null, drawn = 0, timer = 0, ticket = 0, from = [0, 0];
 
   // ---- the wires ----
   let width = 0;
@@ -56,9 +56,9 @@
 
   // ---- what the other side read, and the comparison ----
   function result() {
-    const box = $("dev"), done = run && run.phase === "done", [read, want, ok] = run && run.phase !== "load" ? verdict(run) : ["", "", true], no = done && !ok;
+    const box = $("dev"), done = run && run.phase === "done", [read, want, ok, back] = run && run.phase !== "load" ? verdict(run) : ["", "", true, ""], no = done && !ok, word = read === want;
     const big = t => make("p", { className: no ? "big no" : "big", textContent: t || "\u00a0" }), fine = t => make("p", { className: "fine", textContent: t, style: "margin:2px 0 0" });
-    if (id === "uart") box.replaceChildren(make("h3", { textContent: "The terminal reads" }), big(read || (done ? "nothing" : "")), fine("The computer gave the chip the word Hello."));
+    if (id === "uart") box.replaceChildren(make("h3", { textContent: "The terminal reads" }), big(read || (done ? "nothing" : "")), fine("The computer gave the chip the word Hello. The terminal answers in capitals."), fine(`The computer got back: ${back || (done ? "nothing" : "")}`));
     if (id === "i2c") box.replaceChildren(make("h3", { textContent: "The computer reads" }), big(run && run.bench.got.length > 3 || done ? read || "nothing" : ""), fine("The sensor at the other end is at 23.5 \u00b0C."));
     if (id === "spi") box.replaceChildren(make("h3", { textContent: "The computer reads" }), big(read || (done ? "nothing" : "")), fine("Right is FF EF 40 18: one byte while it asks, then the name of the flash."));
     if (id === "leds") {
@@ -69,17 +69,18 @@
       : run.same === run.half ? `At all ${num(run.half)} half clocks so far the 24 outputs were the same.`
       : `The 24 outputs were the same at ${num(run.same)} of ${num(run.half)} half clocks. The first difference came at clock ${num(run.first + 1 >> 1)}.`;
     if (done) {
-      say(no ? `The ${OTHER[id]} did not get what was sent.` : { uart: "The terminal read the word.", i2c: "The computer read the temperature.", spi: "The flash gave its name.", leds: "The strip shows the right colors." }[id], no);
+      say(no ? { uart: word ? "The terminal read the word, but the computer got something else back." : "The terminal did not read the word.", leds: "The strip shows other colors." }[id] || "The computer read something else." : { uart: "The terminal read the word, and the computer got the answer.", i2c: "The computer read the temperature.", spi: "The flash gave its name.", leds: "The strip shows the right colors." }[id], no);
       if (run.same === run.half) $("eq").textContent = `The 24 outputs were the same at all ${num(run.half)} half clocks.`;
     }
-    effect(done, read, want, ok);
+    effect(done, read, want, ok, back);
   }
-  function effect(done, read, want, ok) {
+  const called = c => { const s = T.nets[c] || T.names[c], n = T.names[c]; return s === n || s.length > 40 ? n : `${n} (${s})`; };
+  function effect(done, read, want, ok, back) {
     if (!broken) { $("effect").textContent = ""; return; }
-    const it = `With this cell held at ${broken[1]}`;
+    const it = `With the cell ${called(broken[0])} held at ${broken[1]}`;
     put($("effect"), !run || !done ? run && run.first ? `${it}, the outputs left those of the source at clock ${num(run.first + 1 >> 1)}.` : ""
-      : !run.first ? `${it}, nothing at the pins changed in this run. This program does not need it.`
-      : `${it}, ${id === "leds" ? read : ok ? `the ${OTHER[id]} still read the right thing` : `the ${OTHER[id]} read ${read ? "\u201c" + read + "\u201d" : "nothing"} instead of \u201c${want}\u201d`}. The outputs first differed from those of the source at clock ${num(run.first + 1 >> 1)}.`);
+      : !run.first ? `${it}, nothing at the pins changed in this run. Try the other value, another program, or a cell that lights up: most cells belong to parts that one program does not use.`
+      : `${it}, ${id === "leds" ? read : ok ? `the ${OTHER[id]} still read the right thing` : id === "uart" && read === want ? `the terminal still read the word, but the computer got back \u201c${back || "nothing"}\u201d instead of \u201cHELLO\u201d` : `the ${OTHER[id]} read ${read ? "\u201c" + read + "\u201d" : "nothing"} instead of \u201c${want}\u201d`}. The outputs first differed from those of the source at clock ${num(run.first + 1 >> 1)}.`);
   }
   const put = (e, t) => { if (e.textContent !== t) e.textContent = t; };      // a screen reader hears only what is new
   const say = (t, no) => { put($("say"), t); $("say").className = no ? "no" : ""; };
@@ -92,7 +93,8 @@
   function go(on) {
     playing = on; last = performance.now(); from = [last, 0];      // since when it plays, and the clocks since then
     $("go").textContent = on ? "Pause" : run && run.phase !== "done" ? "Go on" : run ? "Run again" : "Run";
-    if (on) requestAnimationFrame(frame);
+    cancelAnimationFrame(ticket);
+    if (on) ticket = requestAnimationFrame(frame);
   }
   const phase = () => run.phase === "load" ? `The computer loads the program (${run.words} words) through the pins.` : "The program runs.";
   function clocks(n, until) {                                 // n clocks, or as many as fit until that moment
@@ -124,7 +126,7 @@
       if (now - drawn > 90 || !work) { drawn = now; if (work) say(phase()); wires(); result(); }
       if (!work) { reached = rate === Infinity ? from[1] / (performance.now() - from[0]) * 1000 : null; rated(); go(false); settle(); return; }
     }
-    requestAnimationFrame(frame);
+    ticket = requestAnimationFrame(frame);
   }
   function settle() {                                         // the end of a run: the light goes out slowly
     clearTimeout(timer);
@@ -143,6 +145,7 @@
   const rated = () => { const r = RATES[+$("speed").value]; $("rate").textContent = r === Infinity ? "as fast as possible" + (reached ? `: ${num(Math.round(reached / 1000) * 1000)} clocks a second` : "") : `${num(r)} clock${r > 1 ? "s" : ""} a second`; $("speed").setAttribute("aria-valuetext", $("rate").textContent); };
   $("speed").oninput = () => { credit = 0; reached = null; from = [performance.now(), 0]; rated(); };
   function choose(v) {
+    const was = broken;
     id = v; broken = null; DIE.broken = null; run = work = null; playing = false;
     for (const e of $("pick").children) e.setAttribute("aria-pressed", e.value === v);
     $("tries").replaceChildren(...CASES[v].breaks.map(b => {
@@ -150,7 +153,7 @@
       e.onclick = () => { pick(T.names.indexOf(b.cell)); hold(b.value, e); };
       return e;
     }));
-    DIE.dark(); DIE.bright = true; say(""); pick(null); go(false); wires(); result();
+    DIE.dark(); DIE.bright = true; say(was ? "The chip is whole again." : ""); $("spot").textContent = ""; pick(null); go(false); wires(); result();
   }
 
   // ---- one cell ----
@@ -173,14 +176,15 @@
   function pick(c) {
     chosen = c; DIE.chosen = c;
     $("card").hidden = c === null;
-    $("to").hidden = c === null;
-    if (c !== null) { facts(); DIE.show(c); $("to").textContent = `${T.isFF[c] ? "Flip-flop" : T.kinds[T.kind[c]][0]} ${T.nets[c] || T.names[c]}: break it`; }
+    $("quick").hidden = c === null;
+    if (c !== null) { facts(); DIE.show(c); $("to").textContent = `${T.isFF[c] ? "Flip-flop" : T.kinds[T.kind[c]][0]} ${T.nets[c] || T.names[c]}`; }
     buttons(); DIE.paint();
   }
   function buttons() {
     const mine = broken && broken[0] === chosen;
     $("h0").setAttribute("aria-pressed", !!mine && broken[1] === 0); $("h1").setAttribute("aria-pressed", !!mine && broken[1] === 1);
-    $("h0").disabled = !!mine && broken[1] === 0; $("h1").disabled = !!mine && broken[1] === 1; $("fix").hidden = !broken;
+    for (const p of "hq") for (const v of [0, 1]) $(p + v).disabled = !!mine && broken[1] === v;
+    $("fix").hidden = !broken;
     if (!broken) for (const e of $("tries").children) e.setAttribute("aria-pressed", false);
   }
   function hold(v, from) {
@@ -188,7 +192,7 @@
     for (const e of $("tries").children) e.setAttribute("aria-pressed", e === from);
     buttons(); start(); go(true);
   }
-  $("h0").onclick = () => hold(0); $("h1").onclick = () => hold(1);
+  $("h0").onclick = $("q0").onclick = () => hold(0); $("h1").onclick = $("q1").onclick = () => hold(1);
   $("fix").onclick = () => { broken = null; DIE.broken = null; buttons(); start(); go(true); };
   $("near").onclick = () => DIE.show(chosen, 14);
 
@@ -208,7 +212,7 @@
       gap = d;
     } else if (DIE.zoomed > 1) DIE.pan(p[0] - q[0], p[1] - q[1]);
   });
-  const up = e => { const p = points.get(e.pointerId); points.delete(e.pointerId); if (p && e.type === "pointerup" && moved < .012) { const c = DIE.at(...p); if (c !== null) pick(c); } };
+  const up = e => { const p = points.get(e.pointerId); points.delete(e.pointerId); if (p && e.type === "pointerup" && moved < .012) { const c = DIE.at(...p), m = c === null && DIE.memory(...p); if (c !== null) pick(c); else if (m) $("spot").textContent = `${m}. The page computes it as a whole; only logic cells can be broken.`; } };
   D.addEventListener("pointerup", up); D.addEventListener("pointercancel", up);
   D.addEventListener("dblclick", e => DIE.zoom(2.5, ...part(e)));
   D.addEventListener("wheel", e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); DIE.zoom(Math.exp(-e.deltaY * .004), ...part(e)); }, { passive: false });

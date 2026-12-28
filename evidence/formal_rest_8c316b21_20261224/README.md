@@ -23,12 +23,12 @@ Every run was registered before it started, and each registration is stamped (`r
 | frule | first | 8 | |
 | fifo | first | 4 | |
 | tickgen | first | 11 | |
-| shm | first | 9 | three UNDECIDED lines, each allowed by the registered script: `SHM_IND` (no induction up to depth 16), `SHM_PDR` (no proof in 1800 s; its BMC result stands), MUTANT 4 (known). As registered, a bounded check, not a proof |
+| shm | first | 9 of 10 | three UNDECIDED lines, each allowed by the registered script: `SHM_IND` (no induction up to depth 16), `SHM_PDR` (no proof in 1800 s; its BMC result stands), MUTANT 4 (known). As registered, a bounded check, not a proof |
 | su_line | ADD1 | 17 | |
 | su_rbp | ADD1 | 3 | |
 | capture | ADD2b | 19 of 19 | Yosys 0.55; one planted bug needs a trace of more than 500 clocks |
 | su_pins | ADD5 | 4 of 4 | bitwuzla; BMC 60 steps |
-| su_fast | ADD5 | 11 | bitwuzla |
+| su_fast | ADD5 | 13 of 13 | bitwuzla |
 | su_ctlrej | ADD8 | | bitwuzla |
 | su_hm | ADD8 | 4 of 4 | bitwuzla; BMC 24 and 14 |
 
@@ -50,5 +50,5 @@ Every run was registered before it started, and each registration is stamped (`r
 
 - `README.md`, `judge.py`, `jobs.txt` and `jobs_add1.txt` (the job lists), `tree.sha256` (the 341 files of the copy).
 - `registration/`: every registration and its correction (`PREREG_*.md`) with the `SHA256SUMS_*.txt` they were stamped through and the `.ots` proofs, original names.
-- `runs/<run>.tar.xz`: one archive per run (first, add1 to add11, and the copies fetched from linux-mini): each script's output and exit code, the tool logs, `run.log`, the run's own scripts and result tables. Not kept: the Yosys caches, the copied tree (see `tree.sha256`) and the solver binary. In `add11.tar.xz` the login and address of a remote machine in `pull.sh` are replaced by `<user>@<remote>`; the original's sha256 is in `runs/redacted_originals.sha256`. The branch history was rewritten so that the unredacted archive is in no commit: in the commits from the one that added this folder to the one that redacted the archive, `runs/add11.tar.xz` is the redacted archive, so in those commits `evidence/MANIFEST.sha256` and the receipt disagree with that one file.
+- `runs/<run>.tar.xz`: one archive per run (first, add1 to add11, and the copies fetched from linux-mini): each script's output and exit code, the tool logs, `run.log`, the run's own scripts and result tables. `shm` of the first run and the scripts of ADD5 and ADD8 ended after their archives had been made: their finished outputs and exit codes are in `runs/finished_outputs.tar.xz`. Not kept: the Yosys caches, the copied tree (see `tree.sha256`) and the solver binary. In `add11.tar.xz` the login and address of a remote machine in `pull.sh` are replaced by `<user>@<remote>`; the original's sha256 is in `runs/redacted_originals.sha256`. The branch history was rewritten so that the unredacted archive is in no commit: in the commits from the one that added this folder to the one that redacted the archive, `runs/add11.tar.xz` is the redacted archive, so in those commits `evidence/MANIFEST.sha256` and the receipt disagree with that one file.
 - `queries.sha256`: the sha256 of every SMT-LIB query of the split runs (4,575); the queries are not kept (size) and are made again by the generator in each run's archive (`split_ind.py`, `gen_cases.py`, `gen_cases_su.py`, `solve25.py`).

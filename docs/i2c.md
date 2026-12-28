@@ -310,7 +310,7 @@ Every case is followed by a new address and the bytes it must return:
 
 Result: 12 of 12 pass, 360 s wall time, 68.3 ms simulated (Icarus, RTL).
 
-Rerun of the whole module on commit `b4edcc2` (2026-11-11 22:31, Icarus Verilog 11.0, cocotb 2.0.1, RTL, two simulations sharing the machine): `test_i2c` TESTS=12 PASS=12 FAIL=0 SKIP=0, 392 s wall; every test listed above passed.
+Tests that pass on the submitted design: `test_i2c` 13 of 13 ([table of the runs](../evidence/regression_r6_8c316b21_20261225/summary.tsv)).
 
 `I2C_MASTER_FW` and `I2C_TARGET_FW` select other firmware files (an absolute path works) for planted-bug checks. \
 Four planted bugs were each caught by the named test: master without the arbitration check (`test_i2c_master_arbitration`), master that ACKs the last read byte (`test_i2c_master_default_100k`), target that ACKs general call `0x00` (`test_i2c_target_general_call`), target that stores to the wrong register (`test_i2c_target_regs`).

@@ -81,7 +81,7 @@ Results (Icarus Verilog 11, cocotb 2.0.1, RTL of `f4d1662`, each test alone):
 | `test_sent_tx_loopback` | default build (TX and RX on P0); 3 host messages; every edge on the 150-clock grid; every low part 750 clocks; calibration pulse 8,400 clocks; every full message 42,600 clocks; CRC nibble = table CRC; messages in the order sent; the chip's own receiver reports each with flags 0; `RERR` 0; late flags 0 | PASS | 10 messages decoded, order 0, 3, A, 0 (status nibbles); 10 receiver reports | 120 s |
 | `test_sent_rx_model` | RX on P1 from the transmitter model: 15 messages at tick 3.0, 2.4 (-20 %), 3.6 us (+20 %), 3.04 us (+1.33 %: no flag), 3.10 us (+1.97 %: flag), wrong CRC (flag), a 30-tick nibble (dropped, `RERR` 1), a pause as long as a calibration pulse, 2.7 us with +-150 ns jitter per pulse | PASS | 15 reports = model, ROK 15, RERR 1 | 170 s |
 
-Rerun of the whole module on commit `b4edcc2` (2026-11-11 23:49, Icarus Verilog 11.0, cocotb 2.0.1, RTL, two simulations sharing the machine): `test_sent` TESTS=2 PASS=2 FAIL=0 SKIP=0, 148 s wall; every test listed above passed.
+Tests that pass on the submitted design: `test_sent` 2 of 2 ([table of the runs](../evidence/regression_r6_8c316b21_20261225/summary.tsv)).
 
 ## Controls
 

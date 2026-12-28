@@ -154,7 +154,7 @@ A hardware SPI unit is faster (up to 41 MHz), but does not tell when its host re
 We switched the microcontroller between the two at six clocks, 1.125 to 5.5 MHz, and did not tell the chip. \
 Wrong reads of the setting that was right for the first host at every clock: none of 12,000 with the first host, all 12,000 with the second. \
 Wrong reads of the program that searches first: none of 1,236,000, with 60 rounds among them in which a hash picked the edge and the clock. \
-Counted from the records, no single setting lies inside all twelve windows of this bench. ([record](../evidence/board_spi_phase_c16c4d8b_20261227/README.md))
+Counted from the records, no single setting lies inside all twelve windows of this bench; the nearest one misses by 20 ns. ([record](../evidence/board_spi_phase_c16c4d8b_20261227/README.md))
 
 **What is not new.** Moving an edge until something fails is an old idea. \
 Test equipment and CAN tools do it. \
@@ -217,9 +217,13 @@ Three times the circuit was frozen, and a public random number chose others:
   The random number drew speed, codes, checks and special rules from our table, and three AI agents worked as the picture shows. \
   All 12 pass their tests, after 27 to 94 minutes of programming. ([results](../heldout/invented/README.md#results)).
 - **Eight of these 12 met a partner over wires.** Other agents, who saw the texts and the wiring but nothing of the chip's programs, wrote the other side for a microcontroller. \
-  The two sides then met on real wires: 4,000 exchanges, 928 of them with a mistake made on purpose, and in every one the chip did what the text says ([how](board/README.md#protocols-that-did-not-exist-on-real-wires)).
+  The two sides then met on real wires: 4,000 exchanges, 928 of them with a mistake made on purpose, and in every one the chip did what the text says. \
+  For the wires some waits of the other side had been made longer; the chip's programs stayed as they were ([how](board/README.md#protocols-that-did-not-exist-on-real-wires)).
 - **5 faster ones that did not exist,** with bits or clocks of 120 to 340 ns. \
   All five pass all their tests in simulation; the tests were fixed before the programs were written ([all five](../heldout/invented_fast/README.md)).
+
+The tests do not look at every rule. \
+In each of the two groups that did not exist, the authors found three places where a program breaks a rule that no test looks at; the two pages above list them.
 
 ![Five numbered steps from left to right. The circuit is frozen before step 1. 1: a public random number draws the features: speed, codes, checks and special rules. 2: AI agent A writes the protocol; it sees one page of limits, not the chip. 3: AI agent B writes the tests; it sees the protocol and the test bench. Then the tests are frozen. 4: AI agent C writes the program; it sees the protocol, the tests and the chip's manual. 5: all tests run again on the frozen circuit, and they must notice mistakes planted on purpose.](fig/invented_flow.png)
 
@@ -247,6 +251,7 @@ Over real wires the chip, in an FPGA, has worked with:
 - **a microcontroller, an STM32G474,** in 21 protocols, seven of them among the nine that the competition names, and in eight of the 12 that did not exist before;
 - **OpenOCD and ARM's own probe code,** as a device for SWD and JTAG ([record](../evidence/board_dap_c16c4d8b_20261227/README.md));
 - **a PC, over USB at 12 Mbit/s:** it found the chip in three of three runs and read 6,003 reports, none lost ([record](../evidence/board_usb_kd240_f5010159_20261228/summary.md));
+- **the same PC's TCP/IP, over an Ethernet cable:** 1,000 of 1,000 pings answered, and 300 of 300 TCP connections right ([record](../evidence/board_kd240_tcp_8d3493e8_20261228/summary.md));
 - **five parts of the FPGA board:** a USB serial converter, a memory, a power meter, a port expander and a switch ([record](../evidence/board_parts_8c316b21_20261227/summary.md));
 - **Linux and Chrome:** a program of 886 words serves a small web page over a serial line. \
   It answered 47,400 page requests of curl and 2,180 pings, none wrong ([record](../evidence/board_web2_ec9efff6_20261227/README.md)).

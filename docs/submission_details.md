@@ -9,7 +9,7 @@ The long version of [submission.md](submission.md): what is claimed, how strong 
 ## What the chip is
 
 Each hart runs one instruction every 40 ns, and one instruction drives a pin, shifts a bit or waits for a level or an exact time. \
-A protocol is a program in an SRAM, not a block of logic, so the same chip runs UART, SPI, I2C, CAN, USB, SWD and many more from <!-- num:fw_files -->183<!-- /num --> firmware files (99 protocol pages in `docs/protocols.md`, 29 of them with a board run and 90 with a replay on the submitted RTL in the FPGA). \
+A protocol is a program in an SRAM, not a block of logic, so the same chip runs UART, SPI, I2C, CAN, USB, SWD and many more from <!-- num:fw_files -->183<!-- /num --> firmware files (99 protocol pages in `docs/protocols.md`, 30 of them with a board run, 19 on the submitted RTL and 11 on earlier versions only, and 90 with a replay on the submitted RTL in the FPGA). \
 Core 0 also has the Protocol Block: general line logic (lanes, half-clock units, a waveform table, stuffing, sample point, line mode, pulses, frame rules, a symbol layer) that firmware sets up per protocol, so 10BASE-T, USB full speed, RMII and SpaceWire are firmware too and the chip has no dedicated line unit; core 1 has a smaller copy ([architecture](architecture.md#structure), [pblock.md](pblock.md)).
 
 ## Claims and evidence
@@ -91,8 +91,8 @@ The rules and the questions and answers of the competition's page, as they stood
 | An SDC of your own replaces the default one, so it has to define the clock and the I/O delays | ours do: `src/pe_dly_pnr.sdc` for place and route, `src/pe_dly.sdc` for signoff |
 | Document the outside parts the design needs | none to run; pull-ups for buses such as I2C, a transceiver for CAN and the like are named on the page of each protocol ([protocols.md](protocols.md)) |
 | Include an assembler and example programs | `tools/peasm.py`; 183 files in `firmware/`; `tools/petime.py` checks their deadlines |
-| UART at common rates, SPI modes 0 to 3, I2C at 100 and 400 kHz | UART up to 3.125 Mbaud; SPI as controller in all four modes, as device in modes 0 and 3; I2C at both speeds in both roles ([brief.md](brief.md)) |
-| Several protocols at once, and both roles, are a plus | four different protocols on the four harts at once ([evidence](../evidence/four_protocols_7d9dca5)); both roles for SPI, I2C, JTAG, SWD and PS/2 ([brief.md](brief.md)) |
+| UART at common rates, SPI modes 0 to 3, I2C at 100 and 400 kHz | UART up to 3.125 Mbaud; SPI in all four modes, as controller and as device; I2C at both speeds in both roles ([brief.md](brief.md)) |
+| Several protocols at once, and both roles, are a plus | four different protocols on the four harts at once, in RTL simulation (`test_four_protocols`, [regression](../evidence/regression_r6_8c316b21_20261225/summary.tsv)); both roles for SPI, I2C, JTAG, SWD and PS/2 ([brief.md](brief.md)) |
 | For USB and Ethernet, the more the chip does itself the better | line code, bit stuffing, CRC and clock recovery run in the Protocol Block, which firmware sets up ([pblock.md](pblock.md)) |
 | Say how a program gets in | over SPI from any host ([commands](overview.md#what-the-host-does)); a library for the demo board's microcontroller is in `host/pehost` ([bringup.md](bringup.md)) |
 | Reset has to bring the flip-flops into a known state | in simulation the state after reset is the same for every moment of its release ([reset_clock.md](reset_clock.md)), and no protocol pin is driven until a program is started ([verification.md](verification.md)) |
@@ -130,6 +130,6 @@ Claims 5, 6 and 8 are of the final netlist of the RTL in `src/` (MD5 `4ea9936d`)
 | 6 | this tree | as claim 5 | `FLOW=<run folder> test/run_sdf_gl.sh <corner> test_usb_fs test_usb_fs_fw_fine_sdf_pb` | 4,998 to 10,600 s per corner (same file) | as claim 5 |
 | 8 | this tree | the final netlist, as claim 5 | `formal/run_equiv_gl.sh <netlist>` | 6,319 s ([`evidence/gl_equiv_4ea9936d_20261223`](../evidence/gl_equiv_4ea9936d_20261223)) | `YOSYS` 0.40 or later, ABC of Ubuntu's `yosys` 0.9, the sg13cmos5l liberty (`PDK_ROOT`) |
 
-The scripts of those commits have no source gate. The scripts of this tree check that a netlist comes from the `src/` they read (`tools/hard_gate.py verify-src`); for an older netlist they take `REPO=<checkout of that commit>` and `SRC_REV=<that commit>`, and read the RTL, tests and firmware of the checkout. A netlist without a stamp is identified only by its MD5: the gate then checks the commit named, not the netlist.
+The scripts of this tree check that a netlist comes from the `src/` they read (`tools/hard_gate.py verify-src`); for an older netlist they take `REPO=<checkout of that commit>` and `SRC_REV=<that commit>`, and read the RTL, tests and firmware of the checkout. A netlist without a stamp is identified only by its MD5: the gate then checks the commit named, not the netlist.
 
-Proofs: the `formal/run_formal_*.sh` scripts ([formal/README.md](../formal/README.md)). Hardening: the `gds` workflow, or the flow locally ([README, section 13](overview.md#13-repository-and-how-to-run-it)).
+Proofs: the `formal/run_formal_*.sh` scripts ([formal/README.md](../formal/README.md)). Hardening: the `gds` workflow, or the flow locally ([overview, section 13](overview.md#13-repository-and-how-to-run-it)).

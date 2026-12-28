@@ -46,7 +46,7 @@ The hand-written `firmware/ws2812.pe` (36 words) and the generated one (41 words
 
 Sources for the timing: WS2812B-V5 datasheet (Worldsemi); NEC timing as described in the Altium NEC infrared protocol note and the Linux img-ir NEC decoder; DALI 1200 bit/s, Te 416.67 us, 19-bit forward frame, 22 Te settling as described by Teledyne LeCroy and Microchip application notes (IEC 62386-101 itself was not read).
 
-Rerun of the whole module on commit `b4edcc2` (2026-11-11 22:05, Icarus Verilog 11.0, cocotb 2.0.1, RTL, two simulations sharing the machine): `test_pegen` TESTS=3 PASS=3 FAIL=0 SKIP=0, 1,529 s wall; every test listed above passed.
+Tests that pass on the submitted design: `test_pegen` 3 of 3 ([table of the runs](../evidence/regression_r6_8c316b21_20261225/summary.tsv)).
 
 Board: none of the generated firmwares has been run on the FPGA board or against a real LED, infrared receiver or DALI gear; simulation only.
 

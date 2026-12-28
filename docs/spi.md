@@ -286,7 +286,7 @@ Planted bugs, each run against the test named (firmware copies outside the repos
 The board-verified firmwares keep their own tests (`test/test.py` `test_spi_master`, `test/test_device.py`, `test/test_pel.py`); none of their files changed with the general firmware. \
 `spi_master.pe` sets its period for every byte, see the next section.
 
-Rerun of the whole module on commit `b4edcc2` (2026-11-11 22:37, Icarus Verilog 11.0, cocotb 2.0.1, RTL, two simulations sharing the machine): `test_spi` TESTS=8 PASS=8 FAIL=0 SKIP=0, 281 s wall; every test listed above passed.
+Tests that pass on the submitted design: `test_spi` 8 of 8 ([table of the runs](../evidence/regression_r6_8c316b21_20261225/summary.tsv)).
 
 ## spi_master.pe: the period is set per byte
 

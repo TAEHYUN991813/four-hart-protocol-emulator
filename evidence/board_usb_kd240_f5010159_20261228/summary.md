@@ -8,6 +8,8 @@ A PC uses the submitted circuit (v4, `src/` `8c316b21`), running as an FPGA emul
 
 It ran on 2026-12-28 from 14:40 to 14:44. The script's judge says `USB_REENUM_JUDGE PASS` (`run/judge.txt`).
 
+This is the second registered run of that day. In the first, at 14:26, the PC also found the chip three times and read 2,001 reports each time, and 9 of the 10 items were as expected. The script read the speed and the driver of the new device at a fixed time, and in one of the three it read before the device was there. It now waits up to 30 seconds for the device; the judge is the same.
+
 ## What was measured
 
 | Item | Expected | Measured |

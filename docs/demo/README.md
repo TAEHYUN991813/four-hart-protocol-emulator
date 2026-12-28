@@ -65,7 +65,7 @@ To see that the comparison can fail, press "Flip one bit of the program".
 
 ![The page after a run with one broken cell. On the left the die to scale, with five memories and the cells in the colors of their blocks; the cells that switch are bright, and a red ring marks the broken one, a flip-flop. On the right the two wires of a UART and what the terminal read: Hallo instead of Hello.](gates.png)
 
-Four programs are ready: a UART, an I2C temperature sensor, an SPI flash memory and a strip of LEDs. The page computes the 45,300 logic cells of the final layout one by one. A cell lights up, where it stands on the die, when its output changes. Press a cell to see what it is and how often it switched. Hold its output at 0 or 1, and the program runs again on the broken chip.
+Four programs are ready: a UART, an I2C temperature sensor, an SPI flash memory and a strip of LEDs. The page computes the logic of the final layout cell by cell: 45,300 cells, without delays. A cell lights up, where it stands on the die, when its output changes. Press a cell to see what it is and how often it switched. Hold its output at 0 or 1, and the program runs again on the broken chip.
 
 | Part | Where it comes from |
 |---|---|

@@ -10,9 +10,10 @@ Questions 11 to 13 are about the main measurement, how the chip finds the moment
 What was checked on this version:
 
 - 239 regression runs with 1,473 tests: none fail, 38 are skipped for stated reasons ([evidence](../evidence/regression_r6_8c316b21_20261225)).
-- Eight proof scripts: seven pass. \
+- Eight proof scripts: seven pass ([evidence](../evidence/formal_src_8c316b21_20261223)). \
   The eighth checks that the two cores cannot disturb each other, but only for a limited number of clocks. \
-  A separate proof covers any number of clocks ([evidence](../evidence/noninterference_8c316b21_20261225)).
+  A separate proof covers any number of clocks ([evidence](../evidence/noninterference_8c316b21_20261225)). \
+  Of 20 more scripts, 17 pass whole, and three are proved in pieces ([evidence](../evidence/formal_rest_8c316b21_20261224/README.md)).
 - Each of the 65,536 instruction words is proved to do what the manual says, from any state of a core ([evidence](../evidence/isa_proof_8c316b21_20261227/README.md)).
 - The netlist of the final layout is proved equivalent to these files ([overview, section 10](overview.md#10-verification)).
 - Tiny Tapeout's official flow passes on them ([runs](../evidence/official_ci_submission_20261226)).
@@ -76,7 +77,7 @@ Limits:
 
 ## 4. How many protocols ran in hardware, and can the results be reproduced?
 
-**The submitted version met outside controllers on SPI, I2C and CAN, and 90 of its 99 protocol pages ran in FPGA tests.**
+**The submitted version met outside controllers on SPI, I2C and CAN, and 21 of its 99 protocol pages ran against another device; 90 were replayed in the FPGA with recorded inputs.**
 
 - **Controllers that are not ours, built into the Zynq device as fixed circuits.** The [SPI](../evidence/board_ps_spi_v2_27f8cb46_20261225/summary.md), [I2C](../evidence/board_ps_i2c_v2_add1_27f8cb46_20261225/summary.md) and [CAN](../evidence/board_ps_can_v2_27f8cb46_20261225/summary.md) controllers of the Zynq device that holds the FPGA, each run by the vendor's driver. \
   No wire leaves the device.
@@ -86,6 +87,7 @@ Limits:
   Five drawn protocols and PS/2 also ran against it, checked by its units or by public code that we did not write ([evidence](../evidence/board_g474_lottery_c16c4d8b_20261226/summary.md)). \
   As a target for SWD and JTAG the chip met ARM's probe code and OpenOCD, both unchanged ([evidence](../evidence/board_dap_c16c4d8b_20261227/README.md)).
 - **A PC over USB,** at 12 Mbit/s, with its own driver: found in three of three runs, 6,003 reports read, none lost ([evidence](../evidence/board_usb_kd240_f5010159_20261228/summary.md)).
+- **A PC over Ethernet,** at 10 Mbit/s, with its own TCP/IP: 1,000 of 1,000 pings answered, 300 of 300 TCP connections right ([evidence](../evidence/board_kd240_tcp_8d3493e8_20261228/summary.md)).
 - **Replays.** The recorded inputs of simulated tests were played into the chip. \
   The first 130 tests agree with the decoder or with the simulation ([evidence](../evidence/board_v4_8ead8296_20261223/summary.md)). \
   Of 50 more, 45 gave the simulated outputs; in the other 5 both sides drive one pin, which a replay cannot show. \
@@ -111,7 +113,7 @@ Can the results be reproduced?
 
 - **Decoders by others.** 48 of sigrok's 60 decoders read what the chip sends (question 1). \
   In an earlier test sigrok agreed byte for byte on 21 of 22 protocols (WS2812B differs because of the decoder's 50 % duty rule) and on 10 of 10 board captures, and it flagged 5 of 5 broken waveforms ([sigrok.md](sigrok.md)).
-- **Vendor IP as it is.** The chip ran in co-simulation with AMD's AXI IIC, whose clock stays low for 5.01 us; the co-simulation is within one to two steps of the board.
+- **Vendor IP as it is.** An earlier version (v1) ran in co-simulation with AMD's AXI IIC, whose clock stays low for 5.01 us; the result is within one to two steps of a board run of a still earlier design ([section 8](verification.md#8-co-simulation-with-unmodified-vendor-ip)).
 - **Real controllers** on SPI, I2C and CAN, the hardware units of an STM32G474 in eleven protocols, and public code of others (libmbus, arduino-ds1302, hdq_python) against three drawn protocols (question 4).
 - **Predictions sealed before a board run** and shown beside what the board did ([English summary](../fpga/board/predictions/sweep50_20261105.en.md) of the Korean original `fpga/board/predictions/sweep50_20261105.md`).
 
@@ -184,7 +186,7 @@ So the chip has two such cores, each with its own program memory, shared memory 
   The second core can run a second pair on other pins.
 - **Four at once, in simulation:** SPI on the Protocol Block, UART, I2C and DShot600 ran together, each edge at the same clock as when its hart runs alone (`test/test_four_protocols.py`). \
   The search for a host's sampling point did the same in the place of SPI ([record](../evidence/search_beside_three_20261226/README.md)), and on the FPGA board too, with an I2C target in the place of DShot600 ([board record](../evidence/board_search_beside_c16c4d8b_20261226/summary.md)).
-- **Four at once, on the board:** SPI, UART, WS2812 and DShot600 ran in a loop, with the chip's own capture as the judge and no device connected. \
+- **Four at once, on the board, with an earlier version of the circuit:** SPI, UART, WS2812 and DShot600 ran in a loop, with the chip's own capture as the judge and no device connected. \
   All 100 repetitions equalled the simulation to the clock ([evidence](../evidence/board_k2v2_four_harts_0eeefc8d_20261123)).
 
 No hart can change another one except through [what they share](architecture.md#what-the-harts-share). \

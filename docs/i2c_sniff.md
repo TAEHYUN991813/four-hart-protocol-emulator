@@ -71,7 +71,7 @@ Results (Icarus Verilog 11, cocotb 2.0.1, 2026-11-11):
 
 Where it stops, in clocks: a short tLOW leaves too little time after the ninth SCL fall (the fall is seen up to 5 ticks late, the byte's record takes 5 ticks, then `waitp` for the next rise); a short tHIGH leaves no sample of the high phase between the rise and the fall (the bit is read 2 ticks after the rise is seen); a short tBUF leaves the sampler still writing the STOP record when the START comes (about 15 ticks from the STOP to the next sample). Before 2026-11-11 the sniffer was exact only up to 625 kHz.
 
-Rerun of the whole module on commit `b4edcc2` (2026-11-11 23:15, Icarus Verilog 11.0, cocotb 2.0.1, RTL, two simulations sharing the machine): `test_i2c_sniff` TESTS=2 PASS=2 FAIL=0 SKIP=0, 84 s wall; the module had two tests then. The four-test module of the two-hart version was rerun on the tree that merged it (`ff80e83`, merged into the 512-word branch as `02e9a98`) on 2026-11-11: TESTS=4 PASS=4 FAIL=0 SKIP=0, 176 s wall; and on the `int2` RTL ([revisions](verification.md#revisions)) with the same files: 4/4, 143 s.
+Tests that pass on the submitted design: `test_i2c_sniff` 4 of 4 ([table of the runs](../evidence/regression_r6_8c316b21_20261225/summary.tsv)).
 
 ## Controls
 

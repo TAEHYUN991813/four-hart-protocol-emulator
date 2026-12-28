@@ -42,7 +42,7 @@ The firmware's own handling matters in one place: a running-status stream has no
 | `test_midi_rx` | The receiver: three songs from the line model at 31,250 baud and 1 % slow and fast, each with running status and 5 real-time bytes inside messages, ending with System Reset (0xFF) | PASS: 58, 51 and 51 bytes back exactly as sent, each System Reset as `0xFF 0xFF`, no error reports; 22, 19 and 20 messages parsed; late flags 0 |
 | `test_midi_loopback` | `uart_gen.pe` assembled with `RX` = `TX`: the host writes a song in groups of three bytes (back to back on the line) and reads each group back | PASS: 38 bytes back as written, 14 messages parsed; late flags 0 |
 
-Rerun of the whole module on commit `b4edcc2` (2026-11-11 23:16, Icarus Verilog 11.0, cocotb 2.0.1, RTL, two simulations sharing the machine): `test_midi` TESTS=4 PASS=4 FAIL=0 SKIP=0, 669 s wall; every test listed above passed.
+Tests that pass on the submitted design: `test_midi` 4 of 4 ([table of the runs](../evidence/regression_r6_8c316b21_20261225/summary.tsv)).
 
 ## Controls
 

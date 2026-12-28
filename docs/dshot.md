@@ -82,7 +82,7 @@ Results (Icarus Verilog 11, cocotb 2.0.1, RTL of `f4d1662`):
 | `test_dshot_normal` | throttle 0, 48, 1046, 1046 + telemetry, 2047 + telemetry, 1000: frames, checksums, the brushlesswhoop example, bit starts 84 clocks apart, pulses 32 or 62 clocks, late flag 0 | PASS | frames as expected, e.g. 1046 -> `1000001011000110` | 12 s |
 | `test_dshot_bidir` | 7 eRPM replies (ESC clock 0, +5, -5, +10, -10 %, +-80 ns jitter), no reply (status 1), a run of 3.7 bits (status 2), first group `11111` (status 3), a reply with one checksum bit flipped (status 4); inverted frames and checksums, exact widths, late flag 0 | PASS | all 11 statuses and values as expected | 25 s |
 
-Rerun of the whole module on commit `b4edcc2` (2026-11-11 21:55, Icarus Verilog 11.0, cocotb 2.0.1, RTL, two simulations sharing the machine): `test_dshot` TESTS=2 PASS=2 FAIL=0 SKIP=0, 20 s wall; every test listed above passed.
+Tests that pass on the submitted design: `test_dshot` 2 of 2 ([table of the runs](../evidence/regression_r6_8c316b21_20261225/summary.tsv)).
 
 ## Controls
 

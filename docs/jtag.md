@@ -99,7 +99,7 @@ Every scan is checked both ways: the bits the first TAP received equal the TDI b
 Results are printed as `JTAG ...` lines. \
 `JTAG_FW` selects another firmware file.
 
-Rerun of the whole module on commit `b4edcc2` (2026-11-11 23:05, Icarus Verilog 11.0, cocotb 2.0.1, RTL, two simulations sharing the machine): `test_jtag` TESTS=6 PASS=6 FAIL=0 SKIP=0, 295 s wall; every test listed above passed.
+Tests that pass on the submitted design: `test_jtag` 6 of 6 ([table of the runs](../evidence/regression_r6_8c316b21_20261225/summary.tsv)).
 
 ## Controls
 

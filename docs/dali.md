@@ -107,7 +107,7 @@ Results (Icarus Verilog 11, cocotb 2.0.1, RTL of `f4d1662`; wall times with four
 | `test_dali_realtime` | real time, a gear preset by `DATA_W` with short address 9: DAPC 128 with every half bit a random 345 to 485 us, QUERY ACTUAL LEVEL, QUERY STATUS | PASS | settling 7.5008 ms after the forward frame (18 Te = 7.5003 ms); backward half bits 20,834 clocks | 1177 s |
 | `test_dali_loopback_pegen` | one chip: the `pegen.py` transmitter (pin P1, times / 20) on hart 0, the gear on hart 1 (P0), P1 joined to P0 by the test; DTR0, SET SHORT ADDRESS twice, DAPC 140, QUERY ACTUAL LEVEL, QUERY STATUS sent by the host through the transmitter | PASS | 503 words in all (the generated transmitter is 48 words at this time scale); answers `8C` and `24` as the model, short address 17 | 174 s |
 
-Rerun of the whole module on commit `b4edcc2` (2026-11-11 23:52, Icarus Verilog 11.0, cocotb 2.0.1, RTL, two simulations sharing the machine): `test_dali` TESTS=3 PASS=3 FAIL=0 SKIP=0, 861 s wall; every test listed above passed.
+Tests that pass on the submitted design: `test_dali` 3 of 3 ([table of the runs](../evidence/regression_r6_8c316b21_20261225/summary.tsv)).
 
 ## Controls
 

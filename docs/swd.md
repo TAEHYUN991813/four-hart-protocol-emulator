@@ -301,7 +301,7 @@ A monitor fails a test if the chip and the model drive SWDIO at the same time.
 
 9 tests, all pass (about 1100 s of run time on this machine).
 
-Rerun of the whole module on commit `b4edcc2` (2026-11-11 21:55, Icarus Verilog 11.0, cocotb 2.0.1, RTL, two simulations sharing the machine): `test_swd_gen` TESTS=9 PASS=9 FAIL=0 SKIP=0, 1,085 s wall; every test listed above passed.
+Tests that pass on the submitted design: `test_swd_gen` 9 of 9 ([table of the runs](../evidence/regression_r6_8c316b21_20261225/summary.tsv)).
 
 Planted-bug checks (`SWDG_TARGET_FW`, `SWDG_HOST_FW` select another file). \
 The nine planted bugs below were made on `b4edcc2` (2026-11-12), each in a copy of the firmware and run against the test it aims at. \
@@ -348,7 +348,7 @@ A bench monitor fails the test if the chip and the model drive SWDIO at the same
 
 Environment variables `SWD_TARGET_FW` and `SWD_HOST_FW` select another firmware file, for planted-bug checks.
 
-Rerun of the whole module on commit `b4edcc2` (2026-11-11 23:11, Icarus Verilog 11.0, cocotb 2.0.1, RTL, two simulations sharing the machine): `test_swd` TESTS=5 PASS=5 FAIL=0 SKIP=0, 225 s wall; every test listed above passed.
+Tests that pass on the submitted design: `test_swd` 5 of 5 ([table of the runs](../evidence/regression_r6_8c316b21_20261225/summary.tsv)).
 
 ## Gate level
 

@@ -10,8 +10,9 @@ From the simulation of the Ethernet test (`test_eth_pb`) on the submitted RTL, n
 Manchester line code, the end of frame, the link pulses, the receiver and the address filter are
 set by `firmware/eth_pb.pe` and by the host's line settings; there is no Ethernet hardware of its
 own. \
-On the FPGA board (v1 RTL) only the transmitter ran, captured at the pads
-([v1 evidence](../evidence/board_submitted_45bdd3f5_20261208)); no PHY or network card has been connected.
+**With a PC, on the KD240 FPGA board (2026-12-28, bit `8d3493e8`, the submitted RTL).** A cable joined the chip to a USB network card of a Linux PC, whose TCP/IP was unchanged. \
+It got an answer to 1,000 of 1,000 pings and 200 of 200 UDP packets. \
+300 of 300 TCP connections brought back every byte, and so did 50 of 50 while 5 % of the frames were dropped on purpose ([evidence](../evidence/board_kd240_tcp_8d3493e8_20261228/summary.md)).
 
 Line rules: IEEE 802.3 Clause 14 and 7.3.1.1 as quoted in [architecture.md](architecture.md)
 (the 802.3 text itself was not read for this page; the interframe gap of 96 bit times, 4.4.2, is
@@ -23,7 +24,11 @@ not checked here).
 |---|---|
 | TD+ | uio P4 (out) |
 | TD- | uio P5 (out, the complement of P4 in a frame) |
-| receive line (one level from an LVDS receiver) | uio P6 (in) |
+| receive line (one level from a receiver, 0 while the line is quiet) | uio P6 (in) |
+
+A 10BASE-T receiver chip gives a quiet line as 0. \
+On the KD240 board the FPGA pin reads one wire of the pair, which rests at 1, and [`rx_squelch.v`](../fpga/kd240_chip/rxsq/rx_squelch.v) beside the chip makes the 0. \
+Ping and UDP work without it; a program that waits for a quiet line before it sends again needs it.
 
 10BASE-T uses three of the eight protocol pins. \
 A capture of the uio pins (`CAP_*`) records P4 to

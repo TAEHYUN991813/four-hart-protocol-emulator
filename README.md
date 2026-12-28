@@ -23,7 +23,7 @@ Then the chip answers in the middle.
 In 9,388 trials with a host that kept its moment secret, the answers were 6 ns off on average; when the host read close to the rise of the clock, as most SPI hosts do, 26 ns. \
 Two fixed delays, measured before, are taken off ([how we checked](#is-the-answer-true)).
 
-All nine named protocols run in simulation, and eight of them also ran over real wires. \
+All nine named protocols run in simulation, and all nine also over real wires. \
 Of the 31 others, 17 had not existed before. \
 13 of the 31 also ran over real wires.
 
@@ -147,7 +147,7 @@ The last column is the same circuit in an FPGA.
 | [SWD](docs/swd.md) | host or device | device 1.2 MHz | as device: 100,005 transfers, up to 0.96 MHz, none wrong. |
 | [JTAG](docs/jtag.md) | host or device | host 3.125 MHz | as device: 60,056 scans, up to 1.14 MHz, none wrong. |
 | [USB](docs/usb_fs.md) | device | 12 Mbit/s | [a PC found it in 3 of 3 runs](evidence/board_usb_kd240_f5010159_20261228/summary.md) at 12 Mbit/s and read 6,003 reports, none lost |
-| [Ethernet, 10BASE-T](docs/ethernet_pb.md) | sender and receiver | 10 Mbit/s | version 1 of the chip, with an Ethernet circuit: 50 of 50 frames reached a PC |
+| [Ethernet, 10BASE-T](docs/ethernet_pb.md) | sender and receiver | 10 Mbit/s | [a PC's own TCP/IP](evidence/board_kd240_tcp_8d3493e8_20261228/summary.md): 1,000 of 1,000 pings answered, 300 of 300 TCP connections right |
 
 The partner was a microcontroller, an STM32G474; for USB and Ethernet it was a PC. \
 Its own circuits check parity, CRC and acknowledge, and cannot share a mistake with our programs. \
@@ -174,7 +174,7 @@ And the launcher can change a pin a chosen time *before* a clock edge of the oth
 The final layout: IHP sg13cmos5l, 8x4 tiles, 50 MHz ([full description](docs/overview.md)).
 
 **[Run this layout in your browser](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/gates.html).** \
-The page computes its 45,300 logic cells one by one, and a cell lights up when it switches. \
+The page computes its logic cell by cell (45,300 cells, without delays), and a cell lights up when it switches. \
 Break one, and see what the other side then reads: with one stored bit held at 0, the terminal reads "Hallo" instead of "Hello".
 
 <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/gates.html"><img src="docs/demo/gates.png" width="620" alt="The page after a run with one broken cell. On the left the die to scale, with five memories and the cells in the colors of their blocks; the cells that switch are bright, and a red ring marks the broken one. On the right the two wires of a UART and what the terminal read: Hallo instead of Hello."></a>
@@ -213,7 +213,7 @@ python3 tools/recheck.py
 sudo apt-get install -y git make python3 python3-pip python3-venv iverilog
 python3 -m venv ~/pe-venv && . ~/pe-venv/bin/activate
 pip install -r test/requirements.txt
-(cd test && make -B)                      # the chip's main test, 19 tests, about 3 minutes
+(cd test && make -B)                      # the chip's main test, 19 tests, 3 to 17 minutes
 ```
 
 [More commands, one for each claim, with the time each takes](docs/claims.md); one of them opens the 10,000 secrets and counts the trials again, in one second.
@@ -237,6 +237,13 @@ The rows below the signals are what sigrok reads in the same recording ([the fil
 <tr><td width="50%" valign="top"><b>UART</b>, 1 Mbaud: the chip sends each byte back<br><img src="docs/board/vivado_v4_uart.png" width="384" alt="Vivado recording of the UART lines to and from the chip, with the bytes that sigrok reads: the chip returns each byte it gets"></td><td width="50%" valign="top"><b>I2C</b>, 417 kHz: the microcontroller reads from the chip<br><img src="docs/board/vivado_v4_i2c.png" width="384" alt="Vivado recording of I2C clock and data, with the address and the bytes that sigrok reads"></td></tr>
 <tr><td width="50%" valign="top"><b>SD card</b>: the driver asks for block 65, and the chip answers: <code>HELLO</code><br><img src="docs/board/vivado_v4_sd.png" width="384" alt="Vivado recording of an SD card read over SPI: the first bytes of the block that the chip sends, which spell HELLO"></td><td width="50%" valign="top"><b>CAN</b>, 500 kbit/s: the chip acknowledges a frame<br><img src="docs/board/vivado_v4_can.png" width="384" alt="Vivado recording of the start of a CAN frame, with the identifier, the length and the first bytes that sigrok reads"></td></tr>
 <tr><td width="50%" valign="top"><b>SWD</b>, 538 kHz: ARM's probe program asks for the ID, and the chip answers (<a href="evidence/board_recordings_dap_c16c4d8b_20261227">files</a>)<br><img src="docs/board/vivado_v4_swd.png" width="384" alt="Vivado recording of the two SWD wires, clock and data. Below them what they say: the debugger asks A5, the chip answers OK and 0BB11477"></td><td width="50%" valign="top"><b>JTAG</b>, 1.1 MHz: the same question over JTAG<br><img src="docs/board/vivado_v4_jtag.png" width="384" alt="Vivado recording of the four JTAG wires. Below them what they say: the debugger resets the chip's test port, and the chip sends 4BA00477"></td></tr>
+</table>
+
+Over an Ethernet cable the same version answers a PC. \
+On the left the lines in the FPGA, in Vivado; on the right the frames at the network card of the PC, in Wireshark ([the files](evidence/board_kd240_tcp_8d3493e8_20261228/screens)).
+
+<table>
+<tr><td width="50%" valign="top"><b>Ethernet</b>, 10 Mbit/s: the PC pings, and the chip answers<br><img src="docs/board/vivado_v4_ping.png" width="384" alt="Vivado recording of the receive line and of TD+ and TD-: a ping from the PC, and right after it the answer of the chip"></td><td width="50%" valign="top"><b>TCP</b>: the PC connects, sends data and gets the same data back<br><img src="docs/board/wireshark_v4_tcp.png" width="384" alt="Wireshark on the PC: a TCP connection from the first frame to the last; the chip sends the data back"></td></tr>
 </table>
 
 <details>

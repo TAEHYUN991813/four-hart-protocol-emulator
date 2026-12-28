@@ -61,7 +61,7 @@ Controls (`test_ow_rom_and_scratchpad` with a changed firmware, all three fail):
 | C = 52 us (write 0 low about 58 us) | the device model: DQ 0 at 15 us but 1 at 60 us |
 | CRC polynomial `0x31` instead of the reflected `0x8C` | scratchpad CRC not 0. The AN27 ROM alone does not show it: its residue is 0 under both polynomials. |
 
-Rerun of the whole module on commit `b4edcc2` (2026-11-11 22:13, Icarus Verilog 11.0, cocotb 2.0.1, RTL, two simulations sharing the machine): `test_onewire` TESTS=3 PASS=3 FAIL=0 SKIP=0, 889 s wall; every test listed above passed.
+Tests that pass on the submitted design: `test_onewire` 3 of 3 ([table of the runs](../evidence/regression_r6_8c316b21_20261225/summary.tsv)).
 
 ## Gate level
 

@@ -165,6 +165,9 @@ Times are UTC of 2026-12-13, all inside the 8-hour box; they are the times of AI
 
 The tests of hx711 do not judge its phase guard.
 
+`tcp_echo` later met the TCP/IP of a Linux PC over a cable, in a version of 511 words ([record](../evidence/board_kd240_tcp_8d3493e8_20261228/summary.md#the-tcp-program)). \
+The one of the draw puts all bytes without an answer into one frame when it sends again, so it needs a partner that answers before 64 bytes are open, and it refuses a new connection while one is open.
+
 **External judges.** `judge_rules_blind3.md` fixes the judges before the round (sigrok-cli 0.7.2 with libsigrokdecode `71f45144`, tshark). \
 For rcmm the judge is `none`: the RC-MM of this IRMP uses a 500 us header pulse, where the SB-Projects source of the pick gives 416.7 us. \
 As a secondary check, not the registered judge, the Linux kernel's RC-MM decoder read the chip's three messages as the test expects, and the envelope's timing is within 0.5 us of the source (`review_blind3/kernel_rcmm_judge/`).

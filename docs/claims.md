@@ -8,9 +8,9 @@ sealed             trials                              README   10,000      10,0
 sealed             trials with a true hash             writeup  9,388       9,388       yes   raw lines         evidence/board_known_answer_c16c4d8b_20261225/run/run_main/vcp.txt.gz
 uart               characters right                    README   18,400,000  18,400,000  yes   raw lines         evidence/board_g474_units_c16c4d8b_20261226/run/run_main/uart_*.txt
 tests              tests                               README   1,473       1,473       yes   table of results  evidence/regression_r6_8c316b21_20261225/results_xml.tar.xz
-mutation           caught                              README   1,363       1,363       yes   raw lines         evidence/mutation_v4_042dc351_20261227/data/records.jsonl.xz
+mutation           caught                              README   1,563       1,563       yes   raw lines         evidence/mutation_v4_042dc351_20261227/data/records.jsonl.xz
 ...
-RECHECK PASS (91 numbers, 0 differ)
+RECHECK PASS (86 numbers, 0 differ)
 ```
 
 Each row is a command to paste into a fresh clone of this repository, the last line it prints, the time it took, and the tools it needs. The numbers of the claims are those of [submission_details.md](submission_details.md#claims-and-evidence). The rows marked "this tree" were run on a copy of this repository's one commit, made the way a reviewer gets it:

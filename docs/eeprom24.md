@@ -65,7 +65,7 @@ Results (Icarus Verilog 11, cocotb 2.0.1, RTL of `f4d1662`):
 | `test_eeprom_datasheet_400k` | 400 kHz: byte write then ACK polling, page write of 8, a page write of 11 bytes that wraps inside its page, current address, random and sequential reads (across 0xFF -> 0x00), block bits (0x57 answers, 0x48 does not), word-address-only write, a write ended by a repeated START, a controller with a 20 ns data hold time, the whole array; every UM10204 Fm minimum | PASS | first ACK 2502.5 us after the write STOP (364 NACKed polls); bus minimums low 1300, high 1200, su_dat 100, hd_dat 20 ns | 139 s |
 | `test_eeprom_linux_at24` | 100 kHz, the at24 order below | PASS | see below | 148 s |
 
-Rerun of the whole module on commit `b4edcc2` (2026-11-12 00:09, Icarus Verilog 11.0, cocotb 2.0.1, RTL, two simulations sharing the machine): `test_eeprom24` TESTS=2 PASS=2 FAIL=0 SKIP=0, 122 s wall; every test listed above passed.
+Tests that pass on the submitted design: `test_eeprom24` 2 of 2 ([table of the runs](../evidence/regression_r6_8c316b21_20261225/summary.tsv)).
 
 ## Linux at24 order
 

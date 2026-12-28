@@ -84,7 +84,7 @@ code{font:14px/1.45 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace}
 <body>
 <header>
 <h1>Run the finished layout, gate by gate</h1>
-<p>Below is the layout of a chip with four small processors, drawn to scale. Press Run: your browser computes all <span id="n1">45,300</span> cells that do its logic, and a cell lights up when its output changes.</p>
+<p>Below is the layout of a chip with four small processors, drawn to scale. Press Run: your browser computes its logic cell by cell (<span id="n1">45,300</span> cells with the clock tree, without delays), and a cell lights up when its output changes.</p>
 </header>
 <main>
 <div class="lab">
@@ -107,18 +107,19 @@ code{font:14px/1.45 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace}
 <div>
 <div class="chip">
 <canvas id="die" tabindex="0" role="application" aria-label="The layout of the chip. Arrow keys go from cell to cell, plus and minus zoom, 0 shows the whole chip." aria-describedby="spot"></canvas>
-<div class="view"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">&minus;</button><button id="all">All</button><span id="spot"></span><span aria-live="polite"><a id="to" href="#break" hidden></a></span></div>
+<div class="view"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">&minus;</button><button id="all">All</button><span id="spot"></span></div>
+<div class="view" id="quick" hidden><a id="to" href="#break" aria-live="polite"></a> <button id="q0">Hold at 0</button><button id="q1">Hold at 1</button></div>
 <div class="legend" id="legend" role="group" aria-label="Blocks of the chip: press one to see only its cells"></div>
-<p class="fine">A cell has the color of the block that its output wire is named after. If the wire has no such name, it is the block that most of the cells it drives belong to. The almost black space between them holds fillers.</p>
+<p class="fine">A cell has the color of the block that its output wire is named after. If the wire has no such name, it is the block that most of the cells it drives belong to. The almost black space between them holds filler cells, which do nothing. This page computes no delays, so the delay lines at the pins pass a signal on at once. <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/architecture.md">What each block does</a>.</p>
 </div>
 <section id="break" aria-labelledby="bt">
 <h2 id="bt">Break one gate</h2>
-<p id="how">Press any cell on the chip, or try one of these. The program then runs again on the broken chip.</p>
+<p id="how">Press any cell on the chip, then hold its output at 0 or at 1. Or try one of these. The program then runs again on the broken chip.</p>
 <div class="tries" id="tries" role="group" aria-label="Cells to break"></div>
 <p id="effect" role="status"></p>
 <div id="card" hidden>
 <dl class="cell" id="facts"></dl>
-<div class="hold"><button id="h0">Hold its output at 0</button><button id="h1">Hold its output at 1</button><button id="fix" class="go">Repair it</button><button id="near">Zoom to it</button></div>
+<div class="hold"><button id="h0">Hold its output at 0</button><button id="h1">Hold its output at 1</button><button id="fix" class="go">Repair the chip</button><button id="near">Zoom to it</button></div>
 </div>
 </section>
 </div>
@@ -126,7 +127,7 @@ code{font:14px/1.45 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace}
 <section class="more">
 <h2>What runs on this page</h2>
 <p>The layout tools wrote a list of all cells and their connections together with the GDSII file. This page reads that list. <span id="n2"></span></p>
-<p>The model computes the logic of the gates without their delays; the timing was checked by the flow's own analysis. A count says how often an output had another value after the chip had settled.</p>
+<p>The model computes the logic of the gates without their delays; the timing was checked by the flow's own analysis. Registers and memories start at 0 here; in a real chip they start with unknown values. A count says how often an output had another value after the chip had settled.</p>
 <p>Beside the gates runs the Verilog source of the chip, translated to JavaScript as on the other pages. It gets the same inputs, and the page compares the 24 outputs of the two at every half clock. The gates were also compared with recorded simulations of the Verilog, one for each of the 48 protocols (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/demo/README.md#run-the-finished-layout">how, and what came out</a>).</p>
 <p>The chip is made for 50 million clocks a second; the slider says how many of them your browser computes. The other pages run the source alone, which is faster: <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/program.html">change the program</a>, <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/protocols.html">one chip, 48 protocols</a>, <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/">hide two numbers, and the chip finds them</a>. The same layout with all its metal: <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/layout.html">the 3D viewer</a>. More about the chip: <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/">the project page</a>.</p>
 </section>
@@ -408,6 +409,10 @@ function makeDie(canvas, t) {
   t.truthful = Uint8Array.from({ length: n }, (_, c) => t.pin[c + 1] > t.pin[c] ? 1 : 0);      // cells with inputs: not the constants and the antenna cells
   return {
     size, paint, at, heat, width,
+    memory(px, py) {                                          // the name of the memory at a point of the canvas, or ""
+      const x = view.x + px * W / scale(), y = view.y + (1 - py) * H / scale(), m = t.mems.find(e => x >= e.at[0] && x <= e.at[0] + e.at[2] && y >= e.at[1] && y <= e.at[1] + e.at[3]);
+      return m ? MEMORIES[m.name] : "";
+    },
     zoom(f, px = .5, py = .5) { const s = scale(), x = view.x + px * W / s, y = view.y + (1 - py) * H / s, z = Math.min(40, Math.max(1, view.zoom * f)), q = W / WIDE * z; move(x - px * W / q, y - (1 - py) * H / q, z); paint(); },
     pan(dx, dy) { const s = scale(); move(view.x - dx * W / s, view.y + dy * H / s, view.zoom); paint(); },
     all() { move(0, 0, 1); paint(); },
@@ -11639,7 +11644,7 @@ const COLORS = [[255, 0, 0], [255, 96, 0], [255, 220, 0], [0, 200, 0], [0, 160, 
 const CASES = {
   uart: { send: [..."Hello"].map(c => c.charCodeAt(0)), pins: [0, 1], still: 3000, most: 45000, span: 142000, breaks: [
     { cell: "_47413_", value: 0, label: "One bit of the letter e", note: "While the letters wait for the program, it keeps bit 2 of the second and of every fourth after it.", read: "Hallo" },
-    { cell: "clkbuf_0_clk", value: 0, label: "One buffer of the clock tree", note: "Every flip-flop behind it waits for a clock that never comes.", read: "" }] },
+    { cell: "clkbuf_0_clk", value: 0, label: "One buffer of the clock tree", note: "All five memories get their clock through it. Without it no program can be stored or read.", read: "" }] },
   i2c: { send: [0x90, 1, 0, 0x91, 2], pins: [0, 1], still: 3000, most: 60000, span: 142000, breaks: [
     { cell: "_47198_", value: 1, label: "One bit of the temperature", note: "It keeps bit 3 of the first byte of the temperature until the computer takes it.", read: "31.5 \u00b0C" },
     { cell: "_45187_", value: 0, label: "The switch of the data wire", note: "At 1 the chip pulls P1, the data wire, low. At 0 it lets go.", read: "EE EE: nobody answers" }] },
@@ -11686,10 +11691,15 @@ function makeRun(tables, id, hold) {
   return run;
 }
 
-// What the other side read, in words: [what it read, what it should read, is it right]
+// What the other side read, in words: [what it read, what it should read, is it right]. The UART has a fourth entry:
+// what the computer got back, the word in capitals that the terminal sends in return.
 function verdict(run) {
-  const { device: d, got } = run.bench, hex = v => v.toString(16).padStart(2, "0").toUpperCase(), list = got.map(hex).join(" ");
-  if (run.id === "uart") return [d ? d.text : "", "Hello", !!d && d.text === "Hello"];
+  const { device: d, got } = run.bench, hex = v => v.toString(16).padStart(2, "0").toUpperCase();
+  const list = got.slice(0, 8).map(hex).join(" ") + (got.length > 8 ? ` \u2026 (${got.length} bytes)` : "");
+  if (run.id === "uart") {
+    const back = got.every(v => v > 32 && v < 127) ? String.fromCharCode(...got.slice(0, 16)) : list;
+    return [d ? d.text : "", "Hello", !!d && d.text === "Hello" && back === "HELLO", back];
+  }
   if (run.id === "spi") return [list, "FF EF 40 18", list === "FF EF 40 18"];
   if (run.id === "i2c") {
     const raw = got[2] << 8 | got[3], v = (raw > 32767 ? raw - 65536 : raw) / 256;
@@ -11707,7 +11717,7 @@ if (typeof module !== "undefined") module.exports = { CASES, COLORS, makeRun, ve
   const $ = id => document.getElementById(id), W = $("w"), T = TABLES, F = T.first;
   const make = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
   const num = v => v.toLocaleString("en-US");
-  const BLOCK = { core0: "Core 0 (harts 0 and 1)", pblock0: "Protocol Block 0", core1: "Core 1 (harts 2 and 3)", pblock1: "Protocol Block 1", delay: "Delay lines at the pins", capture: "Capture", launcher: "Edge launcher", rest: "Host link, self test, queues", clock: "Clock tree" };
+  const BLOCK = { core0: "Core 0 (processors 0 and 1)", pblock0: "Protocol Block 0", core1: "Core 1 (processors 2 and 3)", pblock1: "Protocol Block 1", delay: "Delay lines at the pins", capture: "Capture", launcher: "Edge launcher", rest: "Host link, self test, queues", clock: "Clock tree" };
   const ONE = "Its output is ";
   const KIND = {                                              // what a cell does, in words
     inv: "Inverter. " + ONE + "the opposite of its input.", buf: "Buffer. It passes its input on, stronger.", dlygate4sd3: "Delay cell. It passes its input on, a little later.",
@@ -11722,7 +11732,7 @@ if (typeof module !== "undefined") module.exports = { CASES, COLORS, makeRun, ve
   const what = k => { const s = KIND[k.replace(/_\d+$/, "")]; return GATE[s] ? `${s} gate. ${ONE}${GATE[s]}` : s; };
   const NAME = { uart: "UART", i2c: "I2C sensor", spi: "SPI flash", leds: "LED strip" }, OTHER = { uart: "terminal", i2c: "computer", spi: "computer", leds: "LED strip" };
   const RATES = [1, 5, 20, 100, 300, 1000, 3000, 10000, 20000, Infinity];
-  let id = "uart", run = null, work = null, playing = false, last = 0, credit = 0, reached = null, chosen = null, broken = null, drawn = 0, timer = 0, from = [0, 0];
+  let id = "uart", run = null, work = null, playing = false, last = 0, credit = 0, reached = null, chosen = null, broken = null, drawn = 0, timer = 0, ticket = 0, from = [0, 0];
 
   // ---- the wires ----
   let width = 0;
@@ -11759,9 +11769,9 @@ if (typeof module !== "undefined") module.exports = { CASES, COLORS, makeRun, ve
 
   // ---- what the other side read, and the comparison ----
   function result() {
-    const box = $("dev"), done = run && run.phase === "done", [read, want, ok] = run && run.phase !== "load" ? verdict(run) : ["", "", true], no = done && !ok;
+    const box = $("dev"), done = run && run.phase === "done", [read, want, ok, back] = run && run.phase !== "load" ? verdict(run) : ["", "", true, ""], no = done && !ok, word = read === want;
     const big = t => make("p", { className: no ? "big no" : "big", textContent: t || "\u00a0" }), fine = t => make("p", { className: "fine", textContent: t, style: "margin:2px 0 0" });
-    if (id === "uart") box.replaceChildren(make("h3", { textContent: "The terminal reads" }), big(read || (done ? "nothing" : "")), fine("The computer gave the chip the word Hello."));
+    if (id === "uart") box.replaceChildren(make("h3", { textContent: "The terminal reads" }), big(read || (done ? "nothing" : "")), fine("The computer gave the chip the word Hello. The terminal answers in capitals."), fine(`The computer got back: ${back || (done ? "nothing" : "")}`));
     if (id === "i2c") box.replaceChildren(make("h3", { textContent: "The computer reads" }), big(run && run.bench.got.length > 3 || done ? read || "nothing" : ""), fine("The sensor at the other end is at 23.5 \u00b0C."));
     if (id === "spi") box.replaceChildren(make("h3", { textContent: "The computer reads" }), big(read || (done ? "nothing" : "")), fine("Right is FF EF 40 18: one byte while it asks, then the name of the flash."));
     if (id === "leds") {
@@ -11772,17 +11782,18 @@ if (typeof module !== "undefined") module.exports = { CASES, COLORS, makeRun, ve
       : run.same === run.half ? `At all ${num(run.half)} half clocks so far the 24 outputs were the same.`
       : `The 24 outputs were the same at ${num(run.same)} of ${num(run.half)} half clocks. The first difference came at clock ${num(run.first + 1 >> 1)}.`;
     if (done) {
-      say(no ? `The ${OTHER[id]} did not get what was sent.` : { uart: "The terminal read the word.", i2c: "The computer read the temperature.", spi: "The flash gave its name.", leds: "The strip shows the right colors." }[id], no);
+      say(no ? { uart: word ? "The terminal read the word, but the computer got something else back." : "The terminal did not read the word.", leds: "The strip shows other colors." }[id] || "The computer read something else." : { uart: "The terminal read the word, and the computer got the answer.", i2c: "The computer read the temperature.", spi: "The flash gave its name.", leds: "The strip shows the right colors." }[id], no);
       if (run.same === run.half) $("eq").textContent = `The 24 outputs were the same at all ${num(run.half)} half clocks.`;
     }
-    effect(done, read, want, ok);
+    effect(done, read, want, ok, back);
   }
-  function effect(done, read, want, ok) {
+  const called = c => { const s = T.nets[c] || T.names[c], n = T.names[c]; return s === n || s.length > 40 ? n : `${n} (${s})`; };
+  function effect(done, read, want, ok, back) {
     if (!broken) { $("effect").textContent = ""; return; }
-    const it = `With this cell held at ${broken[1]}`;
+    const it = `With the cell ${called(broken[0])} held at ${broken[1]}`;
     put($("effect"), !run || !done ? run && run.first ? `${it}, the outputs left those of the source at clock ${num(run.first + 1 >> 1)}.` : ""
-      : !run.first ? `${it}, nothing at the pins changed in this run. This program does not need it.`
-      : `${it}, ${id === "leds" ? read : ok ? `the ${OTHER[id]} still read the right thing` : `the ${OTHER[id]} read ${read ? "\u201c" + read + "\u201d" : "nothing"} instead of \u201c${want}\u201d`}. The outputs first differed from those of the source at clock ${num(run.first + 1 >> 1)}.`);
+      : !run.first ? `${it}, nothing at the pins changed in this run. Try the other value, another program, or a cell that lights up: most cells belong to parts that one program does not use.`
+      : `${it}, ${id === "leds" ? read : ok ? `the ${OTHER[id]} still read the right thing` : id === "uart" && read === want ? `the terminal still read the word, but the computer got back \u201c${back || "nothing"}\u201d instead of \u201cHELLO\u201d` : `the ${OTHER[id]} read ${read ? "\u201c" + read + "\u201d" : "nothing"} instead of \u201c${want}\u201d`}. The outputs first differed from those of the source at clock ${num(run.first + 1 >> 1)}.`);
   }
   const put = (e, t) => { if (e.textContent !== t) e.textContent = t; };      // a screen reader hears only what is new
   const say = (t, no) => { put($("say"), t); $("say").className = no ? "no" : ""; };
@@ -11795,7 +11806,8 @@ if (typeof module !== "undefined") module.exports = { CASES, COLORS, makeRun, ve
   function go(on) {
     playing = on; last = performance.now(); from = [last, 0];      // since when it plays, and the clocks since then
     $("go").textContent = on ? "Pause" : run && run.phase !== "done" ? "Go on" : run ? "Run again" : "Run";
-    if (on) requestAnimationFrame(frame);
+    cancelAnimationFrame(ticket);
+    if (on) ticket = requestAnimationFrame(frame);
   }
   const phase = () => run.phase === "load" ? `The computer loads the program (${run.words} words) through the pins.` : "The program runs.";
   function clocks(n, until) {                                 // n clocks, or as many as fit until that moment
@@ -11827,7 +11839,7 @@ if (typeof module !== "undefined") module.exports = { CASES, COLORS, makeRun, ve
       if (now - drawn > 90 || !work) { drawn = now; if (work) say(phase()); wires(); result(); }
       if (!work) { reached = rate === Infinity ? from[1] / (performance.now() - from[0]) * 1000 : null; rated(); go(false); settle(); return; }
     }
-    requestAnimationFrame(frame);
+    ticket = requestAnimationFrame(frame);
   }
   function settle() {                                         // the end of a run: the light goes out slowly
     clearTimeout(timer);
@@ -11846,6 +11858,7 @@ if (typeof module !== "undefined") module.exports = { CASES, COLORS, makeRun, ve
   const rated = () => { const r = RATES[+$("speed").value]; $("rate").textContent = r === Infinity ? "as fast as possible" + (reached ? `: ${num(Math.round(reached / 1000) * 1000)} clocks a second` : "") : `${num(r)} clock${r > 1 ? "s" : ""} a second`; $("speed").setAttribute("aria-valuetext", $("rate").textContent); };
   $("speed").oninput = () => { credit = 0; reached = null; from = [performance.now(), 0]; rated(); };
   function choose(v) {
+    const was = broken;
     id = v; broken = null; DIE.broken = null; run = work = null; playing = false;
     for (const e of $("pick").children) e.setAttribute("aria-pressed", e.value === v);
     $("tries").replaceChildren(...CASES[v].breaks.map(b => {
@@ -11853,7 +11866,7 @@ if (typeof module !== "undefined") module.exports = { CASES, COLORS, makeRun, ve
       e.onclick = () => { pick(T.names.indexOf(b.cell)); hold(b.value, e); };
       return e;
     }));
-    DIE.dark(); DIE.bright = true; say(""); pick(null); go(false); wires(); result();
+    DIE.dark(); DIE.bright = true; say(was ? "The chip is whole again." : ""); $("spot").textContent = ""; pick(null); go(false); wires(); result();
   }
 
   // ---- one cell ----
@@ -11876,14 +11889,15 @@ if (typeof module !== "undefined") module.exports = { CASES, COLORS, makeRun, ve
   function pick(c) {
     chosen = c; DIE.chosen = c;
     $("card").hidden = c === null;
-    $("to").hidden = c === null;
-    if (c !== null) { facts(); DIE.show(c); $("to").textContent = `${T.isFF[c] ? "Flip-flop" : T.kinds[T.kind[c]][0]} ${T.nets[c] || T.names[c]}: break it`; }
+    $("quick").hidden = c === null;
+    if (c !== null) { facts(); DIE.show(c); $("to").textContent = `${T.isFF[c] ? "Flip-flop" : T.kinds[T.kind[c]][0]} ${T.nets[c] || T.names[c]}`; }
     buttons(); DIE.paint();
   }
   function buttons() {
     const mine = broken && broken[0] === chosen;
     $("h0").setAttribute("aria-pressed", !!mine && broken[1] === 0); $("h1").setAttribute("aria-pressed", !!mine && broken[1] === 1);
-    $("h0").disabled = !!mine && broken[1] === 0; $("h1").disabled = !!mine && broken[1] === 1; $("fix").hidden = !broken;
+    for (const p of "hq") for (const v of [0, 1]) $(p + v).disabled = !!mine && broken[1] === v;
+    $("fix").hidden = !broken;
     if (!broken) for (const e of $("tries").children) e.setAttribute("aria-pressed", false);
   }
   function hold(v, from) {
@@ -11891,7 +11905,7 @@ if (typeof module !== "undefined") module.exports = { CASES, COLORS, makeRun, ve
     for (const e of $("tries").children) e.setAttribute("aria-pressed", e === from);
     buttons(); start(); go(true);
   }
-  $("h0").onclick = () => hold(0); $("h1").onclick = () => hold(1);
+  $("h0").onclick = $("q0").onclick = () => hold(0); $("h1").onclick = $("q1").onclick = () => hold(1);
   $("fix").onclick = () => { broken = null; DIE.broken = null; buttons(); start(); go(true); };
   $("near").onclick = () => DIE.show(chosen, 14);
 
@@ -11911,7 +11925,7 @@ if (typeof module !== "undefined") module.exports = { CASES, COLORS, makeRun, ve
       gap = d;
     } else if (DIE.zoomed > 1) DIE.pan(p[0] - q[0], p[1] - q[1]);
   });
-  const up = e => { const p = points.get(e.pointerId); points.delete(e.pointerId); if (p && e.type === "pointerup" && moved < .012) { const c = DIE.at(...p); if (c !== null) pick(c); } };
+  const up = e => { const p = points.get(e.pointerId); points.delete(e.pointerId); if (p && e.type === "pointerup" && moved < .012) { const c = DIE.at(...p), m = c === null && DIE.memory(...p); if (c !== null) pick(c); else if (m) $("spot").textContent = `${m}. The page computes it as a whole; only logic cells can be broken.`; } };
   D.addEventListener("pointerup", up); D.addEventListener("pointercancel", up);
   D.addEventListener("dblclick", e => DIE.zoom(2.5, ...part(e)));
   D.addEventListener("wheel", e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); DIE.zoom(Math.exp(-e.deltaY * .004), ...part(e)); }, { passive: false });

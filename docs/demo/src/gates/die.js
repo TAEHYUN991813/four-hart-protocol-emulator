@@ -111,6 +111,10 @@ function makeDie(canvas, t) {
   t.truthful = Uint8Array.from({ length: n }, (_, c) => t.pin[c + 1] > t.pin[c] ? 1 : 0);      // cells with inputs: not the constants and the antenna cells
   return {
     size, paint, at, heat, width,
+    memory(px, py) {                                          // the name of the memory at a point of the canvas, or ""
+      const x = view.x + px * W / scale(), y = view.y + (1 - py) * H / scale(), m = t.mems.find(e => x >= e.at[0] && x <= e.at[0] + e.at[2] && y >= e.at[1] && y <= e.at[1] + e.at[3]);
+      return m ? MEMORIES[m.name] : "";
+    },
     zoom(f, px = .5, py = .5) { const s = scale(), x = view.x + px * W / s, y = view.y + (1 - py) * H / s, z = Math.min(40, Math.max(1, view.zoom * f)), q = W / WIDE * z; move(x - px * W / q, y - (1 - py) * H / q, z); paint(); },
     pan(dx, dy) { const s = scale(); move(view.x - dx * W / s, view.y + dy * H / s, view.zoom); paint(); },
     all() { move(0, 0, 1); paint(); },

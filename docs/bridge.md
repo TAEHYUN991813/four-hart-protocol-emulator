@@ -52,7 +52,7 @@ Each index has one writer, so no lock is needed: hart 0 stores the byte before i
 
 Controls (`test_bridge_fmplus_flow_control` with a changed firmware): without the ring-full check the UART gives only 44 of 60 bytes; with the write ACK delayed by 800 ns the bus is left busy. Both fail.
 
-Rerun of the whole module on commit `b4edcc2` (2026-11-12 00:25, Icarus Verilog 11.0, cocotb 2.0.1, RTL, two simulations sharing the machine): `test_bridge` TESTS=3 PASS=3 FAIL=0 SKIP=0, 19 s wall; every test listed above passed.
+Tests that pass on the submitted design: `test_bridge` 3 of 3 ([table of the runs](../evidence/regression_r6_8c316b21_20261225/summary.tsv)).
 
 ## Gate level
 

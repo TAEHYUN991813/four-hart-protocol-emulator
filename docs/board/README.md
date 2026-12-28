@@ -23,6 +23,7 @@ First come the runs of the submitted circuit in which the chip finds the timing 
 | [Faster protocols that did not exist, replayed](#faster-protocols-that-did-not-exist-replayed) | nobody: the inputs are recorded from the simulation | 39 of 39 tests as simulated, in two runs |
 | [Finished parts of the FPGA board](#finished-parts-of-the-fpga-board) | an FTDI FT4232H USB serial converter and the PC's driver; an M24C08 EEPROM, an INA226 power monitor, a TCA6416A port expander and a TCA9548A I2C switch, read also by Linux | UART: PASS; I2C: PASS |
 | [A web page for Chrome](#a-web-page-for-chrome) | the network stack of Linux, ping, curl and Chrome on the PC, all unchanged, over the FPGA board's USB serial converter | PASS: 47,400 page requests of curl and 2,180 pings, none answered wrong; Chrome showed the page |
+| [A PC over an Ethernet cable](#a-pc-over-an-ethernet-cable) | the TCP/IP of Linux and a USB network card, unchanged | 1,000 of 1,000 pings and 200 of 200 UDP packets answered; 300 of 300 TCP connections right, and 50 of 50 with 5 % of the frames dropped |
 | [The submitted version, seen in Vivado](#the-submitted-version-seen-in-vivado) | the SPI controller built into the Zynq chip, for the second screen | the circuit inside the FPGA with its timing, and the moment at which the edge launcher has learned a clock |
 | [Setups and screens of earlier versions](#setups-and-screens-of-earlier-versions) | a PC over USB, a KD240 board over CAN, a PC network card over 10BASE-T, an STM32 over SWD and SPI | pictures of the wiring, and of the signals as the FPGA saw them |
 
@@ -594,9 +595,50 @@ Every packet from the chip was compared with the expected one, byte for byte. \
 5 of 5 planted mistakes were noticed.
 
 **What this does not show.** It is not a full TCP: the chip never sends again by itself, and it closes after one answer. \
-It is no test of Ethernet. \
+It is no test of Ethernet, which has [its own run](#a-pc-over-an-ethernet-cable). \
 The chip keeps no table of connections, and when many requests come at once it drops some, which Linux sends again. \
 The pin that the page sets does not leave the FPGA in this build.
+
+## A PC over an Ethernet cable
+
+A cable joins the chip to the USB network card of a Linux PC. \
+Nothing in the card or in the TCP/IP of Linux was made for this chip. \
+The Protocol Block sends and receives the frames at 10 Mbit/s; a program on the other hart answers.
+
+| The PC | What came back |
+|---|---|
+| pings the chip 1,000 times | 1,000 answers |
+| sends 200 UDP packets of 1 to 60 bytes | the same 200 packets |
+| opens 300 TCP connections, one after the other, and sends 1 to 4,096 random bytes in each | the same bytes, 300 times |
+| opens 50 more while a small program of ours drops 5 % of the frames in each direction | the same bytes, 50 times; both sides sent the lost ones again |
+| does not read for 3 seconds, 10 times | the chip waited each time and sent no more than the PC had room for |
+
+Four more programs, each with a mistake put in on purpose, were all noticed ([record](../../evidence/board_kd240_tcp_8d3493e8_20261228/summary.md)).
+
+<table>
+<tr><th width="50%">In the FPGA (Vivado)</th><th width="50%">On the PC (Wireshark)</th></tr>
+<tr><td width="50%" valign="top"><b>Ping:</b> the question on the receive line RX, and 29 us later the answer on TD+ and TD-. The short block on RX at that moment is the chip's own signal, which couples over.<br><img src="vivado_v4_ping.png" width="384" alt="Vivado recording of the receive line and of TD+ and TD-: a ping from the PC, and right after it the answer of the chip"></td>
+<td width="50%" valign="top"><b>Ping:</b> first the PC asks for the chip's address, then the pings with their answers.<br><img src="wireshark_v4_ping.png" width="384" alt="Wireshark on the PC: the question for the chip's address and its answer, then pings, each with the answer of the chip"></td></tr>
+<tr><td width="50%" valign="top"><b>TCP:</b> the PC asks for a connection (SYN), and the chip accepts it (SYN, ACK).<br><img src="vivado_v4_tcp.png" width="384" alt="Vivado recording of the first two frames of a TCP connection: SYN from the PC, then SYN and ACK from the chip"></td>
+<td width="50%" valign="top"><b>TCP:</b> a whole connection: 48 bytes go to the chip and come back.<br><img src="wireshark_v4_tcp.png" width="384" alt="Wireshark on the PC: a TCP connection from the first frame to the last; the chip sends the data back"></td></tr>
+</table>
+
+The rows below the signals in Vivado were added by [a script](src/make_eth_wave.py), which reads the frames from the same recording; the rest is [as Vivado showed it](src/vivado_v4). \
+Wireshark shows recordings of the run; the names PC and chip come from its list of names.
+
+The chip holds one frame at a time. \
+In the last picture the PC sent its FIN right behind another frame, so it sent it again 0.2 seconds later; the black row is that.
+
+**The wires:**
+
+| Chip | KD240 | To |
+|---|---|---|
+| P4, TD+ | J2-3 | 33 Ohm and 0.1 uF, then the receive pair of the network card |
+| P5, TD- | J2-5 | 33 Ohm and 0.1 uF, then the same pair |
+| P6, receive | J2-8 | one wire of the card's transmit pair |
+
+A 10BASE-T receiver chip would give a quiet line as 0. \
+Here a pin of the FPGA reads the line, which rests at 1, and [a small circuit beside the chip](../../fpga/kd240_chip/rxsq/rx_squelch.v) makes the 0.
 
 ## The submitted version, seen in Vivado
 

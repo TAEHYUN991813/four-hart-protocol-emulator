@@ -9,7 +9,7 @@ function go(id, hold) {
   const run = makeRun(TABLES, id, hold), t = process.cpuUsage().user;
   run.bench.every = 127;
   for (const _ of run.work());
-  return [run, ...verdict(run), (process.cpuUsage().user - t) / 1e6];
+  return [run, ...verdict(run).slice(0, 3), (process.cpuUsage().user - t) / 1e6];
 }
 function report(ok, id, text, run, s) {
   bad += !ok;

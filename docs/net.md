@@ -8,8 +8,8 @@ new frame for the replies: it rewrites the received frame in the 128-byte frame 
 (swaps the addresses and ports, changes the opcode or type, updates the checksum; for port
 unreachable it moves the request's IP header and first 8 data bytes behind new IP and ICMP
 headers) and sends it back with `txframe`, and the chip appends the FCS. It runs on hart 0
-alone (CTRL = 1) and uses 360 of the 512 program words (253 before UDP). Simulation only,
-not checked on a board.
+alone (CTRL = 1) and uses 360 of the 512 program words (253 before UDP). On an FPGA board a Linux PC
+got an answer to 1,000 of 1,000 pings and 200 of 200 UDP packets over a cable ([evidence](../evidence/board_kd240_tcp_8d3493e8_20261228/summary.md)).
 
 ## Host setup
 
@@ -195,7 +195,7 @@ Three more tests in the module check the frame buffer instructions that `net.pe`
 | `test_fw_answers_in_place` | a program swaps the two MAC addresses of a received frame and sends it back with `txframe` (length - 4, the chip appends the FCS), twice in a row, without the host |
 | `test_fw_buffer_ownership` | a frame buffer store lands while the buffer is free and is dropped while the receiver owns it |
 
-Rerun of the whole module on commit `b4edcc2` (2026-11-11 23:10, Icarus Verilog 11.0, cocotb 2.0.1, RTL, two simulations sharing the machine): `test_net` TESTS=7 PASS=7 FAIL=0 SKIP=0, 91 s wall; every test listed above passed.
+Tests that pass on the submitted design: `test_net` 7 of 7 ([table of the runs](../evidence/regression_r6_8c316b21_20261225/summary.tsv)). It runs with `ETH_PB=1`, the line hardware of the Protocol Block.
 
 ## Controls
 

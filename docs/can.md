@@ -793,55 +793,12 @@ Bosch CAN Specification 2.0 Part B / ISO 11898-1 (classic frames) as also listed
 The Part B text and the ISO text were not re-read
 for this work; section numbers are therefore not given here.
 
-Rerun of the whole module on commit `b4edcc2` (2026-11-11 21:55, Icarus Verilog 11.0, cocotb 2.0.1, RTL, two simulations sharing the machine): `test_can_gen` TESTS=8 PASS=8 FAIL=0 SKIP=0, 589 s wall; every test listed above passed.
+Tests that pass on the submitted design: `test_can_gen` 11 of 11, `test_can_b500` 9 of 9, `test_can_fc` 3 of 3, `test_can_j7` 2 of 2, `test_can_dist` 4 of 4, `test_inject_can` 6 of 6 ([table of the runs](../evidence/regression_r6_8c316b21_20261225/summary.tsv)).
 
-Rerun after fault confinement was added (commit `5bce2b8`, 2026-11-12, same tools, other simulations sharing the machine): `test_can_gen` TESTS=8 PASS=8 FAIL=0 SKIP=0, 915 s of simulation, 15 min 18 s for make. \
-The test file changed only in the program size check (256 to 512 words). \
-The measured limits are unchanged: 125 and 250 kbit/s TX and RX pass, 500 kbit/s RX only, 1 Mbit/s fails; 333.3 kbit/s passes, 357 kbit/s RX fails, 250 kbit/s with SJW 12 TX fails, 125 kbit/s SP 62.5 % SJW 12 RX fails.
-
-Rerun after the overrun count was added (2026-11-18, RTL `8574ae4`, Icarus Verilog 11.0, cocotb 2.0.1, other simulations sharing the machine): `test_can_gen` TESTS=9 PASS=9 FAIL=0 SKIP=0, 1,586 s; `test_can_fc` TESTS=3 PASS=3 FAIL=0, 431 s. \
-The measured limits are unchanged (500 kbit/s TX late, 1 Mbit/s fails). \
 Controls of `test_can_gen_overrun`, each a copy of the firmware: without the two `call ovc` the test fails with OVR 0, and counting every frame (no drop-buffer check) fails with OVR 5.
 
-Rerun after the transmit readback moved to the sample point (2026-11-18, RTL of this tree,
-`can_gen.pe` of 510 words, Icarus Verilog 11.0, cocotb 2.0.1, other simulations sharing the
-machine): `test_can_gen` TESTS=9 PASS=9 FAIL=0 SKIP=0, 177.5 ms simulated, 2,675 s, with the
-rows of Measured rates (TX and RX pass from 125 to 500 kbit/s, the late flag of hart 1 0;
-1 Mbit/s fails both ways) and the four arbitration cases; `test_can_fc` TESTS=3 PASS=3
-FAIL=0, 329 s; `test_can_j7` TESTS=2 PASS=2 FAIL=0, 568 s ([can_j7.md](can_j7.md));
-`test_can_dist` TESTS=4 PASS=4 FAIL=0, 185 s (thresholds 150, 126 and 351 clocks, as in
-[can_dist.md](can_dist.md); it does not load `can_gen.pe` but uses the bench of
-`test_can_gen.py`). At 1 Mbit/s the setting TT2 = BIT - SP - 8 would be negative, so
-`settings()` writes 1 tick there, and the transmitter is late as it must be.
-
-Rerun after the ACK moved to the slot start (2026-11-18, commit `eff7f5a`, RTL of this tree,
-`can_gen.pe` of 509 words, Icarus Verilog 11.0, cocotb 2.0.1, two simulations at a time):
-`test_can_gen` TESTS=9 PASS=9 FAIL=0 SKIP=0, 177.7 ms simulated, 1,880 s; `test_can_b500`
-without the debug probe TESTS=4 PASS=4 FAIL=0, 506 s (the host rule found 4 of the 12
-requests of `test_b500_host_during_rx` by TXREQ and OVR, at 20, 40, 50 and 60 node bits);
-`test_b500_ack_grid` with `CAN_RXD_NS` 120 and 240 PASS, 75 s each; `test_can_j7` TESTS=2
-PASS=2, 629 s; `test_can_fc` TESTS=3 PASS=3, 332 s; `test_can_dist` TESTS=4 PASS=4, 193 s.
-In the logged sweeps two results changed: 357 kbit/s now receives (Measured rates), and the
-1 Mbit/s transmission, outside the budget, breaks at bus bit 15 instead of 26.
-
-Rerun after the bus idle loop and the RXD watch before the own SOF (2026-11-18, commit
-`e8d7184`, `can_gen.pe` of 512 words, same tools, two simulations at a time): `test_can_gen`
-TESTS=9 PASS=9, 1,597 s; `test_b500_ack_grid` and `test_b500_sof_race` with `CAN_RXD_NS` 120 and 240
-TESTS=2 PASS=2 each (ACK starts and ends as in the ACK table above, to the third decimal);
-`test_can_j7` TESTS=2 PASS=2; `test_can_fc` TESTS=3 PASS=3; `test_can_dist` TESTS=4 PASS=4;
-`test/controls_can_j7.sh` 4 of 4 caught; `test/controls_can_tx.sh` the first four caught.
-On `60a6f42` `test_b500_sof_race` and `test_b500_sof_latency` both PASS at RXD 0 ns (1,978 s),
-`test_b500_sof_race` PASS at 120 and 240 ns, and the two
-SOF controls caught (CONTROLS_ALL PASS, 2 of 2).
-
-Run of 2026-12-23 ( `can_gen.pe` of
-520 words, `src/` unchanged, Icarus Verilog 13.0, cocotb 2.0.1, RTL, `make -B NODUMP=1`, one
-simulation at a time on a shared second PC): `test_can_gen` TESTS=11 PASS=11 FAIL=0, 210.4 ms
-simulated, 4,238 s (the two new tests 342 and 263 s; `test_can_gen_rates` passes 125 to 500 kbit/s
-and fails 1 Mbit/s); `test_can_b500` TESTS=9 PASS=9 FAIL=0, 5,511 s, the debug probe
-and `test_b500_host_deadlock` included; `test_can_fc` TESTS=3 PASS=3, 599 s (next SOF after the
-ACK slot 18.22 bits active, 26.30 to 26.64 passive); `test_can_j7` TESTS=2 PASS=2, 1,166 s;
-`test_can_dist` TESTS=4 PASS=4, 405 s; `test_inject_can` TESTS=6 PASS=6, 2,244 s.
+`test_can_dist` does not load `can_gen.pe` but uses the bench of `test_can_gen.py` ([can_dist.md](can_dist.md)). \
+At 1 Mbit/s the setting TT2 = BIT - SP - 8 would be negative, so `settings()` writes 1 tick there, and the transmitter is late: 1 Mbit/s is outside what this firmware does.
 
 # CAN 2.0A firmware (`firmware/can.pe`)
 
@@ -1101,7 +1058,7 @@ the ACK slot.
 | `test_can_bit_error` | RXD stuck recessive: trailer 0x20, request dropped, next frame OK |
 | `test_can_rates` | 125, 250, 500 kbit/s: TX with ACK and RX at +-1 % |
 
-Rerun of the whole module on commit `b4edcc2` (2026-11-11 23:01, Icarus Verilog 11.0, cocotb 2.0.1, RTL, two simulations sharing the machine): `test_can` TESTS=5 PASS=5 FAIL=0 SKIP=0, 214 s wall; every test listed above passed.
+Tests that pass on the submitted design: `test_can` 5 of 5 ([table of the runs](../evidence/regression_r6_8c316b21_20261225/summary.tsv)).
 
 **Late flag.** The first bit of a frame jumps past the `twait` at `tdrv`, so that SOF leaves no late flag. \
 The host task of `test_can.py` keeps the late bits of every STATUS byte it reads, and each test asserts they are 0 at its end (`Host.no_late`). \

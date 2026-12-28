@@ -1,0 +1,49 @@
+ctl_nodouble C 1 of 1 connections right, closed port not tried
+ctl_nodouble T JUDGE PASS ctl_nodouble.pcap: 57 frames (40 from the chip, all checksums good; 0 spoiled client frames reported bad), fields equal, echo equal on 1 client port(s) with data
+ctl_nodouble K errors 0 (checksum and header); TcpRetransSegs 7, TcpOutRsts 0, TCPZeroWindowDrop 0, IcmpInEchoReps 0
+ctl_nodouble P 40 chip frames, 0 of other senders ; window kept; chip repeats 26; repeat intervals [1.0, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001, 1.001] s against [(0.9, 1.1015), (1.8, 2.2015), (3.6, 4.4015), (7.2, 8.8015), (14.4, 17.6015), (28.8, 35.2015), (57.6, 70.4015), (115.2, 140.8015), (230.4, 281.6015), (460.8, 563.2015), (921.6, 1126.4015), (1843.2, 2252.8015), (3686.4, 4505.6015), (7372.8, 9011.2015), (14745.6, 18022.4015), (29491.2, 36044.8015), (58982.4, 72089.6015), (117964.8, 144179.2015), (235929.6, 288358.4015), (471859.2, 576716.8015), (943718.4, 1153433.6015), (1887436.8, 2306867.2015), (3774873.6, 4613734.4015), (7549747.2, 9227468.8015), (15099494.4, 18454937.6015), (30198988.8, 36909875.2015)]
+ctl_nodouble CAUGHT (judges that saw it: P)
+ctl_nopseudo C 0 of 5 connections right, closed port ['TimeoutError None', 'TimeoutError None', 'TimeoutError None']
+ctl_nopseudo T JUDGE PASS ctl_nopseudo.pcap: 72 frames (0 from the chip, all checksums good; 0 spoiled client frames reported bad), fields equal, echo equal on 0 client port(s) with data -> no chip frame in the capture: BAD
+ctl_nopseudo K errors 0 (checksum and header); TcpRetransSegs 64, TcpOutRsts 0, TCPZeroWindowDrop 0, IcmpInEchoReps 0
+ctl_nopseudo P 0 chip frames, 0 of other senders ; window kept; chip repeats 0
+ctl_nopseudo CAUGHT (judges that saw it: C,T,P)
+ctl_nowindow C 10 of 10 connections right, closed port not tried
+ctl_nowindow T JUDGE PASS ctl_nowindow.pcap: 1909 frames (934 from the chip, all checksums good; 0 spoiled client frames reported bad), fields equal, echo equal on 10 client port(s) with data
+ctl_nowindow K errors 0 (checksum and header); TcpRetransSegs 31, TcpOutRsts 0, TCPZeroWindowDrop 20, IcmpInEchoReps 0
+ctl_nowindow P 934 chip frames, 0 of other senders ; window BROKEN 50 times (port 48280 seq 1090520193 len 64 beyond the edge 1090520193); chip repeats 50
+ctl_nowindow CAUGHT (judges that saw it: P)
+ctl_txsum    C 0 of 5 connections right, closed port ['TimeoutError None', 'TimeoutError None', 'TimeoutError None']
+ctl_txsum    T JUDGE FAIL ctl_txsum.pcap: chip frame 2 checksum status ip 1 tcp 0 (Didn't find padding of zeros, and an undecoded trailer exists. There may be padding of non-zeros.)
+ctl_txsum    K errors 158 (checksum and header); TcpRetransSegs 64, TcpOutRsts 0, TCPZeroWindowDrop 0, IcmpInEchoReps 0
+ctl_txsum    P 79 chip frames, 0 of other senders ; window kept; chip repeats 7
+ctl_txsum    CAUGHT (judges that saw it: C,T,K)
+loss         C 50 of 50 connections right, closed port ['refused', 'refused', 'refused']
+loss         T JUDGE PASS loss.pcap: 2610 frames (1259 from the chip, all checksums good; 0 spoiled client frames reported bad), fields equal, echo equal on 50 client port(s) with data
+loss         K errors 0 (checksum and header); TcpRetransSegs 241, TcpOutRsts 0, TCPZeroWindowDrop 0, IcmpInEchoReps 0
+loss         P 1259 chip frames, 0 of other senders ; window kept; chip repeats 141
+loss         AGREES (C=ok T=ok K=ok P=ok)
+nc           C NC_SAME 20000 bytes
+nc           T JUDGE PASS nc.pcap: 633 frames (315 from the chip, all checksums good; 0 spoiled client frames reported bad), fields equal, echo equal on 1 client port(s) with data
+nc           K errors 0 (checksum and header); TcpRetransSegs 1, TcpOutRsts 0, TCPZeroWindowDrop 0, IcmpInEchoReps 0
+nc           P 315 chip frames, 0 of other senders ; window kept; chip repeats 0
+nc           AGREES (C=ok T=ok K=ok P=ok)
+net          C ping 1000 packets transmitted, 1000 received, udp 200 of 200, kernel ARP entry learned
+net          K errors 0 (checksum and header); TcpRetransSegs 0, TcpOutRsts 0, TCPZeroWindowDrop 0, IcmpInEchoReps 1000
+net          AGREES (C=ok K=ok)
+rto          C 1 of 1 connections right, closed port not tried
+rto          T JUDGE PASS rto.pcap: 13 frames (7 from the chip, all checksums good; 0 spoiled client frames reported bad), fields equal, echo equal on 1 client port(s) with data
+rto          K errors 0 (checksum and header); TcpRetransSegs 7, TcpOutRsts 0, TCPZeroWindowDrop 0, IcmpInEchoReps 0
+rto          P 7 chip frames, 0 of other senders ; window kept; chip repeats 4; repeat intervals [1.001, 2.001, 4.001, 8.001] s against [(0.9, 1.1015), (1.8, 2.2015), (3.6, 4.4015), (7.2, 8.8015)]
+rto          AGREES (C=ok T=ok K=ok P=ok)
+tcp          C 300 of 300 connections right, closed port ['refused', 'refused', 'refused']
+tcp          T JUDGE PASS tcp.pcap: 21979 frames (10538 from the chip, all checksums good; 0 spoiled client frames reported bad), fields equal, echo equal on 300 client port(s) with data
+tcp          K errors 0 (checksum and header); TcpRetransSegs 296, TcpOutRsts 60, TCPZeroWindowDrop 0, IcmpInEchoReps 0
+tcp          P 10538 chip frames, 0 of other senders ; window kept; chip repeats 0
+tcp          AGREES (C=ok T=ok K=ok P=ok)
+window       C 10 of 10 connections right, closed port not tried
+window       T JUDGE PASS window.pcap: 2039 frames (1028 from the chip, all checksums good; 0 spoiled client frames reported bad), fields equal, echo equal on 10 client port(s) with data
+window       K errors 0 (checksum and header); TcpRetransSegs 51, TcpOutRsts 0, TCPZeroWindowDrop 0, IcmpInEchoReps 0
+window       P 1028 chip frames, 0 of other senders ; window kept; chip repeats 60
+window       AGREES (C=ok T=ok K=ok P=ok)
+KD_TCP_JUDGE AGREES phases 10

@@ -10,7 +10,7 @@ USB 2.0 full speed (12 Mb/s) needs 4.17 clocks per bit at the fixed 50 MHz chip 
 The chip has no USB hardware: a host preset (`usb_fs` of `tools/line_presets.py`, written with `LINE_W`) and the firmware's own writes of the block's registers set it up, and the packets go through the frame buffer, the host commands `FRAME_TX`, `RX_ARM`, `RX_STATUS` and the hart instructions `txframe`, `rxarm`, `rxwait`, `rxbytes` that every line-mode protocol uses.
 
 `firmware/usb_fs_pb.pe` is a full-speed HID device on that block: it answers every request of a Linux-like enumeration within the bus turnaround and sends interrupt IN reports. \
-On the FPGA board a PC's USB host enumerated it on the v1 RTL in 3 of 3 runs ([evidence](../evidence/board_submitted_45bdd3f5_20261208)); not yet on v2 or on a chip. \
+On the FPGA board a PC's USB host enumerated `firmware/usb_fs_pb_reenum.pe`, the same device with a re-enumeration at its start, on the submitted RTL (v4) in 3 of 3 runs and read 6,003 reports, none lost ([evidence](../evidence/board_usb_kd240_f5010159_20261228/summary.md)). On the v1 RTL it enumerated `usb_fs_pb.pe` in 3 of 3 runs ([evidence](../evidence/board_submitted_45bdd3f5_20261208)). \
 What a test on the chip needs is in [Demonstration with a Linux host](#demonstration-with-a-linux-host).
 
 Spec references are to USB 2.0 (usb_20.pdf from usb.org, the 2025-06-03 package used for `docs/usb_ls.md`).

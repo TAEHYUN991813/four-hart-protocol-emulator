@@ -8,7 +8,7 @@ const COLORS = [[255, 0, 0], [255, 96, 0], [255, 220, 0], [0, 200, 0], [0, 160, 
 const CASES = {
   uart: { send: [..."Hello"].map(c => c.charCodeAt(0)), pins: [0, 1], still: 3000, most: 45000, span: 142000, breaks: [
     { cell: "_47413_", value: 0, label: "One bit of the letter e", note: "While the letters wait for the program, it keeps bit 2 of the second and of every fourth after it.", read: "Hallo" },
-    { cell: "clkbuf_0_clk", value: 0, label: "One buffer of the clock tree", note: "Every flip-flop behind it waits for a clock that never comes.", read: "" }] },
+    { cell: "clkbuf_0_clk", value: 0, label: "One buffer of the clock tree", note: "All five memories get their clock through it. Without it no program can be stored or read.", read: "" }] },
   i2c: { send: [0x90, 1, 0, 0x91, 2], pins: [0, 1], still: 3000, most: 60000, span: 142000, breaks: [
     { cell: "_47198_", value: 1, label: "One bit of the temperature", note: "It keeps bit 3 of the first byte of the temperature until the computer takes it.", read: "31.5 \u00b0C" },
     { cell: "_45187_", value: 0, label: "The switch of the data wire", note: "At 1 the chip pulls P1, the data wire, low. At 0 it lets go.", read: "EE EE: nobody answers" }] },
@@ -55,10 +55,15 @@ function makeRun(tables, id, hold) {
   return run;
 }
 
-// What the other side read, in words: [what it read, what it should read, is it right]
+// What the other side read, in words: [what it read, what it should read, is it right]. The UART has a fourth entry:
+// what the computer got back, the word in capitals that the terminal sends in return.
 function verdict(run) {
-  const { device: d, got } = run.bench, hex = v => v.toString(16).padStart(2, "0").toUpperCase(), list = got.map(hex).join(" ");
-  if (run.id === "uart") return [d ? d.text : "", "Hello", !!d && d.text === "Hello"];
+  const { device: d, got } = run.bench, hex = v => v.toString(16).padStart(2, "0").toUpperCase();
+  const list = got.slice(0, 8).map(hex).join(" ") + (got.length > 8 ? ` \u2026 (${got.length} bytes)` : "");
+  if (run.id === "uart") {
+    const back = got.every(v => v > 32 && v < 127) ? String.fromCharCode(...got.slice(0, 16)) : list;
+    return [d ? d.text : "", "Hello", !!d && d.text === "Hello" && back === "HELLO", back];
+  }
   if (run.id === "spi") return [list, "FF EF 40 18", list === "FF EF 40 18"];
   if (run.id === "i2c") {
     const raw = got[2] << 8 | got[3], v = (raw > 32767 ? raw - 65536 : raw) / 256;
