@@ -213,8 +213,7 @@ These rules fill gaps of the table above; the reference model `tools/peiss` (`do
   | `waitp2` | as `waitp` | 1 if the second pin is at its level as the wait ends, else 0 (0 on a timeout) |
   | `rxwait` | 0 if a good frame is in the buffer, else 1; 1 for the hart that does not own the Protocol Block | kept |
   | `twait.f.nb` | 1 if the generator runs and no tick was pending, else 0 (0 with a stopped generator) | kept |
-  | `pbread pbwrite` | 0 when the access completes; `.nb`: 1 if it would stall. \
-  For the hart that is not the owner: `.nb` 1, plain form kept | kept |
+  | `pbread pbwrite` | 0 when the access completes; `.nb`: 1 if it would stall.<br>For the hart that is not the owner: `.nb` 1, plain form kept | kept |
 
 - Every ALU instruction sets Z from its 8-bit result, `mov` too. \
   `and`, `or`, `xor`, `mov` and `test` keep C (their bit-4 forms set C to the parity instead). \

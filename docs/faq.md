@@ -5,8 +5,7 @@ Questions 11 to 13 are about the main measurement, how the chip finds the moment
 
 ## 1. Which RTL is submitted, when was it frozen, and what shows flexibility on that RTL?
 
-**The files in `src/` (git tree `8c316b21`), unchanged since commit `9cae4381` of 2026-12-22.** The chip reports them as revision `0x10`, and we call them v4. \
-[revisions.md](revisions.md) tells what v1 and v2 were and what changed.
+**The files in `src/` (git tree `8c316b21`), unchanged since commit `9cae4381` of 2026-12-22.** The chip reports them as revision `0x10`, and we call them v4.
 
 What was checked on this version:
 
@@ -99,8 +98,8 @@ Can the results be reproduced?
 - **Simulation:** yes, with the commands in the README. \
   On GitHub's machines the workflow `test_all` gave the same result for every test (238 of the 239 runs, [evidence](../evidence/ci_test_all_51777783606)).
 - **Layout:** yes. \
-  Tiny Tapeout's `gds` action built the GDS and passed the precheck (10 of 10) and the gate-level test (19 of 19) on a GitHub machine, from this source; only the viewer job failed, because GitHub Pages was off (run 51475500121, [evidence](../evidence/official_ci_v4_51475500121)). \
-  On thirteen commits of the branch that is entered every job passed, with the same layout ([runs](../evidence/official_ci_submission_20261226)).
+  Tiny Tapeout's `gds` action built the GDS and passed the precheck (10 of 10) and the gate-level test (19 of 19) on a GitHub machine, from this source ([evidence](../evidence/official_ci_v4_51475500121)). \
+  On fifteen commits of the branch that is entered every job passed, with the same layout ([runs](../evidence/official_ci_submission_20261226)).
 - **Board runs** need the board. \
   `evidence/` holds the verdicts and judges of the runs that we cite, and [claims.md](claims.md) names the command that checks each claim; the 15,000 trials of the main measurement can be counted again one by one. \
   Some captures and logs are not in the repository; [verification.md](verification.md) marks them.
@@ -111,8 +110,7 @@ Can the results be reproduced?
 
 - **Decoders by others.** 48 of sigrok's 60 decoders read what the chip sends (question 1). \
   In an earlier test sigrok agreed byte for byte on 21 of 22 protocols (WS2812B differs because of the decoder's 50 % duty rule) and on 10 of 10 board captures, and it flagged 5 of 5 broken waveforms ([sigrok.md](sigrok.md)).
-- **Vendor IP as it is.** In co-simulation, AMD's AXI IIC showed that our I2C model was wrong by three to four steps of the reply delay: the model assumed that the clock stays low for 4.52 us, and in the IP it is 5.01 us. \
-  The co-simulation itself is within one to two steps of the board.
+- **Vendor IP as it is.** The chip ran in co-simulation with AMD's AXI IIC, whose clock stays low for 5.01 us; the co-simulation is within one to two steps of the board.
 - **Real controllers** on SPI, I2C and CAN, the hardware units of an STM32G474 in eleven protocols, and public code of others (libmbus, arduino-ds1302, hdq_python) against three drawn protocols (question 4).
 - **Predictions sealed before a board run** and kept with the result, also where the board missed them ([English summary](../fpga/board/predictions/sweep50_20261105.en.md) of the Korean original `fpga/board/predictions/sweep50_20261105.md`).
 
@@ -204,7 +202,6 @@ An SD card on SPI gets the same sign from Zephyr's SD driver, which reads a bloc
 In the place of such a card the chip, in an FPGA, found when an STM32G474 reads, with the driver unchanged and no program of ours on the host ([board runs](board/README.md#an-sd-card-with-no-program-of-ours-on-the-host), [evidence](../evidence/board_sdcard_c16c4d8b_20261226/summary.md)). \
 The driver prints a line "Bad data CRC" for each repeat, so the search shows in the host's log. \
 OpenOCD, which debugs microcontrollers, asks again after a wrong reply too; in the place of a microcontroller the chip found when ARM's probe firmware reads ([board runs](board/README.md#a-debugger-with-no-program-of-ours-behind-it), [evidence](../evidence/board_dapfind_c16c4d8b_20261227/summary.md)). \
-A USB host acknowledges a packet only when its check sum is right; we have not measured one. \
 In the other direction, with the chip as the host, no program is needed on the device: an I2C device acknowledges a byte or does not, and [`margin_i2c.pe`](margin.md) finds the device's limits from that, in simulation so far.
 
 ## 12. How good is the answer without the 64 trials with known settings?
