@@ -16,7 +16,7 @@ Evidence: evidence/blind3_tm1638_20261214/ (logs, results.xml, pin VCDs gzipped,
 | Tests / firmware controls | test_tm1638: 6/6 pass (model, display, fixed_and_control, keys, slow_dio, stb_idle). Boundary module test/test_tm1638_bound.py: 2/2 pass (addr + n = 16 at 14+2 and 15+1, n = 17, addr + n past 255, unknown request byte all E1h with no transfer and the parser in step; 16-byte write after them; all 24 keys = 77h x 4 at tPLZ 300 ns; no key). Controls (test/fw_controls/tm1638.json, copies in evidence/.../controls): `write_msb_first` fails display, fixed_and_control, stb_idle (keys and slow_dio pass: 42h is the same MSB or LSB first); `twait_1200ns` fails keys, slow_dio, stb_idle (IX Twait 1200 ns < 2000); `key_bit_read_after_fall` fails keys, slow_dio, stb_idle. Each fails the test named for it; the clean copy passes them. |
 | Measured timing | CLK period 1.2 us (phases 600 ns), Twait 2.4 us, last rise to STB high 1.8 us, STB high >= 1.2 us; no late flag. |
 | What the chip could not do | Nothing found within the data sheet features the tests cover. Not done (out of the test contract): reading fewer than four key bytes, the test-mode bit B3 (internal use). |
-| Model vs source | No disagreement found; heldout/failures_tm1638.md not needed. The model takes Twait 2 us (IX note 1) over the table's 1 us; the firmware waits 2.4 us, so it meets both. |
+| Model vs source | No disagreement found. The model takes Twait 2 us (IX note 1) over the table's 1 us; the firmware waits 2.4 us, so it meets both. |
 | Outcome | pass |
 
 `git diff --shortstat rtl-freeze-v1..HEAD -- src macro info.yaml`: empty at every commit of this task.

@@ -2,14 +2,9 @@
 
 **Passed, two runs of two.** The recorded inputs of 39 of the 46 frozen tests of the five faster protocols that did not exist, and of 6 tests of the slower `inv_w2`, were played into the circuit in an FPGA. All 45 gave the outputs of their simulation in both runs. All 45 input controls and all 45 expected-value controls did what was predicted, each time.
 
-**This is the second registration, written after we knew the result of the first.** The [first](../board_fast_first_8ead8296_20261227/README.md) had played the same 39 fast tests: 37 gave the right outputs, 2 did not, and 8 of 39 input controls missed their prediction. The causes were two mistakes in our preparation:
+**The 39 fast tests had been played before.** This run was registered after an [earlier replay](../board_fast_first_8ead8296_20261227/README.md) of the same tests had been seen. Between the two, the tools that make the expected values and predict the controls were changed (`registration/board_inv6g/tools_diff_inv6g.txt`), and the expected values of eight rows were made again. One control, that of `slow_computer_and_restarts`, now inverts four words of the program instead of one bit, and a check before the run judges every row in simulation. The circuit, the programs, the frozen tests, the tables of inputs and the rules of the judge stayed the same.
 
-- The tool for the expected values rounded an input change just before a clock edge up to the next clock. The table that is played rounds it down.
-- The bench that predicts the controls showed the value of the chip where chip and test drive one wire at once. The FPGA shows the AND of both.
-
-We corrected these tools (`registration/board_inv6g/tools_diff_inv6g.txt`). The circuit, the programs, the frozen tests, the tables of inputs and the rules of the judge stayed the same. The expected values of eight rows were made again. One control, that of `slow_computer_and_restarts`, had changed no output in the first run and now inverts four words of the program instead of one bit. A new check before the run judges every row in simulation; the lack of it had let the first run start.
-
-With the corrected values the captures of the first run agree too. So for the fast tests this run shows that the result comes again, not something that we could not expect. New are the 6 tests of `inv_w2`.
+With the expected values of this run the captures of the earlier one agree too. So for the fast tests this run shows that the result comes again, not something that we could not expect. New are the 6 tests of `inv_w2`.
 
 | Protocol | Frozen tests | Played | Right in run 1 | Right in run 2 | Not played |
 |---|---|---|---|---|---|

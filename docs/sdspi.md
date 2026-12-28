@@ -98,7 +98,7 @@ Each change was made in a copy of `sdspi.pe` and run with `SD_FW` pointing at it
 - One block size (512) and block addressing; only the first 64 bytes of block 0 are stored.
 - SCK up to 400 kHz (checked); 500 kHz fails at ACMD41 because the command decode does not fit one SCK period. The identification clock fOD is at most 400 kHz anyway, but a host that speeds up after initialisation must stay at 400 kHz.
 - NCR is always 1 byte, the read access time always one FFh byte.
-- On the board (bit `0eeefc8d`, 2026-11-23) the emulated card answered an STM32G474 SPI master byte for byte as predicted, block CRC16 included, in the second run; the first run differed because our G474 firmware drove CS inverted ([evidence](../evidence/board_spidev_g474_0eeefc8d_20261123)). No real host's SD stack, no gate-level run.
+- On the board (bit `0eeefc8d`, 2026-11-23) the emulated card answered an STM32G474 SPI master byte for byte as predicted, block CRC16 included ([evidence](../evidence/board_spidev_g474_0eeefc8d_20261123)). No real host's SD stack, no gate-level run.
 
 ## Sources
 

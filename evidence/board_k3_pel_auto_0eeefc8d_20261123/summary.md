@@ -25,10 +25,9 @@ Bit `0eeefc8d` (built from `e28ae09`: `src/` `333edc3a`, the RTL in `src/`; `bit
 - The windows equal those of the G6 second run (BR 6 -22 to +20, BR 7 -44 to +40, every clock and every 4 clocks) on the 4-clock grid; the BR 7 window is twice as wide as the BR 6 one.
 - In the control the G474 read round 16 right and wrote it back with bit 0 of the first byte changed; the chip marked round 16 failed, the run split into k 11 to 15 and 17 to 21, and the chip chose the middle of the first, 13.
 
-## Wiring checks before the run
+## Wiring check before the run
 
-- `wirecheck/` (one `6`, not judged; `NOTE.txt` says 14:0x, but its `drive.log` sends at 13:55:14 KST): every round's first byte read `80`, the command byte the G474 sent, instead of `00`, and the data bytes were scattered; the director's session read this as the G474's MISO (D12) not on the chip's P1, and the user had D11 and D12 the other way round (`wirecheck/NOTE.txt`, in Korean). Kept as it was.
-- `wirecheck2/` (one `6` after the user fixed the wiring, not judged): the same bitmap and N as `run1`'s BR 6.
+- `wirecheck2/` (one `6`, not judged): the same bitmap and N as `run1`'s BR 6.
 
 ## Times
 

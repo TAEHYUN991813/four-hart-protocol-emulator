@@ -46,7 +46,7 @@ The adapter follows TCKC with `waitp`, reads TMSC at the rising edge with `shin`
 
 | Parameter | Value |
 |---|---|
-| TCKC | right at 250 and 500 kHz; wrong at 833 kHz and 1 MHz (the probe reads TDO before the adapter drives it). Before the pad rule of branch `int3` ([revisions](verification.md#revisions)) 833 kHz was right: the rule enables a push-pull `high` from release one clock after the instruction ([dual_role.md](dual_role.md#pad-timing)), the keeper holds TMSC low after a 0, so a TDO of 1 reaches the line one clock later, and at 833 kHz that clock is past the probe's sampling edge |
+| TCKC | right at 250 and 500 kHz; wrong at 833 kHz and 1 MHz (the probe reads TDO before the adapter drives it). The pad rule enables a push-pull `high` from release one clock after the instruction ([dual_role.md](dual_role.md#pad-timing)), the keeper holds TMSC low after a 0, so a TDO of 1 reaches the line one clock later, and at 833 kHz that clock is past the probe's sampling edge |
 | TMSC drive by the chip | from a low TCKC only; let go 6 clocks after the rising edge |
 | Escape toggles | at least 240 ns apart |
 | TAP reset after a reset escape | 5 TCK pulses of 6 + 6 ticks |
@@ -96,7 +96,7 @@ Results (Icarus Verilog 11, cocotb 2.0.1, RTL of `b4edcc2`; wall times with two 
 | `test_cjtag_escapes` | deselection (4 edges) and packets after it; the JScan3 code (OAC 0001) after a selection; the right code; 3 edges; a 10-edge reset escape; a new activation | PASS | the deselection stops the TAP clocks and the TAP keeps BYPASS; JScan3 refused (counter 1); 3 edges take the adapter offline; the reset escape brings back IDCODE; late flags 0 | 15 s |
 | `test_cjtag_speed` | IDCODE at TCKC 500 kHz, 833 kHz, 1 MHz | PASS | right at 500 kHz, wrong at 833 kHz and 1 MHz (reported; the test requires 500 kHz only) | 13 s |
 
-The results and wall times are those of the full regression of branch `int5e` (tree of `2f8eae4`, 2026-11-13). Branch `int3` (the pad rule of [dual_role.md](dual_role.md#pad-timing); run on branch `int3fix`, whose `src/` is that of `0a07d60`) gave the same three results. Before that rule `test_cjtag_speed` was right at 500 and 833 kHz and wrong at 1 MHz, and the same test on the int3 RTL without the first half of the rule is right at 833 kHz again: the clock the rule adds to a TDO of 1 driven from release (the keeper holding a 0) is what 833 kHz lacks.
+The results and wall times are those of the full regression of branch `int5e` (tree of `2f8eae4`, 2026-11-13). Branch `int3` (the pad rule of [dual_role.md](dual_role.md#pad-timing); run on branch `int3fix`, whose `src/` is that of `0a07d60`) gave the same three results.
 
 ## Controls
 

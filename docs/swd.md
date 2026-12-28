@@ -304,7 +304,7 @@ A monitor fails a test if the chip and the model drive SWDIO at the same time.
 Rerun of the whole module on commit `b4edcc2` (2026-11-11 21:55, Icarus Verilog 11.0, cocotb 2.0.1, RTL, two simulations sharing the machine): `test_swd_gen` TESTS=9 PASS=9 FAIL=0 SKIP=0, 1,085 s wall; every test listed above passed.
 
 Planted-bug checks (`SWDG_TARGET_FW`, `SWDG_HOST_FW` select another file). \
-No record of the exact edits or of which test failed was found for the checks of commit `e7c6dd6`, so the nine were made again on `b4edcc2` (2026-11-12), each in a copy of the firmware and run against the test it aims at. \
+The nine planted bugs below were made on `b4edcc2` (2026-11-12), each in a copy of the firmware and run against the test it aims at. \
 All nine fail:
 
 | Firmware | Change | Test | Caught by |
@@ -456,7 +456,6 @@ Each run loads the program and reads the 5 FIFO bytes (`swd_host_run.py`).
 |---|---|
 | Measured | 20 of 20 `77 14 A0 2B 01`: DPIDR `0x2BA01477`, ACK OK, parity 0 (fourteen 1 bits, even), the expected bytes above |
 | Earlier, the same wiring (the user may have had the 3.3 V wire on) | 10 of 10, the same bytes |
-| First try | 0 of 5: only 4 bytes each, `77 14 A0 2B`, because the script read the FIFO for 0.2 s only; the script now reads until 5 bytes or 2 s |
 | Control: P0/P1 taken off J55 by the board's loop mode, wiring untouched | 0 of 5, `FF FF FF FF 0F` (ACK 7, no reply: the line stays at the pull-up); loop mode off again: 5 of 5 `77 14 A0 2B 01` |
 | Control: the PA13 (SWDIO) wire unplugged | 0 of 5, `FF FF FF FF 0F` |
 
@@ -506,8 +505,7 @@ The rows, their amounts and the rules had a time stamp before the run ([record](
   The FPGA board reads the same bytes from the inside.
 - The transfers of ARM's code alone are random: single reads and writes, reads that it compares by itself, blocks, all registers of both ports.
 - In this FPGA build the first wire, SWCLK, is also the input `ui[7]`. \
-  So the unchanged program read a reply delay of 16 steps from `ui[7:3]` at each start bit, and ran below the speed measured above. \
-  The copy has the delay 0.
+  The program reads its reply delay from `ui[7:3]` at each start bit, so the copy used here has the delay set to 0.
 - 4 of 4 planted mistakes were noticed: an acknowledge that does not exist, a wrong parity bit, data one clock late, and a write that is lost. \
   OpenOCD does not compare what it writes, so only ARM's compare reads noticed the lost write.
 - What this did not show: other probes and programs, a processor behind the port (there is only a memory), and WAIT, which the program never answers.

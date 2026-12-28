@@ -48,15 +48,7 @@ The two counts of single searches differ, 7062 in the judge and 7087 in the reco
 
 ## Measured before, not used for any claim
 
-Runs of the board before the registration (folders of the board record, not copied here; their judge lines; the settings of the rehearsals in `plan_rehearsal.tsv` and, for the last one, `plan_other.tsv` (both among the tools, in the folder named earlier)):
-
-- `ps_can_sp_dev_20261225_1640`: `no judge line; last line: CAN_SP_RUN_DONE can_sp_dev ps_can_sp_dev_20261225_1640`
-- `ps_can_sp_dev_20261225_1644`: `no judge line; last line: CAN_SP_RUN_DONE can_sp_dev ps_can_sp_dev_20261225_1644`
-- `ps_can_sp_dev_20261225_1649`: `no judge line; last line: CAN_SP_RUN_DONE can_sp_dev ps_can_sp_dev_20261225_1649`
-- `ps_can_sp_rehearsal_20261225_1655`: `CAN_SP_JUDGE NOT_PASS J1=NOT_OK J2=ok J3=ok J4=ok J5=ok C1=ok C2=NOT_OK`
-- `ps_can_sp_rehearsal_20261225_1700`: `CAN_SP_JUDGE PASS J1=ok J2=ok J3=ok J4=ok J5=ok C1=ok C2=ok`
-- `ps_can_sp_rehearsal_20261225_1706`: `CAN_SP_JUDGE PASS J1=ok J2=ok J3=ok J4=ok J5=ok C1=ok C2=ok`
-- `ps_can_sp_rehearsal_20261225_1710`: `CAN_SP_JUDGE NOT_PASS J1=ok J2=NOT_OK J3=ok J4=ok J5=NOT_OK C1=ok C2=ok`
+Three development runs and four rehearsals came before the registration. They are not copied here. The settings of the rehearsals are in `plan_rehearsal.tsv` and, for the last one, `plan_other.tsv` (both among the tools, in the folder named earlier).
 
 ## Simulation
 

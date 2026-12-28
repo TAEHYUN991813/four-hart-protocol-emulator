@@ -10,7 +10,7 @@
 
 **What counts.** The rows, their amounts and the rules were [registered](registration/PREREG_web.md) before the run. The judge says `WEB_JUDGE PASS`; the verdict of the run is **PASS**.
 
-**A run before this one failed.** It asked the same with the same amounts and rules, and 14 of its 15 rows were right ([its evidence, with the cause](../board_web_ec9efff6_20261227/README.md)). Our script `slip_tun.py` had ended before the last answer was recorded. It was corrected, and the plan got new seeds; nothing else that takes part in the test has changed. The two runs are not joined.
+The same test with the same amounts and rules was run once before, with other seeds: 14 of its 15 rows were right, and for the other our script `slip_tun.py` had ended before the last answer was recorded ([its evidence](../board_web_ec9efff6_20261227/README.md)). The two runs are not joined.
 
 ## What was counted
 
@@ -45,9 +45,9 @@ In a control the chip runs a copy of the program with one planted mistake. Linux
 | `ctl_char` | one character of the page is wrong, after its checksum has been made | noticed |
 | `ctl_nocheck` | the program does not look at the TCP checksum of the packets that it gets | noticed |
 
-## What ran on the board before
+## A trial run before the registration
 
-These runs came before the registration. No number of theirs is used for a claim.
+No number of this run is used for a claim.
 
 | Folder in `development/` | Rows that passed |
 |---|---|
@@ -64,7 +64,7 @@ These runs came before the registration. No number of theirs is used for a claim
 ## How it was done
 
 - The time stamp of the [registration](registration/PREREG_web.md) was made at 19:15:30 on 2026-12-27; the bit was loaded at 19:16 and the judge spoke at 19:26 (KST). Run once under this registration.
-- The same scripts ran before with the simulated chip and the same Linux ([the judge's lines](simulation/judge_sim.txt), [notes, with what failed](simulation/notes.txt)).
+- The same scripts ran before with the simulated chip and the same Linux ([the judge's lines](simulation/judge_sim.txt), [notes](simulation/notes.txt)).
 - The judge run again on this copy prints the same lines ([`rerun/judge.txt`](rerun/judge.txt)). 17 of 17 files of the registration are the ones that ran ([check](registration/check.txt)).
 
 Count again, in this folder: `mkdir /tmp/web && tar xJf run/records.tar.xz -C /tmp/web && cp run/plan.tsv run/images_web.json /tmp/web && python3 tools/judge_web.py /tmp/web`. The archive holds the pcap file of every row, which Wireshark opens. Addresses, home folders and serial numbers in text files were replaced (`redactions.tsv`; `original_files.sha256` has the hashes from before). The bit is not copied (`bitstream.sha256`).

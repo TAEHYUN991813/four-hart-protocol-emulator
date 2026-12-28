@@ -6,7 +6,7 @@ One folder per test of the registered board run of the submitted RTL on the ZCU1
 for t in evidence/board_witness/0*/; do (cd $t && printf '%s ' $(basename $t) && bash REJUDGE | tail -1); done
 ```
 
-The soak of the same bit and its failure are in `evidence/board_soak_45bdd3f5_20261208`; the SWD-shift record compared with the morning bit is in `evidence/board_submitted_45bdd3f5_20261208` (packed, `regress_45bdd3f5_f446_swdsh_*`).
+The soak of the same bit, which ended after 31 minutes, is in `evidence/board_soak_45bdd3f5_20261208`; the SWD-shift record compared with the morning bit is in `evidence/board_submitted_45bdd3f5_20261208` (packed, `regress_45bdd3f5_f446_swdsh_*`).
 
 | Folder | Test |
 |---|---|

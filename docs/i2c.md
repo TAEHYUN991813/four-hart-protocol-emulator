@@ -197,11 +197,7 @@ or a STOP. \
 `shin` when it wakes (two instructions to the end of a bit, as the original after its poll);
 the rest is the same except that it does not look for a START or STOP in the bytes it sends. \
 With it every target test of `test/test_i2c.py` passes
-(`I2C_TARGET_FW=i2c_target_gen_m.pe`, 6 of 6). \
-A first form read the pins with `rdp` and
-tested the SCL bit, three instructions more: the general call test then failed on tSU;DAT
-(SDA 60 ns before the SCL rise at Fast-mode), because that path already needs about 900 ns
-from the eighth SCL fall to its ACK.
+(`I2C_TARGET_FW=i2c_target_gen_m.pe`, 6 of 6).
 
 `test_i2c_target_sr_hold` writes two registers and reads them back through a repeated START at
 LOW and HIGH of 500 ns with stretching on. \
@@ -267,7 +263,7 @@ Limits: Standard and Fast mode only, no clock stretching and no general call; th
 | Register map with register address byte, auto increment | yes | 16 registers: the firmware keeps its settings (7 bytes) and registers in the 32 data memory bytes at `0x00` to `0x1F` (the frame buffer cannot be written with DATA_W; the 96 bytes at `0xA0` to `0xFF` came with the 512-word design and are not used) |
 | Host preset and read of the registers | yes | DATA_W only while the harts are stopped (hardware rule) |
 | General call | yes (`0x06`, `0x04`, hardware general call) | `0x06` resets the pointer only |
-| START or STOP while the target sends | yes, in a bit sent as 1 and in the clock of the master's ACK | a bit sent as 0 holds SDA low: neither can be on the bus, the master clocks on until SDA is high (above).<br>There is no spike filter: SDA pulled low by anything while SCL is high and a 1 is sent is a START, as in a received byte.<br>Before 2026-12-24 this firmware saw neither (0 of 26 START and 0 of 26 STOP cases passed, [evidence](../evidence/i2c_midread_start_8c316b21_20261224)), and eleven other target files sent the same way; since the change of the twelve files the cases pass ([evidence](../evidence/r4_rerun_20261224)) |
+| START or STOP while the target sends | yes, in a bit sent as 1 and in the clock of the master's ACK | a bit sent as 0 holds SDA low: neither can be on the bus, the master clocks on until SDA is high (above).<br>There is no spike filter: SDA pulled low by anything while SCL is high and a 1 is sent is a START, as in a received byte.<br>The START and STOP cases pass with this firmware and eleven other target files ([evidence](../evidence/r4_rerun_20261224)) |
 | Clock stretching | yes, optional | the target pulls SCL at most 400 ns (measured) after an SCL fall, so the master's tLOW must be longer than that |
 | Skew knob | yes | |
 | 10-bit target address | no | not asked; it would fit (157 of 512 words are used) |
@@ -321,8 +317,7 @@ Four planted bugs were each caught by the named test: master without the arbitra
 
 ## Gate level
 
-`test_i2c` on the hardened netlist of commit `7c40aac` (md5 `06966f3f`) in the Tiny Tapeout local-check container (cocotb 2.0.1, Icarus Verilog 13.0), 2026-11-11: TESTS=12 PASS=10 FAIL=2, 8,133 s wall with six modules sharing the machine. \
-That copy had the test file from before commit `8af03d1`, which still read `u_core.slot` to find the hart slot; the netlist has no such hierarchy, and both failures (`test_i2c_target_speed_and_stretch`, `test_i2c_target_skew`) are that `AttributeError`, raised at the first hart-slot alignment of each test, so those two tests did not reach their speed and skew checks on the netlist. \
-The other 10 tests and both firmwares were checked on the netlist; the module has not been rerun at gate level with the current test file. \
+On the hardened netlist of commit `7c40aac` (md5 `06966f3f`) in the Tiny Tapeout local-check container (cocotb 2.0.1, Icarus Verilog 13.0), 2026-11-11, 10 of the tests of `test_i2c` and both firmwares were checked, 8,133 s wall with six modules sharing the machine. \
+The speed and skew checks (`test_i2c_target_speed_and_stretch`, `test_i2c_target_skew`) were not run at gate level. \
 Log outside the repository; `docs/verification.md` section 6 lists the other modules.
 

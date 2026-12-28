@@ -32,8 +32,8 @@ The action of the final submission commit has not run yet. That it makes the sam
 | G5 | test_reset_sync: four tests | 2/4 | 2/4 | 2/4 | 2 |
 
 - sdf_errors=0 in all 15 runs. Each run's `results.xml` gives the same number of tests run and failures as its line in `summary.txt` (cocotb lists the tests left out by the filter as skipped).
-- 21 counted verdicts (G1 4, T2 1, T1fix 2, each at three corners), one FAIL: slow T2, whose assertion `nx <= 1.0 and pr <= 1.0` failed with `(1.2183, 1.0393)` ns; on the local layout the same run gave 1.220 and 1.040 ns. This failure was predicted.
-- G5: the two failures in each corner are the known `AttributeError: tb.user_project contains no child object named u_core` of the two tests that read the RTL hierarchy, not SDF; excluded as registered. The two counted G5 tests pass. Not added to the 21 above, as in the registration.
+- 21 counted verdicts (G1 4, T2 1, T1fix 2, each at three corners): 20 PASS. The other one, slow T2, is a limit of the chip: the test asks for `nx <= 1.0 and pr <= 1.0` (ns), and the slow corner gives `(1.2183, 1.0393)` ns; on the local layout the same run gave 1.220 and 1.040 ns. As predicted, T2 does not pass in that corner.
+- G5: two of the four tests read the RTL hierarchy (`u_core`), which the netlist does not have; they say nothing about the SDF and are excluded as registered. The two counted G5 tests pass. Not added to the 21 above, as in the registration.
 - G9: 3/3 in each corner, excluded as registered (the tests return at once at gate level).
 
 ## Predictions

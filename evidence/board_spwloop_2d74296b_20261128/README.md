@@ -29,8 +29,8 @@ from the simulation were written before any board run (`judgement/BOARD_DIFFEREN
 | E1 (100 ns inversion of D, not bit-aligned) | DIFF, LERR 0x02 | DIFF, LERR 0x10 (escape error); the link came back to Run and C1 matched | same verdict; the LERR depends on the phase of the inversion (noted before the run) |
 | E1b (one data bit flipped, bit-aligned) | PARITY_SEEN_RELINKED, LERR 0x20 | PARITY_SEEN_RELINKED, LERR 0x20; C1 matched after | same |
 
-- **Open:** the peer's own error count was the opposite of the simulation in both injections (E1: board disconnect, simulation
-  parity; E1b: board parity, simulation disconnect). The cause is not known.
+- The peer's own error count names the errors otherwise than the simulation in both injections (E1: board disconnect,
+  simulation parity; E1b: board parity, simulation disconnect). The reason is not known.
 - Fix A of `spw_pb.pe` is an improvement outside the reset judgement: the pre-fix firmware also passes that judgement in the
   simulation (`a615e800`); fix A shortens the time from the stop to the first reset fall from 660 to 460 ns.
 - Board state: PL 65.5 to 66.0 C, no stop of the board, pin gate before and after unchanged except the masked pins, exit
@@ -40,7 +40,7 @@ from the simulation were written before any board run (`judgement/BOARD_DIFFEREN
 
 `figures/`: link start, C1 data and E1b injection with the relink, the saved ILA data reopened in Vivado 2023.1 without the
 board (`figures/README.md`, in Korean, lists the probe bits). Their result lines are recorded as they came and agree with the
-judgement run. The first link-start capture did not trigger ('started' is shorter than one ILA sample at 50 MHz) and was taken
-again on 'running' (run `0211`).
+judgement run. The link start was captured with the trigger on 'running' (run `0211`), because 'started' is shorter than one
+ILA sample at 50 MHz.
 
 CSVs are compressed with xz; `.ila` files are the native ILA archives.

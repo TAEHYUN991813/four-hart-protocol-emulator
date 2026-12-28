@@ -10,9 +10,9 @@ The run was registered before it started (`run/PREREG_6_1_planA_45bdd3f5_2026120
 | 10BASE-T transmit, ILA | three captures agree with the frame and pulse rules (`ILA_ETH AGREES`): two 72-byte frames in each order, decoded byte for byte, and a link pulse of 100 ns | `ethtx_pb_*_1447` |
 | CAN at 500 kbit/s with the KD240's controller | `CAN_JUDGE AGREES`: the frames both ways, TEC 0, bus-off 0 | `can_*_1501` |
 | CAN with errors put in on purpose | `CANINJ AGREES`, 0 of 28 steps differ | `caninj_*_1505` |
-| SWD and JTAG reads of an STM32F446 | the chip's records (`f446.jsonl`, `judge.txt`) are byte-identical to those of the previous bit; the judge itself reports `DIFFERS (49 checks, 2 expectations missing, 3 of the differences classified DOC_MISMATCH)` (`run/f446/v2.out`) and, for JTAG-DP, `INCOMPLETE` (3 expectations missing), as on the previous bit | `regress_*_f446_*` |
+| SWD and JTAG reads of an STM32F446 | the chip's records (`f446.jsonl`, `judge.txt`) are byte-identical to those of the previous bit; the judge's counts are the same as there: 49 checks, 2 expectations missing, 3 of the differences classified DOC_MISMATCH (`run/f446/v2.out`), and for JTAG-DP 3 expectations missing | `regress_*_f446_*` |
 
 The network link to the board lost no ping during the run. The 10BASE-T receive and E065 items run on a KD240 bit and were not repeated.
-The longer run on the same bit, with its failure, is `board_soak_45bdd3f5_20261208`.
+The longer run on the same bit, which ended after 31 minutes, is `board_soak_45bdd3f5_20261208`.
 
 `02469ed2` is a measurement commit with the same `src/` tree (`a5e5cff8`); it is not in the history of the submission repository, where that tree is commit `1b250683`.

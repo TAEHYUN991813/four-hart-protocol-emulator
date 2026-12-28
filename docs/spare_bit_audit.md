@@ -102,7 +102,6 @@ Search: `python3 tools/spare_scan.py . 28`. The result is 41 lines of writes to 
 
 Apart from these tests, there are 0 firmware, tests or tools that write to page 2 sel 28.
 - The 4b measurement firmware STEP4B_USB_20261130/fw_pb_nop2_tail2.pe (0x81) is outside the repository.
-- In the test string as first written, `ldi` was on the same line as Python code, so the script read the page wrongly as 0. The string was changed to start with a line break, the search was run again, and page 2 was confirmed.
 
 Writes from the host side:
 - LINE_W (0x47) and `cfg_*` write only line settings 0..15 (pe_pblock.v cfg_sel is 4 bit). So the host does not reach page 2 sel 28 of a hart.

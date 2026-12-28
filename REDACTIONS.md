@@ -29,7 +29,7 @@ This repository has the final tree of a private development repository. Before p
 
 | file (archive::member) | sha256 before | replacements | sha256 after |
 |---|---|---|---|
-| `docs/canfd.md` | `745a7f352479d9b4adb2a1649ab2cbd507ff2b9c36e863fcd93d10a97cda1624` | 1 | `af61b2d12707dff7b6bed29f80bdcb9e777429f853e28d3ab121384c54cb4d79` |
+| `docs/canfd.md` | `f4d4e7218ffe5fa6f92093e55ef205bee70206d9af82427e0f6761e3279decb7` | 1 | `cf313e88a235294bd74766765d319ef8c246d76e7d204a3b500555cfafde4e43` |
 | `evidence/board_int3_ec1fa2bd/int3_board_test_h.sh` | `740ab08e46145eb70ed18fb1a044a42d452bf591cf3575671218cbe238b57910` | 4 | `e9fd03ec694eece639cd8c881e5c52a0dda4c57ecb4d09cbf92908e9bb563cc0` |
 | `evidence/board_int9_m_82bc7cf2_20261127/accept_82bc7cf2_20261127_1417/05_scripts/accept_bit.sh` | `b10c2a252f7d7b6787724fc6f885ebb1208c30158fa3a014bd98df711d590fe1` | 1 | `587403b9200965f16c8a5b6776da48eaeac0b23998ac262df3f6d47ac163a376` |
 | `evidence/board_int9_m_82bc7cf2_20261127/b4e_82bc7cf2_20261127_1419/05_scripts/run_b4e.sh` | `5728038bd723519d89c888205889945ce6c89033b62eb9bae6e4a5e7b1495431` | 1 | `e61b3f0dde0c5c14bdc02174e7c1c0bbd5c6e6a9e2df8016535017a692e9f23b` |
@@ -87,7 +87,7 @@ This repository has the final tree of a private development repository. Before p
 | `evidence/board_newfw_278a2d1c_20261223/r2_tools/run_board_newfw_r2.sh` | `a0b7678ddf1f9e6de48d5d6b61d2cbd9d86eaadf22ad2e1a270ebc752b9ef909` | 1 | `368b0e0cad16f8b7e99a67b8ba2621a5f76af0e6b291d2c2edebe11a59b0ccb3` |
 | `evidence/board_newfw_278a2d1c_20261223/r2_tools/run_replay_newfw_r2_y03.sh` | `b1cc1e014e267c1214a348b82372edb667d570a95b748f1b30c75cd53eef2f26` | 1 | `b89da0d4da072c8c7a39fc6c4c1e5ebeedf7dae46e2313338d10fcb9e86855a3` |
 | `evidence/board_retest_submitted_0eeefc8d_20261123/eth/ila/decode_eth.txt` | `c3a324f110b5516099cb5e62d0316205dea46b8b5e2772d7588118a6fc3355df` | 1 | `7ecbc3a978d79ba94d9c52565405623d5ef3c947bfcaf7eea5ba1970c90475a7` |
-| `evidence/board_retest_submitted_0eeefc8d_20261123/summary.md` | `0e72fa92aa5a3477ed1f648f400ae893cb8b0108792109829c637ed90a87ca28` | 1 | `00d9996e65c7ce06b55cddfddba1f043189dfc5d113b1d42a2777ade53c8306b` |
+| `evidence/board_retest_submitted_0eeefc8d_20261123/summary.md` | `1bd7cf86702ccbfd884ee5031914cc374b232168b67b989cfaf30f42b4ab6c2d` | 1 | `445788beef7de687d14c5a178f8a4cdb93fc82f812ea917729846f3229ae4eed` |
 | `evidence/board_soak_45bdd3f5_20261208/packed/accept_45bdd3f5_20261208_1715.tar.xz::accept_45bdd3f5_20261208_1715/05_scripts/accept_bit.sh` | `99d46bfe0128ede947d59440798a88b04733b0a5a7167c21c8377a0d4a15d6a4` | 1 | `1687c61830a207acd41137a234e954b595c33180c8dddd3bc9a3a4238359f3b2` |
 | `evidence/board_soak_45bdd3f5_20261208/packed/ethtx_pb_45bdd3f5_20261208_1728.tar.xz::ethtx_pb_45bdd3f5_20261208_1728/05_scripts/run_eth_ila_57bd080c_hp.sh` | `af1a6891c9ad2d1b80b04adbbbcf2489cbb4c23f69dee5c11ada75988e5ce337` | 1 | `bcbcbbfc167cf11cf2fd471181687135be7e7feb335315e941744b4736e4f4ac` |
 | `evidence/board_soak_45bdd3f5_20261208/packed/mbist_45bdd3f5_20261208_1719.tar.xz::mbist_45bdd3f5_20261208_1719/run_mbist.sh` | `09be14c03ab44dd22bf1d23e26157340b7738930efefecf5a6b70df61cad8082` | 1 | `e329518e22ccc90e145fa75dd9453f9b91d51128262dd58d987c06ff6b97c868` |
@@ -539,7 +539,7 @@ This repository has the final tree of a private development repository. Before p
 | `evidence/gl_tree_1507748c_20261210/slow_test_usb_fs_20000_test_usb_fs_fw_fine_sdf_pb/run.log.xz` | `29b8ef69be433af55250a0e5bb9bfff2caa849e0dcedac934ba330cddfcaa5cd` | 5165 | `92e8010c7c8565e7599d98497ddc3bdca4925b10a772da580032d1315223fc43` |
 | `evidence/gl_tree_1507748c_20261210/typ_test_dly_20000_test_dly_sdf/run.log.xz` | `8fb9318bfe8063ea0fe01b48f81bbb568dc792c22408eea6db48e434cec7557a` | 5164 | `dd096ef09535b5047048576c245bf8248dd92c5ef92a964d26241b1bd0faee8c` |
 | `evidence/gl_tree_1507748c_20261210/typ_test_usb_fs_20000_test_usb_fs_fw_fine_sdf_pb/run.log.xz` | `2f425a162d00cc77a18fa58fe336574908f8001f379873e8a1f8367ece2655cb` | 5164 | `455e7f9524bbefdd3c485eaa760f7c951627d06168d1a3a799c75396f84ccd07` |
-| `evidence/receipts/mutation_v4_042dc351_20261227.json` | `0d1a929bc6365077085965bfbd5eb9756b5caa9435d0fa78991cde7669e1f045` | 4 | `048d975391d38b58ea2d400d5a0a14c74d96e381cab455c1896c9a95f84507b2` |
+| `evidence/receipts/mutation_v4_042dc351_20261227.json` | `63b2a32febad4ec9740488fdef5a30ee88410698818795ec58fe8d4adae741a1` | 4 | `153e52a1f6b53b6438770576f624e6ffc00d377a72a7c42049815525820eecb0` |
 | `evidence/regression_r6_8c316b21_20261225/cut_off_first_attempts/q_summary_all_as_written.tsv` | `dcf4da861f789311d7b33aa12384cd3d455b82993d176ead9b2f1326046afc92` | 68 | `6c0396a210b34f13435b036169a094ac6b0cab34f3847df6bfd547ea690f0b58` |
 | `evidence/regression_r6_8c316b21_20261225/run/q_summary_all.tsv` | `906e9f50037850315462a5f7769f63c8285e6e9d714f644261847c6b3a60aa95` | 68 | `717e034cf26232d72842bb8f88a2c9ab605c0c1551f1d4c544cd73afba454fc8` |
 | `evidence/regression_src_a5e5cff8/run/start.txt` | `048463d03d3700b5dac391523f9ec31a8246552da9f07157917d2b1e84310139` | 4 | `5b0453bcc56b645bf387bab364a2634ddb8598b56d70062f9ff84c17ba91d59d` |
@@ -579,5 +579,6 @@ This repository has the final tree of a private development repository. Before p
 | `fpga/zcu104_demo/pel_sweep/drive_pel_sweep.py` | `28427f0985c179c7db8cb5421b487e2bd17432c964f44f5b4d624a07b40800fa` | 2 | `5bf368d1363a21d33ef1fda20afa3bde91c21d7a7dd18fed45ee9f6cb77d571f` |
 | `fpga/zcu104_demo/usb_fs_board/drive_usbfs.py` | `2536dd351169f715157e239fdf96169f063c92df373bdb913c279b9ab346f115` | 2 | `db1ff27699737ae1eca03919dc0dda2762367f21241e6ddc596a75dc1d9354c5` |
 | `heldout/judge_tcp_echo_tshark.py` | `afddc51474104c8e716cd1dff9c1ce4e6ff1fd1e7c3d661fa993d4c31598be37` | 1 | `777e6a5e884623dbf1567ab13750070b12f913fb7b82a14115fbccffeaf16339` |
+| `tools/merge_precheck.sh` | `118a804134880631bacb62b60c6cf6698123510524374b6c72d7db95c00608b3` | 2 | `46c3a8f53b266e125abffdea279b175e542b1202966fd22b3309d5c2414a807e` |
 
 The evidence/MANIFEST.sha256 lines and the receipt entries of these files carry the new hashes. Files kept byte for byte (time-stamped or in registration/) are not changed; those with a personal string are listed for the director beside the copy (not published).

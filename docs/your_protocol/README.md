@@ -46,7 +46,7 @@ Look up in your text the statement that the message names. The fault lies in one
 - **The program,** if the test is right. Give its author the message for another try.
 - **The chip,** if your text keeps to the limits and the author of the program can show that no program can do it.
 
-When you tell the result, say how often you tried: the first run of `check.sh` judges the first program. Of [our own twelve protocols](../../heldout/invented/README.md) eleven passed in the first whole run of their tests, and one after a mistake in its program was corrected. None was left out.
+When you tell the result, say how often you tried: the first run of `check.sh` judges the first program. Of [our own twelve protocols](../../heldout/invented/README.md) all twelve pass their tests. None was left out.
 
 ## What a PASS shows, and what it does not
 

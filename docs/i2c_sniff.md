@@ -81,12 +81,11 @@ Each control is a copy of `i2c_sniff.pe` with one planted bug, run with `SNIFF_F
 |---|---|---|
 | Hart 1 does not free a mailbox slot after taking it (2026-11-11) | `test_sniff_speeds` | FAIL at 100 kHz: 62 events instead of 24, records taken again |
 | The SDA watch while SCL is high and SDA high left out (2026-11-11) | `test_sniff_speeds` | FAIL at 100 kHz: event 10, the repeated START missed and the bytes after it shifted |
-| The first, one-hart version (hart 0 also keeps the ring) (2026-11-11) | `test_sniff_speeds` | FAIL at 1 MHz: event 1, the address byte taken with a NACK and shifted |
-| START recorded before the SCL fall of its hold time (the order before the Fm+ change) (2026-11-11) | `test_sniff_fmplus`, `test_sniff_limits` | passes `test_sniff_fmplus`: with the shorter STOP record (the pulse count is computed by hart 1) this order also fits the Fm+ minimums, so it is not a bug any more; the order kept gives the margin of `test_sniff_limits` |
-| ACK bit taken from another register instead of the ninth clock (first version) | `test_sniff_speeds` | FAIL at 100 kHz: the events differ from the bus decode (ACK/NACK bits) |
-| Repeated START reported as START (first version) | `test_sniff_speeds` | FAIL at 100 kHz: event 10 is `01 00`, the bus has a repeated START (`02 00`) |
-| No ring-full check (old events overwritten) (first version) | `test_sniff_ring_overflow` | FAIL: 48 events delivered but `OVF` 0, and they are not the first ones of the bus |
-| SCL and SDA read one tick apart (`shin` twice, the first version) | `test_sniff_speeds` | FAIL at 100 kHz: a STOP after 8 pulses right after the first START (`03 08`): the target's ACK, 30 ns after the SCL fall, was taken for a STOP |
+| One hart for both (hart 0 also keeps the ring) (2026-11-11) | `test_sniff_speeds` | FAIL at 1 MHz: event 1, the address byte taken with a NACK and shifted |
+| ACK bit taken from another register instead of the ninth clock | `test_sniff_speeds` | FAIL at 100 kHz: the events differ from the bus decode (ACK/NACK bits) |
+| Repeated START reported as START | `test_sniff_speeds` | FAIL at 100 kHz: event 10 is `01 00`, the bus has a repeated START (`02 00`) |
+| No ring-full check (old events overwritten) | `test_sniff_ring_overflow` | FAIL: 48 events delivered but `OVF` 0, and they are not the first ones of the bus |
+| SCL and SDA read one tick apart (`shin` twice) | `test_sniff_speeds` | FAIL at 100 kHz: a STOP after 8 pulses right after the first START (`03 08`): the target's ACK, 30 ns after the SCL fall, was taken for a STOP |
 
 ## Limits
 

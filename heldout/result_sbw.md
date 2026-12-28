@@ -41,14 +41,14 @@ docs/su.md 는 동결 전에 docs/pblock.md 로 이름이 바뀌었습니다(이
 | bnd_exit2490 | EXIT low 2490 tick(99.6 us) | test_sbw_exit_reentry | PASS | 시험은 호스트가 A0 을 읽은 시각으로 재므로 FIFO 폴링 지연(약 18 us, 대조군의 80 us -> 97.7 us)이 더해짐 |
 | bnd_exit2510 | 2510 tick(100.4 us) | test_sbw_exit_reentry | PASS | 본 펌웨어는 3000 tick(120 us)로 원문 100 us 에 20 us 여유 |
 
-TDO 읽기 하한(nop 2)은 사전 등록 예상(대략 3 tick)과 1 tick 차이였습니다. 100 us 경계는 시험이 펌웨어 내부 low 시간을
+TDO 읽기 하한은 nop 2 입니다. 100 us 경계는 시험이 펌웨어 내부 low 시간을
 직접 재지 않아서 이 시험으로는 날카롭게 잡히지 않습니다(펌웨어 자체는 120 us 를 둡니다).
 
 ## 사전 등록 대비
 
 - 예상: 전체 5 시험 통과 75 %, word 130~180. 결과: 첫 실행에 5/5, 169 word, 펌웨어 수정 0 회.
 - 안 A(소프트웨어 bit-bang, 서브루틴 `trip` 하나)로 끝났고 안 B(Protocol Block)는 검토하지 않았습니다.
-- 모형과 원문이 다르다고 본 곳은 없어서 heldout/failures_sbw.md 는 만들지 않았습니다.
+- 모형과 원문이 다르다고 본 곳은 없습니다.
 
 ## 칩이 못 한 것
 

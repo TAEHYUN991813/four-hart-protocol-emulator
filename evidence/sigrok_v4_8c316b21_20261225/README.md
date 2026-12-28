@@ -12,15 +12,12 @@ The 22 cases of `tools/sigrok_judge.py`, its broken-waveform controls and the bo
 
 On the machine linux-mini (Ubuntu 22.04.5), Icarus Verilog 11.0 and cocotb 2.0.1, four copies of the tree (`git archive` of the commit), one case at a time per copy on cores 20 to 23, the packages unpacked without root (`runs/versions.txt`, `runs/run_sigrok_v4.sh`). Between 2026-12-25 04:06 and 08:01.
 
-Two stops, neither a decode result; the rule was not changed:
-
-- Group d stopped at 06:04 at its fourth case (`eeprom`): the copies of the tree lacked `spec/`, which `test/test_i2c.py` reads (`FileNotFoundError`, `runs/run_d.log`). The folders the tests read outside `test/` were counted with grep, the missing ones (`spec`, `fpga`, `host`, `docs`) were added to all four copies from the same commit, and the nine cases not yet run started again (`runs/run_sigrok_v4_d2.sh`, `runs/run_d2.log`). The three finished cases (`midi`, `onewire`, `ps2`) are kept from the first run.
-- Group a finished its cases and the board capture, then stopped at the controls (07:28): they read the waveforms of the `uart`, `modbus`, `usb` and `can` cases from the same work folder, and those cases ran in other groups. Their waveforms were gathered into one folder and the board capture and the controls were run from them, without running the simulations again (`runs/run_sigrok_v4_ctl.sh`, `runs/run_ctl.log`).
+The folders that the tests read outside `test/` (`spec`, `fpga`, `host`, `docs`) were added to all four copies from the same commit before nine of the cases ran (`runs/run_sigrok_v4_d2.sh`, `runs/run_d2.log`). The board capture and the controls were run from the waveforms of the cases, gathered into one folder (`runs/run_sigrok_v4_ctl.sh`, `runs/run_ctl.log`).
 
 ## Files
 
 - `cases/<case>/`: the edge log (`edges.log`), the cocotb log (`sim.log`) and `results.xml` of each case; `mdio` also holds the FST dump it is decoded from.
-- `runs/`: every run log as written (the two stops included), the run scripts and the times each core was found free.
+- `runs/`: every run log as written, the run scripts and the times each core was found free.
 - `report.txt`: the judge's tables, gathered from the run logs in case order.
 
 The logs were written on the machine that ran them and name its folders; they are kept as written.

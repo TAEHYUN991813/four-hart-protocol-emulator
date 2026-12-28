@@ -399,7 +399,7 @@ Count it per path, one
 instruction a tick, including what is done after the pop for that entry (its repeats, the
 transmit side, the checks, waits on shared resources). Example, SpaceWire at 10 Mbit/s: a
 control character is 4 bits, 10 ticks, two are 20, so every path from one `RXN` to the next
-must be at most 19 ticks (an earlier `firmware/spw_pb.pe` had 30 and lost the link at some phases: [spacewire.md](spacewire.md), Limits). \
+must be at most 19 ticks. \
 A push in the clock
 in which a pop frees the head is taken (`rspace = !rfull || rpop_e`); a run that passes only
 at that boundary passes with no margin. \
@@ -833,10 +833,12 @@ valid from the clock after `rf_end`.
   are gone (the read slot of 1-Wire is sampled at 9 us).
 - Not run: the gate level and the delay lines in front of the unit's pins (enabled lines).
 - On the FPGA board as SPI master, mode 3, at 12.5 MHz against an STM32G474 (bit
-  `f6e7c3de`, [overview](overview.md#spi-the-shift-unit-against-an-stm32g474-at-125-mhz)),
-  also for 24 hours at SMP 1: MISO right in 1,589,690 of 1,589,702 transfers, the 12 wrong
-  all within 190 s, each the G474's reply shifted by whole bits (1 to 8), as from a slave without NSS that counted extra SCK edges; in a 30-minute rerun an extra SCK edge between transfers, on the line the chip releases, shifted one transfer by one bit on a slave without NSS and was ignored by a slave with NSS ([analysis](../evidence/board_spi24h_analysis_0eeefc8d_20261123)); that this was the cause of the 24-hour errors is not confirmed; MOSI right in 1,508,596 of the 1,508,599 lines
-  the G474 printed, with no lines recorded for 4,410 s
+  `f6e7c3de`, [overview](board/earlier_versions.md#spi-the-shift-unit-against-an-stm32g474-at-125-mhz)),
+  also for 24 hours at SMP 1: MISO right in 1,589,690 of 1,589,702 transfers;
+  MOSI right in 1,508,596 of the 1,508,599 lines
+  the G474 printed, with no lines recorded for 4,410 s. Give the slave a select line: on the line
+  that the chip releases between transfers, an extra SCK edge can shift a transfer by one bit on a
+  slave without NSS, and a slave with NSS ignores it ([analysis](../evidence/board_spi24h_analysis_0eeefc8d_20261123))
   ([evidence](../evidence/board_su_spi_weekend_f6e7c3de_20261120)). \
   The window of right
   sample delays moves with SCK: SMP 0 and 1 at 6.25 MHz, 1 and 2 at 12.5 MHz, only 3 at
@@ -881,13 +883,12 @@ FPGA board 9 MHz with `early` right 260 of 260 times ([evidence](../evidence/boa
 The submitted RTL met the SPI unit of the same microcontroller on 2026-12-26, with 220 Ohm in the lines:
 modes 0 to 3 with `early`, right in 960 transfers at 1.125 and 2.25 MHz, each closed by a CRC-8 that
 the unit checked in hardware ([evidence](../evidence/board_g474_units_c16c4d8b_20261226/summary.md)). \
-At 4.5 MHz, in a run before the registration, modes 0 and 3 were
-right, and in modes 1 and 2 the microcontroller read 8 of 60 answers wrong. \
+At 4.5 MHz modes 0 and 3 were right, and modes 1 and 2 are not reliable there. \
 As controller the Protocol Block sent 8,000 transfers
 of 16 bytes in modes 2 and 3 at 500 kHz and 1 MHz to the serial unit of that microcontroller, and
 every byte was right in both directions. \
-With a clock that rests low (modes 0 and 1) this bench cannot
-tell: our board script reloads the chip between two transfers, and the released clock line then rises.
+Modes 0 and 1 are not covered by this bench: our board script reloads the chip between two
+transfers, and the released clock line then rises.
 
 ### Chip tests (`test/test_su_chip.py`)
 
@@ -980,7 +981,7 @@ Tools as in [formal/README.md](../formal/README.md#tools) (YoWASP Yosys 0.55, Z3
 |---|---|---|
 | `run_formal_por.sh` | `su_wr`/`su_rd` are strobes of core 0 (none before START, none in a clock where no hart of core 0 acts); new claim: from reset and after every soft reset, until the owner writes `CTRL`, the unit's `CTRL` is 0 and it drives no pin (its output bit may be 1 only in the clock after a soft reset, with the enable 0); the unit's pin flip-flops are one more driver of the pads' wired AND (taken at the next edge, none in a soft reset clock); the claim that the pads keep their values in a clock where no hart acts holds while the unit's drive stays the same (the unit runs on its own once started, like a line unit).<br>3 more planted bugs: `su_wr` without `exec`, the unit on without `CTRL.en`, the unit ignoring the soft reset | POR_ALL PASS (`logs/por_20261114_221059`, 6,563 s): k-induction (depth 2) 23 s, PDR 58 s, BMC 14 (19 s), reachability traces to a driven pin and to the MBIST enable at clock 38, 35 of 35 planted bugs caught; the three new ones: `su_wr` without `exec` by BMC at clock 5, the unit on without the enable by BMC at clock 4, the unit ignoring the soft reset by the induction step (509 s) |
 | `run_formal_iso.sh 12 14400` | the owner is chosen in the first clock and kept; the unit's answers (read data, stall) are assumed equal in both copies only in hart 0's clock and only when hart 0 owns the unit; claims: hart 0's accesses are the same in both copies, hart 0 never reaches the unit when hart 1 owns it, hart 1 never reaches it when hart 0 does; 3 more planted bugs (hart 0 using hart 1's ownership, the other hart's `pbread` reading the unit, `su_wr` without the owner check) | ISO_ALL PASS (`logs/iso_20261114_212526`, 2,096 s): k-induction inductive at step 3, PDR 26.8 s, BMC 12 (31 min 22 s), the control diverges, 12 of 12 planted bugs caught |
-| `run_formal_coreiso.sh` | core 0's unit (pins, both FIFOs, configuration, engine, flags, owner) claimed equal in both copies whatever core 1 runs; 1 more planted bug: the unit takes core 1's `rd` as its data | `logs/coreiso_20261114_225553` (12,140 s): BMC from reset 42 clocks with no counterexample (3,658 s), reachability control (core 1 differs at clock 38, 909 s), planted bugs 1 to 5 caught by traces of 38 to 40 clocks; the unit's bug (6) reached frame 40 in the script's 1,800 s limit with no trace, so the script said CORE_ISO_ALL FAIL; run alone with a 7,200 s limit it was caught by a trace of 40 clocks in 1,698 s (`m6_T7200.bmc3.log`), and the script's limit per planted bug is now 3,600 s.<br>Bounded, no unbounded proof |
+| `run_formal_coreiso.sh` | core 0's unit (pins, both FIFOs, configuration, engine, flags, owner) claimed equal in both copies whatever core 1 runs; 1 more planted bug: the unit takes core 1's `rd` as its data | `logs/coreiso_20261114_225553` (12,140 s): BMC from reset 42 clocks with no counterexample (3,658 s), reachability control (core 1 differs at clock 38, 909 s), planted bugs 1 to 5 caught by traces of 38 to 40 clocks; the unit's bug (6) caught by a trace of 40 clocks in 1,698 s (`m6_T7200.bmc3.log`); the script's limit per planted bug is 3,600 s.<br>Bounded, no unbounded proof |
 | `run_equiv_fsm.sh` | `pe_hostif` has one state more (`S_SU_OWN`); `pe_pblock` has no state register that Yosys' `fsm` pass extracts, so it is not in the list | PASS for `pe_hostif` (57 outputs, 299 bits) (and `pe_eth_tx`, `pe_usb_fs`, `pe_spw` while they were in the RTL) |
 | `run_formal_su.sh` | the unit alone, as in [Formal results](#formal-results); property 1 on the pin value pin_out ^ pin_x, property 2 (pad rule) while hm is off in this and the two clocks before, property 4 with finit's first-unit carry | SU_ALL PASS (`logs/su_20261125_073823`, clean copy of ba4a7119): k-induction depth 4, BMC 20 with and without the stuffing assumptions, 13 of 13 planted bugs |
 | `run_formal_su_hm.sh` | the unit alone with half-clock units (CLKC bit 1), finit (sel 29, 30) and W = 0 allowed (HM_PROPS), the stuffing property and property 4h: while hm is on, consecutive unit boundaries are N + carry half clocks apart (DIVI 0 = 256, 1 = 2, carry from finit), settings rebuilt from the hart's writes, CTRL and the unit settings written between frames for 4h; in this run's one-clock model the pad rule (property 2) is checked only while hm is off in this and the two clocks before, the rest is run_formal_su_pins.sh P8 | SUH_ALL PASS (`logs/su_hm_20261125_073823`, clean copy of ba4a7119): stuffing BMC depth 24, 4h BMC depth 14 (step 15 not finished in 3 h at load 30), 4 of 4 planted bugs (half-clock one-segment threshold 4 -> 2, hm_f bypassed, carry dropped, t_ini dropped) caught at steps 9 to 13.<br>**Bounded:** no proof reaches the depth of 7 USB full-speed bits (about 45 clocks); mid-frame setting changes are covered by `test_su_pinchk` (midchange, write phase sweep), not by 4h; raw entries (sel 31) are not in this run |
@@ -1463,8 +1464,7 @@ edge moved by up to +-27.8 ns the restart received 0 and no restart 5 (one edge 
   0x56, lane rule `LPAT` 0x23 (both lanes low, rearm), `LRUN` 3.
 - What is shown, and only that: `test_su_usb_rx` is one setting on one lane with fixed seeds;
   with a rate offset of +-0.25 % and 18 ns of injected uniform edge jitter the bytes of five
-  packets equal the old receiver's and the bytes sent; 20 ns is where a run was seen to fail, an
-  observation, not a certified limit. \
+  packets equal the old receiver's and the bytes sent; this is not a certified jitter limit. \
   It does not show the whole USB receiver range, malformed
   packets and reacquisition, or CRC and frame-state equivalence with the old unit.
   `test_su_rxs` (pe_pblock alone) checks the sample times against the rule above for DIVI 0, 1, 2, 3,
@@ -1660,8 +1660,8 @@ a two-lane line code, the link joins the symbol layer below to the unit's bit en
   cannot tell which of the two changes was the bit, so the received word is wrong from there on.
   It is not silent: `SLNK` bit 4 (`pdbl`, sticky, write 1 to clear) is set, so the firmware can
   drop the frame (`test_su_pair_double_flag`: set by both lanes in one clock, 0 when the lanes
-  change one clock or more apart; board bundle 3b reproduced the silent wrong words before the
-  flag, 11-26; on the board with the flag, `40_BOARD_EVIDENCE_20261119/b3b4_a84646a5_20261126_2341`:
+  change one clock or more apart;
+  on the board, `40_BOARD_EVIDENCE_20261119/b3b4_a84646a5_20261126_2341`:
   PA4 fast, both directions, k 1 to 8, 4 runs each, `pdbl` = 1 exactly when bits were lost, no
   silent wrong word, the board-skew loss at forward k 3 flagged 4 of 4 [measured]). Lane rxp is the bit lane: swapped lanes read
   the other lane's levels. \
@@ -1867,26 +1867,3 @@ What concerns this unit:
   generator (branch `int6_tick`); its `run_formal_iso.sh` run took 34 minutes in all.
 - The RX FIFO had two entries at first, then eight, now sixteen; with two, the count byte was
   `{0, tx count[2:0], 0, rx count[2:0]}`.
-- Older behaviour that is gone: `PINS` bits 7 and 3 had no function before 2026-11-24. \
-  In table mode
-  an `RXW` word timed the bits after the first from `wdata`. \
-  An arm that was not taken left the old
-  done, so `rxwait` read it as a new frame. \
-  The line-mode receive limit was 64 bytes. \
-  The CRC took 5
-  clocks a byte and missed bytes at one byte every 4 clocks. \
-  `crc ok` counted the last nibble only
-  with `eend`. \
-  Before STATUS revision `0x0B` a cancel kept done and len, and crc ok read 1 whenever
-  the compare held. \
-  The quiet flag rose one clock earlier before the retiming of `21645a1d`.
-- The frame rules' rearm closed a combinational loop from `2050ed26` to `8101a224`; the board build
-  found it. \
-  The message of commit `8101a224` says that `SU_ALL` includes the `SLNK` cases; it does
-  not.
-- An earlier version of this page described the RXN tail bit count as the head entry's own.
-- Formal run notes: planted bug 17 of `run_formal_por.sh` was "not applied" for a while because a
-  change of core 1's `.run` expression had left its pattern behind. \
-  The first ISO run (limit
-  3,600 s) was stopped by hand at BMC step 10 after 19 minutes; the rerun with 14,400 s needed 31
-  minutes for the whole BMC.

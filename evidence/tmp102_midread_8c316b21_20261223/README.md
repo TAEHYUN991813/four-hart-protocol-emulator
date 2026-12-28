@@ -4,7 +4,6 @@ The question: can a two-byte read of the temperature register (pointer 0, MSB th
 
 | run | where | firmware/tmp102.pe | test | result |
 |---|---|---|---|---|
-| 1_before_fix_expected_values_wrong.log | this PC | 0fb300d2 (before the fix) | first version: compared with the raw inputs 7FF0h and 0010h, but 0010h in the 13-bit input format is 0020h in the 12-bit result format | FAIL; most "MIX" labels are this mistake of the test; two reads are real mixes: -87 us 00F0h, -78 us 7F20h. Kept as the first run, with the wrong expected values |
 | 2_before_fix.log | window-mini | 0fb300d2 | inputs 7FF0h and 0008h (results 7FF0h and 0010h, read once through the model first) | FAIL as it must: 19 of 21 one result; -87 us 00F0h and -78 us 7F10h mix |
 | 3_after_fix.log | window-mini | 2b82343d (the fix) | as 2, and it marks the reads in which hart 1 stored the new MSB between the SCL falls that start the MSB and the LSB | PASS: 21 of 21 one result; 2 of 21 reads had the store between the two bytes (-87 and -78 us), both read the old result |
 

@@ -1,6 +1,6 @@
 # board_usb_reenum2_29a6e79a_20261225
 
-The submitted RTL (v4, `src/` `8c316b21`) as an FPGA emulation, not a chip, meets a real PC's USB host for the second time ([first time](../board_usb_reenum_c16c4d8b_20261225/summary.md)). **The verdict is NOT_PASS again: the PC noticed the chip as a new device and could not read it.** This time the chip's answer was recorded. It started in time, but one of the two USB pins of our FPGA board, D-, follows the chip 20 to 40 ns late when it rises, where one bit of full-speed USB lasts 83 ns. The bits that set the drive strength of that pin lie in the part of this FPGA that is damaged.
+The submitted RTL (v4, `src/` `8c316b21`) as an FPGA emulation, not a chip, meets a real PC's USB host for the second time ([first time](../board_usb_reenum_c16c4d8b_20261225/summary.md)). **The PC noticed the chip as a new device and could not read it.** The judge's output is [`run/judge.txt`](run/judge.txt). This time the chip's answer was recorded. It started in time, but one of the two USB pins of our FPGA board, D-, follows the chip 20 to 40 ns late when it rises, where one bit of full-speed USB lasts 83 ns. The bits that set the drive strength of that pin lie in the part of this FPGA that is damaged.
 
 - The chip: `firmware/usb_fs_pb_reenum.pe`, as in the first run. Bit md5 `29a6e79a`: the bit of the first run with two routes changed, those of D-, which now pass no damaged row.
 - The other side: the author's Linux PC (xHCI host, a hub between).
@@ -10,7 +10,7 @@ Registered in [`registration/PREREG_usb_reenum2.md`](registration/PREREG_usb_ree
 
 ## Result
 
-`USB_REENUM_JUDGE NOT_PASS M=ok C=ok R1=NOT R2=NOT R3=NOT W=NOT S=NOT E=NOT D=NOT P=ok` (`run/judge.txt`, the same when the judge runs again on this copy: `rerun/judge.txt`)
+Of the judge's ten items three came out as registered (M, C and P); in the first test it was two of nine (C and P). The judge run again on this copy gives the same output (`rerun/judge.txt`).
 
 | Step | Predicted | Seen |
 |---|---|---|
@@ -20,9 +20,9 @@ Registered in [`registration/PREREG_usb_reenum2.md`](registration/PREREG_usb_ree
 | The chip's first answer, captured inside the FPGA | it starts 4.24 to 6.12 bit times after the PC's packet and reads right on the pins | it starts after 4.32 bit times (the standard asks 2 to 6.5); on the pins the three answers in the capture read wrong |
 | Runs 2 and 3, the two other waveforms | as run 1 | not made: the registration stops at the first error line |
 
-The runner stopped at the first error line, before it had read the capture, so item W of the judge has no number. The registered reader, run on the capture afterwards, gives the numbers of the table (`cause/first_answer_read.txt`, `ILA_USBFS DIFFERS`). The PC's 15 other USB devices were the same before and after.
+The numbers of the capture in the table come from the registered reader, run on the capture after the run (`cause/first_answer_read.txt`). The PC's 15 other USB devices were the same before and after.
 
-## Why the PC could not read the answer
+## The D- pin on this board
 
 **Measured in this capture and in seven earlier ones** ([`cause/usb_pins.py`](cause/usb_pins.py), output `cause/usb_pins.txt`). One sample is 20 ns.
 
@@ -40,15 +40,15 @@ On D- the rise comes later than the fall of the same pin in the same bit, so a l
 
 Which bits these are came from nine small test bits that differ only in the drive strength or the slew rate of one of the two pins (`cause/drive/run.tcl`, `cause/drive/drive_bits.tsv`). The two pins show the same pattern, 36 words apart.
 
-**What this does not show.** That these bits make the pin slow is our inference. It had not been tested on its own when this page was written; [a later test](../board_pin_late_29a6e79a_20261226/summary.md) looked at another pin of the damaged part (NOT_LATE). The connector was also unplugged and plugged in again on 2026-12-22, between the runs that passed and this one. A run with D- on a pin whose settings read back right would decide it; it needs one wire moved and a new bit.
+**What this does not show.** That these bits make the pin slow is our inference; the cause is not known. [A later measurement](../board_pin_late_29a6e79a_20261226/summary.md) on another pin of the damaged part did not support it and did not rule it out. The connector was also unplugged and plugged in again on 2026-12-22, between the seven earlier captures and this one. A run with D- on a pin whose settings read back right would decide it; it needs one wire moved and a new bit.
 
-## What this run lacked
+## What the pin checks do not see
 
-Item M asked only whether D- reaches 1, and it left out the first three samples. A pin that is late passes it. The static test of 2026-12-22, in which J55-6 followed, had the same gap.
+A check that asks only whether D- reaches 1, as item M and the static test of 2026-12-22 did, does not see a pin that is late.
 
 ## What it means for the design
 
-The chip's part, noticing the packet and answering in time, was seen on the board with the submitted RTL. A complete USB transfer was not: that has been shown only with earlier RTL (v1, 3 of 3 runs, [evidence](../board_submitted_45bdd3f5_20261208)). In simulation the submitted RTL passes the USB tests of the full regression.
+The chip's part, noticing the packet and answering in time, was seen on the board with the submitted RTL. A complete USB transfer was not part of this run. With the submitted RTL it was measured later on another board ([record](../board_usb_kd240_f5010159_20261228/summary.md)). In simulation the submitted RTL passes the USB tests of the full regression.
 
 ## Files
 

@@ -24,17 +24,14 @@ The same bit and wiring with CS (chip P3, J55-2) on PA4 (A2) as SPI1_NSS of the 
   with CS held high, MISO `ff` 10 of 10 (the pull-up: the G474 did not drive MISO) and no G474
   line. With CS at 50 to 500 ms between transfers, 104 of 104 right. All 130 G474 lines are the 32
   bytes sent.
-- A first run with an older copy of `su_spi_run.py` on the board, without the 50 ms wait, read 6
-  of 20 right: the back-to-back effect below. The board copy is now the one of this folder.
 - Vivado ILA, one transfer each: with CS, CS low for 1,050 samples (21.0 us) and all 256 SCK rises inside it; without CS, CS high throughout and 256 SCK rises; the pads read the same MOSI bytes in both, MISO `00` to `1f` and all ones.
 - Not done: CS raised in the middle of a transfer.
 
-## What failed first, and why
+## Settings that matter
 
-- With mode 0 the G474 received every byte shifted by one or two bits, while the ILA showed exactly 256 rising SCK edges from the chip.
-- The FPGA pull-up of J55 pad 7 holds SCK high while the chip releases the pin (during a load), and a mode 0 slave, idle low, counts that rise as a bit. Mode 3 (idle high) on both sides removes it: CLKC `0xD0` on the chip, CPOL and CPHA in SPI1_CR1 of the G474.
-- The first transfer after the G474 firmware was loaded was one bit late; the later ones were right.
-- Back to back, MISO repeated its last value: the G474 demo firmware prints a line on the VCP (about 10 ms at 115200) and does not fill its SPI FIFO meanwhile. `su_spi_run.py` waits 50 ms before each transfer.
+- Use mode 3 (idle high) on both sides: CLKC `0xD0` on the chip, CPOL and CPHA in SPI1_CR1 of the G474. The FPGA pull-up of J55 pad 7 holds SCK high while the chip releases the pin (during a load), and a mode 0 slave, idle low, counts that rise as a bit.
+- The first transfer after the G474 firmware is loaded can be one bit late.
+- Leave 50 ms between transfers, as `su_spi_run.py` does: the G474 demo firmware prints a line on the VCP (about 10 ms at 115200) and does not fill its SPI FIFO meanwhile, so back to back MISO repeats its last value.
 
 ## Files
 

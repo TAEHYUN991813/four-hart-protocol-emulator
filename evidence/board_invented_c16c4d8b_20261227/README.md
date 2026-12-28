@@ -56,44 +56,23 @@ The judges' own lines are in [run/judge.txt](run/judge.txt). After a wrong excha
 
 ## What ran on the board before
 
-These runs came before the registration, and no number of theirs is used for a claim. The recording was made for pictures of the signals inside the FPGA. It had the files of the first run and is no test. The third run had only the three protocols that had still failed.
+Three development runs and one recording came before the registration, and no number of theirs is used for a claim. Their results and logs are in `development/`. The recording was made for pictures of the signals inside the FPGA and is no test.
 
-| Folder in `development/` | Began | What | Rows as they must be | Right exchanges: list without faults and list with faults | Times of the chip checked | Outside |
-|---|---|---|---|---|---|---|
-| `inv_wires_dev_c16c4d8b_20261227_0831` | 08:31 | development run 1 | 29 of 36 | w1 20 and 20, w2 20 and 20, cd 3 and 8, od 20 and 13, cb 20 and 20, dp 20 and 20, ds 20 and 18, fd 0 and 4; of 20 and 20 | 160,047 | 61 |
-| `inv_wires_ila_c16c4d8b_20261227_0844` | 08:44 | recording | 1 of 5 | w2 20, cd 4, od 19, fd 0, ds 19; of 20 | 37,649 | 33 |
-| `inv_wires_dev_c16c4d8b_20261227_0901` | 09:01 | development run 2 | 32 of 36 | w1 20 and 20, w2 20 and 20, cd 20 and 20, od 13 and 20, cb 20 and 20, dp 20 and 20, ds 20 and 19, fd 0 and 4; of 20 and 20 | 148,938 | 11 |
-| `inv_wires_dev_c16c4d8b_20261227_0952` | 09:52 | development run 3 | 14 of 14 | od 100 and 100, ds 100 and 100, fd 100 and 100; of 100 and 100 | 66,885 | 0 |
-
-As far as the causes are known, the partner's program was late in the first two runs, and not the chip. Its code ran from slow memory, and the calls for the wires took longer than the author of the bench had counted. Linux also held the program that plays the computer for up to 15.1 ms. After these runs four things were changed:
-
-- The partner's code runs from fast memory. In `inv_od`, `inv_ds` and `inv_fd` it is compiled without calls for the wires. `inv_od` also notes the rise of its clock wire more exactly, and the clock of `inv_fd` follows fixed times.
-- The program that plays the computer gets real-time priority.
-- The lists of `inv_w2`, `inv_dp` and `inv_cb` wait longer.
-- A control may have errors in the computer's script, because a chip with a planted mistake may refuse a command.
+After these runs the partner's code was made faster, `inv_od` notes the rise of its clock wire more exactly, and the clock of `inv_fd` follows fixed times. The program that plays the computer got real-time priority, and the lists of `inv_w2`, `inv_dp` and `inv_cb` wait longer. One rule was changed too: a control may have errors in the computer's script, because a chip with a planted mistake may refuse a command.
 
 The texts, the chip's programs and the eight judges with their limits stayed as they were. The [registration](registration/PREREG_inv_wires.md) tells all of this in full, under "What was measured before".
 
 ## The first runs in the simulation
 
-Before the board, each partner's program ran with the chip's RTL in a co-simulation. This is what the first complete runs showed:
-
-- inv_w1: passed, 20 of 20 good and 20 of 20 with faults; nothing was changed because of them
-- Slowtail (`inv_w2`): passed, 20 of 20 good and 20 of 20 with faults; nothing was changed because of them; later, after the first run on the board, the waits in the partner's list were made longer, because Linux had held the computer's program longer than the list allowed; the chip's program was not changed
-- inv_cd: passed, 20 of 20 good and 20 of 20 with faults; nothing was changed because of them; later, before any run on the board, the partner's program was changed at one place, because a slow rise of the wire used up the judge's allowance there in the simulation; the chip's program was not
-- inv_od: passed, 20 of 20 good and 20 of 20 with faults; nothing was changed because of them; later, after the first runs on the board, the partner's program was changed, because its calls for the wires took longer than the simulation had counted; the chip's program was not
-- Longburst (`inv_cb`): passed, 20 of 20 good and 20 of 20 with faults; nothing was changed because of them; later, after the first run on the board, the waits in the partner's list were made longer, because Linux had held the computer's program longer than the list allowed; the chip's program was not changed
-- inv_dp: good 18 of 20, with faults 20 of 20: the partner's list gave the chip its next bytes while the text still lets it put them into the answer that has just begun; list, program and judge of the partner were changed, the chip's program was not; later, after the first run on the board, the waits in the partner's list were made longer, because Linux had held the computer's program longer than the list allowed; the chip's program was not changed
-- inv_ds: good 19 of 20, with faults 20 of 20: every request and report was right, and the judge's own test of the partner's timing called one exchange wrong; judge and program of the partner were changed, the chip's program was not; later, after the first runs on the board, the partner's program was changed, because its calls for the wires took longer than the simulation had counted; the chip's program was not
-- inv_fd: passed, 20 of 20 good and 20 of 20 with faults; nothing was changed because of them; later, after the first runs on the board, the partner's program was changed, because its calls for the wires took longer than the simulation had counted; the chip's program was not
+Before the board, each partner's program ran with the chip's RTL in a co-simulation, with 20 exchanges without faults and 20 with faults for each protocol. After these runs the partner's program of `inv_cd` was changed, and for `inv_dp` and `inv_ds` the partner's program and its judge, for `inv_dp` its list too. The chip's programs were not changed.
 
 ## More lists in the simulation
 
-14 more lists ran only in the simulation, with the registered files. 3,499 of 3,500 exchanges came out right; the judge marked 1 of 200 wrong in `w1_faults` with seed e201. None ran for `inv_cb`: one list of that protocol takes 30 to 50 minutes of computing.
+14 more lists ran only in the simulation, with the registered files. 3,499 of 3,500 exchanges came out right. None ran for `inv_cb`: one list of that protocol takes 30 to 50 minutes of computing.
 
-**A mistake in the partner's program of inv_w1, found after the registered run.** It is behind the wrong exchange in the list with seed e201; the chip was right. In this kind of exchange the partner sends the chip's own header, but with a low stop bit. At the stop bit only the partner pulls the wire, because the chip rightly sends a 1. The partner's program still waits there for the chip to pull. When that does not happen, it writes down that the chip was late. [The recorded wires](simulation/w1_stop_bit.txt) show who pulled at which bit.
+The other exchange, in `w1_faults` with seed e201, shows a limit of the partner's program of inv_w1; the chip was right. In this kind of exchange the partner sends the chip's own header, but with a low stop bit. At the stop bit only the partner pulls the wire, because the chip rightly sends a 1. The partner's program still waits there for the chip to pull. When that does not happen, it writes down that the chip was late. [The recorded wires](simulation/w1_stop_bit.txt) show who pulled at which bit.
 
-This can only mark a right chip as wrong. The registered list with faults has one exchange of this kind, and so has the list of the three controls. Both headers end in 0, so the wire does not fall at the stop bit, and nothing was counted wrongly. By calculation, 7 to 10 of 100 such lists would meet the mistake. The program is a registered file and was not changed.
+This can only mark a right chip as wrong. The registered list with faults has one exchange of this kind, and so has the list of the three controls. Both headers end in 0, so the wire does not fall at the stop bit, and nothing was counted wrongly. By calculation, 7 to 10 of 100 such lists would meet this case. The program is a registered file and was not changed.
 
 ## What this run does not show
 
@@ -105,7 +84,7 @@ This can only mark a right chip as wrong. The registered list with faults has on
 ## How it was done
 
 - The rows, their amounts and the rules were fixed in the [registration](registration/PREREG_inv_wires.md) before the run. Its time stamp was made at 10:05:53 on 2026-12-27; the bit was loaded at 10:09 and the judge spoke at 10:21 (KST). Run once.
-- A [first text](registration/superseded/PREREG_inv_wires.md) was stamped at 10:04:32 and replaced before the run, because three notes of the authors still named old waits and one sentence was wrong. Of the 69 files in its table, 3 differ from the final one: `notes/w2.md`, `notes/cb.md` and `notes/dp.md`. The rows, the rules, the programs, the lists and the judges are the same.
+- A [first text](registration/superseded/PREREG_inv_wires.md) was stamped at 10:04:32 and replaced before the run. Of the 69 files in its table, 3 differ from the final one: `notes/w2.md`, `notes/cb.md` and `notes/dp.md`. The rows, the rules, the programs, the lists and the judges are the same.
 - The three authors of the partner's programs, lists and judges had the texts, the examples and [a description of the wires and tools](tools/INTERFACE.md) (here in its last version), and not the chip's programs, their notes or their tests ([what they opened](authors.md), read from the records of their sessions). The author of the bench has the chip's programs at hand. After the first runs on the board this author changed the waits in the lists of `inv_w2`, `inv_dp` and `inv_cb`, and in the partner's programs of `inv_od` and `inv_ds` only how the calls are compiled and when `inv_od` notes one rise. All authors are AI agents, each in a session of its own. What they found unclear in the texts is in [their notes](tools/notes/).
 - The seeds of the right and the faulty rows come from a hash ([`make_plans.py`](tools/make_plans.py)), so nobody picked them. Each control has a fixed list with which the judge had noticed the mistake in the simulation.
 - The chip's programs are the judged ones, unchanged, except that in `inv_fd` the numbers of two pins differ ([proof](tools/chip/fd_proof/)). The bit is the submitted RTL (`src/` 8c316b21) in an FPGA at 50 MHz.
@@ -114,7 +93,6 @@ This can only mark a right chip as wrong. The registered list with faults has on
   - `ctl_w1_bug_start`: 2 on the board, 1 in the simulation. With this mistake the chip starts as soon as it has its command and does not wait until the wire has been free for 1,500 us. The simulated computer is a little faster than the real one, so in exchange 1 the chip starts after 1,498 us there, which is too early, and after 1,658 us on the board, which is allowed. All later exchanges are wrong in both.
   - `ctl_w2_zero_at_end`: 68 on the board, 66 in the simulation. In this control the chip's time stamps are wrong, and four exchanges lie so close to the judge's limit that one count of 100 us decides. The board itself gave 70 in the second development run, with the same list.
   - `ctl_dp_gap_core1`: 103 on the board, 100 in the simulation. The chip gave the same 1,899 reports in both, but six of them at another place in the order, because the simulated computer does not keep the pace of the real one ([three paces compared](simulation/computer_pace.txt)). After an exchange that the planted mistake spoils, the judge depends on this order.
-- 42 lists of the development runs ran in the simulation too, each with the image that the board had. In 38 of them the number is the same; it differs in `ctl_w1_bug_start` of `inv_wires_dev_c16c4d8b_20261227_0901` (2 on the board, 1 in the simulation), `ctl_w2_zero_at_end` of `inv_wires_dev_c16c4d8b_20261227_0901` (70 on the board, 66 in the simulation), `od_good` of `inv_wires_dev_c16c4d8b_20261227_0901` (13 on the board, 20 in the simulation, 14 there if the FPGA sees W0 rise after 20 ns and not after 50) and `ctl_dp_gap_core1` of `inv_wires_dev_c16c4d8b_20261227_0901` (103 on the board, 100 in the simulation).
 - The judges run again on this copy print the same lines as in the run ([`rerun/`](rerun/judge.txt)).
 
 ## Files

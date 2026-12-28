@@ -1,6 +1,6 @@
 # board_rest3_8ead8296_20261226
 
-Board replay, third set, of firmware rows on the v4 replayer bit `8ead8296` (md5 8ead829630165cd6dbc4a3b185615acc; an FPGA emulation of `src/` `8c316b21` on the ZCU104, not the chip), after the first set ([board_rest1_8ead8296_20261225](../board_rest1_8ead8296_20261225), NOT_PASS) and the second ([board_rest2_8ead8296_20261225](../board_rest2_8ead8296_20261225), PASS 2 of 2). Registered before the run: `registration/PREREG_board_rest3.md.txt` (in Korean), its file list `registration/SHA256SUMS_board_rest3.txt` with its OpenTimestamps proof. The list of rows was closed at the time the registration names (read by `date`), and the rows that were not ready then, or cannot be replayed, are listed there with the reason; there is no fourth set.
+Board replay, third set, of firmware rows on the v4 replayer bit `8ead8296` (md5 8ead829630165cd6dbc4a3b185615acc; an FPGA emulation of `src/` `8c316b21` on the ZCU104, not the chip), after the first set ([board_rest1_8ead8296_20261225](../board_rest1_8ead8296_20261225)) and the second ([board_rest2_8ead8296_20261225](../board_rest2_8ead8296_20261225)). Registered before the run: `registration/PREREG_board_rest3.md.txt` (in Korean), its file list `registration/SHA256SUMS_board_rest3.txt` with its OpenTimestamps proof. The list of rows was closed at the time the registration names (read by `date`), and the rows that were not ready then, or cannot be replayed, are listed there with the reason; there is no fourth set.
 
 ## Rows and result
 

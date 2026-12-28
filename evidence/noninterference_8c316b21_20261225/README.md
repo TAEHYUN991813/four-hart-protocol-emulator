@@ -64,15 +64,15 @@ Two details matter for a claim about real hardware:
 
 A fault counts as caught only when the tool finds two runs of the chip in which a claim is broken (for the undefined bits: values that change a register). A proof that does not go through is not enough. For the faults between the cores the search starts where the chip is in use: 480 clocks after a reset, when all four harts run, the launcher is locked to a clock on P0 and a frame can be received. The tool works that state out by itself, and Icarus Verilog reaches the same one from the same reset with the RTL of the chip: all 947 registers agree (`START_STATE` in `run_all.txt`; for a planted fault the tool works out the state of the faulty chip). For the harts of a core the search starts at the reset. The same search on the RTL as it is, with 300 seconds for each of the four directions, found nothing (`run_all.txt`).
 
-The first run of these controls caught 51 of 57 (`logs/first_run_all.txt`). It started its searches right after the harts were started. In that state the launcher has not seen the 32 edges it needs before it takes a launch, and no frame can be received, so five faults did not show within the few clocks such a search reaches. They are the ones about the launcher's `pel_busy` and `pel_fire`, for each core, and `chip_bug9`, about a received frame. In the sixth, `hart_bug5`, the fault turned a register bit that the tool asks for into a constant, and the tool stopped with an error. The proofs passed in that run as in this one. Six controls were added after it, one for each other signal that goes with a launch.
+This start was chosen after a first run of the controls had been seen, whose searches began right after the harts were started (`logs/first_run_all.txt`). In that state the launcher has not seen the 32 edges it needs before it takes a launch, and no frame can be received. The proofs passed in both runs. Six controls were added after the first, one for each other signal that goes with a launch.
 
-A first version of these proofs took every launch as equal in both copies. A review pointed out that this could hide a fault in how a launch is handed to its hart. Here a launch is equal only in the clocks in which it is for the side that is claimed, and four of the planted faults are of that kind.
+A launch is taken as equal in both copies only in the clocks in which it is for the side that is claimed. Otherwise a fault in how a launch is handed to its hart could stay hidden; four of the planted faults are of that kind.
 
-## What this corrects
+## What this adds to other files
 
 None of these is a fault of the chip:
 
-- [architecture.md](../../docs/architecture.md#shared-sram-branch-int5) said that whether the shared memory refuses a hart "never depends on what a hart did". That is wrong, as the list above says, and the sentence is corrected. The comment that says it in `src/pe_shm.v` stays, because the RTL is frozen.
+- Whether the shared memory refuses a hart can depend on what a hart did, as the list above and [architecture.md](../../docs/architecture.md#shared-sram-branch-int5) say. The comment in `src/pe_shm.v` that it "never depends on what a hart did" does not hold; it stays, because the RTL is frozen.
 - The property file of the 44-clock check, `formal/pe_coreiso_props.sv`, does not list `pel_fire_oe` as shared, the bit by which a launch changes an output enable instead of an output. Without it the claims about core 0 are not true: `controls/core0_without_pel_fire_oe.txt` is a run that breaks one.
 - The same file claims that the launcher takes every arm of core 0. It takes an arm only while it is locked to its reference, and core 1 may choose another reference. What is true, and proved here, is that an arm the launcher takes is core 0's own.
 

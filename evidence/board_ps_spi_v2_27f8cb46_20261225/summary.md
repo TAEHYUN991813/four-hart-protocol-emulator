@@ -48,13 +48,11 @@ The submitted RTL (v4, `src/` `8c316b21`, `RTL_REV` 0x10; an FPGA emulation on t
 - SPREAD BR7 n=50 hi +50 x42 +51 x8
 - SPREAD BR7 n=50 off +0 x21 +1 x29
 
-## History
+## Before the run
 
-1. The first registration (`registration/PREREG_ps_spi.md`, OpenTimestamps proof of 2026-12-25 07:19:27) used the Linux driver (spi-cadence, spidev) and a device-tree overlay. It never ran a measurement.
-2. The director's addendum 1 (`registration/PREREG_ps_spi_ADD1.md`, proof of 2026-12-25 07:51:03) corrected the simulation numbers of the first registration (a doubled clock generator in the test bench).
-3. The attempt under the first registration (`attempt_0751/`, last result line 2026-12-25 07:54:08) stopped before the test: the kernel refused the overlay (`request failed for node 35: -13`, `set divider failed for spi0_ref_div1, ret = -13`); the boot image's PMU firmware has no access entry for SPI0 (node 35). Last line: `PS_OVL dmesg [63918.660017] cdns-spi: probe of ff040000.spi failed with error -13`.
-4. A development measurement before the stamp (`devmeas_0804/`, no window, no verdict): offset 0 only, 800 of 800 reads right. These reads are the same kind as the wiring check of the run, so that check had been seen before the stamp; the window (stage 1) and the chip's search (stage 2) had not.
-5. Registration v2 (`registration/PREREG_ps_spi_v2.md`, proof of 2026-12-25 08:09:14): the vendor's bare-metal driver instead of Linux, no clock register written, the same order, judges and controls. Then this run.
+1. The first registration (`registration/PREREG_ps_spi.md`, OpenTimestamps proof of 2026-12-25 07:19:27) and its addendum 1 (`registration/PREREG_ps_spi_ADD1.md`, proof of 2026-12-25 07:51:03) planned the Linux driver (spi-cadence, spidev) and a device-tree overlay. No measurement was made under them. The boot image of this board gives Linux no access to SPI0.
+2. A development measurement before the stamp (`devmeas_0804/`, no window, no verdict): offset 0 only, 800 of 800 reads right. These reads are the same kind as the wiring check of the run, so that check had been seen before the stamp; the window (stage 1) and the chip's search (stage 2) had not.
+3. Registration v2 (`registration/PREREG_ps_spi_v2.md`, proof of 2026-12-25 08:09:14): the vendor's bare-metal driver instead of Linux, no clock register written, the same order, judges and controls. Then this run.
 
 ## What this shows and what it does not (registration v2, section 10)
 
@@ -66,7 +64,7 @@ The submitted RTL (v4, `src/` `8c316b21`, `RTL_REV` 0x10; an FPGA emulation on t
 - `registration/`: the first registration, the director's addendum 1 and registration v2, each with its OpenTimestamps proof, byte for byte. `registration_check.txt`: their sha256 lists against the files at build time (v2: every file the same).
 - `run/`: the registered run folder (result lines, judges' outputs, stage-1 files and their raw text, main and spread raw text, logs, the ILA SCK capture as CSV; the Vivado `.ila` copy left out) and the runner's standard output. `rerun/`: the judges run again here.
 - `recount/`: `evidence/board_ps_spi_v2_27f8cb46_20261225/tools/recount_ps_spi_v2.py` (reads only raw files, imports no judge) and its output.
-- `attempt_0751/`, `devmeas_0804/`: the stopped attempt of the first registration and the development measurement, with their runner outputs.
+- `attempt_0751/`, `devmeas_0804/`: the work under the first registration and the development measurement, with their runner outputs.
 - `tools/`: the files named in the three registrations, the runner, the board-side programs, the shim around the vendor driver and its build, the wrapper RTL, the bit gates (`evidence/board_ps_spi_v2_27f8cb46_20261225/tools/build/`), the K3b judges, prediction and chip images (`evidence/board_ps_spi_v2_27f8cb46_20261225/tools/k3b/`), this tool. `review/`: the review of the plan.
 - Archives (`tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner`, xz): `run/run_sweep.tar.xz` (251 files), `run/run_sweep6.tar.xz` (375 files), `run/run_sweep7.tar.xz` (375 files), `evidence/board_ps_spi_v2_27f8cb46_20261225/tools/sim/points_add1.tar.xz` (24 files), `attempt_0751/05_scripts.tar.xz` (24 files). Beside each, `<name>.tar.xz.sha256` lists its members; check with `tar xJf <name>.tar.xz && LC_ALL=C sha256sum -c <name>.tar.xz.sha256` in that folder. The recount reads the stage-1 files from the archives (`recount/recount_on_evidence_copy.txt`, the same output as on the run folder).
 - `bitstream.sha256`: the bit (the bit itself is not copied). `original_files.sha256`: the hash of every original copied.

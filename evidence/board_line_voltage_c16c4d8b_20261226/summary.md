@@ -1,14 +1,14 @@
 # board_line_voltage_c16c4d8b_20261226
 
-**Result.** Most likely the five errors of the [8-hour run](../board_g474_soak_c16c4d8b_20261226/summary.md#the-rows-that-failed) came from our test bench, not from the chip. This is not proved.
+**What was run.** A separate test of the lines of the [8-hour run](../board_g474_soak_c16c4d8b_20261226/summary.md#the-rows-that-failed), with a second microcontroller board still wired to them.
 
-- A second microcontroller board was still wired to the same lines. Nobody drove one of these lines, so it picked up the signals of its neighbour, and the board took them for the clock of its debug port.
-- In a separate test this board pulled the chip's output line down to 0.86 V while the chip sent a 1. A record of an error, made earlier that evening, shows 0.85 V.
-- One of the five rows, `spic_m1_500`, has another likely cause: our own program on the microcontroller gave up a transfer after 3 ms without a byte.
+- Nobody drives one of these lines, so it picks up the signals of its neighbour, and the second board takes them for the clock of its debug port.
+- That board then pulls the chip's output line down to 0.86 V while the chip sends a 1. A record of an error, made earlier that evening, shows 0.85 V.
+- Our own program on the microcontroller gives up a transfer after 3 ms without a byte. This concerns the row `spic_m1_500`.
 
 **What this cannot say.** The 8-hour run did not record the voltage, so nothing here shows that the board really did this in that run. In the test we also sent the "line reset" that wakes the port before each burst; in the 8-hour run it would have had to come by chance.
 
-## The cause test, first
+## The cause test
 
 Folder `g474_cause_dev_c16c4d8b_20261226_2050` ([record](cause_test/run_20261226_2050/run_main/cause.txt)); what was expected was written and time-stamped before the run ([EXPECTED_cause.md](cause_test/kit/EXPECTED_cause.md), with its `.ots`); the result as written by the kit: [RESULT_cause.md](cause_test/kit/RESULT_cause.md).
 
@@ -29,11 +29,11 @@ The lines: S0 carries what the chip sends (its pin P0); S1 is its other line (P1
 
 With the port started in JTAG mode, events also came in the plain echo at S3 = 1200 mV, in rows where the port had switched itself to SWD during that echo (`SUM T2 f446=jtag`).
 
-The rows with the port in SWD mode at S3 = 1350, 1500, 1650, 1300mid mV gave no event, but they are no evidence either way: the port had left SWD mode in the plain echo before them and the bursts did not switch it back, a fault of the test kit (RESULT_cause.md, note 5).
+The rows with the port in SWD mode at S3 = 1350, 1500, 1650, 1300mid mV gave no event and are not counted either way: the port had left SWD mode in the plain echo before them and the bursts did not switch it back (RESULT_cause.md, note 5).
 
 In `scope_20261226_2004` the microcontroller put the second board's debug port in SWD mode on purpose (DPIDR read 100 of 100 times, 0x2BA01477): 0 event(s) followed in that mode; after it switched the port back to JTAG (DPIDR then 0 of 100), 0 event(s) followed in 8.3 min (the SWD part lasted 9.4 min). With no event in either mode, this switching test neither proves nor rules out the cause. 
 
-`spic_m1_500` lost its last byte, not a clock edge and not a wrong bit; it is most likely our receiving program's own time limit, not the chip and not the second board (not proven): the registered `g474_spic_unit.c` gives up a transfer when no byte comes for 3 ms (`#define PARTIAL_US  3000u`, line 76, used on line 220). In that row 1,999 of 2,000 transfers arrived whole, 1 was broken, no byte was wrong (`xfers=1999 partial=1 rx_bytes=31999 rx_bad=0`), and the longest pause inside a transfer was 4509 us; the board's Linux paused longer than 3 ms in 35 of the 140 spic rows of the 8-hour run (longest 7279 us).
+`spic_m1_500` lost its last byte, not a clock edge and not a wrong bit. The likely reason is our receiving program's own time limit (not proven): the registered `g474_spic_unit.c` gives up a transfer when no byte comes for 3 ms (`#define PARTIAL_US  3000u`, line 76, used on line 220). In that row 1,999 of 2,000 transfers arrived whole, 1 was broken, no byte was wrong (`xfers=1999 partial=1 rx_bytes=31999 rx_bad=0`), and the longest pause inside a transfer was 4509 us; the board's Linux paused longer than 3 ms in 35 of the 140 spic rows of the 8-hour run (longest 7279 us).
 
 The chip's own counters in the wrong rows of the 8-hour run: `spic_m0_1042` no error, `uart_115200_8O1` no error, `uart_1000000_8N1` no error, `uart_1000000_8O1` no error, `spic_m1_500` no error.
 

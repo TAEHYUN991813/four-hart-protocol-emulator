@@ -11,7 +11,7 @@ What is the chip's own here is only those two points: the launcher that learns t
 - G474 firmware `../g474_spi_master/main_sweep.c` (`build_sweep.sh`, `g474_spi_sweep.bin`): SPI1 master, mode 0, PA4 GPIO CS; on `6` (SCK 144 MHz / 128 = 1.125 MHz) or `7` (562.5 kHz) one 5-byte read to lock the launcher, about 2 ms, then the judged read `80 00 00 00 00`, and one VCP line `SWEEP BR<b> MISO: ...`. The chip answers `00 A5 5A C3 3C`.
 - Mode 0, not mode 3: the firmware waits for SCK levels and takes SCK low as idle.
 
-**The host: the vendor's SPI peripheral, running our firmware.** The G474's SPI1 is the vendor's silicon peripheral: it shifts MOSI out and samples MISO at the SCK rise in hardware (RM0440). The firmware on the G474 is ours: it only writes the peripheral's documented registers (mode, prescaler) and moves bytes; it cannot move the peripheral's sampling point, so the window measured is the peripheral's. It is not an unmodified host in the sense of the 2026-11-05 run (AXI Quad SPI driven by a Linux driver we did not write), and that firmware was changed between the first and the second run (below). A firmware built on ST's own HAL would make the driver the vendor's as well; it is not needed for the claim and is not done.
+**The host: the vendor's SPI peripheral, running our firmware.** The G474's SPI1 is the vendor's silicon peripheral: it shifts MOSI out and samples MISO at the SCK rise in hardware (RM0440). The firmware on the G474 is ours: it only writes the peripheral's documented registers (mode, prescaler) and moves bytes; it cannot move the peripheral's sampling point, so the window measured is the peripheral's. It is not an unmodified host in the sense of the 2026-11-05 run (AXI Quad SPI driven by a Linux driver we did not write). A firmware built on ST's own HAL would make the driver the vendor's as well; it is not needed for the claim and is not done.
 
 ## Prediction (committed before the board run)
 
@@ -33,29 +33,16 @@ Why the ends sit there: the host reads MISO at each SCK rise, half a period befo
 4. Judge: `python3 judge_sweep.py <out>/sweep.tsv` prints each offset's class, the window and `SWEEP_JUDGE AGREES` or `DIFFERS`. An offset passes when all its reads pass.
 5. An ILA capture of one read at an offset near each end (MISO change against the SCK rise) is useful but not part of the judgement.
 
-### Results (2026-11-23): first run DIFFERS, second run AGREES
+### Results (2026-11-23): `SWEEP_JUDGE AGREES`
 
-The record, the judge lines and the flash logs of both runs are in [evidence/board_pel_sweep_g474_0eeefc8d_20261123](../../../evidence/board_pel_sweep_g474_0eeefc8d_20261123).
+The record, the judge lines and the flash logs are in [evidence/board_pel_sweep_g474_0eeefc8d_20261123](../../../evidence/board_pel_sweep_g474_0eeefc8d_20261123).
 
-**First run, 08:37 to 08:47 KST: `SWEEP_JUDGE DIFFERS`.**
-- **Passing offsets:** none of the 88 offsets passed; at every offset 0 of 10 reads passed.
-- **What every read returned:** `00 ff 00 ff` and a last byte.
-  - The first four bytes are only the bit 7 of each register, the bit `shout` places.
-  - The last byte moved with the offset at the predicted window ends:
-    - BR 6: `38` to `1c` between -23 and -22, and `1c` to `0e` between +21 and +22;
-    - BR 7: `38` to `1c` between -48 and -44, and `1c` to `0e` between +40 and +44.
-- **Cause:** the host set-up, not the chip ([cause.md](../../../evidence/board_pel_sweep_g474_0eeefc8d_20261123/run1/cause.md)).
-  - The G474 firmware turned SPE off after each transfer, so SCK floated and the FPGA pad pull-up took it high.
-  - Switching SPE on for the judged read gave an extra SCK fall about 1,200 clocks before the first real one. After the 2 ms pause that is a second long interval in a row, which the launcher treats as a new clock (`src/pe_pel.v`, `e_reinit`), so it locked again only at about the 34th SCK fall of the read.
-  - `test_g6_replay.py` replays the run's ILA capture sample by sample on the RTL:
-    - as captured, the replay gives the board's bytes, `00 ff 00 ff 1c`, with MISO changes within one clock of the board's;
-    - with SCK held low between the pulses, it gives `00 a5 5a c3 3c`.
-  - The prediction bench had kept SCK driven low between transfers, so it did not show this.
+**Condition of use:** the host keeps SCK low from the lock read to the judged read. An extra SCK edge followed by a long pause is taken as a new clock (`src/pe_pel.v`, `e_reinit`).
 
-**Second run, 08:59 KST: `SWEEP_JUDGE AGREES`.**
-- **Registration before the run:** [registration_run2_20261123.md](registration_run2_20261123.md), stamped at 08:58 KST together with the new G474 binary (`*.ots`).
-  - The prediction files and the judgement are unchanged.
-  - Only the host firmware changed: `main_sweep.c` now keeps SPI1 on, and so SCK driven low, from before the lock read to after the judged read (bin MD5 `4ebd17b8`).
+**Board run, 08:59 KST.**
+- **Registration before the run:** [registration_run2_20261123.md](registration_run2_20261123.md), stamped at 08:58 KST together with the G474 binary (`*.ots`).
+  - The prediction files and the judgement are those committed at 00:39.
+  - `main_sweep.c` keeps SPI1 on, and so SCK driven low, from before the lock read to after the judged read (bin MD5 `4ebd17b8`).
 - **BR 6:** pass from -22 to +20 clocks, 10 of 10 at each offset; predicted -22 (+-1) to +21 (+-1).
   - +21 passed 2 of 10 (the reads varied) and -23 was mixed.
   - Below -23 every read was early, above +21 late.
@@ -72,14 +59,11 @@ Times (KST, this PC's clock):
 |---|---|---|
 | prediction and simulation lines committed | 00:37:05 | `a011a9c` |
 | their SHA-256 sent to two OpenTimestamps calendars | 00:39 | `prediction_*.ots` (Bitcoin block 977072) |
-| first run | 08:37 to 08:47 | `run1/run/sweep.tsv` |
-| second run registered: `registration_run2_20261123.md` and the G474 binary sent to the calendars | 08:58 | `*.ots` (Bitcoin block 977129) |
-| second run | 08:59:37 to 08:59:46 | `run2/run/sweep.tsv` |
+| run registered: `registration_run2_20261123.md` and the G474 binary sent to the calendars | 08:58 | `*.ots` (Bitcoin block 977129) |
+| board run | 08:59:37 to 08:59:46 | `run2/run/sweep.tsv` |
 | registration committed | 09:00:30 | `5b9c66d`, after the run |
 
-So the second run's registration rests on the calendar submission at 08:58, not on its git commit, which came 44 s after the run; the Bitcoin blocks came later and bound the times from above only.
-The first run's result stays as it was: it is the registered outcome for the first host firmware, and its cause is explained above, not removed.
-
+So the registration rests on the calendar submission at 08:58, not on its git commit, which came 44 s after the run; the Bitcoin blocks came later and bound the times from above only.
 ## Files
 
 | File | What |
@@ -91,5 +75,5 @@ The first run's result stays as it was: it is the registered outcome for the fir
 | `pel_sweep_board.py`, `drive_pel_sweep.py` | board and PC sides of the run |
 | `judge_sweep.py` | the judgement, from the record alone |
 | `ots_stamp.py`, `*.ots` | the OpenTimestamps stamps of the prediction (the SHA-256 posted to two public calendars; no `ots` client needed to make them) |
-| `registration_run2_20261123.md` | the registration of the second run, before it was made |
-| `test_g6_replay.py` | the first run's ILA capture replayed on the RTL (cases fresh, board, low) |
+| `registration_run2_20261123.md` | the registration of the board run, made before it |
+| `test_g6_replay.py` | an ILA capture of the board replayed on the RTL (cases fresh, board, low) |

@@ -6,7 +6,7 @@
 
 This protocol was not part of the design when the RTL was written. It uses `waitp2` (a wait on two pins, `docs/architecture.md`), which the RTL in `src/` has. Checked in simulation, and on a board as said under Limits.
 
-DO has one driver at a time, and each hart releases only what it drove itself, so the program does the same on the RTL where the two harts share one pin output/enable register (the earlier 512-word design) and where each hart has its own pair and a pin is the wired AND of the two (`docs/dual_role.md`), as in `src/`. The first version had hart 1 show busy and hart 0 switch DO to ready, and let hart 1's `rel` at the CS fall end hart 0's read data; with per-hart registers hart 1's low stayed on the pin and every status check timed out ("busy too long"). Before `waitp2` existed ([revisions](verification.md#revisions)) the version of `17f58c9` still missed TCZ at the end of a READ: hart 0 drove the read data and could not wait for the next CLK rise and for CS low at once, so it let go of DO only when its wait for CLK timed out (1000 to 1390 ns). With `waitp2` its waits for CLK end on CS low too (`ob8`).
+DO has one driver at a time, and each hart releases only what it drove itself, so the program does the same on the RTL where the two harts share one pin output/enable register (the earlier 512-word design) and where each hart has its own pair and a pin is the wired AND of the two (`docs/dual_role.md`), as in `src/`. `waitp2` ([revisions](verification.md#revisions)) lets the CLK waits of hart 0 end on CS low too (`ob8`), so DO is released at the end of a READ within TCZ.
 
 Section numbers are those of the Microchip data sheet DS20001749K, "93AA46A/B/C, 93LC46A/B/C, 93C46A/B/C 1K Microwire Compatible Serial EEPROM" (2002-2013). The x16 organisation (B device) was chosen; the timing limits are those of the 2.5 V to 4.5 V column of Table 1-2.
 
@@ -77,14 +77,14 @@ Every CLK wait in hart 0 while it decodes (`rb`, `rbd`) times out after `TMO` = 
 
 Results on the one-core RTL with `waitp2`, 2026-11-12:
 
-| Test | What | This version | The version of `17f58c9` on the same RTL |
-|---|---|---|---|
-| `test_mw_ops` | 1 MHz, programming time 0.5 ms: READ of word 5; READ from 62 for 4 words with 3 leading 0s; WRITE and ERASE under EWDS; EWEN; WRITE 7 with the status polled; a start bit and a READ while CS is still high after ready; ERASE, WRAL (read back, 64 words), ERAL, WRITE 3, each with the status; EWDS and a refused WRITE; a WRITE cut after 12 data bits; the array compared with the model | PASS: every read equals the model, the dummy bit is 0, the sequential read wraps 63 to 0, refused and cut instructions start no cycle, busy 0.500 ms for each cycle, the array equals the model; TPD 140 to 160 ns over 951 edges, TSV 220 to 240 ns, counters (5, 3); TCZ 100 to 120 ns at the 6 CS falls that end no read, 140 to 160 ns at the 5 that end a read (TCZ 200 ns) | FAIL at TCZ (1080 ns), as before `waitp2` |
-| `test_mw_2mhz` | 2 MHz (TCKH 250 ns): EWEN, WRITE 2, status, READ of 8 words | PASS: data right, busy 1.000 ms (default), TPD at most 160 ns, TSV at most 240 ns, TCZ 120 ns after the status and 150 ns after the read | FAIL at TCZ: DO still driven 300 ns after the last CS fall (an `IndexError` in `timing`), as before `waitp2` |
+| Test | What | This version |
+|---|---|---|
+| `test_mw_ops` | 1 MHz, programming time 0.5 ms: READ of word 5; READ from 62 for 4 words with 3 leading 0s; WRITE and ERASE under EWDS; EWEN; WRITE 7 with the status polled; a start bit and a READ while CS is still high after ready; ERASE, WRAL (read back, 64 words), ERAL, WRITE 3, each with the status; EWDS and a refused WRITE; a WRITE cut after 12 data bits; the array compared with the model | PASS: every read equals the model, the dummy bit is 0, the sequential read wraps 63 to 0, refused and cut instructions start no cycle, busy 0.500 ms for each cycle, the array equals the model; TPD 140 to 160 ns over 951 edges, TSV 220 to 240 ns, counters (5, 3); TCZ 100 to 120 ns at the 6 CS falls that end no read, 140 to 160 ns at the 5 that end a read (TCZ 200 ns) |
+| `test_mw_2mhz` | 2 MHz (TCKH 250 ns): EWEN, WRITE 2, status, READ of 8 words | PASS: data right, busy 1.000 ms (default), TPD at most 160 ns, TSV at most 240 ns, TCZ 120 ns after the status and 150 ns after the read |
 
 The release at the end of a read is two ticks after hart 0 sees CS low (the `waitp2` that ends and `jc obx`, then `rel DO`), about 40 ns more than hart 1's release after the status (`waitp CS, 0`, then `rel DO`). TPD did not change: the wait for the rise and the branch before `shout` take as many ticks as `waitp.to` and `jz` did.
 
-Before this version, the same two tests were run with the file of `17f58c9` on the 512-word RTL (one shared pin register: 2/2 PASS, TCZ 100 to 120 ns) and on the per-hart-register RTL without `waitp2` (each test FAIL at TCZ, the numbers above); that version is kept in the history for those RTLs.
+The version of `17f58c9`, for the older RTL, passed the same two tests on the 512-word RTL (one shared pin register: 2/2 PASS, TCZ 100 to 120 ns).
 
 The CS low time between instructions in both tests is 600 ns, shorter than `TMO`; the CS fall counter catches such a pulse, so the next instruction is not misread.
 

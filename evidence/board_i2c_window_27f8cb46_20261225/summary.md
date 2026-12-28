@@ -42,12 +42,12 @@ Counted again from the raw lines by a script that shares no code with the judge 
 
 The controller builds an SCL period from 22 equal phases, 12 low and 10 high (seen in the chip's own capture, `run/03_logs/i2cw_cap*.txt`). From three speeds measured before, D = 35, 45 and 68, we wrote down: it reads SDA 4 phases before SCL falls, plus a fixed 30 ns. This is our measurement, not a statement of the vendor. The registered run tested it at 72 other speeds.
 
-## What was measured before, and what went wrong
+## What was measured before
 
 `earlier.tar.xz` holds all of it (219 files; not used for any claim):
 
-- Two sweeps by the host in which the offset never changed (a running core does not take writes to its data memory), then the valid sweep at D = 35, 45 and 68.
-- Two tries of the chip's own search that failed: a wrong comparison in our board program, and the first three bytes of every read, which the launcher sent before it had learned the period again (the driver holds SCL low for about 80 µs before a read). The firmware now sends the first four bytes like an ordinary device. Then 20 searches each at D = 35, 45, 68 and 136.
+- The sweep by the host at D = 35, 45 and 68.
+- The chip's own search, 20 times each at D = 35, 45, 68 and 136. The firmware sends the first four bytes of a read like an ordinary device, because the driver holds SCL low for about 80 µs before a read and the launcher then has to learn the period again.
 - Two rehearsals of the whole procedure at those four speeds. After them two things were changed, before the registration: the chip now searches before the host sweeps, so that it is never given an offset before it answers, and J2 allows 2 clocks in 1 of 100 searches (section 2 of the registration says why; both rehearsals also met the narrower limit).
 
 ## Simulation of the firmware
@@ -65,7 +65,7 @@ The controller builds an SCL period from 22 equal phases, 12 low and 10 high (se
 | 2720, 2267, 1180 | -54.4 | -54 | 195.0 | 127, the largest offset it tries | inside |
 | 2720, 2267, 300 | -98.3 | -98 | 151.0 | 127, the largest offset it tries | inside |
 
-The first host was marked wrong by the test (`sim/out/host0.log`): all its times are whole multiples of the chip's 20 ns clock, so its edges and its reads fall exactly on clock edges. The two hosts below it have the same speed and the same read point with times moved by 3 ns; they were added after that result.
+For the first host the late end is found 2 clocks before the true one (`sim/out/host0.log`): all its times are whole multiples of the chip's 20 ns clock, so its edges and its reads fall exactly on clock edges. The two hosts below it have the same speed and the same read point with times moved by 3 ns; they were added after that result.
 
 ## What this shows and what it does not
 

@@ -24,7 +24,7 @@ More `.py` files of your own are possible.
 
 A node that keeps to the text must pass, also the slowest one that the text allows. So a limit that ends a wait counts from the last change on the wires or from the last byte, not from the start of the wait.
 
-Three gaps that were found in earlier tests:
+Three gaps that a test can easily have:
 
 - Where the text says who drives a wire, watch the drivers of all wires during the whole test, with `other(pin)`. A wire that is driven high looks like a released one.
 - Where the node has to give up, for example because an answer does not come, start this from every state in which the node can be.

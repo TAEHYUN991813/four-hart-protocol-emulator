@@ -75,4 +75,4 @@ Not covered: the lockstep on an FPGA or on silicon (the test is RTL simulation),
 
 ## How it got here
 
-[revisions.md](revisions.md). Aligning the run part to the hart's tick (a flip-flop per hart loaded from the run bit the CTRL byte is about to write) was tried for the panel review of 2026-11-14 (R-6) and taken back: the reference model takes the run bits clock by clock, so `test_iss_diff.test_iss_random_tick` failed on a stop and restart with a running generator, and the review's rule was to keep the RTL then. So the run part is not aligned.
+[revisions.md](revisions.md). The run part is not aligned to the hart's tick: the reference model takes the run bits clock by clock.

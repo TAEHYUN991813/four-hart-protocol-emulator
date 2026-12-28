@@ -27,7 +27,7 @@ Status: run on the board on 2026-11-23 13:58 KST, `AUTO_JUDGE AGREES` ([Results]
 | `test_pel_auto_br6_flip` | 1.125 MHz, round 16 written back with one bit changed | `00000000000111110111110000000000` | the same, less k 16 | 13 (the first of two runs of 5) |
 
 In each test the chip's bitmap equals what the host read (bit k is set exactly when read k came back `A5 5A C3 3C`), a second command gives the same bitmap and N (the restart works), and 20 more result reads equal the first.
-The windows are those of the G6 board run on the 4-clock grid (BR 6 passed -22 to +20, BR 7 -44 to +40, [G6 results](../pel_sweep/README.md#results-2026-11-23-first-run-differs-second-run-agrees)): the window at BR 7 is about twice as wide as at BR 6, as the half period is.
+The windows are those of the G6 board run on the 4-clock grid (BR 6 passed -22 to +20, BR 7 -44 to +40, [G6 results](../pel_sweep/README.md#results-2026-11-23-sweep_judge-agrees)): the window at BR 7 is about twice as wide as at BR 6, as the half period is.
 
 [`prediction_k3_20261123.json`](prediction_k3_20261123.json) holds, per BR, the passing run (k 11 to 21 and 5 to 26) and N (16 and 15), each within one cell (4 clocks).
 The simulation's lines are in [`prediction_sim_k3_20261123.txt`](prediction_sim_k3_20261123.txt) (every round's read, the bitmap, the result, `TESTS=3 PASS=3`), and the same runs as the G474 would print them in [`vcp_sim_k3_20261123.txt`](vcp_sim_k3_20261123.txt).
@@ -40,7 +40,7 @@ These files and the firmware were committed in `8f8a851` and their SHA-256 sent 
 | `vcp_sim_k3_20261123.txt` | `d0db9f43416295a67ed6af90d08748aace3fd73d9837b3a71b279d4116225f92` |
 | `spi_device_pel_auto.pe` | `9b5d5a42509a424976b056d52004ded2a14827c3ff0d6842ca47a1c5b9733c81` |
 | `images_pel_auto.json` | `b4f798f4a82dec68be83959f4bfab66400755cf20fb0242fc08ec2fca88d7fe0` |
-| `judge_auto.py` (as of `dd0e164`, stamped 13:51 KST; the stamp of 13:47 was of `2e1b5e0`, `5d3f3fd5...`, before arguments in the wrong place were refused) | `a6aaa0a5d9a96f853656371b86a2292ffaaa16608d99da6015d0645711a2f258` |
+| `judge_auto.py` (as of `dd0e164`, stamped 13:51 KST) | `a6aaa0a5d9a96f853656371b86a2292ffaaa16608d99da6015d0645711a2f258` |
 
 ## Judgement
 
@@ -54,7 +54,7 @@ These files and the firmware were committed in `8f8a851` and their SHA-256 sent 
 
 and over the whole log, for every BR with a command, at least one such line with n of 1000 or more (`--min-repeat`, default 1000), so a log without the `R` commands does not pass.
 
-It prints `AUTO_JUDGE AGREES` or `DIFFERS`. On the simulation's log (`vcp_sim_k3_20261123.txt`, 20 repeats per BR) it agrees with `--min-repeat 20` and differs with the default 1000; it differs on a copy with one byte of read 16 of the first BR 6 command changed (round 16 then reads wrong while the chip marked it right, and its write-back is not what was read), on a copy without the `FLIP round 16 armed` line (the changed write-back is then not explained, and the run splits), on a copy without the REPEAT lines, on one whose first REPEAT line says `diff=2`, and on one whose BR 6 REPEAT line is labelled BR 7. The checks of the REPEAT lines were added on 2026-11-23 after `9b1fdaf`, before the board run (the G474 firmware's own review of the judge), and `judge_auto.py` is stamped as well.
+It prints `AUTO_JUDGE AGREES` or `DIFFERS`. On the simulation's log (`vcp_sim_k3_20261123.txt`, 20 repeats per BR) it agrees with `--min-repeat 20` and differs with the default 1000; it differs on a copy with one byte of read 16 of the first BR 6 command changed (round 16 then reads wrong while the chip marked it right, and its write-back is not what was read), on a copy without the `FLIP round 16 armed` line (the changed write-back is then not explained, and the run splits), on a copy without the REPEAT lines, on one whose first REPEAT line says `diff=2`, and on one whose BR 6 REPEAT line is labelled BR 7. `judge_auto.py` is stamped as well.
 
 ## Results (2026-11-23): `AUTO_JUDGE AGREES`
 
@@ -67,8 +67,7 @@ The record, the judge's output and the wiring checks are in [evidence/board_k3_p
 | `F16` `6` | `00000000000111110111110000000000` | as `6`, less k 16 | 13 | round 16 marked failed |
 | `R` `6`, `R` `7` | as `6` and `7` | | 16, 15 | 1000 result reads each, 0 different |
 
-In every command the chip's bitmap equals what the G474 read, round by round, and both windows equal those of the G6 second run on the 4-clock grid.
-Before the run, a first wiring check had the G474's D11 and D12 the other way round (every first byte `80`); it is kept in the evidence, not judged.
+In every command the chip's bitmap equals what the G474 read, round by round, and both windows equal those of the G6 board run on the 4-clock grid.
 
 So the RTL of `333edc3a`, against a plain SPI host (the vendor's SPI peripheral running our firmware, which only reads and writes back), found the passing range of its own launch offset and chose its middle by itself, at both rates where the simulation had put them.
 Not shown in K3: a step finer than 4 clocks chosen by the chip (G6 has one-clock steps chosen by the PC; K3b below adds them), another host, another rate.

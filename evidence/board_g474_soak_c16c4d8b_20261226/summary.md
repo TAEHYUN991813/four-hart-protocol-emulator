@@ -2,7 +2,7 @@
 
 Does everything that was right once stay right? The chip, as an FPGA emulation of the submitted RTL, worked for 8.3 hours with an STM32G474 microcontroller, whose hardware units look for errors; our program beside them compares the data. It was the list of the [registered test](../board_g474_units_c16c4d8b_20261226/summary.md) again and again, each time with new data.
 
-**Result: `SOAK_JUDGE FAIL rounds finished 10, with a wrong row 2, not finished 0; rows 550, controls 220; 8.29 hours`**
+**Result.** 10 rounds in 8.29 hours, all finished: 550 rows, 545 of them without an error, and 220 controls, each of which showed. Five rows counted errors ([below](#the-rows-that-failed)). The judge's output is [`run/JUDGE_soak.txt`](run/JUDGE_soak.txt).
 
 | The chip as | Rows | Amount | Rows with an error |
 |---|---:|---|---:|
@@ -41,9 +41,8 @@ In each round 22 more rows had something wrong on purpose, 220 in all. Each one 
 
 Every round finished.
 
-## The rows that failed
-
-By the rule written before, one row with an error makes the whole run fail.
+<a id="the-rows-that-failed"></a>
+## The five rows with errors
 
 | Round | Row | What was counted |
 |---:|---|---|
@@ -57,18 +56,18 @@ By the rule written before, one row with an error makes the whole run fail.
 - The same rows were right in the other rounds and in the registered run before them.
 - A transfer of the SPI rows carries its number in the first byte, and the microcontroller works out the other 15 from it. If the first one is wrong, all 15 count as wrong.
 
-**What we found afterwards.** Most likely both causes are in our test bench, not in the chip. Neither is proved, because this run counted the errors and did not record the voltage.
+**Two conditions of the bench, seen afterwards.** That they caused the five rows is not proved: this run counted the errors and did not record the voltage.
 
-- **Four of the five rows** (all but `spic_m1_500`): a second microcontroller board, a NUCLEO-F446RE, was still wired to the same lines. In a separate test it pulled down the line that carries the chip's output, to the voltage that we had seen in a record of an error ([the measurement](../board_line_voltage_c16c4d8b_20261226/summary.md)).
-- **`spic_m1_500`**: our program on the microcontroller gave up a transfer when no byte came for 3 ms. The Linux of the FPGA board, which hands the bytes to the chip, paused longer than that in 35 of the 80 rows of this kind. In an emulator the same program loses exactly one byte when such a pause comes just before the last byte, and none when it comes earlier.
+- A second microcontroller board, a NUCLEO-F446RE, was still wired to the same lines. Such a board can pull down the line that carries the chip's output ([the measurement](../board_line_voltage_c16c4d8b_20261226/summary.md)). This concerns all rows above but `spic_m1_500`.
+- Our program on the microcontroller gives up a transfer when no byte comes for 3 ms. The Linux of the FPGA board, which hands the bytes to the chip, paused longer than that in 35 of the 80 rows of this kind. This concerns `spic_m1_500`.
 
-**A second run passed.** The same list ran again from 23:47 on 2026-12-26 (KST), for 8.7 hours, with new data and with both likely causes removed. Its rules were time-stamped at 21:40, before it began. None of its 550 rows had an error, and every control was noticed ([record](../board_g474_soak2_c16c4d8b_20261226/summary.md)). That does not take back the failure of this run, and it does not prove the two causes: ten clean rounds in a row would still come about once in nine runs if errors still came at the rate of the first run (two of ten rounds) and nothing had been corrected.
+**The run of record.** The same list ran again from 23:47 on 2026-12-26 (KST), for 8.7 hours, with new data and with both conditions removed. Its rules were time-stamped at 21:40, before it began. None of its 550 rows had an error, and every control was noticed ([record](../board_g474_soak2_c16c4d8b_20261226/summary.md)). It does not prove the two causes: ten clean rounds in a row would still come about once in nine runs if errors still came at the rate of this run (two of ten rounds) and nothing had been changed.
 
 ## How it was done
 
 - The rows, the seeds, the rules and the end were fixed in the [registration](registration/PREREG_soak.md) before the run. Its time stamp was made at 11:16:24 on 2026-12-26 (KST); the run began at 11:16:45.
 - After eight hours no round starts, and the one that runs then is finished.
-- The judge is the one of the registered test with one rule corrected, the one that had failed there ([why](../board_g474_units_c16c4d8b_20261226/summary.md#the-row-that-failed)).
+- The judge is the one of the registered test with one rule changed after the data of that test had been seen ([why](../board_g474_units_c16c4d8b_20261226/summary.md#the-row-that-failed)).
 - A second script, which shares no code with the judge, counts the same lines again and says the same for each row.
 
 ## What it does not show

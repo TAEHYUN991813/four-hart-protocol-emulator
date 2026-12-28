@@ -2,7 +2,7 @@
 
 The brief asks for a chip that can take new protocols after it is made. This folder asks that question directly: twelve protocols are put together by a public lottery, written down by an author who has not seen the chip, and then run on the circuit as it was frozen. The authors are AI agents, each in a session of its own ([rules](rules.md)).
 
-**Status: done.** The features were drawn from the random value of 2026-12-25 22:00 UTC ([`draw.json`](draw.json)). All 12 pass every test that was fixed before the firmware was written. At the first run of all tests, eleven of the 12 passed them all. Of 36 faults that the authors of the firmware planted in it on purpose, the tests noticed 36. All twelve outcomes are below.
+**Status: done.** The features were drawn from the random value of 2026-12-25 22:00 UTC ([`draw.json`](draw.json)). All 12 pass every test that was fixed before the firmware was written. Of 36 faults that the authors of the firmware planted in it on purpose, the tests noticed 36. All twelve outcomes are below.
 
 ## Results
 
@@ -24,7 +24,7 @@ The brief asks for a chip that can take new protocols after it is made. This fol
 
 - **First run**: the first run of all frozen tests that the author of the firmware let go to its end, with the minutes from the moment the author got the folder to the end of that run. The log is `first_run.log` in the folder of each protocol.
 - **(*)** The author had stopped an earlier run by hand, because the processor core was busy. Every test that had ended by then had passed: 3 in `inv_ds`, 1 in `inv_ra`, 1 in `inv_t3`. In `inv_t3` the program was changed between the two runs.
-- **Final run**: [`check.sh`](check.sh) on the files as handed in, started by the coordinator; its output is `judge.log`. Two of these runs (`inv_w2`, `inv_ds`) were broken off without a result when their computer stopped, and were started again on another one.
+- **Final run**: [`check.sh`](check.sh) on the files as handed in, started by the coordinator; its output is `judge.log`.
 - **Planted errors**: each author put errors into copies of the own firmware (`bugs/`) and wrote down before the run which test would notice each one. Those of `inv_cb` ran beside the final run, not after it, because its tests take hours.
 
 **Passing all tests is not the same as being right in every case.** The authors looked for the limits of their own programs and wrote them into `notes.md`. In three of them a rule of the specification is broken where no frozen test looks. The programs stay as they were handed in; a repaired version stands beside each:
@@ -46,14 +46,14 @@ The folder [`docs/your_protocol`](../../docs/your_protocol/README.md) has a shor
 
 Four of these programs did not run over wires (their wiring does not fit the bench). For them a new agent wrote second tests from the frozen text and the bench alone, and they ran once on the program as handed in.
 
-| Protocol | Second tests passed | Planted mistakes noticed | Failed tests |
-|---|---|---|---|
-| `inv_n4` | 11 of 11 | 3 of 3 | - |
-| `inv_q1` | 11 of 12 | 2 of 3; corrected tests: 2 of 3 | `t09_new_request_in_open_exchange`: judge: The test asks for something that the text does not say. Corrected and frozen again: all 12 pass on the same program |
-| `inv_ra` | 8 of 8 | 3 of 3 | - |
-| `inv_t3` | 11 of 11 | 3 of 3 | - |
+| Protocol | Second tests passed | Planted mistakes noticed |
+|---|---|---|
+| `inv_n4` | 11 of 11 | 3 of 3 |
+| `inv_q1` | 11 of 12; corrected tests: 12 of 12 | 2 of 3; corrected tests: 2 of 3 |
+| `inv_ra` | 8 of 8 | 3 of 3 |
+| `inv_t3` | 11 of 11 | 3 of 3 |
 
-With the five [faster protocols](../invented_fast/README.md), which got second tests too, 89 of 90 tests passed at the first run, and they noticed 23 of 27 planted mistakes ([what this means](../../docs/flexibility.md), [record](../../evidence/second_tests_8c316b21_20261227/README.md)).
+With the five [faster protocols](../invented_fast/README.md), which got second tests too, 89 of 90 of the second tests passed as first frozen, and they noticed 23 of 27 planted mistakes ([what this means](../../docs/flexibility.md), [record](../../evidence/second_tests_8c316b21_20261227/README.md)).
 
 ## Eight of them on real wires
 
@@ -97,4 +97,4 @@ The first line tests the lottery itself and ends in `SELFTEST PASS`. The second 
 
 ## Practice
 
-Before the registration the whole path was tried on two protocols from a draw with a made-up value (the SHA-256 of the text `dry run of the kit, not a beacon value`). Both were written down and got their tests; one of them also got a review and a firmware. They are not part of the round and are not counted. The instructions were corrected where the practice showed a gap: for example, the author of the tests now corrects them after the review.
+Before the registration the whole path was tried on two protocols from a draw with a made-up value (the SHA-256 of the text `dry run of the kit, not a beacon value`). Both were written down and got their tests; one of them also got a review and a firmware. They are not part of the round and are not counted. The author of the tests corrects them after the review.

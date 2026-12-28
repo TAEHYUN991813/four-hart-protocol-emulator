@@ -120,7 +120,7 @@ Results (Icarus Verilog 11, cocotb 2.0.1, RTL of `b4edcc2`; wall times with two 
 | `test_peci_originator_rfcs` | hart 0 at quarter 24 ticks (tBIT 3.84 us): WrPkgConfig, then GetTemp from a model client with a wrong Read FCS | PASS | the write taken; status 4 with the data 80 FD; pulses 48 / 144 clocks; late flag 0 | 12 s |
 | `test_peci_loopback` | both harts on one wire: Ping, GetTemp, GetDIB, WrPkgConfig with AW FCS, RdPkgConfig of it, an unknown command | PASS | `0, 0 40 F5, 0 DIB, 0 40, 0 40 78 56 34 12, 2 0 0`; client counters 5 answered, 1 aborted; no pin driven low; late flags 0 | 35 s |
 
-On the RTL with the pad rule of [dual_role.md](dual_role.md#pad-timing) (`src/` of `0a07d60`) all six tests pass: the originator's pulses are 99 and 299 clocks (0.2475 and 0.7475 tBIT), 47 and 143 at the quarter of 24 ticks, the bit period 400 clocks; the client drives its 1s 8 to 9 clocks after the edge and they are 0.647 to 0.650 tBIT on the wire. The two originator tests check every pulse against Table 3-1 and to the clock against the grid less the clock of the rule; until they did, they asked for the values without the rule (100 and 300) and failed with it.
+On the RTL with the pad rule of [dual_role.md](dual_role.md#pad-timing) (`src/` of `0a07d60`) all six tests pass: the originator's pulses are 99 and 299 clocks (0.2475 and 0.7475 tBIT), 47 and 143 at the quarter of 24 ticks, the bit period 400 clocks; the client drives its 1s 8 to 9 clocks after the edge and they are 0.647 to 0.650 tBIT on the wire. The two originator tests check every pulse against Table 3-1 and to the clock against the grid less the clock of the rule.
 
 ## Controls
 

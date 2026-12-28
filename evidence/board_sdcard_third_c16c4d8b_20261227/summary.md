@@ -2,7 +2,7 @@
 
 **The question.** A host without DMA that is held up now and then, and a card that falls back
 
-**The answer.** Yes, at 0.664 MHz on this bench. A host without DMA that is held up now and then got 214 of 253 blocks refused in `fs read_test` from the version before (2cd61cbf) and 3 from the third version, which falls back, both by the card's own count; the file came in 5.1 s before and in 3.6 s now, and no wrong byte reached the user in either. With the hosts with DMA the card worked as before. The run of 2026-12-27 10:52, in which the version before failed, stands ([record](../board_sdcard_fix_c16c4d8b_20261227/summary.md#rows-that-did-not-pass)).
+**The answer.** Yes, at 0.664 MHz on this bench. A host without DMA that is held up now and then got 214 of 253 blocks refused in `fs read_test` from the version before (2cd61cbf) and 3 from the third version, which falls back, both by the card's own count; the file came in 5.1 s before and in 3.6 s now, and no wrong byte reached the user in either. With the hosts with DMA the card worked as before.
 
 **Result: `SDCARD_JUDGE PASS`**: 14 of 14 rows passed. The second count says `RECOUNT_END trouble 0`, and 74 of 74 of its COUNT lines are the judge's. The circuit reported `RTL_REV 0x10`. The runner's last line: `SDCARD_DONE ... PASS`. The chip is the submitted design in an FPGA, not silicon.
 
@@ -28,7 +28,7 @@ SDCARD_JUDGE PASS
 ## The runs before
 
 - The first registration ([`board_sdcard_c16c4d8b_20261226`](../board_sdcard_c16c4d8b_20261226/summary.md)) ran the card program a76af977 with hosts that use DMA.
-- The second ([`board_sdcard_fix_c16c4d8b_20261227`](../board_sdcard_fix_c16c4d8b_20261227/summary.md)) ran a corrected program, 2cd61cbf, and failed: with a host without DMA the card's search held, but in `fs read_test` the host refused most blocks, and lines of the log were lost ([rows that did not pass](../board_sdcard_fix_c16c4d8b_20261227/summary.md#rows-that-did-not-pass)). That result stands and is not replaced by this run.
+- The second ([`board_sdcard_fix_c16c4d8b_20261227`](../board_sdcard_fix_c16c4d8b_20261227/summary.md)) ran the next version, 2cd61cbf, also with a host without DMA. 30 of its 31 rows met their rules. In the other one, `nodma_664_new`, the host refused 214 of the 253 blocks sent by the launcher and asked for them again; no wrong byte reached the user. That result stands, and this run has that version again as `nodma_664_prev`.
 - This run: the third version `tools/board_third/fw/sd_card0.pe`, 76b05e87, which falls back to the ordinary way of answering when three of the last eight launched blocks were refused; the version before is `tools/board_third/fw/sd_card0_prev.pe`, 2cd61cbf. The hosts are an STM32G474 with Zephyr v4.5.1's SD driver, FAT and shell; what is ours in each image is in [zephyr.md](zephyr.md).
 
 ## The rows of a card

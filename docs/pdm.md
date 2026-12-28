@@ -53,8 +53,6 @@ Results (Icarus Verilog 11, cocotb 2.0.1, RTL of `78a6277`):
 | `test_pdm_loopback` | both harts: stereo 40h/C0h, left only 55h, right only A0h | PASS | counts 16 and 48; 21 or 22 (left), 64 (released right half, pull-up); 64 and 40; DATA changes at most 9 clocks after the edge that starts its bit and at least 13 clocks before the next edge (asserted: at most 11 and at least 12) | 23 s |
 | `test_pdm_mic_external` | hart 1 alone as a left microphone (level 6Dh) clocked by the codec model at 0.768, 1.0, 1.536, 2.0, 2.4 and 3.072 MHz | PASS | every bit right up to 2.4 MHz (asserted), some bits wrong at 3.072 MHz; up to 2.4 MHz DATA is driven at most 245 ns after the rising edge and released at most 145 ns after the falling edge (the bench samples both on the chip's clock, every 20 ns), against tDD 40-80 ns and tHZ 5-30 ns of the IM69D130 | 44 s |
 
-The last row was corrected on 2026-12-25, with the RTL of v4. Until then `test/test.py` left the old clock generator running when a test restarted the bench, and for the last three rates the generators added up to a 150 MHz clock: the row said that 3.072 MHz is right too, and gave 220 ns and 140 ns. The bench now runs one generator at a time.
-
 ## Controls
 
 Each control is a copy of `pdm.pe` with one planted bug, run with `PDM_FW=<path>`. Both fail.

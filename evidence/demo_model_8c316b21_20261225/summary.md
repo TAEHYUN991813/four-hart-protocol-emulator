@@ -21,7 +21,7 @@ The chip model inside [`docs/demo/index.html`](../../docs/demo/index.html) is th
 
 The two sides read the same Verilog with two different programs: Verilator, and Yosys 0.69 for the translation. The model that was compared is byte for byte the first script of `docs/demo/index.html` below its first line (SHA-256 `101ab589937eb770921fb928c365473bcb423c7fb7ea11f5289216942262cc4a`).
 
-Planted bugs: [`planted.py`](tools/planted.py) changes one line of a copy of `src/`, translates the copy and plays recorded tests into it. The bugs and the tests were written down before the first run. An earlier attempt changed one random operator of the JavaScript instead; the first 6 copies gave the same outputs in 3 short tests, because the changed expressions had the same value in all of them or worked in a unit that these tests do not use. It was given up for bugs in named blocks and tests that use these blocks.
+Planted bugs: [`planted.py`](tools/planted.py) changes one line of a copy of `src/`, translates the copy and plays recorded tests into it. The bugs and the tests were written down before the first run.
 
 ## What it does not show
 

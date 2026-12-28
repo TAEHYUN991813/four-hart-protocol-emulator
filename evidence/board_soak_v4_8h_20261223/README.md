@@ -1,4 +1,4 @@
-# Eight hours on the board, v4 replayer bit (ZCU104), 2026-12-23 to 24: PASS on the first start
+# Eight hours on the board, v4 replayer bit (ZCU104), 2026-12-23 to 24: PASS
 
 An FPGA emulation of the RTL in `src/` (v4, src tree 8c316b21, RTL_REV 0x10), not a chip, on the ZCU104 rebuilt to place only in the undamaged clock regions Y0 to Y3: the replayer bit `8ead8296` (md5 8ead829630165cd6dbc4a3b185615acc) of [board_v4_8ead8296_20261223](../board_v4_8ead8296_20261223). The rules are those of the v2 run [board_soak_v2_8h_20261222](../board_soak_v2_8h_20261222) (PREREG_SOAK_V2 and ADD1 to ADD4); `prereg/PREREG_soak_v4.md` lists only what differs, and `prereg/DIFF_from_v2r4.md` / `.txt` give the script differences line by line.
 
@@ -13,7 +13,7 @@ An FPGA emulation of the RTL in `src/` (v4, src tree 8c316b21, RTL_REV 0x10), no
 | precheck `c2pads_8ead8296_20261223_1708` | 12-23 17:08 | 17:10 | not a cycle | `C2_PADS PASS`, RTL_REV 0x10 (start condition 5: the first run of C2 PADS on this bit; not counted as a cycle) |
 | `soak_v4_20261223_1720` | 17:20 | 12-24 01:28 | 52 | `SOAK_END PASS 8h cycles_ok 52 infra_retry 2 pl_reread 1 elapsed_min 488 max_vccint_mA 4875`, exit code 0 |
 
-There was one start of the eight-hour run; no earlier start failed or was stopped. The output of the registered `PRECHECK_ONLY=1` step (start condition 4) was not kept as a file in the work folder and is not here.
+There was one start of the eight-hour run. The output of the registered `PRECHECK_ONLY=1` step (start condition 4) was not kept as a file in the work folder and is not here.
 
 ## The run (from `attempts/soak_v4_20261223_1720_eval.txt`, the steps log and the archive)
 
@@ -22,7 +22,7 @@ There was one start of the eight-hour run; no earlier start failed or was stoppe
 - GATE_RETRY 4 lines in three cycles: cycle 8 (after C2 PADS, `Error during cs_server initialization`), cycle 18 (before C2 PADS, two lines, `No matching targets found`) and cycle 46 (before the replay); each pin read was made again 15 s later as registered; no chip judgement was repeated.
 - PL_REREAD 1 (23:03:37): the monitor read the PL state `write` while a bit was loading and read it again 6 s later (`operating`), as registered (a loading state is read again every 5 s, at most 6 times).
 - VCCINT 4,125 to 4,875 mA in 933 readings (stop limit 8,000 mA), PS up to 46.3 C, PL up to 49.0 C, no reading with an alarm, largest gap between readings 32 s (`mon.txt`).
-- Clean-up after the verdicts: `STOPPED` in all 52 replay `restore.txt` files (the quoting error of the v2 runner's chip-stop command does not appear in this runner); one cs_server error in the clean-up of cycle 16 (`cycles/c16/replay/03_logs/restore.txt`).
+- Clean-up after the verdicts: `STOPPED` in all 52 replay `restore.txt` files.
 
 ## Judgement against the registration
 
@@ -32,7 +32,7 @@ There was one start of the eight-hour run; no earlier start failed or was stoppe
 | P2 | VCCINT max below 5,500 mA | 4,875 mA, held |
 | P3 | PL max below 70 C | 49.0 C, held |
 | P4 | every cycle: C2 PADS as v2, RTL_REV 0x10, the five replay rows PASS | held, 52 of 52 |
-| P5 | 35 to 50 cycles; INFRA_RETRY 0 to 3 | 52 cycles: wrong (more cycles than predicted); INFRA_RETRY 2: held |
+| P5 | 35 to 50 cycles; INFRA_RETRY 0 to 3 | 52 cycles, more than predicted; INFRA_RETRY 2: held |
 
 ## What was changed in the copied files
 

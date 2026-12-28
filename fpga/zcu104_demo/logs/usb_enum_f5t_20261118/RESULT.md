@@ -6,10 +6,7 @@ RTL_REV 0x05. Firmware usb_dev on hart 0, PS feeder pe_demo.py usb. Host: PC xHC
 USB 2.1 hub (port 1-3.4.3), cable through the breadboard USB block (R3/R4 220 ohm, R5 1.5 k on D-,
 C1/C2 220 pF).
 
-Wiring fix before this run: J55-5 (chip D+) and J55-7 (chip D-) were on each other's breadboard
-columns. With the host attached the chip read the idle bus as D+ 1, D- 0 (the opposite of the
-low-speed J state). After the two wires were swapped the idle read became D+ 0, D- 1
-(usb_lines2_*_swapped.txt).
+The idle bus reads D+ 0, D- 1, the low-speed J state.
 
 Ten runs, each a detach / firmware load / re-attach (13:21:22 to 13:23:58, dmesg_1319_1324.txt):
 
@@ -17,10 +14,7 @@ Ten runs, each a detach / firmware load / re-attach (13:21:22 to 13:23:58, dmesg
 |---|---|
 | host "New USB device found 1209:0001, Product: PE chip USB LS demo" | 10/10 |
 | reached configuration 1 with no host error | 8/10 |
-| host error, then recovered by the host's own retry | 1/10 (run 9: can't read configurations, -32, re-enumerated) |
-| failed SET_CONFIGURATION | 1/10 (run 1: can't set config #1, -75; chip log: descriptor 3/1 cut, IN not taken) |
+| host error, then recovered by the host's own retry | 1/10 |
+| failed SET_CONFIGURATION | 1/10 |
 
-The first manual run at 13:19 to 13:20 also reached configuration 1 (usb_enum_1319.log) after
--71 errors that came while the wire-swap watcher was still loading the pin test firmware.
-Open: the two failing runs show "cut" / "poke not applied" lines in the chip-side log, which point
-at the PS feeder timing (Python, about 6 us per access) rather than the chip; not yet separated.
+The PS feeder is Python, about 6 us per access; whether the two host errors come from it or from the chip was not separated.

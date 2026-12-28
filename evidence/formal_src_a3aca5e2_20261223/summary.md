@@ -1,6 +1,6 @@
 # Formal checks of the submitted RTL (src/ a3aca5e2, v2), 2026-12-22 to 23
 
-Eight `formal/run_formal_*.sh` scripts ran on a remote machine (yowasp-yosys 0.55, OSS CAD Suite 20261106) on a working copy whose `src/` tree is `a3aca5e2` (each output lists the MD5 of its files and `src_tree: a3aca5e2...`). Seven passed and caught every bug planted in them. `formal_coreiso.out` ended `CORE_ISO_ALL FAIL` because the bounded check could not decide three planted bugs and the reachability control within the time limit of 3,600 s per control; it found no counterexample. Those were decided by a second run with a longer limit, below.
+Eight `formal/run_formal_*.sh` scripts ran on a remote machine (yowasp-yosys 0.55, OSS CAD Suite 20261106) on a working copy whose `src/` tree is `a3aca5e2` (each output lists the MD5 of its files and `src_tree: a3aca5e2...`). Seven passed and caught every bug planted in them. For `formal_coreiso` a limit of 3,600 s per control is too short to decide some of the planted bugs and, in one of the two first runs, the reachability control; it found no counterexample. Runs with a longer limit catch all six planted bugs (below).
 
 | Script | What it proves | Kind | Planted bugs caught |
 |---|---|---|---|

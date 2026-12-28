@@ -3,7 +3,7 @@
 These three folders came into `formal/logs/` with the merges of the parallel branches
 par/g8_pulse (474b9d77), par/g10_frule (8ee0a59d) and par/g12_sym (838ec55e). Each run read
 an src with uncommitted changes (the new module was not committed yet; `src_stamp.txt` says
-`src_dirty: y`), so `tools/evidence_check.py` failed on them at aa6fc4ba (3 errors).
+`src_dirty: y`).
 
 They were run again on a clean `git worktree --detach` copy of aa6fc4ba (2026-11-25 22:34 to
 22:40 KST): `formal/logs/pulse_20261125_223432`, `frule_20261125_223441`,

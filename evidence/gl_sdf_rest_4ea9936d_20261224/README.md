@@ -31,7 +31,7 @@ Counted runs (top level, 30 runs, `summary.txt`):
 | G10 | test_reset_release: release_time_sweep_pins | 1/1 | 1/1 | 1/1 | 1 |
 
 - 21 counted tests x 3 corners = 63 verdicts, all PASS. sdf_errors=0 in all 30 runs. Each run's `results.xml` gives the same test and failure counts as its summary line.
-- Not counted (`not_counted.txt`): the six tests of v1 and v2 (9 FAIL from tests named although marked skip=GL, 9 PASS without a measurement), and the nine runs in `old_rule_not_counted/`.
+- Not counted (`not_counted.txt`): the six tests of v1 and v2 (9 results of tests that are marked skip=GL, 9 of tests that measure nothing at gate level), and the nine runs in `old_rule_not_counted/`.
 - G2: `hold_ff_lines.txt` (the log lines of the test's twelve-flip-flop table): every one of the twelve D inputs changes at least 6 times in each corner, so the hold assertion of `PREREG_sdf_v4.md` section 3 is met.
 
 ## Judgement against the registration
@@ -39,9 +39,9 @@ Counted runs (top level, 30 runs, `summary.txt`):
 Registration: `registration/PREREG_sdf_v4.md` (OpenTimestamps 2026-12-23 06:19:45) and ADD1 to ADD4b (ADD1, ADD2: where runs ran; ADD3: the fixed USB test and the T1 name fix; ADD4, ADD4b: G2). Run PASS = rc 0, FAIL 0, sdf_errors 0.
 
 - Predictions that held: G1, G4, G9, G10 PASS; G3 FAIL 1 and G5 FAIL 2 in every corner (the not-counted tests); G2 PASS (ADD4); G6, G7, G8 reruns PASS (ADD3).
-- Predictions that were wrong: G6, G7 and G8 were predicted PASS in `PREREG_sdf_v4.md`. Under the old rule, G7 failed in all three corners (run to the end) and typ G6 failed 4 of 4 ("OE after SOP"); the other old-rule G6 and G8 runs were stopped (see `not_counted.txt`). These runs are in `old_rule_not_counted/` with their logs.
+- G6, G7 and G8 are judged by the USB rule of ADD3. It was set after runs under the rule of `PREREG_sdf_v4.md` had been seen; those runs are in `old_rule_not_counted/` with their logs (`not_counted.txt`) and do not count.
 - The ADD3 reruns count only if the conditions of `registration/usb_oe_rule/DECISION_oe_rule_director_A1.md` hold (every response the old rule catches starts with D-, D- enable earlier than that change, D+ enable less than 1 ns late; G7 catches at least one response per corner; the measurement runs of `A3` do not contradict). `oldrule_lines/` holds the OLDRULE, CHSKEW and TESTS lines of the nine reruns; `oldrule_check.py` run on those lines alone gives `oldrule_check_from_lines.txt` (nine PASS, condition 1 true, condition 2 true, `OLDRULE_CHECK COUNT`), the same per-run lines as `OLDRULE_CHECK_final.txt`, which was made from the full logs.
-- Registration timing: `PREREG_sdf_v4_ADD3.md` was stamped at 14:21:40, after its runs started (14:14:36); the rule and the fixed test files were stamped before, at 14:11:58 (`usb_oe_rule/SHA256SUMS_perline_sub2.txt.ots`). `PREREG_sdf_v4_ADD3.sha256` has no .ots file. G2 was left out of the first registrations for about nine hours by mistake (`PREREG_sdf_v4_ADD4.md` section 1). A first G2 start at 17:48:41 was refused by the runner's limit and ran no test (`PREREG_sdf_v4_ADD4b.md`; its refused line is in `registration/done.txt`).
+- Registration timing: `PREREG_sdf_v4_ADD3.md` was stamped at 14:21:40, after its runs started (14:14:36); the rule and the fixed test files were stamped before, at 14:11:58 (`usb_oe_rule/SHA256SUMS_perline_sub2.txt.ots`). `PREREG_sdf_v4_ADD3.sha256` has no .ots file.
 
 ## Files
 

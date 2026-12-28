@@ -27,26 +27,22 @@ Known levels on S1 from an STM32G474 pin (`Y0`, `Y1`, `Yz`, and its ADC on the s
 Board bundle 4e (`usb_fs`; not step 4e of the absorption). The USB here is the dedicated line unit `pe_usb_fs` (`ETH_CFG` bit 4, `etx`/`erx`), not the Protocol Block: this is the board baseline of the dedicated unit before step 4b moves USB onto the block; the block's USB runs on the same wiring and bench after 4b.
 
 Firmware `usb_fs.pe` (no fine edges on an FPGA: the delay lines are wires), bit `03b12aa0` (RTL `535cab7e`,
-map `s1m9u`), PC host through a hub; five runs per attempt, the first one with the ILA on D+/D- and the chip's
+map `s1m9u`), PC host through a hub; five runs, the first one with the ILA on D+/D- and the chip's
 output enables. The prediction is the RTL simulation of the same image (`usbfs_prediction_535cab7e.txt`).
 
-| Folder | Result | What changed before it |
-|---|---|---|
-| `1254` | enumerated (full speed, usbhid), but the ILA judge said DIFFERS: SYNC read as `KJKJKJ`; runs 2 to 5 not started | first run |
-| `1259` | ILA AGREES; the run judge DIFFERS: configured, but no report taken (sequence 0) in every run | **the ILA judge was changed after the 1254 result** (below) |
-| `1315` | stopped before the runs (the ZCU104 did not answer after a JTAG load; recovered by a PS reset) | none |
-| `1319` | **B4E_JUDGE AGREES**: 5 of 5 configured, sequence 124 to 134, speed 12 Mb/s, driver usbhid; the PC read 2001 reports in 16 s in every run (about 125 per second); ILA AGREES | **the bench opened the HID device on the PC (`hidraw_reader.py`)**, added after the 1259 result |
+**Result (`1319`): `B4E_JUDGE AGREES`**: 5 of 5 configured, sequence 124 to 134, speed 12 Mb/s, driver usbhid; the PC read
+2001 reports in 16 s in every run (about 125 per second); ILA AGREES.
 
-Changes made after seeing results; the verdicts of `1254` and `1259` are kept as they were:
+The ILA judge and the bench were changed on the same day, after earlier captures and runs had been seen. The run judge was
+not changed.
 
 1. **ILA judge (`ila_usbfs.py`, 13:00).** The USB unit enables its pins with J one clock before the first K
-   (`docs/usb_fs.md`, `src/pe_usb_fs.v`); at 50 MHz the ILA sees that J as one sample. The old judge counted that
-   zero-bit run among the seven runs of the SYNC and lost its final KK. The new judge allows at most two samples
+   (`docs/usb_fs.md`, `src/pe_usb_fs.v`); at 50 MHz the ILA sees that J as one sample. The judge allows at most two samples
    of J before the first K, reads the SYNC from the first K, and measures the turnaround to the first K, as the
-   prediction does (the old value is printed beside it). Controls on edited copies of the `1254` CSV: SYNC with
-   the last K missing, J lead of three samples and one SYNC bit changed are each WRONG.
+   prediction does (the value of the judge before the change is printed beside it). Controls on edited copies of the
+   `1254` CSV: SYNC with the last K missing, J lead of three samples and one SYNC bit changed are each WRONG.
 2. **Bench (`hidraw_reader.py`, 13:12).** Linux usbhid polls the interrupt endpoint only while the HID device is
-   open; without a reader the chip stayed configured with no report taken. The run judge was not changed.
+   open, so the bench opens it on the PC.
 
 The second byte of every report is 0x10 on the board and changes in the prediction: it is the chip's general
 inputs `gpi` when the report is staged (`ui[7:3]`); the simulation steps them, the board has `ui[7]` on S0

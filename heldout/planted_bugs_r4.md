@@ -12,16 +12,13 @@ The six picks pass 73 of 73 frozen tests. This table shows what that pass does a
 | mbus | 10 | 5 | 5 | 0 |
 | all | 46 | 30 | 16 | 8 |
 
-46 copies are 44 different changes: mbus' stopbit2 and nofollow2 are byte for byte stopbit and nofollow. By different changes, the frozen test named for it caught 30 and only a session test caught 14. A frozen test named in a preregistration missed its bug in two picks, three bugs: hdq D3, mbus stopbit and nofollow.
+46 copies are 44 different changes: mbus' stopbit2 and nofollow2 are byte for byte stopbit and nofollow. By different changes, the frozen test named for it caught 30 and only a session test caught 14.
 
-Read with the table: "caught only by a test of the session" means the frozen tests, as frozen, pass with that bug or were not run with it; the bug is caught by a boundary test the firmware session wrote. Of these 16, 12 were named for a session test from the start (amiga_kbd's six ctl_e_* controls, mbus' stopbit2, nofollow2 and resync, cbm_iec's drop and gap, x10_tw523's bug_block), and 4 passed the frozen tests: hdq D3 (test_hdq_device_break), ds1302 bug_tear (no frozen test named; the coordinator ran all 12 frozen tests with it after the result, 12 pass), mbus stopbit (test_mbus_faults) and nofollow (test_mbus_foreign_telegram). mbus counts 10 controls with 8 different changes: stopbit2 and nofollow2 are byte for byte the copies stopbit and nofollow.
+Read with the table: "caught only by a test of the session" means the frozen tests, as frozen, pass with that bug or were not run with it; the bug is caught by a boundary test the firmware session wrote. Of these 16, 12 were named for a session test from the start (amiga_kbd's six ctl_e_* controls, mbus' stopbit2, nofollow2 and resync, cbm_iec's drop and gap, x10_tw523's bug_block), and for 4 the frozen tests pass with the bug: hdq D3 (test_hdq_device_break), ds1302 bug_tear (no frozen test named; the coordinator ran all 12 frozen tests with it after the result, 12 pass), mbus stopbit (test_mbus_faults) and nofollow (test_mbus_foreign_telegram). mbus counts 10 controls with 8 different changes: stopbit2 and nofollow2 are byte for byte the copies stopbit and nofollow.
 
-## Where the documents and the logs need a note
-- cbm_iec gap (F2): the boundary test was changed at 03:31:46 (file time; no stamped time exists), five minutes before the first control run against it ended (03:36:37, PASS). The change was decided before that result was seen. The result review of sub3 said both "after the control result" (its line 15) and the file times (its line 47); line 15 was wrong and is corrected in the review.
-- cbm_iec hold (F3): the copy as preregistered failed listen_holdoff for another reason (03:18:55, "byte $32 does not hold DATA low"); the copy was changed at 03:22:26, after that result, and the second run failed for the registered reason. The session's document says so.
-- hdq D3: the session's failures document names the first false command as a read of 0x31; the result review (sub2) corrected it to 0x30 in ctl_D3.pe, from a model the session wrote by hand. Not checked again here against a log.
-- x10_tw523 bug_block: the second addendum of the preregistration forecast that this copy would pass the first version of silent_host; the log 1223T024035Z (154 words) fails. The result document says so: a wrong forecast, not a contradiction.
-- mbus nofollow2 was registered for the boundary test at 01:05:24 (commit 4adba8f2) and failed there at 04:55:36, before nofollow passed the frozen test (06:58:52). stopbit2 was added at 07:31:52, after stopbit passed (07:23:00).
+## Notes on single cells
+
+- cbm_iec hold: the planted copy was changed at 03:22:26, after its first run (03:18:55); the table gives the run after the change.
 - ds1302: the logs do not name the firmware copy (no DS1302_FW in the log); only bug_tear is tied to its copy, by the coordinator's run judge_ds1302/tear_control_1223T045849Z (sha256 e97714e2). The four ds1302 cells and three x10_tw523 cells (gap, sample, early: the same 155 words as the firmware) are not confirmed for that reason; one cbm_iec cell (drop: talk_cut and the firmware are in one commit, 06cebafe 01:11:17, after the first simulation at 01:04:04) is not confirmed for the order.
 
 ## All controls

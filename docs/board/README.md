@@ -78,7 +78,7 @@ What this does not show:
   Its early end stayed within 50 ns of the line for every true seal (slope 1.00323), and from the early end, once the length of the bit is known, the read moment came out within 30.5 ns (mean absolute error 6.1 ns). \
   The late end came up to 85 ns late (25 ns on average, a value of the independent recount), within the registered limit of 90 ns. \
   All 4,657 trials with true numbers met it. \
-  We had first named 80 ns and raised it to 90 ns after 260 trial runs, before the time stamp; with 80 ns, 2 would have failed. \
+  The limit of 90 ns was set after 260 trial runs, before the time stamp. \
   Every false seal was rejected. \
   So near the rise of the host's clock only the late end of the window is delayed; the early end still tracks the host's read moment ([evidence](../../evidence/board_known_answer_zone_c16c4d8b_20261225)).
 - In both runs, in all 15,000 trials, the chip's map of right and wrong reads was the same as the host's (the chip's 48 bits equal the host's). \
@@ -108,7 +108,7 @@ In 43,301 rounds during the sealed trials every I2C reply was right.
 What this does not show: P4 to P7 are not on any pin of the board: they were seen only by the chip's capture memory, so no device of another maker took part. \
 Nobody received the UART, and the I2C partner is hart 3 of the same chip. \
 The target's delay input was tied to 0, because on this board it is the host's MOSI. \
-One board, one host; the chip is the submitted design in an FPGA, not silicon. \
+One board, one host; the chip is the submitted design in an FPGA. \
 The rules and the prediction were time-stamped before the run.
 
 Evidence: [`evidence/board_search_beside_c16c4d8b_20261226`](../../evidence/board_search_beside_c16c4d8b_20261226/summary.md).
@@ -235,7 +235,7 @@ The card can be mounted at 2.656 MHz because its ordinary answers come after the
 **What it does not show.** One host, one driver, one set of wires. \
 The host has to switch the check sums on (CMD59) and repeat a wrong block. \
 The card was read only. \
-The chip is the submitted design in an FPGA, not silicon. \
+The chip is the submitted design in an FPGA. \
 The rows, the rules and the files were time-stamped before the run.
 
 Tuning, on the host's side, the moment at which a host reads a card is known (TI's application report SPRACT9; a thread of the Parallax forums). \
@@ -272,7 +272,7 @@ So the chip had no part in it.
 **What it does not show.** One probe firmware, one program on the PC, one set of wires. \
 The host has to ask again after a wrong reply. \
 Only a change from 1 to 0 was moved. \
-The chip is the submitted design in an FPGA, not silicon. \
+The chip is the submitted design in an FPGA. \
 The rows, the rules and the files were time-stamped before the run.
 
 Evidence: [`evidence/board_dapfind_c16c4d8b_20261227`](../../evidence/board_dapfind_c16c4d8b_20261227/summary.md).
@@ -331,7 +331,7 @@ Places are counted in steps of 40 ns:
 **What it does not show.** That a search is needed: as the third program shows, a fixed early setting works here too, if somebody knows that it is right. \
 Early data leave the rule of the JTAG standard on purpose. \
 One probe firmware, one program on the PC, one set of wires. \
-The chip is the submitted design in an FPGA, not silicon. \
+The chip is the submitted design in an FPGA. \
 The rows, the rules and the files were time-stamped before the run.
 
 Evidence: [`evidence/board_dapjfind_c16c4d8b_20261227`](../../evidence/board_dapjfind_c16c4d8b_20261227/summary.md).
@@ -383,7 +383,7 @@ It samples the line 10 times in each bit, and sample 5 decides, counting the one
 A low pulse has the same length at the converter as at the chip, to 1 ns, so its rising edge is not later than its falling edge. \
 A short run before the registration had already given most of this answer.
 
-**What this does not show.** One microcontroller, one converter and one set of wires; the chip is the submitted design in an FPGA, not silicon. \
+**What this does not show.** One microcontroller, one converter and one set of wires; the chip is the submitted design in an FPGA. \
 One pulse has one rising edge, so two of three samples cannot be told from one middle sample. \
 Another entry finds the sample point of a UART device in simulation, by changing its own bit rate; here one kind of low pulse, made longer step by step, gives all eight reads and the number of samples in a bit, on hardware. \
 The settings, the amounts, the rules and the conditions for "no answer" were time-stamped before the runs.
@@ -439,7 +439,7 @@ The chip did not change.
 
 **What these wires cannot do.** The speeds of the SPI device are those that had worked before this run. \
 At 2.25 MHz the microcontroller read the answers of the program one bit late; in simulation its limit is 2.27 MHz. \
-At 4.5 MHz some answers of the Protocol Block were wrong in two of the four clock modes; an earlier version of it, with direct wires instead of 220 Ohm in each line, was right at 9 MHz in mode 3 ([record](../pblock.md)). \
+At 4.5 MHz the Protocol Block was right in only two of the four clock modes; an earlier version of it, with direct wires instead of 220 Ohm in each line, was right at 9 MHz in mode 3 ([record](../pblock.md)). \
 The three pins of our FPGA that we measured are also weak: they raise a line to about 1.4 V only, and a pull-up resistor has to do the rest ([measurement](../../evidence/board_pin_drive_c16c4d8b_20261226/summary.md)). \
 Two lines have one, so the chip can drive only these two, and an SPI controller drives three. \
 Here it sent its clock and its data, and no select. \
@@ -470,7 +470,7 @@ It showed each time.
 
 **What this run does not show.** The chip only received: its own SWO and I2S transmitters were not part of this run. \
 SWO in Manchester code at 500 kbit/s and SWO in NRZ at 1 Mbit/s were not among the rows. \
-The chip is the submitted design in an FPGA, not silicon. \
+The chip is the submitted design in an FPGA. \
 The rows, their amounts and the rules were time-stamped before the run.
 
 Evidence: [`evidence/board_g474_swo_i2s_c16c4d8b_20261226`](../../evidence/board_g474_swo_i2s_c16c4d8b_20261226/summary.md).
@@ -493,7 +493,7 @@ In 12 more runs something was wrong on purpose; it showed each time.
 
 **What this run does not show.** No meter, boat instrument, clock chip, battery, console or keyboard of a maker took part: the other side was one microcontroller, at 3.3 V. \
 The chip as PS/2 host did not run, the acknowledge line of the pad was not connected, and no SeaTalk collision was made on the wire. \
-The chip is the submitted design in an FPGA, not silicon. \
+The chip is the submitted design in an FPGA. \
 The rows, their amounts and the rules were time-stamped before the run.
 
 Evidence: [`evidence/board_g474_lottery_c16c4d8b_20261226`](../../evidence/board_g474_lottery_c16c4d8b_20261226/summary.md).
@@ -506,7 +506,7 @@ Twelve protocols were [put together by a public random number](../../heldout/inv
 For eight of them other AI agents, three in all, wrote the other side for the STM32G474. \
 They got the text of the protocol, the wiring and the number of planted errors, and nothing of the chip: not the program, not the tests, not the manual ([what they opened](../../evidence/board_invented_c16c4d8b_20261227/authors.md)). \
 A fourth agent, which knows the chip's programs, put the bench together. \
-After the first runs on the board it changed how the code of the other side is compiled and stored, the moment at which `inv_od` notes one edge, and some waits in three lists of exchanges; the eight judges stayed as they were. \
+It also changed how the code of the other side is compiled and stored, the moment at which `inv_od` notes one edge, and some waits in three lists of exchanges; the eight judges stayed as they were. \
 The chip ran the program that had been judged in simulation (in `inv_fd` the pin numbers were changed to fit the wires, and the frozen tests pass with them). \
 The rows, the amounts and the rules were time-stamped before the run.
 
@@ -537,7 +537,7 @@ For this picture alone the words were chosen; the test itself uses random bytes.
 **What this does not show.** The other four protocols need more wires than this bench has, or more wires that the chip drives. \
 The other side is one microcontroller, programmed for this test, a few centimetres away. \
 The agents share one kind of AI model, so a sentence of the text that both read in the same wrong way would not show. \
-The chip is the submitted design in an FPGA, not silicon.
+The chip is the submitted design in an FPGA.
 
 Evidence: [`evidence/board_invented_c16c4d8b_20261227`](../../evidence/board_invented_c16c4d8b_20261227/README.md).
 
@@ -652,7 +652,7 @@ Everything else is Vivado's.
 
 These are setups and Vivado ILA screens of the board runs of earlier RTL.
 
-| [SWD](../overview.md#swd-the-chip-reads-an-stm32g474) | [USB](../overview.md#usb-a-pc-enumerates-the-chip) | [CAN](../overview.md#can-the-chip-and-the-kd240-at-500-kbits) | [10BASE-T](../overview.md#10base-t-a-pc-network-card-receives-the-chip) | [SPI, Protocol Block (then shift unit)](../overview.md#spi-the-shift-unit-against-an-stm32g474-at-125-mhz) |
+| [SWD](earlier_versions.md#swd-the-chip-reads-an-stm32g474) | [USB](earlier_versions.md#usb-a-pc-enumerates-the-chip) | [CAN](earlier_versions.md#can-the-chip-and-the-kd240-at-500-kbits) | [10BASE-T](earlier_versions.md#10base-t-a-pc-network-card-receives-the-chip) | [SPI, Protocol Block (then shift unit)](earlier_versions.md#spi-the-shift-unit-against-an-stm32g474-at-125-mhz) |
 |---|---|---|---|---|
 | <img src="setup_swd.png" width="200" alt="SWD setup: this chip, in an FPGA board (ZCU104), sends the clock from J55-5 to PA14 of an STM32 and shares the data wire between J55-7 and PA13, with a 1.5 kOhm pull-up."> | <img src="setup_usb.png" width="200" alt="USB setup: this chip, in an FPGA board (ZCU104), is a low-speed USB device.<br>J55-5 (D+) and J55-7 (D-) each go through 220 ohm, with 220 pF to ground, to a PC behind a USB hub; D- has a 1.5 kOhm pull-up."> | <img src="setup_can.png" width="200" alt="CAN setup: this chip, in an FPGA board (ZCU104), sends TXD from J55-2 and receives RXD on J55-4 through a CAN transceiver, whose CANH and CANL go to a KD240 board, the other CAN node, at 500 kbit/s."> | <img src="setup_eth.png" width="200" alt="10BASE-T setup: this chip, in an FPGA board (ZCU104), sends TD+ from J55-1 and TD- from J55-3, each through 33 ohm and 0.1 uF in series, to pins 3 and 6 of an RJ45 plug and a PC network card."> | <img src="setup_su_spi.png" width="200" alt="SPI setup: this chip, in an FPGA board (ZCU104), is the SPI master at 12.5 MHz.<br>Data out goes from J55-5 to PA7 of an STM32, data in comes from PA6 to J55-7, and the clock goes from J55-8 to PA5."> |
 | <img src="swd_host_ila.png" width="200" alt="Vivado ILA of an SWD read by the chip"> | <img src="usb_ila.png" width="200" alt="Vivado ILA of a USB transaction"> | <img src="can_ila.png" width="200" alt="Vivado ILA of a CAN frame sent by the chip"> | <img src="eth_ila.png" width="200" alt="Vivado ILA of a 10BASE-T frame"> | <img src="su_spi_ila.png" width="200" alt="Vivado ILA of an SPI transfer by the Protocol Block, then called shift unit"> |

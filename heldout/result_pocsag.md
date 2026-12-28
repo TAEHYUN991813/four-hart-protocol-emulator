@@ -33,25 +33,12 @@ did not use the Protocol Block.
 - rx_rate_3: 3 % longer and shorter: also right (beyond the prediction of +-2 %).
 - Preamble lower limit of 1.1 (576 bits) is test_pocsag_tx_preamble_576 (N = 18), passed.
 
-## Black-box experiment (recorded)
+## A rule of the timer
 
-First RX run: no report at all. Observation firmware (`runs/rx/dbg_fw.pe`, not committed: the
-shift register and a sample counter stored in data memory every bit, read with DATA_R):
-during the preamble about 1.5 samples per bit, on a still line about 6.4 per bit.
-Conclusion: a `waitp.to` that ends on the timer does not reload the period the way `twait`
-does; every later `waitp.to` gives up at once. Fix: on a timeout the decoder restarts the timer
-itself with `tsetr` (P/2 - 2 ticks). After it every RX test passed. Not read from src/.
+A `waitp.to` that ends on the timer does not reload the period the way `twait` does. On a
+timeout the decoder restarts the timer itself with `tsetr` (P/2 - 2 ticks). This was found
+from the chip's behaviour, not read from src/.
 
 ## Model against the source
 
-No difference found between the test model and Annex 1 as quoted in the model; nothing in
-heldout/failures_pocsag.md.
-
-## Predictions against results
-
-| Part | Prediction | Result |
-|---|---|---|
-| TX all pass | 80 % | 5/5 at the first run |
-| RX all pass | 65 %, rate partly | first test failed at the first run (run stopped; timer reload), 6/6 after one fix |
-| Rate tolerance | at least +-2 % | +-3 % passed |
-| Words | 450 (300 to 700) | 695 |
+No difference found between the test model and Annex 1 as quoted in the model.

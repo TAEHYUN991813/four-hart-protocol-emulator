@@ -68,7 +68,7 @@ The SD card and CAN need no such program: their hosts ask again when something w
   All five pass all their tests in simulation; each program sets up a Protocol Block. \
   The tests noticed 14 of 15 mistakes planted in the programs ([all five](../heldout/invented_fast/README.md)).
 
-- A real CAN controller showed that our CAN program always gave way on a full bus. \
+- On a bus that is never quiet our CAN program sends only when the other side pauses. \
   A changed copy of the program competes for the bus, with no change to the chip ([can.md](can.md#a-node-that-starts-first-2026-12-26)).
 
 More: [flexibility.md](flexibility.md).
@@ -112,7 +112,7 @@ More: [flexibility.md](flexibility.md).
   For 94 of them an outside decoder read from the outputs what the test expects. \
   For the other 36, no edge of the outputs was more than one clock off the simulation ([evidence](../evidence/board_v4_8ead8296_20261223/summary.md)).
 - Of 50 more tests, 45 gave the simulated outputs in two runs. \
-  In the other 5 both sides drive one pin at once, which this replay cannot show ([first set](../evidence/board_rest1_8ead8296_20261225/README.md), [second](../evidence/board_rest2_8ead8296_20261225/README.md), [third](../evidence/board_rest3_8ead8296_20261226/README.md)).
+  In the other 5 both sides drive one pin at once, which this replay cannot show ([35 tests](../evidence/board_rest2_8ead8296_20261225/README.md), [10 more](../evidence/board_rest3_8ead8296_20261226/README.md)).
 - Of the 130 tests of the 12 protocols that did not exist, 121 gave the simulated outputs in two runs. \
   The other 9, of `inv_cb`, `inv_dp`, `inv_w1` and `inv_w2`, were not replayed: their recordings are too long for the replayer ([evidence](../evidence/board_invented_8ead8296_20261227/README.md), [with `inv_w2`](../evidence/board_fast_second_8ead8296_20261227/README.md)).
 - Of the 46 tests of the five faster ones, 39 gave the simulated outputs in two runs ([evidence](../evidence/board_fast_second_8ead8296_20261227/README.md)). \

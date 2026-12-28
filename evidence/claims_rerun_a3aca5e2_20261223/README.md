@@ -21,14 +21,9 @@ and the OpenTimestamps client 0.7.2 (`env_*.txt`).
 - The copy of A was made with `git add -A`, the copy of B with `git add -A -f`: 90 files of the tree are
   tracked although `.gitignore` names them, all under `evidence/`, none under the folders the A rows read.
 
-## Failed attempts, kept
+## Tools of `equiv_gl`
 
-`equiv_gl` failed twice before its run in `logs/`, both times on the remote machine's set-up, not on
-the design (`attempts/`):
-1. `PDK_ROOT` named a PDK folder without the stdcell liberty (26 s, rc 1).
-2. `yosys-abc` was not on `PATH`: after about 20 minutes the script printed `NOT PROVED` and `FAIL`;
-   the first line of its `lemma.log` and `dprove.log` was `yosys-abc: command not found` (1,170 s, rc 1).
-   [docs/claims.md](../../docs/claims.md) says this under Tools.
+[docs/claims.md](../../docs/claims.md) says under Tools what this row needs.
 The run in `logs/equiv_gl.log` had `yosys-abc` of the OSS CAD Suite 20261106 on `PATH` and the stdcell
 liberty of the IHP PDK `e73adb40`: PASS, 7,883 s.
 

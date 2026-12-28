@@ -290,32 +290,25 @@ Rerun of the whole module on commit `b4edcc2` (2026-11-11 22:37, Icarus Verilog 
 
 ## spi_master.pe: the period is set per byte
 
-Until 2026-11-13 `spi_master.pe` ran `tset HALF` once, before its first wait for the host. \
-Every wait for a host byte (`rxb`) then lay inside a running period, so the first `twait` after it found the period over: it ended at once and set the late flag. \
-The clock was not wrong, but the first bit of such a byte was on MOSI for only 2 ticks before SCK rose instead of `HALF - 2`. \
-The bring-up sequence left the late-flag check out of its `spi` step for that reason. \
-The static deadline check reported it ([petime.md](petime.md)).
-
-Now `tset HALF` stands after the `rxb` of each byte, just before the first bit is shifted out (the same 20 words; the `tset` moved from word 3 to word 8). \
+`spi_master.pe` sets its period for every byte: `tset HALF` stands after the `rxb` of each byte, just before the first bit is shifted out (20 words). \
+So a wait for a host byte does not run into a period, the late flag stays clear, and the first bit of every byte is on MOSI for `HALF - 2` ticks before SCK rises. \
 `tools/petime.py` gives `PASS` with a margin of 6 ticks at `HALF` 10, and `HALF` 4 is the smallest value that passes.
 
-| Measured at `HALF` = 10 (20 clocks) | Before | After |
-|---|---|---|
-| MOSI valid before SCK rises, first bit of a byte the hart waited for (`test_spi_master`) | 4 clocks | 20 clocks |
-| MOSI valid before SCK rises, other bits | 16 clocks | 16 clocks |
-| SCK high | 20 clocks | 20 clocks |
-| SCK low between two bytes of a transfer, next byte already in the FIFO | 20 clocks | 36 clocks |
-| Late flag after a transfer the hart waited for | 1 | 0 |
+| Measured at `HALF` = 10 (20 clocks) | Value |
+|---|---|
+| MOSI valid before SCK rises, first bit of a byte the hart waited for (`test_spi_master`) | 20 clocks |
+| MOSI valid before SCK rises, other bits | 16 clocks |
+| SCK high | 20 clocks |
+| SCK low between two bytes of a transfer, next byte already in the FIFO | 36 clocks |
+| Late flag after a transfer the hart waited for | 0 |
 
-The price is the fourth row: between bytes SCK stays low for `HALF` + 8 ticks, because the period restarts after the byte has been fetched. \
-Inside a byte nothing changed. \
-For bytes that follow each other without a wait for the host, a byte now takes 336 clocks instead of 320 at `HALF` 10 (8 highs and 7 lows of 20 clocks and the 36 between bytes): 148.8 kbyte/s, 1.19 Mbit/s, where it was 156.25 kbyte/s, 1.25 Mbit/s; SCK inside a byte is 1.25 MHz as before. \
-The 3.125 MHz of the first screen and the throughput table above are those of `spi_master_gen.pe`, which already restarted its period for every byte and has not changed.
+Between bytes SCK stays low for `HALF` + 8 ticks, because the period restarts after the byte has been fetched. \
+For bytes that follow each other without a wait for the host, a byte takes 336 clocks at `HALF` 10 (8 highs and 7 lows of 20 clocks and the 36 between bytes): 148.8 kbyte/s, 1.19 Mbit/s; SCK inside a byte is 1.25 MHz. \
+The 3.125 MHz of the first screen and the throughput table above are those of `spi_master_gen.pe`, which also restarts its period for every byte.
 
-`test_spi_master` in `test/test.py` now records every SCK and MOSI edge and asserts SCK high = 20 clocks, SCK low at least 20, every MOSI change at least 16 clocks before the next SCK rise, and late flags 0. \
-On the firmware as it was it failed with `MOSI changes [16, 16, 16, 16, 4, 16, 16, 16] clocks before the next SCK rise`. \
-Rerun after the change (2026-11-13, RTL of `92b38df`, Icarus Verilog 11.0, cocotb 2.0.1), every module that loads this file: `test` TESTS=19 PASS=19, `test_symmetry` 11 of 11, `test_thirdparty` 14 of 14 (cocotbext-spi as the device), `test_petime` 7 of 7, `test_host_bringup` 6 of 6 with the late-flag check back in the `spi` step ([bringup.md](bringup.md)). \
-The FPGA self test (`fpga/gen_script.py`, section 3) assembles this file at build time: in the FPGA system simulation (`fpga/sim/tb_fpga.v`, Icarus) the whole script passes twice with the new file (`pass=2 fail=0`); no board bit was built with it.
+`test_spi_master` in `test/test.py` records every SCK and MOSI edge and asserts SCK high = 20 clocks, SCK low at least 20, every MOSI change at least 16 clocks before the next SCK rise, and late flags 0. \
+Run of 2026-11-13 (RTL of `92b38df`, Icarus Verilog 11.0, cocotb 2.0.1), every module that loads this file: `test` TESTS=19 PASS=19, `test_symmetry` 11 of 11, `test_thirdparty` 14 of 14 (cocotbext-spi as the device), `test_petime` 7 of 7, `test_host_bringup` 6 of 6 with the late-flag check in the `spi` step ([bringup.md](bringup.md)). \
+The FPGA self test (`fpga/gen_script.py`, section 3) assembles this file at build time: in the FPGA system simulation (`fpga/sim/tb_fpga.v`, Icarus) the whole script passes twice with this file (`pass=2 fail=0`); no board bit was built with it.
 
 ## Gate level
 

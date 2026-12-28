@@ -23,7 +23,7 @@ Verdict: **PASS**: 478 of 478 controls run were caught.
 | controls_tickgen.sh | 9 | 9 |
 
 - `controls.tsv`: one line per control (result, tests that failed, machine, start, seconds). `logs.tar.xz`: the make and cocotb output of each control.
-- 2 controls (`gap_qi_short_preamble_counted`, `gap_qi_stop_as_parity`) reached the time limit of their script on a slow PC. cocotb writes a failed test when it is stopped from outside, so the script printed them as caught although no check had failed. Those two results do not count: both were run again on a faster PC, `controls.tsv` has the second run, and the first logs are kept as `*.first_run_cut_off.log`. Since commit `69b0d820` the scripts print `TIME_LIMIT` for such a run and fail.
+- A run that reaches the time limit of its script does not count, because cocotb writes a failed test when it is stopped from outside. For 2 controls (`gap_qi_short_preamble_counted`, `gap_qi_stop_as_parity`) `controls.tsv` therefore has the run on a faster PC; the logs of the runs on a slow PC are kept as `*.first_run_cut_off.log`. Since commit `69b0d820` the scripts print `TIME_LIMIT` for such a run and fail.
 - `controls_beacon.sh` is an offline check of a stored drand value, not a simulation, and is not in this table.
 
 ## Which version

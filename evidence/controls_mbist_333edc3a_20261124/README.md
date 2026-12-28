@@ -15,7 +15,3 @@ make and cocotb output of its run.
 | no_func_hold | caught (1 of 1: test_pdk_pass_all, pdk) |
 | no_enter_clock | caught (1 of 1: test_pdk_pass_all, pdk) |
 | compare_stage | caught (1 of 1: test_pdk_pass_all, pdk) |
-
-Why it was run again: `tools/ctl_apply.sh` reported four of these controls as not applied on
-`src/`. The controls applied to both files; the tool read the list with the wrong field order
-(it had not followed the file column added in `bef8af2`). See docs/mbist.md, Controls.

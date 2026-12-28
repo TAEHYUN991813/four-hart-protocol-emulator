@@ -1,6 +1,6 @@
 # Bounds the documents state, asserted by their tests (v4, src/ 8c316b21)
 
-Ten tests did not assert a bound that a document states as a limit of the chip (nine printed it, the SpaceWire test did not measure it); they now assert it. Each changed test ran once, apart from the 189-run regression (which used the test files of a637e2c4), on a copy of the v4 tree with the changed file: the SPI device test on 2026-12-23 18:52, the other nine from 19:3x to 20:01, one test function each (`COCOTB_TEST_FILTER`; the other tests of the module are skipped by the filter, `summary.tsv`).
+Ten tests assert a bound that a document states as a limit of the chip. Each was changed for this and ran once, apart from the 189-run regression (which used the test files of a637e2c4), on a copy of the v4 tree with the changed file: the SPI device test on 2026-12-23 18:52, the other nine from 19:3x to 20:01, one test function each (`COCOTB_TEST_FILTER`; the other tests of the module are skipped by the filter, `summary.tsv`).
 
 | Test | Document | Asserted now | Value of this run |
 |---|---|---|---|
@@ -15,4 +15,4 @@ Ten tests did not assert a bound that a document states as a limit of the chip (
 | `test_pic_target_session` | docs/picicsp.md | read data at most 20 clocks after an ICSPCLK rise | 20 |
 | `test_spw_pb_rx_rate` | docs/spacewire.md | the receive FIFO at most 8 entries for a node that keeps the credit rules at 25 Mbit/s (a FIFO watch added to that case) | 8 (2 at 12.5 Mbit/s) |
 
-Machines: taehyun and linux-mini, Icarus Verilog 11.0, cocotb 2.0.1, nice 19. `first_attempt/test_i2c_taehyun_no_spec.log` is a first try whose copy of the tree lacked `spec/`: the module stopped at import, no test ran.
+Machines: taehyun and linux-mini, Icarus Verilog 11.0, cocotb 2.0.1, nice 19.

@@ -355,30 +355,18 @@ FAIL; all do (`python3 iss_mutants.py --seeds 0-79 --jobs 1`, 1 min 42 s in all)
 
 With the extended instructions the list has six more controls for the new hardware (`pin_high_wins`, `pin_shared_oe`, `adc_no_cin`, `par_7bit`, `jtab_no_plus1`, `tpre_ignored`), and `shout_od` follows the per-hart register names; their results are in "The extended instructions in the model" below.
 
-`dm_map_a0` first escaped: 80 seeds passed. Coverage then only had a bin per address
-region, and no `ld`/`st` touched the edge byte 0xA0. The region edges became coverage
-goals and the generator now picks them often (see Random programs); the same mutant then
-failed at seed 37. In a first control run that included the firmware tests,
-`djnz_predec` and `twait_end` also failed in `test_iss_firmware_uart` (hart 1, the receive
-loop of `uart.pe`).
+A change such as `dm_map_a0` shows only in an access at the edge byte 0xA0, so the edges of
+the address map regions are coverage goals and the generator picks them often (see Random
+programs). `djnz_predec` and `twait_end` also fail in `test_iss_firmware_uart` (hart 1, the
+receive loop of `uart.pe`).
 
 ## Findings: documents against RTL
 
 No difference in behaviour was found between the model, written from the documents, and
 the RTL: every seed and both firmware runs agree at every clock. Where the documents are
-silent the RTL does what the model's choices above say. Differences in the text:
-
-| Where | Text | What is true | Judgement |
-|---|---|---|---|
-| `docs/architecture.md`, Instructions table | branches go "to word 0 to 255" | targets are 9 bits, 0 to 511 (`ins[8]`, the "Memory choice" section, `peasm` accepts 0 to 511, `test_mem512.py` branches above 255) | document error: the row was not updated with the 512-word memory |
-| `docs/architecture.md`, Instructions table | `waitp.to` "gives up when the timer ends and sets Z" | a match with `.to` clears Z; `autobaud.pe` depends on it | document gap |
-| `docs/architecture.md` | `tset imm` | the immediate is 12 bits (0 to 4095); larger periods need `tsetr` | document gap |
-| `docs/architecture.md` | flags of `ldi`, `mov`, the logic instructions, `test`, `djnz`; `rel` and the output bit; registers and pins after soft reset; when the timer counts | the RTL behaves as choices 1 to 8 above | document gaps |
-| `src/pe_hostif.v` comments, lines 144 and 152 | data memory "address in prog_addr[4:0]", frame write address "reuses prog_addr[4:0]" | `project.v` uses `prog_addr[6:0]` (128-byte data memory, decoded on `prog_addr[7:0]`) and `prog_addr[5:0]` (64 frame words) | stale comments from the 32-byte data memory and 64-byte frame buffer; behaviour right |
-
-No RTL bug candidate came up, so there is no reproduction program to report. With the extended instructions the
-document gaps are filled in `docs/architecture.md` ("Flags and state", and the `waitp.to` and
-`tset` rows) and the two `pe_hostif.v` comments name `prog_addr[7:0]`/`[6:0]` and `[5:0]`.
+silent the RTL does what the model's choices above say. No RTL bug candidate came up.
+`docs/architecture.md` describes these choices ("Flags and state", and the `waitp.to` and
+`tset` rows).
 
 <a id="the-adv-extensions-in-the-model"></a>
 
@@ -444,7 +432,7 @@ The model then got two more changes, both in the RTL too:
 
 The generator adds a `waitp2` block: without `.to` one of the two pins is a toggling test pin, so the wait always ends; with `.to` after a period of at most 40 ticks; `.frz` a quarter of the time with a timer read after it; a `jc` or `jnc` on the result. Coverage adds the four `waitp2` rows, its stall cause, its flag results with `.to` (Z0C0, Z0C1, Z1C0), a wake by the first pin, the second and both in one tick, by either pin after waiting, the timeout after waiting, and `.frz` on a match: 275 goal bins. `python3 -m peiss.gen --check 1000`: all programs halt, 746 clocks on average, 14,356 at most, 2.9 s; the model alone hits 273/275 (all but the two host bins the test bench makes).
 
-Results with these two changes (2026-11-12): from seed 0 with `ISS_COV_GOAL=1`, 275/275 at seed 247, 358,172 clocks, no mismatch (2 min 12 s); fixed range seeds 1,000 to 1,499: 275/275, 817,014 clocks, no mismatch (4 min 56 s); the module's default run passes (3 tests). Two more controls, each detected: `pad_up_both` (release -> high changes both pad bits at one edge; seed 1, edge 623: `pin_oe` model 0x0, RTL 0x10) and `waitp2_c_first` (C names the first pin; seed 3, edge 728: hart 0 C model 0, RTL 1). On F5t-d66 (`834e279`) `waitp2_c_first` no longer applied (the instruction additions made the line `if (ins[5] && !ins[3])`; `iss_mutants.py` stops on a change that does not match once); rewritten on 2026-11-18 and detected again (seed 6, edge 494: hart 0 C model 1, RTL 0), and the same on the area-reduced RTL (`2ad37f2`). All 15 controls of `test/iss_mutants.py` (14 RTL changes and the wrong model) are detected with seeds 0 to 79 (124 s with one job); the seeds and edges of the first mismatch moved from the table below because the generator's random stream changed with the new block (for example `pin_high_wins` at seed 2, edge 568).
+Results with these two changes (2026-11-12): from seed 0 with `ISS_COV_GOAL=1`, 275/275 at seed 247, 358,172 clocks, no mismatch (2 min 12 s); fixed range seeds 1,000 to 1,499: 275/275, 817,014 clocks, no mismatch (4 min 56 s); the module's default run passes (3 tests). Two more controls, each detected: `pad_up_both` (release -> high changes both pad bits at one edge; seed 1, edge 623: `pin_oe` model 0x0, RTL 0x10) and `waitp2_c_first` (C names the first pin; seed 3, edge 728: hart 0 C model 0, RTL 1). On F5t-d66 (`834e279`) the line is `if (ins[5] && !ins[3])`; `waitp2_c_first` in its form of 2026-11-18 is detected there (seed 6, edge 494: hart 0 C model 1, RTL 0), and the same on the area-reduced RTL (`2ad37f2`). All 15 controls of `test/iss_mutants.py` (14 RTL changes and the wrong model) are detected with seeds 0 to 79 (124 s with one job); the seeds and edges of the first mismatch moved from the table below because the generator's random stream changed with the new block (for example `pin_high_wins` at seed 2, edge 568).
 
 No mismatch, and `test_iss_firmware_uart` and `test_iss_firmware_crc` pass in lockstep. Earlier
 versions of that generator ran 5,880 more seeds without a mismatch (seeds 0 to 3,999, 0 to

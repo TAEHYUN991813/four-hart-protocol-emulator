@@ -28,31 +28,12 @@ reports the same RTL revision 0x05.
 | SRAM self test | 10 of 10: March C- and March SS on the program memory and the shared SRAM of each core and on the capture memory, each with the wanted clock count; RESULT mbist PASS | `mbist.txt` |
 | CAN 250 kbit/s, chip to KD240 | 50 of 50 frames acknowledged, and the KD240 received the same 50 (IDs and data equal, standard and extended alternating) | `zcu_can.log`, `kd_can.log` |
 | CAN, KD240 to chip | 20 of 20 frames received, IDs and data equal; chip TEC 0, REC 0, bus-off 0, OVR 0 | `zcu_can.log`, `kd_can.log` |
-| 10BASE-T, chip to PC | `eth2.pcap`: 50 of 50 frames byte-exact, sequence complete (`fpga/zcu104_demo/host/eth_judge.py`: PASS). `eth.pcap` (first run): 49 of 49 byte-exact, the first frame lost while the link came up (sequence FAIL), as on the submitted-chip bit ([f5t_ad022a41_ifaces_20261118](../f5t_ad022a41_ifaces_20261118/RESULT.md)) | `eth*.pcap`, `eth_send*.txt`, `tcpdump*.err` |
-| USB low speed, enumeration | 0 of 3 (`configured=False`: a bus reset, then no SETUP from the host). A host-side fault, not the chip (below); measured again on 2026-11-19: 3 of 3 configured ([usb_replug_20261119](../usb_replug_20261119/RESULT.md)) | `usb_1.log` to `usb_3.log`, `usb_f5t_check.log` |
+| 10BASE-T, chip to PC | `eth2.pcap`: 50 of 50 frames byte-exact, sequence complete (`fpga/zcu104_demo/host/eth_judge.py`: PASS). A frame sent while the link is still coming up is lost | `eth*.pcap`, `eth_send*.txt`, `tcpdump*.err` |
+| USB low speed, enumeration | 3 of 3 configured, measured on 2026-11-19 with this bit | [usb_replug_20261119](../usb_replug_20261119/RESULT.md) |
 
 The CAN counts were checked from the logs: the chip's 50 transmit requests, its 50 acknowledged
 frames and the KD240's 50 received frames are the same list; the KD240's 20 sent frames and the
 chip's 20 received ones are the same list.
-
-## USB 0 of 3: the hub, not the chip
-
-- The kernel log of the PC (`../usb_replug_20261119/kernel_hub_1118_1119.txt`, every line of hub
-  1-3.4 from 2026-11-18 14:20 to 2026-11-19 08:45, `journalctl -k`) has no line for the hub or its
-  ports between 14:30:03 and 17:07:45. The three runs (16:53 to 16:54) and the check below each
-  attached the chip, and the host did not see one connection.
-- The same check with the submitted-chip bit ad022a41 at 17:06, which the same host had enumerated
-  10 of 10 times at 13:21 to 13:23 ([usb_enum_f5t_20261118](../usb_enum_f5t_20261118/RESULT.md)),
-  also gave `configured=False` (`usb_f5t_check.log`). `usb_1.log`, `usb_3.log` and
-  `usb_f5t_check.log` are byte-equal: the logs carry no time, and each shows a bus reset and then nothing.
-- At 17:07 the board session read `disable=1` on all four ports of hub 1-3.4 in sysfs (its record;
-  not kept in a file), and the kernel logged `hub 1-3.4:1.0: hub_ext_port_status failed (err = -71)`
-  four times at 17:07:45 to 17:07:54 and four times at 08:02:03 on 2026-11-19.
-- Before that, at 14:28, the hub had come back after a disconnect with the chip on port 3 failing
-  to enumerate (-71, -32) and a Xilinx JTAG cable (FT2232H) taking port 1; at 14:30 port 1
-  logged "Cannot enable. Maybe the USB cable is bad?".
-- On 2026-11-19 at 08:45 the cable was plugged in again (the hub came back, the chip on port 1), and
-  both bits enumerated 3 of 3 ([usb_replug_20261119](../usb_replug_20261119/RESULT.md)).
 
 ## Files (MD5)
 

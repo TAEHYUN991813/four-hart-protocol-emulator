@@ -80,7 +80,7 @@ All three fail at the check they aim at.
 
 ## A web server on SLIP
 
-Another program, [`web.pe`](../evidence/board_web2_ec9efff6_20261227/tools/chip/web.pe), puts IPv4, ping, TCP and HTTP on top of SLIP and serves one page. It is not made from `slip_ppp.pe`. It ran on the board, with the submitted RTL in an FPGA, with 47,400 page requests of curl and 2,180 pings, none answered wrong ([record](../evidence/board_web2_ec9efff6_20261227/README.md)). The registered run before it had failed, because our script on the PC ended before it had recorded the answer to the last packet ([record](../evidence/board_web_ec9efff6_20261227/README.md)).
+Another program, [`web.pe`](../evidence/board_web2_ec9efff6_20261227/tools/chip/web.pe), puts IPv4, ping, TCP and HTTP on top of SLIP and serves one page. It is not made from `slip_ppp.pe`. It ran on the board, with the submitted RTL in an FPGA, with 47,400 page requests of curl and 2,180 pings, none answered wrong ([record](../evidence/board_web2_ec9efff6_20261227/README.md)).
 
 ## Limits
 

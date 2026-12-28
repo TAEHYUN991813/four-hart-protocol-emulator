@@ -1,6 +1,6 @@
 # G474 firmware checked by running the binary (2026-11-23)
 
-The simulations judge the chip RTL against Python models of the G474. Those models are written beside the G474 firmware, not from it, so a bug of the firmware is not in them: board run 1 of `g474_spidev` had CS inverted in `main_spidev.c`, and the simulation passed.
+The simulations judge the chip RTL against Python models of the G474. Those models are written beside the G474 firmware, not from it, so a bug of the firmware is not in them.
 
 `fw_emu.py` runs the `.bin` itself with unicorn 2.1.4 (Cortex-M4, Thumb) and small models of the peripherals after RM0440: RCC ready bits, GPIOA (MODER, PUPDR, AFRL, BSRR, IDR), EXTI PR1, LPUART1, SPI1 (master and slave, with the slave's 4-byte TX FIFO level FTLVL), the CRC unit, an I2C2 target that plays a recorded bus transaction (`I2CTarget`) and USART1 in FIFO mode (`Usart`). Every SPI1 data write records the level and mode of PA4 at that moment. `check_fw.py` checks:
 
@@ -15,15 +15,14 @@ The simulations judge the chip RTL against Python models of the G474. Those mode
 
 Controls:
 
-- The bin of board run 1 of `g474_spidev` (`cfdb2302`, from commit `efcfa1b`): FAIL, CS high at 9847 bytes.
+- A bin of `g474_spidev` with CS inverted (`cfdb2302`, from commit `efcfa1b`): FAIL, CS high at 9847 bytes.
 - Copies of the sources changed by one line, built and checked (in the scratch folder, not kept):
   - mw with CS inverted, with CPHA 1, with a pull-down on PA6;
   - inject with CPHA 1, with CRC polynomial 31h, with SSM 1, with LEN 5;
   - smg with CPHA and CPOL swapped, with LSBFIRST left out, with SSM 1, with the falling-edge EXTI left out.
   - i2c without PECEN, without SBC, with own address 43h, with the write's PECBYTE left out, with push-pull pins;
   - uart without SWAP, with the data mask left out, with AF1 in place of AF7.
-- The i2c check first stopped at step 2 with the bin `a4dccf01`: the firmware cleared its 20 ms idle count only on a BUSY-only status read, which the model, moving one bus event per status read, never shows. Real hardware shows BUSY for a whole byte time, but the firmware now also clears the count at every STOP (`0d11642e`), so neither depends on that.
-  - Every one FAILs.
+  - Every one of these copies FAILs.
 
 What this cannot catch: the peripheral models are written from RM0440 by the same author, so a misreading of the manual would be in both; the timing of the peripherals (the emulator has no clock); and the board wiring.
 

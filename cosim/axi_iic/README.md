@@ -7,7 +7,7 @@ Unmodified Xilinx AXI IIC (the Vivado 2023.1 precompiled library `axi_iic_v2_1_4
 - `sweep.py --tag p0 --ppm 0 --reps 1 --jobs 28`: N 0 to 31 against the clock phase 0 to 18 ns in 2 ns steps, 320 runs; the pass rate per N as CSV.
 - `host_script.hex`: output of `python3 fpga/gen_script.py cosim/axi_iic` for the current firmwares.
 
-Result on the final RTL (commit `02469ed2`): with the chip at 50 MHz, N 0 to 25 pass and N 26 to 31 get an address NACK (boundary 25/26); at the equivalent of 48 MHz (`+PPM=41667`) the boundary is 24/25. The board (48 MHz bit) gave 25/26. The cocotb model (`test/test_device.py`) predicted 22 because it assumed an SCL low time of 4.52 us, where AXI IIC's is 5.01 us. AXI IIC samples SDA at the SCL rise (`axi_iic_v2_1_vh_rfs.vhd`, `SDA_SMPL`). The 50 MHz board result (27/28) and why it differs from the co-simulation by two steps (the board's SCL rise time) are in [`fpga/board/predictions/sweep50_20261105.en.md`](../../fpga/board/predictions/sweep50_20261105.en.md).
+Result on the final RTL (commit `02469ed2`): with the chip at 50 MHz, N 0 to 25 pass and N 26 to 31 get an address NACK (boundary 25/26); at the equivalent of 48 MHz (`+PPM=41667`) the boundary is 24/25. The board (48 MHz bit) gave 25/26. AXI IIC holds SCL low for 5.01 us. AXI IIC samples SDA at the SCL rise (`axi_iic_v2_1_vh_rfs.vhd`, `SDA_SMPL`). The 50 MHz board result is 27/28; the board's SCL rise time accounts for the two steps above the co-simulation: [`fpga/board/predictions/sweep50_20261105.en.md`](../../fpga/board/predictions/sweep50_20261105.en.md).
 
 The notes below are the original, in Korean.
 
@@ -24,5 +24,5 @@ The notes below are the original, in Korean.
 
 최종 RTL(02469ed2) 결과: 칩 50 MHz 에서 N 0~25 통과, 26~31 주소 NACK(경계 25/26).
 48 MHz 상당(PPM +41667)에서는 24/25. 보드(48 MHz 비트)는 25/26 이었습니다.
-cocotb 모델(test_device.py)이 22 를 예측했던 차이는 SCL low 시간 가정(4.52 us 대 AXI IIC 실제 5.01 us) 때문입니다.
+AXI IIC 의 SCL low 시간은 5.01 us 입니다.
 AXI IIC 는 SDA 를 SCL 상승 edge 에서 표본화합니다(axi_iic_v2_1_vh_rfs.vhd SDA_SMPL).

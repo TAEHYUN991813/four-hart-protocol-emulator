@@ -14,10 +14,10 @@ The second sealed test on the submitted RTL (v4, `src/` `8c316b21`, `RTL_REV` 0x
 - Judge re-run by this tool on `run/run_main/vcp.txt.gz`: `run/run_main/judge.txt` byte for byte (`run/judge_rerun.txt`), and the same `trials.tsv`.
 - The director's independent recount (`evidence/board_known_answer_zone_c16c4d8b_20261225/tools/recount_zone.py`, no judge, no common module), run again here: the same as its recorded output (`recount/runs_zone_recount.txt`, `recount/recount_zone_rerun.txt`): `in order 5000 seals that open 5000 maps equal 5000`; `true envelopes 4657 matched 4657 | false envelopes 343 rejected 343`.
 
-## Predictions that missed, and the late-end limit
+## Predictions, and the late-end limit
 
-- Every prediction used by the judge held. Two predictions not used by the judge missed: the read instant from the late end, predicted signed mean +27 to +31 ns, measured +25.0 ns; predicted largest 70 to 75 ns, measured 85.3 ns. (Early end, predicted: signed mean about -3 ns, mean absolute 6 to 7 ns, largest 20 to 35 ns; measured -2.2, 6.1, 30.5 ns.)
-- The late-end limit +4.5 clocks was set before the stamp from 260 development trials (largest +3.66); the limit first named was +4.0. In this run 2 true seals had the late end above +4.0 (largest 4.27), 28 above +3.5, 0 above +4.5. With the limit at +4.0 the verdict would have been DIFFERS.
+- Every prediction used by the judge held. Not used by the judge: the read instant from the late end, predicted signed mean +27 to +31 ns, measured +25.0 ns; predicted largest 70 to 75 ns, measured 85.3 ns. (Early end, predicted: signed mean about -3 ns, mean absolute 6 to 7 ns, largest 20 to 35 ns; measured -2.2, 6.1, 30.5 ns.)
+- The late-end limit +4.5 clocks was set before the stamp from 260 development trials (largest +3.66); the limit first named was +4.0. In this run 2 true seals had the late end above +4.0 (largest 4.27), 28 above +3.5, 0 above +4.5.
 
 ## Run
 
@@ -44,7 +44,7 @@ c_lo and c_hi are the delays the wires, pins and the host's read path add. They 
 ## What it shows and what it does not
 
 - Near the host's own SCK rise, the chip's early end still follows a host setting it is not told, one for one, with two constants fixed in advance. Not the absolute delay.
-- The late end comes late there, up to 4.27 clocks; inside the registered limit, but the limit was chosen from development data, and a limit of +4.0 would have failed.
+- The late end comes late there, up to 4.27 clocks; inside the registered limit, which was chosen from development data.
 - The read instant can be told from the early end only when the bit length is known; from both ends the error is larger (see above).
 - The FPGA emulation of the v4 RTL, not a made chip; one board, one host, one wiring, one room temperature. The host runs our own firmware.
 

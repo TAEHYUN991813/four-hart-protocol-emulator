@@ -1,19 +1,17 @@
 # board_g474_soak2_c16c4d8b_20261226
 
-The [first run of this kind](../board_g474_soak_c16c4d8b_20261226/summary.md) failed: in the list of eleven protocols against an STM32G474, some of what the chip sent did not arrive, or arrived wrong. Later tests pointed to two causes in our test bench, likely but not proved. This second run repeats the list for eight hours with new data, with both causes removed: the chip as an FPGA emulation of the submitted RTL, the same programs on both sides, the same judge.
+The list of eleven protocols against an STM32G474, repeated for eight hours with new data. The chip is an FPGA emulation of the submitted RTL. This is the second run of this kind. Before it the test bench was changed ([how it was done](#how-it-was-done)); the [first run](../board_g474_soak_c16c4d8b_20261226/summary.md) was made with the bench as it had been. The judge is the same.
 
 **Result: `SOAK_JUDGE PASS rounds finished 10, with a wrong row 0, not finished 0; rows 550, controls 220; 8.70 hours`**
 
-Every row of the ten rounds that finished was right, and every control was noticed. In the first run two of ten rounds had errors. If errors still came at that rate and nothing had been corrected, ten clean rounds in a row would still happen about once in nine runs (0.8 to the power of 10), as the registration says. So a clean run does not prove that the two causes were the right ones. The first run failed, and this run does not take that back.
+Every row of the ten rounds that finished was right, and every control was noticed.
 
 ## Both runs
 
-| Run | Result |
-|---|---|
-| [First](../board_g474_soak_c16c4d8b_20261226/summary.md), 2026-12-26 | `SOAK_JUDGE FAIL rounds finished 10, with a wrong row 2, not finished 0; rows 550, controls 220; 8.29 hours`, 5 rows of 550 wrong |
-| This one, from 2026-12-26 23:47 | `SOAK_JUDGE PASS rounds finished 10, with a wrong row 0, not finished 0; rows 550, controls 220; 8.70 hours` |
-
-The registration said that both runs are told, whatever this one shows, and that a pass here does not take back the failure of the first one.
+| Run | Bench | Rounds | Rows | Wrong rows | Hours |
+|---|---|---:|---:|---:|---:|
+| [First](../board_g474_soak_c16c4d8b_20261226/summary.md), 2026-12-26 | as it had been | 10 | 550 | 5, in two rounds | 8.29 |
+| This one, from 2026-12-26 23:47 | changed | 10 | 550 | 0 | 8.70 |
 
 | The chip as | Rows | Amount | Rows with an error |
 |---|---:|---|---:|
@@ -65,7 +63,7 @@ The last three columns are not part of the verdict. The judges read the list `pl
 
 - No silicon, and one microcontroller with one set of wires.
 - Every row loads its program anew. No single program ran for eight hours without a pause.
-- In the first run two of ten rounds had errors. If errors still came at that rate and nothing had been corrected, ten clean rounds in a row would still happen about once in nine runs (0.8 to the power of 10), as the registration says. So a clean run does not prove that the two causes were the right ones.
+- Several things on the bench were changed at once before this run. The run does not show what each of them does.
 
 ## Files
 

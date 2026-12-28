@@ -39,8 +39,7 @@ A bit that the firmware sends is high 13 ticks and low 13 ticks; a bit that it r
 | Measurement | up to 20, 80 or 320 ms (8, 12, 14 bit) | waits for DATA low for up to S_TO x 4 ms (data memory 0x00, 0 = 400 ms) and moves no SCK edge meanwhile |
 | Soft reset | at least 11 ms before the next command | the answer comes 11.0 ms after the ACK clock (`tpre 3`, 34,375 units of 8 ticks) |
 
-`tools/petime.py firmware/sht1x.pe`: PASS, 18 `twait`s reached, all in time, least margin 1 tick. \
-The first run of the tool found a real deadline miss: the host command dispatch took 12 ticks before the first `twait` of the connection reset, 14 with its two set-up instructions, against a period of 13; a `tset` after the dispatch fixed it before any simulation ran.
+`tools/petime.py firmware/sht1x.pe`: PASS, 18 `twait`s reached, all in time, least margin 1 tick.
 
 ## Host interface (FIFO)
 

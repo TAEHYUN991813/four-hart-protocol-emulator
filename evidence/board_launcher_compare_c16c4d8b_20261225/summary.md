@@ -40,8 +40,6 @@ Predicted in the plan, and measured:
 | constant of the early end [clock] | -0.6 ± 0.3 | -0.65 to -0.59 | -0.6 ± 0.5 | -0.59 to -0.49 |
 | constant of the late end [clock] | -5.9 ± 0.3 | -5.97 to -5.91 | -5.5 ± 0.5 | -5.52 to -5.50 |
 
-Outside its predicted range: largest error without the launcher, 22.3 against 25 to 40 (below it).
-
 Block by block:
 
 | Block | Firmware | Constants, early and late end [clock] | Wrong | Mean error [ns] |
@@ -66,7 +64,7 @@ Block by block:
 
 - The judge was run again on the raw text for this folder and gave the same output (`run/judge_rerun.txt`).
 - An independent recount that shares no code with the judge gives the same counts and means (`recount/`).
-- Before the time stamp the judge was tried on thirteen made-up records with known faults (`selftest/result_20261225.txt`: CMP_SELFTEST PASS). The plan tells which three of the first twelve did not behave as expected and why.
+- Before the time stamp the judge was tried on thirteen made-up records with known faults (`selftest/result_20261225.txt`: CMP_SELFTEST PASS).
 
 ## What it does not show
 

@@ -1,6 +1,6 @@
 # board_k3b_v4_c16c4d8b_20261224
 
-The submitted RTL (v4, `src/` `8c316b21`, `RTL_REV` 0x10; an FPGA emulation on the ZCU104, not a chip) in the place of an SPI device finds by itself the two ends of the range of offsets at which an STM32G474 host reads its reply right. The host is the SPI1 peripheral of the STM32G474 running our own firmware, which only reads and writes back what it read. Registered in `registration/PREREG_k3b_v4.md` (stamped 2026-12-24 11:05:16) before the board run, in two stages: the host first sweeps the offsets (stage 1), the prediction is made from that sweep by `make_prediction.py` and stamped (`registration/prediction_k3b_v4_stage1.json`, 11:19:31; byte for byte the same as the prediction made from the host sweep of 2026-12-23), then the chip searches (stage 2). **The registered verdict is `AUTO2_JUDGE AGREES`.** The same run judged against the prediction of the 2026-11-23 wiring: `WITH_1123_PREDICTION DIFFERS` (that wiring had MISO on another pin).
+The submitted RTL (v4, `src/` `8c316b21`, `RTL_REV` 0x10; an FPGA emulation on the ZCU104, not a chip) in the place of an SPI device finds by itself the two ends of the range of offsets at which an STM32G474 host reads its reply right. The host is the SPI1 peripheral of the STM32G474 running our own firmware, which only reads and writes back what it read. Registered in `registration/PREREG_k3b_v4.md` (stamped 2026-12-24 11:05:16) before the board run, in two stages: the host first sweeps the offsets (stage 1), the prediction is made from that sweep by `make_prediction.py` and stamped (`registration/prediction_k3b_v4_stage1.json`, 11:19:31; byte for byte the same as the prediction made from the host sweep of 2026-12-23), then the chip searches (stage 2). **The registered verdict is `AUTO2_JUDGE AGREES`.**
 
 ## Result
 
@@ -22,9 +22,9 @@ The submitted RTL (v4, `src/` `8c316b21`, `RTL_REV` 0x10; an FPGA emulation on t
   - Beside each, `GATE_RECORD_ONLY` and `GATE_MASKED_CHANGE` lines record J87-1 (pull-up and pull-down) as different from the reference map; J87-1 is one of the pins left out of the judgement by the gate's mask, so it is recorded, not judged.
 - Figure: `fig_k3b_v4.png`, made by `tools/make_k3b_fig.py` from `stage1/run_sweep_judge.txt`, `stage2/run_main_judge.txt` and the prediction (each bar shows the first run; a second run with other ends is written below the bar: BR 7, -46 to +38).
 
-## Attempts
+## Stages
 
-| Attempt | Stopped at | Chip measured |
+| Stage | State | Chip measured |
 |---|---|---|
 | stage 1, 11:05 | complete | host sweep, 28 offsets at BR 6 and 25 at BR 7 |
 | stage 2, 11:19 | complete | yes, `AUTO2_JUDGE AGREES` |
@@ -34,7 +34,7 @@ No addendum was written and no criterion was changed.
 ## What it shows and what it does not
 
 - The chip's own search on the submitted RTL gives the same two ends as the host's sweep in the same wiring, within the registered tolerance of one clock (BR 6 exactly; BR 7's late end one clock off in one of two runs).
-- The prediction comes from the host's sweep of the same wiring on the same day, not from a model: this checks that the chip finds what the host measures, not that the range can be predicted from the board; against the prediction of the old wiring the verdict is DIFFERS.
+- The prediction comes from the host's sweep of the same wiring on the same day, not from a model: this checks that the chip finds what the host measures, not that the range can be predicted from the board. With MISO on another pin (2026-11-23) the range was another one.
 - One host (an STM32G474 running our own firmware) and one wiring; no unmodified vendor host on v4.
 - The bit is a K3b bit (the MISO pin driven, md5 `c16c4d8b…`), not the replayer bit `8ead8296`; its source is the submitted `src/` (`built_from.txt`).
 

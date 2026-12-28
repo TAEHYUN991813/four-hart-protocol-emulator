@@ -113,7 +113,7 @@ Can the results be reproduced?
   In an earlier test sigrok agreed byte for byte on 21 of 22 protocols (WS2812B differs because of the decoder's 50 % duty rule) and on 10 of 10 board captures, and it flagged 5 of 5 broken waveforms ([sigrok.md](sigrok.md)).
 - **Vendor IP as it is.** The chip ran in co-simulation with AMD's AXI IIC, whose clock stays low for 5.01 us; the co-simulation is within one to two steps of the board.
 - **Real controllers** on SPI, I2C and CAN, the hardware units of an STM32G474 in eleven protocols, and public code of others (libmbus, arduino-ds1302, hdq_python) against three drawn protocols (question 4).
-- **Predictions sealed before a board run** and kept with the result, also where the board missed them ([English summary](../fpga/board/predictions/sweep50_20261105.en.md) of the Korean original `fpga/board/predictions/sweep50_20261105.md`).
+- **Predictions sealed before a board run** and shown beside what the board did ([English summary](../fpga/board/predictions/sweep50_20261105.en.md) of the Korean original `fpga/board/predictions/sweep50_20261105.md`).
 
 How strong is each test? \
 Of the 116 modules of the regression of 2026-11-12, 103 judge the pins with a model written from a cited source, such as a specification or a data sheet, and 13 check the design against its own description. \

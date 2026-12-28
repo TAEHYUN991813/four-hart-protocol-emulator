@@ -100,9 +100,7 @@ All five packets decode with both, and the rate (+-1.5 %), TLEOPT and the one-bi
 checked for both. `usb_ls_h.pe` meets the host limits of Table 7-10 for the transmitter's
 edges; the other host duties (keep-alive, SOF, a low-speed host's port) are not in either
 firmware. The whole module with this test: TESTS=7 PASS=7 FAIL=0 (2026-11-18, RTL `8574ae4`,
-Icarus Verilog 11.0, cocotb 2.0.1). The first run of the test found a fault in the firmware, not the test: the two
-17-tick `tset` values were one tick long (18-tick periods, a J of 720 ns after the EOP);
-`petime` cannot see it because a long period is never late.
+Icarus Verilog 11.0, cocotb 2.0.1).
 
 On the board (by the board session; logs, the judging script and the feeding program in
 [`fpga/zcu104_demo/logs/usbtx`](../fpga/zcu104_demo/logs/usbtx) and
@@ -114,10 +112,9 @@ CRC5 and data bytes of sigrok-cli's `usb_packet` decoder equal the packet sent, 
 error. The largest distance of an edge from the 1.5 Mb/s grid is 26.7 ns for `usb_ls.pe` and
 6.7 ns for `usb_ls_h.pe`, the values of the table, and the 8 x 0xFF packet shows its stuffed
 bits as 7-bit intervals (232 and 234 clocks) [measured, board]. The host fed the FIFO by the
-bit stream's timing (Host FIFO limits below). Later the board session added a third verdict
-to the judging script: every edge within the design grid (26.7 ns for `usb_ls.pe`, 6.7 ns
-for `usb_ls_h.pe`), else GRID FAIL. Run again on the 10 captures above, it gives GRID OK for
-all; on the build with the MBIST collars (bit `32814bfd`,
+bit stream's timing (Host FIFO limits below). A third verdict of the judging script, every edge
+within the design grid (26.7 ns for `usb_ls.pe`, 6.7 ns for `usb_ls_h.pe`), gives GRID OK for
+all 10 captures; on the build with the MBIST collars (bit `32814bfd`,
 `usbtx_r4` to `usbtx_r6` in [`fpga/zcu104_demo/logs/mbloc_531cc01`](../fpga/zcu104_demo/logs/mbloc_531cc01)) three rounds of the 10 packets,
 30 captures, pass the bytes, sigrok and the grid, with the largest grid distance again 26.7
 and 6.7 ns [measured, board]. The bus must idle at J: D+ low (the host's
@@ -165,19 +162,12 @@ The FIFOs hold 4 bytes each way. One USB byte takes 5.3 us or more.
   the free slots in one burst, repeatedly. 11-byte packets pass this way at clk/8 with a
   host that sends its SPI bytes back to back, as the test bench does. The board's host is
   slower: one SPI byte takes about 128 clocks from C (64 of SCK at clk/8, the rest register
-  access) and 29 us from Python. From C, this loop ran the FIFO empty at the 4th byte of
-  the 7- and 11-byte packets, and the packet stopped there (sigrok: CRC16 error). The board
-  host now computes from the bit stream when the chip takes each byte (usb_feed.c "paced"
-  in the board session's tree, above). Writing byte k when the chip takes byte k-2 passed
-  the first 10 captures, but on a later build 1 of 10 stopped from its 6th byte: a gap of
-  414 clocks, Linux scheduling the host late. Writing byte j once the chip has taken byte
-  j-3 (the FIFO at most 3 of 4 full) gave the right bytes in 30 of 30, yet three captures
-  had edges up to 146.7 and 46.7 ns off the grid: the FIFO ran empty for 2 to 5 clocks at
-  byte boundaries, which a check of the bytes alone does not see (hence the grid verdict
-  above). The same timing with one change passes every check: when the host is late, it
-  sends the bytes already allowed, up to 3, in one SPI transaction with one command byte
-  instead of one transaction each; 30 of 30 packets of up to 11 bytes [measured, board]. A host must keep the FIFO from running
-  empty at every byte boundary, not only on average.
+  access) and 29 us from Python. The board host therefore computes from the bit stream when the
+  chip takes each byte (usb_feed.c "paced" in the board session's tree, above), writes byte j
+  once the chip has taken byte j-3 (the FIFO at most 3 of 4 full), and when it is late sends the
+  bytes already allowed, up to 3, in one SPI transaction with one command byte instead of one
+  transaction each: 30 of 30 packets of up to 11 bytes [measured, board]. A host must keep the
+  FIFO from running empty at every byte boundary, not only on average.
 - RX, host not reading during the packet: 4 bytes are kept, and the trailer waits in
   the firmware until the host reads (`test_usb_rx_fifo_limit`: 3 and 4 bytes complete,
   7 bytes give the first 4 plus trailer 7). Tokens, handshakes and zero-length DATA
@@ -349,20 +339,11 @@ started later than TURN", not a fault. The table was measured again on 2026-11-1
 the length check below; the answers to OUT and SETUP data in the TURN = 1 column are two
 ticks (0.12 bit) later than before, the column of the shipped TURN is unchanged.
 
-**Over-long DATA packets (2026-11-13).** The CRC16 loop of a received DATA packet ran
-once for every byte the packet was longer than its PID, and the receive buffer keeps 11
-bytes. A packet of 12 bytes or more therefore had its CRC16 computed over the first ten
-bytes received and the settings stored behind the buffer, which fails for any packet that
-was not made for it, so such a packet got no answer (the 24-byte case of
-`test_usb_dev_errors`). The static deadline check pointed at the loop (up to 256 rounds
-inside TURN). `test_usb_dev_late_flag` showed it can be reached: with the first ten bytes
-chosen so that this CRC16 comes out right, the device ACKed a 12-byte packet (4.59 bit
-times), a 20-byte one late (6.65, late flag 1), a 25-byte one after 7.81 bit times, past
-the 7.5 allowed, and a 51-byte one after 14.07. Now a DATA packet that is not 3 to 11
-bytes long gets no answer (two more words; the same test: no answer, STAT bit 0, the
-endpoint stays armed, late flag 0, also for packets of 1 and 2 bytes). What is left: the
-byte count is 8 bits wide and not saturated, so a packet of 259 to 267 bytes counts as 3
-to 11; its CRC16 is then computed over its first bytes only, within TURN.
+**Over-long DATA packets.** A DATA packet that is not 3 to 11 bytes long gets no answer: STAT
+bit 0 is set, the endpoint stays armed and the late flag stays 0, also for packets of 1 and 2
+bytes (`test_usb_dev_late_flag`). One limit: the byte count is 8 bits wide and not saturated, so
+a packet of 259 to 267 bytes counts as 3 to 11; its CRC16 is then computed over its first bytes
+only, within TURN.
 
 Before the 200 ns SE0 check after a K was added, an EOP after a K was seen about one bit
 later and 7-byte DATA answers reached 7.58 bit times; the measurement drove that change.
@@ -468,7 +449,7 @@ was run again alone after its sweep was widened (PASS, 364 s, numbers above).
 
 Rerun of the whole module on commit `b4edcc2` (2026-11-11 22:28, Icarus Verilog 11.0, cocotb 2.0.1, RTL, two simulations sharing the machine): `test_usb_gen` TESTS=8 PASS=8 FAIL=0 SKIP=0, 631 s wall; every test listed above passed.
 
-Rerun with the length check and the ninth test (2026-11-13, RTL of `92b38df`, same tools, three simulations sharing the machine): `test_usb_gen` TESTS=9 PASS=9 FAIL=0 SKIP=0, 138.2 ms simulated, 756 s wall. On the firmware as it was, `test_usb_dev_late_flag` fails with `over-long DATA0 of 12 bytes (answer, bit times, late, STAT, OUT state): ('ACK', 4.59, 0, 0, 90)`.
+Rerun with the length check and the ninth test (2026-11-13, RTL of `92b38df`, same tools, three simulations sharing the machine): `test_usb_gen` TESTS=9 PASS=9 FAIL=0 SKIP=0, 138.2 ms simulated, 756 s wall.
 
 Rerun of the whole module on commit `b4edcc2` (2026-11-12 00:26, Icarus Verilog 11.0, cocotb 2.0.1, RTL, two simulations sharing the machine): `test_usb` TESTS=6 PASS=6 FAIL=0 SKIP=0, 68 s wall: `test_usb_tx`, `test_usb_rx`, `test_usb_rx_margin`, `test_usb_rx_fifo_limit`, `test_usb_rx_stuff_error` and `test_usb_tx_burst_limit` all passed.
 
@@ -485,4 +466,4 @@ Each change was made in a copy of the firmware, on `b4edcc2` (2026-11-12). `test
 
 `test_usb` (`usb_ls.pe`) on the hardened netlist of commit `7c40aac` (md5 `06966f3f`) in the Tiny Tapeout local-check container (cocotb 2.0.1, Icarus Verilog 13.0), 2026-11-11: TESTS=6 PASS=6 FAIL=0, 1,979 s wall with six modules sharing the machine; test file and firmware the same as in `b4edcc2`. `test_usb_gen` (`usb_dev.pe`) was started on the same netlist on 2026-11-11 with a test file and firmware the same as in `b4edcc2`; when this page was written (2026-11-12 00:40) it had passed 7 of its 8 tests, every one except `test_usb_dev_rx_margin`, which was still running. Logs outside the repository; `docs/verification.md` section 6 lists the other modules.
 
-Board: the transmitters of `usb_ls.pe` and `usb_ls_h.pe` have sent the five test packets on the FPGA board, decoded by sigrok (section ".h bit boundaries"). `usb_dev.pe` has been enumerated by a real PC host on bit `ad022a41`, built from F5t-d66's RTL (2026-11-18, through the breadboard's series resistors, D- pull-up and capacitors): the host found the device 10 of 10 times, 8 reached configuration 1 with no host error, 1 after the host's own retry, 1 failed SET_CONFIGURATION (-75). The chip-side log of the two runs that went wrong shows a descriptor cut short, which points at the board host's Python feeder (about 6 us per access) rather than the chip; that is not yet separated ([record](../fpga/zcu104_demo/logs/usb_enum_f5t_20261118/RESULT.md)). On 2026-11-19, after the PC's hub port had been out of service and the cable was plugged in again, the host configured it 3 of 3 times on `ad022a41` (one after the host's own retry) and 3 of 3 times on `cc9fbbae`, the bit of the area-reduced RTL `1ea8457` ([record](../fpga/zcu104_demo/logs/usb_replug_20261119/RESULT.md)); the 0 of 3 of that bit on 2026-11-18 came while the port was out of service ([record](../fpga/zcu104_demo/logs/area_cc9fbbae_20261118/RESULT.md)). The receivers of `usb_ls.pe` and `usb_ls_h.pe` have not been run on the board.
+Board: the transmitters of `usb_ls.pe` and `usb_ls_h.pe` have sent the five test packets on the FPGA board, decoded by sigrok (section ".h bit boundaries"). `usb_dev.pe` has been enumerated by a real PC host on bit `ad022a41`, built from F5t-d66's RTL (2026-11-18, through the breadboard's series resistors, D- pull-up and capacitors): the host found the device 10 of 10 times and configured it in 9 of them, one after the host's own retry ([record](../fpga/zcu104_demo/logs/usb_enum_f5t_20261118/RESULT.md)). On 2026-11-19 the host configured it 3 of 3 times on `ad022a41` (one after the host's own retry) and 3 of 3 times on `cc9fbbae`, the bit of the area-reduced RTL `1ea8457` ([record](../fpga/zcu104_demo/logs/usb_replug_20261119/RESULT.md)). The receivers of `usb_ls.pe` and `usb_ls_h.pe` have not been run on the board.

@@ -1,6 +1,6 @@
-# The 12 wrong MISO transfers of the 24-hour SPI run: three short board runs (B1, B2, B4, 2026-11-23)
+# An SPI slave without NSS and extra SCK edges between transfers: three short board runs (B1, B2, B4, 2026-11-23)
 
-The 24-hour run of the shift unit as SPI master against an STM32G474 as slave ([evidence/board_su_spi_weekend_f6e7c3de_20261120](../board_su_spi_weekend_f6e7c3de_20261120), 2026-11-20 to 21) read 1,589,690 of 1,589,702 transfers right. In each of the 12 wrong ones the G474's MISO bytes are its message advanced by whole bits (k = 3, 6, 8, 2, 3, 1, 1, 1, 2, 1, 1, 1; all 256 bits match the shifted message): the shape of a slave that counted k extra SCK edges before the transfer. That slave ran without NSS, and all 12 fall within 190 s around a re-enumeration of the PC's USB hub that carries the NUCLEO's ST-LINK.
+The 24-hour run of the shift unit as SPI master against an STM32G474 as slave ([evidence/board_su_spi_weekend_f6e7c3de_20261120](../board_su_spi_weekend_f6e7c3de_20261120), 2026-11-20 to 21) read 1,589,690 of 1,589,702 transfers right. In each of the other 12 the G474's MISO bytes are its message advanced by whole bits (k = 3, 6, 8, 2, 3, 1, 1, 1, 2, 1, 1, 1; all 256 bits match the shifted message): the shape of a slave that counted k extra SCK edges before the transfer. That slave ran without NSS, and all 12 fall within 190 s around a re-enumeration of the PC's USB hub that carries the NUCLEO's ST-LINK.
 
 These three runs used bit `0eeefc8d` (`bitstream.sha256`, `built_from.txt`; PADS bit 17, the chip's SCK and CS out on J55) and G474 firmwares written for them, with predictions and judges committed and time-stamped before the runs ([fpga/zcu104_demo/g474_spi_slave](../../fpga/zcu104_demo/g474_spi_slave/README.md); the binaries, judges and predictions as run are those files and are not copied). Run by the director's session.
 
@@ -21,7 +21,7 @@ These three runs used bit `0eeefc8d` (`bitstream.sha256`, `built_from.txt`; PADS
 
 `g474_spi_count.bin` (slave without NSS, as in the 24-hour run, counting the SCK falls between transfers); the board ran `su_spi_weekend.py` (the map, then LONG at 12.5 MHz, SMP 1, 50 ms between transfers).
 
-- `b2/judge.txt`: the frozen `judge_count.py` prints `COUNT_JUDGE H1_CONTRADICTED`, and the verdict stays as printed.
+- `b2/judge.txt`: the frozen `judge_count.py` prints `COUNT_JUDGE H1_CONTRADICTED`.
 - `b2/NOTE_judge_scope.txt` (the director's reading, not a change of the judge): the G474 printed 33,377 transfers, 33,376 right; the one other, the first after the firmware started (16:01:27), had one extra SCK fall before it and its bytes delayed by one bit. The board's LONG phase read 33,137 of 33,137 right; the one event lies in the map phase before it (`b2/board_b2.log`: `MAP d4 smp0 run 0 ... DIFF`, the expected bytes shifted by one bit, k = 1). The judge compares the G474's extra edges with the board's LONG_BAD only, so it counts the map event as unmatched; matched against the map and LONG together, the two sides are equal ([1] and [1]).
 - So one extra SCK fall between transfers shifted one whole transfer by exactly one bit on both sides: the shape of the 24-hour errors.
 
@@ -35,6 +35,6 @@ These three runs used bit `0eeefc8d` (`bitstream.sha256`, `built_from.txt`; PADS
 ## What this shows, and what not
 
 An extra SCK edge between transfers, on the line the chip releases (2.49 V there), was counted as a clock by the G474 slave without NSS and shifted that whole transfer by one bit; with NSS the same event was ignored and the bytes were right; in both runs every other transfer, sent and received, was right. That is the shape of the 12 wrong transfers of the 24-hour run.
-Not shown: that the 24-hour errors had this cause (the samples are two 30-minute runs with one event each, at the first transfer after the G474's firmware started, not during a USB re-enumeration), how often such an edge comes, or where it comes from.
+Not shown: that the 12 transfers of the 24-hour run had this cause (the samples are two 30-minute runs with one event each, at the first transfer after the G474's firmware started, not during a USB re-enumeration), how often such an edge comes, or where it comes from.
 
 The judges reproduce `b2/judge.txt` and `b4/judge.txt` on these logs (unpack `vcp_b2.txt.xz`, MD5 of the text `3b66434f`, and `vcp_b4.txt.xz`, `f3600e6a`). `logs/drand_at_start.json` in each folder is the drand beacon read when the run started. `b1/logs/g474_flash_before_b1.bin.xz`: the G474's flash before B1 (MD5 of the image `597cf565`).

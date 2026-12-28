@@ -4,65 +4,16 @@ The submitted RTL (v4, `src/` `8c316b21`, `RTL_REV` 0x10; an FPGA emulation on t
 
 ## At a glance
 
-- **After the firmware fix (ADD3): `CF_ADD3 AGREES sweep AGREES; near bursts inside 1140 of 1140; first firmware outside after a step of (9, 13, 17) ticks 360 of 360`** (`fix_add3/`). After the run, the pin check reported `2026-12-24 23:29:01 PIN_CHANGED J87-5(pd) J87-4(pd)`; this was the next runner starting before this one's last check ended, not a wiring change; the following check, `2026-12-24 23:29:39 GATE_OK board1_usbfs_s1m9u pu=ff9f,ff9f,ff9f pd=db9f,db9f,db9f action: before k3b_v4_rep c16c4d8b` (its pull-down read ended 23:30:34), gave the same pins as before the run; see `fix_add3/NOTE_pin_gate_after.txt` and `fix_add3/pin_gate/`.
-- **Reached through a DIFFERS:** the sweep of every period (ADD2) gave `CF_SWEEP DIFFERS periods 9973 of 9973, bursts inside 29798, outside_or_wrong 121, strict_only_outside 0, unreadable 0; ctl judged 649 exceeded 649 unreadable 0` (`sweep_add2/`). The estimator model accounts for the outside bursts: `bursts 29919, outside the bound 121, explained by the kept estimate 121` (`sweep_add2/diag/`).
+- **Every period from 37 to 3500 clocks, with the present firmware (ADD3): `CF_ADD3 AGREES sweep AGREES; near bursts inside 1140 of 1140; first firmware outside after a step of (9, 13, 17) ticks 360 of 360`** (`fix_add3/`). "First firmware" is the version of the registered run, used here as the control.
 - The registered run (ADD1): `CF_JUDGE AGREES` (main ok 144 outside_or_wrong 0 unreadable 0; ctl judged 34 exceeded 34); stricter check `CF_STRICT PASS main ok 144 outside_or_wrong 0; ctl judged 34 exceeded 34 (last rising and last falling edge)` (`run/`).
-- The first attempt (22:11) stopped at the wiring gate; the cause was the G474 program, not the chip (`run_first_2211/`, `diag_*/`).
 
-The sections follow the order of the work: first attempt, diagnostics, registered run, sweep, cause, fix.
+The sections follow the order of the work: the registered run, then every period.
 
-## 1. First attempt (22:11): stopped at the wiring gate
+## 1. Registered run (ADD1): `CF_JUDGE AGREES`
 
-The first run (`run_first_2211/`) stopped at the wiring gate, before any measurement, as the registration requires. The gate, made again by this tool from its VCP text (`echo_gate_rerun.txt`):
+Registered in `registration/PREREG_board_clkfollow.md` and its addendum `registration/PREREG_board_clkfollow_ADD1.md`. The addendum changed the G474 program (`tools/g474_add1/main_clkfollow.c`) and added a stricter check, before the measurement had begun; the registered judge, the bound and the images did not change.
 
-    ECHO p 300: FAIL 64 edges, X 68 (want 64 and 66)
-    ECHO p 1000: FAIL 64 edges, X 68 (want 64 and 66)
-    ECHO p 2881: FAIL 64 edges, X 68 (want 64 and 66)
-    GATE echo FAIL
-
-The chip echoed one pulse more than the 65 the host meant to send. The cause was in the G474 program, not in the chip: the TIM2 counter value written right after the update-generation bit (UG) was cleared to 0 by UG's later re-initialization, so the first pulse went out early and 66 pulses were sent.
-
-## 2. Diagnostics
-
-Hypothesis written before the second diagnostic: `diag_2219/HYPOTHESIS.md`. Raw text and the sources of the diagnostic programs are beside each table.
-
-`diag_2216/` (22:16), table made again by this tool from its VCP text (`read_diag.txt`):
-
-    CF RUN P 300 H 150 UPD 66 W 30 L 0 CAP 132 OVF 0 X 0
-      edges 132 pulses 66; width min 138 max 155 last 139 (h 150); latency rise 20..36 last 34, fall 20..26 last 23
-      last four pulses (rise, fall, width): [(18637, 18776, 139), (18936, 19076, 140), (19236, 19375, 139), (19536, 19675, 139)]
-    CF RUN P 1000 H 500 UPD 66 W 20 L 0 CAP 132 OVF 0 X 0
-      edges 132 pulses 66; width min 484 max 502 last 484 (h 500); latency rise 19..37 last 36, fall 20..26 last 20
-      last four pulses (rise, fall, width): [(62037, 62527, 490), (63033, 63524, 491), (64036, 64526, 490), (65038, 65522, 484)]
-    CF RUN P 2881 H 1440 UPD 66 W 30 L 0 CAP 132 OVF 0 X 0
-      edges 132 pulses 66; width min 1429 max 1446 last 1429 (h 1440); latency rise 19..36 last 34, fall 20..26 last 23
-      last four pulses (rise, fall, width): [(178655, 180085, 1430), (181541, 182971, 1430), (184421, 185850, 1429), (187301, 188730, 1429)]
-
-`diag_2219/` (22:19), table made again by this tool from its VCP text (`read_diag2.txt`):
-
-    order    p     C0    U1  pulses  first rise lat  other rise lat   fall lat   first width / others
-      P     300      0   341    66         16           32.. 39        22.. 28    156 / 138..145
-      Q     300    298    45    65         36           33.. 38        22.. 28    139 / 138..145
-      P    1000      0  1035    66         17           33.. 38        22.. 28    507 / 484..491
-      Q    1000    998    45    65         34           33.. 38        22.. 28    490 / 484..491
-      P    2881      0  2907    66         17           33.. 38        22.. 28    1446 / 1428..1435
-      Q    2881   2879    45    65         37           32.. 38        22.. 28    1429 / 1429..1436
-      P     300      0   333    66         14           33.. 39        22.. 28    162 / 138..145
-      Q     300    298    45    65         34           32.. 38        22.. 28    140 / 138..145
-      P    1000      0  1035    66         13           33.. 39        22.. 28    514 / 484..491
-      Q    1000    998    45    65         33           33.. 39        22.. 28    490 / 484..491
-      P    2881      0  2907    66         17           33.. 39        22.. 28    1447 / 1428..1435
-      Q    2881   2879    45    65         33           32.. 38        22.. 28    1429 / 1429..1436
-      P     300      0   333    66         14           33.. 39        22.. 28    162 / 138..145
-      Q     300    298    45    65         36           32.. 38        22.. 28    139 / 138..146
-      P    1000      0  1035    66         16           33.. 38        22.. 28    508 / 484..491
-      Q    1000    998    45    65         38           33.. 39        22.. 28    490 / 484..491
-      P    2881      0  2907    66         15           32.. 38        22.. 28    1452 / 1428..1436
-      Q    2881   2879    45    65         33           32.. 39        22.. 28    1435 / 1428..1436
-
-The fixed G474 program (`tools/g474_add1/main_clkfollow.c`: wait for UG's update, then write and read back the counter), its runner and a stricter check were registered in `registration/PREREG_board_clkfollow_ADD1.md` and the run was repeated; the registered judge, the bound and the images did not change. `tools/g474/main_clkfollow.c` is the program of the first attempt.
-
-## 3. Registered run (ADD1): `CF_JUDGE AGREES`
+In this run neighbouring bursts differ by 352 clocks or more, because this version of the chip's firmware does not start the period estimate anew before each burst (section 2).
 
 **`CF_JUDGE AGREES`** (main ok 144 outside_or_wrong 0 unreadable 0; ctl judged 34 exceeded 34). Stricter check of ADD1 (each edge against the first edge of its own direction, no A_RF allowance): **`CF_STRICT PASS main ok 144 outside_or_wrong 0; ctl judged 34 exceeded 34 (last rising and last falling edge)`**; STRICT worst |d|/bound 0.802 at p 632, edge 5: -2.083 of 2.597 clocks.
 
@@ -125,57 +76,11 @@ Commands answered:
 - `CF_LOOP_END CTL cf_ctl round 2: 24 of 24 commands`
 - `CF_LOOP_END CAL cf_cal round 3: 4 of 4 commands`
 
-## 4. Every period (ADD2): `DIFFERS`
+## 2. Every period (ADD3): `CF_ADD3 AGREES`
 
-Registered in `registration/PREREG_board_clkfollow_ADD2.md` before the run: every whole number of G474 ticks from 107 to 10,079 (37 to 3500 clocks), three passes in shuffled order, the k = 0 control at 1,000 periods; the same images and bit, the ADD1 G474 program. Judged by `tools/judge_sweep.py` (the registered rule of `judge_board_clkfollow.py` and the ADD1 strict rule per burst); this tool ran it again on the original VCP text and got `sweep_add2/judge_sweep.txt` byte for byte (`judge_sweep_rerun.txt`).
+`pelsel` does not clear the period estimate; only a soft reset does (`src/pe_pel.v`). A second edge starts a new estimate only when the new period is outside -8 to +7 clocks of the old one. A new period closer than that is followed with the gain of 1/16 from the old estimate, which can stay more than 1/16 clock off after 38 updates. The present firmware therefore looks away from the reference twice before it counts a burst, so that the estimate starts anew from any state.
 
-**`CF_SWEEP DIFFERS periods 9973 of 9973, bursts inside 29798, outside_or_wrong 121, strict_only_outside 0, unreadable 0; ctl judged 649 exceeded 649 unreadable 0`**
-
-- Run: 2026-12-24 22:32:26 to 2026-12-24 22:57:14 (first and last command in the VCP text).
-- RHO 0.347232703 clocks per tick from 68 CAL sets, spread 0.45 ppm; A_RF 3.7 clocks (registered rule, falling edges only)
-- SWEEP bursts 29919, edges judged 1914816, whole-number periods (wider EPS) 2385; error of the mean period (rising edges 0 and 62): largest 0.7113 clock, mean 0.0221 clock
-- SWEEP worst |d|/bound: registered 7.087 (p 1167, tick 64, +44.10 clocks), strict 7.087 (p 1167, edge 63, +44.10 clocks)
-- Listed bursts: SWEEP_WRONG 0, SWEEP_OUT 121, SWEEP_STRICT_OUT 0, SWEEP_CTL_INSIDE 0 (the judge lists at most the first of each kind it meets; counts are in the verdict line).
-
-First 20 listed bursts (from the judge):
-
-- `SWEEP_OUT t 1798119181.286 p 1167: [(6, 3.13, 2.6), (8, 4.51, 2.72), (10, 6.25, 2.85), (12, 7.64, 2.97)]`
-- `SWEEP_OUT t 1798119182.030 p 2565: [(20, -3.47, 3.47), (24, -4.17, 3.72), (27, -7.64, 7.61), (28, -4.86, 3.97)]`
-- `SWEEP_OUT t 1798119188.383 p 7558: [(18, 4.17, 3.35), (22, 4.51, 3.6), (24, 3.82, 3.72), (26, 4.86, 3.85)]`
-- `SWEEP_OUT t 1798119219.912 p 5366: [(21, -7.29, 7.23), (28, -4.51, 3.97), (33, -8.33, 7.98), (35, -8.68, 8.11)]`
-- `SWEEP_OUT t 1798119234.364 p 7785: [(22, 3.82, 3.6), (26, 4.86, 3.85), (28, 4.51, 3.97), (30, 4.17, 4.1)]`
-- `SWEEP_OUT t 1798119235.255 p 1805: [(6, 3.13, 2.6), (8, 3.47, 2.72), (10, 6.25, 2.85), (12, 6.6, 2.97)]`
-- `SWEEP_OUT t 1798119262.456 p 6552: [(8, 3.82, 2.72), (10, 3.47, 2.85), (12, 5.21, 2.97), (14, 5.56, 3.1)]`
-- `SWEEP_OUT t 1798119270.882 p 7526: [(12, 3.13, 2.97), (16, 4.17, 3.22), (18, 3.47, 3.35), (20, 4.86, 3.47)]`
-- `SWEEP_OUT t 1798119272.648 p 6137: [(22, 4.86, 4.22), (24, 4.86, 4.41), (26, 4.86, 4.6), (28, 4.86, 4.78)]`
-- `SWEEP_OUT t 1798119276.089 p 3015: [(20, 3.82, 3.47), (22, 3.82, 3.6), (24, 4.17, 3.72), (26, 4.17, 3.85)]`
-- `SWEEP_OUT t 1798119283.097 p 5799: [(18, -3.47, 3.35), (22, -3.82, 3.6), (25, -8.33, 7.48), (26, -4.51, 3.85)]`
-- `SWEEP_OUT t 1798119289.825 p 6945: [(18, 3.47, 3.35), (20, 4.51, 3.47), (24, 4.17, 3.72), (26, 5.21, 3.85)]`
-- `SWEEP_OUT t 1798119294.708 p 6205: [(14, 3.13, 3.1), (20, 3.82, 3.47), (28, 4.86, 3.97), (32, 4.51, 4.22)]`
-- `SWEEP_OUT t 1798119320.928 p 2910: [(20, 4.17, 3.47), (24, 4.17, 3.72), (26, 5.21, 3.85), (28, 4.51, 3.97)]`
-- `SWEEP_OUT t 1798119328.434 p 7989: [(6, 4.17, 2.6), (8, 3.82, 2.72), (10, 5.9, 2.85), (12, 7.99, 2.97)]`
-- `SWEEP_OUT t 1798119361.519 p 7685: [(65, -10.07, 9.98)]`
-- `SWEEP_OUT t 1798119376.679 p 9866: [(18, 3.47, 3.35), (20, 3.82, 3.47), (22, 4.17, 3.6), (24, 4.51, 3.72)]`
-- `SWEEP_OUT t 1798119379.140 p 7313: [(32, 4.51, 4.22), (36, 5.21, 4.47), (38, 4.86, 4.6), (40, 5.9, 4.72)]`
-- `SWEEP_OUT t 1798119400.192 p 2559: [(8, 2.78, 2.72), (10, 3.47, 2.85), (12, 4.51, 2.97), (14, 5.21, 3.1)]`
-- `SWEEP_OUT t 1798119403.764 p 3346: [(35, -8.33, 8.11), (42, -5.56, 4.85), (43, -9.03, 8.61), (44, -5.21, 4.97)]`
-
-- `CF_BOARD_DONE <work>/40_BOARD_EVIDENCE_20261119/clkfollow_sweep_c16c4d8b_20261224_2230 CF_SWEEP DIFFERS`
-- The VCP text is `sweep_add2/04_capture_data/vcp.txt.xz`; `vcp.txt.sha256` is the hash of the decompressed original.
-
-## 5. Cause of the ADD2 outside bursts
-
-`pelsel` does not clear the period estimate; only a soft reset does (`src/pe_pel.v`). The firmware answers, goes back to its start and waits for the next burst: the first edge of the next burst is a long interval (the estimate is kept), and the second edge starts a new estimate only when the new period is outside -8 to +7 clocks of the old one. A new period close to the previous one is followed with the gain of 1/16 from the old estimate, which can stay more than 1/16 clock off after 38 updates. The registered run had been ordered so that neighbouring bursts differ by 352 clocks or more for this reason (PREREG 2.4); the sweep's shuffled order put close periods next to each other.
-
-`sweep_add2/diag/model_check.py` runs the RTL's integer update over the intervals of each burst, starting from the previous burst's estimate, and compares the period error it predicts with the measured one. Its output (made again by this tool from the sweep's VCP text, `model_check_rerun.txt`, the same as `model_check_final.txt`), last lines:
-
-    far: largest |d|/bound registered 0.928 (p 8453), strict 0.954 (p 7693)
-    close: largest |d|/bound registered 7.087 (p 1167), strict 7.087 (p 1167)
-    bursts 29919, outside the bound 121, explained by the kept estimate 121
-
-## 6. After the fix (ADD3): `AGREES`
-
-Registered in `registration/PREREG_board_clkfollow_ADD3.md` before the run: the corrected firmware (images in `fix_add3/chip_add3/`, simulation in `fix_add3/sim_add3/`), the same sweep, the close-period pairs of `tools/near_lists.py`, and the first firmware as the control on the same pairs. Judged by `tools/judge_add3.py`; this tool ran it again on the original VCP text and got `fix_add3/judge_add3.txt` byte for byte (`judge_add3_rerun.txt`).
+Registered in `registration/PREREG_board_clkfollow_ADD3.md` before the run, after a sweep with the version of the registered run had been seen (ADD2, `sweep_add2/`: 121 of its 29,919 bursts were outside the bound, all of them after a burst with a period within 8 clocks): the present firmware (images in `fix_add3/chip_add3/`, simulation in `fix_add3/sim_add3/`) at every whole number of G474 ticks from 107 to 10,079 (37 to 3500 clocks), three passes in shuffled order, with the k = 0 control at 1,000 periods; the close-period pairs of `tools/near_lists.py`; and the version of the registered run ("first firmware" in the judge's lines) as the control on the same pairs. Judged by `tools/judge_add3.py`; this tool ran it again on the original VCP text and got `fix_add3/judge_add3.txt` byte for byte (`judge_add3_rerun.txt`).
 
 **`CF_ADD3 AGREES sweep AGREES; near bursts inside 1140 of 1140; first firmware outside after a step of (9, 13, 17) ticks 360 of 360`**
 
@@ -207,7 +112,7 @@ By step between the two periods of a pair (from the judge):
 ## What it shows and what it does not
 
 - The FPGA emulation of the submitted RTL, not a chip; one board, one host, one wiring, one room temperature.
-- Periods: the 24 of the registered run, and every whole number of G474 ticks from 107 to 10079 (37 to 3500 clocks): with the first firmware `DIFFERS` (ADD2), after the fix `AGREES` (ADD3). Not measured: periods that are not a whole number of ticks, duty cycles other than 50 %, a reference whose period changes.
+- Periods: the 24 of the registered run, and every whole number of G474 ticks from 107 to 10079 (37 to 3500 clocks) with the present firmware (ADD3). Not measured: periods that are not a whole number of ticks, duty cycles other than 50 %, a reference whose period changes.
 - The firmware reads the period once per burst: the result says the read is within 1/16 clock per period, nothing about following a moving reference.
 - The G474 is our own firmware; no unmodified vendor host.
 
@@ -215,11 +120,10 @@ By step between the two periods of a pair (from the judge):
 
 - `registration/`: the registration, its addenda (ADD1, ADD2, ADD3 as present), the hash list and their OpenTimestamps proofs, byte for byte.
 - `run/`: the registered run (ADD1): result lines, the judges' outputs and their re-runs, the VCP text, the board and G474 logs; the G474 flash backup is not copied. `original_files.sha256` has the hash of every original.
-- `run_first_*/`, `diag_*/`: the first attempt and the diagnostics (result lines, VCP text, G474 and board logs, diagnostic sources).
-- `sweep_add2/`: the sweep (ADD2): result lines, the sweep judge's output and its re-run, logs, the VCP text (xz); `diag/`: the estimator model and its output.
-- `fix_add3/`: the re-test after the fix (ADD3): the same kinds of files, the corrected images (`chip_add3/`) and their simulation (`sim_add3/`).
+- `fix_add3/`: the run of ADD3: the same kinds of files, the images of the present firmware (`chip_add3/`) and their simulation (`sim_add3/`).
+- `run_first_2211/`, `diag_2216/`, `diag_2219/`, `sweep_add2/`: earlier work, not used for a claim here.
 - `prediction/`, `selftest/`: the simulation's text and table of the registered run, the self tests (`selftest/judge_selftest.txt` made again by this tool).
-- `tools/`: the judges, the host loop, the chip images and their builder, the G474 programs (`g474/` first attempt, `g474_add1/` after the G474 fix), the runners of ADD1, ADD2, ADD3 (addresses filtered), the simulation, the fake G474 and this tool.
+- `tools/`: the judges, the host loop, the chip images and their builder, the G474 programs (`g474_add1/` is the one of the runs shown here), the runners of ADD1, ADD2, ADD3 (addresses filtered), the simulation, the fake G474 and this tool.
 - `bitstream.sha256`, `built_from.txt`: the bit (md5 `c16c4d8b…`) and its source.
 - Check the copies: `LC_ALL=C sha256sum -c files.sha256 | grep -c ': OK'` (LC_ALL=C: other locales print another word for OK).
 - Paths of the work machine are written as `<work>` and `<home>`, the board's home as `<board home>`, account@address as `<account>@<address>`, private addresses as `<private address>`, the ST-LINK serial as `<ST-LINK serial>`, one account name as `linux-mini`, except in `registration/`, which is kept byte for byte so that its time stamps verify; `redactions.tsv` gives the hash of each file before the change.

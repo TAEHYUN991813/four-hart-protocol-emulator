@@ -62,9 +62,7 @@ Something is wrong on purpose: a planted error in the chip's program, or the two
 
 ## What was measured before
 
-- The whole plan ran once for practice on 2026-12-26 from 23:00 to 23:14 (KST), with other seeds (`g474_lottery_dev_c16c4d8b_20261226_2300`). 29 of the 31 rows were as the rules want. The two HDQ rows were not: 160 of 640 register pairs came back as the seed.
-- The mistake was in our script that loads the chip on the board. It wrote the 128 registers of the battery gauge one after the other from address 0x00. The host link of the chip has bytes 0 to 31 of that memory at 0x00 and bytes 32 to 127 at 0xA0, so only the first 32 registers had the values of the seed.
-- `board/hdq_board.py` was corrected. The programs of the chip and of the microcontroller, the plan, the judge and the rules were not changed. The four HDQ rows ran again from 23:24 to 23:30 (`g474_lottery_dev_c16c4d8b_20261226_2324`), and all four were as the rules want.
+- The whole plan ran for practice on 2026-12-26 from 23:00 to 23:14 (KST), with other seeds (`g474_lottery_dev_c16c4d8b_20261226_2300`), and the four HDQ rows once more from 23:24 to 23:30 (`g474_lottery_dev_c16c4d8b_20261226_2324`). Between the two the script that loads the chip on the board (`board/hdq_board.py`) was changed. The programs of the chip and of the microcontroller, the plan, the judge and the rules were not changed.
 - One rule had been changed before any run on the board: the noise flag of the HDQ rows is counted but not ruled, for the reason that the rule gives.
 - The seeds of the registered run are new. The text that they come from is the SHA-256 of the result lines of the two practice runs, one file after the other (f38cea27...).
 

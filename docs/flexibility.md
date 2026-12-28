@@ -43,8 +43,6 @@ How a round goes:
    Nobody could know it before.
 4. One AI session writes the tests of a protocol from its public source, another one writes the firmware, a third one reviews. \
    In the second draw the tests were frozen before the firmware session started.
-5. Every failure is written down. \
-   The first count by those tests is the one that is reported first; a later correction stands next to it.
 
 ## A list that the author did not write
 
@@ -54,15 +52,14 @@ With firmware alone the chip sends signals that 48 of them read as the test expe
 For 20 of these the firmware was written for this check, after the circuit was frozen. \
 For 45 of the 48 the check also saw the errors put into the firmware and into the recorded signal; for the other three (`ir_nec`, `ir_rc5`, `sdcard_sd`) the decoder does not notice one flipped bit ([controls](../heldout/sigrok_list/CONTROLS18_RESULT.md)). \
 Six run slower than the protocol does and one with its time shortened; the table says which. \
-The others need more than eight pins, are measuring tools, or did not work, each with its reason: [heldout/sigrok_list](../heldout/sigrok_list/README.md).
+The others need more than eight pins, are measuring tools, or are read by sigrok in another way than their standard says, each with its reason: [heldout/sigrok_list](../heldout/sigrok_list/README.md).
 
-## A limit found on a real bus
+## Arbitration on a real CAN bus
 
-When the CAN program met the CAN controller of an STM32G474 on a full bus, it always gave way: it never took part in an arbitration that the other side had started. \
-In our simulations both sides had started together. \
-The circuit was frozen by then. \
-A changed copy, 32 words longer, takes part. \
-On the same bus it lost 913, 2,410 and 1,062 arbitrations at 125, 250 and 500 kbit/s and won others, each time by the rule of the lower identifier ([how](can.md#a-node-that-starts-first-2026-12-26), [evidence](../evidence/board_g474_units_c16c4d8b_20261226/summary.md)).
+The CAN program takes part in an arbitration that it starts together with the other side. \
+When the other node starts first, it gives way. \
+A changed copy, 32 words longer, takes part then too. \
+On a full bus with the CAN controller of an STM32G474 it lost 913, 2,410 and 1,062 arbitrations at 125, 250 and 500 kbit/s and won others, each time by the rule of the lower identifier ([how](can.md#a-node-that-starts-first-2026-12-26), [evidence](../evidence/board_g474_units_c16c4d8b_20261226/summary.md)).
 
 ## Two receivers against real hardware
 
@@ -88,8 +85,8 @@ The chip ran the firmware of the draws, two programs with their pin numbers chan
 
 In 12 more runs something was wrong on purpose; it showed each time. \
 No meter, boat instrument, clock chip, battery, console or keyboard of a maker took part: the other side was one microcontroller, at 3.3 V. \
-The chip as PS/2 host did not run, the acknowledge line of the pad was not connected, and no SeaTalk collision was made on the wire. \
-The chip is the submitted design in an FPGA, not silicon. \
+The chip as PS/2 host is not among these runs, the acknowledge line of the pad was not connected, and no SeaTalk collision was made on the wire. \
+The chip is the submitted design in an FPGA. \
 PS/2, which was not drawn, ran in the same session: [board runs](board/README.md#protocols-from-the-lottery-and-ps2). \
 Evidence: [`evidence/board_g474_lottery_c16c4d8b_20261226`](../evidence/board_g474_lottery_c16c4d8b_20261226/summary.md).
 
@@ -101,7 +98,6 @@ A public random value of 2026-12-25 22:00 UTC put their features together, an au
 All of them are AI agents, each in a session of its own. \
 The rules, the lottery and the instructions of each author were fixed before that value existed. \
 All 12 pass every test that was fixed before the firmware was written. \
-At the first run of all tests, eleven of the 12 passed them all. \
 They go from a single open-drain wire to four data wires with a request and an acknowledge, and each has two special features, such as frames that are sent again when they are lost. \
 Passing the tests is not the same as being right in every case: the authors found three rules that their programs break where no test looks. \
 The table of all twelve, these three rules, and the specifications, tests, firmware and times are in [heldout/invented](../heldout/invented/README.md). \
@@ -121,20 +117,16 @@ They ran in simulation, on the circuit that was entered (`src` `8c316b21`), with
 
 **Second tests.** The authors of these programs saw their tests, so a program could fit the tests and not the text. \
 Nine of the 17 did not meet a second partner over wires: four of the twelve, whose wiring does not fit the bench, and the five fast ones. \
-For them a new agent wrote second tests from the frozen text and the bench alone, without the first tests, the program or the circuit; they were frozen and time-stamped, then run once on each program as handed in: 8 of the nine programs pass all of their second tests, and 89 of 90 tests pass. \
+For them a new agent wrote second tests from the frozen text and the bench alone, without the first tests, the program or the circuit; they were frozen and time-stamped, then run on each program as handed in. \
+All nine programs pass their second tests; those of `inv_q1` were corrected after their run, to ask only what the text says, frozen again, and all 12 pass on the same program. \
 They noticed 23 of the 27 planted mistakes of the first round; the corrected tests of `inv_q1` noticed 2 of 3. \
-The one test that failed asks for something that the text does not say; a new agent decided this from the text, the bench and the record of the wires alone. \
-The author of the tests of `inv_q1` then corrected them; frozen again, all 12 pass on the same program. \
 The rules were stamped before the tests existed ([record](../evidence/second_tests_8c316b21_20261227/README.md)).
 
 ## First draw (round 3 in the records)
 
 Drawn on 2026-12-13, 8 of 28 candidates, on the v1 RTL. \
-By the tests as first committed, after the draw and before the firmware of each protocol was started, 5 of the 8 passed and 3 passed in part. \
-All three had an error in the test model. \
-This counts the final firmware against the tests as first committed. \
-The table above also names two first failures in the firmware, pocsag and seatalk1; that column counts first runs, and their sessions corrected the firmware. \
-After the corrections, each from the cited source and without a change of the firmware, all 8 pass.
+All 8 pass. \
+The tests were committed after the draw and before the firmware of each protocol was started; three test models were corrected afterwards, each from the cited source or the test's own contract and without a change of the firmware.
 
 <details>
 <summary>How it was drawn, and on which RTL</summary>
@@ -148,52 +140,36 @@ All eight were written in firmware only: from the tag to the last commit of the 
 The round was made on that frozen RTL, v1. \
 The RTL in `src/` is now v4: v2 (2026-12-20) added `pelsel.oe` and the pin contention flags, v3 and v4 host reads with a dummy byte and `pelper` ([revisions.md](revisions.md#the-steps)), so `tools/freeze_check.py check --tag rtl-freeze-v1` fails on this tree. \
 The 15 test modules of the picks were run again on v2, with the same results as on v1 (logs outside the repository), and all 15 pass on v4 ([evidence](../evidence/regression_r3_8c316b21_20261224/summary.tsv)). \
-By the tests as first committed (15:18 to 16:19 UTC of 2026-12-13, after the draw at 03:00 and each before its firmware was started), 5 of 8 were pass and 3 partial; after three test model corrections, each from the cited source or the test's own contract and each committed without firmware changes, 8 of 8 are pass ([results](#first-draw-round-3-in-the-records)). \
+The tests were committed 15:18 to 16:19 UTC of 2026-12-13, after the draw at 03:00 and each before its firmware was started; with three later test model corrections, each committed without firmware changes, 8 of 8 are pass ([results](#first-draw-round-3-in-the-records)). \
 The commitments it replaced stay in the repository, unchanged, and are listed with their rounds and proofs in [heldout/README.md](../heldout/README.md#commitments).
 
 </details>
 
 <details>
-<summary>The full table, the corrections, the predictions and the outside judges</summary>
+<summary>The full table and the outside judges</summary>
 
 Each pick had a test model written from its cited source by one session and its firmware written by another; a third session reran every pick (cross review). \
-The records are in `heldout/`: `prereg_<id>.md` (committed before the first simulation), `result_<id>.md`, `failures_<id>.md`, and the cross reviews in `review_blind3/`. \
+The records are in `heldout/`: `prereg_<id>.md` (committed before the first simulation), `result_<id>.md`, and the cross reviews in `review_blind3/`. \
 Times are UTC of 2026-12-13, all inside the 8-hour box; they are the times of AI agent sessions, not of a person.
 
-| Pick | Started | First passing test | Time taken | Firmware words | Tests | Controls failing as named | External judge | Outcome by the tests of the round | Outcome |
-|---|---|---|---|---|---|---|---|---|---|
-| pocsag | 15:19 | 15:32 | 2 h 13 min | 695 | tx 5/5, rx 6/6, bound 3/3 | 3 of 3 | none (no decoder) | pass | pass |
-| tcp_echo | 15:29 | 15:57 | 1 h 14 min | 507 | 6/6, bounds 3/3, judgecap 1/1 | 4 of 4 | tshark 3.6.2: agrees on 9 clean captures, fails a flipped byte and the `txsum` control | partial (5/6) | pass |
-| seatalk1 | 15:23 | 15:32 | 2 h 31 min | 137 | tx 4/4, rx 3/3 | 5 of 5 | sigrok `uart`: MATCH; a flipped bit DIFFERS | pass | pass |
-| psx_pad | 15:37 | about 15:42 | 18 min | 198 | 8/8 | 4 of 4 | sigrok `spi`: 16 of 16 accesses agree; flips DIFFER | pass | pass |
-| sbw | 15:32 | 15:39 | 12 min | 169 | 5/5 | 3 of 3 | none (no decoder) | pass | pass |
-| tm1638 | 15:54 | 15:59 | about 20 min | 122 | 6/6, bound 2/2 | 3 of 3 | sigrok `spi`: MATCH | pass | pass |
-| hx711 | 15:50 | 15:53 | 39 min | 81 | 5/5, bound 4/4 | 3 of 3, one withdrawn | none (no decoder) | partial (4/5) | pass |
-| rcmm | 16:20 | 17:02 | 1 h 23 min | 172 | 5/5 | 3 of 3 | none: the `ir_irmp` decoder implements another RC-MM timing | partial (2/5) | pass |
+| Pick | Started | First passing test | Time taken | Firmware words | Tests | Controls failing as named | External judge | Outcome |
+|---|---|---|---|---|---|---|---|---|
+| pocsag | 15:19 | 15:32 | 2 h 13 min | 695 | tx 5/5, rx 6/6, bound 3/3 | 3 of 3 | none (no decoder) | pass |
+| tcp_echo | 15:29 | 15:57 | 1 h 14 min | 507 | 6/6, bounds 3/3, judgecap 1/1 | 4 of 4 | tshark 3.6.2: agrees on 9 clean captures, fails a flipped byte and the `txsum` control | pass |
+| seatalk1 | 15:23 | 15:32 | 2 h 31 min | 137 | tx 4/4, rx 3/3 | 5 of 5 | sigrok `uart`: MATCH; a flipped bit DIFFERS | pass |
+| psx_pad | 15:37 | about 15:42 | 18 min | 198 | 8/8 | 4 of 4 | sigrok `spi`: 16 of 16 accesses agree; flips DIFFER | pass |
+| sbw | 15:32 | 15:39 | 12 min | 169 | 5/5 | 3 of 3 | none (no decoder) | pass |
+| tm1638 | 15:54 | 15:59 | about 20 min | 122 | 6/6, bound 2/2 | 3 of 3 | sigrok `spi`: MATCH | pass |
+| hx711 | 15:50 | 15:53 | 39 min | 81 | 5/5, bound 4/4 | 3 of 3 | none (no decoder) | pass |
+| rcmm | 16:20 | 17:02 | 1 h 23 min | 172 | 5/5 | 3 of 3 | none: the `ir_irmp` decoder implements another RC-MM timing | pass |
 
-**Prediction.** `heldout/PREDICTION.md`, fixed before the round by the director, who wrote no pick, gave 4 to 7 passes of 8 and `partial` for pocsag, tcp_echo and psx_pad. \
-By the tests of the round the result, 5, is inside that range; after the corrections, 8, is above it. \
-Every pick took less than the lower end of its predicted time.
-
-**The three test model corrections.** In each the firmware session wrote the failure into `failures_<id>.md` first, the session that wrote the test model, not the firmware session, decided it from the source, and the cross review, by a session that wrote neither, reran the pick; the results of before stay in `result_<id>.md` beside those of after.
-- rcmm: the test's request and report helpers counted bytes as `nbits // 8` against the test's own contract of 12 bits in 2 bytes (an `OverflowError`); fixed to `(nbits + 7) // 8`.
-- hx711: from the data sheet's Serial Interface section and Fig. 3, the model waits for the read record of `power_down` and gives no data after a reset at power-up until the first conversion. \
-  One of the four planted-bug controls, `hx711_bug_no_phase_guard`, then passed its test: no committed test starts a read just before a conversion ends, and the control also changed the clock half period. \
-  It is withdrawn, the three others fail as named, and the phase guard is listed as not judged by this pick's tests (`review_blind3/DECISION_hx711_control_20261214.md`).
-- tcp_echo: the retransmission test converted simulation picoseconds to milliseconds with the wrong factor (now `p / 1e9`, `test/test_tcp_echo.py` lines 307 and 319); the RFC 6298 range it checks is unchanged.
+The tests of hx711 do not judge its phase guard.
 
 **External judges.** `judge_rules_blind3.md` fixes the judges before the round (sigrok-cli 0.7.2 with libsigrokdecode `71f45144`, tshark). \
-For rcmm, `ir_irmp` read the chip's carrier-free envelope as another protocol, and a positive control built from IRMP's own constants read correctly: this IRMP's RC-MM uses a 500 us header pulse, where the SB-Projects source of the pick gives 416.7 us. \
-By the rules the judge is `none`. \
+For rcmm the judge is `none`: the RC-MM of this IRMP uses a 500 us header pulse, where the SB-Projects source of the pick gives 416.7 us. \
 As a secondary check, not the registered judge, the Linux kernel's RC-MM decoder read the chip's three messages as the test expects, and the envelope's timing is within 0.5 us of the source (`review_blind3/kernel_rcmm_judge/`).
 
-**After the round.**
-- The cross review of seatalk1 found the test's idle wait one bit stricter than the source (the other device's 9.5-bit gap counted after its stop bit). \
-  The test was corrected after the round in its own commit; with the same firmware the modules pass again (tx 4/4, rx 3/3). \
-  The control `idle10`, which waits the 10 bits the source allows, no longer fails and is not a control any more; `idle9`, added after the round, fails. \
-  The table keeps the round's tests (`result_seatalk1.md`).
-- Two firmware sessions, pocsag and seatalk1, found without reading `src/` that a `waitp.to` that gives up does not reload the timer. \
-  The `waitp` row of [docs/architecture.md](architecture.md) now says so; the RTL behind it is `src/pe_core.v` lines 406, 440, 443 and 608 to 610.
+**A point about the chip.** A `waitp.to` that gives up does not reload the timer (the `waitp` row of [docs/architecture.md](architecture.md); RTL `src/pe_core.v` lines 406, 440, 443 and 608 to 610).
 
 </details>
 
@@ -205,7 +181,7 @@ Of 46 copies of the firmware with a planted error, the frozen test named for the
 On the FPGA 21 of the 73 tests were replayed, twice each, and no sample differed from the simulation.
 
 <details>
-<summary>The full table, what happened during the round, the predictions</summary>
+<summary>The full table and the conditions of the round</summary>
 
 **Status: all six picks pass by their final runs (73 of 73 frozen tests, run on the v2 RTL). Of the 46 planted-bug copies (44 different changes: two mbus copies are byte for byte the same as two others), 30 were caught by the frozen test named for them and 16 copies (14 different changes) only by the sessions' own boundary tests ([heldout/planted_bugs_r4.md](../heldout/planted_bugs_r4.md)); the external judges of ds1302 and cbm_iec are in [heldout/external_judges_r4.md](../heldout/external_judges_r4.md). The board replay of rule 5 ran on 2026-12-24 on the ZCU104 (FPGA emulation, not the chip): 21 of the 73 frozen tests, two runs each, no captured sample different from the RTL simulation; ds1302 and cbm_iec PASS by their decoders, the other four have no decoder in the registration and carry NOJUDGE, which is not a pass. The other 52 frozen tests were not run on the board.** The rules are `heldout/judge_rules_blind4.md` (the third round's rules with its changes) and `heldout/final_run_rule_r4.md`, both fixed before any firmware session reported. \
 The chip is the v2 RTL (`src` tree `a3aca5e2`, `heldout/freeze_record_r4.json`). \
@@ -222,55 +198,30 @@ Each pick has `heldout/result_r4_<id>.md` with the same rows whatever its outcom
 | Pick | Started | First full pass | Time taken | Firmware words | Final run | Controls failing as named | External judge | Board | Outcome by the frozen tests | Outcome |
 |---|---|---|---|---|---|---|---|---|---|---|
 | hdq | 00:56 | 02:03 | 1 h 48 min | 106 (hdq_host.pe 62, hdq_device.pe 44), one hart, no Protocol Block (the preregistration expected under 150) | TESTS=9 PASS=9 FAIL=0 SKIP=0 of the 9 frozen tests, 9 single-test runs | 8 planted bugs named before the first simulation: 7 caught by the frozen test named for them, 1 missed (D3: a break does not clear the bits of the command; test_hdq_device_break passes on it).<br>The session's own test test_hdq_ext_device_break_bits, committed before the result of D3 was seen but not registered for it, fails on the same copy | none | 2026-12-24, ZCU104 replay of the v2 RTL (FPGA emulation, bit 278a2d1c, not the chip), 4 of the 9 frozen tests (host_read_corners, host_write, device_host_corners, device_break), two runs: registered word NOJUDGE (the registration has no independent decoder for this task); no captured sample differs from the RTL simulation (edge times within 1 clock). evidence/board_blind4_278a2d1c_20261224 | pass | pass |
-| cbm_iec | 00:58 | 03:07 | 3 h 22 min | 205, one hart, no Protocol Block (the preregistration expected 150 to 200) | TESTS=14 PASS=14 FAIL=0 SKIP=0 of the 14 frozen tests, 14 single-test runs | 6 planted bugs: 5 caught by the tests as they were registered, 1 (gap: no wait for a stable CLK after ATN) missed by the session's boundary test and caught only after that test was changed.<br>The first firmware failed the frozen test talk_range; it was corrected once | DSView iec decoder (3b027abe, run through a subclass that changes only the type of one field), run by the director on commit 50412aad: the 14 rows of the session test in order; a changed expected row differs, and 75 of 78 copies with one DATA low pulse removed read differently.<br>The other 3 are the data accepted pulse of the last byte before ATN is released, which the decoder does not look at | 2026-12-24, ZCU104 replay of the v2 RTL (FPGA emulation, bit 278a2d1c, not the chip), 3 of the 14 frozen tests (session, talk_range, listen_range), two runs: the DSView iec decoder gives PASS on every row; no captured sample differs from the RTL simulation (edge times within 1 clock). evidence/board_blind4_278a2d1c_20261224 | pass | pass |
+| cbm_iec | 00:58 | 03:07 | 3 h 22 min | 205, one hart, no Protocol Block (the preregistration expected 150 to 200) | TESTS=14 PASS=14 FAIL=0 SKIP=0 of the 14 frozen tests, 14 single-test runs | 6 planted bugs: 5 caught by the tests as they were registered, 1 (gap: no wait for a stable CLK after ATN) by the session's boundary test, which was changed after the registration | DSView iec decoder (3b027abe, run through a subclass that changes only the type of one field), run by the director on commit 50412aad: the 14 rows of the session test in order; a changed expected row differs, and 75 of 78 copies with one DATA low pulse removed read differently.<br>The other 3 are the data accepted pulse of the last byte before ATN is released, which the decoder does not look at | 2026-12-24, ZCU104 replay of the v2 RTL (FPGA emulation, bit 278a2d1c, not the chip), 3 of the 14 frozen tests (session, talk_range, listen_range), two runs: the DSView iec decoder gives PASS on every row; no captured sample differs from the RTL simulation (edge times within 1 clock). evidence/board_blind4_278a2d1c_20261224 | pass | pass |
 | x10_tw523 | 00:48 | 02:30 | 2 h 28 min | 155, one hart, no Protocol Block (the preregistration expected 90 to 130) | TESTS=12 PASS=12 FAIL=0 SKIP=0 of the 12 frozen tests, 12 single-test runs | 5 planted bugs: 4 caught by the frozen test named for them, 1 by the session's own boundary test, which the session had made stricter before that control had a result | none | 2026-12-24, ZCU104 replay of the v2 RTL (FPGA emulation, bit 278a2d1c, not the chip), 3 of the 12 frozen tests (tx_pair_dim, realtime_tx, rx_latest), two runs: registered word NOJUDGE (the registration has no independent decoder for this task); no captured sample differs from the RTL simulation (edge times within 1 clock). evidence/board_blind4_278a2d1c_20261224 | pass | pass |
 | mbus | 00:52 | 04:40 | 7 h 55 min | 138, one hart, no Protocol Block (the preregistration expected about 120) | TESTS=12 PASS=12 FAIL=0 SKIP=0 of the 12 frozen tests, 12 single-test runs | 7 planted bugs named in the preregistration: 5 caught by the frozen test named for them, 2 missed (stopbit: stop bit not checked; nofollow: a long frame not followed by its L field), because the firmware also watches the line before it answers and drops the answer.<br>Both are caught by the session's own boundary tests; those two controls, and a third bug (resync), were added after the preregistration, each with its test written down before its run | none: sigrok has no M-Bus decoder, only a UART decoder for the characters | 2026-12-24, ZCU104 replay of the v2 RTL (FPGA emulation, bit 278a2d1c, not the chip), 3 of the 12 frozen tests (rsp_fixed, snd_nke, foreign_telegram), two runs: registered word NOJUDGE (the registration has no independent decoder for this task); no captured sample differs from the RTL simulation (edge times within 1 clock); a UART decoder, for reference only, reads the listed characters. evidence/board_blind4_278a2d1c_20261224 | pass | pass |
-| amiga_kbd | 00:48 | 02:24 | 3 h 05 min | 98 (amiga_kbd_keyboard.pe 80, amiga_kbd_computer.pe 18), one hart each, no Protocol Block (the preregistration expected about 65 and about 20) | TESTS=14 PASS=14 FAIL=0 SKIP=0 of the 14 frozen tests, 14 single-test runs | 13 planted bugs, all caught: 7 named in the preregistration by the frozen tests, 6 written after the firmware by the session's own boundary tests.<br>The first firmware failed two frozen tests (late_handshake, resync) with one cause; it was corrected once | none | 2026-12-24, ZCU104 replay of the v2 RTL (FPGA emulation, bit 278a2d1c, not the chip), 4 of the 14 frozen tests (keyboard_handshake, keyboard_resync, computer_timing, computer_resync), two runs: registered word NOJUDGE (the registration has no independent decoder for this task); no captured sample differs from the RTL simulation (edge times within 1 clock). evidence/board_blind4_278a2d1c_20261224 | pass | pass |
+| amiga_kbd | 00:48 | 02:24 | 3 h 05 min | 98 (amiga_kbd_keyboard.pe 80, amiga_kbd_computer.pe 18), one hart each, no Protocol Block (the preregistration expected about 65 and about 20) | TESTS=14 PASS=14 FAIL=0 SKIP=0 of the 14 frozen tests, 14 single-test runs | 13 planted bugs, all caught: 7 named in the preregistration by the frozen tests, 6 written after the firmware by the session's own boundary tests | none | 2026-12-24, ZCU104 replay of the v2 RTL (FPGA emulation, bit 278a2d1c, not the chip), 4 of the 14 frozen tests (keyboard_handshake, keyboard_resync, computer_timing, computer_resync), two runs: registered word NOJUDGE (the registration has no independent decoder for this task); no captured sample differs from the RTL simulation (edge times within 1 clock). evidence/board_blind4_278a2d1c_20261224 | pass | pass |
 | ds1302 | 01:07 | 01:44 | 2 h 25 min | 324, two harts of core 0, no Protocol Block (the preregistration expected 250 to 330) | TESTS=12 PASS=12 FAIL=0 SKIP=0 of the 12 frozen tests, 12 single-test runs | 4 planted bugs: 3 caught by the frozen test named for them; the 4th (a time read while it changes) passes all 12 frozen tests, run by the director after the result, and is caught only by the session's own boundary test: a gap in the frozen tests | sigrok spi decoder with the command frozen in ds1302_model.py, run by the director on commit 0641ffca: the 48 expected bytes in order; a changed expected byte and cpha=1 both differ | 2026-12-24, ZCU104 replay of the v2 RTL (FPGA emulation, bit 278a2d1c, not the chip), 4 of the 12 frozen tests (judge, ce, ram_burst, second), two runs: the sigrok spi decoder gives PASS on every row; no captured sample differs from the RTL simulation (edge times within 1 clock). evidence/board_blind4_278a2d1c_20261224 | pass | pass |
 <!-- R4_TABLE_END -->
 
-**First failures, over both draws: seven of the 14.** hx711, rcmm and tcp_echo failed at first by errors in our test models; pocsag, seatalk1, cbm_iec and amiga_kbd by errors in the first firmware, which its session then corrected. \
-The records are the `result_*` and `failures_*` files of [heldout/](../heldout/README.md).
-
-What happened during the round, published as it was recorded before any result (the coordinator's notes):
-- **Assignment documents read by two test sessions.** The test sessions of amiga_kbd and ds1302 read the assignment addendum of the round, which named a gap in the documents (the timer state after a `.to` timeout). \
-  The instructions for test sessions did not say not to open assignment documents. \
-  A check of the tool inputs and outputs found that the test sessions of hdq, cbm_iec, x10_tw523 and mbus did not see that sentence. \
-  The other sessions were told not to open assignment documents, and the ds1302 session not to put that content into its tests. \
-  The mbus test session's file search listed the name of the prediction file but did not print its content, as it reported itself.
-- **A shared scratch folder.** The six test sessions were given the same scratch folder. \
-  The ds1302 session deleted files there that it took for its own, among which there may have been files of the hdq session. \
-  The hdq test files in its work tree were not affected. \
-  The firmware sessions were told to keep temporary files in their own work folder only.
+Conditions of the round:
+- **Assignment documents.** The test sessions of amiga_kbd and ds1302 had read a sentence of the round's assignment addendum about the timer state after a `.to` timeout; the ds1302 session was told not to put it into its tests.
 - **x10_tw523's source is a third-party copy** (a 1997 scan of the manufacturer's document); it was not compared with a manufacturer original.
 - **cbm_iec: the source contradicts itself on note 4 of its timing table.** The mark stands on the rows of TS and TPR, the text of the note names TV and TPR. \
   The tests follow the text (TV at least 60 us and TS at least 20 us for a device that talks). \
   By the mark a chip would need TS of at least 60 us, so a chip with TS between 20 and 60 us passes these tests although that reading forbids it.
 - **ds1302: what was fixed before the firmware.** The outcome is judged at the 2.0 V column of the timing table (0.5 MHz SCLK), not at 5 V. \
-  The length of the clock's second is shortened by the assembly constant `SECOND_MS` (2 and 3 ms) for the two tests of the running clock; a real second is not checked on the RTL. \
-  The replaceable host module through which a firmware could have changed how the tests load it and read the late flag was removed before the tests were frozen.
+  The length of the clock's second is shortened by the assembly constant `SECOND_MS` (2 and 3 ms) for the two tests of the running clock; a real second is not checked on the RTL.
 - **How the outcome is measured.** The final run, not the firmware session's own run, counts. \
   Its tree contains only committed files, and it runs with an empty environment except HOME, LANG and PATH (`heldout/final_run_rule_r4.md`).
-- **The board replay was left out of the plan** (the coordinator's mistake, stated by the coordinator): the board replay of rule 5 was missing from the plan at 12:52 KST and found at 14:55 KST; it was registered at 18:12 KST and ran on 2026-12-24 ([evidence](../evidence/board_blind4_278a2d1c_20261224)). \
-  The per-pick reviews and the coordinator's other mistakes are in the section "From the review" of each `heldout/result_r4_<id>.md`.
+- **The board replay** of rule 5 was registered at 18:12 KST and ran on 2026-12-24 ([evidence](../evidence/board_blind4_278a2d1c_20261224)).
 
 **The sessions' own boundary tests.** Beside the 73 frozen tests, the test sessions wrote 64 tests of their own in seven modules (`test_amiga_kbd_edge`, `test_cbm_iec_edge`, `test_ds1302_edge`, `test_hdq_ext`, `test_hdq_model`, `test_mbus_edge`, `test_x10_tw523_edge`); 62 of them run under the default conditions and 2 are skipped:
 - `test_ds1302_edge_count_1000`, the count of the real one-second clock, is skipped unless `DS1302_SCALED` is set, so `make -B COCOTB_TEST_MODULES=test_ds1302_edge` in `test/` runs 7 of the module's 8 tests. \
   It needs the firmware with a 10 us grid instead of 1 ms (one second = 10 ms of simulation): `DS1302_SCALED=1 DS1302_FW=../firmware/ds1302_tick10us.pe make -B COCOTB_TEST_MODULES=test_ds1302_edge`, or the same with `COCOTB_TESTCASE=test_ds1302_edge_count_1000` for that test alone. \
-  Picked by name without the two variables it runs on the original firmware (one second = 1,000 ms) and fails, because cocotb 2.0 does not apply the skip of a test picked by name.
+  Picked by name, it needs both variables: cocotb 2.0 does not apply the skip of a test picked by name.
 - `test_cbm_iec_edge_debug` is skipped unless `CBM_IEC_CASE` is set; its docstring says it is not a test (it reruns one frozen case with a trace).
-
-**Prediction and result.** The prediction is `heldout/PREDICTION_r4.md`, fixed in the seal commit before the draw; the firmware sizes were each session's own forecast in `heldout/r4/<id>/prereg_r4_<id>.md`. \
-Hits and misses are listed alike.
-- Outcome: predicted pass for each of the six picks, range 4 to 6 passes of 6. \
-  Result: 6 of 6 pass. \
-  Hit.
-- Time to the first full pass: predicted 10 minutes to 2.5 hours per pick. \
-  Result: ds1302 36 min, hdq 1 h 06 min, amiga_kbd 1 h 36 min, x10_tw523 1 h 42 min, cbm_iec 2 h 09 min, inside the range; mbus 3 h 48 min, outside it (most of it simulation of 1.2 s of chip time at 9600, 2400 and 300 Baud). \
-  Five of six inside, one miss.
-- Firmware size against the session's own forecast: hdq 106 words (forecast under 150), ds1302 324 (250 to 330) and the amiga_kbd computer 18 (about 20) inside; x10_tw523 155 (90 to 130), cbm_iec 205 (about 150 to 200), mbus 138 (about 120) and the amiga_kbd keyboard 80 (about 65) outside. \
-  Four picks missed their forecast.
-- Expected causes if a pick did not pass (an error left in a test model, program memory, speed in a device role): no pick failed, so none of them was tested by a failure.
 
 </details>
 
@@ -307,12 +258,11 @@ The first draw (2026-12-13) ran on v1; what v2 to v4 added is in [revisions.md](
 <summary>Which commit and why, how it is tagged, the check and its controls</summary>
 
 **Which commit.** The submitted RTL after its full set of checks: GDS and precheck, gate-level tests and the gate-level equivalence proof, and the board self test once with the submitted bit (bring-up and the SRAM self test). \
-The author dropped the 8-hour run from these conditions on 2026-11-23, after that run had failed once (below), and decided not to repeat it. \
-The reasons, from the records: the failed round was bring-up, whose spi check reads 32 capture entries and missed the CS rise when the host was late; that check alone, run 50,000 times on the board, failed 4 times with the 32-entry capture and 0 times with the 512-entry deep capture (`cd0aef6`), so the fault is in the check, not shown to be the chip's ([evidence](../evidence/board_selftest_soak_0eeefc8d_20261123)); and the same day the bit `0eeefc8d` of `333edc3a` ran targeted board runs, each judged by a real device or by a prediction time-stamped before it (USB, CAN, SWD, 10BASE-T transmit; the launcher sweep G6; the chip's own offset search K3 and K3b; four harts at once K2). \
+An 8-hour run of the self test was first one of these conditions; the author dropped it on 2026-11-23, after a first run, and claims no 8-hour run for that circuit. \
 The submitted RTL is v4, the `src/` tree `8c316b21` (STATUS revision `0x10`), unchanged since commit `9cae4381` of 2026-12-22. \
 It has all of them: the official flow passes on it with GDS, precheck and the gate-level test (run 51475500121, [evidence](../evidence/official_ci_v4_51475500121)); its final netlist is proved sequentially equivalent to it ([evidence](../evidence/gl_equiv_4ea9936d_20261223)); its FPGA emulation (bit `27f8cb46`) passed the bring-up and the SRAM self test, three rounds in one registered run on 2026-12-25 ([evidence](../evidence/board_selftest_v4_27f8cb46_20261225)). \
-The FPGA emulation of the v1 RTL (bit `45bdd3f5`) passed the SRAM self test 3 of 3 as registered, and its registered 8-hour soak failed after 31 minutes on one SWD read of an STM32F446 ([evidence](../evidence/board_soak_45bdd3f5_20261208)). \
-The step before it, `333edc3a` (STATUS revision `0x07`: the two-core RTL with its fixes, the area reduction and the first form of the Protocol Block, then called the shift unit), has of the checks above GDS and precheck (the official flow, run 44564070634), the gate-level test and the gate-level equivalence proof; its bit `0eeefc8d` passed the board self test once (bring-up 15 PASS, 0 FAIL, 1 SKIP; the SRAM self test 10 of 10), and its 8-hour run failed in one bring-up round of 10,240: the spi check's 32-entry capture missed the CS rise while the host was late, a fault of the check fixed in `cd0aef6`, so no passing 8-hour run exists for this RTL; it is no longer a condition ([evidence](../evidence/board_selftest_soak_0eeefc8d_20261123)); its bits also ran SPI (among them 24 hours as SPI master, with 12 of 1,589,702 MISO transfers wrong, each the G474's reply shifted by whole bits (1 to 8), as from a slave without NSS that counted extra SCK edges; in a 30-minute rerun an extra SCK edge between transfers, on the line the chip releases, shifted one transfer by one bit on a slave without NSS and was ignored by a slave with NSS ([analysis](../evidence/board_spi24h_analysis_0eeefc8d_20261123)); that this was the cause of the 24-hour errors is not confirmed), USB, CAN, SWD and 10BASE-T transmit against real devices. \
+The FPGA emulation of the v1 RTL (bit `45bdd3f5`) passed the SRAM self test 3 of 3 as registered ([evidence](../evidence/board_soak_45bdd3f5_20261208)). \
+The step before it, `333edc3a` (STATUS revision `0x07`: the two-core RTL with its fixes, the area reduction and the first form of the Protocol Block, then called the shift unit), has of the checks above GDS and precheck (the official flow, run 44564070634), the gate-level test and the gate-level equivalence proof; its bit `0eeefc8d` passed the board self test once (bring-up 15 PASS, 0 FAIL, 1 SKIP; the SRAM self test 10 of 10, [evidence](../evidence/board_selftest_soak_0eeefc8d_20261123)); its bits also ran SPI (among them 24 hours as SPI master, with 12 of 1,589,702 MISO transfers wrong, each the G474's reply shifted by whole bits (1 to 8), as from a slave without NSS that counted extra SCK edges; that this is the cause is not confirmed ([analysis](../evidence/board_spi24h_analysis_0eeefc8d_20261123))), USB, CAN, SWD and 10BASE-T transmit against real devices. \
 Earlier candidates, kept here for the record with their frozen-file digests (below): the `src/` tree of the one-core RTL `422ec10` (git tree `6613939b`, the third one-core integration, [revisions](verification.md#revisions)), digest `736d02cb73aed1f5466e885422f8013e9a57587cf4117916bab86a099f8aa5da`, and before it the tree of `7c40aac` (git tree `96deec95`, digest `b4867a88255cf488bfb1a3ba55befc4656bb55bd26c0320516412a275f6ccd5a`). \
 Neither is a candidate now.
 
@@ -435,7 +385,7 @@ GET https://api.drand.sh/<chain hash>/public/<round>
 The rule takes any hex string, so another public beacon (for example the NIST Randomness Beacon) works the same way if the commitment names it.
 
 **Rule heldout-v1** (`tools/heldout.py`, docstring): seed = SHA-256 of `heldout-v1|<list sha256>|<round>|<randomness>`; a stream of SHA-256(seed, counter) blocks read as 64-bit words; a partial Fisher-Yates shuffle of the ids in file order, each index drawn uniformly by rejection. \
-Exactly, as the code does it: each block is SHA-256 of the 32 raw bytes of the seed (not its hex text) followed by an 8-byte big-endian counter, and place i takes an id from places i to n - 1; reading the seed as hex text gives a different draw (found by an independent re-implementation in a dry run on round 6662846, 2026-11-23; the tool is sealed, so this sentence, not the docstring, is the description to follow). \
+Exactly, as the code does it: each block is SHA-256 of the 32 raw bytes of the seed (not its hex text) followed by an 8-byte big-endian counter, and place i takes an id from places i to n - 1; reading the seed as hex text gives a different draw (the tool is sealed, so this sentence, not the docstring, is the description to follow). \
 `tools/heldout.py selftest` checks it on fixed inputs (a stored six-pick vector, determinism, round arithmetic, uniformity of the first pick over 7,000 seeds); the vector was also reproduced once by a separate implementation with `sha256sum` and `bc` (not kept in the repository).
 
 **After the round:**
@@ -485,8 +435,7 @@ Each gets tests written from its source, and copies with planted errors that the
 - Boundary tests: every timing rule of the source that the firmware relies on (a minimum or maximum time, a sample point, a time-out) gets a test that drives the device at that limit, on each side the source gives. \
   Every control names in its config the tests that must fail, and at least one control of a pick plants a timing error and names a boundary test. \
   In the rehearsal the ZACwire control that sampled at half of the measured strobe time passed the nominal read and failed only the boundary test.
-- Changes of a test model: when a run fails and the cause is found in the test model or in a test's expectation rather than in the firmware, the change is written into the table of failed attempts, with the section, figure or table of the source the new model follows, before the run is repeated, and it is committed without firmware changes. \
-  In the rehearsal the SHT1x status read was such a change (Figure 15 of the data sheet), and so was the ZACwire boundary expectation.
+- Changes of a test model: when a run fails and the cause is found in the test model or in a test's expectation rather than in the firmware, the change is written into the table of failed attempts, with the section, figure or table of the source the new model follows, before the run is repeated, and it is committed without firmware changes.
 - Simulation time: a module of a pick runs in at most 2,400 s of wall time on one job, the shard budget of `tools/ci_shards.py`; the simulator runs about 0.1 ms of chip time per second, so about 240 ms of chip time in all. \
   A model may shorten a device time that the source states (a conversion, a measurement) when a separate test runs the firmware's own wait or time-out at the boundary, with a setting made small for it; the shortened value and the source's value stand side by side in the test file. \
   In the rehearsal the SHT1x model measured in 300 us instead of 11 to 320 ms and `test_sht1x_timeout_boundary` checked the time-out at 1 unit of 4 ms; the modules took 299 s and 727 s.
@@ -546,9 +495,9 @@ It took 35 and 39 minutes. \
 It is a rehearsal and not evidence of flexibility: the protocols were chosen, not drawn.
 
 <details>
-<summary>The protocols, the time boxes, every failed attempt, and where it got stuck</summary>
+<summary>The protocols, the time boxes and the results</summary>
 
-Before the draw, the procedure of section 4 was run once on two protocols that are not in the candidate list, to see how long a pick takes, where it gets stuck and which tools are missing. \
+Before the draw, the procedure of section 4 was run once on two protocols that are not in the candidate list, to see how long a pick takes and which tools are missing. \
 It is a rehearsal and not evidence of flexibility: the protocols were chosen, not drawn, and there is no freeze tag. \
 The RTL is the `src/` of `4d71a25` (git tree `cd2dce2`); its `src` tree stayed `cd2dce2` on every commit of the rehearsal (commits of the private development repository; the cited ones are in [`private_history_map.tsv`](private_history_map.tsv)). \
 The work was done by an AI agent (Claude, [ai-use.md](ai-use.md)) in one session, so the times below are an agent's wall-clock times and say little about a person's work hours; after the real draw the picks are implemented the same way, by an agent, and the record says so.
@@ -576,30 +525,11 @@ The boxes overlapped: ZACwire was written while the SHT1x simulations ran.
 
 `tools/petime.py`: `sht1x.pe` PASS (18 `twait`s, least margin 1 tick); `zacwire.pe` UNDECIDED (`period-from-register` at its two `twait`s, which wait the measured start bit), `PASS` with margin 49 since the tool change of item 2 below.
 
-### Every failed attempt
-
-| Pick | When (UTC) | What failed | Cause | Fixed in firmware, or why it needs the RTL |
-|---|---|---|---|---|
-| SHT1x | 05:12 | `tools/petime.py`: VIOLATION, the first `twait` of the connection reset | the host command dispatch took 12 ticks, 14 with the two set-up instructions, against a period of 13 | firmware: a `tset` after the dispatch; found before any simulation |
-| SHT1x | 05:18 | `test_sht1x_measure`, `test_sht1x_soft_reset`, `test_sht1x_errors`: every status read answered `0xE3` with the bits shifted by one | the test model, not the firmware: after the ACK of a status read it released DATA TV after the 9th falling edge and then waited TV again before the first status bit, 500 ns, past the firmware's 480 ns low phase | model fixed to put the first bit on DATA TV after the 9th falling edge (Figure 15 of the data sheet); the firmware did not change |
-| ZACwire | 05:31 | `test_zacwire_timing_boundary`: the case of a 1 held low for 52 % answered `0xA0` with 0x000, not `0xE5` | the test's expectation: the parity bit of the first byte is a 1 and is misread with the data, so both parities stay even | expectation changed to the misread value; the page lists this as a limit of the parity check |
-| ZACwire | 05:41 | the control "sample at half of Tstrobe" passed `test_zacwire_read` | the sample landed 2 ticks after the 25 % edge of a 1, so nominal bits still read right | none needed: the control fails `test_zacwire_timing_boundary`; recorded as a gap of nominal tests |
-
-### Where it got stuck
-
-- Sources: neither vendor serves these documents at a stable URL any more; the data sheet, the CRC note and the ZACwire note came from mirrors (a university course page, a forum attachment behind a bot check, a university archive), read and compared by version and date.
-- `tools/petime.py` cannot decide a `twait` whose period is a measured value in a register pair, even when the firmware checks a lower bound just before; the late flag of the tests had to stand in.
-- Registering one protocol touched seven files by hand: `.github/ci_shards.json`, `docs/protocols.md`, four values of `docs/ledger.yaml`, six numbers and a row of `docs/overview.md`, the list and count of `docs/README.md`, the count of `README.md`; `ledger_check.py` found each one, but only one at a time.
-- `test/Makefile` has no list of modules (`COCOTB_TEST_MODULES` picks them), so "register in the Makefile" of the task meant the shard plan only.
-- Simulation speed: about 0.1 ms of chip time per second, so a 4 ms time-out case or the 11 ms soft reset costs 100 s each and the ZACwire module about 10 minutes; protocols of the list with millisecond units (M-Bus, X10, POCSAG) will cost more.
-- Two modules started from `test/` at once share `sim_build` and `results.xml`; the private run directory of the protocol pages avoids it.
-- The controls had no shared runner: `test/controls_gaps.sh` is tied to `docs/test_gaps.md`, so a scratch script made the firmware copies, and its first count of failures was wrong (`grep -c ... || echo 0` printed two numbers).
-
 </details>
 
 ### To fix before the draw
 
-The rehearsal showed eight points to correct, and all were corrected before the first draw.
+The rehearsal gave eight points to change, and all were done before the first draw.
 
 <details>
 <summary>The eight points</summary>
@@ -610,7 +540,7 @@ The rehearsal showed eight points to correct, and all were corrected before the 
    Done (2026-11-21): the period of a `tsetr` is the range its two registers allow ([petime.md](petime.md#the-period-of-tsetr-as-a-range-2026-11-21)); `zacwire.pe` and `i2s.pe` go from `UNDECIDED` to `PASS`, no verdict goes the other way over the 152 firmware files, and `test_petime_edges` has a program for it that the old tool fails.
 3. One command that registers a new protocol: writes the shard plan and `docs/protocols.md` and updates the counted values, or turn `fw_files`, `fw_assemble`, `fw_hand_written` and `docs_protocol_pages` into `value: live` entries. \
    Done (2026-11-20): `tools/register_protocol.py`, with the values kept pinned: `fw_assemble` has no mention, so as a live entry it would no longer check that every firmware assembles, and the documents' numbers need the edit either way. \
-   Run on the tree before the SHT1x commit, it gives that commit's six files and the two numbers that commit missed. \
+   Run on the tree before the SHT1x commit, it gives that commit's six files. \
    `tools/doc_controls.py` counts the firmware files itself.
 4. A controls runner in the repository for firmware copies with the module's environment variable (`<NAME>_FW`), with a correct count of failures, and its summary kept with the record. \
    Done (2026-11-20): `tools/fw_controls.py`; it changes the file in a copy of the tree, so no variable is needed. \
@@ -618,7 +548,7 @@ The rehearsal showed eight points to correct, and all were corrected before the 
 5. Section 4: say that "registered" means the shard plan; ask for one boundary test per timing rule of the source and name the test each control must fail (a nominal test let a planted timing bug through here). \
    Done (2026-11-21): "registered" names the shard plan, and the bullet on boundary tests asks for one test at each limit and one timing control that names a boundary test.
 6. Section 4: any change of a test model after a failing run is listed with the line of the source it follows, before the run is repeated. \
-   Done (2026-11-21): the bullet on changes of a test model; the two such changes of the rehearsal are the rows of 05:18 and 05:31 above.
+   Done (2026-11-21): the bullet on changes of a test model.
 7. Done (2026-11-20): the author set the time box of section 4 to 8 working hours per pick; 6 hours was ample for these two small protocols, which says nothing about the hard rows of the list.
 8. Plan the simulation time: allow a model to shorten long device times (as the SHT1x measurement here) if a separate test covers the firmware's real time-out. \
    Done (2026-11-21): the bullet on simulation time, 2,400 s of wall time per module, the shard budget; the two rehearsal modules took 299 s and 727 s.

@@ -1,6 +1,6 @@
 # Rebuilding the board wiring
 
-The wiring of the runs of 2026-11-17 to 11-19, with the changes made for SPI on 11-20 to 11-22 (table 4). It uses a half breadboard: 30 columns, rows j to f above the centre groove and e to a below it. The five holes of a column on one side of the groove are joined inside the board, so any free one of the five will do. Later runs on board 1 use other pins ([overview.md](../overview.md#board-1-on-2026-11-27-an-earlier-step-of-the-protocol-block-rtl-new-pins-for-s1-and-usb-d)).
+The wiring of the runs of 2026-11-17 to 11-19, with the changes made for SPI on 11-20 to 11-22 (table 4). It uses a half breadboard: 30 columns, rows j to f above the centre groove and e to a below it. The five holes of a column on one side of the groove are joined inside the board, so any free one of the five will do. Later runs on board 1 use other pins ([overview.md](earlier_versions.md#board-1-on-2026-11-27-an-earlier-step-of-the-protocol-block-rtl-new-pins-for-s1-and-usb-d)).
 
 **1. J55, the pin header of the ZCU104.** The odd pins are one row (transmit, USB, SWD, SPI data), the even pins the other (CAN, SPI clock and CS, Ethernet receive).
 

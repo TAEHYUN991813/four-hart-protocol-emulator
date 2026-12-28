@@ -63,7 +63,7 @@ These runs came before the registration. No number of theirs is used for a claim
 - The files of ARM (`tools/g474/arm/`) are the ones of the release 2.1.2 of CMSIS-DAP, under the Apache License 2.0 (text beside them). Our program around them (`tools/search/g474/find_main.c`) passes the commands of the PC on and sets the two timers.
 - OpenOCD is `xPack Open On-Chip Debugger 0.12.0+dev-02228-ge5888bda3-dirty (2025-10-04-22:42)`, SHA-256 `d2ca5d0f95dc37e138a39ce0606f0983b19d86efa0bfc67a920f3c8b102ccd8f`, from the [xPack release 0.12.0-7](https://github.com/xpack-dev-tools/openocd-xpack/releases/tag/v0.12.0-7). It is under the GPL and not copied here.
 - The chip's program is [`swd_target_gen.pe`](../../docs/swd.md) with the search added (`tools/search/swd_target_find.pe`).
-- The registered plan ran in the simulation before: 300 searches, the largest distance 52 ns, verdict PASS. Everything that failed on the way is in the [notes](simulation/notes.txt).
+- The registered plan ran in the simulation before: 300 searches, the largest distance 52 ns, verdict PASS ([notes](simulation/notes.txt)).
 - The judge was tested with copies of simulated raw data in which one value was wrong: 12 of 12 such mistakes gave FAIL ([list](simulation/bench/search/sim/judge_controls.txt)).
 - The judge run again on this copy prints the same lines as in the run ([`rerun/`](rerun/judge.txt)).
 

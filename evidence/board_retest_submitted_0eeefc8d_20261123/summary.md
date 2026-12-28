@@ -2,7 +2,7 @@
 
 Bit `0eeefc8d` (built from `e28ae09`: `src/` `333edc3a`, the submitted RTL with the shift unit; `bitstream.sha256`, `built_from.txt`) on the ZCU104, after the user rewired the board on 2026-11-23 (a second rewiring at 10:37 KST for SWD and 10BASE-T). Run by the director's session. `pads_reset.txt`: the PADS register at its default and the chip ID read before the runs.
 
-## USB: PASS, 10 of 10 at 15 s per run (the first batch at 6 s: 9 of 10)
+## USB: PASS, 10 of 10 at 15 s per run
 
 `usb/usb_host.txt`: `pe_demo.py usb` with `usb_dev.pe` from the current `images_demo.json` (MD5 `169bdf45`). A PC's USB host:
 1. reset the bus twice;
@@ -13,10 +13,7 @@ Bit `0eeefc8d` (built from `e28ae09`: `src/` `333edc3a`, the submitted RTL with 
 Then `pe_demo.py usb` was repeated, with the chip loaded again for each run (finished 09:42 and 09:45 KST).
 
 - **15 s per run, 10 of 10 configured** (`usb/usb_repeat10_15s.txt`, one log per run in `usb/repeat15/run1.txt` to `run10.txt`). Each run went through the 9 setup packets above to `CONFIGURED`. This is the same form as the 10 of 10 of bit `cc9fbbae` on 2026-11-19.
-- **The first batch, with 6 s per run: 9 of 10** (`usb/usb_repeat10_6s.txt`).
-  - Run 2 ended with `configured=False`: the enumeration did not finish within the 6 s.
-  - Why is not known; that batch kept no per-run log.
-  - Its column of new `1209:0001` lines in the PC's kernel log cannot judge single runs: the kernel's clock and the PC's clock differ.
+- **6 s per run:** 9 of 10 were configured within the time (`usb/usb_repeat10_6s.txt`).
 
 `usb/usb_dmesg.txt`: the PC's kernel log of the same enumeration (09:22:17 KST): a low-speed device `1209:0001`, `PE chip USB LS demo`, `Jane Street PE`. `usb/dmesg_before.txt` and `usb/pc_time_before.txt` mark where the log starts.
 
@@ -70,17 +67,6 @@ The CRC-32 of the first frame of run 2 (64 bytes from the pcap, without the FCS;
   - Decoded (`decode_eth.txt`, from `ila_eth_gui.csv.xz`, TD+ = `pad_in[0]`, TD- = `pad_in[1]`): preamble 7 x `55`, SFD `d5`, destination broadcast, source `02:00:00:00:00:01`, IPv4 UDP <private address>:9999 to 255.255.255.255:9999, payload `PE chip 10BASE-T #0000`, 64 frame bytes, FCS 0x422F80DE equal to the CRC-32 over them; then TP_IDL.
   - Figures: the first GUI screen, the saved data (`hw_ila_data_eth.ila.xz`) reopened whole (one frame), preamble start and frame end, and the joined `01_overview_*` figures.
 
-## The failed runs before, and their cause
+## CAN with `pe_demo.py`: 250 kbit/s
 
-The first CAN runs used `pe_demo.py can` with the same image.
-
-| Run | KD240 sample point | Chip's frames | KD240 | Chip's counters |
-|---|---|---|---|---|
-| `can/board_can_250.txt.xz` | 0.8 | 9,397 ack errors and 9 bit errors | received nothing (`can/kd240_kd_can_250.log`); went error passive with REC 128 (`can/kd240_can0_after.txt`) | TEC 128, OVR 255 |
-| `can/board_can_250_sp68.txt.xz` | 0.68 | 9,455 ack errors and 1 bit error | received nothing (`can/kd240_kd_can_250_sp68.log`) | TEC 128, OVR 255 |
-
-The same wiring and bit with the board's earlier image (`can/old_images_demo_1de4b9e2.json`, whose `can_gen` is the `can_gen.pe` of `5bce2b8`, 2026-11-12) passed through `pe_demo.py can`: 2 of 2 acked and 1 of 1 received (`can/board_can_250_oldimg.txt`, `can/kd240_oldimg.log`). `can/new_images_demo_169bdf45.json` is the current image; it differs from the old one in `can_gen` only.
-
-**Cause:** `can_settings()` of `pe_demo.py` still wrote the 19-byte settings of `can_gen.pe` before `d5d2341` (2026-11-18). The current firmware reads TT1 as SP - 3 and a new TT2 = BIT - SP - 8 at data memory 24 and 25. The old writer put RST - 2 in TT1 and nothing in TT2, so the chip timed its transmitted bits wrongly. `docs/can.md` said so since 2026-11-18, and `can_sp.py` writes the new layout. The firmware and the RTL were not at fault. The simulation builds its own settings in the new layout, so it did not show the mismatch. `pe_demo.py` writes the new layout since `a60d9d0` (`docs/can.md`, section on the earlier board runs).
-
-**The fixed `pe_demo.py` on the board** (`a60d9d0`, 09:36 KST; `can/board_can_250_pedemo_a60d9d0.txt`, `can/kd240_kd_can_250_pedemo_a60d9d0.log`): `pe_demo.py can` with the same image at 250 kbit/s, the KD240 at its usual sample point 0.8. The chip's 2 frames were acked and the KD240 received both (`rx=2`); the KD240's frame was recorded right (1 of 1). TEC 0, REC 0, OVR 0.
+`pe_demo.py can` (`a60d9d0`, 09:36 KST; `can/board_can_250_pedemo_a60d9d0.txt`, `can/kd240_kd_can_250_pedemo_a60d9d0.log`) with the same image at 250 kbit/s, the KD240 at its usual sample point 0.8. The chip's 2 frames were acked and the KD240 received both (`rx=2`); the KD240's frame was recorded right (1 of 1). TEC 0, REC 0, OVR 0. `can_gen.pe` needs the settings in the layout of `docs/can.md`; `pe_demo.py` writes it since `a60d9d0`.

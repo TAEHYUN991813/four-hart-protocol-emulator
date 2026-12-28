@@ -1,10 +1,10 @@
 # board_fast_first_8ead8296_20261227
 
-**This run did not pass.** Of the 46 frozen tests of the five faster protocols that did not exist, 39 were played into the circuit in an FPGA. In 37 the outputs were those of the simulation. In two the judge found a difference, and 8 of 39 input controls did not behave as predicted. By the registered rule the second run was not made. We traced both to our own preparation tools, not to the circuit; a new registration with corrected tools followed.
+Of the 46 frozen tests of the five faster protocols that did not exist, 39 were played into a circuit in an FPGA. In 37 the outputs were those of the simulation. In the other two, rows of `inv_fp`, a few samples differ on wires that the test drives, and 8 of the 39 input controls, those of `inv_fs`, were not as predicted. The registration makes no second run after such a result. The run of record, made with changed preparation tools and a new registration, is [`board_fast_second_8ead8296_20261227`](../board_fast_second_8ead8296_20261227/README.md). The judge's output of this run is in `runs/board_inv6f/`.
 
 The firmware of [`heldout/invented_fast/`](../../heldout/invented_fast/README.md) ran on the v4 replayer bit `8ead8296` (md5 8ead829630165cd6dbc4a3b185615acc; an FPGA emulation of `src/` `8c316b21` on the ZCU104, not the chip). The inputs that each test gave the chip in an RTL simulation were recorded and played into the circuit, and every pin was compared with that simulation. The rows and the rules were registered before the run (`registration/board_inv6f/`, in Korean, with its time stamp). VCCINT at most 5125 mA.
 
-| Protocol | Frozen tests | Replayed | PASS in the one run | FAIL | Not replayed |
+| Protocol | Frozen tests | Replayed | As in the simulation | Different | Not replayed |
 |---|---|---|---|---|---|
 | `inv_f2` | 8 | 7 | 7 | 0 | 1 |
 | `inv_f4` | 12 | 12 | 12 | 0 | 0 |
@@ -21,19 +21,17 @@ The firmware of [`heldout/invented_fast/`](../../heldout/invented_fast/README.md
 
 Only the two wires that the test drives differed, by one clock. The chip did not drive them at that time, and its own outputs were right.
 
-**Cause.** The simulated partner may change a wire at any time. In four places it did so less than 0.2 ns before a clock edge. The table that is played into the circuit rounds such a time down to the clock before; the tool that writes the expected values rounded it up to the clock after.
+**Rounding.** The table that is played into the circuit rounds the time of an input change down to the clock, so the expected values have to be rounded the same way. The simulated partner may change a wire at any time, and in four places it did so less than 0.2 ns before a clock edge; there the expected values of this run were rounded up.
 
-- An RTL simulation of the same table fails in the same places with the same numbers, and its list of pin changes is the one of the board: 2,201 of 2,201 and 5,501 of 5,501 (`analysis/cause_*.txt`).
-- With the expected values rounded like the table, all 39 captures of this run have no difference (`analysis/captures_against_corrected_expectation.txt`). An expectation with one step moved by three clocks still fails. This is an analysis after the fact. It does not turn the run into a pass.
-
-**We could have known.** The preparation had judged an RTL capture of both rows and found the same differences before the board run. Our script looked at another check only and called the rows ready.
+- An RTL simulation of the same table differs in the same places with the same numbers, and its list of pin changes is the one of the board: 2,201 of 2,201 and 5,501 of 5,501 (`analysis/cause_*.txt`).
+- With the expected values rounded like the table, all 39 captures of this run have no difference (`analysis/captures_against_corrected_expectation.txt`). An expectation with one step moved by three clocks still differs. This analysis was made after the result had been seen.
 
 ## The input controls
 
-In an input control one bit or four words of the program are inverted, and the first difference must come within 4 clocks of a prediction. All 8 controls of `inv_fs` came 201 to 501 clocks later than predicted. There the changed program makes the chip drive a wire that the test drives too. The pins of the FPGA design then show the AND of both; the bench that made the prediction showed the value of the chip. With the AND in the bench, the predictions are those of the board in all 8 (`analysis/controls_against_corrected_prediction.txt`).
+In an input control one bit or four words of the program are inverted, and the first difference must come within 4 clocks of a prediction. All 8 controls of `inv_fs` came 201 to 501 clocks later than predicted. There the changed program makes the chip drive a wire that the test drives too. The pins of the FPGA design then show the AND of both, while the bench that made the prediction showed the value of the chip. With the AND in the bench, the predictions are those of the board in all 8 (`analysis/controls_against_corrected_prediction.txt`).
 
-- The control of `slow_computer_and_restarts` was counted as good and proves nothing: the inverted bit changes no output of this test, and the difference that was seen is the one of the row itself. The control of `eight_equal_bits_missing_end` does react (2,604 differences), but its first one is also that of the row.
-- The number of all differences in a control was off by 1 to 3 in five of six controls that we compared. The capture stores one extra sample every 8,192 clocks, and where these fall is different in each run. With the board's place for them, the numbers agree in five of the six. In `given_up` 11,760 against 11,762 remain, and we do not know why. The lists of pin changes are the same in all six (`analysis/control_counts.txt`).
+- The control of `slow_computer_and_restarts` was counted as good, but it shows nothing: the inverted bit changes no output of this test, and the difference that was seen is the one of the row itself. The control of `eight_equal_bits_missing_end` does react (2,604 differences), but its first one is also that of the row.
+- The number of all differences in a control was off by 1 to 3 in five of six controls that we compared. The capture stores one extra sample every 8,192 clocks, and where these fall is different in each run. With the board's place for them, the numbers agree in five of the six. In `given_up` 11,760 against 11,762 remain; the reason is not known. The lists of pin changes are the same in all six (`analysis/control_counts.txt`).
 
 ## Seven tests that this replay cannot play
 

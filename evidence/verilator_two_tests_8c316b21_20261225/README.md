@@ -1,6 +1,6 @@
-# Why two tests fail under Verilator only
+# Two tests whose result depends on the simulator
 
-`test_1553_rt_mode_codes` and `test_first_clock_exposure` pass in the regression, which runs on Icarus Verilog. They fail in the coverage runs, which use Verilator because Icarus does not measure coverage. This folder shows why. In both cases the two simulators treat something differently that the Verilog language leaves open or that a simulator without unknown values cannot show; the circuit behaves the same.
+`test_1553_rt_mode_codes` and `test_first_clock_exposure` pass in the regression, which runs on Icarus Verilog, and not in the coverage runs, which use Verilator because Icarus does not measure coverage. In both cases the two simulators treat something differently that the Verilog language leaves open or that a simulator without unknown values cannot show; the circuit behaves the same.
 
 ## `test_1553_rt_mode_codes` (module `test_mil1553`): two events at the same instant
 

@@ -37,10 +37,10 @@ The proof ends at the edge of the core. Inside are the decoder, the registers, f
 
 ## What the proof found
 
-It found no error in the circuit. Where the two sides differed at first, the reason lay in the manual or in the model. [`readings.tsv`](readings.tsv) has all ten places in the order found:
+It found no error in the circuit. [`readings.tsv`](readings.tsv) has the ten places at which the manual or the model needed more detail, in the order found:
 
 - **7 gaps of the manual.** Six times it was silent or could be read in two ways. Once it had left out a condition: `tfn` starts the accumulator of the tick generator at k only if the fraction is on at that moment, else at 0. The source of the circuit has this condition. A reader of the old sentence could get ticks one clock earlier than expected ([simulation](proof/sim)). The manual now says at all seven places what the circuit does, and so does the copy of the model that the proof uses ([`proof/readings.py`](proof/readings.py)). None of the 330 programs in `firmware/` and `heldout/` relies on one of them ([search](proof/search_programs.py), and the last column of the table).
-- **2 errors of the model.** Its author had not been given the page of the manual on the Protocol Block. It then read the page and corrected the model. These and one of the gaps are the only differences that it was told of before the model was finished ([its notes](model/notes.md#where-the-model-is-not-blind)).
+- **2 places of the model, on the Protocol Block.** Its author completed them when it had been given that page of the manual. These and one of the gaps are the only differences that it was told of before the model was finished ([its notes](model/notes.md#where-the-model-is-not-blind)).
 - **32,448 words without a description.** The tables of the manual print 33,088 words. For the others it had one general sentence, and two later pages contradicted it. The model makes no claim about them, so the second agent wrote down what they do ([`proof/isa_open.vh`](proof/isa_open.vh)). The proof covers them, and the manual now says it too ([`open_words.tsv`](open_words.tsv)).
 
 The author of the model also wrote down 34 places at which the manual left a choice. The circuit does what it chose at 29 of them and something else at 5. 33 more sentences and two tables in the manual, one of them on what every instruction does to the flags ([`flags.tsv`](flags.tsv)), now leave no choice.

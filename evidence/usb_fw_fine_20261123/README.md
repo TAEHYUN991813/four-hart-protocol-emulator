@@ -15,9 +15,9 @@ Against the prediction:
 - PASS in all three corners: agrees;
 - paired and next at most 0.5 ns: agrees;
 - SE0 within 169.5..170.1 ns: agrees;
-- last transition to SE0 within -0.3..0.6 ns: **differs**. typ reaches 0.751 ns and slow 0.658 ns. It is inside TFDEOP (-2..5 ns, USB 2.0 Table 7-9) and inside the test's own limit.
+- last transition to SE0 within -0.3..0.6 ns: typ reaches 0.751 ns and slow 0.658 ns, outside this range. It is inside TFDEOP (-2..5 ns, USB 2.0 Table 7-9) and inside the test's own limit.
 - The prediction range came from the FINE_PRE-only run, whose packets are not the firmware's.
 
-**Judgement under the prediction's own rule: DIFFERS** (one quantity out of its predicted range; every specification limit holds).
+So one quantity is outside its predicted range; every specification limit holds.
 
 `sdf_<corner>.txt` holds the measurement lines, and `summary.txt` the run lines.

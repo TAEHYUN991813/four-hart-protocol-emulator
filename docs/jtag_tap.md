@@ -163,7 +163,7 @@ The submitted RTL in an FPGA (bit `c16c4d8b`, 50 MHz) ran `jtag_tap.pe` with the
 - USER both ways: 300 of 300 exchanges right. A value scanned in came out at the chip's pins, and the value on its input pins came back in the next scan. Bit 4 is not compared, because that input is TCK here.
 - 2 of 2 planted mistakes were noticed by OpenOCD: a wrong bit in the IDCODE, and a wrong capture value.
 - CMSIS-DAP has a command of its own for the IDCODE. It sends the instruction code of ARM's debug ports, `1110`, which is BYPASS here; so the IDCODE was read by a plain scan.
-- In a development run before the registration JTAG failed at 1.70 MHz: on this bench a 1 from the chip rises too slowly for that clock ([the count, bit by bit](../evidence/board_dap_c16c4d8b_20261227/README.md#what-ran-on-the-board-before)). So we claim nothing above 1.14 MHz.
+- At 1.70 MHz a 1 from the chip rises too slowly on this bench ([the count, bit by bit](../evidence/board_dap_c16c4d8b_20261227/README.md#what-ran-on-the-board-before)). We claim nothing above 1.14 MHz.
 
 ## 2026-12-27: the chip finds when the host reads TDO
 

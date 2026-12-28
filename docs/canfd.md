@@ -10,7 +10,7 @@ Sources:
 
 ## Why the data phase needs hardware
 
-The firmware CAN node (`can_gen.pe`, `docs/can.md`, Measured rates) needs at least 46 ticks per bit to send: 36 from the bit start to the readback at the sample point (the bookkeeping of the bit and the choice of the next one) and 10 after it; receiving needs SP - SJW >= 31 ticks. It reaches 500 kbit/s both ways (50 ticks, since 2026-11-18; before that the transmit budget was 71 ticks and sending stopped at 333.3 kbit/s).
+The firmware CAN node (`can_gen.pe`, `docs/can.md`, Measured rates) needs at least 46 ticks per bit to send: 36 from the bit start to the readback at the sample point (the bookkeeping of the bit and the choice of the next one) and 10 after it; receiving needs SP - SJW >= 31 ticks. It reaches 500 kbit/s both ways (50 ticks).
 
 | Data bit rate | Bit time | Clocks per bit | Ticks per bit | Against the 46-tick firmware budget for sending |
 |---|---|---|---|---|

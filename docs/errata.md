@@ -50,10 +50,4 @@ Three defects are known in the submitted circuit (`src/` tree `8c316b21`, `RTL_R
 
 **Programs here.** No program in `firmware/` uses the block in this way. Two programs of the board tests do, and both are safe: one makes a single transfer each time it is started, the other asks for 10 us of select high.
 
-## How we found them
-
-We had made 1,650 random changes to the circuit, one at a time, to see whether the tests notice ([mutation.md](mutation.md)). Some were still open, and we wrote new tests for them. One of these tests moves a pin write across the moment of a launch. It failed on the unchanged circuit: the first defect. Then we asked the same of the other late additions, and found the second. The third came up when we wrote a test for an open change in the Protocol Block and also tried a very short pulse.
-
-The older tests had not shown them. The test of a `.h` write beside a launch is older than `pelsel.oe`, and we did not extend it. The test of the flags reads them only while the pins are quiet. No test of the Protocol Block asked what comes out after so short a select pulse. A random test may have made such pulses, but it compares the circuit with a model that follows the circuit clock by clock and makes the same mistake. The proofs say nothing about the three: what they state about the pins leaves out the clock in which a `.h` write lands, and they cover neither the flags nor the first bit after a select pulse.
-
 Tests that show the three defects and the ways around them, with logs of the submitted circuit and of corrected copies: [evidence](../evidence/errata_8c316b21_20261227/summary.md).

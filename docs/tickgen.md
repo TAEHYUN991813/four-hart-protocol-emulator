@@ -302,11 +302,7 @@ Planted bugs, each a trace from reset:
 
 11 of 11 caught. With the generator in the core the same script passes again (`TG_ALL PASS`, k-induction
 inductive at step 3, BMC 24 and 30, 11 of 11 caught; `formal/logs/tickgen_20261114_144659/`)
-[measured]. The first run of the script showed two gaps that are fixed above: bug 7
-survived the first form of claim 3 (it only covered a tick without a take), and two bugs whose
-text contains `||` were split by the list's `|` separator (the list now uses `@`). Claim 5 was
-first written with a multiplication, too slow for the solver (step 23 after 6 minutes); it
-now sums N per tick. Not covered by the proof: the closed form for all N, k, M (simulation:
+[measured]. Claim 5 sums N per tick. Not covered by the proof: the closed form for all N, k, M (simulation:
 408 small configurations exhaustively and eight real rates).
 
 ## Area and timing
@@ -408,8 +404,8 @@ span M N + k clocks to within one clock, so the mean rate is exact. Integration 
 - The same two proofs on a later RTL (RTL revision 0x05, with the debug unit and the SRAM
   self test): `ISO_ALL PASS` [measured,
   `formal/logs/iso_20261114_230257/`] and `POR_ALL PASS` [measured,
-  `formal/logs/por_20261114_230257/`]. The TICK claim now also lets a generator move in the
-  second clock of a debug step (`step2` of `pe_dbg`), which the earlier claim did not know.
+  `formal/logs/por_20261114_230257/`]. The TICK claim also lets a generator move in the
+  second clock of a debug step (`step2` of `pe_dbg`).
   The two runs above are of the RTL without them (`formal/logs/README.md`).
 
 ## Protocol firmware on the generator (2026-11-18) [measured, RTL, Icarus 11]

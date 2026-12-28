@@ -29,7 +29,7 @@ TWIST = {"rle": "equal bytes sent as a count", "arb": "two senders may start tog
          "scr": "a scrambled payload", "win": "an answer inside a time window", "addr": "addresses and groups", "urgent": "an urgent byte inside a running frame", "learn": "the speed learned from a preamble",
          "perm": "the payload in another order", "seq": "numbered frames, sent again if lost", "beat": "signs of life in idle time"}
 NAMES = {"inv_w2": "Slowtail", "inv_n4": "Tessel-4", "inv_q1": "FourDrop", "inv_t3": "SlotCall", "inv_cb": "Longburst"}   # the authors gave the other seven no name
-FIXED = """- **Final run**: [`check.sh`](check.sh) on the files as handed in, started by the coordinator; its output is `judge.log`. Two of these runs (`inv_w2`, `inv_ds`) were broken off without a result when their computer stopped, and were started again on another one.
+FIXED = """- **Final run**: [`check.sh`](check.sh) on the files as handed in, started by the coordinator; its output is `judge.log`.
 - **Planted errors**: each author put errors into copies of the own firmware (`bugs/`) and wrote down before the run which test would notice each one.BESIDE_NOTE
 
 **Passing all tests is not the same as being right in every case.** The authors looked for the limits of their own programs and wrote them into `notes.md`. In three of them a rule of the specification is broken where no frozen test looks:

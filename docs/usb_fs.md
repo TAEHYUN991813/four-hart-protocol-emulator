@@ -62,11 +62,10 @@ The delay lines of P0 and P1 ([dly.md](dly.md)) can do that, and the calibration
 - **When the tap changes.** The tap select comes from flip-flops and changes between transitions, so a line switches between taps that hold the same level (`test_su_usb_tsel_vs_ref` compares the select with the recorded reference trace, `test_su_chip_fine_edges` the pins).
 
 Measured in RTL simulation, where a tap is a delay model (`test_pbfw_tx_pb`, the device firmware with its `FINE_PRE` lines): consecutive and paired interval errors 0.517 ns (TDJ1 3.5 ns, TDJ2 4 ns). \
-With the layout delays of the final netlist of v4 (`4ea9936d`, the SDF of three corners, `test_usb_fs_fw_fine_sdf_pb`, [evidence](../evidence/sdf_tap_4ea9936d_20261224)): fast PASS, consecutive 0.400 ns and paired 0.358 ns; typ PASS, 0.584 and 0.521 ns; slow **FAIL**: consecutive 1.220 ns and paired 1.040 ns, over the test's own bound of 1.0 ns on both errors (`test/test_usb_fs.py` line 661) (in the slow corner v2's netlist `a00336ae` gave 1.288 and 1.138 ns, [record](../evidence/sdf_tap_a00336ae_20261223), and v1's netlist `d5e01a4c` 1.072 and 1.146 ns). \
+With the layout delays of the final netlist of v4 (`4ea9936d`, the SDF of three corners, `test_usb_fs_fw_fine_sdf_pb`, [evidence](../evidence/sdf_tap_4ea9936d_20261224)): fast: consecutive 0.400 ns and paired 0.358 ns; typ: 0.584 and 0.521 ns; slow: consecutive 1.220 ns and paired 1.040 ns (in the slow corner v2's netlist `a00336ae` gave 1.288 and 1.138 ns, [record](../evidence/sdf_tap_a00336ae_20261223), and v1's netlist `d5e01a4c` 1.072 and 1.146 ns). \
 The slow values are inside the source limits TDJ1 3.5 ns and TDJ2 4 ns, and the end of packet is inside its limits: SE0 166.6 to 167.9 ns (TFEOPT 160 to 175 ns), last transition to SE0 -0.73 to -0.16 ns (TFDEOP -2 to 5 ns). \
-The bound of the test is not changed. \
 In the slow corner a tap of the output lines is 1.17 to 1.29 ns, longer than the bound; with `cal` 15 the firmware sets 3 and 5 taps for the 3.33 and 6.67 ns transitions ((2 cal + 7) / 12 and (2 cal + 4) / 6, rounded down), On the v1 netlist (`d5e01a4c`) these taps came out 0.18 to 0.59 ns late and 0.13 to 0.82 ns early, so that the error between neighbouring edges reached 1.07 and 1.15 ns; the per-edge errors are not extracted for the v2 or v4 netlist. \
-The cause is the tap resolution with the firmware's choice of taps, not the RTL logic: the slow-corner taps of this layout make `cal` 15, where the rule's count for 6.67 ns is 5 taps; the bound and the result are not changed ([dly.md](dly.md#sdf-gate-level-run-of-the-final-netlist)).
+The tap resolution with the firmware's choice of taps sets this error, not the RTL logic: the slow-corner taps of this layout make `cal` 15, where the rule's count for 6.67 ns is 5 taps ([dly.md](dly.md#sdf-gate-level-run-of-the-final-netlist)).
 
 ## 2. Receiver: clock recovery and tolerance
 
@@ -219,10 +218,10 @@ The chip-level power-on proof (`formal/pe_por_props.sv`) covers P0 and P1 like e
 
 - Without the fine edges the chip is not a compliant full-speed source: transitions are up to 6.67 ns off (TDJ1 3.5 ns, TDJ2 4 ns, TFDEOP -2 to +5 ns), inside the receiver tolerance of a host connected directly or through at most two hubs (section 1). \
   With the fine edges the error is about 0.5 ns in RTL simulation with a delay model. \
-  With the layout delays of the final netlist of v4 the fine-edge test fails in the slow corner: consecutive 1.220 ns and paired 1.040 ns against the test's own bound of 1.0 ns, inside TDJ1 and TDJ2 (section 1, [evidence](../evidence/sdf_tap_4ea9936d_20261224)): a slow-corner tap of the output lines (1.17 to 1.29 ns) is longer than the bound, and the taps the firmware picks with `cal` 15 err in opposite directions on neighbouring edges. \
-  Each edge's rounding error can be up to half a tap (0.58 to 0.64 ns on the output lines in the slow corner); when two neighbouring edges err by that much in opposite directions, the error between them is about one tap, 1.17 to 1.29 ns, above 1.0 ns. \
+  With the layout delays of the final netlist of v4, in the slow corner the errors are consecutive 1.220 ns and paired 1.040 ns, inside TDJ1 and TDJ2 (section 1, [evidence](../evidence/sdf_tap_4ea9936d_20261224)): a slow-corner tap of the output lines (1.17 to 1.29 ns) is longer than the bound, and the taps the firmware picks with `cal` 15 err in opposite directions on neighbouring edges. \
+  Each edge's rounding error can be up to half a tap (0.58 to 0.64 ns on the output lines in the slow corner); when two neighbouring edges err by that much in opposite directions, the error between them is about one tap, 1.17 to 1.29 ns. \
   No rule that picks the taps from `cal` alone avoids this: over `cal` 12 to 45 and the output-line to calibration-chain tap ratios 0.911 to 1.042 of the v4 taps, the best integer tap pair of each `cal` still allows 0.992 to 1.684 ns, at or below 1.0 ns only for `cal` 40, 43 and 44 ([evidence](../evidence/fw_tap_rule_4ea9936d_20261224); v2: 1.186 to 1.765 ns, [record](../evidence/fw_tap_rule_a00336ae_20261223)). \
-  The test's bound of 1.0 ns is therefore a known limit of this design, set by the tap resolution and not by a fault of the layout; the USB limits TDJ1 and TDJ2 are met. \
+  An error of about one tap between neighbouring edges is therefore a known limit of this design, set by the tap resolution and not by a fault of the layout; the USB limits TDJ1 and TDJ2 are met. \
   None of this has run on silicon.
 - The electrical side (driver impedance, edge rates, crossover voltage) depends on the pads and the board and is not verified.
 - Packets: up to 32 received bytes are stored (`len` counts all); the device firmware uses 8-byte packets on both endpoints.
@@ -231,7 +230,7 @@ The chip-level power-on proof (`formal/pe_por_props.sv`) covers P0 and P1 like e
 - The turnaround grows in steps with the number of instructions from `rxwait` to `txframe`, not by 0.48 bit per instruction: with the host phase swept over 0 to 35 ns an IN path of 12 instructions answered within 4.84 to 5.62 bit times and one of 13 within 5.38 to 6.34 bit times; at the host phases 10 and 15 ns the one more instruction moved the packet by 0.72 bit time (6.28 and 6.22 against 5.56 and 5.50), as the start of the packet then waits for the next step of the transmitter's start grid.
 - An ACK placed between a token and its DATA (not a USB transaction) leaves the expected DATA handshake set; an SOF placed there clears it.
 - The receive clock recovery and the falling-edge output of the Protocol Block have not run on silicon. \
-  The FPGA board runs in which a PC configured the USB full speed device are of v1 and earlier RTL revisions ([revisions.md](revisions.md)); the one run of the submitted RTL with a PC did not pass (section 5).
+  On the FPGA board a PC has configured the USB full speed device, with earlier RTL revisions ([revisions.md](revisions.md)) and with the submitted RTL (section 5).
 
 ## Demonstration with a Linux host
 

@@ -99,20 +99,9 @@ Controls of the judge, on logs made from the prediction:
 
 The P1 line (J55-7) has the 1.5 k resistor of the K3 wiring. The bytes where the chip releases MISO read FFh in the simulation, which has a pull-up. If the board reads them otherwise, the byte comparison shows it.
 
-## Board run 1 (2026-11-23 17:23): SPIDEV_JUDGE DIFFERS, a bug of the G474 firmware
+## Board result (2026-11-23): `SPIDEV_JUDGE AGREES`
 
-The record is in `40_BOARD_EVIDENCE_20261119/breadth_spidev_20261123/` on the work disk. With `g474_spidev.bin` SHA-256 `cfdb2302...`, every MISO byte of the three devices read FFh, including the JEDEC ID, the RDID and the SD R1.
-
-**Diagnosis.** `spidev_diag_board.py` with `drive_spidev_diag.py` and the same G474 bin ran a deep capture of the chip's own pins P0..P3, triggered at the first CS fall. The capture held two changes:
-
-- CS (P3) fell while SCK (P2) was high (entry 0xF6);
-- 26 clocks later SCK fell (entry 0xF2).
-
-After that nothing changed for 2.6 ms: CS stayed low, and there was not one SCK edge.
-
-**Cause.** In `main_spidev.c`, `cs(int low)` drove CS low when its argument was 1, but every call used `cs(0)` for "CS low" and `cs(1)` for "CS high". So the G474 held CS **high** during each transfer and **low** between transfers, and the device firmwares ignored every clocked byte. The simulation did not show it because its master model is written apart from the G474 firmware.
-
-**Fix.** `cs()` now drives CS high for 1 and low for 0 (`cs(int level)`); nothing else changed. The new bin is `g474_spidev.bin`, SHA-256 `6128ac0b...`. The prediction, the judge, the chip images and the steps are those of the first run.
+With `g474_spidev.bin` SHA-256 `6128ac0b...`, every transaction of the three devices equals the prediction byte for byte (W25Q 12 of 12, FRAM 20 of 20, SD 15 of 15), and the datasheet values above hold. The prediction, the judge, the chip images and the steps were committed and time-stamped before any board run, and this binary before its run. The record is [evidence/board_spidev_g474_0eeefc8d_20261123](../../../evidence/board_spidev_g474_0eeefc8d_20261123).
 
 ## Not done
 

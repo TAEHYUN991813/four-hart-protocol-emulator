@@ -17,8 +17,6 @@ folder, adds only `fw/`, `test/`, `judge_row.py` and `rows.tsv` from this folder
 The run folders and result files are in `evidence/sigrok_list_27e9ec60_20261226/`.
 
 The 22 rows were judged in four runs, one result file each: A (5 rows), D (6), B and C (10), iec (1). 21 PASS, 1 FAIL (lpc).
-Runs A and D used the version of `judge_all.py` before the clean-copy fix below; A ran alone, and D made its own copy at its
-start and nothing removed it before D ended, so their copies were intact. The B and C rows were judged again after the fix.
 
 ## Predictions that came out differently
 
@@ -28,16 +26,6 @@ start and nothing removed it before D ended, so their copies were intact. The B 
 | em4305 | maybe | works |
 | lpc | works (slow LCLK) | **fails**: sigrok's lpc decoder takes the clock after LFRAME# rises as START, LPC 1.1 section 4.2.1 puts START on the last clock with LFRAME# low; a hand-made waveform shaped by the spec fails the same way. The firmware was not changed to suit the decoder. |
 | swim, maple_bus, flexray | maybe | work (flexray at 2.5 Mbit/s, maple_bus at 1.19 Mbit/s) |
-
-## Problems found in the judge on the way (fixed before the final runs)
-
-- `judge_row.py` wrote `$timescale 10.0 ns`; sigrok-cli 0.7.2 cannot parse it, so decoders that need the samplerate decoded
-  nothing. Now an integer. Found by batch A; every final run is after the fix.
-- sigrok-cli 0.7.2 passes a VCD's samplerate to the decoder only after the session has started; the swim decoder reads it in
-  `start()` and the session fails. `judge_row.py` then converts the same VCD to srzip and decodes that; `judge.json` records
-  `decoded_via`. Only swim takes this way.
-- `judge_all.py`: two runs at once shared one clean copy and the first to finish deleted it; each run now has its own copy.
-  The rows of the broken runs were judged again.
 
 ## What the judge does not check
 

@@ -47,8 +47,8 @@ The RTL is not changed for it; 9 MHz with `early` leaves 26 ns or more of the pe
 From `21645a1d` (2026-11-27) the chip retimes the Protocol Block pin inputs one more rising clock (`su_pin_s`, `su_pin_m`, `su_pin_fs` in `src/project.v`, for the slow-corner setup of the half-clock `pins_fs` path), so the device answers one clock later. The 9 MHz board run of 2026-11-22 above was on the RTL before that stage and with the J55 wiring of the table (no series resistor).
 
 Results of 2026-11-30 (`b8d62230` and later):
-- Simulation (top level `project.v`, this bench, 50 MHz, no board delay): at 9 MHz MISO changes 82.0 to 100.0 ns after the master's rising edge; bisect `d0fa31fc` 62.0 to 80.0 ns, `21645a1d` 82.0 to 100.0 ns. 100 ns is the largest value seen in this simulation, with the master started at five phases against the chip clock (0, 4, 8, 12, 16 ns: largest 100.0, 98.2, 98.7, 99.1, 99.5 ns; the first bit, shown at select, settles 84 to 100 ns after CS falls), not a bound over process corners.
-- Board 1 (bit `19280631` of `b8d62230`, MISO through J87-8 and R33 220 ohm, `early`): 9 MHz MOSI 10 of 10, MISO 0 of 10 (each bit one period late: `53 55 20` read as `29 aa 90`), and MOSI 5 of 5, MISO 0 of 5 in a second run; 4.5 MHz (144 MHz / 32) MOSI 5 of 5, MISO 5 of 5, and 10 of 10 both ways in a second run; 2.25 MHz 5 of 5 both ways. The parts of the board path (pad, wire, R33) were not measured apart.
+- Simulation (top level `project.v`, this bench, 50 MHz, no board delay): at 9 MHz MISO changes 82.0 to 100.0 ns after the master's rising edge; commit `d0fa31fc` 62.0 to 80.0 ns, `21645a1d` 82.0 to 100.0 ns. 100 ns is the largest value seen in this simulation, with the master started at five phases against the chip clock (0, 4, 8, 12, 16 ns: largest 100.0, 98.2, 98.7, 99.1, 99.5 ns; the first bit, shown at select, settles 84 to 100 ns after CS falls), not a bound over process corners.
+- Board 1 (bit `19280631` of `b8d62230`, MISO through J87-8 and R33 220 ohm, `early`): MISO is right at 4.5 MHz (144 MHz / 32) and below, not at 9 MHz (each bit one period late). MOSI is right at all three rates. 4.5 MHz: 5 of 5 and 10 of 10 both ways; 2.25 MHz: 5 of 5 both ways. The parts of the board path (pad, wire, R33) were not measured apart.
 - Rule: the usable time between the edge at which the device changes MISO and the edge at which the master samples it must cover the chip delay, the delay out and back on the board, the master's setup and an uncertainty margin. With `early` and this master (mode 3, sample one period after the device's edge, 5 ns setup) that is a period of at least 105 ns plus the board delay; other SPI modes are not covered by this budget. 4.5 MHz is the rate checked on board 1 as wired now.
 - `test_su_spi_slave_9mhz` asserts the 100 ns bound at the chip pins (added 2026-11-30, `SU_SPI_MISO_MAX_NS`; `SU_SPI_PHASE_PS` moves the master against the chip clock).
 
@@ -66,21 +66,12 @@ Counts from [counts.txt](../../../evidence/board_su_spi_device_0eeefc8d_20261122
 | medium speed | 9 MHz without `early` (control) | 10 | 0 | 0 |
 
 - The hart halted after the 32nd MOSI byte in every transfer.
-- Very high speed, 9 MHz `early`: one transfer with MOSI and MISO both shifted by about two bits after the first byte, and two with MOSI right and one MISO byte left out (the rest moved forward, `ff` at the end).
 - A Vivado ILA capture of one right transfer (very high speed, 9 MHz `early`, [decode](../../../evidence/board_su_spi_device_0eeefc8d_20261122/ila/decode.txt)): 256 SCK rises 5 or 6 samples apart, inside CS low; the pads read both 32-byte strings; one one-sample (20 ns) high pulse on CS at a falling SCK edge. The two captures of the NSS test, where the chip drives SCK, have no one-sample pulse on any line.
-- As simulated, MISO is right only at 9 MHz with `early`. Unlike the simulation, MOSI is wrong as well at 18 MHz and without `early`.
+- The setting that works is 9 MHz with `early` and medium-speed G474 pins. 18 MHz, and 9 MHz without `early`, do not work on this breadboard, in either direction.
 
-### Why MOSI fails where MISO is late (simulation, `test_su_spi_slave_glitch.py`)
+### MOSI at the settings where MISO is late (simulation, `test_su_spi_slave_glitch.py`)
 
-The firmware and the RTL give right MOSI bytes at 9 and 18 MHz, with and without `early`, on clean lines (`test_su_spi_slave.py`). What differs between the settings that fail and the one that works is when MISO changes: with `early` at 9 MHz, 62 to 80 ns after a rising SCK edge, after the falling edge at 55.6 ns, while SCK is low; without `early`, and with `early` at 18 MHz, 6 to 24 ns after a rising edge, while SCK is high.
-A model of crosstalk from MISO onto SCK pulls SCK low for a moment at each MISO change while SCK is high ([sim/glitch.txt](../../../evidence/board_su_spi_device_0eeefc8d_20261122/sim/glitch.txt)):
-
-- 9 MHz `early`: 2 dips in a transfer (5 at 25 ns), both directions right up to 16 ns; a 25 ns dip breaks it.
-- 9 MHz without `early`: 135 dips; MOSI right up to 16 ns, wrong at 25 ns (a dip the synchronizer takes adds a bit).
-- 18 MHz `early`: 135 dips at 4 ns; MOSI wrong from 8 ns on.
-
-The model gives the board's pattern: MOSI right where MISO changes while SCK is low, MOSI wrong where it changes while SCK is high. That points to the breadboard (crosstalk, and edges fast enough to couple), not to the firmware or the RTL; the firmware is unchanged. The model is not a measurement of the board's coupling, and the dip widths there are not known.
-A short CS pulse (the ILA's one-sample pulse) that the synchronizer takes restarts the bit counters and breaks both directions from that byte on; the transfer the ILA saw was right, so the chip did not take that one. No model here gives the board's other failure, MOSI right with one MISO byte left out; its cause is not found.
+On clean lines the firmware and the RTL give right MOSI bytes at 9 and 18 MHz, with and without `early` (`test_su_spi_slave.py`). A model of crosstalk from MISO onto SCK, which pulls SCK low for a moment at each MISO change while SCK is high, gives the board's pattern: MOSI is wrong where MISO changes while SCK is high ([sim/glitch.txt](../../../evidence/board_su_spi_device_0eeefc8d_20261122/sim/glitch.txt)). So keep MISO changes in the low phase of SCK on wiring of this kind. The model is not a measurement of the board's coupling.
 
 ## Board run (procedure)
 

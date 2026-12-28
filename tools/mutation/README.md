@@ -90,26 +90,21 @@ python3 mutrun.py run --work $W2 --mutants $W/../mutants.json --jobs 12 --no-for
 python3 mutreport.py --work $W --mutants $W/../mutants.json --classes classes_seed1.json --after $W2
 ```
 
-## Pitfalls met while building this
+## Things the scripts take care of
 
-- `test/Makefile` finds `../src` through `$(PWD)`. A child process inherits the
-  caller's `PWD`, so without resetting it the "sandbox" compiles the repository sources.
-  `mutrun.py` sets `PWD` and checks that `sim.vvp` was built from the sandbox.
-- `COCOTB_TEST_FILTER` matches the full name `module.name`; `^name$` silently skips
-  the case. The runner uses `(^|\.)name$` and treats a skipped case as an error.
+- `test/Makefile` finds `../src` through `$(PWD)`, which a child process inherits from the
+  caller. `mutrun.py` sets `PWD` and checks that `sim.vvp` was built from the sandbox.
+- `COCOTB_TEST_FILTER` matches the full name `module.name`, so the runner uses
+  `(^|\.)name$` and treats a skipped case as an error.
 - `tb.v` dumps every signal to `tb.fst`; `FST=-none` turns the dump off without
   touching the test bench.
 - The SRAM model calls `$stop` when `A_DLY` is not tied high. With stdin closed vvp
-  prints `** VVP Stop` and carries on, so the test passes; the runner counts a stopped
-  simulation as an error (with stdin left open it would wait for a prompt forever).
+  prints `** VVP Stop` and carries on; the runner counts a stopped simulation as an error.
 - A shadow group costs a full suite times its slowdown (measured 3.6x for 79 small
   module shadows, 7.6x for 32 core and 7 chip shadows on a short case). Put the core
   and top-level mutants through `--medium` first; most of them die in short cases.
-- `mutgen.py` sorted modules by candidate count only; Python's set order broke the ties
-  differently under each hash seed, so the same seed gave another sample (int2 has two
-  modules with 276 candidates). Ties are now broken by name.
-- Shadow and weak runs parse marks from the simulator output; keeping only the tail of a
-  long log can drop a mark printed early. They keep the whole output.
+- `mutgen.py` breaks ties between modules with the same number of candidates by name.
+- Shadow and weak runs parse marks from the whole simulator output.
 - cocotb seeds Python's global `random` from the clock unless `COCOTB_RANDOM_SEED` is set,
   and `test_sent.py` draws jitter from it. The runner sets the seed, so every case is
   deterministic, which the shadow and weak arguments need.

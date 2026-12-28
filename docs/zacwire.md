@@ -34,8 +34,8 @@ The conversion of the 11-bit value to degrees and the sensor's tolerance on its 
 | Missing edge | | 300 us without the next edge ends the read with `0xE4` |
 | Time-out | | S_TO x 4 ms (data memory 0x00, 0 = 50: 200 ms, two update periods) |
 
-`tools/petime.py firmware/zacwire.pe`: PASS, both `twait`s in time with a margin of 49 ticks (since 2026-11-21). \
-The period of those `twait`s is the measured Tstrobe in two registers, and the firmware refuses a value under 50 ticks before it waits; the tool now carries the range of each register into the period ([petime.md](petime.md#the-period-of-tsetr-as-a-range-2026-11-21)). With the tool of the rehearsal it was UNDECIDED (`period-from-register`), and the tests read the late flag instead (0 in every test).
+`tools/petime.py firmware/zacwire.pe`: PASS, both `twait`s in time with a margin of 49 ticks. \
+The period of those `twait`s is the measured Tstrobe in two registers, and the firmware refuses a value under 50 ticks before it waits; the tool now carries the range of each register into the period ([petime.md](petime.md#the-period-of-tsetr-as-a-range-2026-11-21)).
 
 ## Host interface (FIFO)
 

@@ -100,10 +100,6 @@ Some chosen tests load firmware with shortened time constants, as the frozen tes
 
 No real device of any of these protocols takes part: the partners are the test models of the sessions, and the replayer plays their inputs at the simulated times, so no partner reacts to the chip. An FPGA build does not show silicon timing, supply, temperature or pin electrical behaviour. Probes are inside the FPGA. PL rows Y4 and Y5 are not used by the bit.
 
-## The first start of the chain
-
-`chain/chain2.log`: the second copy of the chain script ran its first test (the new-firmware replay on the v4 bit, kept in its own folder) and ended with `CHAIN_DONE`; the two blind replays were not started. The header of `chain/run_chain3.sh` gives the cause: the ssh inside the test read the standard input of the loop, which held the remaining list. `chain/chain3.log`: the third copy, with the list in an array and the test's standard input at `/dev/null`, ran `blind4_five` (01:58:12 to 02:42:02) and `blind4_mbus` (02:42:17 to 02:55:09), each ending with rc 0, `CHAIN_DONE 2 of 2`. The registered runners were not changed.
-
 ## What was changed in the copied files
 
 Private strings were replaced in copied text files by the placeholders of the packaging script of `board_v4_8ead8296_20261223`; `_subs.txt` gives the rules, the counts and every changed file (`CHANGED`). `original_files.sha256` gives the SHA-256 of every copied file before the change.
@@ -119,4 +115,4 @@ When this folder was built, the run folders' registration, selection and hash li
 
 - `five/`, `mbus/`: registration and its proof, selection, hash list and its proof, `BIT_MD5`, runner, `steps.log`, `END`, `mon.txt`, `idle_*.txt`, `words.txt`; for each run the runner output, the verdict, `RESULT_lines.txt`, `chip_guard.log` and `judge/` (per row: `*.judge.txt` the word, `*.judge_neg.txt` the changed decoded value, `*.edges.txt` the edge comparison, `*.edges_neg.txt` the moved edge).
 - `*/board_blind4_*_not_packed.sha256.xz`: SHA-256, size in bytes and path of every file of the run folder that is not copied here (the ILA captures, the script copies of each run, the other logs).
-- `chain/`: the logs of the second and third chain starts and the two chain scripts.
+- `chain/`: the logs of the scripts that start the runs one after the other, and two of these scripts.

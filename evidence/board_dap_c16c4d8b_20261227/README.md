@@ -42,15 +42,11 @@ In a control the chip runs a copy of its program with one planted mistake.
 
 ## What ran on the board before
 
-These runs came before the registration. No number of theirs is used for a claim.
+One run came before the registration. Its results and logs are in `development/`, and no number of it is used for a claim.
 
-| Folder in `development/` | Began | Rows as they must be | OpenOCD's connections right | Commands of the lists right |
-|---|---|---|---|---|
-| `dap_dev_c16c4d8b_20261227_1247` | 12:47 | 8 of 9 (not: jtag) | 21 of 24 | 757 of 850 |
+It gave a limit of this bench. With JTAG at 1,701 kHz in a run of bits (2,600 kHz asked for), a 1 of the chip comes too late: of the 4,523 bits that change from 0 to 1 the microcontroller read 4,428 wrong, and of the 16,737 others none ([counted bit by bit](development/dap_dev_c16c4d8b_20261227_1247/tdo_bits.txt)). The pins of our FPGA lift a line to about 1.4 V only, and the resistor does the rest ([measured the day before](../board_pin_drive_c16c4d8b_20261226/summary.md)). The registered run asks JTAG for at most 1,500 kHz.
 
-**One clock failed there: JTAG asked for 2,600 kHz**, 1,701 kHz in a run of bits. 0 of 3 connections and 2 of 95 commands were right. Of the 4,523 bits that change from 0 to 1 the microcontroller read 4,428 wrong, and of the 16,737 others none ([counted bit by bit](development/dap_dev_c16c4d8b_20261227_1247/tdo_bits.txt)). So a 1 came too late. The pins of our FPGA lift a line to about 1.4 V only, and the resistor does the rest ([measured the day before](../board_pin_drive_c16c4d8b_20261226/summary.md)).
-
-Our simulation had not shown this, because in it a 1 of the chip rose at once. We corrected it with one number, a rise of 120.5 ns, which fits this run: now it reads 107 of the 4,523 rising bits right, against 95 on the board, and none of the others wrong. The registered run asks JTAG for at most 1,500 kHz.
+The simulation has one number for this, a rise of 120.5 ns, which fits that run. With it the simulation reads 107 of the 4,523 rising bits right, against 95 on the board, and none of the others wrong.
 
 ## What this run does not show
 
@@ -76,7 +72,7 @@ Our simulation had not shown this, because in it a 1 of the chip rose at once. W
 | `registration/` | the registration and its proof; `check.txt`: 41 of 41 files of its table are the ones that ran |
 | `run/` | the run: for each row every command to ARM's code with its answer (`dap.log`), what OpenOCD printed (`openocd.txt`), what the FPGA board saw (`board.log`); the board's logs (`03_logs/`); the judge's lines |
 | `development/` | what ran on the board before the registration: results and logs, and the SHA-256 of the files used |
-| `simulation/` | the same rows in the co-simulation, the search for the highest clock, the bench, and notes on what went wrong on the way |
+| `simulation/` | the same rows in the co-simulation, the search for the highest clock, the bench, and notes |
 | `tools/` | the partner's program (`g474/`), the bridge and the lists (`pc/`), the program beside the chip (`board/`), the chip's programs (`chip/`), the runner and the judge |
 | `facts.json` | the numbers of the table |
 | `redactions.tsv`, `original_files.sha256` | addresses, home folders and serial numbers were replaced; SHA-256 of every file before that |

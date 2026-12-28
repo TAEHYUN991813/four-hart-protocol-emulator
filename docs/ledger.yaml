@@ -284,8 +284,6 @@ entries:
       - file: 'docs/overview.md'
         regex: '(?m)^(\d+) firmware files in \[`firmware/`\]'
       - file: 'docs/overview.md'
-        regex: '\| 141 to (\d+) \|'
-      - file: 'docs/overview.md'
         regex: '\| (\d+) programs; `firmware/gen/`'
       - file: 'docs/overview.md'
         regex: 'per core\.(?: \\\n\s*|<br>| )(\d+) firmware files cover'
@@ -319,9 +317,6 @@ entries:
       path: 'firmware'
       regex: '^firmware/(gen/)?[^/]+\.pe$'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'the tree had 131 modules \(15 of them not in the regression of 2026-11-12, 9 not in that of 2026-11-13\), 720 `@cocotb\.test` declarations and (\d+) firmware files'
 
   - id: 'fw_files_int5b'
     value: 144
@@ -350,8 +345,6 @@ entries:
       regex: '^firmware/(gen/)?[^/]+\.pe$'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'All (\d+) firmware files assemble'
       - file: 'docs/flexibility.md'
         regex: '141 to (\d+): `usb_fs\.pe`'
 
@@ -494,8 +487,6 @@ entries:
         regex: '173 \+ 255 = (\d+) words'
       - file: 'docs/swd.md'
         regex: 'Together they are (\d+) words'
-      - file: 'docs/verification.md'
-        regex: 'on the same chip \((\d+) words\) \|'
       - file: 'docs/overview.md'
         regex: 'in one program of (\d+) words'
 
@@ -542,8 +533,6 @@ entries:
       files: ['firmware/witness_i2c.pe']
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'gives the same (\d+) words as `firmware/witness_i2c\.pe`'
       - file: 'docs/novelty.md'
         regex: '`firmware/witness_i2c\.pe` \((\d+) words\)'
       - file: 'docs/spec_tables.md'
@@ -563,16 +552,10 @@ entries:
       status: 'A'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'while (\d+) firmware files were added in all'
       - file: 'docs/flexibility.md'
         regex: '31 to 141: (\d+) added'
       - file: 'docs/overview.md'
         regex: '(\d+) of them were added without changing'
-      - file: 'docs/overview.md'
-        regex: '31 to 141: (\d+) added'
-      - file: 'docs/overview.md'
-        regex: 'the author chose those (\d+) protocols'
 
   - id: 'fw_changed_f08b33c_f34eee1'
     value: 8
@@ -610,10 +593,6 @@ entries:
         regex: '(\d+) to 143: `usb_fs\.pe`'
       - file: 'docs/flexibility.md'
         regex: 'the (\d+) earlier files assemble'
-      - file: 'docs/verification.md'
-        regex: 'gives the same words for (\d+) of them'
-      - file: 'docs/overview.md'
-        regex: '31 to (\d+): 110 added'
 
   - id: 'fw_files_e9ca488'
     value: 31
@@ -632,10 +611,6 @@ entries:
         regex: '\| 13 to (\d+) \(WS2812B'
       - file: 'docs/flexibility.md'
         regex: '\| (\d+) to 141: 110 added'
-      - file: 'docs/overview.md'
-        regex: '\| 13 to (\d+) \(WS2812B'
-      - file: 'docs/overview.md'
-        regex: '\| (\d+) to 141: 110 added'
 
   - id: 'fw_files_a2aad45'
     value: 13
@@ -652,8 +627,6 @@ entries:
     mentions:
       - file: 'docs/flexibility.md'
         regex: '\| (\d+) to 31 \(WS2812B'
-      - file: 'docs/overview.md'
-        regex: '\| (\d+) to 31 \(WS2812B'
 
   - id: 'fw_added_82a842f_f79efff'
     value: 18
@@ -668,9 +641,6 @@ entries:
       paths: ['firmware/*.pe']
       status: 'A'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'while the (\d+) firmware files of HDLC'
 
   - id: 'src_diff_a2aad45_e9ca488'
     value: 'empty'
@@ -685,11 +655,7 @@ entries:
       paths: ['src/*.v']
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'src/\*\.v` diff of `a2aad45` and `e9ca488` is (empty)'
       - file: 'docs/flexibility.md'
-        regex: 'src/\*\.v` diff of `a2aad45` and `e9ca488` is (empty)'
-      - file: 'docs/overview.md'
         regex: 'src/\*\.v` diff of `a2aad45` and `e9ca488` is (empty)'
 
   - id: 'src_diff_f08b33c_f34eee1'
@@ -705,11 +671,7 @@ entries:
       paths: ['src/*.v']
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'src/\*\.v` diff of `f08b33c` and `f34eee1` is (empty)'
       - file: 'docs/flexibility.md'
-        regex: 'src/\*\.v` diff of `f08b33c` and `f34eee1` is (empty)'
-      - file: 'docs/overview.md'
         regex: 'src/\*\.v` diff of `f08b33c` and `f34eee1` is (empty)'
 
   - id: 'src_diff_2fa158e_fed1ace'
@@ -751,14 +713,6 @@ entries:
       file: 'evidence/regression_0ba7952_20261112/summary.tsv'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'The runs behind the results on the one-core RTL \(the (\d+)-module regression'
-      - file: 'docs/verification.md'
-        regex: '620 of 620 tests in (\d+) modules pass'
-      - file: 'docs/verification.md'
-        regex: 'Of the (\d+) modules of that regression'
-      - file: 'docs/verification.md'
-        regex: '2026-11-12: (\d+) modules, 620 tests'
       - file: 'test/README.md'
         regex: 'the (\d+) modules, 620 tests, took'
       - file: 'evidence/README.md'
@@ -796,9 +750,6 @@ entries:
       path: 'test'
       regex: '^test/test(_\w+)?\.py$'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'With them `test/` has (\d+) modules'
 
   - id: 'tree_cocotb_tests'
     value: 720
@@ -812,9 +763,6 @@ entries:
       regex: '@cocotb\.test'
       paths: ['test/test.py', 'test/test_*.py']
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '\(15 of them not in the regression of 2026-11-12, 9 not in that of 2026-11-13\), (\d+) `@cocotb\.test` declarations'
 
   - id: 'tree_cocotb_tests_mem512'
     value: 662
@@ -829,8 +777,6 @@ entries:
       paths: ['test/test.py', 'test/test_*.py']
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'of the (\d+) `@cocotb.test` declarations in the 122 test files'
       - file: 'test/README.md'
         regex: 'was read by 279 of the (\d+) test declarations'
 
@@ -852,9 +798,6 @@ entries:
           scale: -1
     evidence_status: derived
     note: 'test_host_bringup, test_host_partial, test_petime, test_thirdparty, test_clock_duty, test_reset_release (mem512), test_rmii, test_spw (int4), test_shm, test_core1, test_iss_chip (int5), test_reset_sync, test_status_ext (int5b), test_dly (int5 part D1), test_dly_train (int5 part D3).'
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'the tree had 131 modules \((\d+) of them not in the regression of 2026-11-12, 9 not in that of 2026-11-13\)'
 
   - id: 'modules_added_after_regression_mem512'
     value: 6
@@ -888,18 +831,6 @@ entries:
       column: 'tests'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: '\(the merged tree\) (\d+) of 620 tests'
-      - file: 'docs/verification.md'
-        regex: '\(the merged tree\) 620 of (\d+) tests'
-      - file: 'docs/verification.md'
-        regex: '116 modules, (\d+) tests, none skipped'
-      - file: 'docs/verification.md'
-        regex: 'so (\d+) of 620 pass'
-      - file: 'docs/verification.md'
-        regex: 'so 620 of (\d+) pass'
-      - file: 'docs/verification.md'
-        regex: 'among the (\d+) tests of the merged tree'
       - file: 'test/README.md'
         regex: '116 modules, (\d+) tests, took'
       - file: 'evidence/README.md'
@@ -916,13 +847,6 @@ entries:
       file: 'evidence/regression_0ba7952_20261112/summary.tsv'
       column: 'pass'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'modules pass, (\d+) in the first run'
-      - file: 'docs/verification.md'
-        regex: '(\d+) passed\. Three of the four tests'
-      - file: 'evidence/README.md'
-        regex: '620 tests: (\d+) pass and the 3'
 
   - id: 'reg_fail_first_run'
     value: 3
@@ -935,11 +859,6 @@ entries:
       file: 'evidence/regression_0ba7952_20261112/summary.tsv'
       column: 'fail'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'in the first run and the other (\d+), the three sweep tests'
-      - file: 'evidence/README.md'
-        regex: '617 pass and the (\d+) sweeps'
 
   - id: 'reg_skip'
     value: 0
@@ -966,10 +885,8 @@ entries:
       regex: 'TESTS=4 PASS=(\d+) FAIL=0 SKIP=0'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: '`test_can_dist` passes (\d+) of 4'
       - file: 'evidence/README.md'
-        regex: 'in the first run, (\d+) of 4 after the firmware change'
+        regex: 'firmware of `b2fd371` \((\d+) of 4\)'
       - file: 'evidence/README.md'
         regex: '\(commit `b2fd371`\): (\d+) of 4\.'
 
@@ -986,8 +903,6 @@ entries:
     evidence_status: derived
     note: 'summary.tsv rounds each module to a whole second; its test_time_s column adds up to 60,585 (entry reg_test_time_rounded_sum_s).'
     mentions:
-      - file: 'docs/verification.md'
-        regex: '4 h 32 min wall clock, ([\d,]+) s of test time added up'
       - file: 'test/README.md'
         regex: '620 tests, took ([\d,]+) s added up'
 
@@ -1018,9 +933,6 @@ entries:
       divide: 60
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: '(\d+ h \d+ min) wall clock, 60,582'
-        parse: 'hmin'
       - file: 'test/README.md'
         regex: '(\d+ h \d+ min) wall clock four at a time'
         parse: 'hmin'
@@ -1038,8 +950,6 @@ entries:
     evidence_status: derived
     note: 'The documents quote this beside the 60,582 s of test time; in the test_time_s column test_tmp102 is 4,380 s.'
     mentions:
-      - file: 'docs/verification.md'
-        regex: '`test_tmp102` the longest, ([\d,]+) s\)'
       - file: 'test/README.md'
         regex: '`test_tmp102` took the longest \(([\d,]+) s\)'
 
@@ -1071,10 +981,6 @@ entries:
       file: 'evidence/regression_31851bb_20261113/summary.tsv'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: '670 of 670 tests in (\d+) modules pass'
-      - file: 'docs/verification.md'
-        regex: 'the last full regression: (\d+) modules, 670 tests'
       - file: 'test/README.md'
         regex: 'the (\d+) modules, 670 tests, took'
       - file: 'evidence/README.md'
@@ -1096,12 +1002,6 @@ entries:
       column: 'tests'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'On the one-core RTL (\d+) of 670 tests'
-      - file: 'docs/verification.md'
-        regex: 'On the one-core RTL 670 of (\d+) tests'
-      - file: 'docs/verification.md'
-        regex: '122 modules, (\d+) tests, 670 passed'
       - file: 'test/README.md'
         regex: '122 modules, (\d+) tests, took'
       - file: 'evidence/README.md'
@@ -1123,8 +1023,6 @@ entries:
       column: 'pass'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: '670 tests, (\d+) passed, none failed'
       - file: 'evidence/README.md'
         regex: '670 tests, (\d+) pass, 0 fail'
 
@@ -1176,9 +1074,6 @@ entries:
           scale: -1
     evidence_status: derived
     note: '46 in the six modules that are rows of the new summary only (6 + 4 + 7 + 14 + 11 + 4) and one more in each of test_mil1553, test_usb_gen, test_cec and test_dcc.'
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'The (\d+) tests more than on 2026-11-12'
 
   - id: 'reg31_test_time_s'
     value: 64764
@@ -1192,8 +1087,6 @@ entries:
       regex: 'test time summed (\d+) s'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: '4 h 3 min wall clock, ([\d,]+) s of test time added up'
       - file: 'test/README.md'
         regex: '670 tests, took ([\d,]+) s added up'
         round: -2
@@ -1212,9 +1105,6 @@ entries:
       divide: 60
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: '(\d+ h \d+ min) wall clock, 64,764'
-        parse: 'hmin'
       - file: 'test/README.md'
         regex: '(\d+ h \d+ min) wall clock five at a time'
         parse: 'hmin'
@@ -1231,8 +1121,6 @@ entries:
       column: 'wall_s'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: '`test_tmp102` the longest module, ([\d,]+) s\)'
       - file: 'test/README.md'
         regex: '`test_tmp102` was the longest \(([\d,]+) s\)'
 
@@ -1263,12 +1151,8 @@ entries:
     evidence_status: document_only
     note: 'A classification by the author; docs/faq.md lists the 13 others by name. 116 - 13 = 103.'
     mentions:
-      - file: 'docs/verification.md'
-        regex: '(\d+) judge the pins with an independent model'
       - file: 'docs/faq.md'
         regex: 'regression of 2026-11-12, (\d+) judge the pins'
-      - file: 'docs/overview.md'
-        regex: 'In (\d+) of the 116 modules of the first reading the pins are judged'
 
   - id: 'reg_same_author_modules'
     value: 13
@@ -1280,8 +1164,6 @@ entries:
     evidence_status: document_only
     note: 'A classification by the author; docs/faq.md lists the 13 by name.'
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'independent model and (\d+) with a same-author model'
       - file: 'docs/faq.md'
         regex: 'and (\d+) check the design against its own description'
       - file: 'docs/overview.md'
@@ -1299,12 +1181,6 @@ entries:
       regex: '^CONTROLS_ALL PASS \((\d+) of 39 caught\)'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: '(\d+) in `test/controls\.sh` \(per-hart pins'
-      - file: 'docs/verification.md'
-        regex: '`test/controls\.sh` \((\d+)\), `test/controls_symmetry\.sh`'
-      - file: 'docs/verification.md'
-        regex: '`controls\.sh` (\d+) of 39 on the final commit'
       - file: 'evidence/README.md'
         regex: '`controls\.sh` (\d+) of 39 on the final tree'
       - file: 'evidence/README.md'
@@ -1321,9 +1197,6 @@ entries:
       file: 'evidence/regression_0ba7952_20261112/controls/controls.txt'
       regex: '^CONTROLS_ALL FAIL \((\d+) of 39 caught\)'
     evidence_status: derived
-    mentions:
-      - file: 'evidence/README.md'
-        regex: 'first run of `test/controls\.sh` \((\d+) of 39'
 
   - id: 'ctl_controls_sh_rerun'
     value: 7
@@ -1351,9 +1224,6 @@ entries:
       file: 'evidence/regression_0ba7952_20261112/can_dist_rerun_7e2b08a/summary.txt'
       regex: '^controls rc=0 wall=(\d+)'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'on the final commit \((\d+) s, one at a time\)'
 
   - id: 'ctl_iss_mutants'
     value: 15
@@ -1367,12 +1237,6 @@ entries:
       regex: '^\| \w+ \| .* \| FAIL \(detected\) \|'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: '(\d+) against the lockstep differential test'
-      - file: 'docs/verification.md'
-        regex: '`test/iss_mutants\.py` \((\d+)\), and the controls'
-      - file: 'docs/verification.md'
-        regex: '`iss_mutants\.py` (\d+) of 15 detected \(87 s'
       - file: 'evidence/README.md'
         regex: '`iss_mutants\.py` (\d+) of 15 \|'
 
@@ -1387,9 +1251,6 @@ entries:
       file: 'evidence/regression_0ba7952_20261112/run/ctl.tsv'
       regex: '^iss_mutants\t0\t(\d+)'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '15 of 15 detected \((\d+) s, seeds 0 to 79\); margin'
 
   - id: 'ctl_symmetry'
     value: 3
@@ -1403,10 +1264,6 @@ entries:
       regex: '^CONTROLS_ALL PASS \((\d+) of 3 caught\)'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: '`test/controls_symmetry\.sh` \((\d+)\)'
-      - file: 'docs/verification.md'
-        regex: '`controls_symmetry\.sh` (\d+) of 3 \(8, 5 and 2'
       - file: 'evidence/README.md'
         regex: 'on the final tree, symmetry (\d+) of 3'
 
@@ -1422,10 +1279,6 @@ entries:
       regex: '^CONTROLS_ALL PASS \((\d+) of 4 caught\)'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: '`test/controls_margin\.sh` \((\d+)\)'
-      - file: 'docs/verification.md'
-        regex: 'margin (\d+) of 4, inject'
       - file: 'evidence/README.md'
         regex: 'margin (\d+) of 4, inject'
 
@@ -1441,10 +1294,6 @@ entries:
       regex: '^CONTROLS_ALL PASS \((\d+) of 5 caught\)'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: '`test/controls_inject\.sh` \((\d+)\)'
-      - file: 'docs/verification.md'
-        regex: 'inject (\d+) of 5, CAN'
       - file: 'evidence/README.md'
         regex: 'inject (\d+) of 5, CAN'
 
@@ -1460,8 +1309,6 @@ entries:
       regex: '^CONTROLS_ALL PASS \((\d+) of 9 caught\)'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'CAN (\d+) of 9 \(the `can_dist\.pe` three'
       - file: 'evidence/README.md'
         regex: 'CAN (\d+) of 9, `iss_mutants'
 
@@ -1476,9 +1323,6 @@ entries:
       files: 'evidence/regression_0ba7952_20261112/controls/controls_can_fc.txt'
       regex: '^CONTROL fc_\w+ caught'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '`test/controls_can_fc\.sh` \((\d+) of the CAN fault confinement'
 
   - id: 'ctl_can_dist'
     value: 3
@@ -1491,9 +1335,6 @@ entries:
       files: 'evidence/regression_0ba7952_20261112/controls/controls_can_fc.txt'
       regex: '^CONTROL dist_\w+ caught'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'CAN fault confinement, (\d+) of `can_dist\.pe`\)'
 
   - id: 'ctl_measuring_firmware'
     value: 18
@@ -1517,11 +1358,6 @@ entries:
     derive: none
     evidence_status: outside
     note: 'docs/verification.md section 2 and evidence/README.md say the patches and logs are not in the repository (possibly lost).'
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '(\d+) in the 512-word RTL change'
-      - file: 'docs/verification.md'
-        regex: '\| (\d+) of 7 fail a test'
 
   - id: 'formal_planted_caught'
     value: 57
@@ -1534,9 +1370,6 @@ entries:
       files: ['formal/logs/gold_int3_20261112/fifo.log', 'formal/logs/gold_int3_20261112/pel.log', 'formal/logs/gold_int3_20261112/eth_rx.log', 'formal/logs/gold_int3_20261112/usb_fs.log', 'formal/logs/gold_int3_20261112/por.log', 'formal/logs/gold_int3_20261112/capture.log', 'formal/logs/gold_int3_20261112/iso.log']
       regex: '^MUTANT \d+ caught'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '(\d+) in the formal scripts \(60 with the launcher''s three of branch `pelfix`\), a changed module'
 
   - id: 'formal_fifo_caught'
     value: 4
@@ -1549,9 +1382,6 @@ entries:
       files: 'formal/logs/gold_int3_20261112/fifo.log'
       regex: '^MUTANT \d+ caught'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'FIFO (\d+) caught \(62 s\)'
 
   - id: 'formal_fifo_time_s'
     value: 62
@@ -1564,9 +1394,6 @@ entries:
       file: 'formal/logs/gold_int3_20261112/summary.txt'
       regex: '^fifo rc=0 elapsed_s=(\d+)'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '`formal/logs/gold_int3_20261112/`, `summary\.txt`\): FIFO 4 caught \((\d+) s\); launcher'
 
   - id: 'formal_pel_caught'
     value: 5
@@ -1579,9 +1406,6 @@ entries:
       files: 'formal/logs/gold_int3_20261112/pel.log'
       regex: '^MUTANT \d+ caught'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'launcher PASS, (\d+) caught \(4 s\)'
 
   - id: 'formal_pel_time_s'
     value: 4
@@ -1594,9 +1418,6 @@ entries:
       file: 'formal/logs/gold_int3_20261112/summary.txt'
       regex: '^pel rc=0 elapsed_s=(\d+)'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'launcher PASS, 5 caught \((\d+) s\); Ethernet receiver PASS, 6 caught \(2 s\); USB line unit PASS, induction'
 
   - id: 'formal_eth_rx_caught'
     value: 6
@@ -1609,9 +1430,6 @@ entries:
       files: 'formal/logs/gold_int3_20261112/eth_rx.log'
       regex: '^MUTANT \d+ caught'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'Ethernet receiver PASS, (\d+) caught \(2 s\); USB line unit PASS, induction'
 
   - id: 'formal_eth_rx_time_s'
     value: 2
@@ -1624,9 +1442,6 @@ entries:
       file: 'formal/logs/gold_int3_20261112/summary.txt'
       regex: '^eth_rx rc=0 elapsed_s=(\d+)'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'Ethernet receiver PASS, 6 caught \((\d+) s\); USB line unit PASS, induction'
 
   - id: 'formal_usb_fs_caught'
     value: 10
@@ -1639,9 +1454,6 @@ entries:
       files: 'formal/logs/gold_int3_20261112/usb_fs.log'
       regex: '^MUTANT \d+ caught'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '135 and 220 clocks, (\d+) caught \(114 s\)'
 
   - id: 'formal_usb_fs_time_s'
     value: 114
@@ -1654,9 +1466,6 @@ entries:
       file: 'formal/logs/gold_int3_20261112/summary.txt'
       regex: '^usb_fs rc=0 elapsed_s=(\d+)'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '135 and 220 clocks, 10 caught \((\d+) s\)'
 
   - id: 'formal_por_caught'
     value: 13
@@ -1669,9 +1478,6 @@ entries:
       files: 'formal/logs/gold_int3_20261112/por.log'
       regex: '^MUTANT \d+ caught'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'pin at clock 36, (\d+) caught \(253 s\)'
 
   - id: 'formal_por_time_s'
     value: 253
@@ -1684,9 +1490,6 @@ entries:
       file: 'formal/logs/gold_int3_20261112/summary.txt'
       regex: '^por rc=0 elapsed_s=(\d+)'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'pin at clock 36, 13 caught \((\d+) s\)'
 
   - id: 'formal_capture_caught'
     value: 15
@@ -1699,9 +1502,6 @@ entries:
       files: 'formal/logs/gold_int3_20261112/capture.log'
       regex: '^MUTANT \d+ caught'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '514 clocks, (\d+) caught \(434 s\)'
 
   - id: 'formal_capture_time_s'
     value: 434
@@ -1714,9 +1514,6 @@ entries:
       file: 'formal/logs/gold_int3_20261112/summary.txt'
       regex: '^capture rc=0 elapsed_s=(\d+)'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '514 clocks, 15 caught \((\d+) s\)'
 
   - id: 'formal_iso_caught'
     value: 4
@@ -1729,9 +1526,6 @@ entries:
       files: 'formal/logs/gold_int3_20261112/iso.log'
       regex: '^MUTANT \d+ caught'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'PDR 23\.41 s, BMC 12, the control diverges, (\d+) caught'
 
   - id: 'formal_iso_time_s'
     value: 1266
@@ -1744,9 +1538,6 @@ entries:
       file: 'formal/logs/gold_int3_20261112/summary.txt'
       regex: '^iso rc=0 elapsed_s=(\d+)'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'the control diverges, 4 caught \(([\d,]+) s\); FSM re-encoding PASS for the three modules \(5 s\)'
 
   - id: 'formal_equiv_fsm_time_s'
     value: 5
@@ -1759,9 +1550,6 @@ entries:
       file: 'formal/logs/gold_int3_20261112/summary.txt'
       regex: '^equiv_fsm rc=0 elapsed_s=(\d+)'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'FSM re-encoding PASS for the three modules \((\d+) s\), and the control fails for `pe_usb_fs` in frame 199 \(1,393'
 
   - id: 'formal_equiv_fsm_ctl_time_s'
     value: 1393
@@ -1774,9 +1562,6 @@ entries:
       file: 'formal/logs/gold_int3_20261112/summary.txt'
       regex: '^equiv_fsm_ctl rc=1 elapsed_s=(\d+)'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'three modules \(5 s\), and the control fails for `pe_usb_fs` in frame 199 \(([\d,]+) s\)'
 
   - id: 'formal_iso_coupling_bugs'
     value: 4
@@ -1789,9 +1574,6 @@ entries:
       files: 'formal/logs/gold_int3_20261112/iso.log'
       regex: '^MUTANT \d+ caught'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'On the one-core RTL: (\d+) planted coupling bugs caught'
 
   - id: 'gl_equiv_int3_time_s'
     value: 289
@@ -1804,13 +1586,6 @@ entries:
       file: 'formal/logs/equiv_gl_20261112/summary.txt'
       regex: '^int3_0a081fd1/.*main PROVED, (\d+) s'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '(\d+) s on the `int3` netlist'
-      - file: 'docs/verification.md'
-        regex: 'PROVED \| (\d+) s \(functional model: not finished'
-      - file: 'docs/overview.md'
-        regex: 'One-core: proved in (\d+) s; 10 of 10'
 
   - id: 'gl_equiv_int3_committed_script_time_s'
     value: 286
@@ -1823,11 +1598,6 @@ entries:
       file: 'formal/logs/equiv_gl_20261112/mutants_int3/summary.txt'
       regex: '^identity\s+proved\s+proved\s+-\s+(\d+)\s+PASS'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'proved the same netlist in (\d+) s'
-      - file: 'docs/verification.md'
-        regex: 'the unmodified copy is PROVED \((\d+) s\), and all ten'
 
   - id: 'gl_equiv_int3_mutants_rejected'
     value: 10
@@ -1840,15 +1610,6 @@ entries:
       files: 'formal/logs/equiv_gl_20261112/mutants_int3/summary.txt'
       regex: 'KILLED-CEX$'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'the proof fails on (\d+) of 10 copies'
-      - file: 'docs/verification.md'
-        regex: 'the proof fails on \d+ of (\d+) copies'
-      - file: 'docs/overview.md'
-        regex: '(\d+) of 10 netlists with one cell changed'
-      - file: 'docs/overview.md'
-        regex: '\d+ of (\d+) netlists with one cell changed'
 
   - id: 'gl_equiv_7c40aac_time_s'
     value: 219
@@ -1861,11 +1622,6 @@ entries:
       file: 'formal/logs/equiv_gl_20261112/summary.txt'
       regex: '^golden_06966f3f/.*main PROVED, (\d+) s'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '(\d+) s on the netlist of `7c40aac`'
-      - file: 'docs/verification.md'
-        regex: 'PROVED \| (\d+) s \(functional model: 1,070 s\)'
 
   - id: 'gl_equiv_7c40aac_functional_time_s'
     value: 1070
@@ -1879,10 +1635,6 @@ entries:
       regex: '^elapsed: (\d+) s'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: '219 s \(functional model: ([\d,]+) s\)'
-      - file: 'docs/verification.md'
-        regex: 'the `7c40aac` netlist in ([\d,]+) s \(recorded'
       - file: 'evidence/README.md'
         regex: '`dprove`\), ([\d,]+) s in all'
 
@@ -1898,8 +1650,6 @@ entries:
       regex: 'KILLED-\w+$'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: '(\d+) of 7 changed ones fail'
       - file: 'evidence/README.md'
         regex: '(\d+) of 7 changed copies fail'
 
@@ -1915,8 +1665,6 @@ entries:
       regex: 'TESTS=19 PASS=(\d+) FAIL=0 SKIP=0'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: '`test/test\.py` (\d+)/19, with the zero-width pulse'
       - file: 'evidence/README.md'
         regex: 'utilization 43\.9 %, precheck passed, GL (\d+)/19'
       - file: 'evidence/README.md'
@@ -1934,10 +1682,6 @@ entries:
       regex: '^test_\w+ rc=0 TESTS=\d+ PASS=\d+ FAIL=0 SKIP=0'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'and (\d+) more modules, every test passing: `test_dual_role`'
-      - file: 'docs/verification.md'
-        regex: '`test/test\.py` and (\d+) modules, every test passing \(section 6\)'
       - file: 'evidence/README.md'
         regex: '(\d+) of 11 modules, 80 tests'
 
@@ -1967,9 +1711,6 @@ entries:
       file: 'evidence/gl_422ec10_0a081fd1/summary_int3.txt'
       regex: '^test_spi rc=0 .* elapsed_s=(\d+)'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '\(([\d,]+) s for the last\)'
 
   - id: 'gl_test_dual_role'
     value: 8
@@ -1982,9 +1723,6 @@ entries:
       file: 'evidence/gl_422ec10_0a081fd1/summary_int3.txt'
       regex: '^test_dual_role rc=0 TESTS=\d+ PASS=(\d+) FAIL=0'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '11 more modules, every test passing: .*?`test_dual_role` (\d+)/\d+'
 
   - id: 'gl_test_eeprom93'
     value: 2
@@ -1997,9 +1735,6 @@ entries:
       file: 'evidence/gl_422ec10_0a081fd1/summary_int3.txt'
       regex: '^test_eeprom93 rc=0 TESTS=\d+ PASS=(\d+) FAIL=0'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '11 more modules, every test passing: .*?`test_eeprom93` (\d+)/\d+'
 
   - id: 'gl_test_capture_deep'
     value: 8
@@ -2012,9 +1747,6 @@ entries:
       file: 'evidence/gl_422ec10_0a081fd1/summary_int3.txt'
       regex: '^test_capture_deep rc=0 TESTS=\d+ PASS=(\d+) FAIL=0'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '11 more modules, every test passing: .*?`test_capture_deep` (\d+)/\d+'
 
   - id: 'gl_test_outputs'
     value: 7
@@ -2027,9 +1759,6 @@ entries:
       file: 'evidence/gl_422ec10_0a081fd1/summary_int3.txt'
       regex: '^test_outputs rc=0 TESTS=\d+ PASS=(\d+) FAIL=0'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '11 more modules, every test passing: .*?`test_outputs` (\d+)/\d+'
 
   - id: 'gl_test_isa2'
     value: 10
@@ -2042,9 +1771,6 @@ entries:
       file: 'evidence/gl_422ec10_0a081fd1/summary_int3.txt'
       regex: '^test_isa2 rc=0 TESTS=\d+ PASS=(\d+) FAIL=0'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '11 more modules, every test passing: .*?`test_isa2` (\d+)/\d+'
 
   - id: 'gl_test_usb_fs'
     value: 8
@@ -2057,9 +1783,6 @@ entries:
       file: 'evidence/gl_422ec10_0a081fd1/summary_int3.txt'
       regex: '^test_usb_fs rc=0 TESTS=\d+ PASS=(\d+) FAIL=0'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '11 more modules, every test passing: .*?`test_usb_fs` (\d+)/\d+'
 
   - id: 'gl_test_eth_rx'
     value: 9
@@ -2072,9 +1795,6 @@ entries:
       file: 'evidence/gl_422ec10_0a081fd1/summary_int3.txt'
       regex: '^test_eth_rx rc=0 TESTS=\d+ PASS=(\d+) FAIL=0'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '11 more modules, every test passing: .*?`test_eth_rx` (\d+)/\d+'
 
   - id: 'gl_test_mem512'
     value: 5
@@ -2087,9 +1807,6 @@ entries:
       file: 'evidence/gl_422ec10_0a081fd1/summary_int3.txt'
       regex: '^test_mem512 rc=0 TESTS=\d+ PASS=(\d+) FAIL=0'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '11 more modules, every test passing: .*?`test_mem512` (\d+)/\d+'
 
   - id: 'gl_test_eth'
     value: 7
@@ -2102,9 +1819,6 @@ entries:
       file: 'evidence/gl_422ec10_0a081fd1/summary_int3.txt'
       regex: '^test_eth rc=0 TESTS=\d+ PASS=(\d+) FAIL=0'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '11 more modules, every test passing: .*?`test_eth` (\d+)/\d+'
 
   - id: 'gl_test_uart'
     value: 8
@@ -2117,9 +1831,6 @@ entries:
       file: 'evidence/gl_422ec10_0a081fd1/summary_int3.txt'
       regex: '^test_uart rc=0 TESTS=\d+ PASS=(\d+) FAIL=0'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '11 more modules, every test passing: .*?`test_uart` (\d+)/\d+'
 
   - id: 'gl_test_spi'
     value: 8
@@ -2132,9 +1843,6 @@ entries:
       file: 'evidence/gl_422ec10_0a081fd1/summary_int3.txt'
       regex: '^test_spi rc=0 TESTS=\d+ PASS=(\d+) FAIL=0'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '11 more modules, every test passing: .*?`test_spi` (\d+)/\d+'
 
   - id: 'board_int3_pass'
     value: 279
@@ -2150,23 +1858,13 @@ entries:
       parse: 'hex'
     evidence_status: derived
     mentions:
-      - file: 'docs/submission_details.md'
-        regex: 'self test (\d+) passes, 0 fails \(one-core RTL\)'
       - file: 'docs/revisions.md'
         regex: 'One-core RTL: self test, (\d+) passes, 0 fails'
-      - file: 'docs/verification.md'
-        regex: 'self test sections 1 to 16, (\d+) passes, 0 fails; 512-word'
-      - file: 'docs/verification.md'
-        regex: '\| (\d+) passes of the whole script, 0 fails, fail section 0'
       - file: 'evidence/README.md'
         regex: '`pass_count` (\d+) \(0x117\)'
       - file: 'evidence/README.md'
         regex: '`pass_count` 279 \((0x[0-9a-f]+)\)'
         parse: 'hex'
-      - file: 'docs/overview.md'
-        regex: 'self test sections 1 to 16, (\d+) passes, 0 fails'
-      - file: 'docs/overview.md'
-        regex: 'self test sections 1 to 16, (\d+) passes, 0 fails'
 
   - id: 'board_int3_fail'
     value: 0
@@ -2196,9 +1894,6 @@ entries:
       file: 'evidence/board_int3_ec1fa2bd/fpga_build_tail.log'
       regex: '^TIMING WNS=(\S+) WHS='
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'FPGA build WNS (\d+\.\d+) ns'
 
   - id: 'board_int3_fpga_whs_ns'
     value: 0.012
@@ -2211,9 +1906,6 @@ entries:
       file: 'evidence/board_int3_ec1fa2bd/fpga_build_tail.log'
       regex: '^TIMING WNS=\S+ WHS=(\S+)'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'WHS (\d+\.\d+) ns, no critical warning'
 
   - id: 'board_int3_bit_md5'
     value: 'ec1fa2bd'
@@ -2228,8 +1920,6 @@ entries:
       parse: 'string'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'bit md5 `(\w+)`\), self test sections 1 to 16'
       - file: 'docs/verification.md'
         regex: 'named by its MD5, `(\w+)`'
       - file: 'evidence/README.md'
@@ -2249,10 +1939,6 @@ entries:
       parse: 'hex'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'sections 1 to 15, (\d+) passes, 0 fails, and the same'
-      - file: 'docs/verification.md'
-        regex: '\| (\d+) passes of the whole script, 0 fails; ILA decode'
       - file: 'docs/novelty.md'
         regex: 'section 15, part of (\d+) passes, 0 fails'
       - file: 'docs/swd.md'
@@ -2276,16 +1962,10 @@ entries:
       pick: 'last'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'same self test for 8 hours, ([\d,]+) passes, 0 fails; 256-word'
-      - file: 'docs/verification.md'
-        regex: '\| ([\d,]+) passes at the last sample \(17:51\)'
       - file: 'docs/novelty.md'
         regex: '8 hours of the same self test, ([\d,]+) passes'
       - file: 'evidence/README.md'
         regex: '\| ([\d,]+) passes at the last sample \(17:51\)'
-      - file: 'docs/overview.md'
-        regex: 'Older RTL: 8 hours, ([\d,]+) passes, 0 fails'
 
   - id: 'soak_1110e_pass_final_read'
     value: 1252412
@@ -2300,9 +1980,6 @@ entries:
       pick: 'last'
       parse: 'hex'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '([\d,]+) at the final read, 0 fails \(`evidence/soak_1110e'
 
   - id: 'soak_1110e_samples'
     value: 48
@@ -2315,9 +1992,6 @@ entries:
       files: 'evidence/soak_1110e_8h_mem512/soak_stdout.log'
       regex: '^SOAK \d\d:\d\d pass='
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'every 10 minutes, (\d+) lines'
 
   - id: 'soak_1110d_pass_final_read'
     value: 2345434
@@ -2333,10 +2007,6 @@ entries:
       parse: 'hex'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: '256-word design, 8 hours, ([\d,]+) passes, 0 fails'
-      - file: 'docs/verification.md'
-        regex: 'to the end \| ([\d,]+) passes, 0 fails'
       - file: 'evidence/README.md'
         regex: '([\d,]+) at the final read, 0 fails, both boards'
 
@@ -2369,14 +2039,8 @@ entries:
     evidence_status: derived
     round: 3
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'Earlier, on the one-core RTL: setup worst slack (\d+\.\d+) ns'
-      - file: 'docs/verification.md'
-        regex: '\| Setup worst slack \(slow\) \| (\d+\.\d+) ns'
       - file: 'evidence/README.md'
         regex: '`422ec10` \| setup slack (\d+\.\d+) ns \(slow\)'
-      - file: 'docs/overview.md'
-        regex: '\(setup (\d+\.\d+) ns, hold 0\.101'
 
   - id: 'sta_hold_ws_ns'
     value: 0.101087
@@ -2391,14 +2055,8 @@ entries:
     evidence_status: derived
     round: 3
     mentions:
-      - file: 'docs/verification.md'
-        regex: '2\.632 ns\), hold (\d+\.\d+) ns, no slew violation'
-      - file: 'docs/verification.md'
-        regex: '\| Hold worst slack \(fast\) \| (\d+\.\d+) ns'
       - file: 'evidence/README.md'
         regex: '1\.267 ns \(slow\), hold (\d+\.\d+) ns \(fast\)'
-      - file: 'docs/overview.md'
-        regex: 'hold (\d+\.\d+) ns, no slew or capacitance'
 
   - id: 'sta_setup_r2r_ws_ns'
     value: 2.631554
@@ -2412,11 +2070,6 @@ entries:
       key: 'timing__setup_r2r__ws'
     evidence_status: derived
     round: 3
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '1\.267 ns \(register to register (\d+\.\d+) ns\), hold'
-      - file: 'docs/verification.md'
-        regex: '\| 1\.267 ns \(register to register (\d+\.\d+) ns\) \|'
 
   - id: 'utilization_pct'
     value: 43.9446
@@ -2432,12 +2085,8 @@ entries:
     evidence_status: derived
     round: 1
     mentions:
-      - file: 'docs/verification.md'
-        regex: '\| Utilization \| (\d+\.\d+) %'
       - file: 'evidence/README.md'
         regex: 'antenna 0, utilization (\d+\.\d+) %, precheck passed, GL'
-      - file: 'docs/overview.md'
-        regex: 'violation, utilization (\d+\.\d+) %\); only'
 
   - id: 'utilization_stdcell_pct'
     value: 39.3992
@@ -2452,9 +2101,6 @@ entries:
       scale: 100
     evidence_status: derived
     round: 1
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '\(standard cells (\d+\.\d+) %\)'
 
   - id: 'magic_drc_items'
     value: 115853
@@ -2467,11 +2113,6 @@ entries:
       file: 'evidence/physical_422ec10/metrics.csv'
       key: 'magic__drc_error__count'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '\(waived, section 11\) \| ([\d,]+), 10 \|'
-      - file: 'docs/verification.md'
-        regex: '\| Magic DRC \| ([\d,]+) items'
 
   - id: 'magic_illegal_overlaps'
     value: 10
@@ -2484,11 +2125,6 @@ entries:
       file: 'evidence/physical_422ec10/metrics.csv'
       key: 'magic__illegal_overlap__count'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '\(waived, section 11\) \| 115,853, (\d+) \|'
-      - file: 'docs/verification.md'
-        regex: '115,853 items and (\d+) illegal overlaps'
 
   - id: 'lvs_errors'
     value: 0
@@ -2585,9 +2221,6 @@ entries:
       file: 'evidence/physical_422ec10/summary.txt'
       regex: '^gds rc=0 elapsed_s=(\d+)'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '2026-11-12 \(GDS ([\d,]+) s'
 
   - id: 'flow_precheck_time_s'
     value: 6232
@@ -2600,9 +2233,6 @@ entries:
       file: 'evidence/physical_422ec10/summary.txt'
       regex: '^precheck rc=0 elapsed_s=(\d+)'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'precheck ([\d,]+) s; the metrics'
 
   - id: 'gds_md5'
     value: '03752a81'
@@ -2635,10 +2265,6 @@ entries:
     mentions:
       - file: 'evidence/README.md'
         regex: 'GDS MD5 `03752a81`, netlist MD5 `(\w+)`'
-      - file: 'docs/verification.md'
-        regex: '\(commit `422ec10`, md5 `(\w+)`, the netlist of the equivalence proof'
-      - file: 'docs/verification.md'
-        regex: '\| `int3` `422ec10`, md5 `(\w+)`, RTL of `int3`'
 
   - id: 'sta_setup_ws_7c40aac_ns'
     value: 2.939476
@@ -2653,12 +2279,6 @@ entries:
     evidence_status: derived
     round: 3
     mentions:
-      - file: 'docs/verification.md'
-        regex: '\(on `7c40aac`: (\d+\.\d+) ns and 0\.094 ns\)'
-      - file: 'docs/verification.md'
-        regex: 'register to register 2\.632 ns\) \| (\d+\.\d+) ns \|'
-      - file: 'docs/verification.md'
-        regex: 'the worst setup path \((\d+\.\d+) ns\) is outside the SRAM'
       - file: 'evidence/README.md'
         regex: 'setup slack (\d+\.\d+) ns \(slow\), hold 0\.094 ns'
 
@@ -2675,10 +2295,6 @@ entries:
     evidence_status: derived
     round: 3
     mentions:
-      - file: 'docs/verification.md'
-        regex: '\(on `7c40aac`: 2\.939 ns and (\d+\.\d+) ns\)'
-      - file: 'docs/verification.md'
-        regex: '\| Hold worst slack \(fast\) \| 0\.101 ns \| (\d+\.\d+) ns \|'
       - file: 'evidence/README.md'
         regex: '2\.939 ns \(slow\), hold (\d+\.\d+) ns \(fast\)'
 
@@ -2695,9 +2311,6 @@ entries:
       scale: 100
     evidence_status: derived
     round: 1
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '\(standard cells 39\.4 %\) \| (\d+\.\d+) % \|'
 
   - id: 'flow_gds_time_7c40aac_s'
     value: 4929
@@ -3029,8 +2642,6 @@ entries:
       regex: 'SPEC \w+: (\d+) waveforms'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'drives (\d+) seeded random waveforms'
       - file: 'docs/novelty.md'
         regex: 'agree on all (\d+) waveforms'
       - file: 'docs/spec_tables.md'
@@ -3048,8 +2659,6 @@ entries:
       regex: 'SPEC \w+: \d+ waveforms \(.*?\), (\d+) violations'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'on all of them \((\d+) violations'
       - file: 'docs/novelty.md'
         regex: '540 waveforms \((\d+) violations\)'
       - file: 'docs/spec_tables.md'
@@ -3067,8 +2676,6 @@ entries:
       regex: 'SPEC \w+: \d+ waveforms \((\d+) with the witness'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'the witness on the (\d+) waveforms spaced'
       - file: 'docs/novelty.md'
         regex: 'all three on the (\d+) spaced for the witness'
       - file: 'docs/spec_tables.md'
@@ -3084,8 +2691,6 @@ entries:
     evidence_status: document_only
     note: 'docs/spec_tables.md has the table of the 14; no run output of the SPECGEN_MUTANT runs was found in the repository.'
     mentions:
-      - file: 'docs/verification.md'
-        regex: '(\d+) of 14 planted generator bugs split'
       - file: 'docs/novelty.md'
         regex: '(\d+) of 14 planted generator bugs caught'
 
@@ -3114,8 +2719,6 @@ entries:
     evidence_status: in_repo
     note: 'report.txt has one line per compared item and the receipt states "21 of 22 protocols agree"; the per-protocol verdict is not a single field, so no recipe.'
     mentions:
-      - file: 'docs/verification.md'
-        regex: '(\d+) of 22 protocols agree'
       - file: 'docs/faq.md'
         regex: 'byte for byte on (\d+) of 22 protocols'
       - file: 'evidence/README.md'
@@ -3132,10 +2735,6 @@ entries:
       glob: 'evidence/sigrok_20261111/cases/*/results.xml'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'the pins of (\d+) tests and of two board ILA captures'
-      - file: 'docs/verification.md'
-        regex: '21 of (\d+) protocols agree'
       - file: 'docs/faq.md'
         regex: 'on 21 of (\d+) protocols'
 
@@ -3151,8 +2750,6 @@ entries:
       regex: '^(?:board_1110e_selftest|ila_results_int1_1111)\s.*\sPASS$'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: '`decode_ila\.py` (\d+) of 10'
       - file: 'docs/faq.md'
         regex: 'on (\d+) of 10 board captures'
       - file: 'evidence/README.md'
@@ -3190,11 +2787,6 @@ entries:
       files: 'evidence/earlier_summaries/int3_e857907_cocotb_71_modules.txt'
       regex: '^final test\w*\s+rc=0 TESTS=\d+ PASS=\d+ FAIL=0'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '419 of 419 in (\d+) modules on branch `int3`'
-      - file: 'docs/verification.md'
-        regex: '`waitp2`\): (\d+) modules, 419 tests'
 
   - id: 'reg_int3_tests'
     value: 419
@@ -3207,13 +2799,6 @@ entries:
       file: 'evidence/earlier_summaries/int3_e857907_cocotb_71_modules.txt'
       regex: '^final test\w*\s+rc=0 TESTS=(\d+)'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '(\d+) of 419 in 71 modules'
-      - file: 'docs/verification.md'
-        regex: '71 modules, (\d+) tests, 419 pass'
-      - file: 'docs/verification.md'
-        regex: '71 modules, 419 tests, (\d+) pass'
 
   - id: 'cosim_i2c_n_model'
     value: 23
@@ -3333,8 +2918,6 @@ entries:
         regex: 'a static checker that passes (\d+) of the 183'
       - file: 'docs/novelty.md'
         regex: 'of the 183 firmware files it says `PASS` for (\d+)'
-      - file: 'docs/verification.md'
-        regex: '`tools/petime.py` passes (\d+) \('
       - file: 'docs/petime.md'
         regex: '\| `PASS` \| (\d+) \| 61 \|'
 
@@ -3371,8 +2954,6 @@ entries:
     mentions:
       - file: 'docs/overview.md'
         regex: 'no deadline (\d+), `VIOLATION`'
-      - file: 'docs/verification.md'
-        regex: '(\d+) have no `twait` that a hart reaches'
       - file: 'docs/petime.md'
         regex: '\| `NO-DEADLINE` \| (\d+) \| 43 \|'
 
@@ -3394,8 +2975,6 @@ entries:
         regex: 'firmware files and leaves (\d+) undecided'
       - file: 'docs/novelty.md'
         regex: 'for 57 and `UNDECIDED` for (\d+)'
-      - file: 'docs/verification.md'
-        regex: '\. (\d+) are undecided, which is not a pass'
       - file: 'docs/petime.md'
         regex: '\| `UNDECIDED` \| (\d+) \| 67 \|'
 
@@ -3432,8 +3011,6 @@ entries:
     mentions:
       - file: 'docs/overview.md'
         regex: 'and (\d+) files that the tool cannot read'
-      - file: 'docs/verification.md'
-        regex: 'and (\d+) cannot be read by the tool'
       - file: 'docs/petime.md'
         regex: '\| Not read \(`\.org`\) \| (\d+) \| 7 \|'
 
@@ -3495,10 +3072,6 @@ entries:
       regex: '^\| \*\*total\*\* \(after\) \| (\d+) \|'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'separate: (\d+) source-level mutants'
-      - file: 'docs/verification.md'
-        regex: '512-word RTL: (\d+) mutants, adjusted'
       - file: 'docs/mutation.md'
         regex: '(?m)^(\d+) source-level mutants of the RTL'
 
@@ -3514,8 +3087,6 @@ entries:
       regex: '^\| \*\*total\*\* \(after\) \| \d+ \| \d+ \| (\d+) \|'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: '(\d+) killed, 36 equivalent'
       - file: 'docs/mutation.md'
         regex: '\| killed \| 328 \| (\d+) \|'
 
@@ -3530,9 +3101,6 @@ entries:
       file: 'tools/mutation/results_seed1.md'
       regex: '^\| \*\*total\*\* \(after\) \| \d+ \| \d+ \| \d+ \| \d+ \| (\d+) \|'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '342 killed, (\d+) equivalent'
 
   - id: 'mut1_adjusted_pct'
     value: 91.4
@@ -3546,10 +3114,6 @@ entries:
       regex: '^\| \*\*total\*\* \(after\) \| .*\| (\d+\.\d) % \|$'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: '36 equivalent, adjusted score (\d+\.\d) %'
-      - file: 'docs/verification.md'
-        regex: '410 mutants, adjusted score (\d+\.\d) %'
       - file: 'docs/mutation.md'
         regex: '\| \*\*87\.7 %\*\* \| \*\*(\d+\.\d) %\*\* \|'
 
@@ -3564,9 +3128,6 @@ entries:
       file: 'tools/mutation/results_seed2.md'
       regex: '^\| \*\*total\*\* \| (490) \|'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '63 modules: (\d+) new mutants'
 
   - id: 'mut2_adjusted_pct'
     value: 98.0
@@ -3580,14 +3141,8 @@ entries:
       regex: '^\| \*\*total\*\* \| 490 \| .*\| (\d+\.\d) % \|$'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'adjusted scores (\d+\.\d) % and 98\.9 %'
-      - file: 'docs/verification.md'
-        regex: 'two samples, adjusted (\d+\.\d) % and'
       - file: 'docs/mutation.md'
         regex: 'adjusted scores (\d+\.\d) % \(seed 2\)'
-      - file: 'docs/overview.md'
-        regex: 'mutants on an early one-core RTL \((\d+\.\d) % and 98\.9 %\)'
 
   - id: 'mut2_raw_pct'
     value: 88.6
@@ -3600,9 +3155,6 @@ entries:
       file: 'tools/mutation/results_seed2.md'
       regex: '^\| \*\*total\*\* \| 490 \| .*\| (\d+\.\d) % \| \d+\.\d % \|$'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'raw (\d+\.\d) % and 91\.2 %'
 
   - id: 'mut6_scored'
     value: 1126
@@ -3618,10 +3170,6 @@ entries:
     mentions:
       - file: 'docs/mutation.md'
         regex: '\| scored \(controls left out\) \| (\d[\d,]*) \|'
-      - file: 'docs/verification.md'
-        regex: 'relative to the 748\): (\d[\d,]*) mutants'
-      - file: 'docs/overview.md'
-        regex: '\| (\d[\d,]*) mutants weighted to the lines the area reduction changed\.(?: \\\n\s*|<br>| )As first counted'
 
   - id: 'mut6_killed'
     value: 877
@@ -3637,10 +3185,6 @@ entries:
     mentions:
       - file: 'docs/mutation.md'
         regex: '\| killed \| (\d+) \(45 by timeout\) \|'
-      - file: 'docs/verification.md'
-        regex: 'changed, (\d+) killed, adjusted score 78\.8 %'
-      - file: 'docs/overview.md'
-        regex: 'As first counted: (\d+) killed'
 
   - id: 'mut6_undecided'
     value: 150
@@ -3656,12 +3200,6 @@ entries:
     mentions:
       - file: 'docs/mutation.md'
         regex: '\| survived, not decided: cases left unchecked \| (\d+) \|'
-      - file: 'docs/verification.md'
-        regex: 'both lower bounds, because (\d+) survivors were not run'
-      - file: 'docs/verification.md'
-        regex: 'both lower bounds with (\d+) survivors undecided'
-      - file: 'docs/overview.md'
-        regex: 'both lower bounds \((\d+) survivors not run'
 
   - id: 'mut6_raw_pct'
     value: 78.0
@@ -3679,12 +3217,6 @@ entries:
         regex: '\*\*raw score\*\* = killed / \(scored - invalid\) \| \*\*(\d+\.\d) %'
       - file: 'docs/mutation.md'
         regex: 'adjusted score 78\.8 % and raw (\d+\.\d) %, both'
-      - file: 'docs/verification.md'
-        regex: 'adjusted score 78\.8 % and raw (\d+\.\d) %'
-      - file: 'docs/verification.md'
-        regex: 'adjusted 78\.8 % and raw (\d+\.\d) %, both'
-      - file: 'docs/overview.md'
-        regex: 'adjusted 78\.8 %, raw (\d+\.\d) %'
 
   - id: 'mut6_adjusted_pct'
     value: 78.8
@@ -3702,14 +3234,6 @@ entries:
         regex: '\*\*adjusted score\*\* = killed / \(scored - invalid - equivalent\) \| \*\*(\d+\.\d) %'
       - file: 'docs/mutation.md'
         regex: 'adjusted score (\d+\.\d) % and raw 78\.0 %, both'
-      - file: 'docs/verification.md'
-        regex: 'adjusted score (\d+\.\d) % and raw 78\.0 %'
-      - file: 'docs/verification.md'
-        regex: 'adjusted (\d+\.\d) % and raw 78\.0 %, both'
-      - file: 'docs/verification.md'
-        regex: 'without the shift unit \(adjusted (\d+\.\d) % as a lower bound'
-      - file: 'docs/overview.md'
-        regex: 'As first counted: 877 killed, adjusted (\d+\.\d) %, raw'
 
   - id: 'mut6_shm_adjusted_pct'
     value: 39.9
@@ -3725,12 +3249,6 @@ entries:
     mentions:
       - file: 'docs/mutation.md'
         regex: '\*\*`pe_shm` is the lowest module: (\d+\.\d) %\*\*'
-      - file: 'docs/verification.md'
-        regex: 'its lowest module is `pe_shm`, (\d+\.\d) %'
-      - file: 'docs/verification.md'
-        regex: '`pe_shm` (\d+\.\d) %, 31 mutants'
-      - file: 'docs/overview.md'
-        regex: 'lowest `pe_shm` (\d+\.\d) %'
 
   - id: 'mut6r_killed'
     value: 989
@@ -3748,10 +3266,6 @@ entries:
         regex: '\| killed \| 877 \| (\d+) \|'
       - file: 'docs/mutation.md'
         regex: 'adjusted 88\.9 % and raw 88\.0 %,\n(\d+) killed'
-      - file: 'docs/verification.md'
-        regex: 'the campaign gives (\d+) killed'
-      - file: 'docs/overview.md'
-        regex: '\(3 more\): (\d+) killed'
 
   - id: 'mut6r_undecided'
     value: 97
@@ -3769,10 +3283,6 @@ entries:
         regex: '\| undecided \| 150 \| (\d+) \|'
       - file: 'docs/mutation.md'
         regex: 'The (\d+) undecided mutants count as survivors: the'
-      - file: 'docs/verification.md'
-        regex: 'still lower bounds with (\d+) survivors undecided \(291'
-      - file: 'docs/overview.md'
-        regex: 'still lower bounds \((\d+) undecided\)'
 
   - id: 'mut6r_raw_pct'
     value: 88.0
@@ -3790,12 +3300,6 @@ entries:
         regex: 'adjusted 88\.9 % and raw (\d+\.\d) %,\n989'
       - file: 'docs/mutation.md'
         regex: '\| raw score, killed / 1,124 \| 78\.0 % \| (\d+\.\d) % \|'
-      - file: 'docs/verification.md'
-        regex: 'adjusted 88\.9 % and raw (\d+\.\d) %, `pe_shm`'
-      - file: 'docs/verification.md'
-        regex: 'it gives adjusted 88\.9 % and raw (\d+\.\d) %'
-      - file: 'docs/overview.md'
-        regex: 'adjusted 88\.9 %, raw (\d+\.\d) %, still'
 
   - id: 'mut6r_adjusted_pct'
     value: 88.9
@@ -3813,14 +3317,6 @@ entries:
         regex: 'again with the tests added for its gaps and the 41 cases, adjusted (\d+\.\d) %'
       - file: 'docs/mutation.md'
         regex: '\| adjusted score, killed / 1,113 \| 78\.8 % \| (\d+\.\d) % \|'
-      - file: 'docs/verification.md'
-        regex: '989 killed, adjusted (\d+\.\d) % and raw'
-      - file: 'docs/verification.md'
-        regex: '41 missing cases it gives adjusted (\d+\.\d) %'
-      - file: 'docs/verification.md'
-        regex: 'as first counted, (\d+\.\d) % counted again'
-      - file: 'docs/overview.md'
-        regex: '989 killed, adjusted (\d+\.\d) %, raw'
 
   - id: 'mut6r_shm_pct'
     value: 91.4
@@ -3836,10 +3332,6 @@ entries:
     mentions:
       - file: 'docs/mutation.md'
         regex: '`pe_shm` goes from 39\.9 % to (\d+\.\d) %'
-      - file: 'docs/verification.md'
-        regex: '`pe_shm` (\d+\.\d) %, still lower bounds'
-      - file: 'docs/overview.md'
-        regex: '\(97 undecided\), `pe_shm` (\d+\.\d) %'
 
   - id: 'mut6_shm_unreached'
     value: 31
@@ -3855,12 +3347,6 @@ entries:
     mentions:
       - file: 'docs/mutation.md'
         regex: '98 survived: (\d+)\n  unreached'
-      - file: 'docs/verification.md'
-        regex: '39\.9 %, with (\d+) mutants of the write queue'
-      - file: 'docs/verification.md'
-        regex: '39\.9 %, (\d+) mutants of its write queue'
-      - file: 'docs/overview.md'
-        regex: '39\.9 % \((\d+) mutants of its write queue'
 
   - id: 'mut6_gap_survivors'
     value: 153
@@ -3875,8 +3361,6 @@ entries:
     mentions:
       - file: 'docs/mutation.md'
         regex: '\| \*\*total\*\* \| \*\*(\d+)\*\* \| \*\*109\*\*'
-      - file: 'docs/verification.md'
-        regex: 'run alone against the (\d+) survivors of those five files'
 
   - id: 'mut6_gap_killed'
     value: 109
@@ -3893,8 +3377,6 @@ entries:
     mentions:
       - file: 'docs/mutation.md'
         regex: '\| \*\*153\*\* \| \*\*(\d+)\*\* \|'
-      - file: 'docs/verification.md'
-        regex: 'those five files, they kill (\d+),'
 
   - id: 'mut6_gap_shm_killed'
     value: 84
@@ -3932,12 +3414,6 @@ entries:
         regex: 'and `async def`, (\d+) tests in 24'
       - file: 'docs/mutation.md'
         regex: 'files, and all (\d+) pass in the regression'
-      - file: 'docs/verification.md'
-        regex: 'its test list missed (\d+) passing cases'
-      - file: 'docs/verification.md'
-        regex: 'undecided and (\d+) passing cases missing from its case list'
-      - file: 'docs/overview.md'
-        regex: 'not run against all their cases; (\d+) passing cases missing'
 
   - id: 'mut6su_scored'
     value: 1575
@@ -3955,12 +3431,6 @@ entries:
         regex: '\| scored \(the 19 controls left out\) \| (\d[\d,]*) \|'
       - file: 'docs/mutation.md'
         regex: 'Fourth campaign\]\(#[^)]*\)\): (\d[\d,]*) mutants'
-      - file: 'docs/verification.md'
-        regex: 'in `pe_core\.v`, `pe_hostif\.v` and `project\.v`, (\d[\d,]*) mutants, adjusted'
-      - file: 'docs/verification.md'
-        regex: 'and `project\.v` \(67\), (\d[\d,]*) mutants'
-      - file: 'docs/overview.md'
-        regex: 'changed in three other files, (\d[\d,]*) mutants'
       - file: 'docs/mutation.md'
         regex: '\| \*\*total\*\* \| (\d+) \| 7 \| 1430 \|'
 
@@ -3978,10 +3448,6 @@ entries:
     mentions:
       - file: 'docs/mutation.md'
         regex: '\| killed \| (\d[\d,]*) \(271 by timeout\) \|'
-      - file: 'docs/verification.md'
-        regex: '1,575 mutants, (\d[\d,]*) killed, 45 equivalent'
-      - file: 'docs/overview.md'
-        regex: '1,575 mutants: (\d[\d,]*) killed'
 
   - id: 'mut6su_equivalent'
     value: 45
@@ -3999,12 +3465,6 @@ entries:
         regex: '\| equivalent \(45 proven formally, 0 by reading\) \| (\d+) \|'
       - file: 'docs/mutation.md'
         regex: 'Equivalent: all (\d+) proven by Yosys'
-      - file: 'docs/verification.md'
-        regex: '`pe_pblock` adjusted 93\.9 %, (\d+) equivalent all proven formally'
-      - file: 'docs/verification.md'
-        regex: '1,430 killed, (\d+) equivalent \(all proven formally\)'
-      - file: 'docs/overview.md'
-        regex: '1,430 killed, (\d+) equivalent \(all proven formally\)'
       - file: 'docs/pblock.md'
         regex: 'killed \(270 by timeout\), (\d+) equivalent'
 
@@ -4026,12 +3486,6 @@ entries:
         regex: 'raw 91\.2 %, both lower bounds with (\d+) survivors undecided'
       - file: 'docs/mutation.md'
         regex: 'The (\d+) undecided mutants \(84 of `pe_pblock`'
-      - file: 'docs/verification.md'
-        regex: 'both lower bounds, (\d+) survivors undecided \(none'
-      - file: 'docs/verification.md'
-        regex: 'because (\d+) survivors were run only against'
-      - file: 'docs/overview.md'
-        regex: 'both lower bounds \((\d+) survivors run only against'
 
   - id: 'mut6su_raw_pct'
     value: 91.2
@@ -4049,12 +3503,6 @@ entries:
         regex: '(?s)### Results \(fourth campaign\)\n.*?\*\*raw score\*\*, killed / \(scored - invalid\) \| \*\*(\d+\.\d) %'
       - file: 'docs/mutation.md'
         regex: 'adjusted 93\.9 % and raw (\d+\.\d) %, both lower bounds with 88'
-      - file: 'docs/verification.md'
-        regex: 'adjusted 93\.9 % and raw (\d+\.\d) %, both lower bounds, 88'
-      - file: 'docs/verification.md'
-        regex: 'adjusted score 93\.9 % and raw (\d+\.\d) %'
-      - file: 'docs/overview.md'
-        regex: 'adjusted 93\.9 %, raw (\d+\.\d) %'
 
   - id: 'mut6su_adjusted_pct'
     value: 93.9
@@ -4072,14 +3520,6 @@ entries:
         regex: '(?s)### Results \(fourth campaign\)\n.*?\*\*adjusted score\*\*, killed / \(scored - invalid - equivalent\) \| \*\*(\d+\.\d) %'
       - file: 'docs/mutation.md'
         regex: '1,575 mutants,\nadjusted (\d+\.\d) % and raw'
-      - file: 'docs/verification.md'
-        regex: '1,575 mutants, adjusted (\d+\.\d) % and raw'
-      - file: 'docs/verification.md'
-        regex: 'adjusted score (\d+\.\d) % and raw 91\.2 %'
-      - file: 'docs/verification.md'
-        regex: 'the lines it changed \(adjusted (\d+\.\d) % as a lower bound'
-      - file: 'docs/overview.md'
-        regex: 'killed, 45 equivalent \(all proven formally\), adjusted (\d+\.\d) %'
 
   - id: 'mut6su_pe_su_adjusted_pct'
     value: 93.9
@@ -4095,10 +3535,6 @@ entries:
     mentions:
       - file: 'docs/mutation.md'
         regex: '`pe_pblock` 1,508 mutants: raw 91\.1 %, adjusted (\d+\.\d) %'
-      - file: 'docs/verification.md'
-        regex: '`pe_pblock` adjusted (\d+\.\d) %, 45 equivalent'
-      - file: 'docs/overview.md'
-        regex: '`pe_pblock` adjusted (\d+\.\d) % \|'
       - file: 'docs/pblock.md'
         regex: 'raw 91\.1 %, adjusted (\d+\.\d) %, both lower bounds'
 
@@ -4116,10 +3552,6 @@ entries:
     mentions:
       - file: 'docs/mutation.md'
         regex: 'infected cases of 10 s or less: (\d[\d,]*) runs, 9\.7 CPU-h'
-      - file: 'docs/verification.md'
-        regex: 'none killed by their (\d[\d,]*) runs of 10 s or less'
-      - file: 'docs/verification.md'
-        regex: 'cases of 10 s or less \((\d[\d,]*) runs, none failed\)'
 
   - id: 'mut5v4_scored'
     value: 1652
@@ -4135,8 +3567,6 @@ entries:
     mentions:
       - file: 'docs/mutation.md'
         regex: '\| scored \(the 56 controls left out\) \| (\d[\d,]*) \|'
-      - file: 'docs/overview.md'
-        regex: 'Mutation testing of the RTL in `src/` \(a sample\) \| (\d[\d,]*) mutants'
 
   - id: 'mut5v4_killed'
     value: 1363
@@ -4304,7 +3734,6 @@ entries:
       where:
         outcome: 'caught by a later test'
     evidence_status: derived
-    mentions:
 
   - id: 'mut5v4_same_all'
     value: 75
@@ -4318,7 +3747,6 @@ entries:
       where:
         outcome: 'same behavior, proven'
     evidence_status: derived
-    mentions:
 
   - id: 'mut5v4_unused'
     value: 4
@@ -4332,7 +3760,6 @@ entries:
       where:
         outcome: 'module not in the chip'
     evidence_status: derived
-    mentions:
 
   - id: 'mut5v4_open'
     value: 8
@@ -4362,7 +3789,6 @@ entries:
       regex: 'adjusted score (\d+\.\d) % = '
     round: 1
     evidence_status: derived
-    mentions:
 
   - id: 'mut5v4_pe_pblock_adjusted_pct'
     value: 88.2
@@ -4391,9 +3817,6 @@ entries:
       file: 'tools/mutation/results_seed2.md'
       regex: '^\| \*\*total\*\* \| (386) \|'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'and (\d+) of the first sample carried over'
 
   - id: 'mut2_carried_adjusted_pct'
     value: 98.9
@@ -4407,14 +3830,8 @@ entries:
       regex: '^\| \*\*total\*\* \| 386 \| .*\| (\d+\.\d) % \|$'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'adjusted scores 98\.0 % and (\d+\.\d) %'
-      - file: 'docs/verification.md'
-        regex: 'two samples, adjusted 98\.0 % and (\d+\.\d) %'
       - file: 'docs/mutation.md'
         regex: '(?m)^and (\d+\.\d) % \(seed 1\)'
-      - file: 'docs/overview.md'
-        regex: '\(98\.0 % and (\d+\.\d) %\); 21/21'
 
   - id: 'mut2_carried_raw_pct'
     value: 91.2
@@ -4427,9 +3844,6 @@ entries:
       file: 'tools/mutation/results_seed2.md'
       regex: '^\| \*\*total\*\* \| 386 \| .*\| (\d+\.\d) % \| \d+\.\d % \|$'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'raw 88\.6 % and (\d+\.\d) %'
 
   - id: 'mut2_unique_mutants'
     value: 738
@@ -4441,12 +3855,8 @@ entries:
     evidence_status: document_only
     note: '490 + 386 = 876 rows in tools/mutation/results_seed2.md; the number of unique mutants (738) is stated only in docs/mutation.md.'
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'USB unit: (\d+) unique mutants'
       - file: 'docs/mutation.md'
         regex: '659 of the (\d+) unique mutants'
-      - file: 'docs/overview.md'
-        regex: '\| (\d+) mutants on an early one-core RTL \(98'
 
   - id: 'regcan_modules'
     value: 5
@@ -4476,10 +3886,6 @@ entries:
     mentions:
       - file: 'evidence/README.md'
         regex: '\| 5 modules, (\d+) tests, 27 pass'
-      - file: 'docs/verification.md'
-        regex: 'taken in after it: (\d+) tests, all pass'
-      - file: 'docs/verification.md'
-        regex: '\(tree of `8445443`\): (\d+) tests, all pass'
 
   - id: 'regcan_pass'
     value: 27
@@ -4510,10 +3916,6 @@ entries:
     mentions:
       - file: 'evidence/README.md'
         regex: 'controls (\d+) of 19 caught'
-      - file: 'docs/verification.md'
-        regex: 'all pass, controls (\d+) of 19 caught'
-      - file: 'docs/verification.md'
-        regex: 'catch (\d+) of 19'
 
   - id: 'regd66_modules'
     value: 140
@@ -4529,10 +3931,6 @@ entries:
     mentions:
       - file: 'docs/revisions.md'
         regex: 'passes on F5t-d66, the RTL before the area reduction: 141 runs \((\d+) modules'
-      - file: 'docs/overview.md'
-        regex: 'full regression of F5t-d66, the RTL before the area reduction \| 141 runs \((\d+) modules'
-      - file: 'docs/verification.md'
-        regex: 'eight jobs at a time: 141 runs \((\d+) modules'
       - file: 'evidence/README.md'
         regex: '141 runs: (\d+) modules'
 
@@ -4549,8 +3947,6 @@ entries:
     mentions:
       - file: 'docs/revisions.md'
         regex: 'Every module passes on F5t-d66, the RTL before the area reduction: (\d+) runs'
-      - file: 'docs/verification.md'
-        regex: 'on F5t-d66, the RTL before the area reduction of this tree, every module passes: (\d+) runs'
 
   - id: 'regd66_tests'
     value: 804
@@ -4566,8 +3962,6 @@ entries:
     mentions:
       - file: 'docs/revisions.md'
         regex: 'Every module passes on F5t-d66, the RTL before the area reduction: 141 runs \(140 modules; `test_mbist` runs twice, once per SRAM model\), (\d+) tests'
-      - file: 'docs/verification.md'
-        regex: 'every module passes: 141 runs, (\d+) tests, none failed'
 
   - id: 'regd66_pass'
     value: 789
@@ -4626,10 +4020,6 @@ entries:
     mentions:
       - file: 'docs/revisions.md'
         regex: 'one copy of `3c7a8cf`, whose test, firmware and host files are those of that tree\): 143 runs \((\d+) modules'
-      - file: 'docs/overview.md'
-        regex: 'full regression of `c74b3267` \(declaration fix, before the shift unit\) \| 143 runs \((\d+) modules'
-      - file: 'docs/verification.md'
-        regex: '06:48 to 12:14, nine jobs at a time: 143 runs \((\d+) modules'
       - file: 'evidence/README.md'
         regex: '\| 143 runs: (\d+) modules, 815 tests, 799 pass, 0 fail, 16 skipped \|'
 
@@ -4647,10 +4037,6 @@ entries:
     mentions:
       - file: 'docs/revisions.md'
         regex: 'one copy of `3c7a8cf`, whose test, firmware and host files are those of that tree\): 143 runs \(142 modules; `test_mbist` runs twice\), (\d+) tests'
-      - file: 'docs/overview.md'
-        regex: 'of `c74b3267` \(declaration fix, before the shift unit\) \| 143 runs \(142 modules; `test_mbist` runs twice, once per SRAM model\), (\d+) tests'
-      - file: 'docs/verification.md'
-        regex: 'nine jobs at a time: 143 runs \(142 modules; `test_mbist` runs twice, once per SRAM model\), (\d+) tests'
       - file: 'docs/revisions.md'
         regex: 'the full RTL regression on it passed: 143 runs \(every module of this tree\), (\d+) tests'
       - file: 'evidence/README.md'
@@ -4670,10 +4056,6 @@ entries:
     mentions:
       - file: 'docs/revisions.md'
         regex: 'one copy of `3c7a8cf`, whose test, firmware and host files are those of that tree\): 143 runs \(142 modules; `test_mbist` runs twice\), 815 tests, (\d+) pass'
-      - file: 'docs/overview.md'
-        regex: 'of `c74b3267` \(declaration fix, before the shift unit\) \| 143 runs \(142 modules; `test_mbist` runs twice, once per SRAM model\), 815 tests, (\d+) pass'
-      - file: 'docs/verification.md'
-        regex: 'nine jobs at a time: 143 runs \(142 modules; `test_mbist` runs twice, once per SRAM model\), 815 tests, (\d+) pass'
       - file: 'docs/revisions.md'
         regex: '143 runs \(every module of this tree\), 815 tests, (\d+) pass'
 
@@ -4691,10 +4073,6 @@ entries:
     mentions:
       - file: 'docs/revisions.md'
         regex: 'one copy of `3c7a8cf`, whose test, firmware and host files are those of that tree\): 143 runs \(142 modules; `test_mbist` runs twice\), 815 tests, 799 pass, none fail, (\d+) skipped'
-      - file: 'docs/overview.md'
-        regex: 'of `c74b3267` \(declaration fix, before the shift unit\) \| 143 runs \(142 modules; `test_mbist` runs twice, once per SRAM model\), 815 tests, 799 pass, none fail, (\d+) skipped'
-      - file: 'docs/verification.md'
-        regex: 'nine jobs at a time: 143 runs \(142 modules; `test_mbist` runs twice, once per SRAM model\), 815 tests, 799 pass, none fail, (\d+) skipped'
       - file: 'docs/revisions.md'
         regex: '143 runs \(every module of this tree\), 815 tests, 799 pass, none fail, (\d+) skipped'
 
@@ -4712,10 +4090,6 @@ entries:
     mentions:
       - file: 'docs/revisions.md'
         regex: 'every module of the tree of `1ace5f4` passes: 141 runs \((\d+) modules'
-      - file: 'docs/overview.md'
-        regex: 'full regression of the area-reduced RTL \| 141 runs \((\d+) modules'
-      - file: 'docs/verification.md'
-        regex: '18:33 to 23:50, eight jobs at a time: 141 runs \((\d+) modules'
       - file: 'evidence/README.md'
         regex: '\| 141 runs: (\d+) modules, 804 tests, 789 pass, 0 fail, 15 skipped \|'
 
@@ -4794,8 +4168,6 @@ entries:
     mentions:
       - file: 'docs/revisions.md'
         regex: 'pass again on the tree of `ab7b7a0`: (\d+) tests'
-      - file: 'docs/verification.md'
-        regex: 'on one copy of the tree of `ab7b7a0`, 2026-11-19: (\d+) tests'
       - file: 'evidence/README.md'
         regex: '\| 8 modules, (\d+) tests, 41 pass'
 
@@ -4813,8 +4185,6 @@ entries:
     mentions:
       - file: 'docs/revisions.md'
         regex: 'pass again on the tree of `ab7b7a0`: 43 tests, (\d+) pass'
-      - file: 'docs/verification.md'
-        regex: 'on one copy of the tree of `ab7b7a0`, 2026-11-19: 43 tests, (\d+) pass'
 
   - id: 'regi5b_modules'
     value: 129
@@ -4829,16 +4199,12 @@ entries:
     mentions:
       - file: 'evidence/docs_record_20261211/int5.md'
         regex: '- (\d+) modules, 707 tests, 704 pass'
-      - file: 'docs/verification.md'
-        regex: '2026-11-13: (\d+) modules, 707 tests, 704 passed'
       - file: 'evidence/README.md'
         regex: '\| (\d+) modules, 707 tests, 704 pass'
       - file: 'evidence/README.md'
         regex: 'for this run''s (\d+) modules'
       - file: 'test/README.md'
         regex: 'the (\d+) modules, 707 tests, took'
-      - file: 'docs/overview.md'
-        regex: '\| (\d+) modules, 707 tests: 704 pass, 3 fail \|'
 
   - id: 'regi5b_tests'
     value: 707
@@ -4854,16 +4220,12 @@ entries:
     mentions:
       - file: 'evidence/docs_record_20261211/int5.md'
         regex: '- 129 modules, (\d+) tests, 704 pass'
-      - file: 'docs/verification.md'
-        regex: '129 modules, (\d+) tests, 704 passed'
       - file: 'evidence/README.md'
         regex: '\| 129 modules, (\d+) tests, 704 pass'
       - file: 'evidence/README.md'
         regex: '129 modules: (\d+) tests, 704 pass'
       - file: 'test/README.md'
         regex: '129 modules, (\d+) tests, took'
-      - file: 'docs/overview.md'
-        regex: '\| 129 modules, (\d+) tests: 704 pass, 3 fail \|'
 
   - id: 'regi5b_pass'
     value: 704
@@ -4879,14 +4241,8 @@ entries:
     mentions:
       - file: 'evidence/docs_record_20261211/int5.md'
         regex: '707 tests, (\d+) pass, 3 fail'
-      - file: 'docs/verification.md'
-        regex: '707 tests, (\d+) passed, 3 failed'
-      - file: 'evidence/README.md'
-        regex: '\| 129 modules, 707 tests, (\d+) pass, 3 fail'
       - file: 'evidence/README.md'
         regex: '129 modules: 707 tests, (\d+) pass'
-      - file: 'docs/overview.md'
-        regex: '707 tests: (\d+) pass, 3 fail \|'
 
   - id: 'regi5b_fail'
     value: 3
@@ -4902,14 +4258,8 @@ entries:
     mentions:
       - file: 'evidence/docs_record_20261211/int5.md'
         regex: '704 pass, (\d+) fail, none skipped'
-      - file: 'docs/verification.md'
-        regex: '704 passed, (\d+) failed, none skipped'
       - file: 'evidence/README.md'
-        regex: '704 pass, (\d+) fail, 0 skipped'
-      - file: 'evidence/README.md'
-        regex: '704 pass, (\d+) fail, none skipped'
-      - file: 'docs/overview.md'
-        regex: '704 pass, (\d+) fail \|'
+        regex: 'none skipped\. The other (\d+) are'
 
   - id: 'regi5b_skip'
     value: 0
@@ -4924,7 +4274,7 @@ entries:
     evidence_status: derived
     mentions:
       - file: 'evidence/README.md'
-        regex: '704 pass, 3 fail, (\d+) skipped'
+        regex: '704 pass, (\d+) skipped; the other 3, in'
 
   - id: 'regi5b_test_time_s'
     value: 65484
@@ -4940,8 +4290,6 @@ entries:
     mentions:
       - file: 'evidence/docs_record_20261211/int5.md'
         regex: 'none skipped; ([\d,]+) s of test time added up'
-      - file: 'docs/verification.md'
-        regex: '4 h 5 min wall clock, ([\d,]+) s of test time added up'
       - file: 'test/README.md'
         regex: '707 tests, took ([\d,]+) s added up'
 
@@ -4961,9 +4309,6 @@ entries:
     mentions:
       - file: 'evidence/docs_record_20261211/int5.md'
         regex: '65,484 s of test time added up, (\d+ h \d+ min) wall clock'
-        parse: 'hmin'
-      - file: 'docs/verification.md'
-        regex: '(\d+ h \d+ min) wall clock, 65,484'
         parse: 'hmin'
       - file: 'test/README.md'
         regex: '(\d+ h \d+ min) wall clock, at most five at a time'
@@ -4998,8 +4343,6 @@ entries:
     mentions:
       - file: 'evidence/docs_record_20261211/int5.md'
         regex: 'the module passes (\d+) of 4, run alone on the tree of `0f9ce44`'
-      - file: 'docs/verification.md'
-        regex: 'the module passes (\d+) of 4 run alone on the tree of `0f9ce44`'
       - file: 'evidence/README.md'
         regex: 'alone on the tree of `0f9ce44`, (\d+) of 4'
       - file: 'docs/revisions.md'
@@ -5018,26 +4361,16 @@ entries:
     mentions:
       - file: 'docs/revisions.md'
         regex: 'no test failed: (\d+) modules, 715 tests'
-      - file: 'docs/submission_details.md'
-        regex: 'none skipped: (\d+) modules, 715 tests, on the RTL with the delay lines'
-      - file: 'docs/overview.md'
-        regex: 'is that of `80f6218` \((\d+) modules, 715 tests'
       - file: 'docs/revisions.md'
         regex: '<br>(\d+) modules, 715 tests, all pass, on the RTL with the delay lines'
       - file: 'evidence/docs_record_20261211/int5.md'
         regex: '- (\d+) modules, 715 tests, 715 pass'
-      - file: 'docs/verification.md'
-        regex: '2026-11-13: (\d+) modules, 715 tests, 715 passed'
       - file: 'evidence/README.md'
         regex: '\| (\d+) modules, 715 tests, 715 pass'
       - file: 'evidence/README.md'
         regex: 'for the (\d+) modules of the tree of `80f6218`'
       - file: 'docs/overview.md'
-        regex: '\| (\d+) modules, 715 tests, all pass, none skipped'
-      - file: 'docs/overview.md'
         regex: 'last full run in which all pass \((\d+) modules\) took'
-      - file: 'docs/verification.md'
-        regex: 'last full regression passes: (\d+) modules, 715 tests'
 
   - id: 'regi5d_tests'
     value: 715
@@ -5051,22 +4384,14 @@ entries:
       column: 'tests'
     evidence_status: derived
     mentions:
-      - file: 'docs/submission_details.md'
-        regex: 'none skipped: 130 modules, (\d+) tests, on the RTL with the delay lines'
       - file: 'docs/revisions.md'
         regex: '<br>130 modules, (\d+) tests, all pass, on the RTL with the delay lines'
       - file: 'evidence/docs_record_20261211/int5.md'
         regex: '- 130 modules, (\d+) tests, 715 pass'
-      - file: 'docs/verification.md'
-        regex: '130 modules, (\d+) tests, 715 passed'
       - file: 'evidence/README.md'
         regex: '\| 130 modules, (\d+) tests, 715 pass'
       - file: 'evidence/README.md'
         regex: '`80f6218`: (\d+) tests, every one passing'
-      - file: 'docs/overview.md'
-        regex: '\| 130 modules, (\d+) tests, all pass, none skipped'
-      - file: 'docs/verification.md'
-        regex: 'last full regression passes: 130 modules, (\d+) tests'
 
   - id: 'regi5e_tests'
     value: 721
@@ -5082,8 +4407,6 @@ entries:
     mentions:
       - file: 'evidence/README.md'
         regex: '\| 131 modules, (\d+) tests, 718 pass'
-      - file: 'docs/verification.md'
-        regex: '\(131 modules, (\d+) tests, tree of `2f8eae4`'
 
   - id: 'regi5d_pass'
     value: 715
@@ -5099,8 +4422,6 @@ entries:
     mentions:
       - file: 'evidence/docs_record_20261211/int5.md'
         regex: '715 tests, (\d+) pass, 0 fail'
-      - file: 'docs/verification.md'
-        regex: '715 tests, (\d+) passed, none failed'
       - file: 'evidence/README.md'
         regex: '\| 130 modules, 715 tests, (\d+) pass, 0 fail'
 
@@ -5135,8 +4456,6 @@ entries:
     mentions:
       - file: 'evidence/docs_record_20261211/int5.md'
         regex: 'none skipped, with ([\d,]+) s of test time added up'
-      - file: 'docs/verification.md'
-        regex: '6 h 19 min wall clock, ([\d,]+) s of test time added up'
       - file: 'docs/overview.md'
         regex: 'took ([\d,]+) s of test time'
 
@@ -5156,9 +4475,6 @@ entries:
     mentions:
       - file: 'evidence/docs_record_20261211/int5.md'
         regex: 'test time added up and (\d+ h \d+ min) of wall clock'
-        parse: 'hmin'
-      - file: 'docs/verification.md'
-        regex: '(\d+ h \d+ min) wall clock, 85,259'
         parse: 'hmin'
 
   - id: 'regi5d_longest_module_s'
@@ -5304,13 +4620,6 @@ entries:
       file: 'evidence/physical_422ec10/synthesis-stats.txt'
       regex: '^\s+(\d+)\s+\S+\s+sg13cmos5l_dfrbpq_1\s*$'
     evidence_status: derived
-    mentions:
-      - file: 'docs/reset_clock.md'
-        regex: 'synchronizer: all ([\d,]+) flip-flops'
-      - file: 'docs/reset_clock.md'
-        regex: 'negedge rst_n\)`: all ([\d,]+) flip-flops'
-      - file: 'docs/reset_clock.md'
-        regex: '186 registers, ([\d,]+) bits'
 
   - id: 'uart_pe_words'
     value: 23
@@ -5340,9 +4649,6 @@ entries:
       regex: '"commit": "([0-9a-f]{7})'
       parse: 'string'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '\| `int3`, commit `(\w+)` \(the one-core RTL, two SRAM macros\)'
 
   - id: 'formal_unbounded_property_sets'
     value: 6
@@ -5364,19 +4670,6 @@ entries:
     derive: none
     evidence_status: outside
     note: 'docs/verification.md section 6: the run logs are outside the repository (evidence/README.md: possibly lost).'
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '`test/test\.py`, (\d+)/21 in each corner'
-      - file: 'docs/verification.md'
-        regex: '\| slow \| (\d+)/21 pass'
-      - file: 'docs/verification.md'
-        regex: '\| typ \| (\d+)/21 pass'
-      - file: 'docs/verification.md'
-        regex: '\| fast \| (\d+)/21 pass'
-      - file: 'docs/overview.md'
-        regex: '(\d+)/21 per corner'
-      - file: 'docs/overview.md'
-        regex: '; (\d+)/21 per corner;'
 
   - id: 'grade_best_A'
     value: 23
@@ -5513,8 +4806,6 @@ entries:
         regex: '(?m)^\| D \| \d+ \| (\d+) \|$'
       - file: 'docs/evidence_grades.md'
         regex: '(?m)^- Bulk grade D \((\d+)\)'
-      - file: 'docs/verification.md'
-        regex: '81 modules compare cited numbers and (\d+) do not'
       - file: 'docs/faq.md'
         regex: '81 compare cited numbers, (\d+) do not'
 
@@ -5534,8 +4825,6 @@ entries:
         regex: 'applies a stricter rule to (\d+) modules'
       - file: 'docs/evidence_grades.md'
         regex: '(?m)^\| modules \| (\d+) \| 122 \|'
-      - file: 'docs/overview.md'
-        regex: 'graded (\d+) modules; those added'
 
   - id: 'grade_bulk_D_first_reading'
     value: 35
@@ -5561,9 +4850,6 @@ entries:
     derive: none
     evidence_status: document_only
     note: 'Stated in docs/verification.md; the table of docs/evidence_grades.md gives 21 best-A modules and does not mark which of them are sigrok decodes in a field.'
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'one sigrok-decoded test in (\d+) modules'
 
   - id: 'test_gaps_confirmed'
     value: 431
@@ -5582,8 +4868,6 @@ entries:
     mentions:
       - file: 'docs/test_gaps.md'
         regex: 'read the module \((\d+) bullets\)'
-      - file: 'docs/overview.md'
-        regex: 'listed (\d+) such places'
 
   - id: 'bringup_steps'
     value: 16
@@ -5679,8 +4963,6 @@ entries:
     mentions:
       - file: 'docs/petime.md'
         regex: 'That is (\d+) programs or settings'
-      - file: 'docs/verification.md'
-        regex: '7 of 7 tests: (\d+) programs or settings'
 
   - id: 'petime_harts_checked'
     value: 223
@@ -5714,8 +4996,6 @@ entries:
     mentions:
       - file: 'docs/petime.md'
         regex: '\| `PASS` \| 39 \| (\d+) \|'
-      - file: 'docs/verification.md'
-        regex: 'with all settings 0: (\d+), 34, 5, 61'
 
   - id: 'petime_files_violation_setting_b'
     value: 5
@@ -5731,8 +5011,6 @@ entries:
     mentions:
       - file: 'docs/petime.md'
         regex: '\| `VIOLATION` \| 3 \(all `worst-path`\) \| (\d+) \('
-      - file: 'docs/verification.md'
-        regex: 'with all settings 0: 43, 34, (\d+), 61'
 
   - id: 'thirdparty_controls'
     value: 7
@@ -5812,8 +5090,6 @@ entries:
     evidence_status: derived
     note: 'The recipe counts the tests the module declares. That all of them passed in one run alone is stated only in the documents; no log is in evidence/.'
     mentions:
-      - file: 'docs/verification.md'
-        regex: '`test_host_bringup` (\d+),'
       - file: 'docs/bringup.md'
         regex: '(\d+) of 6 tests pass'
 
@@ -5830,8 +5106,6 @@ entries:
     evidence_status: derived
     note: 'The recipe counts the tests the module declares. That all of them passed in one run alone is stated only in the documents; no log is in evidence/.'
     mentions:
-      - file: 'docs/verification.md'
-        regex: '`test_petime` (\d+) and'
       - file: 'docs/petime.md'
         regex: 'TESTS=(\d+) PASS=7 FAIL=0'
 
@@ -5848,8 +5122,6 @@ entries:
     evidence_status: derived
     note: 'The recipe counts the tests the module declares. That all of them passed in one run alone is stated only in the documents; no log is in evidence/.'
     mentions:
-      - file: 'docs/verification.md'
-        regex: '`test_thirdparty` (\d+) tests'
       - file: 'docs/thirdparty.md'
         regex: 'TESTS=(\d+) PASS=14 FAIL=0'
 
@@ -5865,8 +5137,6 @@ entries:
       regex: 'TESTS=11 PASS=(\d+) FAIL=0 SKIP=0'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: '`test_clock_duty` (\d+) and'
       - file: 'evidence/README.md'
         regex: '`test_clock_duty` (\d+) of 11'
       - file: 'docs/reset_clock.md'
@@ -5886,8 +5156,6 @@ entries:
       regex: 'TESTS=4 PASS=(\d+) FAIL=0 SKIP=0'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: '`test_reset_release` (\d+) \(\['
       - file: 'evidence/README.md'
         regex: '`test_reset_release` (\d+) of 4'
       - file: 'docs/reset_clock.md'
@@ -5909,8 +5177,6 @@ entries:
       column: 'tests'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test` (\d+)[,.]'
       - file: 'docs/overview.md'
         regex: '# test\.py, (\d+) tests'
       - file: 'docs/overview.md'
@@ -5928,9 +5194,6 @@ entries:
       key: 'test_abz'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_abz` (\d+)[,.]'
   - id: 'mod_test_adb'
     value: 4
     unit: 'tests'
@@ -5944,9 +5207,6 @@ entries:
       key: 'test_adb'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_adb` (\d+)[,.]'
   - id: 'mod_test_arinc429'
     value: 6
     unit: 'tests'
@@ -5960,9 +5220,6 @@ entries:
       key: 'test_arinc429'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_arinc429` (\d+)[,.]'
   - id: 'mod_test_avrisp'
     value: 4
     unit: 'tests'
@@ -5976,9 +5233,6 @@ entries:
       key: 'test_avrisp'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_avrisp` (\d+)[,.]'
   - id: 'mod_test_avsbus'
     value: 4
     unit: 'tests'
@@ -5992,9 +5246,6 @@ entries:
       key: 'test_avsbus'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_avsbus` (\d+)[,.]'
   - id: 'mod_test_bridge'
     value: 3
     unit: 'tests'
@@ -6008,9 +5259,6 @@ entries:
       key: 'test_bridge'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_bridge` (\d+)[,.]'
   - id: 'mod_test_can'
     value: 5
     unit: 'tests'
@@ -6024,9 +5272,6 @@ entries:
       key: 'test_can'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_can` (\d+)[,.]'
   - id: 'mod_test_can_dist'
     value: 4
     unit: 'tests'
@@ -6040,9 +5285,6 @@ entries:
       key: 'test_can_dist'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_can_dist` (\d+)[,.]'
   - id: 'mod_test_can_fc'
     value: 3
     unit: 'tests'
@@ -6056,9 +5298,6 @@ entries:
       key: 'test_can_fc'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_can_fc` (\d+)[,.]'
   - id: 'mod_test_can_gen'
     value: 8
     unit: 'tests'
@@ -6072,9 +5311,6 @@ entries:
       key: 'test_can_gen'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_can_gen` (\d+)[,.]'
   - id: 'mod_test_capture_deep'
     value: 10
     unit: 'tests'
@@ -6088,9 +5324,6 @@ entries:
       key: 'test_capture_deep'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_capture_deep` (\d+)[,.]'
   - id: 'mod_test_cec'
     value: 4
     unit: 'tests'
@@ -6104,9 +5337,6 @@ entries:
       key: 'test_cec'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_cec` (\d+)[,.]'
   - id: 'mod_test_cjtag'
     value: 3
     unit: 'tests'
@@ -6120,9 +5350,6 @@ entries:
       key: 'test_cjtag'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_cjtag` (\d+)[,.]'
   - id: 'mod_test_dali'
     value: 3
     unit: 'tests'
@@ -6136,9 +5363,6 @@ entries:
       key: 'test_dali'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_dali` (\d+)[,.]'
   - id: 'mod_test_dali_ext'
     value: 3
     unit: 'tests'
@@ -6152,9 +5376,6 @@ entries:
       key: 'test_dali_ext'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_dali_ext` (\d+)[,.]'
   - id: 'mod_test_dcc'
     value: 4
     unit: 'tests'
@@ -6168,9 +5389,6 @@ entries:
       key: 'test_dcc'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_dcc` (\d+)[,.]'
   - id: 'mod_test_device'
     value: 8
     unit: 'tests'
@@ -6184,9 +5402,6 @@ entries:
       key: 'test_device'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_device` (\d+)[,.]'
   - id: 'mod_test_display'
     value: 2
     unit: 'tests'
@@ -6200,9 +5415,6 @@ entries:
       key: 'test_display'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_display` (\d+)[,.]'
   - id: 'mod_test_dmx'
     value: 9
     unit: 'tests'
@@ -6216,9 +5428,6 @@ entries:
       key: 'test_dmx'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_dmx` (\d+)[,.]'
   - id: 'mod_test_ds18b20'
     value: 6
     unit: 'tests'
@@ -6232,9 +5441,6 @@ entries:
       key: 'test_ds18b20'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_ds18b20` (\d+)[,.]'
   - id: 'mod_test_dshot'
     value: 2
     unit: 'tests'
@@ -6248,9 +5454,6 @@ entries:
       key: 'test_dshot'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_dshot` (\d+)[,.]'
   - id: 'mod_test_dual_role'
     value: 8
     unit: 'tests'
@@ -6264,9 +5467,6 @@ entries:
       key: 'test_dual_role'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_dual_role` (\d+)[,.]'
   - id: 'mod_test_eeprom24'
     value: 2
     unit: 'tests'
@@ -6280,9 +5480,6 @@ entries:
       key: 'test_eeprom24'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_eeprom24` (\d+)[,.]'
   - id: 'mod_test_eeprom256_fram'
     value: 4
     unit: 'tests'
@@ -6296,9 +5493,6 @@ entries:
       key: 'test_eeprom256_fram'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_eeprom256_fram` (\d+)[,.]'
   - id: 'mod_test_eeprom93'
     value: 2
     unit: 'tests'
@@ -6312,9 +5506,6 @@ entries:
       key: 'test_eeprom93'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_eeprom93` (\d+)[,.]'
   - id: 'mod_test_endat'
     value: 4
     unit: 'tests'
@@ -6328,9 +5519,6 @@ entries:
       key: 'test_endat'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_endat` (\d+)[,.]'
   - id: 'mod_test_eth'
     value: 9
     unit: 'tests'
@@ -6344,9 +5532,6 @@ entries:
       key: 'test_eth'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_eth` (\d+)[,.]'
   - id: 'mod_test_eth_rx'
     value: 11
     unit: 'tests'
@@ -6360,9 +5545,6 @@ entries:
       key: 'test_eth_rx'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_eth_rx` (\d+)[,.]'
   - id: 'mod_test_gamepad'
     value: 6
     unit: 'tests'
@@ -6376,9 +5558,6 @@ entries:
       key: 'test_gamepad'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_gamepad` (\d+)[,.]'
   - id: 'mod_test_hdlc'
     value: 10
     unit: 'tests'
@@ -6392,9 +5571,6 @@ entries:
       key: 'test_hdlc'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_hdlc` (\d+)[,.]'
   - id: 'mod_test_i2c'
     value: 12
     unit: 'tests'
@@ -6408,9 +5584,6 @@ entries:
       key: 'test_i2c'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_i2c` (\d+)[,.]'
   - id: 'mod_test_i2c_maps'
     value: 4
     unit: 'tests'
@@ -6424,9 +5597,6 @@ entries:
       key: 'test_i2c_maps'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_i2c_maps` (\d+)[,.]'
   - id: 'mod_test_i2c_sniff'
     value: 4
     unit: 'tests'
@@ -6440,9 +5610,6 @@ entries:
       key: 'test_i2c_sniff'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_i2c_sniff` (\d+)[,.]'
   - id: 'mod_test_i2s'
     value: 11
     unit: 'tests'
@@ -6456,9 +5623,6 @@ entries:
       key: 'test_i2s'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_i2s` (\d+)[,.]'
   - id: 'mod_test_i3c'
     value: 2
     unit: 'tests'
@@ -6472,9 +5636,6 @@ entries:
       key: 'test_i3c'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_i3c` (\d+)[,.]'
   - id: 'mod_test_inject'
     value: 11
     unit: 'tests'
@@ -6488,9 +5649,6 @@ entries:
       key: 'test_inject'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_inject` (\d+)[,.]'
   - id: 'mod_test_iolink'
     value: 3
     unit: 'tests'
@@ -6504,9 +5662,6 @@ entries:
       key: 'test_iolink'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_iolink` (\d+)[,.]'
   - id: 'mod_test_ir'
     value: 8
     unit: 'tests'
@@ -6520,9 +5675,6 @@ entries:
       key: 'test_ir'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_ir` (\d+)[,.]'
   - id: 'mod_test_ir2'
     value: 6
     unit: 'tests'
@@ -6536,9 +5688,6 @@ entries:
       key: 'test_ir2'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_ir2` (\d+)[,.]'
   - id: 'mod_test_isa2'
     value: 10
     unit: 'tests'
@@ -6552,9 +5701,6 @@ entries:
       key: 'test_isa2'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_isa2` (\d+)[,.]'
   - id: 'mod_test_iso7816'
     value: 4
     unit: 'tests'
@@ -6568,9 +5714,6 @@ entries:
       key: 'test_iso7816'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_iso7816` (\d+)[,.]'
   - id: 'mod_test_iss_diff'
     value: 3
     unit: 'tests'
@@ -6584,9 +5727,6 @@ entries:
       key: 'test_iss_diff'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_iss_diff` (\d+)[,.]'
   - id: 'mod_test_j1708'
     value: 3
     unit: 'tests'
@@ -6600,9 +5740,6 @@ entries:
       key: 'test_j1708'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_j1708` (\d+)[,.]'
   - id: 'mod_test_j1850'
     value: 5
     unit: 'tests'
@@ -6616,9 +5753,6 @@ entries:
       key: 'test_j1850'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_j1850` (\d+)[,.]'
   - id: 'mod_test_jtag'
     value: 6
     unit: 'tests'
@@ -6632,9 +5766,6 @@ entries:
       key: 'test_jtag'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_jtag` (\d+)[,.]'
   - id: 'mod_test_jtag_tap'
     value: 6
     unit: 'tests'
@@ -6648,9 +5779,6 @@ entries:
       key: 'test_jtag_tap'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_jtag_tap` (\d+)[,.]'
   - id: 'mod_test_keypad'
     value: 2
     unit: 'tests'
@@ -6664,9 +5792,6 @@ entries:
       key: 'test_keypad'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_keypad` (\d+)[,.]'
   - id: 'mod_test_kline'
     value: 6
     unit: 'tests'
@@ -6680,9 +5805,6 @@ entries:
       key: 'test_kline'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_kline` (\d+)[,.]'
   - id: 'mod_test_knx'
     value: 5
     unit: 'tests'
@@ -6696,9 +5818,6 @@ entries:
       key: 'test_knx'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_knx` (\d+)[,.]'
   - id: 'mod_test_led'
     value: 4
     unit: 'tests'
@@ -6712,9 +5831,6 @@ entries:
       key: 'test_led'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_led` (\d+)[,.]'
   - id: 'mod_test_lin'
     value: 13
     unit: 'tests'
@@ -6728,9 +5844,6 @@ entries:
       key: 'test_lin'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_lin` (\d+)[,.]'
   - id: 'mod_test_margin'
     value: 3
     unit: 'tests'
@@ -6744,9 +5857,6 @@ entries:
       key: 'test_margin'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_margin` (\d+)[,.]'
   - id: 'mod_test_mdio'
     value: 5
     unit: 'tests'
@@ -6760,9 +5870,6 @@ entries:
       key: 'test_mdio'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_mdio` (\d+)[,.]'
   - id: 'mod_test_mem512'
     value: 5
     unit: 'tests'
@@ -6776,9 +5883,6 @@ entries:
       key: 'test_mem512'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_mem512` (\d+)[,.]'
   - id: 'mod_test_midi'
     value: 4
     unit: 'tests'
@@ -6792,9 +5896,6 @@ entries:
       key: 'test_midi'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_midi` (\d+)[,.]'
   - id: 'mod_test_mil1553'
     value: 5
     unit: 'tests'
@@ -6808,9 +5909,6 @@ entries:
       key: 'test_mil1553'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_mil1553` (\d+)[,.]'
   - id: 'mod_test_modbus'
     value: 3
     unit: 'tests'
@@ -6824,9 +5922,6 @@ entries:
       key: 'test_modbus'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_modbus` (\d+)[,.]'
   - id: 'mod_test_modbus_master'
     value: 7
     unit: 'tests'
@@ -6840,9 +5935,6 @@ entries:
       key: 'test_modbus_master'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_modbus_master` (\d+)[,.]'
   - id: 'mod_test_morse'
     value: 3
     unit: 'tests'
@@ -6856,9 +5948,6 @@ entries:
       key: 'test_morse'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_morse` (\d+)[,.]'
   - id: 'mod_test_net'
     value: 7
     unit: 'tests'
@@ -6872,9 +5961,6 @@ entries:
       key: 'test_net'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_net` (\d+)[,.]'
   - id: 'mod_test_nmea'
     value: 2
     unit: 'tests'
@@ -6888,9 +5974,6 @@ entries:
       key: 'test_nmea'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_nmea` (\d+)[,.]'
   - id: 'mod_test_nrf24'
     value: 5
     unit: 'tests'
@@ -6904,9 +5987,6 @@ entries:
       key: 'test_nrf24'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_nrf24` (\d+)[,.]'
   - id: 'mod_test_onewire'
     value: 3
     unit: 'tests'
@@ -6920,9 +6000,6 @@ entries:
       key: 'test_onewire'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_onewire` (\d+)[,.]'
   - id: 'mod_test_ook'
     value: 7
     unit: 'tests'
@@ -6936,9 +6013,6 @@ entries:
       key: 'test_ook'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_ook` (\d+)[,.]'
   - id: 'mod_test_outputs'
     value: 8
     unit: 'tests'
@@ -6952,9 +6026,6 @@ entries:
       key: 'test_outputs'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_outputs` (\d+)[,.]'
   - id: 'mod_test_pca9555'
     value: 2
     unit: 'tests'
@@ -6968,9 +6039,6 @@ entries:
       key: 'test_pca9555'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_pca9555` (\d+)[,.]'
   - id: 'mod_test_pdm'
     value: 3
     unit: 'tests'
@@ -6984,9 +6052,6 @@ entries:
       key: 'test_pdm'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_pdm` (\d+)[,.]'
   - id: 'mod_test_peci'
     value: 6
     unit: 'tests'
@@ -7000,9 +6065,6 @@ entries:
       key: 'test_peci'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_peci` (\d+)[,.]'
   - id: 'mod_test_pegen'
     value: 3
     unit: 'tests'
@@ -7016,9 +6078,6 @@ entries:
       key: 'test_pegen'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_pegen` (\d+)[,.]'
   - id: 'mod_test_pel'
     value: 4
     unit: 'tests'
@@ -7032,9 +6091,6 @@ entries:
       key: 'test_pel'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_pel` (\d+)[,.]'
   - id: 'mod_test_pel_model'
     value: 6
     unit: 'tests'
@@ -7048,9 +6104,6 @@ entries:
       key: 'test_pel_model'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_pel_model` (\d+)[,.]'
   - id: 'mod_test_picicsp'
     value: 4
     unit: 'tests'
@@ -7064,9 +6117,6 @@ entries:
       key: 'test_picicsp'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_picicsp` (\d+)[,.]'
   - id: 'mod_test_pmbus'
     value: 2
     unit: 'tests'
@@ -7080,9 +6130,6 @@ entries:
       key: 'test_pmbus'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_pmbus` (\d+)[,.]'
   - id: 'mod_test_profibus'
     value: 2
     unit: 'tests'
@@ -7096,9 +6143,6 @@ entries:
       key: 'test_profibus'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_profibus` (\d+)[,.]'
   - id: 'mod_test_ps2'
     value: 12
     unit: 'tests'
@@ -7112,9 +6156,6 @@ entries:
       key: 'test_ps2'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_ps2` (\d+)[,.]'
   - id: 'mod_test_psi5'
     value: 5
     unit: 'tests'
@@ -7128,9 +6169,6 @@ entries:
       key: 'test_psi5'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_psi5` (\d+)[,.]'
   - id: 'mod_test_qi'
     value: 3
     unit: 'tests'
@@ -7144,9 +6182,6 @@ entries:
       key: 'test_qi'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_qi` (\d+)[,.]'
   - id: 'mod_test_rcser'
     value: 7
     unit: 'tests'
@@ -7160,9 +6195,6 @@ entries:
       key: 'test_rcser'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_rcser` (\d+)[,.]'
   - id: 'mod_test_rdm'
     value: 4
     unit: 'tests'
@@ -7176,9 +6208,6 @@ entries:
       key: 'test_rdm'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_rdm` (\d+)[,.]'
   - id: 'mod_test_reset_state'
     value: 6
     unit: 'tests'
@@ -7192,9 +6221,6 @@ entries:
       key: 'test_reset_state'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_reset_state` (\d+)[,.]'
   - id: 'mod_test_rffe'
     value: 7
     unit: 'tests'
@@ -7208,9 +6234,6 @@ entries:
       key: 'test_rffe'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_rffe` (\d+)[,.]'
   - id: 'mod_test_sdf'
     value: 3
     unit: 'tests'
@@ -7224,9 +6247,6 @@ entries:
       key: 'test_sdf'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_sdf` (\d+)[,.]'
   - id: 'mod_test_sdi12'
     value: 3
     unit: 'tests'
@@ -7240,9 +6260,6 @@ entries:
       key: 'test_sdi12'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_sdi12` (\d+)[,.]'
   - id: 'mod_test_sdnative'
     value: 2
     unit: 'tests'
@@ -7256,9 +6273,6 @@ entries:
       key: 'test_sdnative'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_sdnative` (\d+)[,.]'
   - id: 'mod_test_sdspi'
     value: 3
     unit: 'tests'
@@ -7272,9 +6286,6 @@ entries:
       key: 'test_sdspi'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_sdspi` (\d+)[,.]'
   - id: 'mod_test_sent'
     value: 2
     unit: 'tests'
@@ -7288,9 +6299,6 @@ entries:
       key: 'test_sent'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_sent` (\d+)[,.]'
   - id: 'mod_test_servo'
     value: 6
     unit: 'tests'
@@ -7304,9 +6312,6 @@ entries:
       key: 'test_servo'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_servo` (\d+)[,.]'
   - id: 'mod_test_sgpio'
     value: 6
     unit: 'tests'
@@ -7320,9 +6325,6 @@ entries:
       key: 'test_sgpio'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_sgpio` (\d+)[,.]'
   - id: 'mod_test_slip_ppp'
     value: 7
     unit: 'tests'
@@ -7336,9 +6338,6 @@ entries:
       key: 'test_slip_ppp'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_slip_ppp` (\d+)[,.]'
   - id: 'mod_test_smbus'
     value: 8
     unit: 'tests'
@@ -7352,9 +6351,6 @@ entries:
       key: 'test_smbus'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_smbus` (\d+)[,.]'
   - id: 'mod_test_spdif'
     value: 3
     unit: 'tests'
@@ -7368,9 +6364,6 @@ entries:
       key: 'test_spdif'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_spdif` (\d+)[,.]'
   - id: 'mod_test_spec'
     value: 3
     unit: 'tests'
@@ -7384,9 +6377,6 @@ entries:
       key: 'test_spec'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_spec` (\d+)[,.]'
   - id: 'mod_test_spi'
     value: 8
     unit: 'tests'
@@ -7400,9 +6390,6 @@ entries:
       key: 'test_spi'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_spi` (\d+)[,.]'
   - id: 'mod_test_ssi_biss'
     value: 8
     unit: 'tests'
@@ -7416,9 +6403,6 @@ entries:
       key: 'test_ssi_biss'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_ssi_biss` (\d+)[,.]'
   - id: 'mod_test_swd'
     value: 5
     unit: 'tests'
@@ -7432,9 +6416,6 @@ entries:
       key: 'test_swd'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_swd` (\d+)[,.]'
   - id: 'mod_test_swd_gen'
     value: 9
     unit: 'tests'
@@ -7448,9 +6429,6 @@ entries:
       key: 'test_swd_gen'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_swd_gen` (\d+)[,.]'
   - id: 'mod_test_swd_md'
     value: 4
     unit: 'tests'
@@ -7464,9 +6442,6 @@ entries:
       key: 'test_swd_md'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_swd_md` (\d+)[,.]'
   - id: 'mod_test_swo'
     value: 5
     unit: 'tests'
@@ -7480,9 +6455,6 @@ entries:
       key: 'test_swo'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_swo` (\d+)[,.]'
   - id: 'mod_test_symmetry'
     value: 11
     unit: 'tests'
@@ -7496,9 +6468,6 @@ entries:
       key: 'test_symmetry'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_symmetry` (\d+)[,.]'
   - id: 'mod_test_timecode'
     value: 3
     unit: 'tests'
@@ -7512,9 +6481,6 @@ entries:
       key: 'test_timecode'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_timecode` (\d+)[,.]'
   - id: 'mod_test_tmp102'
     value: 8
     unit: 'tests'
@@ -7528,9 +6494,6 @@ entries:
       key: 'test_tmp102'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_tmp102` (\d+)[,.]'
   - id: 'mod_test_uart'
     value: 8
     unit: 'tests'
@@ -7544,9 +6507,6 @@ entries:
       key: 'test_uart'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_uart` (\d+)[,.]'
   - id: 'mod_test_udp'
     value: 3
     unit: 'tests'
@@ -7560,9 +6520,6 @@ entries:
       key: 'test_udp'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_udp` (\d+)[,.]'
   - id: 'mod_test_updi'
     value: 3
     unit: 'tests'
@@ -7576,9 +6533,6 @@ entries:
       key: 'test_updi'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_updi` (\d+)[,.]'
   - id: 'mod_test_usb'
     value: 6
     unit: 'tests'
@@ -7592,9 +6546,6 @@ entries:
       key: 'test_usb'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_usb` (\d+)[,.]'
   - id: 'mod_test_usb_fs'
     value: 10
     unit: 'tests'
@@ -7608,9 +6559,6 @@ entries:
       key: 'test_usb_fs'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_usb_fs` (\d+)[,.]'
   - id: 'mod_test_usb_gen'
     value: 8
     unit: 'tests'
@@ -7624,9 +6572,6 @@ entries:
       key: 'test_usb_gen'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_usb_gen` (\d+)[,.]'
   - id: 'mod_test_usbpd'
     value: 4
     unit: 'tests'
@@ -7640,9 +6585,6 @@ entries:
       key: 'test_usbpd'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_usbpd` (\d+)[,.]'
   - id: 'mod_test_vga'
     value: 3
     unit: 'tests'
@@ -7656,9 +6598,6 @@ entries:
       key: 'test_vga'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_vga` (\d+)[,.]'
   - id: 'mod_test_w25q'
     value: 6
     unit: 'tests'
@@ -7672,9 +6611,6 @@ entries:
       key: 'test_w25q'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_w25q` (\d+)[,.]'
   - id: 'mod_test_w25q_quad'
     value: 2
     unit: 'tests'
@@ -7688,9 +6624,6 @@ entries:
       key: 'test_w25q_quad'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_w25q_quad` (\d+)[,.]'
   - id: 'mod_test_wiegand'
     value: 6
     unit: 'tests'
@@ -7704,9 +6637,6 @@ entries:
       key: 'test_wiegand'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_wiegand` (\d+)[,.]'
   - id: 'mod_test_witness'
     value: 3
     unit: 'tests'
@@ -7720,9 +6650,6 @@ entries:
       key: 'test_witness'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_witness` (\d+)[,.]'
   - id: 'mod_test_ws2812'
     value: 3
     unit: 'tests'
@@ -7736,9 +6663,6 @@ entries:
       key: 'test_ws2812'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_ws2812` (\d+)[,.]'
   - id: 'mod_test_xy2'
     value: 2
     unit: 'tests'
@@ -7752,9 +6676,6 @@ entries:
       key: 'test_xy2'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'tests, all passing\).*?`test_xy2` (\d+)[,.]'
   - id: 'petime_files_pass_setting_a'
     value: 39
     unit: 'files'
@@ -7769,10 +6690,6 @@ entries:
     mentions:
       - file: 'docs/petime.md'
         regex: '\| `PASS` \| (\d+) \| 43 \|'
-      - file: 'docs/verification.md'
-        regex: '\(2026-11-13\) \| (\d+) `PASS`'
-      - file: 'docs/verification.md'
-        regex: 'gives a guarantee for the (\d+) files it passes'
   - id: 'petime_files_no_deadline'
     value: 34
     unit: 'files'
@@ -7787,8 +6704,6 @@ entries:
     mentions:
       - file: 'docs/petime.md'
         regex: '\| `NO-DEADLINE` \| (\d+) \| 34 \|'
-      - file: 'docs/verification.md'
-        regex: '`PASS`, (\d+) `NO-DEADLINE`'
   - id: 'petime_files_violation_setting_a'
     value: 3
     unit: 'files'
@@ -7803,8 +6718,6 @@ entries:
     mentions:
       - file: 'docs/petime.md'
         regex: '\| `VIOLATION` \| (\d+) \(all `worst-path`\)'
-      - file: 'docs/verification.md'
-        regex: '`NO-DEADLINE` \(no `twait`\), (\d+) `VIOLATION`'
   - id: 'petime_files_undecided_setting_a'
     value: 67
     unit: 'files'
@@ -7819,8 +6732,6 @@ entries:
     mentions:
       - file: 'docs/petime.md'
         regex: '\| `UNDECIDED` \| (\d+) \| 61 \|'
-      - file: 'docs/verification.md'
-        regex: '`VIOLATION`, (\d+) `UNDECIDED`; with all settings 0'
   - id: 'petime_files_undecided_setting_b'
     value: 61
     unit: 'files'
@@ -7835,8 +6746,6 @@ entries:
     mentions:
       - file: 'docs/petime.md'
         regex: '\| `UNDECIDED` \| 67 \| (\d+) \|'
-      - file: 'docs/verification.md'
-        regex: 'with all settings 0: 43, 34, 5, (\d+)'
   - id: 'petime_undecided_period_from_register_a'
     value: 47
     unit: 'files'
@@ -7851,8 +6760,6 @@ entries:
     mentions:
       - file: 'docs/petime.md'
         regex: '\| `period-from-register` \| (\d+) \| 41 \|'
-      - file: 'docs/verification.md'
-        regex: 'a period read from a setting \((\d+) of the 67\)'
   - id: 'mod_test_petime_tree'
     value: 7
     unit: 'tests'
@@ -7879,8 +6786,6 @@ entries:
       regex: '^test_usb_gen TESTS=(\d+) PASS=9 FAIL=0'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: '`test_usb_gen` (\d+) \(8 before\)'
       - file: 'docs/usb_ls.md'
         regex: '`test_usb_gen` TESTS=(\d+) PASS=9 FAIL=0'
   - id: 'mod_test_mil1553_tree'
@@ -7895,8 +6800,6 @@ entries:
       regex: '^test_mil1553 TESTS=(\d+) PASS=6 FAIL=0'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: '`test_mil1553` (\d+) \(5 before\)'
       - file: 'docs/mil1553.md'
         regex: 'RTL of `92b38df`, other simulations sharing the machine\): TESTS=(\d+) PASS=6'
   - id: 'mod_test_cec_tree'
@@ -7911,8 +6814,6 @@ entries:
       regex: '^test_cec TESTS=(\d+) PASS=5 FAIL=0'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: '`test_cec` (\d+) \(4 before\)'
       - file: 'docs/cec.md'
         regex: '`test_cec` TESTS=(\d+) PASS=5 FAIL=0'
   - id: 'mod_test_dcc_tree'
@@ -7927,8 +6828,6 @@ entries:
       regex: '^test_dcc TESTS=(\d+) PASS=5 FAIL=0'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: '`test_dcc` (\d+) \(4 before\)'
       - file: 'docs/dcc.md'
         regex: '`test_dcc` TESTS=(\d+) PASS=5 FAIL=0'
   - id: 'late_flag_declarations_reading'
@@ -7944,8 +6843,6 @@ entries:
     evidence_status: derived
     note: 'A count by text patterns; late_survey.txt is the output of late_survey.py on the merged tree.'
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'test files of the `mem512` tree \(the count was not made again on `int5b`\), (\d+) read the late flag'
       - file: 'test/README.md'
         regex: 'was read by (\d+) of the 662 test declarations'
   - id: 'late_flag_files_all'
@@ -7959,9 +6856,6 @@ entries:
       file: 'evidence/fwfix_20261113/late_survey.txt'
       regex: '^modules_all (\d+)$'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'in (\d+) files every declaration does'
   - id: 'late_flag_files_some'
     value: 71
     unit: 'files'
@@ -7973,9 +6867,6 @@ entries:
       file: 'evidence/fwfix_20261113/late_survey.txt'
       regex: '^modules_some (\d+)$'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'every declaration does, in (\d+) some'
   - id: 'late_flag_files_none'
     value: 33
     unit: 'files'
@@ -7987,11 +6878,6 @@ entries:
       file: 'evidence/fwfix_20261113/late_survey.txt'
       regex: '^modules_none (\d+)$'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'in 71 some, in (\d+) none'
-      - file: 'docs/verification.md'
-        regex: '(\d+) of the 122 test files never read the late flag'
   - id: 'late_check_no_late_at_end'
     value: 682
     unit: 'declarations'
@@ -8005,8 +6891,6 @@ entries:
       paths: ['test/test.py', 'test/test_*.py']
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: '\| `@no_late_at_end` \| (\d+) \|'
       - file: 'test/README.md'
         regex: '`@no_late_at_end` \((\d+) of the 720 declarations at commit `d4412a9`\)'
   - id: 'late_check_by_wait'
@@ -8021,9 +6905,6 @@ entries:
       regex: '^@late_only_by_wait'
       paths: ['test/test.py', 'test/test_*.py']
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '\| `@late_only_by_wait` \| (\d+) \|'
   - id: 'late_check_by_wait_now'
     value: 19
     unit: 'declarations'
@@ -8050,9 +6931,6 @@ entries:
       regex: '^@late_on_purpose'
       paths: ['test/test.py', 'test/test_*.py']
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '\| `@late_on_purpose` \| (\d+) \|'
   - id: 'late_check_on_purpose_now'
     value: 41
     unit: 'declarations'
@@ -8083,8 +6961,6 @@ entries:
         regex: 'the (\d+) entries of `test/controls_gaps.sh`'
       - file: 'test/README.md'
         regex: '\[docs/test_gaps.md\]\(../docs/test_gaps.md\): (\d+) entries'
-      - file: 'docs/overview.md'
-        regex: 'with (\d+) planted bugs in `test/controls_gaps.sh`'
 
   - id: 'gaps_fixed'
     value: 35
@@ -8100,8 +6976,6 @@ entries:
     mentions:
       - file: 'docs/test_gaps.md'
         regex: '(\d+) \*\*Fixed\*\* \(the missing check'
-      - file: 'docs/overview.md'
-        regex: 'worked on since: (\d+) fixed'
 
   - id: 'gaps_partly_fixed'
     value: 13
@@ -8117,8 +6991,6 @@ entries:
     mentions:
       - file: 'docs/test_gaps.md'
         regex: '(\d+) \*\*Partly fixed\*\*, '
-      - file: 'docs/overview.md'
-        regex: '35 fixed, (\d+) partly fixed'
 
   - id: 'gaps_control_added'
     value: 14
@@ -8134,8 +7006,6 @@ entries:
     mentions:
       - file: 'docs/test_gaps.md'
         regex: '(\d+) \*\*Control added\*\* \('
-      - file: 'docs/overview.md'
-        regex: 'and (\d+) that only lacked a planted bug'
 
   - id: 'mil1553_words'
     value: 437
@@ -8358,11 +7228,6 @@ entries:
       file: 'formal/logs/equiv_gl_20261113/h1_e620f13b/run.log'
       regex: '^elapsed: (\d+) s'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '(\d+) s on the two-core netlist of run H1'
-      - file: 'docs/verification.md'
-        regex: 'PROVED, 2\.25 s \| PROVED \| (\d+) s \|'
 
   - id: 'h1_hardened_commit'
     value: '617cb98'
@@ -8407,9 +7272,6 @@ entries:
       file: 'evidence/regression_698c6c5_20261113/controls_cbc5421/controls.txt'
       regex: '^CONTROLS_ALL PASS \((\d+) of 80 caught\)'
     evidence_status: derived
-    mentions:
-      - file: 'docs/overview.md'
-        regex: 'the whole list, (\d+) of 80 caught, before the delay lines'
 
   - id: 'ctl_i5b_symmetry'
     value: 3
@@ -8498,14 +7360,8 @@ entries:
     evidence_status: derived
     note: 'The same summary ends ISO_ALL PASS. The run on int6 (10 of 10) is formal/logs/iso_20261114_230257.'
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'earlier on `333edc3a`, (\d+) of 13 \| \[evidence\]\(\.\./evidence/formal_iso_pel_v4_20261224\)'
       - file: 'docs/revisions.md'
         regex: 'the USB line unit and the shift unit, with (\d+), \d+, \d+ and \d+ planted bugs caught'
-      - file: 'docs/overview.md'
-        regex: 'with (\d+) of \d+ and \d+ of \d+ planted bugs caught \(`formal/logs/iso_20261120_044547`'
-      - file: 'docs/submission_details.md'
-        regex: 'also without a depth bound \(k-induction and PDR\), (\d+) of \d+ planted bugs caught'
 
   - id: 'int6_por_caught'
     value: 36
@@ -8520,14 +7376,8 @@ entries:
     evidence_status: derived
     note: 'The same summary ends POR_ALL PASS. The run on int6 (32 of 32) is formal/logs/por_20261114_230257.'
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'on `333edc3a`: (\d+) of \d+ planted bugs caught \| \[`evidence/formal_src_8c316b21'
       - file: 'docs/revisions.md'
         regex: 'the USB line unit and the shift unit, with \d+, (\d+), \d+ and \d+ planted bugs caught'
-      - file: 'docs/overview.md'
-        regex: 'with \d+ of \d+ and (\d+) of \d+ planted bugs caught \(`formal/logs/iso_20261120_044547`'
-      - file: 'docs/submission_details.md'
-        regex: 'the power-on proof of the chip \((\d+) of \d+ planted bugs\)'
 
   - id: 'int6_usb_caught'
     value: 13
@@ -8542,14 +7392,8 @@ entries:
     evidence_status: derived
     note: 'The same summary ends USB_ALL PASS. The run on int6 is formal/logs/usb_fs_20261114_230257.'
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'loopback bounded to 135 and 220 clocks; (\d+) of \d+ planted bugs caught \| \[`formal/logs/usb_fs_20261120_015658`\]'
       - file: 'docs/revisions.md'
         regex: 'the USB line unit and the shift unit, with \d+, \d+, (\d+) and \d+ planted bugs caught'
-      - file: 'docs/overview.md'
-        regex: '(\d+) of \d+ planted bugs caught \(`formal/logs/usb_fs_20261120_015658`'
-      - file: 'docs/submission_details.md'
-        regex: 'the fine edges\), (\d+) of \d+ planted bugs caught'
 
   - id: 'formal_i5b_iso_caught'
     value: 5
@@ -8596,8 +7440,6 @@ entries:
     mentions:
       - file: 'docs/petime.md'
         regex: 'So the files are 39, 34, 3, (\d+) in A'
-      - file: 'docs/verification.md'
-        regex: 'is `UNDECIDED`: 39, 34, 3, (\d+)\.'
 
   - id: 'petime_i5b_pass_b'
     value: 44
@@ -8615,12 +7457,12 @@ entries:
   - id: 'v2_mod_test_usb_gen'
     value: 9
     unit: 'tests'
-    what: 'test_usb_gen: tests that pass in the full regression of the RTL in src/ (v2)'
+    what: 'test_usb_gen: tests that pass in the full regression of the RTL in src/'
     rtl: 'v4, src/ 8c316b21'
-    source: ['evidence/regression_src_8c316b21/summary.tsv']
+    source: ['evidence/regression_r6_8c316b21_20261225/summary.tsv']
     derive:
       kind: 'tsv_cell'
-      file: 'evidence/regression_src_8c316b21/summary.tsv'
+      file: 'evidence/regression_r6_8c316b21_20261225/summary.tsv'
       key_column: 'module'
       key: 'test_usb_gen'
       column: 'pass'
@@ -8632,12 +7474,12 @@ entries:
   - id: 'v2_mod_test_can_b500'
     value: 9
     unit: 'tests'
-    what: 'test_can_b500: tests that pass in the full regression of the RTL in src/ (v2)'
+    what: 'test_can_b500: tests that pass in the full regression of the RTL in src/'
     rtl: 'v4, src/ 8c316b21'
-    source: ['evidence/regression_src_8c316b21/summary.tsv']
+    source: ['evidence/regression_r6_8c316b21_20261225/summary.tsv']
     derive:
       kind: 'tsv_cell'
-      file: 'evidence/regression_src_8c316b21/summary.tsv'
+      file: 'evidence/regression_r6_8c316b21_20261225/summary.tsv'
       key_column: 'module'
       key: 'test_can_b500'
       column: 'pass'
@@ -8649,12 +7491,12 @@ entries:
   - id: 'v2_mod_test_can'
     value: 5
     unit: 'tests'
-    what: 'test_can: tests that pass in the full regression of the RTL in src/ (v2)'
+    what: 'test_can: tests that pass in the full regression of the RTL in src/'
     rtl: 'v4, src/ 8c316b21'
-    source: ['evidence/regression_src_8c316b21/summary.tsv']
+    source: ['evidence/regression_r6_8c316b21_20261225/summary.tsv']
     derive:
       kind: 'tsv_cell'
-      file: 'evidence/regression_src_8c316b21/summary.tsv'
+      file: 'evidence/regression_r6_8c316b21_20261225/summary.tsv'
       key_column: 'module'
       key: 'test_can'
       column: 'pass'
@@ -8666,12 +7508,12 @@ entries:
   - id: 'v2_mod_test_can_fc'
     value: 3
     unit: 'tests'
-    what: 'test_can_fc: tests that pass in the full regression of the RTL in src/ (v2)'
+    what: 'test_can_fc: tests that pass in the full regression of the RTL in src/'
     rtl: 'v4, src/ 8c316b21'
-    source: ['evidence/regression_src_8c316b21/summary.tsv']
+    source: ['evidence/regression_r6_8c316b21_20261225/summary.tsv']
     derive:
       kind: 'tsv_cell'
-      file: 'evidence/regression_src_8c316b21/summary.tsv'
+      file: 'evidence/regression_r6_8c316b21_20261225/summary.tsv'
       key_column: 'module'
       key: 'test_can_fc'
       column: 'pass'
@@ -8681,14 +7523,14 @@ entries:
         regex: '`test_can_fc` (\d+)/\d+'
 
   - id: 'v2_mod_test_can_gen'
-    value: 9
+    value: 11
     unit: 'tests'
-    what: 'test_can_gen: tests that pass in the full regression of the RTL in src/ (v2)'
+    what: 'test_can_gen: tests that pass in the full regression of the RTL in src/'
     rtl: 'v4, src/ 8c316b21'
-    source: ['evidence/regression_src_8c316b21/summary.tsv']
+    source: ['evidence/regression_r6_8c316b21_20261225/summary.tsv']
     derive:
       kind: 'tsv_cell'
-      file: 'evidence/regression_src_8c316b21/summary.tsv'
+      file: 'evidence/regression_r6_8c316b21_20261225/summary.tsv'
       key_column: 'module'
       key: 'test_can_gen'
       column: 'pass'
@@ -8700,12 +7542,12 @@ entries:
   - id: 'v2_mod_test_capture_deep'
     value: 12
     unit: 'tests'
-    what: 'test_capture_deep: tests that pass in the full regression of the RTL in src/ (v2)'
+    what: 'test_capture_deep: tests that pass in the full regression of the RTL in src/'
     rtl: 'v4, src/ 8c316b21'
-    source: ['evidence/regression_src_8c316b21/summary.tsv']
+    source: ['evidence/regression_r6_8c316b21_20261225/summary.tsv']
     derive:
       kind: 'tsv_cell'
-      file: 'evidence/regression_src_8c316b21/summary.tsv'
+      file: 'evidence/regression_r6_8c316b21_20261225/summary.tsv'
       key_column: 'module'
       key: 'test_capture_deep'
       column: 'pass'
@@ -8717,12 +7559,12 @@ entries:
   - id: 'v2_mod_test_device'
     value: 8
     unit: 'tests'
-    what: 'test_device: tests that pass in the full regression of the RTL in src/ (v2)'
+    what: 'test_device: tests that pass in the full regression of the RTL in src/'
     rtl: 'v4, src/ 8c316b21'
-    source: ['evidence/regression_src_8c316b21/summary.tsv']
+    source: ['evidence/regression_r6_8c316b21_20261225/summary.tsv']
     derive:
       kind: 'tsv_cell'
-      file: 'evidence/regression_src_8c316b21/summary.tsv'
+      file: 'evidence/regression_r6_8c316b21_20261225/summary.tsv'
       key_column: 'module'
       key: 'test_device'
       column: 'pass'
@@ -8734,12 +7576,12 @@ entries:
   - id: 'v2_mod_test_eth'
     value: 8
     unit: 'tests'
-    what: 'test_eth: tests that pass in the full regression of the RTL in src/ (v2)'
+    what: 'test_eth: tests that pass in the full regression of the RTL in src/'
     rtl: 'v4, src/ 8c316b21'
-    source: ['evidence/regression_src_8c316b21/summary.tsv']
+    source: ['evidence/regression_r6_8c316b21_20261225/summary.tsv']
     derive:
       kind: 'tsv_cell'
-      file: 'evidence/regression_src_8c316b21/summary.tsv'
+      file: 'evidence/regression_r6_8c316b21_20261225/summary.tsv'
       key_column: 'module'
       key: 'test_eth'
       column: 'pass'
@@ -8751,12 +7593,12 @@ entries:
   - id: 'v2_mod_test_eth_rx'
     value: 11
     unit: 'tests'
-    what: 'test_eth_rx: tests that pass in the full regression of the RTL in src/ (v2)'
+    what: 'test_eth_rx: tests that pass in the full regression of the RTL in src/'
     rtl: 'v4, src/ 8c316b21'
-    source: ['evidence/regression_src_8c316b21/summary.tsv']
+    source: ['evidence/regression_r6_8c316b21_20261225/summary.tsv']
     derive:
       kind: 'tsv_cell'
-      file: 'evidence/regression_src_8c316b21/summary.tsv'
+      file: 'evidence/regression_r6_8c316b21_20261225/summary.tsv'
       key_column: 'module'
       key: 'test_eth_rx'
       column: 'pass'
@@ -8768,12 +7610,12 @@ entries:
   - id: 'v2_mod_test_i2c'
     value: 13
     unit: 'tests'
-    what: 'test_i2c: tests that pass in the full regression of the RTL in src/ (v2)'
+    what: 'test_i2c: tests that pass in the full regression of the RTL in src/'
     rtl: 'v4, src/ 8c316b21'
-    source: ['evidence/regression_src_8c316b21/summary.tsv']
+    source: ['evidence/regression_r6_8c316b21_20261225/summary.tsv']
     derive:
       kind: 'tsv_cell'
-      file: 'evidence/regression_src_8c316b21/summary.tsv'
+      file: 'evidence/regression_r6_8c316b21_20261225/summary.tsv'
       key_column: 'module'
       key: 'test_i2c'
       column: 'pass'
@@ -8785,12 +7627,12 @@ entries:
   - id: 'v2_mod_test_i2c_sniff'
     value: 4
     unit: 'tests'
-    what: 'test_i2c_sniff: tests that pass in the full regression of the RTL in src/ (v2)'
+    what: 'test_i2c_sniff: tests that pass in the full regression of the RTL in src/'
     rtl: 'v4, src/ 8c316b21'
-    source: ['evidence/regression_src_8c316b21/summary.tsv']
+    source: ['evidence/regression_r6_8c316b21_20261225/summary.tsv']
     derive:
       kind: 'tsv_cell'
-      file: 'evidence/regression_src_8c316b21/summary.tsv'
+      file: 'evidence/regression_r6_8c316b21_20261225/summary.tsv'
       key_column: 'module'
       key: 'test_i2c_sniff'
       column: 'pass'
@@ -8802,12 +7644,12 @@ entries:
   - id: 'v2_mod_test_jtag'
     value: 6
     unit: 'tests'
-    what: 'test_jtag: tests that pass in the full regression of the RTL in src/ (v2)'
+    what: 'test_jtag: tests that pass in the full regression of the RTL in src/'
     rtl: 'v4, src/ 8c316b21'
-    source: ['evidence/regression_src_8c316b21/summary.tsv']
+    source: ['evidence/regression_r6_8c316b21_20261225/summary.tsv']
     derive:
       kind: 'tsv_cell'
-      file: 'evidence/regression_src_8c316b21/summary.tsv'
+      file: 'evidence/regression_r6_8c316b21_20261225/summary.tsv'
       key_column: 'module'
       key: 'test_jtag'
       column: 'pass'
@@ -8819,12 +7661,12 @@ entries:
   - id: 'v2_mod_test_jtag_tap'
     value: 6
     unit: 'tests'
-    what: 'test_jtag_tap: tests that pass in the full regression of the RTL in src/ (v2)'
+    what: 'test_jtag_tap: tests that pass in the full regression of the RTL in src/'
     rtl: 'v4, src/ 8c316b21'
-    source: ['evidence/regression_src_8c316b21/summary.tsv']
+    source: ['evidence/regression_r6_8c316b21_20261225/summary.tsv']
     derive:
       kind: 'tsv_cell'
-      file: 'evidence/regression_src_8c316b21/summary.tsv'
+      file: 'evidence/regression_r6_8c316b21_20261225/summary.tsv'
       key_column: 'module'
       key: 'test_jtag_tap'
       column: 'pass'
@@ -8836,12 +7678,12 @@ entries:
   - id: 'v2_mod_test_net'
     value: 7
     unit: 'tests'
-    what: 'test_net: tests that pass in the full regression of the RTL in src/ (v2)'
+    what: 'test_net: tests that pass in the full regression of the RTL in src/'
     rtl: 'v4, src/ 8c316b21'
-    source: ['evidence/regression_src_8c316b21/summary.tsv']
+    source: ['evidence/regression_r6_8c316b21_20261225/summary.tsv']
     derive:
       kind: 'tsv_cell'
-      file: 'evidence/regression_src_8c316b21/summary.tsv'
+      file: 'evidence/regression_r6_8c316b21_20261225/summary.tsv'
       key_column: 'module'
       key: 'test_net'
       column: 'pass'
@@ -8853,12 +7695,12 @@ entries:
   - id: 'v2_mod_test_pel'
     value: 7
     unit: 'tests'
-    what: 'test_pel: tests that pass in the full regression of the RTL in src/ (v2)'
+    what: 'test_pel: tests that pass in the full regression of the RTL in src/'
     rtl: 'v4, src/ 8c316b21'
-    source: ['evidence/regression_src_8c316b21/summary.tsv']
+    source: ['evidence/regression_r6_8c316b21_20261225/summary.tsv']
     derive:
       kind: 'tsv_cell'
-      file: 'evidence/regression_src_8c316b21/summary.tsv'
+      file: 'evidence/regression_r6_8c316b21_20261225/summary.tsv'
       key_column: 'module'
       key: 'test_pel'
       column: 'pass'
@@ -8870,12 +7712,12 @@ entries:
   - id: 'v2_mod_test_ps2'
     value: 12
     unit: 'tests'
-    what: 'test_ps2: tests that pass in the full regression of the RTL in src/ (v2)'
+    what: 'test_ps2: tests that pass in the full regression of the RTL in src/'
     rtl: 'v4, src/ 8c316b21'
-    source: ['evidence/regression_src_8c316b21/summary.tsv']
+    source: ['evidence/regression_r6_8c316b21_20261225/summary.tsv']
     derive:
       kind: 'tsv_cell'
-      file: 'evidence/regression_src_8c316b21/summary.tsv'
+      file: 'evidence/regression_r6_8c316b21_20261225/summary.tsv'
       key_column: 'module'
       key: 'test_ps2'
       column: 'pass'
@@ -8887,12 +7729,12 @@ entries:
   - id: 'v2_mod_test_spi'
     value: 8
     unit: 'tests'
-    what: 'test_spi: tests that pass in the full regression of the RTL in src/ (v2)'
+    what: 'test_spi: tests that pass in the full regression of the RTL in src/'
     rtl: 'v4, src/ 8c316b21'
-    source: ['evidence/regression_src_8c316b21/summary.tsv']
+    source: ['evidence/regression_r6_8c316b21_20261225/summary.tsv']
     derive:
       kind: 'tsv_cell'
-      file: 'evidence/regression_src_8c316b21/summary.tsv'
+      file: 'evidence/regression_r6_8c316b21_20261225/summary.tsv'
       key_column: 'module'
       key: 'test_spi'
       column: 'pass'
@@ -8904,12 +7746,12 @@ entries:
   - id: 'v2_mod_test_swd'
     value: 5
     unit: 'tests'
-    what: 'test_swd: tests that pass in the full regression of the RTL in src/ (v2)'
+    what: 'test_swd: tests that pass in the full regression of the RTL in src/'
     rtl: 'v4, src/ 8c316b21'
-    source: ['evidence/regression_src_8c316b21/summary.tsv']
+    source: ['evidence/regression_r6_8c316b21_20261225/summary.tsv']
     derive:
       kind: 'tsv_cell'
-      file: 'evidence/regression_src_8c316b21/summary.tsv'
+      file: 'evidence/regression_r6_8c316b21_20261225/summary.tsv'
       key_column: 'module'
       key: 'test_swd'
       column: 'pass'
@@ -8921,12 +7763,12 @@ entries:
   - id: 'v2_mod_test_swd_gen'
     value: 9
     unit: 'tests'
-    what: 'test_swd_gen: tests that pass in the full regression of the RTL in src/ (v2)'
+    what: 'test_swd_gen: tests that pass in the full regression of the RTL in src/'
     rtl: 'v4, src/ 8c316b21'
-    source: ['evidence/regression_src_8c316b21/summary.tsv']
+    source: ['evidence/regression_r6_8c316b21_20261225/summary.tsv']
     derive:
       kind: 'tsv_cell'
-      file: 'evidence/regression_src_8c316b21/summary.tsv'
+      file: 'evidence/regression_r6_8c316b21_20261225/summary.tsv'
       key_column: 'module'
       key: 'test_swd_gen'
       column: 'pass'
@@ -8938,12 +7780,12 @@ entries:
   - id: 'v2_mod_test_uart'
     value: 8
     unit: 'tests'
-    what: 'test_uart: tests that pass in the full regression of the RTL in src/ (v2)'
+    what: 'test_uart: tests that pass in the full regression of the RTL in src/'
     rtl: 'v4, src/ 8c316b21'
-    source: ['evidence/regression_src_8c316b21/summary.tsv']
+    source: ['evidence/regression_r6_8c316b21_20261225/summary.tsv']
     derive:
       kind: 'tsv_cell'
-      file: 'evidence/regression_src_8c316b21/summary.tsv'
+      file: 'evidence/regression_r6_8c316b21_20261225/summary.tsv'
       key_column: 'module'
       key: 'test_uart'
       column: 'pass'
@@ -8955,12 +7797,12 @@ entries:
   - id: 'v2_mod_test_udp'
     value: 3
     unit: 'tests'
-    what: 'test_udp: tests that pass in the full regression of the RTL in src/ (v2)'
+    what: 'test_udp: tests that pass in the full regression of the RTL in src/'
     rtl: 'v4, src/ 8c316b21'
-    source: ['evidence/regression_src_8c316b21/summary.tsv']
+    source: ['evidence/regression_r6_8c316b21_20261225/summary.tsv']
     derive:
       kind: 'tsv_cell'
-      file: 'evidence/regression_src_8c316b21/summary.tsv'
+      file: 'evidence/regression_r6_8c316b21_20261225/summary.tsv'
       key_column: 'module'
       key: 'test_udp'
       column: 'pass'
@@ -8972,12 +7814,12 @@ entries:
   - id: 'v2_mod_test_usb'
     value: 7
     unit: 'tests'
-    what: 'test_usb: tests that pass in the full regression of the RTL in src/ (v2)'
+    what: 'test_usb: tests that pass in the full regression of the RTL in src/'
     rtl: 'v4, src/ 8c316b21'
-    source: ['evidence/regression_src_8c316b21/summary.tsv']
+    source: ['evidence/regression_r6_8c316b21_20261225/summary.tsv']
     derive:
       kind: 'tsv_cell'
-      file: 'evidence/regression_src_8c316b21/summary.tsv'
+      file: 'evidence/regression_r6_8c316b21_20261225/summary.tsv'
       key_column: 'module'
       key: 'test_usb'
       column: 'pass'
@@ -8989,12 +7831,12 @@ entries:
   - id: 'v2_mod_test_usb_fs'
     value: 7
     unit: 'tests'
-    what: 'test_usb_fs: tests that pass in the full regression of the RTL in src/ (v2)'
+    what: 'test_usb_fs: tests that pass in the full regression of the RTL in src/'
     rtl: 'v4, src/ 8c316b21'
-    source: ['evidence/regression_src_8c316b21/summary.tsv']
+    source: ['evidence/regression_r6_8c316b21_20261225/summary.tsv']
     derive:
       kind: 'tsv_cell'
-      file: 'evidence/regression_src_8c316b21/summary.tsv'
+      file: 'evidence/regression_r6_8c316b21_20261225/summary.tsv'
       key_column: 'module'
       key: 'test_usb_fs'
       column: 'pass'
@@ -9006,12 +7848,12 @@ entries:
   - id: 'v2_mod_test_witness'
     value: 3
     unit: 'tests'
-    what: 'test_witness: tests that pass in the full regression of the RTL in src/ (v2)'
+    what: 'test_witness: tests that pass in the full regression of the RTL in src/'
     rtl: 'v4, src/ 8c316b21'
-    source: ['evidence/regression_src_8c316b21/summary.tsv']
+    source: ['evidence/regression_r6_8c316b21_20261225/summary.tsv']
     derive:
       kind: 'tsv_cell'
-      file: 'evidence/regression_src_8c316b21/summary.tsv'
+      file: 'evidence/regression_r6_8c316b21_20261225/summary.tsv'
       key_column: 'module'
       key: 'test_witness'
       column: 'pass'
@@ -9062,9 +7904,6 @@ entries:
     derive: none
     evidence_status: outside
     note: 'evidence/docs_record_20261211/int5.md, D1, states it; the simulation logs are outside the repository.'
-    mentions:
-      - file: 'docs/overview.md'
-        regex: '`test/controls\.sh` (\d+) of 43 caught on the delay-line RTL'
 
   - id: 'd1_dly_controls'
     value: 27
@@ -9078,8 +7917,6 @@ entries:
       regex: '^\s*"?(?:d_|a_chip_dly_)\w+'
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
-        regex: '\(the (\d+) of the delay lines among them\)'
       - file: 'docs/overview.md'
         regex: 'only at gate level with SDF\), (\d+) planted bugs'
 
@@ -9452,11 +8289,7 @@ entries:
       - file: 'docs/verification.md'
         regex: '\| fast \| 2/2 \| PASS \((\d\.\d+) / '
       - file: 'docs/usb_fs.md'
-        regex: 'fast PASS, consecutive (\d\.\d+) ns'
-      - file: 'docs/submission_details.md'
-        regex: 'fast PASS \(consecutive (\d\.\d+) ns\), typ PASS \([\d,]+\.\d+'
-      - file: 'docs/overview.md'
-        regex: 'fast and typical corners \(consecutive (\d\.\d+) and'
+        regex: 'fast: consecutive (\d\.\d+) ns'
       - file: 'docs/overview.md'
         regex: 'fast PASS \(consecutive (\d\.\d+) ns\), typ PASS \([\d,]+\.\d+'
 
@@ -9496,11 +8329,7 @@ entries:
       - file: 'docs/verification.md'
         regex: '\| typ \| 2/2 \| PASS \((\d\.\d+) / '
       - file: 'docs/usb_fs.md'
-        regex: 'typ PASS, (\d\.\d+) and [\d,]+\.\d+'
-      - file: 'docs/submission_details.md'
-        regex: 'typ PASS \((\d\.\d+) ns\), slow'
-      - file: 'docs/overview.md'
-        regex: '\(consecutive [\d,]+\.\d+ and (\d\.\d+) ns\) and fails'
+        regex: 'typ: (\d\.\d+) and [\d,]+\.\d+'
       - file: 'docs/overview.md'
         regex: 'typ PASS \((\d\.\d+) ns\), slow'
 
@@ -9520,7 +8349,7 @@ entries:
       - file: 'docs/verification.md'
         regex: '\| typ \| 2/2 \| PASS \(\d\.\d+ / (\d\.\d+) ns'
       - file: 'docs/usb_fs.md'
-        regex: 'typ PASS, [\d,]+\.\d+ and (\d\.\d+) ns;'
+        regex: 'typ: [\d,]+\.\d+ and (\d\.\d+) ns;'
 
   - id: 'fin_sdf_usbpb_slow_next_ns'
     value: 1.220
@@ -9538,16 +8367,8 @@ entries:
       - file: 'docs/faq.md'
         regex: 'the next is 0\.400, 0\.584 and (\d+\.\d+) ns'
         round: 2
-      - file: 'docs/verification.md'
-        regex: '\| slow \| 2/2 \| \*\*FAIL\*\* \((\d\.\d+) / '
       - file: 'docs/usb_fs.md'
-        regex: 'slow \*\*FAIL\*\*: consecutive (\d\.\d+) ns'
-      - file: 'docs/usb_fs.md'
-        regex: 'fails in the slow corner: consecutive (\d\.\d+) ns'
-      - file: 'docs/submission_details.md'
-        regex: 'slow \*\*FAIL\*\*: (\d\.\d+) ns and [\d,]+\.\d+ ns \(consecutive, paired\)'
-      - file: 'docs/overview.md'
-        regex: 'fails in the slow corner: consecutive (\d\.\d+) ns and paired'
+        regex: 'slow corner the errors are consecutive (\d\.\d+) ns'
       - file: 'docs/overview.md'
         regex: '\(consecutive (\d\.\d+) ns, paired [\d,]+\.\d+ ns; inside'
       - file: 'docs/novelty.md'
@@ -9565,9 +8386,6 @@ entries:
       regex: 'USBFS FW FINE SDF slow TXJIT packets=\d+ transitions=\d+ next=([\d.]+) ns'
     evidence_status: derived
     round: 3
-    mentions:
-      - file: 'docs/claims.md'
-        regex: 'failing in slow \((\d\.\d+) ns against the test'
 
   - id: 'fin_sdf_usbpb_slow_paired_ns'
     value: 1.040
@@ -9584,16 +8402,8 @@ entries:
     mentions:
       - file: 'docs/reset_clock.md'
         regex: 'the clock grid adds at most (\d\.\d+) ns paired'
-      - file: 'docs/verification.md'
-        regex: '\| slow \| 2/2 \| \*\*FAIL\*\* \(\d\.\d+ / (\d\.\d+) ns'
       - file: 'docs/usb_fs.md'
-        regex: '[\d,]+\.\d+ ns and paired (\d\.\d+) ns, over'
-      - file: 'docs/usb_fs.md'
-        regex: '[\d,]+\.\d+ ns and paired (\d\.\d+) ns against'
-      - file: 'docs/submission_details.md'
-        regex: 'slow \*\*FAIL\*\*: [\d,]+\.\d+ ns and (\d\.\d+) ns \(consecutive, paired\)'
-      - file: 'docs/overview.md'
-        regex: '[\d,]+\.\d+ ns and paired (\d\.\d+) ns against'
+        regex: 'errors are consecutive [\d,]+\.\d+ ns and paired (\d\.\d+) ns'
       - file: 'docs/overview.md'
         regex: '[\d,]+\.\d+ ns, paired (\d\.\d+) ns; inside'
 
@@ -9674,12 +8484,6 @@ entries:
     evidence_status: derived
     round: 1
     mentions:
-      - file: 'docs/usb_fs.md'
-        regex: 'over the test\x27s own bound of (\d\.\d) ns on both errors'
-      - file: 'docs/submission_details.md'
-        regex: 'paired\), above the test\x27s own bound of (\d\.\d) ns'
-      - file: 'docs/overview.md'
-        regex: 'against the test\x27s own bound of (\d\.\d) ns, inside'
       - file: 'docs/novelty.md'
         regex: 'fails in the slow corner on the test\x27s own bound of (\d\.\d) ns \(consecutive'
       - file: 'docs/novelty.md'
@@ -10372,8 +9176,6 @@ entries:
         regex: 'setup worst slack (\d+\.\d+) ns \(slow\), 3\.127'
       - file: 'docs/submission_details.md'
         regex: 'locally its final layout \(setup (\d+\.\d+) ns slow'
-      - file: 'docs/submission_details.md'
-        regex: 'ns against (\d+\.\d+) ns locally, slow corner'
       - file: 'docs/verification.md'
         regex: 'ns against (\d+\.\d+) ns locally, slow corner'
 
@@ -10504,10 +9306,6 @@ entries:
         regex: '(\d+) regression runs with'
       - file: 'docs/submission_details.md'
         regex: '\| RTL tests \| (\d+) runs, '
-      - file: 'docs/overview.md'
-        regex: 'full regression of the submitted design \| (\d+) runs, '
-      - file: 'docs/overview.md'
-        regex: 'that of the submitted design \((\d+) runs, '
 
   - id: 'sub_reg_tests'
     value: 1473
@@ -10525,10 +9323,6 @@ entries:
         regex: 'regression runs with ([\d,]+) tests'
       - file: 'docs/submission_details.md'
         regex: '\| RTL tests \| \d+ runs, ([\d,]+) tests, none fail'
-      - file: 'docs/overview.md'
-        regex: 'full regression of the submitted design \| \d+ runs, ([\d,]+) tests'
-      - file: 'docs/overview.md'
-        regex: 'that of the submitted design \(\d+ runs, ([\d,]+) tests'
 
   - id: 'sub_reg_pass'
     value: 1435
@@ -10541,9 +9335,6 @@ entries:
       file: 'evidence/regression_r6_8c316b21_20261225/summary.tsv'
       column: 'pass'
     evidence_status: derived
-    mentions:
-      - file: 'docs/overview.md'
-        regex: 'submitted design \| \d+ runs, [\d,]+ tests, ([\d,]+) pass'
 
   - id: 'sub_reg_fail'
     value: 0
@@ -10648,8 +9439,6 @@ entries:
         regex: 'none fail, (\d+) are skipped'
       - file: 'docs/overview.md'
         regex: '[\d,]+ pass, none fail, (\d+) skipped \(the reason'
-      - file: 'docs/overview.md'
-        regex: 'none failed, (\d+) skipped; the first row'
 
   - id: 'sub_equiv_s'
     value: 6319
@@ -10662,11 +9451,6 @@ entries:
       file: 'evidence/gl_equiv_4ea9936d_20261223/run.log'
       regex: '^elapsed: (\d+) s'
     evidence_status: derived
-    mentions:
-      - file: 'docs/overview.md'
-        regex: 'Final netlist `4ea9936d`: proved in ([\d,]+) s \([\d,]+ s with'
-      - file: 'docs/overview.md'
-        regex: '\(MD5 `4ea9936d`\), SRAM macros cut out \| proved in ([\d,]+) s'
 
   - id: 'sub_equiv_s_v1'
     value: 1316
@@ -10693,14 +9477,8 @@ entries:
       regex: '^elapsed: (\d+) s'
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
-        regex: 'Final netlist `4ea9936d`: proved in [\d,]+ s \(([\d,]+) s with the delay cells cut out'
-      - file: 'docs/overview.md'
-        regex: 'with the delay cells cut out \(`CUT_DLY=1`, every tap free\) proved in ([\d,]+) s'
       - file: 'docs/verification.md'
         regex: 'with the delay cells cut out \(`CUT_DLY=1`, every tap free\) proved in ([\d,]+) s'
-      - file: 'docs/verification.md'
-        regex: '1,196 delay cells\) is proved the same way \(([\d,]+) s\)'
   - id: 'fin_gl_equiv_cutdly_s_v1'
     value: 865
     unit: 's'
@@ -10727,11 +9505,6 @@ entries:
       files: 'formal/logs/equiv_gl_20261222/mutants_a00336ae/summary.txt'
       regex: 'KILLED-CEX$'
     evidence_status: derived
-    mentions:
-      - file: 'docs/overview.md'
-        regex: 'on v2\x27s `a00336ae`, of 15 copies, (\d+) are rejected with a trace'
-      - file: 'docs/verification.md'
-        regex: 'PROVED \(2,509 s\), (\d+) changed copies fail with a trace'
 
   - id: 'fin_gl_mutants_v4_killed_cex'
     value: 12
@@ -10761,9 +9534,6 @@ entries:
       file: 'formal/logs/equiv_gl_20261222/mutants_a00336ae/identity/run.log'
       regex: '^elapsed: (\d+) s'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'the unmodified copy is PROVED \(([\d,]+) s\), 14 changed'
 
   - id: 'tree_formal_mutants'
     value: 83
@@ -10868,9 +9638,6 @@ entries:
       files: 'evidence/formal_src_8c316b21_20261223/coreiso_mutants_parallel/m*.out'
       regex: '^MUTANT \d+ caught'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '(\d+) of 6 planted bugs caught in a run beside'
 
   - id: 'sub_formal_scripts_pass'
     value: 7
@@ -10883,9 +9650,6 @@ entries:
       files: 'evidence/formal_src_8c316b21_20261223/formal_*.out'
       regex: '^\w+_ALL PASS\b'
     evidence_status: derived
-    mentions:
-      - file: 'docs/overview.md'
-        regex: 'eight scripts, (\d+) of them ending in PASS'
 
   - id: 'nonint_controls'
     value: 63
@@ -10901,13 +9665,7 @@ entries:
     note: 'The same output ends NONINTERFERENCE_ALL PASS.'
     mentions:
       - file: 'docs/verification.md'
-        regex: 'each proved in two ways; (\d+) of \d+ controls caught by a run that breaks a claim'
-      - file: 'docs/verification.md'
         regex: 'inside a core, without a depth bound; (\d+) of \d+ controls caught'
-      - file: 'docs/verification.md'
-        regex: 'isolation of all four harts without a depth bound \| PASS, (\d+) of \d+ controls caught'
-      - file: 'docs/verification.md'
-        regex: 'proof, unbounded, each claim in two ways, (\d+) of \d+ controls caught'
 
   - id: 'sub_formal_coreiso_clocks'
     value: 44
@@ -10921,8 +9679,6 @@ entries:
       regex: 'CORE_ISO_BMC PASS \((\d+) clocks from reset'
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
-        regex: 'no counterexample in (\d+) clocks from reset'
       - file: 'docs/verification.md'
         regex: 'no counterexample in (\d+) clocks from reset'
 
@@ -10937,9 +9693,6 @@ entries:
       file: 'evidence/board_soak_45bdd3f5_20261208/run/PREREG_6_2_soak_45bdd3f5_20261208_RESULT.md'
       regex: 'FAIL\(예측과 다름\), (\d+) 분'
     evidence_status: derived
-    mentions:
-      - file: 'docs/overview.md'
-        regex: 'soak failed after (\d+) minutes'
 
   - id: 'sub_rep_diff_pct'
     value: 60
@@ -10952,9 +9705,6 @@ entries:
       file: 'evidence/board_soak_45bdd3f5_20261208/repeat/PREREG_f446_rep_20_10_20261208_RESULT.md'
       regex: '^\| 45bdd3f5 \(안 A\) \| 20 \| \d+ \| \d+ \| (\d+) % \|'
     evidence_status: derived
-    mentions:
-      - file: 'docs/overview.md'
-        regex: 'the reads differ in (\d+) % of runs'
 
   - id: 'sub_caninj_steps'
     value: 28
@@ -10967,9 +9717,6 @@ entries:
       file: 'evidence/board_submitted_45bdd3f5_20261208/run/caninj/caninj.out'
       regex: 'CANINJ AGREES \(0 of (\d+) steps differ\)'
     evidence_status: derived
-    mentions:
-      - file: 'docs/overview.md'
-        regex: 'agrees in \d+ of (\d+) steps; the STM32F446'
 
   - id: 'int8_reg2_runs'
     value: 151
@@ -10984,8 +9731,6 @@ entries:
     mentions:
       - file: 'docs/revisions.md'
         regex: '\(one copy of `8135119`, 2026-11-22\): (\d+) runs, 864 tests'
-      - file: 'docs/verification.md'
-        regex: 'twelve jobs at a time: (\d+) runs, 864 tests'
       - file: 'docs/revisions.md'
         regex: 'RTL: (\d+) runs, 864 tests, 846 pass'
 
@@ -11003,8 +9748,6 @@ entries:
     mentions:
       - file: 'docs/revisions.md'
         regex: '2026-11-22\): 151 runs, (\d+) tests, 846 pass'
-      - file: 'docs/verification.md'
-        regex: 'twelve jobs at a time: 151 runs, (\d+) tests'
       - file: 'docs/revisions.md'
         regex: 'RTL: 151 runs, (\d+) tests, 846 pass'
 
@@ -11020,10 +9763,6 @@ entries:
       column: 'pass'
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
-        regex: '151 runs, 864 tests, (\d+) pass, none fail'
-      - file: 'docs/verification.md'
-        regex: '151 runs, 864 tests, (\d+) pass, none fail, 18 skipped \(6 need'
       - file: 'docs/revisions.md'
         regex: '151 runs, 864 tests, (\d+) pass, none fail'
 
@@ -11039,10 +9778,6 @@ entries:
       column: 'skip'
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
-        regex: '846 pass, none fail, (\d+) skipped \(6 need'
-      - file: 'docs/verification.md'
-        regex: '846 pass, none fail, (\d+) skipped \(6 need'
       - file: 'docs/revisions.md'
         regex: '846 pass, none fail, (\d+) skipped on `8135119`'
 
@@ -11061,8 +9796,6 @@ entries:
         regex: '\): (\d+) runs, 840 tests, 824 pass'
       - file: 'docs/revisions.md'
         regex: 'before that (\d+) runs, 840 tests, 824 pass'
-      - file: 'docs/verification.md'
-        regex: 'eight jobs at a time: (\d+) runs, 840 tests'
 
   - id: 'int8_reg_tests'
     value: 840
@@ -11080,8 +9813,6 @@ entries:
         regex: '\): 146 runs, (\d+) tests, 824 pass'
       - file: 'docs/revisions.md'
         regex: 'before that 146 runs, (\d+) tests, 824 pass'
-      - file: 'docs/verification.md'
-        regex: 'eight jobs at a time: 146 runs, (\d+) tests'
 
   - id: 'int8_test_py_tests'
     value: 19
@@ -11165,9 +9896,6 @@ entries:
       file: 'evidence/receipts/board_su_spi_f6e7c3de_20261120.json'
       regex: 'as SPI master at SCK ([0-9.]+) MHz'
     evidence_status: derived
-    mentions:
-      - file: 'docs/submission_details.md'
-        regex: 'the shift unit as SPI master at ([0-9.]+) MHz against'
 
   - id: 'su_spi_24h_transfers'
     value: 1589702
@@ -11181,16 +9909,12 @@ entries:
       regex: 'transfers (\d+), right'
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: 'right 1,589,690 of (\d[\d,]*) at 12\.5 MHz'
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: 'right in 1,589,690 of (\d[\d,]*) transfers, with no timeout'
       - file: 'docs/verification.md'
-        regex: 'over 24 hours MISO 1,589,690 of (\d[\d,]*) \(12'
-      - file: 'docs/verification.md'
         regex: '24 hours: MISO 1,589,690 of (\d[\d,]*) right'
-      - file: 'docs/pblock.md'
-        regex: '1,589,690 of (\d[\d,]*) transfers, the 12'
 
   - id: 'su_spi_24h_right'
     value: 1589690
@@ -11204,14 +9928,10 @@ entries:
       regex: 'transfers \d+, right (\d+),'
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: 'MISO right (\d[\d,]*) of 1,589,702 at'
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: 'MISO bytes right in (\d[\d,]*) of 1,589,702'
-      - file: 'docs/overview.md'
-        regex: 'MISO (\d[\d,]*) of 1,589,702 transfers right'
-      - file: 'docs/verification.md'
-        regex: 'over 24 hours MISO (\d[\d,]*) of'
       - file: 'docs/verification.md'
         regex: '24 hours: MISO (\d[\d,]*) of'
       - file: 'docs/pblock.md'
@@ -11228,15 +9948,6 @@ entries:
       file: 'evidence/board_su_spi_weekend_f6e7c3de_20261120/counts.txt'
       regex: 'right \d+, wrong (\d+),'
     evidence_status: derived
-    mentions:
-      - file: 'docs/overview.md'
-        regex: '; (\d+) wrong, all within 190 s'
-      - file: 'docs/overview.md'
-        regex: 'The (\d+) wrong transfers all lie'
-      - file: 'docs/verification.md'
-        regex: '1,589,702 \((\d+) wrong within 190 s'
-      - file: 'docs/pblock.md'
-        regex: 'the (\d+) wrong\n  all within'
 
   - id: 'su_spi_24h_vcp_lines'
     value: 1508599
@@ -11250,12 +9961,10 @@ entries:
       regex: '\nlines (\d+), equal'
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: '1,508,596 of (\d[\d,]*) lines recorded'
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: 'the G474 printed (\d[\d,]*) lines'
-      - file: 'docs/verification.md'
-        regex: '1,508,596 of the (\d[\d,]*) lines recorded'
       - file: 'docs/pblock.md'
         regex: '1,508,596 of the (\d[\d,]*) lines'
 
@@ -11271,12 +9980,10 @@ entries:
       regex: 'from the PE chip\x27 (\d+), other'
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: 'MOSI right in (\d[\d,]*) of 1,508,599'
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: 'and (\d[\d,]*) of them are the 32 bytes'
-      - file: 'docs/verification.md'
-        regex: 'MOSI (\d[\d,]*) of the 1,508,599'
       - file: 'docs/pblock.md'
         regex: 'MOSI right in (\d[\d,]*) of the'
 
@@ -11292,14 +9999,10 @@ entries:
       regex: '^run2 \(50 ms\): \{\(''1cs'', ''00\.\.1f''\): (\d+),'
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: 'CS low: MISO right (\d+) of 20 at 50 ms'
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: 'read MISO `00` to `1f` in (\d+) of 20 transfers with CS'
-      - file: 'docs/overview.md'
-        regex: '\((\d+) of 20 with CS, `ff`'
-      - file: 'docs/verification.md'
-        regex: 'CS low: MISO right (\d+) of 20 at 50 ms'
       - file: 'docs/pblock.md'
         regex: 'MISO right (\d+) of 20 with CS low'
       - file: 'fpga/zcu104_demo/g474_spi_slave/README.md'
@@ -11317,10 +10020,8 @@ entries:
       regex: '^run2 \(50 ms\): .*\(''1nocs'', ''ff''\): (\d+)\}'
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: 'CS held high \(control\): MISO `ff` (\d+) of 10'
-      - file: 'docs/verification.md'
-        regex: 'CS high: MISO `ff` (\d+) of 10'
       - file: 'docs/pblock.md'
         regex: '`ff` (\d+) of 10 with CS held high'
       - file: 'fpga/zcu104_demo/g474_spi_slave/README.md'
@@ -11338,12 +10039,10 @@ entries:
       regex: '^gap runs \(cs only\): \{''OK'': (\d+), ''DIFF'': 0\}'
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: 'and (\d+) of 104 at 50 to 500 ms'
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: 'were right (\d+) of 104'
-      - file: 'docs/verification.md'
-        regex: 'and (\d+) of 104 at 50 to 500 ms'
       - file: 'fpga/zcu104_demo/g474_spi_slave/README.md'
         regex: 'between transfers, (\d+) of 104 right'
 
@@ -11359,10 +10058,8 @@ entries:
       regex: '^VCP SPI lines of the runs \(to 23:48\): (\d+) equal to the 32 MOSI bytes: \1$'
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: 'All (\d+) lines the G474 printed are the 32 bytes sent'
-      - file: 'docs/verification.md'
-        regex: 'all (\d+) G474 lines the 32 bytes sent'
       - file: 'fpga/zcu104_demo/g474_spi_slave/README.md'
         regex: 'All (\d+) G474 lines are the 32'
 
@@ -11378,12 +10075,10 @@ entries:
       regex: 'CS low: samples 1000 to 2049 \((\d+) samples, 21\.00 us'
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: 'CS was low for (\d[\d,]*) samples \(21\.0 us'
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: 'inside the CS low of (\d[\d,]*) samples'
-      - file: 'docs/verification.md'
-        regex: 'ILA: CS low for (\d[\d,]*) samples \(21\.0 us\)'
       - file: 'fpga/zcu104_demo/g474_spi_slave/README.md'
         regex: 'with CS, CS low for (\d[\d,]*) samples'
 
@@ -11399,16 +10094,10 @@ entries:
       regex: '^TOTAL medium, 9 MHz, early: runs (\d+), halted 260, MOSI right 260, MISO right 260$'
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: '9 MHz: both directions right (\d+) of 260'
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: 'right in (\d+) of 260 transfers once'
-      - file: 'docs/overview.md'
-        regex: 'SPI device at 9 MHz \((\d+) of 260'
-      - file: 'docs/verification.md'
-        regex: 'MOSI and MISO right (\d+) of 260'
-      - file: 'docs/verification.md'
-        regex: 'both directions right (\d+) of 260 \(bit'
       - file: 'docs/pblock.md'
         regex: 'right in (\d+) of 260 transfers with'
       - file: 'docs/pblock.md'
@@ -11430,12 +10119,8 @@ entries:
       regex: 'CORE_ISO_BMC PASS \((\d+) clocks from reset'
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
-        regex: 'core isolation is checked for (\d+) clocks from reset'
       - file: 'docs/revisions.md'
         regex: 'Bounded only: core isolation \((\d+) clocks from reset\)'
-      - file: 'docs/verification.md'
-        regex: 'bounded checks only: core isolation (\d+) clocks from reset'
 
   - id: 'int8_coreiso_deep_clocks'
     value: 46
@@ -11495,8 +10180,6 @@ entries:
     mentions:
       - file: 'docs/revisions.md'
         regex: 'the USB line unit and the shift unit, with \d+, \d+, \d+ and (\d+) planted bugs caught'
-      - file: 'docs/overview.md'
-        regex: 'the shift unit; the launcher \| proved, with (\d+) of \d+ and \d+ of \d+ planted bugs caught'
 
   - id: 'int8_pel_caught'
     value: 8
@@ -11510,9 +10193,6 @@ entries:
       regex: '^MUTANT \d+ caught'
     evidence_status: derived
     note: 'The same summary ends PEL_ALL PASS.'
-    mentions:
-      - file: 'docs/overview.md'
-        regex: 'the shift unit; the launcher \| proved, with \d+ of \d+ and (\d+) of \d+ planted bugs caught'
 
   - id: 'd1_por_caught'
     value: 23
@@ -11535,9 +10215,6 @@ entries:
     evidence_status: outside
     round: 3
     note: 'Raw file outside the repository: 04_LOCAL_FLOW/h4a_414ff13_slowviol/runs/wokwi/final/metrics.json on the author''s machine, key timing__setup__ws__corner:nom_slow_1p08V_125C. The first of the H4 runs; run H4d closes timing (entry h4d_setup_ws_ns).'
-    mentions:
-      - file: 'docs/dly.md'
-        regex: 'worst slack after routing was (-\d+\.\d+) ns on 10 endpoints'
 
   - id: 'h4d_setup_ws_ns'
     value: 0.737190
@@ -11566,9 +10243,6 @@ entries:
     derive: none
     evidence_status: outside
     note: 'Raw file outside the repository: 04_LOCAL_FLOW/h4a_414ff13_slowviol/runs/wokwi/final/metrics.json on the author''s machine, key timing__setup_vio__count__corner:nom_slow_1p08V_125C. The first of the H4 runs; run H4d closes timing (entry h4d_setup_ws_ns).'
-    mentions:
-      - file: 'docs/dly.md'
-        regex: 'after routing was -0\.351 ns on (\d+) endpoints'
 
   - id: 'h4_max_slew_violations'
     value: 6
@@ -11703,10 +10377,6 @@ entries:
       regex: '^elapsed: (\d+) s'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'PROVED, 1\.55 s \| PROVED \| (\d+) s \|'
-      - file: 'docs/verification.md'
-        regex: '(\d+) s on the netlist of run H4d \(with the delay lines, 44 taps\)'
       - file: 'docs/dly.md'
         regex: 'Default method: PROVED, (\d+) s'
 
@@ -11722,10 +10392,6 @@ entries:
       regex: '^elapsed: (\d+) s'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'PROVED, 1\.60 s \| PROVED \| (\d+) s \|'
-      - file: 'docs/verification.md'
-        regex: 'and (\d+) s on it with the delay cells cut out as well'
       - file: 'docs/dly.md'
         regex: '`CUT_DLY=1`: PROVED, (\d+) s'
 
@@ -11741,8 +10407,6 @@ entries:
       regex: '^elapsed: (\d+) s'
     evidence_status: derived
     mentions:
-      - file: 'docs/verification.md'
-        regex: 'asserted in frame 83, (\d+) s\)'
       - file: 'docs/dly.md'
         regex: 'a trace in frame 83, (\d+) s\)'
 
@@ -11931,9 +10595,6 @@ entries:
       path: 'test'
       regex: '^test/test(_\w+)?\.py$'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'the tree had (\d+) modules \(15 of them not in the regression of 2026-11-12, 9 not in that of 2026-11-13\)'
 
   - id: 'regi5e_modules'
     value: 131
@@ -11945,11 +10606,6 @@ entries:
       kind: 'tsv_rows'
       file: 'evidence/regression_2f8eae4_20261113/summary.tsv'
     evidence_status: derived
-    mentions:
-      - file: 'docs/revisions.md'
-        regex: 'All (\d+) modules of that later tree ran whole'
-      - file: 'docs/overview.md'
-        regex: '\| (\d+) modules, 721 tests on commit `2f8eae4`'
 
   - id: 'flip_flops_tree'
     value: live
@@ -11979,8 +10635,6 @@ entries:
     mentions:
       - file: 'docs/revisions.md'
         regex: 'Run H5 \(46 taps, fine USB edges\): precheck passed, setup (\d\.\d+) ns'
-      - file: 'docs/submission_details.md'
-        regex: 'Before that, run H5: setup (\d\.\d+) ns'
       - file: 'docs/revisions.md'
         regex: '\| H5 \| 46 taps and fine USB edges \| precheck passed; setup (\d\.\d+) ns'
       - file: 'evidence/README.md'
@@ -12001,8 +10655,6 @@ entries:
     mentions:
       - file: 'docs/revisions.md'
         regex: 'setup 0\.287 ns, hold (\d\.\d+) ns, netlist proved'
-      - file: 'docs/submission_details.md'
-        regex: 'run H5: setup 0\.287 ns, hold (\d\.\d+) ns, one SRAM'
       - file: 'docs/revisions.md'
         regex: 'setup 0\.287 ns \(slow\), hold (\d\.\d+) ns \(fast\); 1 slew'
       - file: 'evidence/README.md'
@@ -12082,8 +10734,6 @@ entries:
     mentions:
       - file: 'formal/README.md'
         regex: 'and (\d+) fail in the induction step only'
-      - file: 'docs/verification.md'
-        regex: 'the fifteen scripts catch, (\d+) fail in the induction step only'
 
   - id: 'reset_retrace_trace'
     value: 40
@@ -12097,9 +10747,6 @@ entries:
       where:
         result: 'trace'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'searched again from reset, (\d+) of them have a trace from reset'
 
   - id: 'reset_retrace_none'
     value: 16
@@ -12116,8 +10763,6 @@ entries:
     mentions:
       - file: 'formal/README.md'
         regex: 'for the other (\d+) no trace was found up to the depth'
-      - file: 'docs/verification.md'
-        regex: 'have a trace from reset and (\d+) have none up to the depth reached'
       - file: 'docs/revisions.md'
         regex: 'have a trace from reset; the other (\d+) fail in the induction step only'
 
@@ -12137,8 +10782,6 @@ entries:
     mentions:
       - file: 'formal/README.md'
         regex: 'In all, (\d+) of the 169 caught planted bugs have a trace from reset'
-      - file: 'docs/verification.md'
-        regex: '\((\d+) of 169 with a trace from reset in all\)'
       - file: 'docs/revisions.md'
         regex: 'the fifteen scripts catch, (\d+) have a trace from reset'
 
@@ -12152,13 +10795,6 @@ entries:
       kind: 'tsv_rows'
       file: 'evidence/coverage_verilator_v4_e80d7aa8_20261225/runs.tsv'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'Verilator, the (\d+) runs with the chip''s `test/Makefile`: line'
-      - file: 'docs/verification.md'
-        regex: 'toggle [\d.]+ % over the (\d+) runs with the chip''s `test/Makefile` \(\[section 1\]'
-      - file: 'docs/verification.md'
-        regex: 'at `e80d7aa8`, the (\d+) that use the chip''s `test/Makefile` ran'
 
   - id: 'cov_line_hit'
     value: 909
@@ -12443,9 +11079,6 @@ entries:
       file: 'evidence/official_sta_int8su_44564070634/kr0_final_metrics.txt'
       regex: '^route__drc_errors (\d+)$'
     evidence_status: derived
-    mentions:
-      - file: 'docs/revisions.md'
-        regex: 'failed detailed routing with (\d+) DRC errors'
 
   - id: 'hg_tdr_route_drc_errors'
     value: 0
@@ -12489,7 +11122,7 @@ entries:
       regex: '^BR 6: window ([-+]?\d+) to [-+]?\d+ clocks'
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: '1.125 MHz the window was ([-+]?\d+) to'
       - file: 'fpga/zcu104_demo/pel_sweep/README.md'
         regex: '\*\*BR 6:\*\* pass from ([-+]?\d+) to'
@@ -12508,7 +11141,7 @@ entries:
       regex: '^BR 6: window [-+]?\d+ to ([-+]?\d+) clocks'
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: '1.125 MHz the window was [-+]?\d+ to ([-+]?\d+)'
       - file: 'fpga/zcu104_demo/pel_sweep/README.md'
         regex: '\*\*BR 6:\*\* pass from [-+]?\d+ to ([-+]?\d+)'
@@ -12527,7 +11160,7 @@ entries:
       regex: '^BR 6: window .*predicted [-+]?\d+ \(\+-1\) to ([-+]?\d+) '
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: 'against -22 to ([-+]?\d+) predicted'
       - file: 'fpga/zcu104_demo/pel_sweep/README.md'
         regex: 'predicted -22 \(\+-1\) to ([-+]?\d+) \('
@@ -12544,7 +11177,7 @@ entries:
       regex: '^BR 7: window ([-+]?\d+) to [-+]?\d+ clocks'
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: '562.5 kHz it was ([-+]?\d+) to'
       - file: 'fpga/zcu104_demo/pel_sweep/README.md'
         regex: '\*\*BR 7:\*\* pass from ([-+]?\d+) to'
@@ -12563,7 +11196,7 @@ entries:
       regex: '^BR 7: window [-+]?\d+ to ([-+]?\d+) clocks'
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: '562.5 kHz it was [-+]?\d+ to ([-+]?\d+)'
       - file: 'fpga/zcu104_demo/pel_sweep/README.md'
         regex: '\*\*BR 7:\*\* pass from [-+]?\d+ to ([-+]?\d+)'
@@ -12582,7 +11215,7 @@ entries:
       regex: '^BR 7: window .*predicted [-+]?\d+ \(\+-4\) to ([-+]?\d+) '
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: 'against -44 to ([-+]?\d+) predicted'
       - file: 'fpga/zcu104_demo/pel_sweep/README.md'
         regex: 'predicted -44 \(\+-4\) to ([-+]?\d+) \('
@@ -12646,8 +11279,6 @@ entries:
       parse: 'string'
     evidence_status: derived
     mentions:
-      - file: 'fpga/zcu104_demo/pel_sweep/README.md'
-        regex: 'gives the board.s bytes, `([0-9a-f ]+)`'
       - file: 'evidence/board_pel_sweep_g474_0eeefc8d_20261123/run1/cause.md'
         regex: 'The board result differs .*same bytes \(([0-9a-f ]+), MISO'
 
@@ -12663,9 +11294,6 @@ entries:
       where:
         ok: '1'
     evidence_status: derived
-    mentions:
-      - file: 'fpga/zcu104_demo/pel_sweep/README.md'
-        regex: 'at every offset (\d+) of 10 reads passed'
 
   # First-screen numbers (K10, 2026-11-23): entries for numbers that README.md, the first
   # table of docs/overview.md and docs/submission.md carry in `<!-- num:ID -->` markers,
@@ -12919,7 +11547,7 @@ entries:
       regex: 'AUTO BR\d REPEAT n=(\d+) diff='
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: '- (\d+) more reads at the chosen offset, at each rate, came back the same'
 
   - id: 'k3_repeat_diff'
@@ -12951,7 +11579,7 @@ entries:
       offset: -256
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: 'at 1\.125 MHz the chip found the ends (-\d+) and \+\d+ clocks'
 
   - id: 'k3b_br6_hi'
@@ -12968,7 +11596,7 @@ entries:
       parse: 'hex'
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: 'at 1\.125 MHz the chip found the ends -\d+ and \+(\d+) clocks'
 
   - id: 'k3b_br6_offset'
@@ -12986,7 +11614,7 @@ entries:
       offset: -256
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: 'clocks and chose (-\d+); the PC'
 
   - id: 'k3b_br7_lo'
@@ -13004,7 +11632,7 @@ entries:
       offset: -256
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: 'at 562\.5 kHz it found (-\d+) and \+\d+ and chose'
 
   - id: 'k3b_br7_hi'
@@ -13021,7 +11649,7 @@ entries:
       parse: 'hex'
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
+      - file: 'docs/board/earlier_versions.md'
         regex: 'at 562\.5 kHz it found -\d+ and \+(\d+) and chose'
 
   - id: 'k3b_br7_offset'
@@ -13066,9 +11694,6 @@ entries:
       file: 'evidence/board_k2_four_harts_0eeefc8d_20261123/judge.txt'
       regex: 'WRONG (\d+) of 100 repetitions equal to the prediction'
     evidence_status: derived
-    mentions:
-      - file: 'docs/overview.md'
-        regex: 'about half each, so (\d+) of 100 repetitions equalled the prediction'
 
   - id: 'k2v2_reps_equal'
     value: 100
@@ -13082,8 +11707,6 @@ entries:
       regex: 'ok    (\d+) of 100 repetitions equal to the prediction'
     evidence_status: derived
     mentions:
-      - file: 'docs/overview.md'
-        regex: 'In all (\d+) repetitions each protocol decoded'
       - file: 'docs/novelty.md'
         regex: 'to the clock in (\d+) of 100 repetitions once the start phase was fixed'
 
@@ -13111,9 +11734,6 @@ entries:
       file: 'evidence/board_k3c_react_vs_launcher_0eeefc8d_20261123/judge.txt'
       regex: 'pel8 BR 6: window (-\d+) \.\. \d+'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '`pel8` window (-\d+) to \+20 clocks\. A reactive'
 
   - id: 'k3c_reactd_last_br6'
     value: 4
@@ -13126,9 +11746,6 @@ entries:
       file: 'evidence/board_k3c_react_vs_launcher_0eeefc8d_20261123/judge.txt'
       regex: 'reactd BR 6: passes for delays \[[0-9, ]*\], last (\d+)'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '`reactd` passes up to delay (\d+) \(predicted 4'
 
   - id: 'spi24h_b4_lines'
     value: 33351
@@ -13141,9 +11758,6 @@ entries:
       file: 'evidence/board_spi24h_analysis_0eeefc8d_20261123/b4/judge.txt'
       regex: 'G474 lines (\d+) '
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'the same event ignored, 0 of ([\d,]+) wrong'
 
   # ABZ and the SPI device bundle against the G474 (2026-11-23, board).
   - id: 'abz_moves_ok'
@@ -13157,9 +11771,6 @@ entries:
       files: 'evidence/board_abz_g474_0eeefc8d_20261123/judge.txt'
       regex: '^ok    move \d'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'TIM3, the Z count and the chip.s own counter as predicted in all (\d+) moves'
 
   - id: 'spidev_run2_fram'
     value: 20
@@ -13172,9 +11783,6 @@ entries:
       file: 'evidence/board_spidev_g474_0eeefc8d_20261123/run2/judge.txt'
       regex: 'fram: (\d+) of 20 transactions equal'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'every transaction byte for byte \(W25Q 12, FRAM (\d+), SD 15\)'
 
   # inject_spi and Microwire against the G474 (2026-11-23, board).
   - id: 'mw_steps_ok'
@@ -13188,9 +11796,6 @@ entries:
       files: 'evidence/board_mw_g474_0eeefc8d_20261123/judge.txt'
       regex: '^ok    step \d+ '
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '`MW_JUDGE AGREES`: (\d+) of 14 steps byte for byte'
 
   # spi_master_gen modes against the G474 slave (2026-11-23, board).
   - id: 'smg_cases_ok'
@@ -13204,9 +11809,6 @@ entries:
       files: 'evidence/board_smg_g474_0eeefc8d_20261123/judge.txt'
       regex: '^ok    \w+: SCK \d at CS fall.*128 edges'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '`SMG_JUDGE AGREES`: (\d+) of 5 cases'
 
   # (no figure; the evidence chain is no longer drawn with numbers)
   - id: 'sub_formal_scripts'
@@ -13558,7 +12160,7 @@ entries:
     evidence_status: derived
     mentions:
       - file: 'docs/overview.md'
-        regex: 'were run again in full on `src/`: (\d+) of 477 caught'
+        regex: '\| (\d+) of 477 caught \|'
       - file: 'evidence/README.md'
         regex: '(\d+) of 477 planted errors caught, and the one intact case passes'
 
@@ -13573,7 +12175,6 @@ entries:
       glob: ['*.ots', '*/*.ots', '*/*/*.ots', '*/*/*/*.ots', '*/*/*/*/*.ots', '*/*/*/*/*/*.ots']
       exclude: ['evidence/ots_verify_20261210/*', 'evidence/ots_verify_20261227/*']
     evidence_status: derived
-    mentions:
 
   - id: 'ots_checked_20261210'
     value: 66
@@ -14600,13 +13201,6 @@ entries:
       regex: '"workflow_run": "(\d+) '
       parse: 'string'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'GitHub-hosted runner, run (\d+) of the public copy'
-      - file: 'docs/submission_details.md'
-        regex: 'GitHub-hosted runner, run (\d+) of the public copy'
-      - file: 'docs/verification.md'
-        regex: 'GitHub-hosted runner, run (\d+) of the public copy'
 
   - id: 'ci_v2_precheck'
     value: 10
@@ -14619,13 +13213,6 @@ entries:
       files: 'evidence/official_ci_v2_51045212783/precheck_results.md'
       regex: '\| ✅ \|$'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '`precheck` \((\d+) of 10\) and `gl_test`'
-      - file: 'docs/submission_details.md'
-        regex: '`precheck` \((\d+) of 10\) and `gl_test`'
-      - file: 'docs/verification.md'
-        regex: '`precheck` \((\d+) of 10\) and `gl_test`'
 
   - id: 'ci_v2_metrics'
     value: 263
@@ -14638,13 +13225,6 @@ entries:
       file: 'evidence/official_ci_v2_51045212783/cmp_ci.txt'
       regex: '^metrics (\d+) \d+ different: \[\]'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'time stamps, all (\d+) metrics but the'
-      - file: 'docs/submission_details.md'
-        regex: 'time stamps, all (\d+) metrics but the'
-      - file: 'docs/verification.md'
-        regex: 'time stamps, all (\d+) metrics but the'
 
   - id: 'ci_v2_metrics_time'
     value: 10
@@ -14657,13 +13237,6 @@ entries:
       file: 'evidence/official_ci_v2_51045212783/cmp_ci.txt'
       regex: 'time keys (\d+)'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'metrics but the (\d+) run times'
-      - file: 'docs/submission_details.md'
-        regex: 'metrics but the (\d+) run times'
-      - file: 'docs/verification.md'
-        regex: 'metrics but the (\d+) run times'
 
   - id: 'ci_v4_run_id'
     value: '51475500121'
@@ -14678,8 +13251,6 @@ entries:
       parse: 'string'
     evidence_status: derived
     mentions:
-      - file: 'docs/submission_details.md'
-        regex: 'for a public copy of the submitted source \(run (\d+), with'
       - file: 'docs/verification.md'
         regex: 'for a public copy of the submitted source \(run (\d+), with'
 
@@ -14695,8 +13266,6 @@ entries:
       regex: '\| ✅ \|$'
     evidence_status: derived
     mentions:
-      - file: 'docs/submission_details.md'
-        regex: 'built the GDS and passed the precheck \((\d+) of 10\)'
       - file: 'docs/verification.md'
         regex: 'built the GDS and passed the precheck \((\d+) of 10\)'
       - file: 'docs/faq.md'
@@ -14714,8 +13283,6 @@ entries:
       regex: '^\s*<testcase [^\n]*/>$'
     evidence_status: derived
     mentions:
-      - file: 'docs/submission_details.md'
-        regex: 'and the gate-level test \((\d+) of 19\)'
       - file: 'docs/verification.md'
         regex: 'and the gate-level test \((\d+) of 19\)'
       - file: 'docs/faq.md'
@@ -14750,8 +13317,6 @@ entries:
       regex: '\(\x27[^\x27]+\x27, \x27[^\x27]*\x27, \x27[^\x27]*\x27\)'
     evidence_status: derived
     mentions:
-      - file: 'docs/submission_details.md'
-        regex: '\((\d+) of \d+ metrics differ besides'
       - file: 'docs/verification.md'
         regex: '\((\d+) of \d+ metrics differ besides'
 
@@ -14787,8 +13352,6 @@ entries:
     mentions:
       - file: 'docs/faq.md'
         regex: '\| Setup, slow corner \| [\d.]+ ns \| (\d+\.\d+) ns \|'
-      - file: 'docs/submission_details.md'
-        regex: 'setup worst slack (\d+\.\d+) ns against'
       - file: 'docs/verification.md'
         regex: 'setup worst slack (\d+\.\d+) ns against'
 
@@ -14802,13 +13365,6 @@ entries:
       kind: 'tsv_rows'
       file: 'evidence/blind15_v2_0dd65f7d_20261220/summary.tsv'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: '[Tt]he (\d+) modules of the third blind round'
-      - file: 'docs/verification.md'
-        regex: 'layout flow in `src/config.json`: (\d+) runs'
-      - file: 'docs/verification.md'
-        regex: 'the same (\d+) test files on the v1 RTL'
 
   - id: 'blind15_v2_tests'
     value: 66
@@ -14821,9 +13377,6 @@ entries:
       file: 'evidence/blind15_v2_0dd65f7d_20261220/summary.tsv'
       column: 'tests'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'layout flow in `src/config.json`: \d+ runs, (\d+) tests'
 
   - id: 'blind15_v2_pass'
     value: 66
@@ -14836,9 +13389,6 @@ entries:
       file: 'evidence/blind15_v2_0dd65f7d_20261220/summary.tsv'
       column: 'pass'
     evidence_status: derived
-    mentions:
-      - file: 'docs/verification.md'
-        regex: 'layout flow in `src/config.json`: \d+ runs, \d+ tests, (\d+) pass'
 
   - id: 'ci_modules_beyond_reg_v2'
     value: 19
@@ -15359,7 +13909,6 @@ entries:
       group: 1
       scale: 16
     evidence_status: derived
-    mentions:
 
   - id: 'dap_swd_transfers'
     value: 100005

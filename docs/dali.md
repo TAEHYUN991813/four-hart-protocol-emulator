@@ -191,7 +191,7 @@ Each control is a copy of one extended build with one planted bug, run with `DAL
 | COMPARE answer inverted: yes only when the random address is above the search address (`jnz yes` made `jz yes`) | `test_dali_addressing` | frame 19, the first COMPARE: the chip answers, the model does not |
 | WITHDRAW has no effect (`st r0, INIT` removed: the gear is never marked withdrawn) | `test_dali_addressing` | frame 127, COMPARE after WITHDRAW: the chip still answers |
 | Odd fade times use the even base (177 made 125) | `test_dali_scene_fade` | T for X = 3: 500 x 2 ms in data memory against 1414.2 ms |
-| GO TO SCENE does not check for MASK (`jz idle0` removed) | `test_dali_scene_fade` | GO TO SCENE of the MASK scene from level 100: ACT 180 (MASK clamped to MAX), model 100. The first version of the test made this check at MAX, where the bug changes nothing; the control passed it, and the test now starts from 100 |
+| GO TO SCENE does not check for MASK (`jz idle0` removed) | `test_dali_scene_fade` | GO TO SCENE of the MASK scene from level 100: ACT 180 (MASK clamped to MAX), model 100 |
 
 
 - `dali_gear.pe`: a subset of IEC 62386-102: no fading (fade time and rate, UP/DOWN, STEP commands), no scenes, no system failure level, no memory banks, no device type commands (QUERY DEVICE TYPE has no answer), no addressing procedure (INITIALISE, RANDOMISE, COMPARE, SEARCHADDR, PROGRAM SHORT ADDRESS), no IEC 62386-207 LED commands. The physical minimum is fixed at 1.

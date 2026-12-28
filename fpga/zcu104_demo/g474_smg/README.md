@@ -17,7 +17,7 @@ The G474 runs `main_smg.c` (`g474_smg.bin`):
 - VCP `M<d>` sets CPHA, CPOL and LSBFIRST from d, as the chip's MODE byte.
 - MISO byte i of a frame is (3Ch + 40h d + 11h i) & FFh, refilled while the TX FIFO is not full.
 - Per frame it records the SCK level (IDR bit 5) when it sees CS fall and rise, the SCK edges (EXTI line 5, both edges) and the MOSI bytes, and prints them 20 ms after the frame.
-- The hardware NSS also keeps out the SCK rise that the J55-8 pull-up makes while the chip is loaded (the mode 0 trouble of the SU SPI run, `docs/overview.md`): CS is high then too.
+- The hardware NSS also keeps out the SCK rise that the J55-8 pull-up makes while the chip is loaded (`docs/overview.md`): CS is high then too.
 
 ## Prediction and judgement
 

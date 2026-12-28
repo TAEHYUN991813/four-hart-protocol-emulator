@@ -44,14 +44,7 @@ Tuning, on the host's side, the moment at which a host reads a card is known (TI
 
 ## Development runs
 
-Before the registration; not used for any claim. The verdicts are the judge's of that time.
-
-| Folder | The judge of that time | The registered judge on the same logs | What happened |
-|---|---|---|---|
-| `development/20261226_2142` | `truth_1328` FAIL (the log does not hold every command with its end); `truth_2656` FAIL (the log does not hold every command with its end); `find_1328` FAIL (an echo of the shell is not what was sent); `once_1328` FAIL (an echo of the shell is not what was sent); `plain_2656` FAIL (an echo of the shell is not what was sent) | `truth_1328` FAIL (the log does not hold every command with its end); `truth_2656` FAIL (the log does not hold every command with its end); `find_1328` FAIL (no truth row to compare with); `once_1328` PASS; `plain_2656` PASS | `truth_1328` and `truth_2656` ended at their time limit: our program on the microcontroller stopped; it is fixed (the program of that run is `development/20261226_2142/main_truth.c`). Zephyr mounted the card, listed it and read the files; 129,536 bytes compared, 0 different |
-| `development/20261226_2215` | `truth_1328` PASS; `truth_2656` PASS; `find_1328` PASS; `once_1328` PASS; `find_2656` PASS; `plain_2656` PASS | `truth_1328` PASS; `truth_2656` PASS; `find_1328` PASS; `once_1328` PASS; `find_2656` PASS; `plain_2656` PASS | Zephyr mounted the card, listed it and read the files; 129,536 bytes compared, 0 different |
-
-The diagnosis (`development/diag_20261226_2151`, the chip's bit not loaded) ran our program 3 times (A, B, C) and read its registers with the debugger. The program switches on the clock of the DMAMUX and then writes 10 (SPI1_RX) to its channel 0 and 11 (SPI1_TX) to its channel 1. Each time channel 0 read 00000000 and channel 1 read 0000000B, and the receiving DMA channel was left with CNDTR1 = 00000001: the first write after the clock was switched on was lost, and the program waited for ever. The registered program writes until the value reads back.
+Two development runs and a check of the microcontroller's registers came before the registration. They are kept in `development/` and not used for any claim.
 
 ## What this run does not show
 

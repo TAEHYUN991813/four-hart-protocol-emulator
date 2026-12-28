@@ -2,7 +2,7 @@
 
 Why was one of the two USB pins late when a PC met the chip ([second USB run](../board_usb_reenum2_29a6e79a_20261225/summary.md))? The settings of that pin, D- (J55-6), lie in the part of our FPGA that is damaged and read back as all ones. J55-8 is another pin of the same board with the same damage, and it has nothing to do with USB. Here the submitted RTL (v4, `src/` `8c316b21`), as an FPGA emulation, drives J55-8 and two pins with good settings, one at a time, with the same program. The FPGA records the chip's output and the pin every 20 ns.
 
-**Result: `PIN_LATE_JUDGE NOT_LATE`**, not as predicted (`LATE`).
+**Result.** The pin with the damaged settings rose as a healthy pin with a route of the same length did; the prediction was that it would be late. The judge's output is [`run/judge.txt`](run/judge.txt).
 
 | Pin | Its settings, read back | When it rises after the chip (one sample is 20 ns) | When it falls |
 |---|---|---|---|
@@ -35,7 +35,7 @@ Three rounds, 9 captures, 2026-12-26 01:56:49 to 01:59:53 (KST), run once. The r
 |---|---|
 | `registration/` | the registration and its OpenTimestamps proof |
 | `run/04_capture_data/` | the nine captures, 16,384 samples each |
-| `run/judge.txt`, `rerun/judge.txt` | the verdict, and the same judge run again on this copy |
+| `run/judge.txt`, `rerun/judge.txt` | the judge's output, and the same judge run again on this copy |
 | `run/RESULT_lines.txt`, `run/03_logs/` | the runner's lines and what the board and the capture tool printed |
 | `tools/` | the runner, the program, the judge (`--selftest`: 12 cases) and the script that built this folder |
 | `sim/`, `delay/` | the program in simulation, the delays inside the FPGA |

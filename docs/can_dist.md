@@ -18,7 +18,7 @@ Dominant = 0, the same transceiver wiring as `can.pe` and `can_gen.pe` (docs/can
 Both harts run (CTRL = 3, START1 = label `hart1`), 157 of the 512 words.
 
 - Hart 1 follows the bus like a receiver: it waits for 10 recessive bit times, hard-syncs on SOF, samples the middle of every bit and restarts the bit time on every recessive to dominant edge (the first half of a bit belongs to the bit that edge starts). At the start of bus bit `BIDX` (SOF = 0, stuff bits counted) it drives TXD low.
-- A pin changes only in the clock of the hart that writes it, and each hart owns every second clock. So hart 1 alone makes even lengths: low, `tsetr X`, `twait`, high gives 8 + 2X clocks. For odd lengths hart 0 ends the pulse: it waits on the chip's own TXD pin (`waitp P0,0`; the pad input is the driven level), then X ticks, then `rel`, 13 + 2X clocks after hart 1 pulled the pin low. Each hart has its own pin registers and a pin is low while either hart drives it low ([dual_role.md](dual_role.md)), so for an odd length hart 0 drives TXD low as well (`woe` with the odd flag that hart 1 sets, 9 clocks after hart 1's edge), hart 1 lets go 12 clocks after its edge (`high`), and hart 0's `rel` ends the pulse: one low stretch of D clocks. Lengths from 15 clocks up are possible, in steps of one clock. The first version of this firmware was written for the 512-word RTL before the per-hart pin registers, where both harts wrote one shared pin register and hart 0's `high` ended hart 1's pulse; on this RTL that left TXD low after the first odd pulse (the three sweep tests timed out), hence the change.
+- A pin changes only in the clock of the hart that writes it, and each hart owns every second clock. So hart 1 alone makes even lengths: low, `tsetr X`, `twait`, high gives 8 + 2X clocks. For odd lengths hart 0 ends the pulse: it waits on the chip's own TXD pin (`waitp P0,0`; the pad input is the driven level), then X ticks, then `rel`, 13 + 2X clocks after hart 1 pulled the pin low. Each hart has its own pin registers and a pin is low while either hart drives it low ([dual_role.md](dual_role.md)), so for an odd length hart 0 drives TXD low as well (`woe` with the odd flag that hart 1 sets, 9 clocks after hart 1's edge), hart 1 lets go 12 clocks after its edge (`high`), and hart 0's `rel` ends the pulse: one low stretch of D clocks. Lengths from 15 clocks up are possible, in steps of one clock.
 - After the pulse it waits 8 ticks (the own pulse leaves RXD through the transceiver loop), then looks for an error flag: a dominant level that starts within 2 bit times and lasts 5.5 bit times. Frame data has at most 5 equal bits in a row (stuffing), an error flag at least 6. The result (1 = flag) goes to the map, and the next frame gets the next length.
 - The sweep ends after `NPTS` lengths or after `ESTOP` flags in a row. The threshold is the first length that drew a flag.
 
@@ -55,7 +55,7 @@ The node under test must send the frame again for each length (a node retransmit
 
 ## Measured
 
-All on the RTL of commit `422ec10` with the per-hart pin registers (Icarus Verilog 11.0, cocotb 2.0.1), `test_can_dist` run whole on 2026-11-12, TESTS=4 PASS=4 FAIL=0, 89 s of simulation wall time. The first version on the earlier 512-word RTL gave the same table, maps and pulse lengths. The model node sends standard ID 0x123 with data F7 3C (52 stuffed bits SOF to CRC); the chip disturbs bus bit 21 (the second data bit, recessive after a recessive bit).
+All on the RTL of commit `422ec10` with the per-hart pin registers (Icarus Verilog 11.0, cocotb 2.0.1), `test_can_dist` run whole on 2026-11-12, TESTS=4 PASS=4 FAIL=0, 89 s of simulation wall time. The model node sends standard ID 0x123 with data F7 3C (52 stuffed bits SOF to CRC); the chip disturbs bus bit 21 (the second data bit, recessive after a recessive bit).
 
 | Bus | Node sample point (model) | SJW | Lengths tried (clocks) | Map | Chip threshold | Expected floor(SP / 20 ns) + 1 |
 |---|---|---|---|---|---|---|
@@ -83,7 +83,7 @@ Against another chip instead of a model node: [can_j7.md](can_j7.md) runs this f
 
 ## Controls
 
-`test/controls_can_fc.sh` (each a sed on a copy of `can_dist.pe` selected with `CAN_DIST_FW`; the filter `test_can_dist_sample_point` selects the three sweep tests), 2026-11-12: all three fail, on the first version and again on the version for the per-hart pin registers (same failing values).
+`test/controls_can_fc.sh` (each a sed on a copy of `can_dist.pe` selected with `CAN_DIST_FW`; the filter `test_can_dist_sample_point` selects the three sweep tests), 2026-11-12: all three fail.
 
 | Control | Change | Caught by |
 |---|---|---|

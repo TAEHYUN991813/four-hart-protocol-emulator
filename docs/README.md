@@ -82,7 +82,7 @@ Layout, FPGA boards and the chip measuring the other side.
 | [margin.md](margin.md) | Margin scan: the chip maps a device's timing window by itself (first version) |
 | [can_dist.md](can_dist.md) | CAN bit disturber and sample point measurement (`firmware/can_dist.pe`) |
 | [overview.md (section)](overview.md#11-physical-implementation) | Physical implementation: the hardening runs and their margins |
-| [overview.md (section)](overview.md#board-demonstration-earlier-rtl-against-real-devices) | Board demonstration: earlier RTL against real devices, with Vivado ILA screens |
+| [overview.md (section)](board/earlier_versions.md#board-demonstration-earlier-rtl-against-real-devices) | Board demonstration: earlier RTL against real devices, with Vivado ILA screens |
 | [fpga/zcu104_demo/g474_spi_slave/README.md](../fpga/zcu104_demo/g474_spi_slave/README.md) | The shift unit's SPI demonstration against an STM32G474: firmware, scripts and the result of the board run |
 
 ## Flexibility and AI use

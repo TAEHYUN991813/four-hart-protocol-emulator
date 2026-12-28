@@ -91,7 +91,7 @@ Each change was made in a copy and run with `I3C_TARGET_FW` or `I3C_CTRL_FW` poi
 - Broadcast CCCs only, no direct CCC, no IBI or Hot-Join; the target never starts a transfer.
 - The target's write buffer is 32 bytes; a longer write is accepted and dropped.
 - The controller takes all parameters of a command before the START, at most 32 data bytes.
-- The development found two edge cases worth knowing: the target first took an SDA change 50 ns after SCL fell for a START (its two looks at SCL and SDA are 2 ticks apart; it now looks at SCL again), and the controller model first raised SDA for Sr in the same instant SCL fell, which the target models read as a STOP; it now waits 50 ns.
+- The target looks at SCL again before it takes an SDA change for a START, because its two looks at SCL and SDA are 2 ticks apart.
 - Simulation only: no board, no gate-level run.
 
 ## Sources

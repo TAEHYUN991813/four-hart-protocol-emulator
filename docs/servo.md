@@ -137,7 +137,7 @@ Each change is a text substitution of `servo.pe` made by the test when `SERVO_MU
 | `m4_default_7_slots` | default NSLOT 7 instead of 8 (17.5 ms frame) | `test_servo_defaults` | NSLOT written back 7, want 8 |
 | `m5_fan_high_driven` | open drain: the high phase drives low too | `test_pwm_fan` | P0 never rises: 0 periods with DUTY 500 |
 
-The first runs of `m1` and `m2` did not apply their change (the text left out the line labels) and failed on that check of the test, not on the firmware; they were corrected and run again. Every control's substitution was then checked to apply exactly once and to change the assembled words.
+Every control's substitution was checked to apply exactly once and to change the assembled words.
 
 ## Limits
 

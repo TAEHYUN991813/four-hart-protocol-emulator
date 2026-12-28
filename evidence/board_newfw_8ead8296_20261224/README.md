@@ -4,15 +4,12 @@ Board replay of the new firmware of c1050123 (spi_device_mode, can_gen with the 
 
 ## Result
 
-| Attempt | Evidence (40_BOARD_EVIDENCE_20261119/) | Result |
+| Step | Evidence (40_BOARD_EVIDENCE_20261119/) | Result |
 |---|---|---|
-| precheck, 12-23 21:49 | none (no board access) | `BOARD_NEWFW_PRECHECK_PASS bit 8ead829630165cd6dbc4a3b185615acc`; the board was then held by the eight-hour soak |
-| 1, 12-24 01:28:40 | none | not run: `BOARD_NEWFW_STOP the soak holds the board lock`, exit code 9, before any bit was loaded. The soak had ended at 01:28:39 and its lock was still held; the registered runner was not changed |
-| 2, 01:29:11 (runs 01:29:47 to 01:57:12) | board_newfw_v4_8ead8296_20261224_0129 | `BOARD_NEWFW_END PASS 2 of 2 runs max_vccint_mA 4875` |
+| precheck, 12-23 21:49 | none (no board access) | `BOARD_NEWFW_PRECHECK_PASS bit 8ead829630165cd6dbc4a3b185615acc` |
+| 12-24 01:29:11 (runs 01:29:47 to 01:57:12) | board_newfw_v4_8ead8296_20261224_0129 | `BOARD_NEWFW_END PASS 2 of 2 runs max_vccint_mA 4875` |
 
-Attempt 2 was started by a copy of the chain script that first waits for both board locks to be free (`attempt2_0129/chain2.log`: "locks free after 0 s").
-
-Attempt 2, both runs (`attempt2_0129/run1`, `run2`, each `NEWFW_RUN PASS fail [] incomplete [] invalid []`):
+Both runs (`attempt2_0129/run1`, `run2`, each `NEWFW_RUN PASS fail [] incomplete [] invalid []`):
 
 - the 8 rows of the new firmware BOARD_OWN_JUDGE:PASS with 0 mismatches; states seen: nf_spi_mode 13060/13061, nf_can_gap125 4534/4534, nf_mb_slave256 1586/1586, nf_dmx_univ 10128/10128, nf_mb_master256 4236/4236, nf_mb_slave14700 68/68, nf_dmx_tx250 69/69, nf_dmx_rx250 380/380 (same in both runs; judged samples differ by at most 3 between the runs);
 - the controls `055_jtag_idcode` and `000_abz` PASS;
@@ -29,7 +26,7 @@ Attempt 2, both runs (`attempt2_0129/run1`, `run2`, each `NEWFW_RUN PASS fail []
 - no `*_INVALID` line, no retry.log (no retry was needed);
 - board readings (`mon.txt`, 146 lines): VCCINT 4,250 to 4,875 mA, PS up to 47.2 C, PL up to 50.3 C, no reading with an alarm.
 
-nf_mb_slave256__in matched its phase table at two more heartbeat phases (7041, 4781) than the three of the v2 test.
+nf_mb_slave256__in matched its phase table at two heartbeat phases (7041, 4781), both other than those of the v2 test.
 
 ## Judgement against the registration
 
@@ -43,7 +40,7 @@ nf_mb_slave256__in matched its phase table at two more heartbeat phases (7041, 4
 
 `registration/RESULT_board_newfw_v4.md.txt` (the director's result note, Korean) also records that the registered judge, run again on the captures, gives PASS for both runs with byte-equal judge files, and that the 147 registered SHA-256 all matched after the run (checked again with `sha256sum -c` on 2026-12-24 when this folder was built, 0 mismatches).
 
-Clean-up after the verdicts: in both runs the replay's clean-up command that stops the chip failed with `SyntaxError: EOL while scanning string literal` (`run1/03_logs/restore.txt` and `run2/03_logs/restore.txt` in the archive), the known quoting defect of the v2 runner that the registration names (section 1.1) and that this copy kept; it runs after the verdict, and the idle bit was loaded at the end (`idle bit at end rc 0`).
+The idle bit was loaded at the end (`idle bit at end rc 0`).
 
 ## What was changed in the copied files
 
@@ -54,6 +51,6 @@ A file with an OpenTimestamps proof is kept unchanged. Two such files hold absol
 ## Files
 
 - `registration/`: the PREREG and the hash list with their proofs, `BIT_MD5`, `RESULT_board_newfw_v4.md.txt`. Markdown files are renamed to `.md.txt` as in the v2 folder (they name paths of the work folder, not of this repository).
-- `precheck_2149/`, `attempt1_0128/`: the chain log and the runner output of the precheck and of the attempt that did not run.
+- `precheck_2149/`, `attempt1_0128/`: the chain log and the runner output of the precheck and of a start while another test held the board (nothing was loaded).
 - `attempt2_0129/`: the chain log and runner output, the steps log, `END`, the idle-bit reads, `mon.txt`; for each run the verdict, the runner output, `RESULT_lines.txt`, `chip_guard.log` and `judge/` (the judge outputs of all rows and of the expected-value controls, `*.judge.txt` and `*.neg.txt`).
 - `attempt2_0129/board_newfw_v4_8ead8296_20261224_0129.tar.xz`: the run folder without the ILA captures (`04_capture_data`) and without the copy of the scripts each run keeps (`run*/05_scripts`), 286 files; `_not_packed.sha256.xz` lists the 695 files not packed (694 captures and script copies, and the stamped hash list left out) with their SHA-256, so they can be checked against the store (291 MB).

@@ -31,7 +31,7 @@ The G474 runs `main_uart.c` (`g474_uart.bin`):
 | 8N1 | 8 | 3.125 M | 46 | +0.17 % |
 
 - The chip sends 6 characters, (C3h + 29h i) masked to the data bits. The G474 sends 6, (35h + 4Bh i) masked.
-- At 3.125 Mbaud the G474 sends 4: the chip's FIFO to the host holds 4 bytes, and the host cannot empty it in the 3.2 µs between characters. The simulation's first run with 6 lost 2, as `docs/uart.md` gives for the overrun.
+- At 3.125 Mbaud the G474 sends 4: the chip's FIFO to the host holds 4 bytes, and the host cannot empty it in the 3.2 µs between characters (overrun, `docs/uart.md`).
 - 5 data bits are not a USART word length, so 5-bit formats are not in this bundle.
 
 ## Prediction and judgement

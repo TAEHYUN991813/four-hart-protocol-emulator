@@ -2,7 +2,7 @@
 
 The chip finds when its host reads by moving its own reply edge. The firmware that does this on the board, [`spi_device_pel_auto2.pe`](../../fpga/zcu104_demo/pel_auto/spi_device_pel_auto2.pe), places that edge with the predictive edge launcher. Whether the launcher is needed for it had not been measured. This folder has the answer from simulation.
 
-**The launcher is not needed for this search**, neither at the speeds of the board tests (one bit of 44 to 89 clocks of 20 ns, 0.56 to 1.1 MHz) nor at the shortest bit we reached (14.2 clocks, 3.5 MHz). At the speeds of the board tests a version of the same firmware without any launcher instruction found the same two ends with the same error. What the launcher saves is program: about two thirds of the words there, where the version without it also needs a second hart, and more than half in the fastest programs. An earlier version of this page said that the launcher does better at short bits; that was wrong ([correction](#correction-short-bits)).
+**The launcher is not needed for this search**, neither at the speeds of the board tests (one bit of 44 to 89 clocks of 20 ns, 0.56 to 1.1 MHz) nor at the shortest bit we reached (14.2 clocks, 3.5 MHz). At the speeds of the board tests a version of the same firmware without any launcher instruction found the same two ends with the same error. What the launcher saves is program: about two thirds of the words there, where the version without it also needs a second hart, and more than half in the fastest programs. The two programs without it for short bits are compared [below](#the-shortest-bits-two-programs).
 
 ## What was compared
 
@@ -51,20 +51,20 @@ The shortest bit at which both ends were found within 3 clocks, with the read in
 | As for the board | 35.8 clocks (1.40 MHz) | 27.4 clocks (1.82 MHz) with 2 harts, 26.0 with one |
 | Launcher version with its subroutine calls written out ([`fw/spi_device_pel_opt.pe`](fw/spi_device_pel_opt.pe)) | 22.9 clocks (2.18 MHz) | |
 | All loops written out, one hart each ([`fw/spi_device_pel_fast.pe`](fw/spi_device_pel_fast.pe), [`fw/spi_device_edge_fast.pe`](fw/spi_device_edge_fast.pe)) | 14.2 clocks (3.51 MHz) | 25.0 clocks (2.00 MHz); 15.3 when 3.5 clocks are allowed |
-| A better program without it, on one hart or on two ([`fw/spi_device_edge_fast6.pe`](fw/spi_device_edge_fast6.pe), [correction](#correction-short-bits)) | | 14.2 clocks (3.51 MHz) |
+| A better program without it, on one hart or on two ([`fw/spi_device_edge_fast6.pe`](fw/spi_device_edge_fast6.pe), [below](#the-shortest-bits-two-programs)) | | 14.2 clocks (3.51 MHz) |
 
 So the board firmware is slower than the program without the launcher. That limit comes from its subroutine calls, not from the launcher. With all loops written out and the read moved from 42 % to 80 % of the bit, 48 settings between 16 and 28 clocks per bit gave a largest error of 1.9 clocks with the launcher and 4.5 without it ([table](tables/read_moment_grid_unrolled.txt)). The better program has 2.2 on two harts and 2.3 on one ([table](tables/read_moment_grid_two_harts.txt)).
 
-## Correction: short bits
+## The shortest bits: two programs
 
-An earlier version of this page said that the launcher does better when bits get short, because our best program without it stopped at 25.0 clocks per bit and the launcher version at 14.2. That was a limit of the program, not of working without the launcher.
+We wrote two programs without the launcher for short bits. The first stops at 25.0 clocks per bit, the second reaches 14.2, the same as the launcher version. So the limit of the first is one of that program, not of working without the launcher.
 
-- **What held the old program back.** [`spi_device_edge_fast.pe`](fw/spi_device_edge_fast.pe) measured the bit once, to a sixteenth of a clock, cut each place down to a whole clock and counted all seven bits of a byte from one edge. Its errors first passed the allowed 3 clocks at 24.7 clocks per bit.
-- **What the new one does.** [`spi_device_edge_fast6.pe`](fw/spi_device_edge_fast6.pe) measures the bit in every write, rounds instead of cutting and, except near the fall at the shortest bits, counts each bit from an edge close to it. It finds both ends down to the same 14.2 clocks, on two harts and also on one; at 13.9 clocks all three fail ([table](tables/shortest_bit_two_harts.txt)).
-- **What is left of the difference.** From 14.2 to 27.8 clocks per bit the largest error is 1.9 clocks with the launcher and 2.4 without it, on two harts or one. The launcher version has 409 words, the new program 964.
+- **What limits the first.** [`spi_device_edge_fast.pe`](fw/spi_device_edge_fast.pe) measures the bit once, to a sixteenth of a clock, cuts each place down to a whole clock and counts all seven bits of a byte from one edge. Its errors first pass the allowed 3 clocks at 24.7 clocks per bit.
+- **What the second does.** [`spi_device_edge_fast6.pe`](fw/spi_device_edge_fast6.pe) measures the bit in every write, rounds instead of cutting and, except near the fall at the shortest bits, counts each bit from an edge close to it. It finds both ends down to the same 14.2 clocks, on two harts and also on one; at 13.9 clocks all three fail ([table](tables/shortest_bit_two_harts.txt)).
+- **What is left of the difference.** From 14.2 to 27.8 clocks per bit the largest error is 1.9 clocks with the launcher and 2.4 without it, on two harts or one. The launcher version has 409 words, the second program 964.
 - **A host that changes its bit length** between two transfers: all eight reads after the change were right in 49 of 53 cases without the launcher and in 20 of 53 with it; in most of the others only the first read was wrong ([table](tables/clock_change.txt)).
 
-The new program was improved three times after we had seen such results, the launcher version only once (again 20 of 53). So the last point and the last column of the next table compare our programs rather than the two ways of placing an edge. Phases and random numbers that were not used before gave the same picture: 14.2 clocks for all three, and 48 of 48 against 13 of 48 with four of the uneven clocks. None of this has run on the board.
+The second program was improved three times after we had seen such results, the launcher version only once (again 20 of 53). So the last point and the last column of the next table compare our programs rather than the two ways of placing an edge. Phases and random numbers that were not used before gave the same picture: 14.2 clocks for all three, and 48 of 48 against 13 of 48 with four of the uneven clocks. None of this has run on the board.
 
 ## Hosts with an uneven clock
 
@@ -101,4 +101,4 @@ An uneven clock speaks for the program, not for the launcher: the program counts
 
 ## Files
 
-`fw/`: the firmwares, their generators, and the board image `images_edge_auto2.json`. `bench/`: the simulator, the scripts of every run and the tools that make the tables; their paths are those of the author's machine. `raw.tar.xz`: the output of every run. For the correction: `bench_short_bits/`, `raw_short_bits.tar.xz` (with the two versions that came before the last one), [`run_again_short_bits.txt`](run_again_short_bits.txt) and [`where_each_number_is.txt`](where_each_number_is.txt), the file and line behind every number.
+`fw/`: the firmwares, their generators, and the board image `images_edge_auto2.json`. `bench/`: the simulator, the scripts of every run and the tools that make the tables; their paths are those of the author's machine. `raw.tar.xz`: the output of every run. For the shortest bits: `bench_short_bits/`, `raw_short_bits.tar.xz` (with the two versions that came before the last one), [`run_again_short_bits.txt`](run_again_short_bits.txt) and [`where_each_number_is.txt`](where_each_number_is.txt), the file and line behind every number.

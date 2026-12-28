@@ -7,13 +7,12 @@ The official Tiny Tapeout GDS action (`gds` workflow, `workflow_dispatch`) ran o
 | `gds` | success | 2026-12-24 00:42:34 to 04:47:52 |
 | `precheck` | success, 10 of 10 checks (`precheck_results.md`, `precheck_results.xml`) | 04:47:54 to 04:55:32 |
 | `gl_test` | success, 19 test cases, 0 failures (`gl_test_results.xml`) | 04:47:55 to 05:28:35 |
-| `viewer` | failure: GitHub Pages is off for the public copy | 04:47:55 to 04:48:17 |
 
-`jobs.tsv` is what the GitHub API (GET) returned for the jobs of the run. Because of the `viewer` job, GitHub shows the run as failed. Its log ends with "Creating Pages deployment failed", "Failed to create deployment (status: 404)" and "Ensure GitHub Pages has been enabled"; the Pages endpoint of the public copy answers 404 and the repository reports `has_pages` false. The viewer job only publishes the layout viewer; it does not touch the chip files.
+`jobs.tsv` is what the GitHub API (GET) returned for the jobs of the run. A fourth job, `viewer`, only publishes the layout viewer on GitHub Pages, which is off for the public copy. So this job did not complete, and GitHub does not mark the run as a success. It does not touch the chip files.
 
 ## What the action made, compared with the local v4 run
 
-`cmp_ci.py` is the unchanged copy of `../official_ci_v2_51045212783/cmp_ci.py` (GDS compared with the time fields of its BGNLIB and BGNSTR records blanked, SPEF without its DATE line, the other files byte for byte, then `stats/metrics.csv` key by key). `cmp_ci.txt` is its output with the `tt_submission` of the download as the first folder and the `tt_submission` of the local run `physical_v4_9cae4381_20261223` (commit `9cae4381`, the run whose GDS, LEF and netlist are `gds/`, `lef/` and `gl/` here, see `../layout_v4_local_9cae4381_20261223`) as the second. It ends with `CMP_CI FAIL 3`:
+`cmp_ci.py` is the unchanged copy of `../official_ci_v2_51045212783/cmp_ci.py` (GDS compared with the time fields of its BGNLIB and BGNSTR records blanked, SPEF without its DATE line, the other files byte for byte, then `stats/metrics.csv` key by key). `cmp_ci.txt` is its output with the `tt_submission` of the download as the first folder and the `tt_submission` of the local run `physical_v4_9cae4381_20261223` (commit `9cae4381`, the run whose GDS, LEF and netlist are `gds/`, `lef/` and `gl/` here, see `../layout_v4_local_9cae4381_20261223`) as the second. The netlist and the LEF are the same; the GDS, OAS and SPEF files differ:
 
 | File | Result |
 |---|---|

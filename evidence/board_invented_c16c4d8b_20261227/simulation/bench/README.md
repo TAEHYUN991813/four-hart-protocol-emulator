@@ -33,7 +33,7 @@ Every run gets its own folder `sim/runs/<id>_<kind>_<seed>_<n>[_<number>]_<MMDD_
 | `inv_<id>.c`, `lists_<id>.py`, `judge_<id>.py` | copies of what this run used |
 | `wires.txt` | only with `WAVES=1`: every change of a wire, with the time since `go`, the value of `now()`, the levels, what your program drives and what the chip drives (`-` = let go) |
 
-`sim/runs/RUNS.txt` has one line for each run, in order. Your first complete run is there too; keep it. `run_lm.sh` takes the same arguments as `run.sh` and does the same, but the simulation itself runs on a second PC, with a build of its own (`build_lm.sh`: `-march=x86-64-v3` instead of `native`); the lines of such runs end with `on=<name of the PC>`. A line with `late=?` belongs to a run that was stopped before its end: four were stopped by hand between 07:18 and 07:19 on 27 December, because their cores were needed or their answer was known, and the first try on the second PC (05:33) broke off. They say nothing about a protocol.
+`sim/runs/RUNS.txt` has one line for each run, in order. Your first complete run is there too; keep it. `run_lm.sh` takes the same arguments as `run.sh` and does the same, but the simulation itself runs on a second PC, with a build of its own (`build_lm.sh`: `-march=x86-64-v3` instead of `native`); the lines of such runs end with `on=<name of the PC>`. A line with `late=?` belongs to a run that did not go to its end. It says nothing about a protocol.
 
 ## How long it takes
 
@@ -56,9 +56,9 @@ Since 09:28 on 27 December every instruction of your program costs what it costs
 | `play`, one entry, too late | 85 | 84 |
 | `play`, two entries, too late | 119 | 119 |
 
-These are the calls as functions. In od, ds and fd they are inline (`-DWIRES_QUICK`), so the way in and out is shorter; one look is as long. Until 09:28 the simulation counted the calls from the assembly by hand and 10 ticks for every basic block of your own code. That was too low: the board needed 21 to 32 ticks where it said 9 to 19, and the programs of ds and fd, which were made with it, came too late on the board. The runs in `RUNS.txt` before 09:28 used that model.
+These are the calls as functions. In od, ds and fd they are inline (`-DWIRES_QUICK`), so the way in and out is shorter; one look is as long. The runs in `RUNS.txt` before 09:28 used an earlier model. It counted the calls from the assembly by hand and 10 ticks for every basic block of your own code, which is less than the board needs.
 
-Checked with programs and lists that had failed on the board (second development run, 09:01):
+Checked against the second development run on the board (09:01), with the programs and lists of that run:
 
 | | Board | Simulation |
 |---|---|---|
@@ -69,7 +69,7 @@ Checked with programs and lists that had failed on the board (second development
 ## The wires in the simulation
 
 - A wire let go by both sides rises 100 ns later (`RISE=<ns>` changes it, `RISE=<ns of W0>,<ns of W1>` gives each its own); W0 and W1 have their resistor, W2 and W3 do not. With `RISE=108,160` the lines `RISE` are those of the board.
-- `SEEN=<ns>` or `SEEN=<ns of W0>,<ns of W1>`: when the input of the FPGA sees the same rise. Its threshold is lower than that of the microcontroller, so it sees a slow rise earlier. Without `SEEN` both see it at the same time. The runs since 09:45 use `SEEN=50,75` or `SEEN=60,120`. It is not measured: the failures of inv_od in the second development run (13 of 20 right, high time after a hold 1.06 to 1.15 us) come out with 20 to 40 (14 and 19 of 20, 1.03 to 1.12 us) and not with 60 or more.
+- `SEEN=<ns>` or `SEEN=<ns of W0>,<ns of W1>`: when the input of the FPGA sees the same rise. Its threshold is lower than that of the microcontroller, so it sees a slow rise earlier. Without `SEEN` both see it at the same time. The runs since 09:45 use `SEEN=50,75` or `SEEN=60,120`. It is not measured: the numbers of inv_od in the second development run (13 of 20 right, high time after a hold 1.06 to 1.15 us) come out with 20 to 40 (14 and 19 of 20, 1.03 to 1.12 us) and not with 60 or more.
 - On the board, a wire that the chip lets go rises about 65 ns earlier than here (inv_w1, `rise`: -0.035 to 0.132 us, here 0.035 to 0.194 us). The reason is not known.
 - W1 reaches the chip 20 ns later than the others, as on the board.
 - `CLASH <ns> W<k>`: your program and the chip drove different levels at the same time. On the board that is a short circuit; the run is not OK.

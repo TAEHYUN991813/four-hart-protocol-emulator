@@ -57,7 +57,7 @@ What stays open after it, to be written into the contract sentence of the docume
 
 ## Size
 
-About 25 lines in `pe_hostif.v`, none in `pe_shm.v`; one formal claim and its planted bugs (the read-ahead dropped, the dummy access made at the address byte); two cocotb cases and controls; `pehost`, `fw_host.py`, `pins_mock.py`, the command tables. The RTL and tests are within a day. It was not built then because the command format is a decision for the host library and the held-out procedure (plan items D-01 and 4.7 depend on a fixed command list), and because the `pe_shm` proof it should come with takes hours per run on the shared machine (its unbounded step did not converge in the runs of that time).
+About 25 lines in `pe_hostif.v`, none in `pe_shm.v`; one formal claim and its planted bugs (the read-ahead dropped, the dummy access made at the address byte); two cocotb cases and controls; `pehost`, `fw_host.py`, `pins_mock.py`, the command tables. The RTL and tests are within a day. It was not built then because the command format is a decision for the host library and the held-out procedure (plan items D-01 and 4.7 depend on a fixed command list), and because the `pe_shm` proof it should come with takes hours per run on the shared machine.
 
 Rule 2 (never steal, ready byte) is the stronger claim and is not proposed now: it changes what a read returns, needs the word-at-a-time form to be clean, and makes read time depend on the firmware.
 

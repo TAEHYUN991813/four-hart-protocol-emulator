@@ -46,7 +46,7 @@ On the board bit c16c4d8b, P4 to P7 do not leave the FPGA; there is no I2C targe
 
 ## Changes made before the judged runs
 
-The plan says two UART bursts every 100 us. While the bench was being made to work, before any judged run, this was found to be more than the UART can send: one bit is 100 clocks (50 timer ticks of 2 clocks), so four bytes take 80 us. The bench sends one burst every 100 us, and the decoder uses 100 clocks per bit as `test_four_protocols.py` does. The rules were not changed. A fault of the bench itself (the time table also ran during loading) was fixed at the same time.
+The plan says two UART bursts every 100 us. While the bench was being made to work, before any judged run, this was found to be more than the UART can send: one bit is 100 clocks (50 timer ticks of 2 clocks), so four bytes take 80 us. The bench sends one burst every 100 us, and the decoder uses 100 clocks per bit as `test_four_protocols.py` does. The rules were not changed.
 
 ## What this does not show
 
@@ -60,7 +60,7 @@ The plan says two UART bursts every 100 us. While the bench was being made to wo
 - [PLAN.md](PLAN.md), its time and sha256 in [PLAN_frozen.txt](PLAN_frozen.txt); settings in `sets/`.
 - Tables: [tables/summary.txt](tables/summary.txt), [tables/per_setting.tsv](tables/per_setting.tsv) (one row per setting: both ends, bitmaps, edge counts, each rule, first difference).
 - Raw: `raw/*.txt` (one line per run), `raw/edges.tar.xz` (every pin edge of every run: pin, ps after the run command, level; `raw/unpack_edges.sh` unpacks it for `bench/judge.py`), `raw/run_start.txt` (sha256 of the bench, the simulator and the program words, and one later edit of `judge.py`), `raw/images/` (the program words of the three images).
-- Bench: `bench/sb_main.cpp`, `bench/nl_top.v`, `bench/make_images.py`, `bench/build.sh`, `bench/run.py`, `bench/judge.py`. Figure: `fig/gen_fig.py`, `fig/search_beside_three_en.*`, `fig/search_beside_three_ko.*`. The Korean PNG was exported from a byte-identical `.drawio` file in a trial run, because the second export of the final run did not finish; the English PNG of the final run is byte-identical to its trial export.
+- Bench: `bench/sb_main.cpp`, `bench/nl_top.v`, `bench/make_images.py`, `bench/build.sh`, `bench/run.py`, `bench/judge.py`. Figure: `fig/gen_fig.py`, `fig/search_beside_three_en.*`, `fig/search_beside_three_ko.*`. The Korean PNG was exported from a byte-identical `.drawio` file in a trial run.
 
 ## Run again
 

@@ -40,11 +40,11 @@ Excluded from the experiment: read instants from 4 ticks before to 10 ticks afte
 
 ## Before the registration: dev runs (open settings only, no seals)
 
-Each dev run is judged by its own judge of that time (`dev_runs/dev_*/05_scripts/judge_ka.py`); this tool ran it again on the run's raw text. Their verdict is not `AGREES` because they hold no sealed trials, by design.
+Each dev run is judged by its own judge of that time (`dev_runs/dev_*/05_scripts/judge_ka.py`); this tool ran it again on the run's raw text. They hold no sealed trials, by design, so they have no verdict on the question of this test.
 
-- `dev_runs/dev_0003/` (00:03): re-run byte for byte the same as its `run_main/judge.txt`; constants c_lo -0.62, c_hi -5.69 clocks from 464 open settings, 440 of them within 1.5 clocks of the line; `KA_JUDGE DIFFERS true envelopes matched 0 of 0, false envelopes noticed 0 of 0`.
-- `dev_runs/dev_0009/` (00:09): re-run byte for byte the same as its `run_main/judge.txt`; constants c_lo -1.82, c_hi -7.16 clocks from 1564 open settings, 1158 of them within 1.5 clocks of the line; `KA_JUDGE DIFFERS true envelopes matched 0 of 0, false envelopes noticed 0 of 0`.
-- `dev_runs/dev_0014/` (00:14): re-run byte for byte the same as its `run_main/judge.txt`; constants c_lo -0.56, c_hi -5.93 clocks from 4064 open settings, 4060 of them within 1.5 clocks of the line; `KA_JUDGE DIFFERS true envelopes matched 0 of 0, false envelopes noticed 0 of 0`.
+- `dev_runs/dev_0003/` (00:03): re-run byte for byte the same as its `run_main/judge.txt`; constants c_lo -0.62, c_hi -5.69 clocks from 464 open settings, 440 of them within 1.5 clocks of the line.
+- `dev_runs/dev_0009/` (00:09): re-run byte for byte the same as its `run_main/judge.txt`; constants c_lo -1.82, c_hi -7.16 clocks from 1564 open settings, 1158 of them within 1.5 clocks of the line.
+- `dev_runs/dev_0014/` (00:14): re-run byte for byte the same as its `run_main/judge.txt`; constants c_lo -0.56, c_hi -5.93 clocks from 4064 open settings, 4060 of them within 1.5 clocks of the line.
 
 ## Self test and simulation
 

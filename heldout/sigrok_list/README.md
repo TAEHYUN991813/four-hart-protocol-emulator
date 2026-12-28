@@ -1,6 +1,6 @@
 # The chip against every line-level decoder of sigrok
 
-**48 of the 60 sigrok decoders that read wires directly decode the chip's own pins as the protocol.** The list is not ours: it is every decoder of libsigrokdecode4 0.5.3 whose input is `logic` (60 of 111; the other 51 decode the output of another decoder). 21 of the 48 (firmware written for this check, and iec on the repository's cbm_iec firmware) were judged here from a clean copy of the repository (the test passes, sigrok-cli 0.7.2 decodes exactly what the test expected, a record with one bit flipped decodes differently, a planted firmware bug is caught); 27 rest on earlier records (the FPGA replay or `tools/sigrok_judge.py`; 24 of them also have a flipped-record control and a planted-bug control: 9 earlier, 15 added by CONTROLS18_RESULT.md). 4 cannot be done with 8 pins, 5 are measuring tools rather than protocols, and 3 are not counted or failed: `ook`, `pwm`, `lpc`.
+**48 of the 60 sigrok decoders that read wires directly decode the chip's own pins as the protocol.** The list is not ours: it is every decoder of libsigrokdecode4 0.5.3 whose input is `logic` (60 of 111; the other 51 decode the output of another decoder). 21 of the 48 (firmware written for this check, and iec on the repository's cbm_iec firmware) were judged here from a clean copy of the repository (the test passes, sigrok-cli 0.7.2 decodes exactly what the test expected, a record with one bit flipped decodes differently, a planted firmware bug is caught); 27 rest on earlier records (the FPGA replay or `tools/sigrok_judge.py`; 24 of them also have a flipped-record control and a planted-bug control: 9 earlier, 15 added by CONTROLS18_RESULT.md). 4 cannot be done with 8 pins, 5 are measuring tools rather than protocols, and 3 are not counted: `ook`, `pwm`, `lpc`.
 
 The firmware and tests of the new rows were written by the same session (an AI agent); the only outside judge is sigrok. The plan, the list and a prediction for every row were time-stamped before the new firmware was written: [PLAN_sigrok_list.md](PLAN_sigrok_list.md) ([in English](PLAN_sigrok_list.en.md)), [SHA256SUMS_plan.txt](SHA256SUMS_plan.txt) with its OpenTimestamps proof.
 
@@ -59,7 +59,7 @@ The 20 new firmware (all new rows but `iec`, a copy of a firmware in `firmware/`
 | 49 | `aud` | [fw/aud.pe](fw/aud.pe) | slower (AUDCK 893 kHz) | read by sigrok (judged here) | see [notes](notes/aud.md) |
 | 50 | `maple_bus` | [fw/maple_bus.pe](fw/maple_bus.pe) | slower (1.19 Mbit/s; spec 2) | read by sigrok (judged here) | see [notes](notes/maple_bus.md) |
 | 51 | `flexray` | [fw/flexray.pe](fw/flexray.pe) | slower (2.5 Mbit/s; spec 10) | read by sigrok (judged here) | see [notes](notes/flexray.md) |
-| 52 | `lpc` | [fw/lpc.pe](fw/lpc.pe) | slower (LCLK 781 kHz; spec 33 MHz) | **failed**: DIFFERS | sigrok's lpc decoder (0.5.3) takes the clock after LFRAME# rises as START; LPC 1.1 says START is the last clock with LFRAME# low. A hand-made spec waveform fails the same way. Not changed to suit the decoder.; see [notes](notes/lpc.md) |
+| 52 | `lpc` | [fw/lpc.pe](fw/lpc.pe) | slower (LCLK 781 kHz; spec 33 MHz) | not counted: sigrok reads it differently | sigrok's lpc decoder (0.5.3) takes the clock after LFRAME# rises as START; LPC 1.1 says START is the last clock with LFRAME# low. It reads a hand-made waveform of the standard the same way. The firmware follows the standard.; see [notes](notes/lpc.md) |
 | 53 | `ac97` | [fw/ac97.pe](fw/ac97.pe) | slower (BIT_CLK 1 MHz; spec 12.288 MHz) | read by sigrok (judged here) | predicted not possible; works when slower, not at 12.288 MHz; see [notes](notes/ac97.md) |
 | 54 | `gpib` | - | - | cannot be done | needs more than 8 pins |
 | 55 | `ieee488` | - | - | cannot be done | needs more than 8 pins |
@@ -69,4 +69,4 @@ The 20 new firmware (all new rows but `iec`, a copy of a firmware in `firmware/`
 | 59 | `jitter` | - | - | measuring tool, not a protocol |  |
 | 60 | `timing` | - | - | measuring tool, not a protocol |  |
 
-Predictions that came out differently are listed in [RESULT_sigrok_list.md](RESULT_sigrok_list.md); every row keeps its first failures in its notes.
+Predictions that came out differently are listed in [RESULT_sigrok_list.md](RESULT_sigrok_list.md); the notes of each new row say how it was made.

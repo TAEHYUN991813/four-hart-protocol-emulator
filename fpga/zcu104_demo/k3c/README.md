@@ -6,12 +6,11 @@ A reviewer proposed a control experiment: find an SCK rate at which a reactive S
 
 ## Answer from the simulation, before any board run
 
-On this chip no such rate was found. The launcher's advantage is not speed. The launcher can place the MISO change **before** the host's SCK fall; a reply that reacts to that fall cannot. A program that counts clocks from an earlier edge can (corrections of 2026-11-25 and 2026-12-25, below).
+On this chip no such rate was found. The launcher's advantage is not speed. The launcher can place the MISO change **before** the host's SCK fall; a reply that reacts to that fall cannot. A program that counts clocks from an earlier edge can (below).
 
-- **Speed.** A firmware that launches every bit needs about six instructions per bit, two clocks each. In the simulation it passed with a half period of 12 clocks and failed at 11.11 clocks and below.
-- **The fair reactive firmware.** `k3c_react.pe` waits at the fall from the same point of the command byte and changes MISO right after the fall. It passed down to a half period of 10 clocks and failed at 8 and below.
-- **So the reactive reply is faster.** At G474 rates, BR 5 (2.25 MHz, half period 11.11 clocks) is passed by the reactive reply and failed by `k3c_pel8.pe`.
-- **A first reactive firmware was unfair.** Its first attempt kept the G6 entry. It reached the 8th fall of the command byte too late and read one bit late at every half period of 16 clocks and below. That was the firmware's overhead at the byte boundary, not the reaction itself, so that comparison would have been unfair to the reactive reply. The firmware kept here does not have that overhead.
+- **Speed.** A firmware that launches every bit needs about six instructions per bit, two clocks each. In the simulation it works down to a half period of 12 clocks, not at 11.11 clocks and below.
+- **The reactive firmware.** `k3c_react.pe` waits at the fall from the same point of the command byte and changes MISO right after the fall. It works down to a half period of 10 clocks, not at 8 and below.
+- **So the reactive reply is faster.** At G474 rates, at BR 5 (2.25 MHz, half period 11.11 clocks) the reactive reply works and `k3c_pel8.pe` does not.
 - **Placement.** At SCK 1.125 MHz (BR 6), the times are in the table below.
 
   | Firmware | Offsets that pass at 1.125 MHz | How the MISO change is placed |
@@ -22,12 +21,12 @@ On this chip no such rate was found. The launcher's advantage is not speed. The 
 
   - Every offset the reactive firmware of this run (it reacts to the fall) can take is +4 clocks or later.
   - At 562.5 kHz the window is -44 to +40 clocks (G6 board), and the same firmware reaches +4 to +44 clocks.
-  - Correction (2026-11-25, after a review): this README said that the part from -22 to +3 clocks (26 of the 43 clocks) is out of a reactive reply's reach. That holds only for a reply that reacts to the fall; an estimate, not run: a reply that reacts to the SCK rise before the fall (half a period earlier) with the same 4.1-clock latency would change MISO about 18 clocks before the fall at 1.125 MHz (half period 22.2 clocks) and about 40 before it at 562.5 kHz (44.4 clocks); the host has sampled at that rise already, but the G474's hold time there was not checked. So out of reach for reactive replies are only about -22 to -19 clocks at 1.125 MHz and about -44 to -41 at 562.5 kHz, the window's early end, which the chip's own search still finds with the launcher. No reactive firmware that reacts to the rise was run.
-  - Correction (2026-12-25): no part of the window is left to the launcher alone. A program without launcher instructions, which counts clocks from the fall one period earlier, was run in simulation and on the board. At 0.56 to 1.1 MHz it found both ends of the window as the launcher does, on two harts instead of one ([overview.md](../../../docs/overview.md#with-and-without-the-launcher), [evidence](../../../evidence/board_launcher_compare_c16c4d8b_20261225)).
+  - A reply that reacts to the fall cannot reach the part from -22 to +3 clocks (26 of the 43 clocks). An estimate, not run: a reply that reacts to the SCK rise before the fall (half a period earlier) with the same 4.1-clock latency would change MISO about 18 clocks before the fall at 1.125 MHz (half period 22.2 clocks) and about 40 before it at 562.5 kHz (44.4 clocks); the host has sampled at that rise already, but the G474's hold time there was not checked. So out of reach for reactive replies are only about -22 to -19 clocks at 1.125 MHz and about -44 to -41 at 562.5 kHz, the window's early end, which the chip's own search finds with the launcher. No reactive firmware that reacts to the rise was run.
+  - No part of the window is left to the launcher alone. A program without launcher instructions, which counts clocks from the fall one period earlier, was run in simulation and on the board. At 0.56 to 1.1 MHz it found both ends of the window as the launcher does, on two harts instead of one ([overview.md](../../../docs/overview.md#with-and-without-the-launcher), [evidence](../../../evidence/board_launcher_compare_c16c4d8b_20261225)).
 - **The board results this compares with.**
   - The chip's own search found the window ends at -22 and +20 clocks (1.125 MHz) and at -44 and +43 clocks (562.5 kHz), and it chose an offset of -1 at both rates (K3b, `evidence/board_k3b_pel_auto2_0eeefc8d_20261123`).
   - The low ends and the chosen offset all lie before the reactive reply's earliest time, +4.1 clocks.
-  - A device that only reacts could therefore not find the early end of the host's window, and could not place its reply where the chip chose to.
+  - A device that reacts only to the fall could therefore not find the early end of the host's window, and could not place its reply where the chip chose to.
 
 ## Files
 

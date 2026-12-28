@@ -44,7 +44,7 @@ INVENTORY = "docs/numbers/first_screen.md"
 # The swept regions: (file, start text, end text); end None = end of file.
 REGIONS = [
     ("README.md", None, None),
-    ("docs/overview.md", "| Check | The RTL in `src/` |", "| Fastest in firmware |"),
+    ("docs/overview.md", "| Check | The submitted design |", "| Fastest in firmware |"),
     ("docs/submission.md", None, None),
     ("docs/submission_details.md", "## Claims and evidence", "## How AI tools were used"),
     # the right column of the status table of docs/overview.md, moved there on 2026-12-24

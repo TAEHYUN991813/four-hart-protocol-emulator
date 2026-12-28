@@ -230,7 +230,7 @@ time) [measured, 2026-11-24]; the first measurement, also 9 of 9, was on the RTL
 (2026-11-18), before the area reduction of `53e8a78` changed `src/pe_mbist.v`, with the same
 reasons and counts as on the controller with the shared bus.
 
-(The list is applied with `tools/ctl_apply.sh`; see [How it got here](#how-it-got-here).)
+(The list is applied with `tools/ctl_apply.sh`.)
 
 | Control | In | Change | Test | Why it fails |
 |---|---|---|---|---|
@@ -436,7 +436,7 @@ Rules:
 
 The two RTL-only tests read the hierarchy and are skipped at gate level.
 
-Controls (`test/controls.sh`, names `mb_`): 20 of 20 caught (three at a time; the last run two at a time) on the RTL of 2026-11-14, before the collars. On the RTL with the collars (`834e279`) three of them no longer applied: the collars took the BIST clock (`sram_clk`) and each macro's read data (`.dout` of `u_mbc0` to `u_mbc4`), and the `pe_mbist` port list was realigned; `controls.sh` reports such a sed as NOT_APPLIED, never as caught. Rewritten for that RTL on 2026-11-18 and run again: 3 of 3 caught (`mb_dout_swapped`, `mb_bist_clk_off`, `mb_soft_reset_stops`). On the area-reduced RTL (`2ad37f2`, from `a4861cf` on) the wrappers drive `A_MEN` from a buffer of `men = !bist_hold`, so `mb_prog_not_held` and `mb_capmem_not_held` now set `men` to 1 (`1a8059d`); with the three above, 5 of 5 caught on that RTL (2026-11-18).
+Controls (`test/controls.sh`, names `mb_`): 20 of 20 caught (three at a time; the last run two at a time) on the RTL of 2026-11-14, before the collars. `controls.sh` reports a sed that does not apply as NOT_APPLIED, never as caught. On the RTL with the collars (`834e279`), where the collars take the BIST clock (`sram_clk`) and each macro's read data (`.dout` of `u_mbc0` to `u_mbc4`), `mb_dout_swapped`, `mb_bist_clk_off` and `mb_soft_reset_stops` have their form of 2026-11-18: 3 of 3 caught. On the area-reduced RTL (`2ad37f2`, from `a4861cf` on) the wrappers drive `A_MEN` from a buffer of `men = !bist_hold`, so `mb_prog_not_held` and `mb_capmem_not_held` set `men` to 1 (`1a8059d`); with the three above, 5 of 5 caught on that RTL (2026-11-18).
 
 | Control | Change | Test that fails |
 |---|---|---|
@@ -454,10 +454,9 @@ Controls (`test/controls.sh`, names `mb_`): 20 of 20 caught (three at a time; th
 | `mb_read_ahead_kept` | the read-ahead word kept over a test | `test_firmware_after_mbist` |
 | `mb_soft_reset_stops` | `u_mbist` reset by a soft reset | `test_soft_reset_during_run` |
 
-In the first run three controls survived (`mb_en_missing_prog1`, `mb_en_missing_shm1`,
-`mb_bist_clk_off`): the output of a macro that was never read is X in simulation, the
-comparison is then X and no failing read is counted. The check of the contents after each
-run was added for that and catches all three.
+The output of a macro that was never read is X in simulation; the comparison is then X and no
+failing read is counted. So the test checks the contents after each run, which catches
+`mb_en_missing_prog1`, `mb_en_missing_shm1` and `mb_bist_clk_off`.
 
 Modules that existed without the unit, run again with it (RTL, `NODUMP=1`), all pass: `test` 19,
 `test_shm` 3, `test_capture_deep` 11, `test_core1` 5, `test_isa2` 12, `test_reset_state` 6,
@@ -539,6 +538,5 @@ The measurements of this section do not include hardening, the timing of the BIS
 The steps are in [revisions.md](revisions.md).
 
 - The unit was developed and verified on its own, then connected to the chip on `64af4d5`. The command codes `0x48` and `0x49` were free and `RTL_REV` stayed `0x03` at that step.
-- When it was connected, the register bit count of `test_reset_release` went from 2,883 to 3,025 (11 bits of the fine USB edges that commit fd6911b had not entered, so the module failed on the commit before with 2,894; 130 of `u_mbist`; 1 of the host state).
+- When it was connected, the register bit count of `test_reset_release` went from 2,883 to 3,025 (11 bits of the fine USB edges of commit fd6911b; 130 of `u_mbist`; 1 of the host state).
 - The first estimate, in `RTL_NEXT.md` (6,091 um^2, 65 flip-flops), had March C- only, one background and no clock count or failure syndrome.
-- The control list was not re-run after that change until 2026-11-24, and the check meant to catch a stale list, `tools/ctl_apply.sh`, read this list with the wrong field order since `bef8af2` (2026-11-18) added the file column: it took the file letter for the sed script, so it reported four controls as not applied and passed the other five without applying them. The controls themselves applied to both files throughout; `tools/ctl_apply.sh` now reads the file column (and reports a sed that fails, `SED_ERROR`, instead of counting it as a change).

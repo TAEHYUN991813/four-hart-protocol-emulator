@@ -110,7 +110,7 @@ Results (Icarus Verilog 11, cocotb 2.0.1, RTL of `b4edcc2`; wall times with two 
 | `test_rffe_master_fast` | hart 0 at half period 13 ticks (962 kHz); a read whose frame has even parity | PASS | write decoded; the read gives status 1 with the data; SCLK half 26 clocks; late flag 0 | 9 s |
 | `test_rffe_loopback` | both harts on the same pins: write and read, Extended Write 2 and Read 3, USID 5 to 12 by method 1, read on 12 | PASS | answers `0, 0 66, 0, 0 12 34 0C, 0 0 0, 0 66`; no parity errors | 13 s |
 
-On the RTL with the pad rule of [dual_role.md](dual_role.md#pad-timing) (`src/` of `0a07d60`) all seven tests pass. Every SSC of the master is 99 clocks high and 100 low at 500 kHz, 51 and 52 at 962 kHz; the master tests check this to the clock as one SCLK period less the clock of the rule, and against 5 % of the period (Table 2 duty); until they did, they asked for 100 and 52 clocks and failed with the rule. The slave drives 5 to 7 clocks after a rising edge (7: a 1 driven from release); the slave speed limit is the same (right at 714 kHz).
+On the RTL with the pad rule of [dual_role.md](dual_role.md#pad-timing) (`src/` of `0a07d60`) all seven tests pass. Every SSC of the master is 99 clocks high and 100 low at 500 kHz, 51 and 52 at 962 kHz; the master tests check this to the clock as one SCLK period less the clock of the rule, and against 5 % of the period (Table 2 duty). The slave drives 5 to 7 clocks after a rising edge (7: a 1 driven from release); the slave speed limit is the same (right at 714 kHz).
 
 ## Controls
 

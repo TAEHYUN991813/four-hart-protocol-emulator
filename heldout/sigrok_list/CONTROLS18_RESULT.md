@@ -4,14 +4,14 @@ Plan and tool stamped 2026-12-26 03:25 KST (PLAN_controls18.md, SHA256SUMS_contr
 
 | Row | Lacked | Condition 3 (flipped record) | Condition 4 (planted bug) | All five now | Decode | Notes |
 |---|---|---|---|---|---|---|
-| `dali` | 3,4 | DETECTED | CAUGHT | yes | 173 decoded | first verdict NO_RECORD, see AMEND |
+| `dali` | 3,4 | DETECTED | CAUGHT | yes | 173 decoded | time base as in amendment 2 (AMEND_controls18_2.md) |
 | `i2s` | 3,4 | DETECTED | CAUGHT | yes | 133 decoded |  |
 | `ir_nec` | 3,4 | NOT_DETECTED | CAUGHT | no | 80 decoded | bug in gen/nec_ir.json (AMEND 1); the .pe copy does not reach the test |
 | `ir_rc5` | 3,4 | NOT_DETECTED | CAUGHT | no | 38 decoded |  |
 | `ir_rc6` | 3,4 | DETECTED | CAUGHT | yes | 28 decoded |  |
 | `morse` | 3,4 | DETECTED | CAUGHT | yes | 193 decoded |  |
 | `rc_encode` | 3,4 | DETECTED | CAUGHT | yes | 50 decoded |  |
-| `spdif` | 3,4 | DETECTED | CAUGHT | yes | 846 decoded | first verdict DETECTED, see AMEND |
+| `spdif` | 3,4 | DETECTED | CAUGHT | yes | 846 decoded | decoder settings as in amendment 3 (AMEND_controls18_3.md) |
 | `sdcard_sd` | 3,4 | NOT_DETECTED | CAUGHT | no | 2079 decoded |  |
 | `usb_power_delivery` | 3,4 | DETECTED | CAUGHT | yes | 208 decoded |  |
 | `graycode` | 4 | on record | CAUGHT | yes | sigrok-cli crashed (free(): invalid pointer) on this record |  |

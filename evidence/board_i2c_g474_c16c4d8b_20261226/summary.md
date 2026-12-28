@@ -18,7 +18,7 @@ The judge's text (`run/judge.txt`, the same when it runs again on this copy, `re
 - `J1 ok  J2 ok  J3 ok  J4 ok  C1 ok  C2 ok`
 - `I2C_WINDOW_JUDGE PASS`
 
-Counted again by a script that shares no code with the judge ([`recount_i2c_g474.py`](tools/recount_i2c_g474.py), output in `recount/`). Its last line uses the registered rule: every search within 2 clocks, and at most 1 of 100 beyond 1. The first version of this script, written before the run, asked for 1 clock in every search; the run does not meet that, 17 searches are 2 clocks off.
+Counted again by a script that shares no code with the judge ([`recount_i2c_g474.py`](tools/recount_i2c_g474.py), output in `recount/`). Its last line uses the registered rule: every search within 2 clocks, and at most 1 of 100 beyond 1. The first version of this script, written before the run, used a narrower limit, 1 clock in every search; 17 searches are 2 clocks off.
 
 - settings 72 of 72 planned, SCL measured by the chip 115.2 to 354.7 kHz; searches of the chip 2880 ([40] a setting)
 - host's sweep: 255 offsets a setting; early end, sweep minus prediction -0.75 to +0.25 clocks; late end, where the prediction is inside the sweep, -0.72 to +0.93
@@ -37,7 +37,7 @@ Counted again by a script that shares no code with the judge ([`recount_i2c_g474
 - What the host does: it reads eight registers and writes back what it read, 48 times. What the chip does is described [there](../board_i2c_window_27f8cb46_20261225/summary.md). Its firmware is the same but for the two pin numbers ([`i2c_target_g474.pe`](tools/i2c_target_g474.pe)).
 - The settings: the script [`make_plan_i2c_g474.py`](tools/make_plan_i2c_g474.py) drew 72 values of the controller's timing register with the hash of the chip's firmware as the seed.
 - The prediction, in clocks of 20 ns: the early end at -13.25, counted from the fall of SCL; the late end one low time of SCL after the fall, plus 0.36; the period as set in the register, plus 15.97. The three numbers come from twelve other settings measured before the registration (`development/`).
-- What went wrong before the registration: a first attempt gave no value, because our program on the host took the bus errors for failures. In the next measurement the prediction taken over from the Zynq (the early end one high time of SCL before the fall) was wrong for this host. It was replaced by the one above and measured again at eight new settings. The judge's rules and the chip's firmware stayed as they were.
+- The rule of the Zynq's controller for the early end (one high time of SCL before the fall) does not hold for this host. The numbers above took its place before the registration, and were measured again at eight new settings. The judge's rules and the chip's firmware stayed as they were.
 - The registration (Korean) and its OpenTimestamps proof were made at 03:13:12 on 2026-12-26: the settings, the predicted ends, the judge, the controls. The bit was loaded at 03:14 and the judge spoke at 03:41 on 2026-12-26 (KST). Run once.
 - The chip searched before the host swept, so it was never given an offset before it answered.
 

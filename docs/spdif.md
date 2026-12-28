@@ -115,7 +115,7 @@ Each change is a text substitution of `spdif.pe` made by the test when `SPDIF_MU
 | `m4_sample_bytes_swapped` | high and low byte of each sample swapped | channel 1 samples are not the memory's samples in any rotation |
 | `m5_mid_change_on_0` | the nibble table changes in the middle of a 0 instead of a 1 | the bits come out inverted: the channel status block differs from the 24 bytes written |
 
-The first run of `m4` failed on a `StopIteration` in the test's sample check instead of an assertion; the check now asserts with a message and `m4` was run again. Every control's substitution was checked to apply exactly once and to change the assembled words.
+Every control's substitution was checked to apply exactly once and to change the assembled words.
 
 ## Limits
 

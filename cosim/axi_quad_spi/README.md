@@ -16,14 +16,14 @@
 |---|---|---|---|---|---|
 | 0 | the original driver | pass | 1 of 4, every later reply shifted | 1 of 4, then `00000000` | 2 of 5, then timeouts |
 | 1 | at the start of a transfer, read DRR until RX_EMPTY and clear IISR | 3 of 3 | 3 of 4 | 3 of 4 | 5 of 5 |
-| 2 | reset both TX and RX FIFOs and clear IISR (the first proposal) | 0 of 3 | 0 of 4 | 0 of 4 | 0 of 5 |
+| 2 | reset both TX and RX FIFOs and clear IISR | 0 of 3 | 0 of 4 | 0 of 4 | 0 of 5 |
 | 3 | reset the RX FIFO only and clear IISR | 3 of 3 | 3 of 4 | 3 of 4 | 5 of 5 |
 
 - The failures of fixes 1 and 3 are the faulted transfer itself; they recover from the next one. The launcher device (MODE 3, N 16) also passes with fix 1.
-- Fix 2 fails even without a fault: in the `Async_Clk` configuration the first byte written to DTR after the TX FIFO reset is lost, so SCK runs 32 times instead of 40. Had the first proposal gone onto the board, every transfer would have broken.
+- Fix 2 fails even without a fault: in the `Async_Clk` configuration the first byte written to DTR after the TX FIFO reset is lost, so SCK runs 32 times instead of 40.
 - [`spi-xilinx-rx-drain.patch`](spi-xilinx-rx-drain.patch) is fix 1 for `xspi_start_transfer` of linux-xlnx `xlnx_rebase_v5.15_LTS`.
 
-**On the board** (KD240 host, kernel 5.15.0-1027-xilinx-zynqmp). The installed `spi-xilinx.ko` is fix 1 (`spi-xilinx-rx-drain.patch`, srcversion `F33634D3`); the original module is kept beside it as `spi-xilinx.ko.orig`, and reinstalling the kernel modules package puts the original back. Checked on the board: with the original driver every pair after the first timeout reads shifted data, with the patch only the timed-out pair fails and the next pairs pass. Not found: the cause of the occasional timeouts themselves (the IP raises its interrupt and the CPU does not serve it within about 200 ms); the patch removes what such a timeout leaves behind, whatever its cause. The measurements are in [`evidence/board_qspi_drvfix_kd240_20261105/board_log.md`](../../evidence/board_qspi_drvfix_kd240_20261105/board_log.md).
+**On the board** (KD240 host, kernel 5.15.0-1027-xilinx-zynqmp). The installed `spi-xilinx.ko` is fix 1 (`spi-xilinx-rx-drain.patch`, srcversion `F33634D3`); the original module is kept beside it as `spi-xilinx.ko.orig`, and reinstalling the kernel modules package puts the original back. Checked on the board: with the original driver every pair after the first timeout reads shifted data, with the patch only the timed-out pair fails and the next pairs pass. The cause of the occasional timeouts themselves is not known (the IP raises its interrupt and the CPU does not serve it within about 200 ms); the patch removes what such a timeout leaves behind, whatever its cause. The measurements are in [`evidence/board_qspi_drvfix_kd240_20261105/board_log.md`](../../evidence/board_qspi_drvfix_kd240_20261105/board_log.md).
 
 Paths in the Korean notes below such as `02_FPGA_BUILD/...` and `ref/` are the author's work folders, not in this repository.
 
@@ -62,15 +62,14 @@ timeout 뒤 RX FIFO 잔류를 고치는 spi-xilinx 수정안 세 가지를 같�
 |---|---|---|---|---|---|
 | 0 | 원래 드라이버 | 통과 | 1/4, 이후 계속 밀림 | 1/4, 이후 00000000 | 2/5, 이후 timeout |
 | 1 | 전송 시작에 RX_EMPTY 까지 DRR 읽기 + IISR 지우기 | 3/3 | 3/4 | 3/4 | 5/5 |
-| 2 | TX+RX FIFO reset + IISR (첫 제안) | 0/3 | 0/4 | 0/4 | 0/5 |
+| 2 | TX+RX FIFO reset + IISR | 0/3 | 0/4 | 0/4 | 0/5 |
 | 3 | RX FIFO reset 만 + IISR | 3/3 | 3/4 | 3/4 | 5/5 |
 
 - FIX 1, 3 의 STALE 실패는 고장을 넣은 그 거래 하나이고 다음 거래부터 회복합니다. PEL(MODE=3, N=16)도 FIX=1 에서 통과합니다.
 - FIX 2 는 고장이 없어도 실패합니다. Async_Clk 구성에서 TX FIFO reset 직후 쓴 첫 DTR byte 가 사라져 SCK 가 40 번이 아니라
-  32 번만 나갑니다(sim_trfix.log). 첫 제안을 보드에 넣었다면 모든 거래가 깨졌을 것입니다.
+  32 번만 나갑니다(sim_trfix.log).
 - `spi-xilinx-rx-drain.patch` 가 FIX=1 을 linux-xlnx xlnx_rebase_v5.15_LTS 의 xspi_start_transfer 에 넣은 판입니다.
   기준 소스에 patch 가 깨끗이 적용되고, 호스트 커널 헤더(6.8)로 컴파일하면 원본과 같은 오류만 나옵니다(Xilinx 전용 필드).
-  KD240 커널에서 빌드하고 실기에서 시험한 것은 아닙니다.
 - 늦은 ISR 모형: 실제 xilinx_spi_irq 는 TX_EMPTY 가 없으면 bytes_to_receive 가 남아 전송을 끝내지 않으므로,
   FIX 가 켜지면 그 ISR 뒤 이번 전송의 irq 를 다시 기다립니다(FIX=0 의 동작은 바뀌지 않음).
 

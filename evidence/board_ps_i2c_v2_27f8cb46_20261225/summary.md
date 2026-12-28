@@ -58,7 +58,7 @@ Recount from the PS driver's own log (`evidence/board_ps_i2c_v2_27f8cb46_2026122
 
 ## Before the run
 
-- The first version of the plan (`registration/PREREG_ps_i2c.md`, final, never stamped, never run) used the Linux driver (i2c-cadence, at24) and a device-tree overlay; on the same board the overlays of CAN0 and SPI0 had been refused because the boot image's PMU firmware has no access entry for them, so v2 uses the vendor's bare-metal driver and writes no clock register.
+- The first version of the plan (`registration/PREREG_ps_i2c.md`, final, never stamped, never run) used the Linux driver (i2c-cadence, at24) and a device-tree overlay. The boot image of this board has no access entry for CAN0 and SPI0, so overlays for them do not work; v2 uses the vendor's bare-metal driver and writes no clock register.
 - A development measurement before the stamp (`devmeas_0856/`, chip stopped, no device on the bus, no verdict): `DEVI2C scl 100000: ps_iic_bm BM_INIT OK ref 299999997 scl asked 100000 got 100267 | BM_R fail 1 | BM_W fail 1 | BM_SCLK 100267 | BM_QUIT; capture entries 232, SCL rises 20, period clocks min 498 median 499 max 2130 (100200 Hz at the median); after: chip reads SCL 1 SDA 1; uio_oe 0x00`; `DEVI2C scl 400000: ps_iic_bm BM_INIT OK ref 299999997 scl asked 400000 got 389610 | BM_R fail 1 | BM_W fail 1 | BM_SCLK 389610 | BM_QUIT; capture entries 203, SCL rises 20, period clocks min 128 median 128 max 1249 (390625 Hz at the median); after: chip reads SCL 1 SDA 1; uio_oe 0x00`.
 
 ## What this shows and what it does not (registration v2, section 7)

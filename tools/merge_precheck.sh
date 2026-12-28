@@ -89,8 +89,10 @@ else
         # and the commit author's address TAEHYUN9999@users.noreply.github.com, exactly that one (public as the author of the commits); other noreply addresses still count
         # and '<control>@project.v' (with any '<name>@<file>.v' or '.sv'): test/controls*.sh names a Verilog file after the control, not an e-mail address
         # and 'rise@0.000ns', 'fall@9.999ns': the clock edges of a Vivado timing report, not e-mail addresses
+        # and 'ISO 11898-1:2015 <private address>': a clause number (docs/canfd.md), not an address
+        # and 'UDP <private address>:9999 to 255.255.255.255:9999': the fixed packet of the chip's 10BASE-T demo program, not a network of ours
         case $f in *.xz) cat_="xz -dc";; *.gz) cat_="gzip -dc";; *) cat_="cat";; esac
-        n=$($cat_ "$p" 2>/dev/null | LC_ALL=C sed -E -e 's/@cocotb\.//g' -e 's/(^|[^A-Za-z0-9._%+-])TAEHYUN9999@users\.noreply\.github\.com([^A-Za-z0-9.-]|$)/\1\2/g' -e 's/192\.168\.0\.2([^0-9]|$)/\1/g' -e 's/([a-z0-9_])@(v[24](\.add3)?\.(log|xml)(\.xz)?)([^A-Za-z0-9.-]|$)/\1_\2\6/g' -e 's/([a-z0-9_])@(v[24]\.add3)([^A-Za-z0-9.-]|$)/\1_\2\3/g' -e 's/([A-Za-z0-9_])@([A-Za-z0-9_]+\.s?v)([^A-Za-z0-9.-]|$)/\1_\2\3/g' -e 's/(rise|fall)@[0-9]+\.[0-9]+ns([^A-Za-z0-9.-]|$)/\1\2/g' | LC_ALL=C grep -aciE "$pat")
+        n=$($cat_ "$p" 2>/dev/null | LC_ALL=C sed -E -e 's/@cocotb\.//g' -e 's/(^|[^A-Za-z0-9._%+-])TAEHYUN9999@users\.noreply\.github\.com([^A-Za-z0-9.-]|$)/\1\2/g' -e 's/192\.168\.0\.2([^0-9]|$)/\1/g' -e 's/([a-z0-9_])@(v[24](\.add3)?\.(log|xml)(\.xz)?)([^A-Za-z0-9.-]|$)/\1_\2\6/g' -e 's/([a-z0-9_])@(v[24]\.add3)([^A-Za-z0-9.-]|$)/\1_\2\3/g' -e 's/([A-Za-z0-9_])@([A-Za-z0-9_]+\.s?v)([^A-Za-z0-9.-]|$)/\1_\2\3/g' -e 's/(rise|fall)@[0-9]+\.[0-9]+ns([^A-Za-z0-9.-]|$)/\1\2/g' -e 's/ISO 11898-1:2015 10\.4\.2\.6([^0-9.]|$)/\1/g' -e 's/UDP 192\.168\.50\.2:9999 to 255\.255\.255\.255:9999//g' | LC_ALL=C grep -aciE "$pat")
         [ "${n:-0}" -gt 0 ] && echo "$f $n" >> "$logs/privacy.log"
     done
     nf=$(git -C "$repo" diff --name-only --diff-filter=AM "$base" "$sha" | wc -l)

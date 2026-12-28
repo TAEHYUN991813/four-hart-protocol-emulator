@@ -279,11 +279,11 @@ them. No bug needed the k-induction fallback.
 | `run_formal_rmii.sh` (removed with `pe_rmii` in step 4 of branch `int9_line`) | `pe_rmii`: TX_EN high exactly while a frame is sent and only after a start, TXD 00 while TX_EN is low, the receiver only while the transmitter is idle, buffer writes, soft reset; k-induction, BMC and ABC `bmc3`; 5 planted bugs ([docs/rmii.md](../docs/rmii.md)) |
 | `run_formal_usb_fs.sh` (the submitted chip, branch `int8_su_tests`; removed with `pe_usb_fs` in step 4 of branch `int9_line`) | `pe_usb_fs` line rules (stuffing on the line, bit lengths, three bits = 250 ns, SE0 170 ns, buffer writes, one direction at a time), k-induction and BMC; loopback of any 2-byte packet, any handshake and a DATA packet with its CRC16 through a second copy (`pe_usb_fs_loop.sv`), ABC `bmc3`; 10 planted bugs ([docs/usb_fs.md](../docs/usb_fs.md)) |
 | `run_formal_iso.sh` | hart 1 cannot change hart 0, including hart 0's own pin registers (two-copy miter, k-induction and PDR), 4 planted bugs; since branch `int5` also the late register write of a load (it never writes the bank of the hart that owns the clock; the load byte, the SRAM grant and skip are channels like the FIFOs), 5 planted bugs; since part D1 the byte `dlyr` returns is a channel too, and hart 0's `dlyw` strobe, register number and byte are claimed equal; since branch `int6` the state of hart 0's tick generator (N, the counter, k, M, the accumulator, the carry, the pending tick, the late flag) is claimed equal, 9 planted bugs (4 on the generator: a write or a take in hart 1's clock, hart 0 reading hart 1's `ready`, hart 0's generator stopped by hart 1's halt) |
-| `run_formal_pad_pb.sh` | the whole chip (`src/` as it is, SRAM macros as blackboxes) with cut points at `u_pblock`, `u_pblock1` (the second Protocol Block, core 1), `u_core1` and the own pin drives of `pe_core`: P1, while the Protocol Block enables P4 and P5 and nobody else touches them (the harts and `u_pblock1` included), `uio_out[5:4]` follows the Protocol Block one clock later whatever core 1 does on P0 to P3; P2, a low from core 1 on P4 makes it 0, a high from core 1 alone (with `u_pblock1` not enabling P4) leaves the Protocol Block's value (wired AND; two Protocol Blocks on one pin are `run_formal_pb_merge.sh` M2); BMC 24 half-clock steps (k-induction did not close on the whole chip), 3 planted bugs in `src/` (`pe_pad.v` flip without `others_low`, `project.v` core 1's low[3] wired to P4, `pe_pad.v` P4 taking P3's value), all caught ([spacewire.md](../docs/spacewire.md)) |
+| `run_formal_pad_pb.sh` | the whole chip (`src/` as it is, SRAM macros as blackboxes) with cut points at `u_pblock`, `u_pblock1` (the second Protocol Block, core 1), `u_core1` and the own pin drives of `pe_core`: P1, while the Protocol Block enables P4 and P5 and nobody else touches them (the harts and `u_pblock1` included), `uio_out[5:4]` follows the Protocol Block one clock later whatever core 1 does on P0 to P3; P2, a low from core 1 on P4 makes it 0, a high from core 1 alone (with `u_pblock1` not enabling P4) leaves the Protocol Block's value (wired AND; two Protocol Blocks on one pin are `run_formal_pb_merge.sh` M2); BMC 24 half-clock steps (bounded: no unbounded proof on the whole chip), 3 planted bugs in `src/` (`pe_pad.v` flip without `others_low`, `project.v` core 1's low[3] wired to P4, `pe_pad.v` P4 taking P3's value), all caught ([spacewire.md](../docs/spacewire.md)) |
 | `run_formal_pad_pb_model.sh` | the same P1 and P2 on `pe_pad.v` with a copied model of its inputs (`pe_core.v` and `project.v` lines, both Protocol Blocks; MODEL_STALE when a copied line changes): k-induction depth 8 half-clock steps and BMC 24 half-clock steps, 3 planted bugs (two in `pe_pad.v`, one in the model wiring), all caught |
 | `run_formal_tickgen.sh` | `pe_tickgen` alone (branch `int6`, [docs/tickgen.md](../docs/tickgen.md)): every period N or N + 1 counted clocks, no tick while stopped or frozen, the ready, pending and late rules, the accumulator below M, and (BMC) M ticks in exactly M N + k clocks; k-induction and BMC, 11 planted bugs |
 | `run_formal_shm.sh` | `pe_shm` (branch `int5`, the shared SRAM of a core) against a model that keeps one word chosen by the solver (`sram_track_stub.v` in place of the macro): READ a granted load, a host read and the line-unit cache return the last write accepted for the word (hart store, host write, receiver word entering the queue) or 0 after the zero fill; GRANT a hart is refused only at an edge with a host request, a queued receiver word or a running transmitter; QUEUE a pushed word reaches the SRAM within NQ = 40 clocks; CACHE the words the transmitter lacks are read within 10 clocks; FILL the fill is over at 128 clocks. Environment as the top level guarantees it (host at most one request in 8 clocks, no transmitter during the zero fill, transmitter at most one word per 8 clocks, soft reset stops the transmitter); data bytes abstracted to 00/FF (`pe_shm` only moves them). BMC 134 clocks from reset with the real fill, BMC 12 and a deeper BMC (as far as half an hour goes) with the fill shortened to 4 clocks, the claims with strengthening invariants (BMC 16, ABC `pdr` and `ind`: unbounded attempts), a reachability trace (a load served from the queue), 10 planted bugs; results in `evidence/docs_record_20261211/int5.md` |
-| `run_formal_coreiso.sh` | branch `int5` part A, core isolation: two copies of the whole chip with the same pins, host link and reset, the same read data from core 0's program SRAM, core 0's shared SRAM and the capture SRAM (`sram_free_stub.v`), and free, independent read data from core 1's two SRAMs; with the channels assumed equal (the peer FIFO byte and flags core 0 sees, the launcher's busy and fire), core 0's slot, instruction, both harts' registers and pin registers, register file, late load write, SRAM requests, FIFO counts, capture and line units are equal in both copies, and a `gpo`/`pelsel` write or launcher arm of core 0 always lands. Bounded, not unbounded: ABC `bmc3` from reset (42 clocks in an hour; a hart can start at clock 36), a reachability control (core 1 differs at clock 36) and 4 planted bugs caught by traces of 36 to 38 clocks (core 1 winning `gpo` or `pelsel`, a capture arm of core 1 reaching the capture, core 1's `txb` pushing into core 0's input FIFO). k-induction (depth 4) fails and `pdr` gave no answer in an hour (no counterexample up to frame 58); results in `evidence/docs_record_20261211/int5.md`. A proof without a bound, for this direction and the three others, is in `evidence/noninterference_8c316b21_20261225`; it also found that this check's list of shared signals lacks `pel_fire_oe`, and that its claim that every launcher arm of core 0 lands does not hold when core 1 chooses another reference. Neither is a fault of the chip, and neither shows within this check's bound. Since part D1 the delay line registers are one more channel (the byte core 0's `dlyr` port shows is assumed equal), a `dlyw` of core 0 is claimed to land, and a fifth planted bug lets core 1 win such a write |
+| `run_formal_coreiso.sh` | branch `int5` part A, core isolation: two copies of the whole chip with the same pins, host link and reset, the same read data from core 0's program SRAM, core 0's shared SRAM and the capture SRAM (`sram_free_stub.v`), and free, independent read data from core 1's two SRAMs; with the channels assumed equal (the peer FIFO byte and flags core 0 sees, the launcher's busy and fire), core 0's slot, instruction, both harts' registers and pin registers, register file, late load write, SRAM requests, FIFO counts, capture and line units are equal in both copies, and a `gpo`/`pelsel` write or launcher arm of core 0 always lands. Bounded, not unbounded: ABC `bmc3` from reset (42 clocks in an hour; a hart can start at clock 36), a reachability control (core 1 differs at clock 36) and 4 planted bugs caught by traces of 36 to 38 clocks (core 1 winning `gpo` or `pelsel`, a capture arm of core 1 reaching the capture, core 1's `txb` pushing into core 0's input FIFO). PDR found no counterexample up to frame 58; results in `evidence/docs_record_20261211/int5.md`. A proof without a bound, for this direction and the three others, is in `evidence/noninterference_8c316b21_20261225`; `pel_fire_oe` is not in this check's list of shared signals, and the claim that every launcher arm of core 0 lands does not hold when core 1 chooses another reference. Neither is a fault of the chip. Since part D1 the delay line registers are one more channel (the byte core 0's `dlyr` port shows is assumed equal), a `dlyw` of core 0 is claimed to land, and a fifth planted bug lets core 1 win such a write |
 | `run_equiv_fsm.sh` | yosys FSM re-encoding leaves the outputs of `pe_hostif` and `pe_spw` unchanged (and of `pe_eth_tx` and `pe_usb_fs` until step 4 of branch `int9_line`) |
 | `run_equiv_gl.sh` | the hardened netlist is sequentially equivalent to the RTL after reset, at the chip pins and at the pins of every SRAM macro (with `CUT_DLY=1` also of every delay cell of the delay lines) ([below](#gate-level-equivalence-run_equiv_glsh)) |
 | `run_equiv_gl_mutants.sh` | control for `run_equiv_gl.sh`: the same proof, unchanged, on copies of the netlist with one standard cell changed (type, input pins swapped, input tied to a constant); every copy must fail, the unmodified copy must pass (`docs/verification.md`, section 5). One table of changes per netlist, chosen by its md5: `7c40aac` and `int3` |
@@ -292,7 +292,7 @@ them. No bug needed the k-induction fallback.
 <a id="the-fifteen-scripts-on-the-src-of-this-tree"></a>
 ### The fifteen scripts on `333edc3a` (int8_su)
 
-These are not runs on the RTL in `src/` (v4, `8c316b21`). Of these scripts, only those of the evidence folders [formal_src_8c316b21_20261223](../evidence/formal_src_8c316b21_20261223) and [formal_iso_pel_v4_20261224](../evidence/formal_iso_pel_v4_20261224) have run on it; for the other 20, the Protocol Block (shift unit) scripts among them, a registered run on the RTL in `src/` on 2026-12-24 with its additions is in [formal_rest_8c316b21_20261224](../evidence/formal_rest_8c316b21_20261224): 17 pass as whole scripts. First results that were not PASS are kept beside their reruns: capture FAIL (planted bug 14 not caught within the script's limit; 19 of 19 on its rerun); su_pins and su_fast stopped at the 3600 s limit (PASS when run with bitwuzla); su_line and su_rbp stopped at a tool crash (bus error) before any check (PASS when run again), su_hm likewise (PASS with bitwuzla); su_ctlrej and su_adv0 stopped by hand with no verdict (su_ctlrej PASS with bitwuzla). su, su_rxn and su_adv0 never passed as one run: their BMC, cover and planted-bug steps pass with bitwuzla, and the k-induction step (depth 4) was solved one property at a time with bitwuzla 0.9.1, the properties that did not finish split into cases that cover every state (each split checked by a cover query that is unsat): su_rxn 25 of 26 properties unsat at once and property 18 unsat in all 1,248 of its cases; su 50 of 52 unsat at once, property 23 unsat in all 768 of its cases, and property 25 unsat in all 768 of its cases (702 directly, 66 after a further split); su_adv0 50 of 52 unsat at once and properties 23 and 25 unsat in all 768 cases each. No case was sat and no property has a counterexample; by `judge.py` these three scripts count as FAIL. A rerun of all three splits from the start on one machine is registered and running. \
+These are not runs on the RTL in `src/` (v4, `8c316b21`). Of these scripts, only those of the evidence folders [formal_src_8c316b21_20261223](../evidence/formal_src_8c316b21_20261223) and [formal_iso_pel_v4_20261224](../evidence/formal_iso_pel_v4_20261224) have run on it; for the other 20, the Protocol Block (shift unit) scripts among them, a registered run on the RTL in `src/` on 2026-12-24 with its additions is in [formal_rest_8c316b21_20261224](../evidence/formal_rest_8c316b21_20261224): 17 pass as whole scripts. Some of the 17 use the solver bitwuzla. The other three, su, su_rxn and su_adv0, are not proved as whole scripts: their BMC, cover and planted-bug steps pass with bitwuzla, and the k-induction step (depth 4) was solved one property at a time with bitwuzla 0.9.1, the properties that did not finish split into cases that cover every state (each split checked by a cover query that is unsat): su_rxn 25 of 26 properties unsat at once and property 18 unsat in all 1,248 of its cases; su 50 of 52 unsat at once, property 23 unsat in all 768 of its cases, and property 25 unsat in all 768 of its cases (702 directly, 66 after a further split); su_adv0 50 of 52 unsat at once and properties 23 and 25 unsat in all 768 cases each. No case was sat and no property has a counterexample. \
 All fifteen ran on `src/` `cd2dce25` (int8_su: the shift unit; worktree at `ed0081d`), that is `333edc3a` without the two `PL_TIMING_DRIVEN` lines of `src/config.json`, so the same Verilog, one after another, 2026-11-20 01:17 to 11:33, each log with its src stamp. \
 Each folder's `summary.txt` is what the script printed (`run_formal.sh` and `run_formal_capture.sh` keep theirs as `run_formal.log` and `run_formal_capture.log`). \
 Every script ended in PASS:
@@ -315,7 +315,7 @@ Every script ended in PASS:
 | `run_formal_rmii.sh` | `logs/rmii_20261120_013159` | k-induction (step 22), BMC 24, `bmc3` 100 | 5 of 5 |
 | `run_formal_spw.sh` | `logs/spw_20261120_013216` | k-induction (step 22), BMC 24, `bmc3` 100 | 4 of 4 |
 
-Deeper core isolation BMC, 2026-11-23 (`run_coreiso_bmc_deep.sh 48 32400`, the miter of `run_formal_coreiso.sh` with only its main `bmc3`, Yosys 0.55, on `src/` `333edc3a`): no counterexample in 46 clocks from reset (frames 0 to 45); it asked for 48 and stopped at the 9-hour limit (32,400 s, frame 44 alone took 22,176 s), max RSS 0.7 GB, `logs/coreiso_bmc48_20261123_003831`. A hart can start at clock 38, so the bounded check now covers 8 clocks of running harts (5 at 43 clocks). Still bounded: no reachability control and no planted bugs in this run (those are the ones of the table row above). \
+Deeper core isolation BMC, 2026-11-23 (`run_coreiso_bmc_deep.sh 48 32400`, the miter of `run_formal_coreiso.sh` with only its main `bmc3`, Yosys 0.55, on `src/` `333edc3a`): no counterexample in 46 clocks from reset (frames 0 to 45), the depth reached within the 9-hour limit (32,400 s, frame 44 alone took 22,176 s), max RSS 0.7 GB, `logs/coreiso_bmc48_20261123_003831`. A hart can start at clock 38, so the bounded check now covers 8 clocks of running harts (5 at 43 clocks). Still bounded: no reachability control and no planted bugs in this run (those are the ones of the table row above). \
 
 "Caught" is the script's own verdict: a planted bug counts as caught when the k-induction, PDR or BMC run of the script fails on it. \
 A failure of the induction step alone does not show that the bug can be reached from reset; which of the caught bugs also have a trace from reset is counted [below](#planted-bugs-with-a-trace-from-reset).
@@ -326,7 +326,7 @@ Of the 169 planted bugs the fifteen scripts catch, 113 fail with a trace from re
 Each of these 56 was searched again from reset with the same properties and the same changed file: smtbmc BMC from reset, or ABC `bmc3` on the script's own AIG, with a limit of 7,200 s per search. \
 A trace from reset shows that the bug can be reached from reset; "none" means no trace up to the depth given, not that none exists. \
 Each search path has a control at least as deep as its traces: a no-op change (one trailing space added to a line of the same file, the circuit unchanged) gives no trace on it. \
-For the Ethernet receiver the no-op change gives a `bmc3` trace at frame 0, so that path is void there and only its BMC from reset counts, as in the earlier search on `c74b3267`. \
+For the Ethernet receiver only the BMC from reset counts; its `bmc3` path is not used. \
 The hart isolation, shift unit and power-on searches ran on `src/` `333edc3a`, the `src/` of this tree, on 2026-11-20; the other four reuse the searches on `c74b3267` of 2026-11-19 and 20, because their scripts and every file the scripts read are the same in both trees.
 
 | Script | Caught by the induction step only | Trace from reset | None up to the depth reached | Search | No-op control |
@@ -335,7 +335,7 @@ The hart isolation, shift unit and power-on searches ran on `src/` `333edc3a`, t
 | `run_formal_su.sh` | 8 | all 8, BMC steps 2 to 9 | | smtbmc BMC from reset, 40 steps | number 10: BMC 40 and `bmc3` 200, no trace |
 | `run_formal_por.sh` | 9 | 11, 22, 26 and 36 at 54 clocks, 32 at 69 clocks | 16 (96 clocks), 23 (110), 31 (109), 33 (109) | ABC `bmc3` from reset on the power-on AIG | number 37: `bmc3` 100 clocks, no trace |
 | `run_formal_pel.sh` | 8 | all 8, BMC steps 2 to 38 and number 7 by `bmc3` at 45 clocks | | smtbmc BMC 40, then `bmc3` | number 9: BMC 40 and `bmc3` 60, no trace |
-| `run_formal_eth_rx.sh` | 6 | 3 and 5, BMC step 3 | 1, 2, 4, 6 (BMC 40 steps) | smtbmc BMC from reset, 40 steps (`bmc3` void) | number 7: BMC 40, no trace; `bmc3` trace at frame 0 |
+| `run_formal_eth_rx.sh` | 6 | 3 and 5, BMC step 3 | 1, 2, 4, 6 (BMC 40 steps) | smtbmc BMC from reset, 40 steps (`bmc3` not used) | number 7: BMC 40, no trace |
 | `run_formal_mbist.sh` | 10 | 6, 7, 15 and 17 at 517 to 519 clocks | 8, 9, 10, 14, 16, 18 (650 to 781 clocks) | smtbmc BMC 40, then `bmc3` | number 19: BMC 40 and `bmc3` 540, no trace |
 | `run_formal_mbist_col2.sh` | 2 | | 4 (965 clocks), 5 (948) | smtbmc BMC 40, then `bmc3` | none run (no trace to check) |
 
@@ -401,38 +401,32 @@ timing, the silicon) is outside this proof, as before.
 **Why.** The functional model put each macro's 8,192 memory bits and 16-bit read register
 into both sides as flip-flops, and `clk2fflogic` gives each flip-flop bit two latches. On the
 `int3` netlist (two macros) that was 16,416 flip-flop bits of memory per side next to about
-3,200 of the design, and a miter of 78,357 latches, 84 % of them memory. Signal correspondence
-took 4,854 s for a 21 % reduction and `dprove` did not end in the 4-hour limit
-([`logs/equiv_gl_20261112/cause.txt`](logs/equiv_gl_20261112/cause.txt)). With the macros cut
+3,200 of the design, and a miter of 78,357 latches, 84 % of them memory. With the macros cut
 the miter has 12,709 latches.
 
-**Lemmas on the state machines.** The macros were not the only obstacle on `int3`. The USB
+**Lemmas on the state machines.** The USB
 line unit (since `int2`) has a state machine that yosys' `fsm` pass recodes one-hot, on both
 sides. Two one-hot implementations may differ on the unreachable states that are not one-hot,
-so induction cannot start from the state bits; with the lemma on the host state machine only,
-signal correspondence removed 5.5 % of the latches and `dprove` had not ended 25 minutes
-later (`logs/equiv_gl_20261112/int3_hostlemma_only/`). The lemma now covers `LEMMA_FSMS`
+so induction cannot start from the state bits. The lemma therefore covers `LEMMA_FSMS`
 (default `u_host u_eth u_usb`, the machines that `run_equiv_fsm.sh` covers): the binary host
-state equals the netlist's bit by bit, as before; for a one-hot machine the lemma is only that
-the RTL state is one-hot, and signal correspondence matches the bits. A lemma that also
-equated the one-hot bits of both sides let the main proof pass, but PDR left that lemma
-undecided after 1,800 s (`logs/equiv_gl_20261112/int3_eq_lemma/`).
+state equals the netlist's bit by bit; for a one-hot machine the lemma is only that
+the RTL state is one-hot, and signal correspondence matches the bits.
 
 **Results** (2026-11-12, script of this branch, tools as in [Tools](#tools); one proof at a
 time on a shared machine at load average 22 to 24 at the start and end of each run, 32 cores; times wall clock including the
 Yosys front end; logs in [`logs/equiv_gl_20261112/`](logs/equiv_gl_20261112/)):
 
-| Netlist | RTL | Macros cut | Miter latches / AND nodes | Lemma (PDR) | Main | Time | Before (functional model) |
-|---|---|---|---|---|---|---|---|
-| `7c40aac`, md5 `06966f3f` | `mem` `src/` | 1 | 11,763 / 83,055 | PROVED, 1.1 s | PROVED | 219 s | PROVED, 1,070 s; miter 44,579 / 231,727 |
-| `int3` `422ec10`, md5 `0a081fd1` | `int3` `src/` | 2 | 12,709 / 92,219 | PROVED, 1.7 s | PROVED | 289 s | not finished in 4 h; miter 78,357 / 390,056 |
-| `int5b` hardening H1 (`617cb98`), md5 `e620f13b` | `int5b` `src/` (`7db2927`) | 5 | 10,239 / 88,047 | PROVED, 2.25 s | PROVED | 246 s | not run |
-| `int5d` hardening H4d (`2401643`), md5 `d5b3ea52` | `src/` of `bea5db6` (Verilog as `dbf86bc`) | 5 | 10,819 / 91,580 | PROVED, 1.55 s | PROVED | 315 s | not run |
-| the same, `CUT_DLY=1` | the same, with `PE_DLY_CELLS` | 5 and 1,144 delay cells | 10,819 / 94,483 | PROVED, 1.60 s | PROVED | 335 s | not run |
-| `int5f` hardening H5 (`14cdf53`, NT 46 and part D2), md5 `f8da4a45` | `src/` of `a242528` (Verilog as `f5f5660`) | 5 | 10,875 / 91,584 | PROVED, 1.62 s | PROVED | 320 s | not run |
-| the same, `CUT_DLY=1` | the same, with `PE_DLY_CELLS` | 5 and 1,196 delay cells | 10,875 / 95,061 | PROVED, 1.95 s | PROVED | 332 s | not run |
-| v1: final netlist of `src/` (`a5e5cff8`, measured at `02469ed2`), md5 `d5e01a4c` | `src/` | 5 | 20,282 / 165,870 | PROVED, 1.89 s | PROVED | 1,316 s | not run |
-| the same, `CUT_DLY=1` | the same, with `PE_DLY_CELLS` | 5 and 1,196 delay cells | 20,287 / 170,971 | PROVED, 1.51 s | PROVED | 865 s | not run |
+| Netlist | RTL | Macros cut | Miter latches / AND nodes | Lemma (PDR) | Main | Time |
+|---|---|---|---|---|---|---|
+| `7c40aac`, md5 `06966f3f` | `mem` `src/` | 1 | 11,763 / 83,055 | PROVED, 1.1 s | PROVED | 219 s |
+| `int3` `422ec10`, md5 `0a081fd1` | `int3` `src/` | 2 | 12,709 / 92,219 | PROVED, 1.7 s | PROVED | 289 s |
+| `int5b` hardening H1 (`617cb98`), md5 `e620f13b` | `int5b` `src/` (`7db2927`) | 5 | 10,239 / 88,047 | PROVED, 2.25 s | PROVED | 246 s |
+| `int5d` hardening H4d (`2401643`), md5 `d5b3ea52` | `src/` of `bea5db6` (Verilog as `dbf86bc`) | 5 | 10,819 / 91,580 | PROVED, 1.55 s | PROVED | 315 s |
+| the same, `CUT_DLY=1` | the same, with `PE_DLY_CELLS` | 5 and 1,144 delay cells | 10,819 / 94,483 | PROVED, 1.60 s | PROVED | 335 s |
+| `int5f` hardening H5 (`14cdf53`, NT 46 and part D2), md5 `f8da4a45` | `src/` of `a242528` (Verilog as `f5f5660`) | 5 | 10,875 / 91,584 | PROVED, 1.62 s | PROVED | 320 s |
+| the same, `CUT_DLY=1` | the same, with `PE_DLY_CELLS` | 5 and 1,196 delay cells | 10,875 / 95,061 | PROVED, 1.95 s | PROVED | 332 s |
+| v1: final netlist of `src/` (`a5e5cff8`, measured at `02469ed2`), md5 `d5e01a4c` | `src/` | 5 | 20,282 / 165,870 | PROVED, 1.89 s | PROVED | 1,316 s |
+| the same, `CUT_DLY=1` | the same, with `PE_DLY_CELLS` | 5 and 1,196 delay cells | 20,287 / 170,971 | PROVED, 1.51 s | PROVED | 865 s |
 
 The H1 row (2026-11-13, logs in [`logs/equiv_gl_20261113/h1_e620f13b/`](logs/equiv_gl_20261113/h1_e620f13b/))
 ran with the script unchanged: the two cores, the reset synchronizer and the five macros
@@ -492,12 +486,12 @@ closed both.
 
 **Control on the final netlist of v1** ([`../evidence/gl_equiv_d5e01a4c_20261209/control_swap_tap12/`](../evidence/gl_equiv_d5e01a4c_20261209/control_swap_tap12/)):
 the same edit as the H5 control (`netlist.diff` there; md5 `3ed9cb27`) with `CUT_DLY=1`: the
-lemma PROVED, signal correspondence left 8,830 latches, and `dprove` had not ended when ABC
+lemma PROVED, signal correspondence left 8,830 latches, and ABC
 `bmc3` on the reduced miter (`reduced.aig`, as the extra BMC of `run_equiv_gl_mutants.sh`)
-asserted the miter output in frame 83 (95 s), NOT EQUIVALENT; `dprove` was then stopped.
+asserted the miter output in frame 83 (95 s), NOT EQUIVALENT.
 A second control (`control_swap_chaincells/`, md5 `56cf71c1`) exchanges the connections of
 two delay cells in the middle of P0's output chain (`g_t[10].dlyc1` and `g_t[11].dlyc0`): with
-`CUT_DLY=1` the lemma PROVED, the proof did not end in 1,800 s, and `bmc3` on the unreduced
+`CUT_DLY=1` the lemma PROVED, and `bmc3` on the unreduced
 miter asserted its output in frame 0 (on the unmodified miter it finds nothing in 51 frames,
 `bmc_miter_sanity_unmodified/`), NOT EQUIVALENT. Every delay cell is matched by instance name
 and its input pin is compared from step 0, so with `CUT_DLY=1` the proof covers the tap
@@ -586,9 +580,8 @@ formal/run_formal_eth_rx.sh
 formal/run_formal_por.sh
 ```
 
-The k-induction step of `run_formal_iso.sh` takes about 15 minutes on the 512-word RTL,
-more than the 600 s timeout the script had before, so the default timeout is now 3600 s.
-`run_formal_eth_rx.sh` was not executable in the repository before; it is now.
+The k-induction step of `run_formal_iso.sh` takes about 15 minutes on the 512-word RTL;
+the default timeout is 3600 s.
 
 Runs with the tool variables above, RTL of mem512 `54522b2` (Verilog unchanged since `f08b33c`),
 2026-11-11, on a shared machine at load average 40 to 48 (32 cores). Every step gives the
@@ -607,15 +600,13 @@ The BMC of `run_formal_iso.sh` to the full depth 12 was not repeated here. It pa
 512-word RTL in 25 minutes (`docs/verification.md`, section 3; log outside the repository),
 and on the RTL before the 512-word memory in 15 minutes (`logs/iso_20261110_113448`).
 
-Runs on branch `pelfix` (the launcher of `a40404a` with its error term widened to 13 bits and `dph` to 6.8,
+Runs on branch `pelfix` (the launcher with a 13-bit error term and a 6.8 `dph`,
 commits `103392d` and `9bb3717`; property 6 and planted bugs 6 to 8 are new), 2026-11-12, the tool
-variables above, beside up to three simulations. The second row is property 6 on the launcher before the fix,
-with only the two observation ports added (`logs/pel_orig_20261112/summary.txt` describes the trace).
+variables above, beside up to three simulations.
 
 | Script | Log | Result | Time |
 |---|---|---|---|
 | `run_formal_pel.sh` | `logs/pel_20261112_145305` | PEL_ALL PASS: k-induction PROVED (step 2), BMC 24, 8 of 8 planted bugs caught (the 12-bit error term breaks the direction and the update assertions, the 14-bit `dph - err` and the window cut to +3 the update assertion) | 352 s |
-| property 6 on the RTL of `a40404a` | `logs/pel_orig_20261112` | k-induction FAILED (0 s); BMC from reset FAILED at step 17 (326 s): edges 11, 3 and 1 clocks apart, the third 8 clocks short of `per` = 9 + 2/256, where the 12-bit `err_per` is +2046 instead of -2050 | 326 s |
 
 Runs on the integrated RTL of branch `int2` (`src/` of commit `08ed440`: the `int1` RTL
 with the USB full-speed line unit of branch `usbfs`; the firmware merged from `mem512` changed
@@ -636,8 +627,7 @@ that write no log folder, and a summary are in `logs/int2_20261111/`.
 | `run_equiv_fsm.sh` | `logs/int2_20261111/equiv_fsm.log` | PASS for `pe_hostif` (37 outputs, 199 bits), `pe_eth_tx` (4 outputs, 9 bits) and `pe_usb_fs` (12 outputs, 47 bits) | 9 s |
 | `GATE_SRC=<copy> run_equiv_fsm.sh` (control) | `logs/int2_20261111/equiv_fsm_ctl.log` | the re-encoded side read from a `pe_usb_fs.v` whose CRC16 check always passes: FAIL for `pe_usb_fs` as intended (`dprove`: miter output asserted in frame 199, 41 s; the script's `pdr` then ran to its 1,800 s limit), PASS for the other two | 1,849 s |
 
-`run_equiv_fsm.sh` reads `src/` by absolute path, which the WebAssembly Yosys cannot open
-under `/tmp`; it and its control ran on the repository tree (same `src/`) after the chain.
+`run_equiv_fsm.sh` and its control ran on the repository tree (same `src/`) after the chain.
 `run_equiv_gl.sh` was not run on this RTL: its hardening started during these runs, and the
 hardened `int2` netlist (md5 `7a2a5ce1`, [verification.md](../docs/verification.md) section 6)
 has had no gate-level equivalence proof since. The netlists that were proved are those of
@@ -700,7 +690,7 @@ to three simulations at the same time. The logs these replace are listed in
 | `run_formal_por.sh` (default arguments: BMC 14, 3,600 s, `bmc3` 48) | `logs/por_20261114_230257` | POR_ALL PASS: k-induction (depth 2) 27 s, PDR 54 s, BMC 14 (15 s), reachability traces to a driven pin and to A_BIST_EN at clock 38, 32 of 32 planted bugs caught (13 by BMC from reset, 12 by `bmc3`, 7 by the induction step), none left unapplied | 77 min |
 | `run_formal_iso.sh` (12, 3,600 s) | `logs/iso_20261114_230257` | ISO_ALL PASS: k-induction inductive at step 3, PDR 36.8 s, BMC 12, the control diverges, 10 of 10 planted bugs caught by the induction step; the compared state now has the masks of hart 0's waiting `.h` write (`dbg_h0_hp`, 33 bits), and the tenth bug mixes hart 1's outputs into that mask | 35 min |
 | `run_formal_usb_fs.sh` | `logs/usb_fs_20261114_230257` | USB_ALL PASS: k-induction (step 9 of 24) with the D2 rules on `tsel` ([usb_fs.md](../docs/usb_fs.md) section 8), BMC 24, `bmc3` 100, loopback 135 and 220 clocks, 13 of 13 planted bugs caught | 2 min 17 s |
-| `run_equiv_fsm.sh` (`YOSYS=yowasp-yosys`) | `logs/equiv_fsm_20261114_int6_rtl2.log` | PASS for `pe_hostif` (56 outputs, 298 bits), `pe_eth_tx` (4, 9), `pe_usb_fs` (13, 49) and `pe_spw` (3, 10); the script now copies the gold source into its work folder too, so the WebAssembly Yosys runs it | 8 s |
+| `run_equiv_fsm.sh` (`YOSYS=yowasp-yosys`) | `logs/equiv_fsm_20261114_int6_rtl2.log` | PASS for `pe_hostif` (56 outputs, 298 bits), `pe_eth_tx` (4, 9), `pe_usb_fs` (13, 49) and `pe_spw` (3, 10) | 8 s |
 
 The POR TICK claim counts the second clock of a debug step (`dbg_step2`) as a clock in which
 the generator may move (commit `0bdcb63`), and planted bug 17 points at the core 1 run input

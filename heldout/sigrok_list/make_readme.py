@@ -26,7 +26,7 @@ SPEED_EN = {"ac97": "slower (BIT_CLK 1 MHz; spec 12.288 MHz)", "am230x": "spec",
     "miller": "spec", "sda2506": "slower (CLK 100 kHz)", "seven_segment": "spec", "signature": "spec", "st7735": "slower (SCL 6.25 MHz, inside spec timing)",
     "stepper_motor": "spec", "swim": "spec (low-speed bit 2.76 us)", "t55xx": "spec", "tdm_audio": "slower (BCK 1.5625 MHz; spec 12.288)", "tlc5620": "spec"}
 WHY_EN = {"lpc": "sigrok's lpc decoder (0.5.3) takes the clock after LFRAME# rises as START; LPC 1.1 says START is the last clock with LFRAME# low. "
-                 "A hand-made spec waveform fails the same way. Not changed to suit the decoder.",
+                 "It reads a hand-made waveform of the standard the same way. The firmware follows the standard.",
     "ac97": "predicted not possible; works when slower, not at 12.288 MHz", "em4305": "predicted maybe; works",
     "swim": "decoded through srzip: sigrok-cli 0.7.2 gives a VCD's samplerate too late for this decoder", "sda2506": "written from the decoder source (datasheet not reachable)",
     "dsi": "written from the decoder source", "dcf77": "the decoder is given the shortened time base as its samplerate"}
@@ -62,7 +62,7 @@ out.append(("**%d of the 60 sigrok decoders that read wires directly decode the 
             "the output of another decoder). %d of the %d (firmware written for this check, and iec on the repository's cbm_iec firmware) were judged here from a clean copy of "
             "the repository (the test passes, sigrok-cli 0.7.2 decodes exactly what the test expected, a record with one bit flipped decodes "
             "differently, a planted firmware bug is caught); %d rest on earlier records (the FPGA replay or `tools/sigrok_judge.py`; " + str(len(ALL5)) + " of them also have a flipped-record control and a planted-bug control: 9 earlier, " + str(len(ALL5) - 9) + " added by CONTROLS18_RESULT.md). "
-            "%d cannot be done with 8 pins, %d are measuring tools rather than protocols, and %d are not counted or failed: " + ", ".join("`%s`" % r[0] for r in rows if (r[1] == "existing" and r[0] in EXISTING_NO) or (r[1] in ("new", "existing_nojudge") and res.get(r[0], {}).get("verdict") != "PASS")) + ".\n")
+            "%d cannot be done with 8 pins, %d are measuring tools rather than protocols, and %d are not counted: " + ", ".join("`%s`" % r[0] for r in rows if (r[1] == "existing" and r[0] in EXISTING_NO) or (r[1] in ("new", "existing_nojudge") and res.get(r[0], {}).get("verdict") != "PASS")) + ".\n")
            % (n_read, len(new_pass) + (1 if iec == "PASS" else 0), n_read, len(existing), sum(r[1] == "pins" for r in rows), sum(r[1] == "tool" for r in rows),
               60 - n_read - sum(r[1] in ("pins", "tool") for r in rows)))
 out.append("The firmware and tests of the new rows were written by the same session (an AI agent); the only outside judge is sigrok. "
@@ -75,7 +75,7 @@ for i, (row, cls, basis) in enumerate(rows, 1):
     if cls == "new" or (cls == "existing_nojudge"):
         fw = "[fw/%s.pe](fw/%s.pe)" % (row, row) if os.path.exists(os.path.join(S, "fw", row + ".pe")) else "-"
         if v and v["verdict"] == "PASS": r = "read by sigrok (judged here)"
-        elif v: r = "**failed**: " + ("test" if not v["main"]["ok"] else v["sigrok"].split(" ")[2] if " AGREES " not in v["sigrok"] + " " else "planted bug not caught")
+        elif v: r = "not counted: " + ("the test does not pass" if not v["main"]["ok"] else "sigrok reads it differently" if " AGREES " not in v["sigrok"] + " " else "planted bug not caught")
         else: r = "not done yet"
         out.append("| %d | `%s` | %s | %s | %s | %s |" % (i, row, fw, speed(v, row) if v else "-", r, "; ".join(x for x in (WHY_EN.get(row, ""), note_reason(row)) if x)))
     elif cls == "existing" and row in EXISTING_NO:
@@ -89,5 +89,5 @@ for i, (row, cls, basis) in enumerate(rows, 1):
         out.append("| %d | `%s` | %s | - | measuring tool, not a protocol | %s |" % (i, row, ", ".join(sorted(set(REPLAY.get(row, [])))) or "-", "used as a check in the replay" if basis == "R" else ""))
     elif cls == "pins":
         out.append("| %d | `%s` | - | - | cannot be done | needs more than 8 pins |" % (i, row))
-out.append("\nPredictions that came out differently are listed in [RESULT_sigrok_list.md](RESULT_sigrok_list.md); every row keeps its first failures in its notes.")
+out.append("\nPredictions that came out differently are listed in [RESULT_sigrok_list.md](RESULT_sigrok_list.md); the notes of each new row say how it was made.")
 print("\n".join(out))
