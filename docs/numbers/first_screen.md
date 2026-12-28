@@ -17,7 +17,7 @@ States:
 | ledger mention (derived) | 66 |
 | marked | 62 |
 | not generated: ledger `in_repo` | 2 |
-| not generated: no ledger entry | 782 |
+| not generated: no ledger entry | 784 |
 
 | Where | Number | State | Ledger entry | Context |
 |---|---|---|---|---|
@@ -193,7 +193,8 @@ States:
 | `docs/overview.md:111` | 1,473 | not generated: no ledger entry |  | very run of this tree passes: 239 runs, 1,473 tests, 1,435 pass, none fail, |
 | `docs/overview.md:111` | 1,435 | not generated: no ledger entry |  | his tree passes: 239 runs, 1,473 tests, 1,435 pass, none fail, 38 skipped,  |
 | `docs/overview.md:111` | 38 | not generated: no ledger entry |  | ns, 1,473 tests, 1,435 pass, none fail, 38 skipped, on commit `e2efae78` |
-| `docs/overview.md:111` | 73 | not generated: no ledger entry |  |  skipped, on commit `e2efae78`, and the 73 frozen tests of the fourth bl |
+| `docs/overview.md:111` | 73 | not generated: no ledger entry |  |  skipped, on commit `e2efae78`, and the 73 frozen tests of the second dr |
+| `docs/overview.md:111` | 4 | not generated: no ledger entry |  |  frozen tests of the second draw (round 4 in the records) in its six mo |
 | `docs/overview.md:111` | 73 | not generated: no ledger entry |  | x modules, run again by the blind rule (73 pass) ([evidence] (../evidence |
 | `docs/overview.md:111` | 238 | not generated: no ledger entry |  | e/regression_r6_8c316b21_20261225); the 238 runs of the `test_all` plan a |
 | `docs/overview.md:112` | 77 | marked | `sub_formal_mutants` |  / on the RTL in `src/`, eight scripts, 77 of 77 planted bugs caught in  |
@@ -269,8 +270,9 @@ States:
 | `docs/overview.md:124` | 183 | marked | `fw_files` | / Firmware / 183 files: 169 hand-written, 14 g |
 | `docs/overview.md:124` | 169 | marked | `fw_hand_written` | / Firmware / 183 files: 169 hand-written, 14 generated fr |
 | `docs/overview.md:124` | 14 | marked | `fw_generated` | Firmware / 183 files: 169 hand-written, 14 generated from tables; the la |
-| `docs/overview.md:124` | 833 | marked | `fw_largest_words` | generated from tables; the largest uses 833 words / / Fastest in firmware |
-| `docs/overview.md:125` | 3.125 | not generated: no ledger entry |  | stest in firmware / In simulation: UART 3.125 Mbaud full duplex (on the FPG |
+| `docs/overview.md:124` | 833 | marked | `fw_largest_words` | generated from tables; the largest uses 833 words (a small web server for |
+| `docs/overview.md:124` | 886 | not generated: no ledger entry |  | r a board run, outside this folder, has 886) / / Fastest in firmware / Wi |
+| `docs/overview.md:125` | 3.125 | not generated: no ledger entry |  | the Protocol Block, in simulation: UART 3.125 Mbaud full duplex (on the FPG |
 | `docs/overview.md:125` | 3.125 | not generated: no ledger entry |  | (on the FPGA board as well), SPI master 3.125 MHz, I2C target 1 MHz (with c |
 | `docs/overview.md:125` | 1 | not generated: no ledger entry |  | well), SPI master 3.125 MHz, I2C target 1 MHz (with clock stretching) / |
 | `docs/submission.md:9` | 183 | marked | `fw_files` | , I2C, CAN, USB, SWD and many more from 183 firmware files. - **Four smal |

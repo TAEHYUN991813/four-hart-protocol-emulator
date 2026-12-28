@@ -119,7 +119,7 @@ code{font:.93em "DejaVu Sans Mono",Menlo,Consolas,monospace}
 
 @media(max-width:1000px){.top nav{display:none}.hero .in{grid-template-columns:minmax(0,1fr);gap:30px;padding-top:32px;padding-bottom:36px}.three{gap:28px}.brief .three>div+div{padding-left:28px}}
 @media(max-width:760px){
-.waves .card,.die .card{display:block;overflow-x:auto}.waves img,.die img{width:700px}.phone{display:inline}
+.waves .card,.die .card,.slide{display:block;overflow-x:auto}.waves img,.die img,.slide img{width:700px}.phone{display:inline}
 #video{scroll-margin-top:20px}
 .side{grid-template-columns:minmax(0,1fr)}
 body{font-size:16.5px}.lead{font-size:17px;margin:14px 0 18px}
@@ -251,7 +251,7 @@ th,td{padding-right:12px}
 <div class="part side">
 <h3>What the answer is good for</h3>
 <p>The chip can use what it found. One program searches first and then puts the change of its reply in the middle of the range. Over the same wires, a program that waits for the clock edge was wrong from 2.25 MHz on. The one that measured first was right up to 5.5 MHz, the fastest clock that we tried, and nobody told it anything about the wires. Two other ways, which answer half a bit early, were also right, up to 3.0 and 4.5 MHz. (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_selftune_c16c4d8b_20261226/README.md">record</a>)</p>
-<div class="card"><img src="assets/reply_aim_en.png" width="987" height="393" alt="Two replies under a fast host clock. The program that waits for the fall of the clock changes its reply after its reaction time and the delay of the wires. This comes after the host has read, so the host reads the old bit. The program that measured first changes its reply in the middle of the window and is read right."></div>
+<div class="card slide"><img src="assets/reply_aim_en.png" width="987" height="393" alt="Two replies under a fast host clock. The program that waits for the fall of the clock changes its reply after its reaction time and the delay of the wires. This comes after the host has read, so the host reads the old bit. The program that measured first changes its reply in the middle of the window and is read right."></div>
 </div>
 </div></section>
 
@@ -348,7 +348,7 @@ txbit:  twait             <i>; wait for the bit's end</i>
 <p>Both draws used our own list, so we asked in two more ways. sigrok, an open program that reads recorded signals, has 60 decoders that read wires directly. We took all of them, and 48 read what the chip sends (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/heldout/sigrok_list/README.md">all 60</a>).</p>
 <p>The third time came twelve protocols that did not exist when the circuit was frozen. A public random number put their features together, and AI agents that had not seen the chip wrote them down. All 12 pass every test that was fixed before the firmware was written. On the FPGA, 121 of their 130 tests were played with recorded inputs, and all gave the outputs of the simulation (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/heldout/invented/README.md">all twelve</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_invented_8ead8296_20261227/README.md">FPGA</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_fast_second_8ead8296_20261227/README.md">six more</a>). Eight of them also ran over real wires. Other agents, who had not seen the programs of the chip, wrote the other side for a microcontroller. In 4,000 exchanges nothing was wrong (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/board/README.md#protocols-that-did-not-exist-on-real-wires">record</a>).</p>
 <p>The bits of these twelve last 800 ns or longer. Five more, with bits or clocks of 120 to 340 ns, are too fast for a hart alone; each of their programs sets up a Protocol Block. All five pass as well (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/heldout/invented_fast/README.md">the five</a>).</p>
-<figure class="wide"><div class="card"><img src="assets/wave_inv_cd_en.png" width="1026" height="369" alt="Clock and data of a made-up protocol over two bytes. A parity bit follows each byte."></div>
+<figure class="wide"><div class="card slide"><img src="assets/wave_inv_cd_en.png" width="1026" height="369" alt="Clock and data of a made-up protocol over two bytes. A parity bit follows each byte."></div>
 <figcaption>One of the twelve, called inv_cd. The agent that wrote it down wants DATA to be read at each fall of CLK, and a parity bit after every byte. Another agent wrote the program from that text, 191 instructions. This is what the chip sends in the simulation. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/heldout/invented/inv_cd/spec.md">The text</a></span> <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/heldout/invented/inv_cd/inv_cd.pe">The program</a></span></figcaption></figure>
 </div>
 </div></section>

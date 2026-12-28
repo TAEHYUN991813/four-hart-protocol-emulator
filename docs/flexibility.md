@@ -131,7 +131,7 @@ The tests were committed after the draw and before the firmware of each protocol
 <details>
 <summary>How it was drawn, and on which RTL</summary>
 
-**Status: the third and the fourth blind rounds are drawn and done** (the results of the fourth are in the next section). \
+**Status: both draws, rounds 3 and 4 in the records, are done** (the results of round 4 are in the next section). \
 The first two, on 2026-11-30, tried the method on six tasks that a person had chosen; they are not counted, and their records are not in this repository. \
 The RTL was frozen under the tag `rtl-freeze-v1` (`heldout/freeze_record_v1.json`; the tag was made on 2026-12-10). \
 `heldout/commitment_v4.json` (SHA-256 `8141a502e53686317e45ffad90332f9012df31d077c86774bdd34e9584dc27ef`, with an OpenTimestamps proof in `heldout/commitment_v4.json.ots`, submitted to four calendars on 2026-12-10T04:22Z) fixes k = 8 of the 28 candidates of `heldout/candidates.tsv`, drawn from drand (default chain) round 6723326, published at 2026-12-13T03:00Z; it was made before any value of that round existed, so it let no one choose the outcome. \
@@ -254,7 +254,7 @@ The procedure below removes that choice.
 Everything under `src/` and `macro/` is frozen, and so are the keys of `info.yaml` that choose what is built. \
 Firmware, tests, tools and documents may change. \
 The submitted RTL is v4, the `src/` tree `8c316b21`, unchanged since commit `9cae4381` of 2026-12-22. \
-So it was not adapted to the second draw (2026-12-23) or to the twelve protocols of the fifth round and the five of the sixth. \
+So it was not adapted to the second draw (2026-12-23) or to the twelve invented protocols and the five faster ones. \
 The first draw (2026-12-13) ran on v1; what v2 to v4 added is in [revisions.md](revisions.md#the-steps).
 
 <details>
@@ -348,7 +348,7 @@ The list was in the repository while that work was done, so whoever designed tho
 None of the changes was made for a candidate of the list, but that cannot be shown from the history, and a draw from this list therefore tests less than a draw from a list the RTL never saw. \
 A second list, sealed after the freeze and from a source the author does not choose, would answer this. \
 The fourth round did not have one: it drew from the 20 rows of this list that the third had left. \
-Two later steps answer a part of it: sigrok's decoders, taken whole, and the fifth round, whose protocols did not exist (both at the top of this page).
+Two later steps answer a part of it: sigrok's decoders, taken whole, and the invented protocols, which did not exist (both at the top of this page).
 
 **The commitment, before the freeze.** It fixes the list's hash, the number of picks `k`, the draw rule (the hash of `tools/heldout.py`), the beacon and the draw time:
 
@@ -485,11 +485,11 @@ The competition deadline is 2027-01-18; steps 4 to 7 need several days of work, 
   A draw from it is no harder than the list; the rules for what was let in and left out are written above, so a reader can judge it.
 - The RTL changed after the list was written, and before it was frozen. \
   None of the changes was made for a protocol of the list, but the history cannot show that (section 2). \
-  Two later steps answer a part of this: the sigrok list, taken whole, and the fifth round, whose protocols did not exist.
+  Two later steps answer a part of this: the sigrok list, taken whole, and the invented protocols, which did not exist.
 - Git times prove nothing alone; the public push and any public timestamp are the anchors.
 - The firmware was written with AI assistance like the rest of the repository (`docs/ai-use.md`); the times are those of the AI sessions.
 - Running the picks on the FPGA boards is optional and is reported per pick. \
-  Five of the 14 were run against a microcontroller over wires: M-Bus, SeaTalk 1, DS1302, HDQ and the PlayStation pad passed; the other nine met no real device ([the drawn protocols over wires](#the-drawn-protocols-over-wires)).
+  Five of the 14 were run against a microcontroller over wires: M-Bus, SeaTalk 1, DS1302, HDQ and the PlayStation pad passed; of the other nine, `tcp_echo` met the TCP/IP of a PC in a changed version, and eight met no real device ([the drawn protocols over wires](#the-drawn-protocols-over-wires)).
 
 ## Rehearsal (2026-11-20)
 

@@ -20,10 +20,11 @@ What was checked on this version:
 
 What shows flexibility:
 
-- **Protocols that we did not choose.** Twice the circuit was frozen first, and then a public source of random numbers (drand) picked protocols from our list of 28 candidates: 8, and later 6 more. \
+- **Protocols that we did not choose.** The circuit was frozen first, and then a public source of random numbers (drand) twice picked protocols from our list of 28 candidates: 8, and later 6 more. \
   All 14 run in simulation as firmware, without a change to the circuit, and their tests also pass on the submitted version. ([rules and every result](flexibility.md)).
 - **A list that is not ours.** Of the 60 decoders of sigrok that read wires directly, 48 read what the chip sends ([all 60](../heldout/sigrok_list/README.md)). \
-  A public lottery put together twelve protocols that did not exist when the circuit was frozen, and AI agents that had not seen the chip wrote them down: with firmware alone, all 12 pass all their tests, and eight also worked with a microcontroller over real wires ([all twelve](../heldout/invented/README.md)).
+  A public lottery put together twelve protocols that did not exist when the circuit was frozen, and AI agents that had not seen the chip wrote them down: with firmware alone, all 12 pass all their tests, and eight also worked with a microcontroller over real wires ([all twelve](../heldout/invented/README.md)). \
+  [Five faster ones](../heldout/invented_fast/README.md) from a later draw pass all their tests too.
 
 ## 2. How is this different from the RP2040 PIO or TI's PRU?
 
@@ -32,8 +33,8 @@ What shows flexibility:
 What this chip has and PIO has not:
 
 - Each hart, one of four small processors, has its own turn every 40 ns, whatever the others run. \
-  Only what they share, such as the common memory, can make it wait. \
-  That is proved for every program ([verification.md](verification.md), C1).
+  Only where two of them use something shared, such as the common memory, one may have to wait. \
+  That is proved for every program ([verification.md](verification.md), claim C1).
 - Waits have a timeout, and a timer stops on a match, which measures a pulse.
 - A period timer without drift (`twait`) sets a flag when the firmware was late. \
   Such a flag is not new: PTARM and FlexPRET raise an exception ([novelty.md](novelty.md#time-predictable-processors)).
@@ -77,7 +78,7 @@ Limits:
 
 ## 4. How many protocols ran in hardware, and can the results be reproduced?
 
-**The submitted version met outside controllers on SPI, I2C and CAN, and 21 of its 99 protocol pages ran against another device; 90 were replayed in the FPGA with recorded inputs.**
+**Of the 99 protocol pages, 21 ran on the submitted version in an FPGA against another device, over wires or inside the same Zynq chip; 90 were replayed in the FPGA with recorded inputs.**
 
 - **Controllers that are not ours, built into the Zynq device as fixed circuits.** The [SPI](../evidence/board_ps_spi_v2_27f8cb46_20261225/summary.md), [I2C](../evidence/board_ps_i2c_v2_add1_27f8cb46_20261225/summary.md) and [CAN](../evidence/board_ps_can_v2_27f8cb46_20261225/summary.md) controllers of the Zynq device that holds the FPGA, each run by the vendor's driver. \
   No wire leaves the device.
@@ -179,7 +180,7 @@ The checks that exist are planted bugs that every test and proof must catch, for
 ## 10. Why two cores of two harts, and not four threads in one barrel?
 
 **Because the fastest rates here are set by instructions per bit.** Two harts that take turns get one instruction every 40 ns each. \
-Four in one barrel would get one every 80 ns, and by our estimate the fastest firmware here (SPI at 3.125 MHz, UART at 3.125 Mbaud in both directions, CAN at 333.3 kbit/s both ways) would run at about half its speed. \
+Four in one barrel would get one every 80 ns, and by our estimate the fastest programs here that make each bit themselves (SPI at 3.125 MHz, UART at 3.125 Mbaud in both directions, CAN at 333.3 kbit/s both ways) would run at about half its speed. \
 So the chip has two such cores, each with its own program memory, shared memory and host queues ([int5.md](../evidence/docs_record_20261211/int5.md)).
 
 - **Two harts make a pair:** I2C controller and target, SWD host and target, or a bridge from I2C to UART. \
