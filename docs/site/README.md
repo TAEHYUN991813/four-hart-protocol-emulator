@@ -1,6 +1,6 @@
 # The project page
 
-[Open it](https://taehyun991813.github.io/four-hart-protocol-emulator/). The page, [index.html](index.html), says in pictures what the chip does, what was tested and what is not shown yet, and links each number to its record in this repository. It is one HTML file with its pictures and the evidence video in [`assets/`](assets); nothing is loaded from other sites.
+[Open it](https://taehyun991813.github.io/four-hart-protocol-emulator/). The page, [index.html](index.html), says in pictures what the chip does and what was tested, and links each number to its record in this repository. It is one HTML file with its pictures and the evidence video in [`assets/`](assets); nothing is loaded from other sites.
 
 The workflow [`site`](../../.github/workflows/site.yaml) puts it on GitHub Pages with [`tools/make_site.sh`](../../tools/make_site.sh), together with the browser demo of [`docs/demo`](../demo) and the 3D view of the layout.
 

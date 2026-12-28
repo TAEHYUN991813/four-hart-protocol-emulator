@@ -1,17 +1,17 @@
 # Board runs, with figures
 
 Here the chip runs in an FPGA at its 50 MHz, joined to hardware that was not made for it. \
-First come the runs of the submitted circuit in which the chip finds the timing of the device at the other end; the setups and screens of earlier versions follow.
+First come the runs of the submitted circuit in which the chip finds the timing of the device at the other end, then those in which the two exchange data. The setups and screens of earlier versions are at the end.
 
 | Run | The other side | What came out |
 |---|---|---|
-| [The host hides its timing, the chip finds it](#known-answer-the-host-hides-its-timing-the-chip-finds-it) | an STM32G474 microcontroller as SPI host; it draws its timing at random and seals it before each search | 10,000 sealed trials: every true seal fits the chip's answer, and every false one was noticed |
+| [The host hides its timing, the chip finds it](#known-answer-the-host-hides-its-timing-the-chip-finds-it) | an STM32G474 microcontroller as SPI host; it draws its timing at random and prints a hash of it, the seal, before each search | 10,000 sealed trials: every true seal fits the chip's answer, and every false one was noticed |
 | [The same search on I2C](#the-same-search-on-i2c) | the I2C controller built into a Zynq chip, run by its maker's driver | 7,200 searches at 72 clock speeds; the early end was each time within one step (20 ns) of what the host found by itself |
 | [Another I2C host, over real wires](#another-i2c-host-over-real-wires) | the I2C controller of the STM32G474 | 2,880 searches: 2,863 within one step of the host's own sweep, the other 17 within two |
 | [CAN, where the other side needs no program](#on-can-the-other-side-needs-no-program) | the CAN controller built into the Zynq chip, run by its maker's driver | 7,200 searches, each within 56 ns of the read moment set in the controller |
 | [An SD card, with no program of ours on the host](#an-sd-card-with-no-program-of-ours-on-the-host) | an STM32G474 running Zephyr's SD driver, FAT and file shell, unchanged | from the blocks that the driver read again, at 0.664, 1.328 and 2.656 MHz: both ends within 1 clock (20 ns) of those found with our own host program; every byte of the files right |
 | [A debugger that fails, and works after the chip has searched](#a-debugger-that-fails-and-works-after-the-chip-has-searched) | ARM's probe firmware on the STM32G474 and OpenOCD on the PC, both unchanged, over JTAG | at 1.70 MHz 0 of 100 starts right with our ordinary program, 100 of 100 after a search |
-| [A debugger, with no program of ours behind it](#a-debugger-with-no-program-of-ours-behind-it) | ARM's probe firmware on the STM32G474 and OpenOCD on the PC, both unchanged | 300 searches at 3 clock speeds: both ends within 59 ns of the moments that the probe's own timers measured |
+| [A debugger, with no program of ours behind it](#a-debugger-with-no-program-of-ours-behind-it) | ARM's probe firmware on the STM32G474 and OpenOCD on the PC, both unchanged | 300 searches at 3 clock speeds: both ends within 59 ns of the moments that the probe's own timers measured (within 35 ns by the chip's own numbers, in the table there) |
 | [A device that sets its reply to its host](../../evidence/board_selftune_c16c4d8b_20261226/README.md) | the SPI unit of the STM32G474; during the search our program there sends back what it read | the program that waits for the falling clock edge was right at 1.125 MHz, not always right at 2.25 MHz and wrong at 3.0 and 4.5 MHz; the one that measured its host first was right at 1.125, 2.25, 3.0, 4.5, 5.0 and 5.5 MHz, 202,000 reads each at 1.125, 2.25 and 3.0 MHz and 2,000 at the others |
 | [The same host, reading at the other clock edge](#the-same-host-reading-at-the-other-clock-edge) | the SPI unit of the STM32G474, set to read at the rising or at the falling clock edge | wrong reads, searching first: none of 1,236,000; with the fixed setting of the run above: none of 12,000 at the rising edge, all 12,000 at the falling edge |
 | [When a UART receiver reads a bit](#when-a-uart-receiver-reads-a-bit) | the UART of the STM32G474, and the FT4232H USB serial converter of the FPGA board | STM32G474: 320 reads, an early and a late end of each, all within 40 ns of its manual's place; FT4232H, whose data sheet does not say: sample 5 of 10 in a bit decides |
@@ -24,8 +24,9 @@ First come the runs of the submitted circuit in which the chip finds the timing 
 | [Finished parts of the FPGA board](#finished-parts-of-the-fpga-board) | an FTDI FT4232H USB serial converter and the PC's driver; an M24C08 EEPROM, an INA226 power monitor, a TCA6416A port expander and a TCA9548A I2C switch, read also by Linux | UART: PASS; I2C: PASS |
 | [A web page for Chrome](#a-web-page-for-chrome) | the network stack of Linux, ping, curl and Chrome on the PC, all unchanged, over the FPGA board's USB serial converter | PASS: 47,400 page requests of curl and 2,180 pings, none answered wrong; Chrome showed the page |
 | [A PC over an Ethernet cable](#a-pc-over-an-ethernet-cable) | the TCP/IP of Linux and a USB network card, unchanged | 1,000 of 1,000 pings and 200 of 200 UDP packets answered; 300 of 300 TCP connections right, and 50 of 50 with 5 % of the frames dropped |
+| [USB at 12 Mbit/s](../../evidence/board_usb_kd240_f5010159_20261228/summary.md) (the record) | the USB host of a Linux PC, unchanged | found in 3 of 3 runs; 6,003 reports read, none lost |
 | [The submitted version, seen in Vivado](#the-submitted-version-seen-in-vivado) | the SPI controller built into the Zynq chip, for the second screen | the circuit inside the FPGA with its timing, and the moment at which the edge launcher has learned a clock |
-| [Setups and screens of earlier versions](#setups-and-screens-of-earlier-versions) | a PC over USB, a KD240 board over CAN, a PC network card over 10BASE-T, an STM32 over SWD and SPI | pictures of the wiring, and of the signals as the FPGA saw them |
+| [Setups and screens of earlier versions](#setups-and-screens-of-earlier-versions) | a PC over low-speed USB, a KD240 board over CAN, a PC network card over 10BASE-T, an STM32 over SWD and SPI | pictures of the wiring, and of the signals as the FPGA saw them |
 
 The other board runs are in [section 9 of verification.md](../verification.md#9-fpga-boards), and the wiring of the bench is in [wiring.md](wiring.md).
 
@@ -44,9 +45,9 @@ The PC learns the hidden values only after it has the chip's answer.*
 
 *All 10,000 trials: the hidden value against the chip's answer, for the read instant (left) and the bit length (right).*
 
-On the submitted RTL (v4, bit `c16c4d8b`, an FPGA emulation on the ZCU104, the wiring of the K3b runs), an STM32G474 running our own firmware is the SPI host. \
+On the submitted circuit in an FPGA (a ZCU104 board, FPGA image `c16c4d8b`, [wiring](wiring.md)), an STM32G474 running our own firmware is the SPI host. \
 For each trial it draws two values at random: the length of one bit (889 to 1778 ns) and the instant at which it reads MISO. \
-It prints a SHA-256 seal of them first. \
+It prints a SHA-256 hash of them first, the seal. \
 The chip then searches for the earliest and the latest moment at which its reply may change and still be read right; we call the range between them the window. \
 It is not told either value. \
 The PC writes down its estimate from the chip's two ends, and only after that is the seal opened. \
@@ -77,7 +78,7 @@ What this does not show:
   A second sealed run then hid settings only inside that window, where an ordinary SPI host reads, in 5,000 trials (343 false seals). \
   The chip's map matched the host's map in every trial. \
   Its early end stayed within 50 ns of the line for every true seal (slope 1.00323), and from the early end, once the length of the bit is known, the read moment came out within 30.5 ns (mean absolute error 6.1 ns). \
-  The late end came up to 85 ns late (25 ns on average, a value of the independent recount), within the registered limit of 90 ns. \
+  The late end came up to 85 ns late (25 ns on average with the sign, a value of the independent recount; the 26 ns of the first page is the average size), within the registered limit of 90 ns. \
   All 4,657 trials with true numbers met it. \
   The limit of 90 ns was set after 260 trial runs, before the time stamp. \
   Every false seal was rejected. \
@@ -160,7 +161,7 @@ The chip's firmware is the same but for the two pin numbers.
 - **Another host, another window:** the Zynq's controller reads SDA once while SCL is high, and nothing else matters. \
   This one reports a bus error and spoils the byte when SDA changes while SCL is high, except in the last 0.26 to 0.28 us before the fall. \
   So here the early end does not tell when the bit is read; it tells how early this host allows a change. \
-  Over real wires the chip found the moment of the read on SPI only.
+  Of the two I2C hosts only the Zynq's shows the moment of its read, and that bus stayed inside the device.
 - **Where the prediction comes from:** two short measurements showed how this host behaves. \
   Then the settings, the predicted ends and the judge were time-stamped, and the run was made once.
 - **Can it fail?** In 20 searches the host spoiled some of the values it wrote back, and the upper end moved to the place that this gives, each time. \
@@ -213,7 +214,7 @@ On 2026-12-26 the chip, in an FPGA, played an SD card with a FAT volume and two 
 The host was an STM32G474 with Zephyr v4.5.1: its SD driver, its FAT file system and its file shell, not one line changed. \
 The PC typed the shell's commands. \
 The card sent some blocks with every change of its reply moved by a trial offset, and watched which blocks were asked for again. \
-In the rows `truth` our own host program ran over the same wires instead and sent back what it read; that gives the range to compare with.
+In the comparison runs (`truth` in the record) our own host program ran over the same wires instead and sent back what it read; that gives the range to compare with.
 
 | SPI clock | Range found by the card | Range found with our host program | Blocks of the search | Blocks after it, read again | Verdict |
 |---|---|---|---|---|---|
@@ -237,7 +238,7 @@ The card can be mounted at 2.656 MHz because its ordinary answers come after the
 The host has to switch the check sums on (CMD59) and repeat a wrong block. \
 The card was read only. \
 The chip is the submitted design in an FPGA. \
-The rows, the rules and the files were time-stamped before the run.
+The list of runs, the rules and the files were time-stamped before the run.
 
 Tuning, on the host's side, the moment at which a host reads a card is known (TI's application report SPRACT9; a thread of the Parallax forums). \
 We did not find an example of a device that finds it. \
@@ -439,7 +440,7 @@ The rows with a full bus therefore run a changed copy of it ([how](../can.md#a-n
 The chip did not change.
 
 **What these wires cannot do.** The speeds of the SPI device are those that had worked before this run. \
-At 2.25 MHz the microcontroller read the answers of the program one bit late; in simulation its limit is 2.27 MHz. \
+At 2.25 MHz the microcontroller read the answers of the program one bit late; in simulation the limit of this program, which waits for the clock edge, is 2.27 MHz. \
 At 4.5 MHz the Protocol Block was right in only two of the four clock modes; an earlier version of it, with direct wires instead of 220 Ohm in each line, was right at 9 MHz in mode 3 ([record](../pblock.md)). \
 The three pins of our FPGA that we measured are also weak: they raise a line to about 1.4 V only, and a pull-up resistor has to do the rest ([measurement](../../evidence/board_pin_drive_c16c4d8b_20261226/summary.md)). \
 Two lines have one, so the chip can drive only these two, and an SPI controller drives three. \
@@ -555,7 +556,7 @@ Seven more tests cannot be played this way: the replayer changes its outputs onc
 ## Finished parts of the FPGA board
 
 The FPGA board carries parts that we did not make and cannot program. \
-The submitted circuit (`src/` 8c316b21) ran at 50 MHz, in two bits, one for each test:
+The submitted circuit (`src/` 8c316b21) ran at 50 MHz, in two FPGA images, one for each test:
 
 | Part | What the chip did | What judged it | Result |
 |---|---|---|---|
@@ -602,18 +603,20 @@ The pin that the page sets does not leave the FPGA in this build.
 ## A PC over an Ethernet cable
 
 A cable joins the chip to the USB network card of a Linux PC. \
-Nothing in the card or in the TCP/IP of Linux was made for this chip. \
-The Protocol Block sends and receives the frames at 10 Mbit/s; a program on the other hart answers.
+Nothing in the card or in the TCP/IP of Linux was made for this chip; a small program of ours carries the frames between the two. \
+The Protocol Block sends and receives the frames at 10 Mbit/s. \
+Two programs, loaded one after the other, answer: one ping, ARP and UDP, the other TCP. The second has no ARP, so for it the PC was told the chip's address.
 
 | The PC | What came back |
 |---|---|
 | pings the chip 1,000 times | 1,000 answers |
 | sends 200 UDP packets of 1 to 60 bytes | the same 200 packets |
 | opens 300 TCP connections, one after the other, and sends 1 to 4,096 random bytes in each | the same bytes, 300 times |
-| opens 50 more while a small program of ours drops 5 % of the frames in each direction | the same bytes, 50 times; both sides sent the lost ones again |
+| opens 50 more while that small program drops 5 % of the frames in each direction | the same bytes, 50 times; both sides sent the lost ones again |
 | does not read for 3 seconds, 10 times | the chip waited each time and sent no more than the PC had room for |
 
-Four more programs, each with a mistake put in on purpose, were all noticed ([record](../../evidence/board_kd240_tcp_8d3493e8_20261228/summary.md)).
+Four more programs had a mistake put in on purpose. \
+With two of them no connection worked; the other two brought back every byte, and our rules for the PC's room and for the waiting times noticed them ([record](../../evidence/board_kd240_tcp_8d3493e8_20261228/summary.md)).
 
 <table>
 <tr><th width="50%">In the FPGA (Vivado)</th><th width="50%">On the PC (Wireshark)</th></tr>
@@ -627,6 +630,7 @@ The rows below the signals in Vivado were added by [a script](src/make_eth_wave.
 Wireshark shows recordings of the run; the names PC and chip come from its list of names.
 
 The chip holds one frame at a time. \
+The PC sends the first data right behind its ACK, so in 279 of the 300 connections it had to send them again, 0.2 seconds later. \
 In the last picture the PC sent its FIN right behind another frame, so it sent it again 0.2 seconds later; the black row is that.
 
 **The wires:**
@@ -680,7 +684,7 @@ These recordings are for looking; the runs that count have rules fixed before th
 | ![Vivado recording of the UART lines to and from the chip, with the bytes that sigrok reads: the chip returns each byte it gets](vivado_v4_uart.png) | **UART**, 1 Mbaud: the microcontroller sends bytes, and the chip sends each one back. | [`uart.vcd`](../../evidence/board_recordings_c16c4d8b_20261227/uart.vcd) | [run](../../evidence/board_g474_units_c16c4d8b_20261226) |
 | ![Vivado recording of I2C clock and data, with the address and the bytes that sigrok reads](vivado_v4_i2c.png) | **I2C**, 417 kHz: the microcontroller reads from the chip. | [`i2c.vcd`](../../evidence/board_recordings_c16c4d8b_20261227/i2c.vcd) | [run](../../evidence/board_g474_units_c16c4d8b_20261226) |
 | ![Vivado recording of an SPI transfer: the chip's data change 120 ns after the falling clock edge, just after the rising edge at which the microcontroller reads](vivado_v4_spi_fall.png) | **SPI**, 4.5 MHz, **before the search**: the chip waits for each falling clock edge and answers 120 ns after it.<br>`BF 9E 1F 7E` should come back.<br>When the clock rises, and the microcontroller reads, the wire shows `1F CE 1F 3E`.<br>All 5 replies in the recording are wrong. | [`spi_fall.vcd`](../../evidence/board_recordings_c16c4d8b_20261227/spi_fall.vcd) | [run](../../evidence/board_selftune_c16c4d8b_20261226) |
-| ![Vivado recording of the same SPI transfer after the search: the chip's data change 60 ns before the falling clock edge, and the microcontroller reads them right](vivado_v4_spi_tuned.png) | **After the search** the chip knows when it is read, and its data change 60 ns before that edge.<br>`C9 F6 F1 1C` comes back as it was written, and so do the other 4 replies. | [`spi_tuned.vcd`](../../evidence/board_recordings_c16c4d8b_20261227/spi_tuned.vcd) | [run](../../evidence/board_selftune_c16c4d8b_20261226) |
+| ![Vivado recording of the same SPI transfer after the search: the chip's data change 60 ns before the falling clock edge, and the microcontroller reads them right](vivado_v4_spi_tuned.png) | **After the search** the chip knows when it is read, and its data change 60 ns before the clock falls, long before the microcontroller reads at the next rise.<br>`C9 F6 F1 1C` comes back as it was written, and so do the other 4 replies. | [`spi_tuned.vcd`](../../evidence/board_recordings_c16c4d8b_20261227/spi_tuned.vcd) | [run](../../evidence/board_selftune_c16c4d8b_20261226) |
 | ![Vivado recording of an SD card read over SPI: the first bytes of the block that the chip sends, which spell HELLO](vivado_v4_sd.png) | **SD card**: the microcontroller's driver asks for block 65, and the chip answers as the card: `HELLO`. | [`sd.vcd`](../../evidence/board_recordings_c16c4d8b_20261227/sd.vcd) | [run](../../evidence/board_sdcard_c16c4d8b_20261226) |
 | ![Vivado recording of the start of a CAN frame, with the identifier, the length and the first bytes that sigrok reads](vivado_v4_can.png) | **CAN**, 500 kbit/s: a frame from the microcontroller; the chip acknowledges it. | [`can.vcd`](../../evidence/board_recordings_c16c4d8b_20261227/can.vcd) | [run](../../evidence/board_g474_units_c16c4d8b_20261226) |
 | ![Vivado recording of the two SWD wires, clock and data. Below them what they say: the debugger asks A5, the chip answers OK and 0BB11477](vivado_v4_swd.png) | **SWD**, 538 kHz: ARM's CMSIS-DAP code on the microcontroller reads the ID of the chip, its debug target. sigrok calls the request `IDCODE`; its eight bits are `A5`. | [`swd.vcd`](../../evidence/board_recordings_dap_c16c4d8b_20261227/swd.vcd) | [run](../../evidence/board_dap_c16c4d8b_20261227/README.md) |

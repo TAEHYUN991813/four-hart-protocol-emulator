@@ -23,7 +23,7 @@ More: [submission_details.md](submission_details.md#what-the-chip-is), [architec
 
 ### 1. From a device's place the chip finds the two ends of a host's window
 
-The submitted RTL, in an FPGA, against six hosts and two UART receivers. \
+The submitted RTL, in an FPGA, against eight hosts and two UART receivers. \
 The Zynq is the AMD chip that holds the FPGA. \
 AMD built its SPI, I2C and CAN controllers into it as fixed circuits, and AMD's own drivers ran them unchanged. \
 On SPI and I2C a small program on the host sends back what it read, and that tells the chip whether a reply was in time. \
@@ -44,7 +44,7 @@ The SD card and CAN need no such program: their hosts ask again when something w
 
 - **What the window is good for:** as an SPI device the chip can set its own reply to the middle. \
   Over the same wires this was right up to 5.5 MHz. \
-  A program that waits for the clock edge was right up to 1.125 MHz, one that answers half a bit early up to 3 MHz, and the chip's shifter, used the same way, up to 4.5 MHz ([evidence](../evidence/board_selftune_c16c4d8b_20261226/README.md)).
+  A program that waits for the clock edge was right up to 1.125 MHz, one that answers half a bit early up to 3 MHz, and a Protocol Block, used the same way, up to 4.5 MHz ([evidence](../evidence/board_selftune_c16c4d8b_20261226/README.md)).
 - **The host's own sweep:** a script on the PC set each delay of the chip's reply in turn, and the host noted which ones it read right. \
   A fault of the chip that moved every reply by the same time would be in both numbers. \
   The sealed SPI trials and the CAN registers are independent of that.
@@ -55,11 +55,11 @@ The SD card and CAN need no such program: their hosts ask again when something w
 
 ### 2. A new protocol is a new program, not new hardware
 
-- Twice the RTL was frozen, and then a draw by lot picked protocols, <!-- num:heldout_drawn_r3_r4 -->14<!-- /num --> in all. \
+- Three times the RTL was frozen, and then a public random number drew protocols. The first two draws picked <!-- num:heldout_drawn_r3_r4 -->14<!-- /num --> from our own list; the third is below. \
   All were written in firmware only ([heldout/README.md](../heldout/README.md)).
 - Their tests also pass on the submitted RTL. \
   It was fixed on 2026-12-22, before the second draw (2026-12-23), so it was not adapted to those picks. \
-  The first draw (2026-12-13) was on v1; what was added since is in [revisions.md](revisions.md#the-steps).
+  The first draw (2026-12-13) was on v1, an earlier version of the circuit; what was added since is in [revisions.md](revisions.md#the-steps).
 - Five of the 14 also ran over real wires, against the hardware units of an STM32G474 or against other people's public code ([evidence](../evidence/board_g474_lottery_c16c4d8b_20261226/summary.md)).
 - From a list that is not ours, the 60 decoders of sigrok that read wires directly, 48 read what the chip sends ([the 60 decoders](../heldout/sigrok_list/README.md)).
 - Seven of these 48 do not run at the protocol's own speed: six run slower and one with its time shortened.
@@ -68,12 +68,12 @@ The SD card and CAN need no such program: their hosts ask again when something w
   All five pass all their tests in simulation; each program sets up a Protocol Block. \
   The tests noticed 14 of 15 mistakes planted in the programs ([all five](../heldout/invented_fast/README.md)).
 
-- On a bus that is never quiet our CAN program sends only when the other side pauses. \
+- An example of a change in firmware alone: on a bus that is never quiet our CAN program sends only when the other side pauses. \
   A changed copy of the program competes for the bus, with no change to the chip ([can.md](can.md#a-node-that-starts-first-2026-12-26)).
 
 More: [flexibility.md](flexibility.md).
 
-### 3. An edge lands where the firmware says, to the clock
+### 3. A pin changes in exactly the clock cycle that the firmware asks for
 
 - The simulation tests check the edges on the pins against the clock ([why the timing is exact](overview.md#why-the-timing-is-exact)).
 - A program can wait for the end of a fixed period (`twait`). \
@@ -93,7 +93,7 @@ More: [flexibility.md](flexibility.md).
 
 ### 5. Delay lines give steps of about a nanosecond
 
-- Seen in gate-level simulation with the layout delays of the final netlist, in three corners ([dly.md](dly.md)).
+- Seen in gate-level simulation with the layout delays of the final netlist, in three corners: slow, typical and fast ([dly.md](dly.md)).
 
 ### 6. The layout passes the Tiny Tapeout precheck
 
@@ -109,7 +109,8 @@ More: [flexibility.md](flexibility.md).
 
 ### 8. The design runs on an FPGA at 50 MHz
 
-- The inputs of 130 simulated tests were played into the FPGA. \
+- The inputs of 340 simulated tests were played into the FPGA: 130, 50, 121 and 39, as follows.
+- First 130 tests. \
   For 94 of them an outside decoder read from the outputs what the test expects. \
   For the other 36, no edge of the outputs was more than one clock off the simulation ([evidence](../evidence/board_v4_8ead8296_20261223/summary.md)).
 - Of 50 more tests, 45 gave the simulated outputs in two runs. \
@@ -123,7 +124,7 @@ More: [flexibility.md](flexibility.md).
   In 22 more runs something was wrong on purpose, and it showed each time ([evidence](../evidence/board_g474_units_c16c4d8b_20261226/summary.md)).
 - Five finished parts of the FPGA board, which we did not make and cannot program, also worked with it: a USB serial converter, through which 5,636,096 bytes went with none wrong, and on I2C a memory, a power monitor, a port expander and a switch ([evidence](../evidence/board_parts_8c316b21_20261227/summary.md)).
 - In an 8-hour run the FPGA passed 52 rounds of its board tests, with no outside device connected. \
-  The bit was loaded again for each step, so this is not one chip powered for eight hours without a break. ([evidence](../evidence/board_soak_v4_8h_20261223)).
+  The FPGA was loaded again for each step, so this is not one chip powered for eight hours without a break. ([evidence](../evidence/board_soak_v4_8h_20261223)).
 - Two more protocols ran in one direction only: the trace unit of the STM32G474 sent SWO, its audio unit sent I2S, and the chip received. \
   In 14 settings nothing was wrong: all 20,000 SWO packets arrived right, and none of the 694,690 I2S frames checked was wrong. \
   In 7 more runs something was wrong on purpose, and it showed each time. ([evidence](../evidence/board_g474_swo_i2s_c16c4d8b_20261226/summary.md)).

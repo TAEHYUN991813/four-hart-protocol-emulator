@@ -127,7 +127,7 @@ code{font:14px/1.45 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace}
 <section class="more">
 <h2>What runs on this page</h2>
 <p>The layout tools wrote a list of all cells and their connections together with the GDSII file. This page reads that list. <span id="n2"></span></p>
-<p>The model computes the logic of the gates without their delays; the timing was checked by the flow's own analysis. Registers and memories start at 0 here; in a real chip they start with unknown values. A count says how often an output had another value after the chip had settled.</p>
+<p>The model computes the logic of the gates without their delays; the timing was checked by the flow's own analysis. Registers and memories start at 0 here; in a real chip they start with unknown values. "Switched", in the list of a cell, says how often its output had changed when the chip had settled.</p>
 <p>Beside the gates runs the Verilog source of the chip, translated to JavaScript as on the other pages. It gets the same inputs, and the page compares the 24 outputs of the two at every half clock. The gates were also compared with recorded simulations of the Verilog, one for each of the 48 protocols (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/demo/README.md#run-the-finished-layout">how, and what came out</a>).</p>
 <p>The chip is made for 50 million clocks a second; the slider says how many of them your browser computes. The other pages run the source alone, which is faster: <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/program.html">change the program</a>, <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/protocols.html">one chip, 48 protocols</a>, <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/">hide two numbers, and the chip finds them</a>. The same layout with all its metal: <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/layout.html">the 3D viewer</a>. More about the chip: <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/">the project page</a>.</p>
 </section>
@@ -11643,7 +11643,7 @@ if (typeof module !== "undefined") module.exports = { PROGRAMS };
 const COLORS = [[255, 0, 0], [255, 96, 0], [255, 220, 0], [0, 200, 0], [0, 160, 200], [0, 60, 255], [120, 0, 255], [255, 0, 120]];
 const CASES = {
   uart: { send: [..."Hello"].map(c => c.charCodeAt(0)), pins: [0, 1], still: 3000, most: 45000, span: 142000, breaks: [
-    { cell: "_47413_", value: 0, label: "One bit of the letter e", note: "While the letters wait for the program, it keeps bit 2 of the second and of every fourth after it.", read: "Hallo" },
+    { cell: "_47413_", value: 0, label: "One bit of the letter e", note: "The letters wait in a queue of four places. This cell keeps bit 2 of the second place, so of the 2nd letter, the 6th and so on.", read: "Hallo" },
     { cell: "clkbuf_0_clk", value: 0, label: "One buffer of the clock tree", note: "All five memories get their clock through it. Without it no program can be stored or read.", read: "" }] },
   i2c: { send: [0x90, 1, 0, 0x91, 2], pins: [0, 1], still: 3000, most: 60000, span: 142000, breaks: [
     { cell: "_47198_", value: 1, label: "One bit of the temperature", note: "It keeps bit 3 of the first byte of the temperature until the computer takes it.", read: "31.5 \u00b0C" },
@@ -11782,7 +11782,7 @@ if (typeof module !== "undefined") module.exports = { CASES, COLORS, makeRun, ve
       : run.same === run.half ? `At all ${num(run.half)} half clocks so far the 24 outputs were the same.`
       : `The 24 outputs were the same at ${num(run.same)} of ${num(run.half)} half clocks. The first difference came at clock ${num(run.first + 1 >> 1)}.`;
     if (done) {
-      say(no ? { uart: word ? "The terminal read the word, but the computer got something else back." : "The terminal did not read the word.", leds: "The strip shows other colors." }[id] || "The computer read something else." : { uart: "The terminal read the word, and the computer got the answer.", i2c: "The computer read the temperature.", spi: "The flash gave its name.", leds: "The strip shows the right colors." }[id], no);
+      say(no ? { uart: word ? "The terminal read the word, but the computer got something else back." : "The terminal read something else.", leds: "The strip shows other colors." }[id] || "The computer read something else." : { uart: "The terminal read the word, and the computer got the answer.", i2c: "The computer read the temperature.", spi: "The flash gave its name.", leds: "The strip shows the right colors." }[id], no);
       if (run.same === run.half) $("eq").textContent = `The 24 outputs were the same at all ${num(run.half)} half clocks.`;
     }
     effect(done, read, want, ok, back);

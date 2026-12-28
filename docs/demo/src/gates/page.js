@@ -69,7 +69,7 @@
       : run.same === run.half ? `At all ${num(run.half)} half clocks so far the 24 outputs were the same.`
       : `The 24 outputs were the same at ${num(run.same)} of ${num(run.half)} half clocks. The first difference came at clock ${num(run.first + 1 >> 1)}.`;
     if (done) {
-      say(no ? { uart: word ? "The terminal read the word, but the computer got something else back." : "The terminal did not read the word.", leds: "The strip shows other colors." }[id] || "The computer read something else." : { uart: "The terminal read the word, and the computer got the answer.", i2c: "The computer read the temperature.", spi: "The flash gave its name.", leds: "The strip shows the right colors." }[id], no);
+      say(no ? { uart: word ? "The terminal read the word, but the computer got something else back." : "The terminal read something else.", leds: "The strip shows other colors." }[id] || "The computer read something else." : { uart: "The terminal read the word, and the computer got the answer.", i2c: "The computer read the temperature.", spi: "The flash gave its name.", leds: "The strip shows the right colors." }[id], no);
       if (run.same === run.half) $("eq").textContent = `The 24 outputs were the same at all ${num(run.half)} half clocks.`;
     }
     effect(done, read, want, ok, back);

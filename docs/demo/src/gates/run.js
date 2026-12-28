@@ -7,7 +7,7 @@
 const COLORS = [[255, 0, 0], [255, 96, 0], [255, 220, 0], [0, 200, 0], [0, 160, 200], [0, 60, 255], [120, 0, 255], [255, 0, 120]];
 const CASES = {
   uart: { send: [..."Hello"].map(c => c.charCodeAt(0)), pins: [0, 1], still: 3000, most: 45000, span: 142000, breaks: [
-    { cell: "_47413_", value: 0, label: "One bit of the letter e", note: "While the letters wait for the program, it keeps bit 2 of the second and of every fourth after it.", read: "Hallo" },
+    { cell: "_47413_", value: 0, label: "One bit of the letter e", note: "The letters wait in a queue of four places. This cell keeps bit 2 of the second place, so of the 2nd letter, the 6th and so on.", read: "Hallo" },
     { cell: "clkbuf_0_clk", value: 0, label: "One buffer of the clock tree", note: "All five memories get their clock through it. Without it no program can be stored or read.", read: "" }] },
   i2c: { send: [0x90, 1, 0, 0x91, 2], pins: [0, 1], still: 3000, most: 60000, span: 142000, breaks: [
     { cell: "_47198_", value: 1, label: "One bit of the temperature", note: "It keeps bit 3 of the first byte of the temperature until the computer takes it.", read: "31.5 \u00b0C" },

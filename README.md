@@ -21,7 +21,7 @@ The answers that are read right form a window, and its two ends are the moments 
 Then the chip answers in the middle.
 
 In 9,388 trials with a host that kept its moment secret, the answers were 6 ns off on average; when the host read close to the rise of the clock, as most SPI hosts do, 26 ns. \
-Two fixed delays, measured before, are taken off ([how we checked](#is-the-answer-true)).
+Two fixed delays, measured before, are subtracted ([how we checked](#is-the-answer-true)).
 
 All nine named protocols run in simulation, and all nine also over real wires. \
 Of the 31 others, 17 had not existed before. \
@@ -42,9 +42,9 @@ OpenOCD, a program that debugs microcontrollers, asks again or sends one more re
 The small program for SPI and I2C hosts sends back what it read.
 
 **How does it change the line early enough?** The chip tries 48 moments: first in steps of 80 ns, then in steps of 20 ns around the two ends of the window. \
-The early end can lie *before* the clock edge that a program waits for, and then the program is too late to find it. \
+Sometimes the chip must change the line *before* the clock edge. A program that waits for this edge is then too late. \
 So a small circuit, the **edge launcher**, measures the host's clock and predicts the next edge. \
-With it the chip was right as an SPI device up to 5.5 MHz, the fastest clock that we tried; our programs without it made their first errors at 2.25, 4.5 and 5.0 MHz ([table](docs/writeup.md#what-it-is-good-for)).
+With it the chip was right as an SPI device up to 5.5 MHz, the fastest clock that we tried; our three other programs, which do not use it, made their first errors at 2.25, 4.5 and 5.0 MHz ([table](docs/writeup.md#what-it-is-good-for)).
 
 ![Two Vivado recordings of the same SPI transfer at 4.5 MHz, a few clocks each. Left, before the search: the chip changes its data 120 ns after the clock falls, just after the microcontroller reads at the rising edge, so it reads 1F CE 1F 3E instead of BF 9E 1F 7E. Right, after the search: the chip changes its data 60 ns before the clock falls, long before the next read, and C9 F6 F1 1C comes back right.](docs/board/vivado_v4_search.png)
 
@@ -60,7 +60,7 @@ The same search in your browser: you hide two numbers, and the simulated chip fi
 
 A microcontroller chose its read moment at random. \
 Before the chip's answer it printed a hash of this moment and of a long random number, and after the answer the moment itself ([both runs](docs/board/README.md#known-answer-the-host-hides-its-timing-the-chip-finds-it)). \
-Two fixed delays, from wires, pins and the host, are taken off; they were measured before, in 64 trials with known numbers:
+Two fixed delays, from wires, pins and the host, are subtracted; they were measured before, in 64 trials with known numbers:
 
 | 10,000 trials over real wires | 5,000 more, with the read close to the rise of the clock, as most SPI hosts do it |
 |---|---|
@@ -104,7 +104,7 @@ No block of the chip is made for one protocol. \
 For slow buses a program sets and reads the pins itself. \
 For fast ones, such as USB and Ethernet, two circuits, the **Protocol Blocks**, move the bits of a frame, and the program sets their rules for bit stuffing, line code and check sum. \
 They hold 46 % of the chip's flip-flops. \
-Each of the two cores has room for 1,024 instructions: the UART takes 23, a USB device 657, and our largest program 833.
+Each of the two cores has room for 1,024 instructions: the UART takes 23, a USB device 657, and [a small web server](docs/board/README.md#a-web-page-for-chrome), our largest, 886.
 
 ## Can it run a protocol that it was not designed for?
 
@@ -144,15 +144,15 @@ The last column is the same circuit in an FPGA.
 | [I2C](docs/i2c.md) | host, device or listener | 1 MHz, with clock stretching | 7,000 messages, up to 417 kHz, none wrong |
 | [CAN 2.0](docs/can.md) | a full node | 500 kbit/s | 35,100 frames, up to 500 kbit/s, none wrong |
 | [PS/2](docs/ps2.md) | host or device | 16.7 kHz, the limit of the standard | keyboard: 6,000 key codes, none wrong |
-| [SWD](docs/swd.md) | host or device | device 1.2 MHz | as device: 100,005 transfers, up to 0.96 MHz, none wrong. |
-| [JTAG](docs/jtag.md) | host or device | host 3.125 MHz | as device: 60,056 scans, up to 1.14 MHz, none wrong. |
+| [SWD](docs/swd.md) | host or device | device 1.2 MHz | as device: 100,005 transfers, up to 0.96 MHz, none wrong |
+| [JTAG](docs/jtag.md) | host or device | host 3.125 MHz | as device: 60,056 scans, up to 1.14 MHz, none wrong |
 | [USB](docs/usb_fs.md) | device | 12 Mbit/s | [a PC found it in 3 of 3 runs](evidence/board_usb_kd240_f5010159_20261228/summary.md) at 12 Mbit/s and read 6,003 reports, none lost |
 | [Ethernet, 10BASE-T](docs/ethernet_pb.md) | sender and receiver | 10 Mbit/s | [a PC's own TCP/IP](evidence/board_kd240_tcp_8d3493e8_20261228/summary.md): 1,000 of 1,000 pings answered, 300 of 300 TCP connections right |
 
 The partner was a microcontroller, an STM32G474; for USB and Ethernet it was a PC. \
 Its own circuits check parity, CRC and acknowledge, and cannot share a mistake with our programs. \
 For SWD and JTAG it ran ARM's own probe program, with OpenOCD on the PC, neither changed. \
-Our test code checks the rest ([every run](docs/board/README.md#judged-by-hardware-that-is-not-ours), [the nine, one by one](docs/brief.md)). \
+Our test code checks the rest ([every run](docs/board/README.md), [the nine, one by one](docs/brief.md)). \
 With the microcontroller the chip also ran 14 known protocols that are not in this table: SMBus, LIN, smart card, DMX512, Modbus, encoder and servo (only sent), SWO and I2S (only received), and five of the drawn ones: M-Bus, SeaTalk, HDQ, DS1302 and the PlayStation controller.
 
 ## How it is built
@@ -243,11 +243,11 @@ Over an Ethernet cable the same version answers a PC. \
 On the left the lines in the FPGA, in Vivado; on the right the frames at the network card of the PC, in Wireshark ([the files](evidence/board_kd240_tcp_8d3493e8_20261228/screens)).
 
 <table>
-<tr><td width="50%" valign="top"><b>Ethernet</b>, 10 Mbit/s: the PC pings, and the chip answers<br><img src="docs/board/vivado_v4_ping.png" width="384" alt="Vivado recording of the receive line and of TD+ and TD-: a ping from the PC, and right after it the answer of the chip"></td><td width="50%" valign="top"><b>TCP</b>: the PC connects, sends data and gets the same data back<br><img src="docs/board/wireshark_v4_tcp.png" width="384" alt="Wireshark on the PC: a TCP connection from the first frame to the last; the chip sends the data back"></td></tr>
+<tr><td width="50%" valign="top"><b>Ethernet</b>, 10 Mbit/s: the PC pings, and the chip answers<br><img src="docs/board/vivado_v4_ping.png" width="384" alt="Vivado recording of the receive line and of TD+ and TD-: a ping from the PC, and right after it the answer of the chip"></td><td width="50%" valign="top"><b>TCP</b>: the PC connects, sends data and gets the same data back.<br>In the black row the PC sends its last frame again, because the chip holds one frame at a time<br><img src="docs/board/wireshark_v4_tcp.png" width="384" alt="Wireshark on the PC: a TCP connection from the first frame to the last; the chip sends the data back"></td></tr>
 </table>
 
 <details>
-<summary><b>Earlier versions: SWD, USB and Ethernet.</b> For each the wiring, the recording in Vivado, and what the other side saw (open here)</summary>
+<summary><b>Earlier versions: SWD, USB and Ethernet.</b> For each the wiring, the recording in Vivado, and what the other side saw (open here; press a picture to see it large)</summary>
 
 | [SWD](docs/board/earlier_versions.md#swd-the-chip-reads-an-stm32g474): the chip reads a microcontroller | [USB](docs/board/earlier_versions.md#usb-a-pc-enumerates-the-chip): a PC recognizes the chip | [Ethernet](docs/board/earlier_versions.md#10base-t-a-pc-network-card-receives-the-chip): a PC receives frames |
 |---|---|---|

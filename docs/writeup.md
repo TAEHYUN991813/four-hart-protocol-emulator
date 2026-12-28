@@ -88,7 +88,7 @@ Where the middle of the window lies depends on the host; for this one it is befo
 The launcher needs about 35 clocks to learn a new clock, and it keeps it for the next transfers.
 
 The launcher takes 2.7 % of the chip's logic. \
-It is a help, not a must: a program that counts the chip's own clock from one edge of the host to the next found the same window on the board, but it needs 751 words on two harts. \
+It is a help, not a must: a program that counts the chip's own clock from one edge of the host to the next found the same window on the board, but it needs 751 words (a word holds one instruction) on two harts. \
 With the launcher it is 274 words on one ([comparison](overview.md#with-and-without-the-launcher)).
 
 ## Is the answer true?
@@ -117,7 +117,7 @@ And in all 15,000 trials the chip knew without a mistake which answers the host 
 ![Left: the first run, 10,000 trials on the FPGA board, the host's secret moment of the read against the chip's answer; the answers lie along the line of an exact answer. Right: answer minus secret. In the first run the answers are 6 ns off on average, as often too early as too late. In the second run, with reads close to the rise of the host's clock, they are 26 ns off on average, most of them too late.](fig/fig_two_sealed_runs.png)
 
 Then came hosts that we did not make. \
-We compared the chip's answer with the best other source that we had for each:
+We compared the chip's answer with the best other value that we had for each:
 
 | Host | How often | Compared with | Largest difference |
 |---|---|---|---:|
@@ -138,7 +138,7 @@ Over JTAG at 1.70 MHz 0 of 100 starts of OpenOCD were right with our ordinary pr
 After the search the chip puts its change into the middle of the window. \
 Wrong reads of 2,000, same memory, same wires ([record](../evidence/board_selftune_c16c4d8b_20261226/README.md)):
 
-| Clock of the host | Waits for the clock to fall | Answers at the clock's rise, half a bit earlier | The same, done by a Protocol Block | Searches first |
+| Clock of the host | Waits for the clock to fall | Answers at the clock's rise, half a bit earlier | The same, done by a Protocol Block, a helper circuit | Searches first |
 |---|---:|---:|---:|---:|
 | 2.25 MHz | 459 | 0 | not run | 0 |
 | 3.0 MHz | 2,000 | 0 | 0 | 0 |
@@ -152,9 +152,9 @@ A hardware SPI unit is faster (up to 41 MHz), but does not tell when its host re
 
 **The host reads at the other edge.** SPI hosts differ: some read a bit when the clock rises, others half a bit later, when it falls. \
 We switched the microcontroller between the two at six clocks, 1.125 to 5.5 MHz, and did not tell the chip. \
-Wrong reads of the setting that was right for the first host at every clock: none of 12,000 with the first host, all 12,000 with the second. \
+One fixed setting was right for the first host at every clock: none of 12,000 reads was wrong. With the second host all 12,000 were. \
 Wrong reads of the program that searches first: none of 1,236,000, with 60 rounds among them in which a hash picked the edge and the clock. \
-Counted from the records, no single setting lies inside all twelve windows of this bench; the nearest one misses by 20 ns. ([record](../evidence/board_spi_phase_c16c4d8b_20261227/README.md))
+On this bench no single setting works for both hosts at all six clocks; the best one misses by 20 ns. ([record](../evidence/board_spi_phase_c16c4d8b_20261227/README.md))
 
 **What is not new.** Moving an edge until something fails is an old idea. \
 Test equipment and CAN tools do it. \
