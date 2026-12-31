@@ -17,7 +17,7 @@ States:
 | ledger mention (derived) | 66 |
 | marked | 62 |
 | not generated: ledger `in_repo` | 2 |
-| not generated: no ledger entry | 831 |
+| not generated: no ledger entry | 832 |
 
 | Where | Number | State | Ledger entry | Context |
 |---|---|---|---|---|
@@ -127,14 +127,15 @@ States:
 | `README.md:133` | 23 | not generated: no ledger entry |  | The whole UART takes 23 instructions, a USB device 65 |
 | `README.md:133` | 657 | not generated: no ledger entry |  | ART takes 23 instructions, a USB device 657, and [a small web server] (doc |
 | `README.md:133` | 886 | not generated: no ledger entry |  | /board/README.md#a-web-page-for-chrome) 886. ## Three devices in one chi |
-| `README.md:138` | 0 | not generated: no ledger entry |  | The thermometer runs on core 0, the other two on core 1. \ W |
-| `README.md:138` | 1 | not generated: no ledger entry |  | r runs on core 0, the other two on core 1. \ While the bus is in use, c |
-| `README.md:139` | 1 | not generated: no ledger entry |  | While the bus is in use, core 1 gets another program, and a p |
-| `README.md:141` | 1 | not generated: no ledger entry |  | pander and the EEPROM answer until core 1 changes, and the power supply |
+| `README.md:141` | 1 | not generated: no ledger entry |  | ![Three scenes. 1, before: the chip is a thermo |
+| `README.md:141` | 2 | not generated: no ledger entry |  | rmometer, a port expander and a memory. 2, the change, 1.7 ms: the ther |
+| `README.md:141` | 1.7 | not generated: no ledger entry |  | t expander and a memory. 2, the change, 1.7 ms: the thermometer stays, an |
+| `README.md:141` | 3 | not generated: no ledger entry |  | s loaded in the place of the other two. 3, after: the chip is a thermom |
+| `README.md:141` | 23.5 | not generated: no ledger entry |  | C bus asks for the temperature and gets 23.5 degrees.] (examples/three_devi |
 | `README.md:143` | 31 | not generated: no ledger entry |  | In simulation we made this change 31 times, and all 365 temperatur |
 | `README.md:143` | 365 | not generated: no ledger entry |  | n we made this change 31 times, and all 365 temperature reads were right. |
-| `README.md:144` | 22 | not generated: no ledger entry |  | With a reset of the chip instead, 22 of 23 were lost or wrong. \ E |
-| `README.md:144` | 23 | not generated: no ledger entry |  | With a reset of the chip instead, 22 of 23 were lost or wrong. \ Each co |
+| `README.md:144` | 22 | not generated: no ledger entry |  | With a reset of the chip instead, 22 of 23 were lost or wrong. \ T |
+| `README.md:144` | 23 | not generated: no ledger entry |  | With a reset of the chip instead, 22 of 23 were lost or wrong. \ The chi |
 | `README.md:149` | 31 | not generated: no ledger entry |  | Of the 31 protocols that a public rando |
 | `README.md:149` | 17 | not generated: no ledger entry |  | cols that a public random number chose, 17 had not existed before. \ For |
 | `README.md:150` | 17 | not generated: no ledger entry |  | For these 17 the public random number drew |

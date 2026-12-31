@@ -1,13 +1,10 @@
 # Three devices in one chip, and two of them change
 
-One chip on one I2C bus is a thermometer, a port expander and an EEPROM at the same time.\
-Then the expander and the EEPROM leave, and a power supply takes their place.\
-The thermometer answers every read before, during and after the change.
+An I2C bus connects a computer with small parts, such as a thermometer or a memory (EEPROM).\
+Here one chip takes the place of three such parts at the same time.\
+Then two of them turn into another part, and the thermometer goes on answering:
 
-![Reads of four addresses over time: the thermometer answers all the time, the port expander and the EEPROM until core 1 changes, the power supply after it](change.png)
-
-Every bar is one transfer of the I2C host in the simulation, drawn at its own time and length.\
-Core 1 stands still for 1.7 ms, most of it while its new program is loaded.
+![Three scenes. 1, before: the chip is a thermometer, a port expander and a memory. 2, the change, 1.7 ms: the thermometer stays, and a new program is loaded in the place of the other two. 3, after: the chip is a thermometer and a power supply. In each scene the computer on the I2C bus asks for the temperature and gets 23.5 degrees.](overview.png)
 
 | Device | Address | Runs on | Program |
 |---|---|---|---|
@@ -46,6 +43,16 @@ The last line is `THREE_DEVICES PASS` or `THREE_DEVICES FAIL`.
 | Control: a wrong EEPROM address planted in the program | the test reports it |
 
 [All tables](results/table.md), with every change and every cut; beside them the log and the list of all transfers of each case.
+
+## The same change, transfer by transfer
+
+Time runs from left to right, and each row is one address on the bus.\
+Every bar is one transfer of the I2C host in the simulation, drawn at its own time and length: green if the device gave the right answer, white if nobody answered.\
+The first row is green all the way: the thermometer.\
+In the yellow part core 1 stands still for 1.7 ms, most of it while its new program is loaded.\
+Below is one of the temperature reads on the two wires.
+
+![Reads of four addresses over time: the thermometer answers all the time, the port expander and the EEPROM until core 1 changes, the power supply after it](change.png)
 
 ## How the change works
 

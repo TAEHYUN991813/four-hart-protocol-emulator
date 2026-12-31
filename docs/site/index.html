@@ -233,8 +233,8 @@ txbit:  twait             <i>; wait for the bit's end</i>
 
 <div class="part" id="three">
 <h2>Three devices in one chip, and two of them change</h2>
-<p>On one I2C bus the chip is a thermometer, a port expander and an EEPROM at the same time. Then half of the chip gets another program, and a power supply takes the place of two of them. The thermometer goes on answering.</p>
-<figure><div class="card slide"><img src="assets/three_devices_en.png" width="1578" height="1054" loading="lazy" alt="Reads of four addresses over time. The thermometer answers all the time, before, during and after the change. The port expander and the EEPROM answer until core 1 changes, and the power supply after it. Below, one temperature read during the change, on the wires SCL and SDA."></div>
+<p>An I2C bus connects a computer with small parts, such as a thermometer or a memory. Here one chip takes the place of three such parts at the same time. Then two of them turn into another part, and the thermometer goes on answering.</p>
+<figure class="wide"><picture class="card"><source media="(max-width:760px)" srcset="assets/three_devices_n_en.png"><img src="assets/three_devices_en.png" width="1574" height="798" loading="lazy" alt="Three scenes. 1, before: the chip is a thermometer, a port expander and a memory. 2, the change, 1.7 ms: the thermometer stays, and a new program is loaded in the place of the other two. 3, after: the chip is a thermometer and a power supply. In each scene the computer on the I2C bus asks for the temperature and gets 23.5 degrees."></picture>
 <figcaption>In simulation we made this change 31 times, and all 365 temperature reads were right. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/examples/three_devices/README.md">How it works, and how to run it</a></span></figcaption></figure>
 </div>
 

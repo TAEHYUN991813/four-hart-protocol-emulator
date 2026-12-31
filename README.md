@@ -134,15 +134,15 @@ The whole UART takes 23 instructions, a USB device 657, and [a small web server]
 
 ## Three devices in one chip, and two of them change
 
-On one I2C bus the chip is a thermometer, a port expander and an EEPROM at the same time. \
-The thermometer runs on core 0, the other two on core 1. \
-While the bus is in use, core 1 gets another program, and a power supply replaces its two devices:
+An I2C bus connects a computer with small parts, such as a thermometer or a memory. \
+Here one chip takes the place of three such parts at the same time. \
+Then two of them turn into another part, and the thermometer goes on answering:
 
-![Reads of four addresses over time. The thermometer answers all the time, before, during and after the change. The port expander and the EEPROM answer until core 1 changes, and the power supply after it. Below, one temperature read during the change, on the wires SCL and SDA.](examples/three_devices/change.png)
+![Three scenes. 1, before: the chip is a thermometer, a port expander and a memory. 2, the change, 1.7 ms: the thermometer stays, and a new program is loaded in the place of the other two. 3, after: the chip is a thermometer and a power supply. In each scene the computer on the I2C bus asks for the temperature and gets 23.5 degrees.](examples/three_devices/overview.png)
 
 In simulation we made this change 31 times, and all 365 temperature reads were right. \
 With a reset of the chip instead, 22 of 23 were lost or wrong. \
-Each core has its own program memory, so one can be loaded while the other works ([run it, and how it works](examples/three_devices/README.md)).
+The chip has two cores, each with its own program memory, so one gets a new program while the other works ([run it, and how it works](examples/three_devices/README.md)).
 
 ## Can it run a protocol that it was not designed for?
 
