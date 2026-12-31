@@ -82,7 +82,7 @@ tbody th{font-weight:700}
 .checks th:first-child{width:24%}.checks td:last-child{width:11%}
 .part{margin-top:clamp(40px,4.4vw,64px)}
 .units td:last-child{width:32%}
-.side h3{font-size:24px}
+.side h3{font-size:24px}.side .card{grid-column:2}
 
 .lanes{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:14px 18px;margin:30px 0}
 .lanes>div{display:contents}
@@ -121,7 +121,7 @@ code{font:.93em "DejaVu Sans Mono",Menlo,Consolas,monospace}
 @media(max-width:760px){
 .waves .card,.die .card,.slide{display:block;overflow-x:auto}.waves img,.die img,.slide img{width:700px}.phone{display:inline}
 #video{scroll-margin-top:20px}
-.side{grid-template-columns:minmax(0,1fr)}
+.side{grid-template-columns:minmax(0,1fr)}.side .card{grid-column:auto}
 body{font-size:16.5px}.lead{font-size:17px;margin:14px 0 18px}
 .top .in{padding-top:11px;padding-bottom:10px}
 .hero .in{gap:22px;padding-top:22px;padding-bottom:30px}
@@ -142,9 +142,9 @@ th,td{padding-right:12px}
 <header class="top"><div class="in">
 <b>Four-Hart Protocol Emulator</b>
 <nav>
-<a href="#how">How it works</a>
-<a href="#results">Results</a>
 <a href="#flexibility">Flexibility</a>
+<a href="#how">The search</a>
+<a href="#results">Results</a>
 <a href="#structure">Structure</a>
 <a href="#checks">Checks</a>
 </nav>
@@ -174,6 +174,86 @@ th,td{padding-right:12px}
 <div><h2>Every number has a record</h2>
 <p>The links on this page lead to the logs, the tests and the proofs. <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/README.md">All records</a></p></div>
 </div></div>
+
+<section id="flexibility" class="green"><div class="in">
+<h2>Another program, another bus</h2>
+<p>The contest names nine protocols. The chip has programs and tests for all nine (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/brief.md">one by one, with limits</a>).</p>
+<div class="two code">
+<pre tabindex="0" aria-label="The sending half of the UART program, eleven instructions with comments">        high TX           <i>; the line rests high</i>
+tx:     rxb r0            <i>; wait for a byte</i>
+        tset BIT          <i>; count bit times, 2 us</i>
+        low TX            <i>; start bit</i>
+        ldi r1, 8
+txbit:  twait             <i>; wait for the bit's end</i>
+        shout.lsb r0, TX  <i>; next bit on the pin</i>
+        djnz r1, txbit    <i>; eight times</i>
+        twait
+        high TX           <i>; stop bit</i>
+        twait
+        jmp tx</pre>
+<div>
+<h3>This is a protocol</h3>
+<p>It is the sending half of a UART. Each line is one instruction. It takes 40 ns, except the two that wait: <code>rxb</code> for a byte, and <code>twait</code> for the end of a bit. <code>twait</code> ends at an exact moment, however many instructions came before it, so all bits have the same length to the clock.</p>
+<p>Another processor runs the receiving half at the same time. The first picture below shows this program on the pins.</p>
+<p>Change a line in your browser. The page runs the program in the chip, translated from its Verilog, and shows the wires and what the other side reads: a terminal, an LED strip, a sensor or a flash memory. Or draw how a 0 and a 1 look on a wire: then the page writes the program.</p>
+<p class="go"><a class="btn first" href="demo/draw.html">Draw your own protocol</a><a class="btn" href="demo/program.html">Change a program</a><a class="btn" href="demo/protocols.html">See 48 protocols</a></p>
+</div>
+</div>
+<p class="pick">Pick one, and look at its pins. <span class="phone">Swipe the picture sideways.</span></p>
+<div class="waves">
+<input type="radio" name="wave" id="w-uart" checked><label for="w-uart"><span>UART</span></label>
+<input type="radio" name="wave" id="w-spi"><label for="w-spi"><span>SPI</span></label>
+<input type="radio" name="wave" id="w-i2c"><label for="w-i2c"><span>I2C</span></label>
+<input type="radio" name="wave" id="w-usb"><label for="w-usb"><span>USB</span></label>
+<input type="radio" name="wave" id="w-eth"><label for="w-eth"><span>10 Mbit Ethernet</span></label>
+<input type="radio" name="wave" id="w-jtag"><label for="w-jtag"><span>JTAG</span></label>
+<input type="radio" name="wave" id="w-swd"><label for="w-swd"><span>SWD</span></label>
+<input type="radio" name="wave" id="w-ps2"><label for="w-ps2"><span>PS/2</span></label>
+<input type="radio" name="wave" id="w-can"><label for="w-can"><span>CAN</span></label>
+<figure class="w-uart"><div class="card"><img src="assets/wave_uart_en.png" width="1018" height="398" alt="Two data wires. Each byte has a start bit, eight data bits and a stop bit."></div>
+<figcaption>The other side sends the letter K. At the same time the chip sends H. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/firmware/uart.pe">The program</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/uart.md">notes</a></span></figcaption></figure>
+<figure class="w-spi"><div class="card"><img src="assets/wave_spi_en.png" width="1018" height="499" loading="lazy" alt="Select, clock and two data wires over two bytes."></div>
+<figcaption>The host sends 0x80. In the next byte the chip answers 0xA5. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/firmware/spi_device.pe">The program</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/spi.md">notes</a></span></figcaption></figure>
+<figure class="w-i2c"><div class="card"><img src="assets/wave_i2c_en.png" width="1018" height="359" loading="lazy" alt="Clock and data. After each eight bits the chip holds the data wire low for one bit."></div>
+<figcaption>The controller calls address 0x42. The chip answers each byte by pulling the data wire low. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/firmware/i2c_target.pe">The program</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/i2c.md">notes</a></span></figcaption></figure>
+<figure class="w-usb"><div class="card"><img src="assets/wave_usb_en.png" width="1018" height="325" loading="lazy" alt="Two wires, D+ and D-. A short packet from the host, then a longer one from the chip."></div>
+<figcaption>The host asks for data. After a short gap the chip answers with the first 8 bytes of its device descriptor. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/firmware/usb_fs_pb.pe">The program</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/usb_fs.md">notes</a></span></figcaption></figure>
+<figure class="w-eth"><div class="card"><img src="assets/wave_eth_en.png" width="1018" height="318" loading="lazy" alt="Two wires with opposite levels, 24 bits of 100 ns."></div>
+<figcaption>The chip sends a frame. This is its start. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/firmware/eth_pb.pe">The program</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/ethernet_pb.md">notes</a></span></figcaption></figure>
+<figure class="w-jtag"><div class="card"><img src="assets/wave_jtag_en.png" width="1018" height="467" loading="lazy" alt="Clock, mode and data from the chip, and the ID code coming back bit by bit."></div>
+<figcaption>Here the chip is the debugger. It reads the ID code of another chip, 0x1BA00477. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/firmware/jtag_idcode.pe">The program</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/jtag.md">notes</a></span></figcaption></figure>
+<figure class="w-swd"><div class="card"><img src="assets/wave_swd_en.png" width="1018" height="335" loading="lazy" alt="Clock and one data wire that both sides use in turn: request, acknowledge, 32 data bits."></div>
+<figcaption>Here a debugger looks into the chip. The chip answers with its ID code, 0x1BA01477. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/firmware/swd_target.pe">The program</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/swd.md">notes</a></span></figcaption></figure>
+<figure class="w-ps2"><div class="card"><img src="assets/wave_ps2_en.png" width="1018" height="311" loading="lazy" alt="Clock and data from the keyboard: start, eight data bits, parity and stop."></div>
+<figcaption>A keyboard reports that the key A is pressed. The chip reads one bit at each fall of the clock. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/firmware/ps2_host.pe">The program</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/ps2.md">notes</a></span></figcaption></figure>
+<figure class="w-can"><div class="card"><img src="assets/wave_can_en.png" width="1018" height="353" loading="lazy" alt="The wire on which the chip sends, and the bus. They differ in one bit, the acknowledge bit of the other node."></div>
+<figcaption>The chip sends a frame with four data bytes. Another node confirms it with the acknowledge bit. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/firmware/can.pe">The program</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/can.md">notes</a></span></figcaption></figure>
+</div>
+<p class="soft">Seven of these pictures are recordings: the inputs of a test were played into the FPGA, and its pins were recorded (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_v4_8ead8296_20261223/summary.md">record</a>). USB and Ethernet are taken from the simulation; both also ran over real wires with a PC (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_usb_kd240_f5010159_20261228/summary.md">USB</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_kd240_tcp_8d3493e8_20261228/summary.md">Ethernet</a>). In simulation SPI reaches 25 MHz, USB 12 Mb/s and Ethernet 10 Mb/s. In all, the repository has 99 protocol pages, from SpaceWire to Morse code; all but one, CAN FD, have firmware and tests (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/protocols.md">list</a>).</p>
+
+<div class="part" id="three">
+<h2>Three devices in one chip, and two of them change</h2>
+<p>On one I2C bus the chip is a thermometer, a port expander and an EEPROM at the same time. Then half of the chip gets another program, and a power supply takes the place of two of them. The thermometer goes on answering.</p>
+<figure><div class="card slide"><img src="assets/three_devices_en.png" width="1578" height="1054" loading="lazy" alt="Reads of four addresses over time. The thermometer answers all the time, before, during and after the change. The port expander and the EEPROM answer until core 1 changes, and the power supply after it. Below, one temperature read during the change, on the wires SCL and SDA."></div>
+<figcaption>In simulation we made this change 31 times, and all 365 temperature reads were right. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/examples/three_devices/README.md">How it works, and how to run it</a></span></figcaption></figure>
+</div>
+
+<div class="part" id="lottery">
+<h2>We froze the circuit. Then a lottery chose the protocols.</h2>
+<p>A finished chip cannot be changed, so a new protocol must fit into a program. We tested this three times. Each time we froze the circuit first. Then drand, a public source of random numbers, picked protocols from our own list of <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/heldout/candidates.tsv">28 candidates</a>: 8 the first time, and 6 of <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/heldout/candidates_r4.tsv">the 20 that were left</a> the second time. We wrote these 14 in firmware only. The first 8 were drawn on an earlier version of the circuit; their programs use none of the four small additions made since, and their tests pass on the submitted circuit too (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/revisions.md#the-steps">versions</a>).</p>
+<div class="lanes">
+<div class="ok"><h3><b>6</b>parts and devices</h3><ul class="bus"><li>PlayStation controller</li><li>TI Spy-Bi-Wire</li><li>TM1638 LEDs and keys</li><li>TI HDQ battery gauge</li><li>HX711 load cell</li><li>DS1302 real-time clock</li></ul></div>
+<div class="ok"><h3><b>4</b>home, meters and boats</h3><ul class="bus"><li>X10 home automation</li><li>M-Bus metering</li><li>RC-MM infrared</li><li>SeaTalk 1 marine</li></ul></div>
+<div class="ok"><h3><b>4</b>computers and networks</h3><ul class="bus"><li>TCP echo</li><li>POCSAG paging</li><li>Commodore serial bus</li><li>Amiga keyboard</li></ul></div>
+</div>
+<p><b>All 14 pass in simulation, and the circuit was not changed for any of them.</b> Their tests also pass on the submitted version (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/flexibility.md">rules and results</a>).</p>
+<p>Both draws used our own list, so we asked in two more ways. sigrok, an open program that reads recorded signals, has 60 decoders that read wires directly. We took all of them, and 48 read what the chip sends (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/heldout/sigrok_list/README.md">all 60</a>).</p>
+<p>The third time came twelve protocols that did not exist when the circuit was frozen. A public random number put their features together, and AI agents that had not seen the chip wrote them down. All 12 pass every test that was fixed before the firmware was written. On the FPGA, 121 of their 130 tests were played with recorded inputs, and all gave the outputs of the simulation (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/heldout/invented/README.md">all twelve</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_invented_8ead8296_20261227/README.md">FPGA</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_fast_second_8ead8296_20261227/README.md">six more</a>). Eight of them also ran over real wires. Other agents, who had not seen the programs of the chip, wrote the other side for a microcontroller. In 4,000 exchanges nothing was wrong (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/board/README.md#protocols-that-did-not-exist-on-real-wires">record</a>).</p>
+<p>The bits of these twelve last 800 ns or longer. Five more, with bits or clocks of 120 to 340 ns, are too fast for a hart alone; each of their programs sets up a Protocol Block. All five pass as well (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/heldout/invented_fast/README.md">the five</a>).</p>
+<figure class="wide"><div class="card slide"><img src="assets/wave_inv_cd_en.png" width="1026" height="369" alt="Clock and data of a made-up protocol over two bytes. A parity bit follows each byte."></div>
+<figcaption>One of the twelve, called inv_cd. The agent that wrote it down wants DATA to be read at each fall of CLK, and a parity bit after every byte. Another agent wrote the program from that text, 191 instructions. This is what the chip sends in the simulation. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/heldout/invented/inv_cd/spec.md">The text</a></span> <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/heldout/invented/inv_cd/inv_cd.pe">The program</a></span></figcaption></figure>
+</div>
+</div></section>
 
 <section id="how"><div class="in">
 <h2>How it finds a moment that no wire shows</h2>
@@ -255,70 +335,7 @@ th,td{padding-right:12px}
 </div>
 </div></section>
 
-<section id="flexibility" class="green"><div class="in">
-<h2>Another program, another bus</h2>
-<p>The contest names nine protocols. The chip has programs and tests for all nine (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/brief.md">one by one, with limits</a>).</p>
-<div class="two code">
-<pre tabindex="0" aria-label="The sending half of the UART program, eleven instructions with comments">        high TX           <i>; the line rests high</i>
-tx:     rxb r0            <i>; wait for a byte</i>
-        tset BIT          <i>; count bit times, 2 us</i>
-        low TX            <i>; start bit</i>
-        ldi r1, 8
-txbit:  twait             <i>; wait for the bit's end</i>
-        shout.lsb r0, TX  <i>; next bit on the pin</i>
-        djnz r1, txbit    <i>; eight times</i>
-        twait
-        high TX           <i>; stop bit</i>
-        twait
-        jmp tx</pre>
-<div>
-<h3>This is a protocol</h3>
-<p>It is the sending half of a UART. Each line is one instruction. It takes 40 ns, except the two that wait: <code>rxb</code> for a byte, and <code>twait</code> for the end of a bit. <code>twait</code> ends at an exact moment, however many instructions came before it, so all bits have the same length to the clock.</p>
-<p>Another processor runs the receiving half at the same time. The first picture below shows this program on the pins.</p>
-<p>Change a line in your browser. The page runs the program in the chip, translated from its Verilog, and shows the wires and what the other side reads: a terminal, an LED strip, a sensor or a flash memory. Or draw how a 0 and a 1 look on a wire: then the page writes the program.</p>
-<p class="go"><a class="btn first" href="demo/draw.html">Draw your own protocol</a><a class="btn" href="demo/program.html">Change a program</a><a class="btn" href="demo/protocols.html">See 48 protocols</a></p>
-</div>
-</div>
-<p class="pick">Pick one, and look at its pins. <span class="phone">Swipe the picture sideways.</span></p>
-<div class="waves">
-<input type="radio" name="wave" id="w-uart" checked><label for="w-uart"><span>UART</span></label>
-<input type="radio" name="wave" id="w-spi"><label for="w-spi"><span>SPI</span></label>
-<input type="radio" name="wave" id="w-i2c"><label for="w-i2c"><span>I2C</span></label>
-<input type="radio" name="wave" id="w-usb"><label for="w-usb"><span>USB</span></label>
-<input type="radio" name="wave" id="w-eth"><label for="w-eth"><span>10 Mbit Ethernet</span></label>
-<input type="radio" name="wave" id="w-jtag"><label for="w-jtag"><span>JTAG</span></label>
-<input type="radio" name="wave" id="w-swd"><label for="w-swd"><span>SWD</span></label>
-<input type="radio" name="wave" id="w-ps2"><label for="w-ps2"><span>PS/2</span></label>
-<input type="radio" name="wave" id="w-can"><label for="w-can"><span>CAN</span></label>
-<figure class="w-uart"><div class="card"><img src="assets/wave_uart_en.png" width="1018" height="398" alt="Two data wires. Each byte has a start bit, eight data bits and a stop bit."></div>
-<figcaption>The other side sends the letter K. At the same time the chip sends H. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/firmware/uart.pe">The program</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/uart.md">notes</a></span></figcaption></figure>
-<figure class="w-spi"><div class="card"><img src="assets/wave_spi_en.png" width="1018" height="499" loading="lazy" alt="Select, clock and two data wires over two bytes."></div>
-<figcaption>The host sends 0x80. In the next byte the chip answers 0xA5. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/firmware/spi_device.pe">The program</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/spi.md">notes</a></span></figcaption></figure>
-<figure class="w-i2c"><div class="card"><img src="assets/wave_i2c_en.png" width="1018" height="359" loading="lazy" alt="Clock and data. After each eight bits the chip holds the data wire low for one bit."></div>
-<figcaption>The controller calls address 0x42. The chip answers each byte by pulling the data wire low. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/firmware/i2c_target.pe">The program</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/i2c.md">notes</a></span></figcaption></figure>
-<figure class="w-usb"><div class="card"><img src="assets/wave_usb_en.png" width="1018" height="325" loading="lazy" alt="Two wires, D+ and D-. A short packet from the host, then a longer one from the chip."></div>
-<figcaption>The host asks for data. After a short gap the chip answers with the first 8 bytes of its device descriptor. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/firmware/usb_fs_pb.pe">The program</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/usb_fs.md">notes</a></span></figcaption></figure>
-<figure class="w-eth"><div class="card"><img src="assets/wave_eth_en.png" width="1018" height="318" loading="lazy" alt="Two wires with opposite levels, 24 bits of 100 ns."></div>
-<figcaption>The chip sends a frame. This is its start. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/firmware/eth_pb.pe">The program</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/ethernet_pb.md">notes</a></span></figcaption></figure>
-<figure class="w-jtag"><div class="card"><img src="assets/wave_jtag_en.png" width="1018" height="467" loading="lazy" alt="Clock, mode and data from the chip, and the ID code coming back bit by bit."></div>
-<figcaption>Here the chip is the debugger. It reads the ID code of another chip, 0x1BA00477. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/firmware/jtag_idcode.pe">The program</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/jtag.md">notes</a></span></figcaption></figure>
-<figure class="w-swd"><div class="card"><img src="assets/wave_swd_en.png" width="1018" height="335" loading="lazy" alt="Clock and one data wire that both sides use in turn: request, acknowledge, 32 data bits."></div>
-<figcaption>Here a debugger looks into the chip. The chip answers with its ID code, 0x1BA01477. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/firmware/swd_target.pe">The program</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/swd.md">notes</a></span></figcaption></figure>
-<figure class="w-ps2"><div class="card"><img src="assets/wave_ps2_en.png" width="1018" height="311" loading="lazy" alt="Clock and data from the keyboard: start, eight data bits, parity and stop."></div>
-<figcaption>A keyboard reports that the key A is pressed. The chip reads one bit at each fall of the clock. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/firmware/ps2_host.pe">The program</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/ps2.md">notes</a></span></figcaption></figure>
-<figure class="w-can"><div class="card"><img src="assets/wave_can_en.png" width="1018" height="353" loading="lazy" alt="The wire on which the chip sends, and the bus. They differ in one bit, the acknowledge bit of the other node."></div>
-<figcaption>The chip sends a frame with four data bytes. Another node confirms it with the acknowledge bit. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/firmware/can.pe">The program</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/can.md">notes</a></span></figcaption></figure>
-</div>
-<p class="soft">Seven of these pictures are recordings: the inputs of a test were played into the FPGA, and its pins were recorded (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_v4_8ead8296_20261223/summary.md">record</a>). USB and Ethernet are taken from the simulation; both also ran over real wires with a PC (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_usb_kd240_f5010159_20261228/summary.md">USB</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_kd240_tcp_8d3493e8_20261228/summary.md">Ethernet</a>). In simulation SPI reaches 25 MHz, USB 12 Mb/s and Ethernet 10 Mb/s. In all, the repository has 99 protocol pages, from SpaceWire to Morse code; all but one, CAN FD, have firmware and tests (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/protocols.md">list</a>).</p>
-
-<div class="part" id="three">
-<h2>Three devices in one chip, and two of them change</h2>
-<p>On one I2C bus the chip is a thermometer, a port expander and an EEPROM at the same time. Then half of the chip gets another program, and a power supply takes the place of two of them. The thermometer goes on answering.</p>
-<figure><div class="card slide"><img src="assets/three_devices_en.png" width="1578" height="1054" loading="lazy" alt="Reads of four addresses over time. The thermometer answers all the time, before, during and after the change. The port expander and the EEPROM answer until core 1 changes, and the power supply after it. Below, one temperature read during the change, on the wires SCL and SDA."></div>
-<figcaption>In 31 simulated changes none of 365 temperature reads was lost or wrong. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/examples/three_devices/README.md">How it works, and how to run it</a></span></figcaption></figure>
-</div>
-
-<div class="part" id="units">
+<section id="units" class="green"><div class="in">
 <h2>Twenty-one protocols met a microcontroller over wires</h2>
 <p>A test that we write can share a mistake with the program that we write. So the chip, in the FPGA, exchanged data over wires with a microcontroller, an STM32G474. Its hardware units find errors by themselves. Our program beside them compares the data. The table has fifteen protocols; six more follow below it.</p>
 <table class="checks units">
@@ -340,25 +357,8 @@ txbit:  twait             <i>; wait for the bit's end</i>
 <tr><th>JTAG</th><td>ARM's CMSIS-DAP code on the microcontroller and OpenOCD on the PC, both unchanged, run the bus; the chip is the debug target (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_dap_c16c4d8b_20261227/README.md">record</a>)</td><td>60,056 scans, 60 connections</td></tr>
 </tbody></table>
 <p><b>In all 55 settings nothing was wrong.</b> In 22 more runs something was wrong on purpose, and it showed each time. The amounts and rules were time-stamped before the run. (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_g474_units_c16c4d8b_20261226/summary.md">record</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/board/README.md#judged-by-hardware-that-is-not-ours">speeds and limits</a>). A long run of 8.7 hours on eleven of these protocols had no error in 550 rows (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_g474_soak2_c16c4d8b_20261226/summary.md">record</a>).</p>
-<p><b>Six more:</b> PS/2, and five protocols that the lottery below had drawn: M-Bus, SeaTalk 1, HDQ, DS1302 and the PlayStation controller. There a hardware unit or public code of others was at the other end; for PS/2 a program of ours checked the frames. Nothing was wrong (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_g474_lottery_c16c4d8b_20261226/summary.md">record</a>).</p>
+<p><b>Six more:</b> PS/2, and five protocols that <a href="#lottery">the lottery</a> had drawn: M-Bus, SeaTalk 1, HDQ, DS1302 and the PlayStation controller. There a hardware unit or public code of others was at the other end; for PS/2 a program of ours checked the frames. Nothing was wrong (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_g474_lottery_c16c4d8b_20261226/summary.md">record</a>).</p>
 <p>For SWO and I2S the microcontroller sent and the chip only received. In 14 settings nothing was wrong, and in 7 more runs with something wrong on purpose it showed each time. (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_g474_swo_i2s_c16c4d8b_20261226/summary.md">record</a>).</p>
-</div>
-
-<div class="part" id="lottery">
-<h2>We froze the circuit. Then a lottery chose the protocols.</h2>
-<p>A finished chip cannot be changed, so a new protocol must fit into a program. We tested this three times. Each time we froze the circuit first. Then drand, a public source of random numbers, picked protocols from our own list of <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/heldout/candidates.tsv">28 candidates</a>: 8 the first time, and 6 of <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/heldout/candidates_r4.tsv">the 20 that were left</a> the second time. We wrote these 14 in firmware only. The first 8 were drawn on an earlier version of the circuit; their programs use none of the four small additions made since, and their tests pass on the submitted circuit too (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/revisions.md#the-steps">versions</a>).</p>
-<div class="lanes">
-<div class="ok"><h3><b>6</b>parts and devices</h3><ul class="bus"><li>PlayStation controller</li><li>TI Spy-Bi-Wire</li><li>TM1638 LEDs and keys</li><li>TI HDQ battery gauge</li><li>HX711 load cell</li><li>DS1302 real-time clock</li></ul></div>
-<div class="ok"><h3><b>4</b>home, meters and boats</h3><ul class="bus"><li>X10 home automation</li><li>M-Bus metering</li><li>RC-MM infrared</li><li>SeaTalk 1 marine</li></ul></div>
-<div class="ok"><h3><b>4</b>computers and networks</h3><ul class="bus"><li>TCP echo</li><li>POCSAG paging</li><li>Commodore serial bus</li><li>Amiga keyboard</li></ul></div>
-</div>
-<p><b>All 14 pass in simulation, and the circuit was not changed for any of them.</b> Their tests also pass on the submitted version (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/flexibility.md">rules and results</a>).</p>
-<p>Both draws used our own list, so we asked in two more ways. sigrok, an open program that reads recorded signals, has 60 decoders that read wires directly. We took all of them, and 48 read what the chip sends (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/heldout/sigrok_list/README.md">all 60</a>).</p>
-<p>The third time came twelve protocols that did not exist when the circuit was frozen. A public random number put their features together, and AI agents that had not seen the chip wrote them down. All 12 pass every test that was fixed before the firmware was written. On the FPGA, 121 of their 130 tests were played with recorded inputs, and all gave the outputs of the simulation (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/heldout/invented/README.md">all twelve</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_invented_8ead8296_20261227/README.md">FPGA</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_fast_second_8ead8296_20261227/README.md">six more</a>). Eight of them also ran over real wires. Other agents, who had not seen the programs of the chip, wrote the other side for a microcontroller. In 4,000 exchanges nothing was wrong (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/board/README.md#protocols-that-did-not-exist-on-real-wires">record</a>).</p>
-<p>The bits of these twelve last 800 ns or longer. Five more, with bits or clocks of 120 to 340 ns, are too fast for a hart alone; each of their programs sets up a Protocol Block. All five pass as well (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/heldout/invented_fast/README.md">the five</a>).</p>
-<figure class="wide"><div class="card slide"><img src="assets/wave_inv_cd_en.png" width="1026" height="369" alt="Clock and data of a made-up protocol over two bytes. A parity bit follows each byte."></div>
-<figcaption>One of the twelve, called inv_cd. The agent that wrote it down wants DATA to be read at each fall of CLK, and a parity bit after every byte. Another agent wrote the program from that text, 191 instructions. This is what the chip sends in the simulation. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/heldout/invented/inv_cd/spec.md">The text</a></span> <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/heldout/invented/inv_cd/inv_cd.pe">The program</a></span></figcaption></figure>
-</div>
 </div></section>
 
 <section id="structure"><div class="in">

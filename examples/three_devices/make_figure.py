@@ -47,7 +47,7 @@ def draw(f, t):
     zoom = None
     for k, (kind, name) in enumerate(LANES):
         y = top + k * step
-        f.blk(0, y, 186, 36, name, "blue" if k == 0 else "white", 17)
+        f.blk(0, y, 186, 36, name, "white", 17)
         for r in rows:
             a, b = float(r["start_us"]), float(r["end_us"])
             if r["transfer"] != kind or a < T0 or b > T1: continue

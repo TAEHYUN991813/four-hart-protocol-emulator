@@ -59,7 +59,7 @@ _SIGROK = N + " of the " + N + " wire decoders of sigrok"
 NUMBERS = collections.OrderedDict()
 NUMBERS["sealed"] = [
     ("trials", "n", "README", r"^\| " + N + " trials over real wires"),
-    ("trials with a false hash", "false", "README", "In " + N + " of the first the hash was false on purpose"),
+    ("trials with a false hash", "false", "README", "In " + N + " of the 10,000 the hash was false on purpose"),
     ("false hashes noticed", "false", "README", "the hash was false on purpose, and all " + N + " were noticed"),
     ("first screen, trials with a true hash", "true", "README", "In " + N + " trials with a host that kept its moment secret, the answers were"),
     ("first screen, mean error, ns", "mean", "README", r"In [\d,]+ trials with a host that kept its moment secret, the answers were " + N + " ns off on average"),
@@ -68,7 +68,7 @@ NUMBERS["sealed"] = [
     ("false hashes in the longer text", "false", "writeup", "In " + N + " trials the hash was of false numbers, on purpose: the comparison noticed every one"),
     ("true hashes in the longer text", "true", "writeup", r"In the " + N + " others the chip was off by")]
 NUMBERS["sealed-near-clock"] = [
-    ("trials", "n", "README", r"^\| [\d,]+ trials over real wires \| " + N + " more, with the read close to the rise of the clock"),
+    ("trials", "n", "README", r"^\| [\d,]+ trials over real wires, the read not close to the rise of the clock \| " + N + " more, the read close to the rise of the clock"),
     ("mean error, ns", "mean", "README", r"^\| " + _OFF + r" \| " + _OFF, 2),
     ("worst error, ns", "worst", "README", r"^\| " + _OFF + r" \| " + _OFF, 3),
     ("both sealed runs", "total", "writeup", "in all " + N + " trials the chip knew")]
@@ -135,7 +135,7 @@ NUMBERS["replay"] = [
     ("simulated tests played", "played", "README", r"We played " + N + " simulated tests into an FPGA"),
     ("right outputs", "right", "README", N + " gave the right outputs")]
 NUMBERS["draws"] = [
-    ("drawn, invented and faster", "run", "README", N + " others were drawn with a public random number"),
+    ("drawn, invented and faster", "run", "README", "the chip runs " + N + " others"),
     ("all of them pass", "run", "README", "All " + N + " pass their tests in simulation, with new programs only"),
     ("first screen: did not exist", "invented_all", "README", r"Of the \d+ protocols that a public random number chose, " + N + " had not existed before"),
     ("only the features drawn", "invented_all", "README", "For these " + N + " the public random number drew only the features"),

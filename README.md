@@ -11,7 +11,9 @@ The circuit runs in an FPGA at 50 MHz.
 
 ## New protocols, the same circuit
 
-Besides the nine protocols that the competition names, 31 others were drawn with a public random number, each time after the circuit was frozen. \
+Besides the nine protocols that the competition names, the chip runs 31 others. \
+Each time the circuit was frozen first. \
+A public random number then chose 14 of them from a list, and the features of the 17 that did not exist before. \
 All 31 pass their tests in simulation, with new programs only.
 
 | Protocols | Pass in simulation | Ran over real wires |
@@ -19,16 +21,19 @@ All 31 pass their tests in simulation, with new programs only.
 | **The 9 that the competition names** | all 9 | [all 9](#the-nine-protocols-that-the-competition-names) |
 | **14 from our list of <!-- num:heldout_candidates -->28<!-- /num -->,** such as the PlayStation controller ([all](docs/flexibility.md)) | all 14 | [5](evidence/board_g474_lottery_c16c4d8b_20261226/summary.md) |
 | **12 that did not exist,** each made up for this test ([all twelve](heldout/invented/README.md)) | all 12 | [8](docs/board/README.md#protocols-that-did-not-exist-on-real-wires) |
-| **5 that did not exist and are faster,** with bits or clocks of 120 to 340 ns ([all five](heldout/invented_fast/README.md)) | all 5 | [replayed in the FPGA](docs/board/README.md#faster-protocols-that-did-not-exist-replayed) |
+| **5 that did not exist and are faster,** with bits or clocks of 120 to 340 ns ([all five](heldout/invented_fast/README.md)) | all 5 | no; [the inputs of their tests were played into the FPGA](docs/board/README.md#faster-protocols-that-did-not-exist-replayed) |
 
 The submitted circuit was fixed before 23 of the 31 were drawn. \
 The first eight were drawn on an earlier version; their programs use none of the four small additions made since, and pass on the submitted circuit too ([versions](docs/revisions.md#the-steps)).
+
+**See it change:** [three devices in one chip, and two of them change](#three-devices-in-one-chip-and-two-of-them-change) | [draw your own protocol in the browser](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/draw.html)
 
 ## A device that finds when its host reads
 
 **In the place of a device, the chip finds the moments at which its host reads each bit.** \
 A probe cannot show them: it shows when a line changes, not when somebody reads it. \
 The chip answers again and again, and each time it changes the data line at another moment. \
+After each try it learns whether the host read it right: the host sends back what it read, or repeats what failed. \
 The answers that are read right form a window, and its two ends are the moments when the host reads.
 
 ![Four replies of the chip under the host's clock, each changing from bit 1 to bit 2 at another moment. The time from the host's read of bit 1, the early end, to its read of bit 2, the late end, is shaded and called the window. A reply that changes inside the window is read right; one that changes before or after it is read wrong.](docs/fig/fig00_claim.png)
@@ -51,9 +56,9 @@ No block is made for one protocol; four helpers (yellow) serve the programs:
 3. The **delay lines** move a change in steps of about 1 ns (in simulation).
 4. The **capture memory** records 512 pin changes with their times.
 
-[Compared with the PIO of an RP2040](docs/faq.md#2-how-is-this-different-from-the-rp2040-pio-or-tis-pru), the nearest well-known circuit: PIO has a faster clock and DMA, but no instruction to add, and 32 instructions for four state machines.
+[Compared with the PIO of an RP2040](docs/faq.md#2-how-is-this-different-from-the-rp2040-pio-or-tis-pru), the nearest well-known circuit: PIO has a faster clock and DMA, but it cannot add, and its four state machines share 32 instructions.
 
-## How the chip finds when the other side reads
+## What the search is good for, and how it was checked
 
 **What is it good for?** Some hosts cannot be changed, and a timing that fits one can fail with the next. \
 These three show by themselves that they read a bit wrong, and that is enough for the chip:
@@ -75,7 +80,7 @@ Most SPI and I2C hosts need a small program of ours, which sends back what it re
 If you know the host, a fixed setting can be enough; the search does without that knowledge.
 
 **How can it change the line *before* a clock edge?** The edge launcher predicts the edge. \
-A longer program can do the same: at 0.6 to 1.1 MHz both were right in 5,000 of 5,000 hidden settings. \
+A longer program can do the same: at 0.6 to 1.1 MHz each of the two was right in all of its 5,000 hidden settings. \
 The launcher shrinks it from 751 words on two harts to 274 words on one ([comparison](docs/overview.md#with-and-without-the-launcher)).
 
 After a search the chip was right as an SPI device up to 5.5 MHz, the fastest clock that we tried; three programs that wait for a clock edge made their first errors at 2.25, 4.5 and 5.0 MHz ([table](docs/writeup.md#what-it-is-good-for)).
@@ -95,11 +100,11 @@ Among the entries that we read, we found none that does it in the device's place
 
 A microcontroller chose its read moment at random, printed a hash of it, and after the chip's answer the moment itself ([both runs](docs/board/README.md#known-answer-the-host-hides-its-timing-the-chip-finds-it)):
 
-| 10,000 trials over real wires | 5,000 more, with the read close to the rise of the clock |
+| 10,000 trials over real wires, the read not close to the rise of the clock | 5,000 more, the read close to the rise of the clock |
 |---|---|
 | 6 ns off on average, 29 ns at worst | 26 ns off on average, 85 ns at worst |
 
-In 612 of the first the hash was false on purpose, and all 612 were noticed. \
+In 612 of the 10,000 the hash was false on purpose, and all 612 were noticed; the other 9,388 give the 6 ns. \
 Two fixed delays, of wires, pins and host, are subtracted; they were measured before, in 64 open trials.
 
 ## A protocol is a program
@@ -130,13 +135,14 @@ The whole UART takes 23 instructions, a USB device 657, and [a small web server]
 ## Three devices in one chip, and two of them change
 
 On one I2C bus the chip is a thermometer, a port expander and an EEPROM at the same time. \
-Then core 1 gets another program, and a power supply takes the place of two of them. \
-The thermometer on core 0 goes on answering:
+The thermometer runs on core 0, the other two on core 1. \
+While the bus is in use, core 1 gets another program, and a power supply replaces its two devices:
 
 ![Reads of four addresses over time. The thermometer answers all the time, before, during and after the change. The port expander and the EEPROM answer until core 1 changes, and the power supply after it. Below, one temperature read during the change, on the wires SCL and SDA.](examples/three_devices/change.png)
 
-In 31 simulated changes none of 365 temperature reads was lost or wrong. \
-When the chip was reset for the change instead, 22 of 23 were ([run it, and how it works](examples/three_devices/README.md)).
+In simulation we made this change 31 times, and all 365 temperature reads were right. \
+With a reset of the chip instead, 22 of 23 were lost or wrong. \
+Each core has its own program memory, so one can be loaded while the other works ([run it, and how it works](examples/three_devices/README.md)).
 
 ## Can it run a protocol that it was not designed for?
 
@@ -150,13 +156,13 @@ In [Slowtail](heldout/invented/inv_w2/spec.md) the microcontroller asks with `Ja
 
 ![Vivado's logic analyzer shows the two wires of Slowtail, one of the twelve protocols that did not exist. The microcontroller asks with the letters J a n e, and the chip answers with S t r e e t. Each frame also carries the time since the last reset, 3.0 seconds, and a check.](docs/board/vivado_v4_slowtail.png)
 
-**Draw your own, in your browser.** You make up how a 0 and a 1 look on a wire. \
+**Draw your own, in your browser.** You make up how a 0 and a 1 look on one wire, and the chip sends. \
 The page writes the program, the simulated chip sends your text with it, and a reader reads it back from the wire. \
 The reader gets only the wire and your drawing:
 
 <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/draw.html"><img src="docs/demo/draw.png" width="620" alt="The page Draw your own protocol. On the left a drawn 0 and a drawn 1, each six steps long, high or low. On the right the wire that the simulated chip made, and above it what the reader read from it: Hello."></a>
 
-**Have your own protocol written.** You write a page or two of text, your coding agent writes the tests and the program, and one command judges them ([how](docs/your_protocol/README.md), [an example that took 30 minutes](evidence/your_protocol_trial_8c316b21_20261227/README.md)). \
+**Have your own protocol written.** You write a page or two of text, your coding agent writes the tests and the program, and one command judges them ([how](docs/your_protocol/README.md), [an example, with 30 minutes of programming](evidence/your_protocol_trial_8c316b21_20261227/README.md)). \
 See also our [<!-- num:docs_protocol_pages -->99<!-- /num --> protocol pages](docs/protocols.md).
 
 ## The nine protocols that the competition names
@@ -166,18 +172,18 @@ A host starts a transfer; a device answers.
 | Protocol | The chip is | Fastest in simulation | On real wires |
 |---|---|---|---|
 | [UART](docs/uart.md) | sender and receiver | 3.125 Mbaud | 18,400,000 characters, up to 3.125 Mbaud, none wrong |
-| [SPI](docs/spi.md) | host or device | as host 25 MHz, as device 5.9 MHz | as device: 40,000 transfers at 1.125 MHz, none wrong; up to 5.5 MHz with the edge launcher |
+| [SPI](docs/spi.md) | host or device | [as host 25 MHz](docs/pblock.md#protocols-and-speeds), as device 5.9 MHz | as device: 40,000 transfers at 1.125 MHz, none wrong; up to 5.5 MHz with the edge launcher |
 | [I2C](docs/i2c.md) | host, device or listener | 1 MHz, with clock stretching | 7,000 messages, up to 417 kHz, none wrong |
 | [CAN 2.0](docs/can.md) | a full node | 500 kbit/s | 35,100 frames, up to 500 kbit/s, none wrong |
 | [PS/2](docs/ps2.md) | host or device | 16.7 kHz, the limit of the standard | keyboard: 6,000 key codes, none wrong |
-| [SWD](docs/swd.md) | host or device | device 1.2 MHz | as device: 100,005 transfers, up to 0.96 MHz, none wrong |
+| [SWD](docs/swd.md) | host or device | [device 1.2 MHz](docs/swd.md#measured-speed) | as device: 100,005 transfers, up to 0.96 MHz, none wrong |
 | [JTAG](docs/jtag.md) | host or device | host 3.125 MHz | as device: 60,056 scans, up to 1.14 MHz, none wrong |
 | [USB](docs/usb_fs.md) | device | 12 Mbit/s | [a PC found it in 3 of 3 runs](evidence/board_usb_kd240_f5010159_20261228/summary.md) at 12 Mbit/s and read 6,003 reports, none lost |
 | [Ethernet, 10BASE-T](docs/ethernet_pb.md) | sender and receiver | 10 Mbit/s | [a PC's own TCP/IP](evidence/board_kd240_tcp_8d3493e8_20261228/summary.md): 1,000 of 1,000 pings answered, 300 of 300 TCP connections right |
 
 The partner was a microcontroller, whose own circuits check parity, CRC and acknowledge; for USB and Ethernet it was a PC. \
 For SWD and JTAG it ran ARM's own probe program, with OpenOCD on the PC, neither changed ([every run](docs/board/README.md), [the nine, one by one](docs/brief.md)). \
-The microcontroller also met the chip in [14 known protocols that are not in this table](docs/board/README.md#judged-by-hardware-that-is-not-ours), such as SMBus, LIN and Modbus.
+The microcontroller also met the chip in [nine more known protocols](docs/board/README.md#judged-by-hardware-that-is-not-ours), such as SMBus, LIN and Modbus, and in [five that the lottery chose](docs/board/README.md#protocols-from-the-lottery-and-ps2).
 
 ## How it was tested
 
@@ -198,9 +204,10 @@ What a hardware run had to show was written down and time-stamped before it star
 
 <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/protocols.html"><img src="docs/demo/protocols_top.png" width="620" alt="The page: a table of buttons, one for each of the 48 protocols, in six groups from chips on a board to debugging and codes. All are marked green, and a line below says that 48 of 48 ran in the browser and gave the recorded outputs."></a>
 
-<a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/gates.html"><img src="docs/demo/gates.png" width="620" alt="The page after a run with one broken cell. On the left the die to scale, with five memories and the cells in the colors of their blocks; the cells that switch are bright, and a red ring marks the broken one. On the right the two wires of a UART and what the terminal read: Hallo instead of Hello."></a>
+The first four pages run the chip's Verilog, the last one its 45,300 cells. \
+Here one stored bit is held at 0, and the terminal reads "Hallo":
 
-The first three pages run the chip's Verilog, the fourth its 45,300 cells: with one stored bit held at 0, the terminal reads "Hallo".
+<a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/gates.html"><img src="docs/demo/gates.png" width="620" alt="The page after a run with one broken cell. On the left the die to scale, with five memories and the cells in the colors of their blocks; the cells that switch are bright, and a red ring marks the broken one. On the right the two wires of a UART and what the terminal read: Hallo instead of Hello."></a>
 
 **On your computer:**
 
@@ -226,6 +233,8 @@ pip install -r test/requirements.txt
 <img src="docs/fig/fig17_die.png" width="620" alt="The final layout, 1.72 mm by 0.71 mm: five memories along the lower edge, and above and between them every flip-flop in the color of its block. The edge launcher, near the upper edge, is small.">
 
 The final layout above and the same version in Vivado, the design tool of the FPGA, in the same colors ([about these screens](docs/board/README.md#the-submitted-version-seen-in-vivado)):
+
+In the FPGA it meets 50 MHz with 4.0 ns to spare.
 
 <img src="docs/board/vivado_v4_device.png" width="620" alt="The Vivado window with the submitted version inside the FPGA. On the left the list of its blocks. In the middle the FPGA, with the blocks of the chip in color: the two cores, their two Protocol Blocks, the memories and, small and red, the launcher; beside them Vivado's own logic analyzer. Below, the timing summary: all timing constraints are met, with 4.019 ns to spare at 50 MHz.">
 

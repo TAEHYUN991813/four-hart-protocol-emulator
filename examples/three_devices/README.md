@@ -6,7 +6,8 @@ The thermometer answers every read before, during and after the change.
 
 ![Reads of four addresses over time: the thermometer answers all the time, the port expander and the EEPROM until core 1 changes, the power supply after it](change.png)
 
-Every bar is one transfer of the I2C host in the simulation, drawn at its own time and length.
+Every bar is one transfer of the I2C host in the simulation, drawn at its own time and length.\
+Core 1 stands still for 1.7 ms, most of it while its new program is loaded.
 
 | Device | Address | Runs on | Program |
 |---|---|---|---|

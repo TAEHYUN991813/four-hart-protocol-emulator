@@ -39,7 +39,8 @@ What this chip has and PIO has not:
 - A period timer without drift (`twait`) sets a flag when the firmware was late. \
   Such a flag is not new: PTARM and FlexPRET raise an exception ([novelty.md](novelty.md#time-predictable-processors)).
 - Each hart has a CRC unit: 1 to 8 bits per instruction, with the polynomial in two registers.
-- The two harts of a core share a data memory.
+- The two harts of a core share a data memory and 1,024 instructions. \
+  On the RP2040, four state machines share 32 instructions, and none of these can add.
 - The edge launcher predicts the next clock edge of the other side and changes a pin a chosen time before or after it.
 
 PIO has side-set, automatic push and pull, eight state machines, DMA and a faster clock. \

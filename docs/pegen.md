@@ -21,6 +21,22 @@
 
 Host interface: n (1 to 128), then n bytes; the chip stores them in the frame buffer, sends the frame and answers n after the gap. Every slot is `twait` then the level, so each change sits one tick after a slot boundary and every width is an exact multiple of the slot. The slots that both symbols start with are sent before the branch on the bit; the bit test, the loop counters and the next byte load run inside the last slot of a symbol. The generator refuses a table whose last slot is too short for that code.
 
+## The shortest slot
+
+The code for the next bit runs inside the last slot of a bit, so a slot needs time for it:
+
+| Table | Shortest slot |
+|---|---|
+| `zero` and `one` begin with the same level, and neither is the beginning of the other | 7 ticks, 280 ns |
+| all others | 9 ticks, 360 ns |
+| `zero` has only one slot or its last two slots differ, and `one` is not the beginning of `zero` | one tick more, 8 or 10 |
+
+The generator refuses a slot below the first two rows. \
+It does not look at the third row, so choose that tick yourself. \
+In a simulation of all 870 tables with up to four slots for each bit, each was sent exactly with the slot of these rows. \
+Without the tick of the third row, each table that needs it was late, and the chip said so with its late flag, which the host can read. \
+The page [Draw your own protocol](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/draw.html) keeps to a limit that is never below these rows.
+
 ## Examples (`firmware/gen/`)
 
 | Table | Protocol | Slot | Words |
