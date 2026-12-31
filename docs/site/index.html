@@ -275,8 +275,8 @@ txbit:  twait             <i>; wait for the bit's end</i>
 <h3>This is a protocol</h3>
 <p>It is the sending half of a UART. Each line is one instruction. It takes 40 ns, except the two that wait: <code>rxb</code> for a byte, and <code>twait</code> for the end of a bit. <code>twait</code> ends at an exact moment, however many instructions came before it, so all bits have the same length to the clock.</p>
 <p>Another processor runs the receiving half at the same time. The first picture below shows this program on the pins.</p>
-<p>Change a line in your browser. The page runs the program in the chip, translated from its Verilog, and shows the wires and what the other side reads: a terminal, an LED strip, a sensor or a flash memory.</p>
-<p class="go"><a class="btn first" href="demo/program.html">Change a program</a><a class="btn" href="demo/protocols.html">See 48 protocols</a></p>
+<p>Change a line in your browser. The page runs the program in the chip, translated from its Verilog, and shows the wires and what the other side reads: a terminal, an LED strip, a sensor or a flash memory. Or draw how a 0 and a 1 look on a wire: then the page writes the program.</p>
+<p class="go"><a class="btn first" href="demo/draw.html">Draw your own protocol</a><a class="btn" href="demo/program.html">Change a program</a><a class="btn" href="demo/protocols.html">See 48 protocols</a></p>
 </div>
 </div>
 <p class="pick">Pick one, and look at its pins. <span class="phone">Swipe the picture sideways.</span></p>
@@ -311,15 +311,22 @@ txbit:  twait             <i>; wait for the bit's end</i>
 </div>
 <p class="soft">Seven of these pictures are recordings: the inputs of a test were played into the FPGA, and its pins were recorded (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_v4_8ead8296_20261223/summary.md">record</a>). USB and Ethernet are taken from the simulation; both also ran over real wires with a PC (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_usb_kd240_f5010159_20261228/summary.md">USB</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_kd240_tcp_8d3493e8_20261228/summary.md">Ethernet</a>). In simulation SPI reaches 25 MHz, USB 12 Mb/s and Ethernet 10 Mb/s. In all, the repository has 99 protocol pages, from SpaceWire to Morse code; all but one, CAN FD, have firmware and tests (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/protocols.md">list</a>).</p>
 
+<div class="part" id="three">
+<h2>Three devices in one chip, and two of them change</h2>
+<p>On one I2C bus the chip is a thermometer, a port expander and an EEPROM at the same time. Then half of the chip gets another program, and a power supply takes the place of two of them. The thermometer goes on answering.</p>
+<figure><div class="card slide"><img src="assets/three_devices_en.png" width="1578" height="1054" loading="lazy" alt="Reads of four addresses over time. The thermometer answers all the time, before, during and after the change. The port expander and the EEPROM answer until core 1 changes, and the power supply after it. Below, one temperature read during the change, on the wires SCL and SDA."></div>
+<figcaption>In 31 simulated changes none of 365 temperature reads was lost or wrong. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/examples/three_devices/README.md">How it works, and how to run it</a></span></figcaption></figure>
+</div>
+
 <div class="part" id="units">
-<h2>Fifteen protocols met hardware that is not ours</h2>
-<p>A test that we write can share a mistake with the program that we write. So the chip, in the FPGA, exchanged data over wires with a microcontroller, an STM32G474. Its hardware units find errors by themselves. Our program beside them compares the data.</p>
+<h2>Twenty-one protocols met a microcontroller over wires</h2>
+<p>A test that we write can share a mistake with the program that we write. So the chip, in the FPGA, exchanged data over wires with a microcontroller, an STM32G474. Its hardware units find errors by themselves. Our program beside them compares the data. The table has fifteen protocols; six more follow below it.</p>
 <table class="checks units">
 <thead><tr><th>The chip as</th><th>Checked or sent in hardware</th><th>Amount</th></tr></thead>
 <tbody>
 <tr><th>UART</th><td>parity, stop bit</td><td>18,400,000 characters</td></tr>
 <tr><th>CAN</th><td>bit stuffing, CRC, acknowledge</td><td>35,100 frames</td></tr>
-<tr><th>SPI, device and controller</th><td>as a device: the CRC of each transfer</td><td>64,960 transfers</td></tr>
+<tr><th>SPI, device and controller</th><td>as a device: the CRC of each transfer (40,000 with a program that sets the pins itself, 960 with the Protocol Block)</td><td>40,960 transfers as a device, 24,000 as a controller</td></tr>
 <tr><th>I2C and SMBus</th><td>address, acknowledge, packet code</td><td>18,000 messages</td></tr>
 <tr><th>Smart card</th><td>parity; it asks again for a wrong byte</td><td>1,602 commands</td></tr>
 <tr><th>LIN</th><td>break, stop bit</td><td>2,800 frames</td></tr>
@@ -333,12 +340,13 @@ txbit:  twait             <i>; wait for the bit's end</i>
 <tr><th>JTAG</th><td>ARM's CMSIS-DAP code on the microcontroller and OpenOCD on the PC, both unchanged, run the bus; the chip is the debug target (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_dap_c16c4d8b_20261227/README.md">record</a>)</td><td>60,056 scans, 60 connections</td></tr>
 </tbody></table>
 <p><b>In all 55 settings nothing was wrong.</b> In 22 more runs something was wrong on purpose, and it showed each time. The amounts and rules were time-stamped before the run. (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_g474_units_c16c4d8b_20261226/summary.md">record</a>, <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/board/README.md#judged-by-hardware-that-is-not-ours">speeds and limits</a>). A long run of 8.7 hours on eleven of these protocols had no error in 550 rows (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_g474_soak2_c16c4d8b_20261226/summary.md">record</a>).</p>
+<p><b>Six more:</b> PS/2, and five protocols that the lottery below had drawn: M-Bus, SeaTalk 1, HDQ, DS1302 and the PlayStation controller. There a hardware unit or public code of others was at the other end; for PS/2 a program of ours checked the frames. Nothing was wrong (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_g474_lottery_c16c4d8b_20261226/summary.md">record</a>).</p>
 <p>For SWO and I2S the microcontroller sent and the chip only received. In 14 settings nothing was wrong, and in 7 more runs with something wrong on purpose it showed each time. (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_g474_swo_i2s_c16c4d8b_20261226/summary.md">record</a>).</p>
 </div>
 
 <div class="part" id="lottery">
 <h2>We froze the circuit. Then a lottery chose the protocols.</h2>
-<p>A finished chip cannot be changed, so a new protocol must fit into a program. We tested this three times. Each time we froze the circuit first. Then drand, a public source of random numbers, picked protocols from our own list of <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/heldout/candidates.tsv">28 candidates</a>: 8 the first time, and 6 of <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/heldout/candidates_r4.tsv">the 20 that were left</a> the second time. We wrote these 14 in firmware only.</p>
+<p>A finished chip cannot be changed, so a new protocol must fit into a program. We tested this three times. Each time we froze the circuit first. Then drand, a public source of random numbers, picked protocols from our own list of <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/heldout/candidates.tsv">28 candidates</a>: 8 the first time, and 6 of <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/heldout/candidates_r4.tsv">the 20 that were left</a> the second time. We wrote these 14 in firmware only. The first 8 were drawn on an earlier version of the circuit; their programs use none of the four small additions made since, and their tests pass on the submitted circuit too (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/revisions.md#the-steps">versions</a>).</p>
 <div class="lanes">
 <div class="ok"><h3><b>6</b>parts and devices</h3><ul class="bus"><li>PlayStation controller</li><li>TI Spy-Bi-Wire</li><li>TM1638 LEDs and keys</li><li>TI HDQ battery gauge</li><li>HX711 load cell</li><li>DS1302 real-time clock</li></ul></div>
 <div class="ok"><h3><b>4</b>home, meters and boats</h3><ul class="bus"><li>X10 home automation</li><li>M-Bus metering</li><li>RC-MM infrared</li><li>SeaTalk 1 marine</li></ul></div>
@@ -383,7 +391,7 @@ txbit:  twait             <i>; wait for the bit's end</i>
 <tr><th>Proof: the layout matches the source</th><td>The netlist of the final layout behaves like the source. Of 15 planted changes the proof caught 12 in its time limit, and a replay of recorded inputs shows the other three.</td><td><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/gl_equiv_4ea9936d_20261223/README.md">record</a></td></tr>
 <tr><th>Proof: each instruction does what the manual says</th><td>A model written from the manual alone, without the circuit, and the circuit agree for all 65,536 instruction words, from any state of the 2 harts: registers, flags and pins. The manual had left 34 things open; they are now written in it. Of 195 changed copies of the circuit the proof caught 190, 5 change nothing.</td><td><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/isa_proof_8c316b21_20261227/README.md">record</a></td></tr>
 <tr><th>Official GitHub run</th><td>Tiny Tapeout's GitHub action built the layout of this source sixteen times, and it was the same each time. The precheck passed 10 of 10, and the gate-level test 19 of 19.</td><td><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/official_ci_submission_20261226/README.md">record</a></td></tr>
-<tr><th>Replay in the FPGA</th><td>The inputs of 130 simulated tests were played into the FPGA. For 94 of them an outside decoder, sigrok, read what the test expects. The other 36 have no such decoder; there no edge was more than one clock off the simulation (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/submission.md#claims-and-evidence">claim 8</a>).</td><td><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_v4_8ead8296_20261223/summary.md">record</a></td></tr>
+<tr><th>Replay in the FPGA</th><td>The inputs of 340 simulated tests were played into the FPGA, and 335 gave the right outputs. In the other five both sides drive one pin at once, which a replay cannot show. For 94 of the first 130 an outside decoder, sigrok, read what the test expects; the other 36 have no such decoder, and there no edge was more than one clock off the simulation (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/submission.md#claims-and-evidence">claim 8</a>).</td><td><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/evidence/board_v4_8ead8296_20261223/summary.md">record</a></td></tr>
 </tbody></table>
 </div></section>
 

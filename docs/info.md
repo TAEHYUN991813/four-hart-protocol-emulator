@@ -9,7 +9,7 @@ You can also include images in this folder and reference them in the markdown. E
 
 ## How it works
 
-In this chip a bus protocol is a program. A host, for example a microcontroller, loads it over SPI, and four small processors run it. An instruction that uses a pin does so at an exact time. A new protocol needs a new program, not a new chip. For fast links the program sets up a shift unit, the Protocol Block. In the place of a device, the chip can also find the moment at which its host reads.
+In this chip a bus protocol is a program. A host, for example a microcontroller, loads it over SPI, and four small processors run it. An instruction that uses a pin does so at an exact time. A new protocol needs a new program, not a new chip. For fast links the program sets up a helper circuit, the Protocol Block. In the place of a device, the chip can also find the moment at which its host reads.
 
 ![Block diagram of the whole chip. Your PC or microcontroller reaches it through the host link, an SPI device, which loads the programs and moves bytes to and from the queues of the two cores. Each core has a program memory, a shared memory, byte queues, two harts and a Protocol Block, the one of core 1 smaller; two 4-byte queues join the cores. In green, the way out: both cores and the edge launcher, which a hart arms, meet in a wired AND, then delay lines on P0 to P3, then the eight pins. In blue, the way in: pins, delay lines, a synchronizer of two flip-flops, and from there both cores, the edge launcher and the capture, which the host link reads.](fig/chip0_full.png)
 
@@ -43,7 +43,7 @@ The programs in `firmware/` speak these protocols, many of them on both sides. E
 | Light, sound, keys | WS2812B, SK6812 and APA102 LEDs, MAX7219, TM1637 and HD44780 displays, I2S, S/PDIF, PDM microphones, keypads, game pads |
 | In the place of a device | I2C, SPI and Microwire memories, an SD card, a smart card, DS18B20 and TMP102 thermometers, a PCA9555 port expander, the registers of an nRF24L01+, a display's EDID |
 | To test another device | I2C sniffer, errors put into UART, I2C and SPI on purpose, a CAN bit disturber, a scan of the timing margins of an I2C target, the moment at which an SPI, I2C or CAN host reads (programs in `fpga/zcu104_demo/`) |
-| Drawn by lot after the circuit was fixed | POCSAG, TCP echo, SeaTalk 1, PlayStation controller, Spy-Bi-Wire, TM1638, HX711, RC-MM, HDQ, Commodore serial bus, X10, M-Bus, Amiga keyboard, DS1302 |
+| Drawn by lot, each time after the circuit was frozen | POCSAG, TCP echo, SeaTalk 1, PlayStation controller, Spy-Bi-Wire, TM1638, HX711, RC-MM, HDQ, Commodore serial bus, X10, M-Bus, Amiga keyboard, DS1302 |
 
 Four links use fixed pins of the Protocol Block:
 
@@ -54,7 +54,7 @@ Four links use fixed pins of the Protocol Block:
 | RMII | `rmii_pb.pe` | TX_EN, TXD0 and TXD1 on uio[0] to uio[2]; RXD0, RXD1 and CRS_DV on uio[4] to uio[6]. The chip's clock is the PHY's REF_CLK |
 | SpaceWire | `spw_pb.pe` | Data and Strobe out on uio[4] and uio[5], in on uio[6] and uio[7], through external LVDS parts |
 
-What has been checked: every program is tested in simulation. In an FPGA at 50 MHz this version met an STM32G474 over SPI and I2C, and the SPI, I2C and CAN controllers of a Zynq. Earlier versions also met a USB host, a network card, a CAN controller and an STM32 over SWD. `docs/submission.md` has the evidence.
+What has been checked: every program is tested in simulation. In an FPGA at 50 MHz this version met the UART, SPI, I2C and CAN units of an STM32G474, the SPI, I2C and CAN controllers of a Zynq, ARM's debug probe with OpenOCD over SWD and JTAG, and a PC, over USB at 12 Mbit/s and with its own TCP/IP over 10BASE-T. `docs/submission.md` has the evidence.
 
 ## How to test
 

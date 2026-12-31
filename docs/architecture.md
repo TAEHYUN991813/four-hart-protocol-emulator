@@ -318,7 +318,8 @@ The core ignores the bits in the table below; write them as 0.
 | `0xE` | `crcgh crcgl` | 8 to 6, 2 to 0 |
 
 `mov.p`, `and.p`, `or.p` and `xor.p` are names for the words with bit 4 set (`0x4010`, `0x4013`, `0x4014`, `0x4015` for r0, r0). \
-The assembler `tools/peasm.py` has no such mnemonics: it drops an ending that it does not know, without a message, and makes `mov.p` a plain `mov`.
+The assembler `tools/peasm.py` has no such mnemonics: it drops an ending that it does not know, without a message, and makes `mov.p` a plain `mov`. \
+`python3 tools/check_suffixes.py my.pe` names every line with such an ending, also a typing error like `shout.lbs`, and says which endings the instruction has.
 
 ### Extended instructions
 

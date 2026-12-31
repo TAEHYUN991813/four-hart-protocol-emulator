@@ -320,7 +320,9 @@ The script's digest at `7c40aac` equals the shell command's.
 
 [`heldout/candidates.tsv`](../heldout/candidates.tsv) lists 28 candidates: the two firmware candidates the author's protocol survey left open (M-Bus, SPI PSRAM in QPI mode) and 26 protocols outside that survey. \
 At the commit that adds it, its SHA-256 is `2ea0b1de277a5dfd260176f18f5bea8b600fbd507a6c28051919b9cfa5e2d782`. \
-None of the 28 had a firmware, a test or a protocol page here then (searched by name in `firmware/`, `docs/`, `test/` and `tools/` before the list was written).
+None of the 28 had a firmware, a test or a protocol page here then (searched by name in `firmware/`, `docs/`, `test/` and `tools/` before the list was written). \
+The list is of 2026-11-12, and 176 commits touched the circuit's source between it and the first freeze of 2026-12-10; none of them was made for a protocol of the list, though the history alone cannot show that. \
+The sigrok list and the 17 protocols that did not exist do not depend on this list.
 
 <details>
 <summary>What was let in, what was left out, and how the list was fixed</summary>
@@ -368,7 +370,9 @@ Git dates are set by whoever commits, so the time anchor is the push to the publ
 ## 3. The draw
 
 The random source is drand, a public network that publishes a new value every 30 seconds. \
-`tools/heldout.py` turns the value into the picks, and anyone can check the draw again without a network: `python3 tools/heldout.py verify heldout/record.json`.
+`tools/heldout.py` turns the value into the picks, and anyone can check the draw again without a network: `python3 tools/heldout.py verify heldout/record.json`. \
+Beside its `PASS` the tool prints a note with the word `TODO`: the record's field for a public announcement of the draw is empty, because the repository was private then. \
+The time stamp of the commitment takes its place: it is in a Bitcoin block of 2026-12-10, and the random value was published on 2026-12-13 ([both draws](../heldout/README.md#what-stands-in-for-a-public-commitment)).
 
 <details>
 <summary>The rule, the commands, the check of the signature, the controls</summary>

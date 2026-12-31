@@ -33,15 +33,15 @@ How the chip works, block by block.
 | Page | What it is |
 |---|---|
 | [architecture.md](architecture.md) | Architecture |
-| [pblock.md](pblock.md) | Shift unit (SU) |
+| [pblock.md](pblock.md) | Protocol Block: the helper of each core that moves the bits of fast buses |
 | [files.md](files.md) | The files of `src` and `tools`, one line each, in English |
 | [capture.md](capture.md) | Capture (on-chip logic analyzer) |
 | [dly.md](dly.md) | Delay lines of P0 to P3 |
 | [mbist.md](mbist.md) | SRAM self test (MBIST) |
-| [debug.md](debug.md) | Debug unit: breakpoints, single steps and injected instructions (branch `int6`) |
+| [debug.md](debug.md) | Debug unit: breakpoints, single steps and injected instructions |
 | [tickgen.md](tickgen.md) | Fractional tick generator (R7) and `twait.f` |
 | [errata.md](errata.md) | Errata: three known defects of the submitted circuit, and how to avoid them |
-| [isa3.md](isa3.md) | ISA additions of branch `int6`: edges on every clock, waits on patterns and events |
+| [isa3.md](isa3.md) | Instruction additions: edges on every clock, waits on patterns and events |
 | [dual_role.md](dual_role.md) | Same pins, two roles |
 | [reset_clock.md](reset_clock.md) | Clock duty and reset release |
 | [int5.md](../evidence/docs_record_20261211/int5.md) | int5: SRAM data memory, 1024-word program, two cores |
@@ -83,7 +83,7 @@ Layout, FPGA boards and the chip measuring the other side.
 | [can_dist.md](can_dist.md) | CAN bit disturber and sample point measurement (`firmware/can_dist.pe`) |
 | [overview.md (section)](overview.md#11-physical-implementation) | Physical implementation: the hardening runs and their margins |
 | [overview.md (section)](board/earlier_versions.md#board-demonstration-earlier-rtl-against-real-devices) | Board demonstration: earlier RTL against real devices, with Vivado ILA screens |
-| [fpga/zcu104_demo/g474_spi_slave/README.md](../fpga/zcu104_demo/g474_spi_slave/README.md) | The shift unit's SPI demonstration against an STM32G474: firmware, scripts and the result of the board run |
+| [fpga/zcu104_demo/g474_spi_slave/README.md](../fpga/zcu104_demo/g474_spi_slave/README.md) | The Protocol Block's SPI demonstration against an STM32G474: firmware, scripts and the result of the board run |
 
 ## Flexibility and AI use
 

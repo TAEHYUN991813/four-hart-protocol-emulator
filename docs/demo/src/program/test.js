@@ -24,6 +24,18 @@ const mine = files.map(f => { try { return assemble(fs.readFileSync(path.join(RO
 const same = files.filter((f, i) => JSON.stringify(mine[i]) === JSON.stringify(ref[i])).length;
 check("assembler", same === files.length, `${same} of ${files.length} files like tools/peasm.py`);
 
+// an ending that an instruction does not have is an error here, with the words of tools/check_suffixes.py
+const heads = JSON.parse(execFileSync("python3", ["-c", `
+import json, sys
+sys.path.insert(0, "tools")
+from check_suffixes import ENDS, OPERANDS, bad_ending
+ends = sorted({e for v in ENDS.values() for x in v.split() for e in x.split(".")}) + ["lbs", "x", "f.nb", "t.f"]
+print(json.dumps([[n + "." + e, o, bad_ending(n + "." + e)] for k, o in OPERANDS.items() for n in k.split() for e in ends]))`], { cwd: ROOT, encoding: "utf8" }));
+const told = heads.filter(([h, o, why]) => { let m = null; try { assemble(`${h} ${o}`); } catch (e) { m = e.message.replace("line 1: ", ""); } return why ? m === why : !m || !/ending|takes one of/.test(m); }).length;
+check("endings", told === heads.length && heads.some(h => h[2]), `${told} of ${heads.length} answered like tools/check_suffixes.py, ${heads.filter(h => h[2]).length} of them errors`);
+let lbs = ""; try { assemble("        shout.lbs r0, 0"); } catch (e) { lbs = e.message; }
+check("shout.lbs", lbs === "line 1: shout has no ending .lbs, did you mean .lsb? (shout takes .lsb, .od and .h)", lbs);
+
 // 2. the examples and the three changes of each
 const run = g => { let r; do r = g.next(); while (!r.done); return r.value; };
 const b = makeBench(makeChip());

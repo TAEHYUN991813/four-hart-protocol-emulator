@@ -137,8 +137,8 @@ NUMBERS["replay"] = [
 NUMBERS["draws"] = [
     ("drawn, invented and faster", "run", "README", N + " others were drawn with a public random number"),
     ("all of them pass", "run", "README", "All " + N + " pass their tests in simulation, with new programs only"),
-    ("first screen: did not exist", "invented_all", "README", r"Of the \d+ others, " + N + " had not existed before"),
-    ("only the features drawn", "invented_all", "README", "The " + N + " did not exist: the number drew only their features"),
+    ("first screen: did not exist", "invented_all", "README", r"Of the \d+ protocols that a public random number chose, " + N + " had not existed before"),
+    ("only the features drawn", "invented_all", "README", "For these " + N + " the public random number drew only the features"),
     ("table: drawn", "drawn", "README", r"\| " + N + r" from our list of \d+,"),
     ("list length", "list", "README", r"\| \d+ from our list of " + N + ","),
     ("table: drawn, pass", "drawn_pass", "README", r"^\| \d+ from our list of .*\| all " + N + r" \|"),

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<!-- 0 과 1 의 모양을 그리면 그 자리에서 프로그램이 만들어지고, JavaScript 로 옮긴 칩이 글자를 보내고, 읽개가 핀에서 되읽는 시연 (tools/build_demo.py 가 파일 하나로 묶음) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Draw your own protocol</title>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#14171c);--ink:light-dark(#000000,#eef1f4);--soft:light-dark(#4a5058,#aab3bd);--line:light-dark(#000000,#c9d1d9);
+--host:light-dark(#dae8fc,#1f3b63);--hostline:light-dark(#2f62b5,#8fb8f5);--chipline:light-dark(#2f7d32,#8fd08a);
+--one:light-dark(#ffe6cc,#5c3d17);--mark:light-dark(#e3e6ea,#39414b);
+--bad:light-dark(#f8cecc,#5a2422);--badline:light-dark(#b3261e,#f2a099);--page:light-dark(#f4f6f8,#1b2027)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+main,header,footer{max-width:1240px;margin:0 auto;padding:0 max(18px,3vw)}
+header{padding-top:clamp(18px,3vw,36px)}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.08;margin:0 0 12px;text-wrap:balance}
+h2{font-size:21px;line-height:1.25;margin:0 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+a{color:var(--hostline)}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 14px;font-weight:700;border:1.5px solid var(--line);border-radius:0;background:var(--bg);cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+button.go{background:var(--ink);color:var(--bg)}
+button[aria-pressed=true]{background:var(--host)}
+:focus-visible{outline:3px solid var(--hostline);outline-offset:2px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+#note{min-height:1.55em;margin:0 0 14px;color:var(--soft)}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;align-items:start;margin-bottom:44px}
+.side{display:flex;flex-direction:column;gap:20px}
+.box{border:1.5px solid var(--line);padding:12px 14px}
+.row{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:10px;align-items:center;margin:14px 0 4px}
+.row>b{font-size:17px;line-height:1.2}
+#shapes .row>b{font-size:21px}
+.steps{display:flex;height:64px;border-bottom:1px solid var(--soft)}
+.marks .steps{height:44px}
+.steps button{flex:0 0 auto;width:min(56px,100%/var(--n));height:100%;min-height:0;padding:0;border:0;border-right:1px dashed var(--soft);background:none;position:relative}
+.steps button:first-child{border-left:1px dashed var(--soft)}
+.steps button::before{content:"";position:absolute;inset:auto 0 0;height:4px;background:var(--ink)}
+.steps button.hi::before{inset:6px 0 0;height:auto;background:var(--tint);border-top:4px solid var(--ink)}
+.steps button.up::after{content:"";position:absolute;left:-2px;top:6px;bottom:0;width:4px;background:var(--ink)}
+@media(hover:hover){.steps button:hover{box-shadow:inset 0 0 0 3px var(--hostline)}}
+.steps span{align-self:center;color:var(--soft)}
+.count{display:flex;gap:6px}
+.count button{width:44px;padding:0;font-size:20px}
+.set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 18px;margin-top:16px}
+.set>div>b{display:block;margin-bottom:4px}
+.two{display:flex}
+.two button{flex:1;font-weight:400;padding:8px 6px}
+.two button+button{border-left:0}
+.two button[aria-pressed=true]{font-weight:700}
+input[type=text]{width:100%;min-height:44px;padding:6px 10px;border:1.5px solid var(--line);background:var(--bg);font-size:18px;font-weight:700}
+input[type=range]{display:block;width:100%;height:32px;margin:0;accent-color:var(--hostline)}
+output{font-variant-numeric:tabular-nums}
+#least{color:var(--soft)}
+#say{min-height:1.2em;margin:0 0 4px;font-size:clamp(22px,2.6vw,28px);line-height:1.2;font-weight:700;overflow-wrap:anywhere}
+#say.no{color:var(--badline)}
+#why{margin:0 0 10px}
+#fix{margin:0 0 12px}
+#tiles{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+#tiles button{padding:4px 6px;min-width:62px;line-height:1.2;font-size:22px;background:var(--page)}
+#tiles small{display:block;font:12px/1.4 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;color:var(--soft)}
+#wires{border:1.5px solid var(--line);padding:10px 14px}
+.key{font-size:15px;margin:0 0 4px}
+.key b{display:inline-block;width:18px;height:14px;margin:0 6px 0 0;vertical-align:-2px;border-top:3px solid var(--ink)}
+.key span{margin-right:14px;white-space:nowrap}
+svg{display:block;width:100%;height:auto;font-family:Arial,Helvetica,sans-serif;touch-action:pan-y;cursor:grab;user-select:none}
+.view,.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.view button{min-width:44px;padding:6px 10px}
+#at{flex:1 1 200px;font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums}
+.old{opacity:.3}
+pre{margin:0;height:min(340px,46vh);resize:vertical;padding:12px;border:1.5px solid var(--line);background:var(--page);font:14px/1.45 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;overflow:auto}
+ul{margin:0 0 12px;padding-left:20px;max-width:72ch}
+li{margin-bottom:6px}
+code{font:14px/1.45 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace}
+.more{margin-bottom:36px}
+@media(max-width:900px){
+.bench{display:flex;flex-direction:column;align-items:stretch;gap:20px}
+.side{display:contents}
+#shapes{order:1}#result{order:2}#settings{order:3}#program{order:4}}
+@media(max-width:560px){
+.pick button{padding:8px 11px}
+.row{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+.row .steps{grid-column:1/-1;grid-row:2}
+.set{grid-template-columns:minmax(0,1fr)}
+#tiles{gap:4px}
+#tiles button{padding:4px 3px}
+#tiles small{font-size:11px}}
+</style>
+</head>
+<body>
+<header>
+<h1>Draw your own protocol. The chip speaks it.</h1>
+<p>Make up how a 0 and a 1 look on a wire. The page writes the program for your drawing, the simulated chip sends your text with it, and a reader reads the wire.</p>
+</header>
+<main>
+<div class="pick" id="pick" role="group" aria-label="Drawings to start from"></div>
+<p id="note"></p>
+<div class="bench">
+<div class="side">
+<section id="shapes" class="box">
+<h2>Click a step to flip it: high or low</h2>
+<div class="row"><b>A 0 is</b><div class="steps" id="zero" style="--tint:var(--host)" role="group" aria-label="The shape of a 0"></div><div class="count" id="zero_n"></div></div>
+<div class="row"><b>A 1 is</b><div class="steps" id="one" style="--tint:var(--one)" role="group" aria-label="The shape of a 1"></div><div class="count" id="one_n"></div></div>
+</section>
+<section id="settings" class="box marks">
+<label for="text"><b>The text to send</b></label>
+<input type="text" id="text" maxlength="12" spellcheck="false" autocapitalize="off" autocomplete="off">
+<div class="row"><b>Start</b><div class="steps" id="preamble" style="--tint:var(--mark)" role="group" aria-label="The start of the message"></div><div class="count" id="preamble_n"></div></div>
+<div class="row"><b>End</b><div class="steps" id="postamble" style="--tint:var(--mark)" role="group" aria-label="The end of the message"></div><div class="count" id="postamble_n"></div></div>
+<div class="set">
+<div><b><label for="step">One step lasts</label> <output id="stepv" for="step"></output></b><input type="range" id="step" min="0"><small id="least"></small></div>
+<div><b>The line rests</b><div class="two" role="group" aria-label="The line rests" id="idle"><button type="button" value="0">low</button><button type="button" value="1">high</button></div></div>
+<div><b>Each letter begins with its</b><div class="two" role="group" aria-label="Each letter begins with its" id="order"><button type="button" value="msb">highest bit</button><button type="button" value="lsb">lowest bit</button></div></div>
+</div>
+</section>
+</div>
+<div class="side">
+<section id="result">
+<p id="say" role="status">Loading the chip ...</p>
+<p id="why"></p>
+<div id="fix" hidden></div>
+<div id="tiles" role="group" aria-label="The letters that the reader found; press one to see it on the wire"></div>
+<div id="wires">
+<p class="key"><span><b style="background:var(--host)"></b>a 0</span><span><b style="background:var(--one)"></b>a 1</span><span><b style="background:var(--mark)"></b>start and end</span></p>
+<svg id="w" role="img" aria-label="The wire that the chip drives, over time, and what the reader found on it"></svg>
+<div class="view"><button type="button" id="in" aria-label="Zoom in">+</button><button type="button" id="out" aria-label="Zoom out">&minus;</button><button type="button" id="all">All</button><span id="at"></span></div>
+</div>
+<div class="acts"><button type="button" id="link">Copy a link to this drawing</button></div>
+</section>
+<section id="program">
+<h2 id="size">The program</h2>
+<pre id="asm" tabindex="0" aria-label="The program that the page wrote"></pre>
+<div class="acts"><button type="button" id="copy">Copy the program</button><button type="button" id="save">Download it</button></div>
+</section>
+</div>
+</div>
+<section class="more">
+<h2>What the reader knows</h2>
+<p>Your drawing, and nothing else. It does not see the program, and it does not see the text. It measures the wire in steps and looks for every message that gives exactly these levels. If there is one, that is the text. If there are two, nobody could read the wire, and the page says why.</p>
+</section>
+<section class="more">
+<h2>What you can draw</h2>
+<ul>
+<li>Sending, on one wire. The bits are the 8 bits of each letter.</li>
+<li>Up to 16 steps for a 0 and for a 1, up to 32 for the start and the end.</li>
+<li>The chip has a grid of 40 ns, so a step lasts a whole number of these: from 7 to 10 at least, depending on the drawing, up to 65,535 (2.6 ms).</li>
+</ul>
+<p>Two wires, answers, checksums, or a bit that depends on the bit before: the chip does these too, with programs written for them. <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/protocols.html">Here are 48 protocols</a>.</p>
+</section>
+<section class="more">
+<h2>What runs on this page</h2>
+<p>The chip is its Verilog, translated to JavaScript (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/demo/README.md#is-the-model-the-chip">how it was compared with the Verilog</a>). The page writes the program as <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/tools/pegen.py"><code>tools/pegen.py</code></a> of the repository does, word for word. The LED strip, the TV remote and the room lights give the words of <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/tree/submission/firmware/gen">firmware files of the repository</a>.</p>
+<p>The same chip on four other pages: <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/program.html">change the program</a>, <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/protocols.html">one chip, 48 protocols</a>, <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/gates.html">run the finished layout, gate by gate</a>, and <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/">hide two numbers, and the chip finds them</a>. More about the chip: <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/">the project page</a>.</p>
+</section>
+</main>
+<footer><p><small>The memory models of the chip are translated from the IHP Open PDK (Copyright IHP PDK Authors, Apache License 2.0).</small></p></footer>
+<script src="chip.js"></script>
+<script src="asm.js"></script>
+<script src="bench.js"></script>
+<script src="pegen.js"></script>
+<script src="reader.js"></script>
+<script src="codes.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

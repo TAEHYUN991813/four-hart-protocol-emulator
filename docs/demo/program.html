@@ -123,7 +123,7 @@ code{font:14px/1.45 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;whi
 <section class="more">
 <h2>What runs on this page</h2>
 <p>The chip is its Verilog, translated to JavaScript. On 132 recorded tests with 190 million clocks its 24 outputs were the same as those of the Verilog at every half clock. The first four programs give the same words as the firmware files of the repository. The assembler gives the same words as the one of the repository for all its programs. The devices at the other end are written by hand for this page.</p>
-<p>The same chip on three other pages: <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/protocols.html">one chip, 48 protocols</a>, <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/gates.html">run the finished layout, gate by gate</a>, and <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/">hide two numbers, and the chip finds them</a>. More about the chip: <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/">the project page</a>.</p>
+<p>The same chip on four other pages: <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/draw.html">draw your own protocol</a>, <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/protocols.html">one chip, 48 protocols</a>, <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/gates.html">run the finished layout, gate by gate</a>, and <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/">hide two numbers, and the chip finds them</a>. More about the chip: <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/">the project page</a>.</p>
 </section>
 </main>
 <footer><p><small>The memory models of the chip are translated from the IHP Open PDK (Copyright IHP PDK Authors, Apache License 2.0).</small></p></footer>
@@ -10681,9 +10681,10 @@ state:S};
 }
 </script>
 <script>
-// tools/peasm.py 를 그대로 옮긴 어셈블러: 브라우저의 프로그램 시연이 쓰고, node docs/demo/src/test_play.js 가 원본과 견줌
+// tools/peasm.py 를 그대로 옮긴 어셈블러: 브라우저의 프로그램 시연이 쓰고, node docs/demo/src/program/test.js 가 원본과 견줌
 "use strict";
-// The assembler of tools/peasm.py in JavaScript. test_play.js compares the two on every firmware file.
+// The assembler of tools/peasm.py in JavaScript. test.js compares the two on every firmware file.
+// One thing is added: an ending that an instruction does not have (shout.lbs) is an error. tools/check_suffixes.py does the same check for files.
 const { assemble, AsmError } = (() => {
   const PROG_WORDS = 1024, SEG = 512;
   const SYS = { nop: 0, halt: 1, twait: 2, capon: 5, capoff: 6, rxarm: 8, rxwait: 10 }, SYS_PELSEL = 7;
@@ -10695,11 +10696,28 @@ const { assemble, AsmError } = (() => {
   const CRC_RR = { crcset: 2, crcpoly: 3 }, CRC_RD = { crcgh: 4, crcgl: 5 };
   const ALU_C = { adc: 1, sbc: 2 }, ROT_C = { rlc: 6, rrc: 7 }, PEL_BYTES = { frac: 1, int: 2, hi: 3 };
   const TICK = { tfn: 0x28, tfk: 0x68, tfm: 0xA8 };
+  // the endings of each instruction; an instruction that is not here takes none
+  const ENDS = {
+    twait: "t f f.nb", low: "h", high: "h", rel: "h", wrp: "h", woe: "h", shout: "lsb od h", shin: "lsb", crc: "lsb", waitp: "to frz", waitp2: "to frz",
+    waite: "to frz", waitm: "ne to frz", rxb: "nb", txb: "nb", rxp: "nb", txp: "nb", pbread: "nb", pbwrite: "nb", dlyr: "cal", pelsel: "oe",
+  };
+  const PLAIN = "djnz ret ljmp lcall ldi addi cmpi cmp test ldx stx ld st dlyw pelper tset tsetr plaunch plaunchr cpc par jtab tpre evs evc";
   const SU_REGS = {};
   ("ctrl pins pin2 clkc divi divk divm divh w00 w01 w10 w11 lvl len stuf smp txd txo rxw rxd stat flag sync cmd").split(" ").forEach((n, i) => { SU_REGS[n] = i; });
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   class AsmError extends Error {}
   const fail = m => { throw new AsmError(m); };
+  const KNOWN = new Set([...Object.keys(ENDS), ...PLAIN.split(" "), ...[SYS, SYS_RD, ALU, BR, PIN_REG, CRC_RR, CRC_RD, ALU_C, ROT_C, TICK].flatMap(o => Object.keys(o))]);
+  function endings(m, name, given) {                             // tools/peasm.py drops an ending that it does not know; here it is an error
+    const ends = has(ENDS, m) ? ENDS[m].split(" ") : [], single = ends.filter(e => !e.includes("."));
+    const bad = given.find(e => !ends.some(x => x.split(".").includes(e)));
+    const list = ends.map(e => "." + e), all = list.length > 1 ? list.slice(0, -1).join(", ") + " and " + list[list.length - 1] : list[0];
+    if (bad !== undefined) {
+      const near = single.find(e => [...e].sort().join() === [...bad].sort().join());
+      fail(`${name} has no ending .${bad}${near ? `, did you mean .${near}?` : ""} (${name} takes ${all || "no ending"})`);
+    }
+    if (m === "twait" && given.length && !ends.includes([...new Set(given)].sort().join("."))) fail(`twait takes one of ${all}, not .${given.join(".")}`);
+  }
 
   function reg(t) { const m = /^r([0-7])$/.exec(t.toLowerCase()); return m ? +m[1] : fail(`bad register '${t}'`); }
   const isChar = t => t.length === 3 && t[0] === "'" && t[2] === "'";
@@ -10733,6 +10751,7 @@ const { assemble, AsmError } = (() => {
     const [head, rest] = split(line), parts = head.toLowerCase().split(".");
     const m = has(ALIAS, parts[0]) ? ALIAS[parts[0]] : parts[0], f = new Set(parts.slice(1));
     const a = rest.trim() ? rest.split(",").map(x => x.trim()) : [];
+    if (KNOWN.has(m)) endings(m, parts[0], parts.slice(1));
     const need = n => a.length === n || fail(`${m} takes ${n} operand(s)`);
     const pin = t => rng(value(t, syms), 0, 7, "pin"), addr = t => rng(value(t, syms), 0, PROG_WORDS - 1, "address");
     const imm = t => rng(value(t, syms), -128, 255, "immediate") & 0xFF, bit = (t, what) => rng(value(t, syms), 0, 1, what);
@@ -10792,7 +10811,6 @@ const { assemble, AsmError } = (() => {
     if (m === "shin") { need(2); return 0x7000 | reg(a[0]) << 9 | pin(a[1]) << 6 | 2 << 3 | on("lsb", 4); }
     if (has(PIN_REG, m)) {
       need(1);
-      if (f.has("h") && m !== "wrp" && m !== "woe") fail(`${m} has no .h form`);
       return 0x7000 | reg(a[0]) << 9 | PIN_REG[m] << 3 | on("h", 1);
     }
     if (m === "waitp") { need(2); return 0x8000 | pin(a[0]) << 6 | bit(a[1], "level") | on("to", 2) | on("frz", 4); }

@@ -1,0 +1,348 @@
+; core 1 의 두 hart 가 같은 I2C 버스에서 포트 확장기(PCA9555)와 EEPROM(24LC02B)이 되는 프로그램
+; Core 1 of the example three_devices: two I2C devices on one pair of pins.
+;   hart 2, from word 0:       the port expander, address 0x20
+;   hart 3, from label hart3:  the EEPROM, addresses 0x50 to 0x57
+; Pins: P6 = SCL, P7 = SDA (open drain, both devices), P0 to P4 = port 0 of the expander.
+;
+; These are two programs of the repository, firmware/pca9555.pe and firmware/eeprom24.pe,
+; behind one another. Their header comments hold the data sheet references. What differs:
+;   1. every label and name has a prefix, X_ or E_, so that the two do not collide;
+;   2. the expander has no INT output: that part of pca9555.pe needs a hart of its own;
+;   3. the EEPROM keeps its 256 bytes in the extension area of the memory (ldx and stx,
+;      page 1) and not in the data memory, which the expander uses;
+;   4. that area has no reset value, so the EEPROM first fills it with 0xFF.
+; test_three_devices.py builds the same words from the two files and compares them.
+
+; ================================================================ hart 2: port expander
+.equ X_SCL, 6
+.equ X_SDA, 7
+.equ X_SNAP, 0x08
+.equ X_ADDR, 0x10
+.equ X_AW, 0x11
+
+; I2C and the port outputs. r0 byte, r1 bit count, r2 command (register),
+; r3 r5 r7 scratch, r4 the pin levels sampled for an input register.
+          rel X_SCL
+          rel X_SDA
+          ldi r3, 0xFF            ; power-up defaults (Table 8-3)
+          st r3, 2
+          st r3, 3
+          st r3, 6
+          st r3, 7
+          ldi r3, 0
+          st r3, 4
+          st r3, 5
+          ld r3, X_ADDR
+          ldi r7, 7
+          and r3, r7
+          addi r3, 0x20
+          shl r3
+          st r3, X_AW
+          ldi r2, 0
+          call X_pins
+X_idle:   rel X_SDA
+          waitp X_SDA, 1
+          waitp X_SDA, 0
+          shin r7, X_SCL          ; SDA fell while SCL was high: START
+          jz X_idle
+X_start:  waitp X_SCL, 0
+          call X_rxbyte
+          ld r3, X_AW
+          cmp r0, r3
+          jz X_wr
+          addi r3, 1
+          cmp r0, r3
+          jz X_rd
+          jmp X_idle
+
+X_wr:     call X_ackb
+          call X_rxbyte           ; command byte
+          ldi r7, 7
+          and r0, r7
+          mov r2, r0
+          call X_ackb
+X_wl:     call X_rxbyte           ; data bytes, any number
+          low X_SDA               ; ACK
+          cmpi r2, 2
+          jc X_wn                 ; input register: no effect
+          st r0, [r2]
+          call X_pins             ; outputs change in this ACK clock
+X_wn:     ldi r7, 1
+          xor r2, r7              ; the other register of the pair
+          waitp X_SCL, 1
+          waitp X_SCL, 0
+          rel X_SDA
+          jmp X_wl
+
+X_rd:     low X_SDA               ; ACK the address
+          waitp X_SCL, 1          ; input data is taken at this rising edge
+X_rb:     call X_rdreg
+          waitp2 X_SDA, 1, X_SCL, 0 ; C = 1: SCL fell. SDA rose while SCL high: STOP
+          jnc X_idle
+          call X_txbyte
+          waitp X_SCL, 1          ; the ACK or NACK clock
+          shin r3, X_SDA          ; r3 bit 0 = SDA (0: ACK)
+          cmpi r2, 2
+          jnc X_rb1
+          mov r7, r2              ; an input register was read: its port's reference
+          addi r7, X_SNAP         ; for INT is what was sent (the interrupt reset)
+          st r4, [r7]
+X_rb1:    ldi r7, 1
+          test r3, r7
+          jnz X_rnak
+          xor r2, r7              ; ACK: the other register of the pair is next
+          jmp X_rb
+X_rnak:   waitp2 X_SDA, 0, X_SCL, 0 ; NACK: a START can still come in this clock
+          jnc X_start
+          jmp X_idle
+
+; STOP inside a byte: nothing to finish.
+X_stop:   jmp X_idle
+
+; r0 = register r2. For an input register, r4 = the pin levels sampled now (absent bits
+; 1) and r0 = r4 with the polarity inversion of the bits configured as inputs.
+X_rdreg:  cmpi r2, 2
+          jnc X_rr2
+          cmpi r2, 0
+          jnz X_rr1
+          rdp r4
+          ldi r7, 0x1F
+          and r4, r7
+          jmp X_rr0
+X_rr1:    gpi r4
+X_rr0:    ldi r7, 0xE0
+          or r4, r7
+          mov r7, r2
+          addi r7, 4
+          ld r3, [r7]             ; polarity
+          addi r7, 2
+          ld r5, [r7]             ; configuration (1 = input)
+          and r3, r5
+          mov r0, r4
+          xor r0, r3
+          ret
+X_rr2:    ld r0, [r2]
+          ret
+
+; Port 0 bits 0-4 to P0-P4 (configuration 1: released, 0: output register bit), port 1
+; to the general outputs (output register bit, or 1 for an input).
+X_pins:   ld r3, 2
+          ld r5, 6
+          shr r5
+          jc X_pi0
+          shout.lsb r3, 0
+          jmp X_pn0
+X_pi0:    rel 0
+          shr r3
+X_pn0:    shr r5
+          jc X_pi1
+          shout.lsb r3, 1
+          jmp X_pn1
+X_pi1:    rel 1
+          shr r3
+X_pn1:    shr r5
+          jc X_pi2
+          shout.lsb r3, 2
+          jmp X_pn2
+X_pi2:    rel 2
+          shr r3
+X_pn2:    shr r5
+          jc X_pi3
+          shout.lsb r3, 3
+          jmp X_pn3
+X_pi3:    rel 3
+          shr r3
+X_pn3:    shr r5
+          jc X_pi4
+          shout.lsb r3, 4
+          jmp X_pn4
+X_pi4:    rel 4
+X_pn4:    ld r3, 3
+          ld r5, 7
+          or r3, r5
+          gpo r3
+          ret
+
+; ACK the byte just received (8th SCL fall seen), hold it through the 9th clock.
+X_ackb:   low X_SDA
+          waitp X_SCL, 1
+          waitp X_SCL, 0
+          rel X_SDA
+          ret
+
+; Send r0 MSB first just after an SCL fall; release SDA after the 8th fall. A START or
+; STOP inside the byte (in a bit sent as 1; a bit sent as 0 holds SDA low) leaves the call.
+X_txbyte: ldi r1, 8
+X_tb:     shout.od r0, X_SDA
+          waitp X_SCL, 1
+          shin r7, X_SDA          ; Z = SDA low: a 0 sent, or the host on its way to a STOP
+          jz X_tb_lo
+          waitp2 X_SDA, 0, X_SCL, 0 ; C = 1: SCL fell
+          jnc X_start             ; SDA fell while SCL high: repeated START
+X_tb_nx:  djnz r1, X_tb
+          rel X_SDA
+          ret
+X_tb_lo:  waitp2 X_SDA, 1, X_SCL, 0
+          jc X_tb_nx
+          jmp X_idle              ; SDA rose while SCL high: STOP
+
+; Receive one byte into r0 after an SCL fall. A START inside goes to start, a STOP to
+; stop; SCL and SDA are read in one sample (rdp) while SCL is high.
+X_rxbyte: ldi r1, 8
+X_rx:     waitp X_SCL, 1
+          shin r0, X_SDA
+          jz X_rx0
+X_rx1:    rdp r7                  ; SDA high: SDA low with SCL high is a START
+          shl r7
+          jnc X_rx1a
+          shl r7
+          jc X_rx1
+          jmp X_rxf
+X_rx1a:   shl r7
+          jnc X_rxf
+          jmp X_start
+X_rx0:    rdp r7                  ; SDA low: SDA high with SCL high is a STOP
+          shl r7
+          jc X_rx0a
+          shl r7
+          jc X_rx0
+          jmp X_rxf
+X_rx0a:   shl r7
+          jnc X_rxf
+          jmp X_stop
+X_rxf:    djnz r1, X_rx
+          ret
+
+; ================================================================ hart 3: EEPROM
+hart3:
+.equ E_SCL, 6
+.equ E_SDA, 7
+.equ E_TWRH, 0xF4                 ; 62500 ticks = 2.5 ms
+.equ E_TWRL, 0x24
+
+          rel E_SCL
+          rel E_SDA
+          ldi r2, 0
+          ldi r0, 0xFF            ; blank, as the part is shipped
+E_fill:   stx r0, 1:[r2]
+          djnz r2, E_fill
+          ldi r2, 0
+          ldi r5, 0
+          ldi r6, 0
+E_idle:   rel E_SDA
+          waitp E_SDA, 1
+          waitp E_SDA, 0
+          shin r7, E_SCL          ; SDA fell while SCL was high: START
+          jz E_idle
+E_start:  waitp E_SCL, 0
+          call E_rxbyte
+          mov r3, r0
+          ldi r7, 0xF0
+          and r3, r7
+          cmpi r3, 0xA0
+          jnz E_idle              ; not 1010 xxx
+          cmpi r6, 0
+          jz E_free
+          tgeth r3                ; write cycle: busy until the timer is 0
+          tgetl r7
+          or r3, r7
+          jnz E_idle              ; no ACK (7.0)
+          ldi r6, 0
+E_free:   ldi r5, 0
+          mov r3, r0
+          shr r3                  ; C = R/W
+          jc E_rd
+          call E_ackb
+          call E_rxbyte           ; word address
+          mov r2, r0
+          call E_ackb
+E_wl:     call E_rxbyte           ; data bytes until STOP or START
+          stx r0, 1:[r2]
+          mov r3, r2              ; next address inside the page (6.2)
+          addi r3, 1
+          ldi r7, 7
+          and r3, r7
+          ldi r7, 0xF8
+          and r2, r7
+          or r2, r3
+          addi r5, 1
+          call E_ackb
+          jmp E_wl
+
+E_rd:     low E_SDA               ; ACK the control byte
+          waitp E_SCL, 1
+          waitp E_SCL, 0
+E_rb:     ldx r0, 1:[r2]
+          addi r2, 1              ; 8.3: rolls over 0xFF -> 0x00
+          call E_txbyte
+          waitp E_SCL, 1
+          shin r3, E_SDA          ; Z = the host ACKed
+          jnz E_rnak
+          waitp2 E_SDA, 1, E_SCL, 0 ; C = 1: SCL fell. SDA rose while SCL high: STOP
+          jc E_rb
+          jmp E_idle
+E_rnak:   waitp2 E_SDA, 0, E_SCL, 0 ; NACK: a START can still come in this clock
+          jnc E_start
+          jmp E_idle
+
+; STOP: a write with data starts the write cycle.
+E_stop:   cmpi r5, 0
+          jz E_idle
+          ldi r3, E_TWRH
+          ldi r7, E_TWRL
+          tsetr r3, r7
+          ldi r6, 1
+          ldi r5, 0
+          jmp E_idle
+
+; ACK the byte just received (8th SCL fall seen), hold it through the 9th clock.
+E_ackb:   low E_SDA
+          waitp E_SCL, 1
+          waitp E_SCL, 0
+          rel E_SDA
+          ret
+
+; Send r0 MSB first just after an SCL fall; release SDA after the 8th fall. A START or
+; STOP inside the byte (in a bit sent as 1; a bit sent as 0 holds SDA low) leaves the call.
+E_txbyte: ldi r4, 8
+E_tb:     shout.od r0, E_SDA
+          waitp E_SCL, 1
+          shin r7, E_SDA          ; Z = SDA low: a 0 sent, or the host on its way to a STOP
+          jz E_tb_lo
+          waitp2 E_SDA, 0, E_SCL, 0 ; C = 1: SCL fell
+          jnc E_start             ; SDA fell while SCL high: repeated START
+E_tb_nx:  djnz r4, E_tb
+          rel E_SDA
+          ret
+E_tb_lo:  waitp2 E_SDA, 1, E_SCL, 0
+          jc E_tb_nx
+          jmp E_idle              ; SDA rose while SCL high: STOP
+
+; Receive one byte into r0 after an SCL fall. A START inside goes to start, a STOP to
+; stop. While SCL is high, SCL and SDA are read in one sample (rdp: SDA is bit 7, SCL
+; bit 6), so an SDA change right after the SCL fall (hold time 0, UM10204 Table 10) is
+; not taken for START/STOP; no timer is used, it stays free for the write cycle.
+E_rxbyte: ldi r1, 8
+E_rx:     waitp E_SCL, 1
+          shin r0, E_SDA
+          jz E_rx0
+E_rx1:    rdp r7                  ; SDA high: SDA low with SCL high is a START
+          shl r7                  ; C = SDA, then bit 7 = SCL
+          jnc E_rx1a
+          shl r7
+          jc E_rx1
+          jmp E_rxf
+E_rx1a:   shl r7
+          jnc E_rxf
+          jmp E_start
+E_rx0:    rdp r7                  ; SDA low: SDA high with SCL high is a STOP
+          shl r7
+          jc E_rx0a
+          shl r7
+          jc E_rx0
+          jmp E_rxf
+E_rx0a:   shl r7
+          jnc E_rxf
+          jmp E_stop
+E_rxf:    djnz r1, E_rx
+          ret

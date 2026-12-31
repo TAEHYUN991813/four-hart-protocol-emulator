@@ -1,10 +1,11 @@
-<!-- 브라우저에서 여는 시연 네 쪽(index.html, program.html, protocols.html, gates.html)의 설명: 여는 법, 무엇이 들어 있는지, 모형이 칩과 같은지 확인하는 법, 다시 만드는 법 -->
+<!-- 브라우저에서 여는 시연 다섯 쪽(index.html, program.html, draw.html, protocols.html, gates.html)의 설명: 여는 법, 무엇이 들어 있는지, 모형이 칩과 같은지 확인하는 법, 다시 만드는 법 -->
 # Demo: the chip in your browser
 
 | Page | What you do |
 |---|---|
 | **[Hide two numbers](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/)** ([index.html](index.html)) | you are the host and keep two numbers secret; the chip finds them |
 | **[Change the program](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/program.html)** ([program.html](program.html)) | you change a line of a UART, LED, I2C or SPI program and see what the other side makes of it |
+| **[Draw your own protocol](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/draw.html)** ([draw.html](draw.html)) | you draw how a 0 and a 1 look on a wire; the page writes the program, the chip sends your text with it, and a reader reads the wire |
 | **[See 48 protocols](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/protocols.html)** ([protocols.html](protocols.html)) | you pick a protocol; the chip speaks it, and you see its pins and what sigrok, a public program for logic analyzers, reads from them |
 | **[Run the finished layout](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/gates.html)** ([gates.html](gates.html)) | you run the gates of the final layout, see which ones switch, break one, and see what the other side then reads |
 
@@ -42,6 +43,34 @@ Five programs are ready: a UART, a strip of WS2812B LEDs, an I2C temperature sen
 | the programs and the changes | [`programs.js`](src/program/programs.js). The first four give the same words as [`uart.pe`](../../firmware/uart.pe), [`ws2812.pe`](../../firmware/ws2812.pe), [`i2c_master.pe`](../../firmware/i2c_master.pe) and [`spi_master.pe`](../../firmware/spi_master.pe) |
 | the computer, the wires, the four devices | [`bench.js`](src/program/bench.js), written by hand. The devices are models: they show what a real one would read, not how a real one behaves at its limits |
 | the page | [`page.html`](src/program/page.html) and [`page.js`](src/program/page.js), written by hand |
+
+## Draw your own protocol
+
+![The page. On the left a 0 and a 1 are drawn as six steps each, high or low, with buttons to flip a step. On the right the line The reader got Hello, the five letters with their bits, and the wire with the same shapes in the same colors. Below it the program that the page wrote.](draw.png)
+
+You make up a line code: the steps of a 0 and of a 1, a start, an end, how long a step lasts, and where the line rests. \
+At every click the page writes the program for this drawing, loads it into the chip, and the chip sends your text. \
+A reader then gets the wire and the drawing, but not the program and not the text, and says what it reads.
+
+Four drawings are ready: a made-up code, the code of WS2812B LEDs, the NEC code of infrared remotes without its carrier, and DALI, a bus for lamps. \
+The link that the page copies holds the whole drawing.
+
+| Part | Where it comes from |
+|---|---|
+| the chip | the same translation as on the first page |
+| the program | [`pegen.js`](src/draw/pegen.js), [`tools/pegen.py`](../../tools/pegen.py) written again in JavaScript, and the assembler of the second page. The test compares it with the original on 607 drawings, among them the three in [`firmware/gen`](../../firmware/gen) |
+| the reader | [`reader.js`](src/draw/reader.js), written by hand. It measures the wire in steps and looks for every message that gives exactly these levels |
+| the drawings, the link, one run | [`codes.js`](src/draw/codes.js), with the computer and the clock of the second page |
+| the page | [`page.html`](src/draw/page.html) and [`page.js`](src/draw/page.js), written by hand |
+
+If two messages give the same wire, the page says why, and offers a change of the drawing that helps. \
+Example: a 0 is one high step and one low step, and a 1 is one high step and three low steps. \
+The line also rests low, so the last bit of the message cannot be told. \
+One high step at the end makes it readable; the NEC code has this step.
+
+What you can draw: sending, on one wire, with the 8 bits of each letter. \
+A step lasts a whole number of 40 ns. \
+The least is 280 to 400 ns, depending on the drawing, because the chip fetches the next bit in the last step of a bit.
 
 ## See 48 protocols
 
@@ -83,7 +112,7 @@ A count is the number of times that an output had another value after the chip h
 
 ### Are the gates computed right?
 
-The recorded inputs of the third page went into the gate model, and its 24 outputs were compared with the recordings, which come from a simulation of the Verilog. In all 48 recordings, 30,320,849 clocks, they were the same at every half clock ([result of each recording](../../evidence/demo_gates_8c316b21_20261228/result.tsv), [how it was done and what it does not show](../../evidence/demo_gates_8c316b21_20261228/summary.md)).
+The recorded inputs of the fourth page went into the gate model, and its 24 outputs were compared with the recordings, which come from a simulation of the Verilog. In all 48 recordings, 30,320,849 clocks, they were the same at every half clock ([result of each recording](../../evidence/demo_gates_8c316b21_20261228/result.tsv), [how it was done and what it does not show](../../evidence/demo_gates_8c316b21_20261228/summary.md)).
 
 To see that the comparison notices a wrong netlist, one cell was changed in each of 12 copies: another kind of gate, two inputs exchanged, an output stuck at 0 or 1, a flip-flop on another wire. The cells were drawn at random. All 12 were reported: 7 by the first 15 recordings, and 5, in parts of the chip that send nothing to the pins in those 15, by tests of these parts ([planted.tsv](../../evidence/demo_gates_8c316b21_20261228/planted.tsv)).
 
@@ -94,7 +123,7 @@ node docs/demo/src/gates/compare.js --control    # the 12 changes, about 3 min
 
 ## Is the model the chip?
 
-This part is about the translation of the source, which all four pages use. Yes, as far as we could compare them. The recorded inputs of 132 tests, 190 million clocks, went into the model and into the Verilog in a simulator (Verilator). The 24 outputs (`uo_out`, `uio_out`, `uio_oe`) were the same at every half clock ([result of each test](../../evidence/demo_model_8c316b21_20261225/result.tsv)). To see that the comparison notices a wrong chip, we planted one bug in each of 6 copies of the Verilog: it reported all 6 ([how it was done](../../evidence/demo_model_8c316b21_20261225/summary.md)).
+This part is about the translation of the source, which all five pages use. Yes, as far as we could compare them. The recorded inputs of 132 tests, 190 million clocks, went into the model and into the Verilog in a simulator (Verilator). The 24 outputs (`uo_out`, `uio_out`, `uio_oe`) were the same at every half clock ([result of each test](../../evidence/demo_model_8c316b21_20261225/result.tsv)). To see that the comparison notices a wrong chip, we planted one bug in each of 6 copies of the Verilog: it reported all 6 ([how it was done](../../evidence/demo_model_8c316b21_20261225/summary.md)).
 
 You can compare it with any test of this repository. A test leaves a waveform; the tool feeds the recorded inputs into the model and compares the outputs before every edge of the clock:
 
@@ -113,17 +142,18 @@ The same trial with the Verilog itself, in the simulator of the main test: `pyth
 ## Build it again
 
 ```sh
-python3 tools/build_demo.py            # all four pages; needs yosys, about 20 s
+python3 tools/build_demo.py            # all five pages; needs yosys, about 20 s
 python3 tools/build_demo.py --check    # do the files in the repository come from these sources?
 node docs/demo/src/test.js             # first page: six settings without a browser, about 20 s
 node docs/demo/src/program/test.js     # second page: the assembler, every program and every change, about 10 s
-node docs/demo/src/protocols/test.js   # third page: every recording, and each program again with one wrong bit, about 7 min
-node docs/demo/src/gates/test.js       # fourth page: every program, and every cell to try with what is then read, about 20 s
+node docs/demo/src/draw/test.js        # third page: the generator, 60 of them on the chip, planted errors, about 25 s
+node docs/demo/src/protocols/test.js   # fourth page: every recording, and each program again with one wrong bit, about 7 min
+node docs/demo/src/gates/test.js       # fifth page: every program, and every cell to try with what is then read, about 20 s
 ```
 
 The files were made with Yosys 0.69. Another version can order the cells in another way; `--check` then reports a difference although the model behaves the same.
 
-The recordings of the third page are made in two steps:
+The recordings of the fourth page are made in two steps:
 
 ```sh
 docs/demo/src/protocols/record.sh rec      # runs the 48 tests; needs cocotb and Verilator, about 45 min

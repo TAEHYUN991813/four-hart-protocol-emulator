@@ -2,7 +2,7 @@
 
 The first line of a source file in this repository is a Korean sentence that says what the file is for. This page gives the same for `src` and `tools` in English. The comments inside the files are in English.
 
-The other folders have pages of their own: [firmware by protocol](protocols.md), [tests](../test/README.md), [proofs](../formal/README.md), [how the blocks work together](architecture.md).
+The other folders have pages of their own: [firmware by protocol](protocols.md), [an example with three devices](../examples/three_devices/README.md), [tests](../test/README.md), [proofs](../formal/README.md), [how the blocks work together](architecture.md).
 
 ## The chip: `src`
 
@@ -73,6 +73,7 @@ The other folders have pages of their own: [firmware by protocol](protocols.md),
 | [peasm.py](../tools/peasm.py) | The assembler: turns a `.pe` file into 16-bit instructions |
 | [pegen.py](../tools/pegen.py) | Makes firmware for a one-wire transmitter from a table of levels per time slot |
 | [petime.py](../tools/petime.py) | Checks before loading that every `twait` of a firmware is reached in time |
+| [check_suffixes.py](../tools/check_suffixes.py) | Finds endings of instructions that do not exist, such as `shout.lbs`; the assembler drops them without a message |
 | [tmo_lint.py](../tools/tmo_lint.py) | Finds paths where a wait with a time limit runs out and the next one starts without a restart of the timer |
 
 ### Specification tables: one table makes the firmware and its judges
@@ -99,7 +100,7 @@ The other folders have pages of their own: [firmware by protocol](protocols.md),
 
 | File | What it is for |
 |---|---|
-| [build_demo.py](../tools/build_demo.py) | Builds the four pages of the browser demo, each one HTML file with the model of the chip inside |
+| [build_demo.py](../tools/build_demo.py) | Builds the five pages of the browser demo, each one HTML file with the model of the chip inside |
 | [rtl2js.py](../tools/rtl2js.py) | Translates the Verilog of the chip into JavaScript that computes one clock at a time |
 | [gl2js.py](../tools/gl2js.py) | Turns the netlist of the final layout into tables, so that a browser can compute it gate by gate |
 | [sealed_demo.py](../tools/sealed_demo.py) | Hides the length of the host's bit and the moment of its read, lets the chip find both in simulation, then opens the seal |

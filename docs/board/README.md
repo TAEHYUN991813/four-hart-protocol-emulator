@@ -387,7 +387,8 @@ A short run before the registration had already given most of this answer.
 
 **What this does not show.** One microcontroller, one converter and one set of wires; the chip is the submitted design in an FPGA. \
 One pulse has one rising edge, so two of three samples cannot be told from one middle sample. \
-Another entry finds the sample point of a UART device in simulation, by changing its own bit rate; here one kind of low pulse, made longer step by step, gives all eight reads and the number of samples in a bit, on hardware. \
+In simulation, other entries find the sample point of a UART device too: one by changing its own bit rate, and one from short glitches and changed bit lengths, which also give the vote and the clock error ([compared](../novelty.md#the-measuring-idea)). \
+Here one kind of low pulse, made longer step by step, gives all eight reads and the number of samples in a bit, over real wires. \
 The settings, the amounts, the rules and the conditions for "no answer" were time-stamped before the runs.
 
 Evidence: [`evidence/board_uart_moment_8c316b21_20261227`](../../evidence/board_uart_moment_8c316b21_20261227/README.md).

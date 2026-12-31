@@ -10,7 +10,7 @@ A bus protocol is a program that you load into it.
 
 Can it run a protocol that it was not designed for? \
 Yes: after we had frozen the circuit, a public random number chose 31, and 17 of them were made up for this test. \
-All 31 run in simulation with new programs only, and 13 also ran over real wires ([how](#one-chip-many-protocols)).
+All 31 run in simulation with new programs only, and 13 also ran over real wires ([how, and on which circuit](#one-chip-many-protocols)).
 
 A program can also do what a normal bus controller does not do. \
 This page starts with such a case. \
@@ -55,12 +55,13 @@ It begins when the host has read one bit, and ends when it reads the next. \
 So the two ends of the window *are* the moments that we want.
 
 The chip must learn whether an answer was read right. \
-The host tells it, in one of three ways:
+The host shows it, in one of these ways:
 
 | Host | How the chip knows |
 |---|---|
 | **CAN** controller, with its maker's driver | Every receiver of a frame sends one bit, the acknowledge.<br>A controller that does not see it sends the frame again |
 | **SD card** host: the driver of Zephyr, an operating system for small devices, not one line changed | It asks again for a block whose check sum is wrong |
+| **OpenOCD**, a program that debugs microcontrollers, with ARM's debug probe, neither changed | After a wrong reply it sends one more reset |
 | Most **SPI** and **I2C** hosts | A small program of ours on the host sends back what it read |
 
 The CAN case is the simplest to see. \
@@ -72,10 +73,9 @@ Then it knows when the controller reads:
 ## The hard part: change the line before the clock edge
 
 To find the early end, the chip has to change its line *before* the clock edge that it normally waits for. \
-A program that waits for the edge cannot do this.
-
-So the chip has a small block, the **edge launcher**. \
-It measures the time between the clock edges of the host and predicts the next one. \
+A program that waits for the edge cannot do this: it has to predict the edge. \
+A program can do so by counting clocks, but that makes it long. \
+So the chip has a small block for it, the **edge launcher**, which measures the time between the clock edges of the host and predicts the next one. \
 A program needs two instructions for it: `pelsel` chooses the clock pin and its edge, and `plaunch` asks for a pin change, some steps before or after the next edge.
 
 ![Two Vivado recordings of the same SPI transfer at 4.5 MHz, a few clocks each. Left, before the search: the chip changes its data 120 ns after the clock falls, just after the microcontroller reads at the rising edge, so it reads 1F CE 1F 3E instead of BF 9E 1F 7E. Right, after the search: the chip changes its data 60 ns before the clock falls, long before the next read, and C9 F6 F1 1C comes back right.](board/vivado_v4_search.png)
@@ -87,9 +87,11 @@ Right, after the search: the launcher changes the line 60 ns *before* the clock 
 Where the middle of the window lies depends on the host; for this one it is before the fall. \
 The launcher needs about 35 clocks to learn a new clock, and it keeps it for the next transfers.
 
-The launcher takes 2.7 % of the chip's logic. \
-It is a help, not a must: a program that counts the chip's own clock from one edge of the host to the next found the same window on the board, but it needs 751 words (a word holds one instruction) on two harts. \
-With the launcher it is 274 words on one ([comparison](overview.md#with-and-without-the-launcher)).
+What the launcher saves is program. \
+We wrote the same search without it, with a program that counts the chip's own clock from one edge of the host to the next. \
+On the board the two took turns at 0.6 to 1.1 MHz, and both were right in all of their 5,000 hidden settings. \
+Without the launcher the search takes 751 words (a word holds one instruction) on two harts, and with it 274 words on one ([comparison](overview.md#with-and-without-the-launcher)). \
+The launcher takes 2.7 % of the chip's logic.
 
 ## Is the answer true?
 
@@ -131,12 +133,22 @@ We compared the chip's answer with the best other value that we had for each:
 Each number in the last column leads to its record. \
 The sweeps and the SD card program move in steps of 20 ns, and the JTAG run in steps of 40 ns, so a difference can hide up to one more step. \
 The Zynq hosts ran AMD's own drivers. \
-Over JTAG at 1.70 MHz 0 of 100 starts of OpenOCD were right with our ordinary program, and 100 of 100 after a search; a fixed earlier setting works there too.
 
 ## What it is good for
 
-After the search the chip puts its change into the middle of the window. \
-Wrong reads of 2,000, same memory, same wires ([record](../evidence/board_selftune_c16c4d8b_20261226/README.md)):
+After the search the chip puts its change into the middle of the window.
+
+**Hosts that cannot be changed.** Often the driver, the controller and the wires of a host are given, and only the device can adapt. \
+What such a host does after a wrong read is enough for the chip:
+
+- **SD card.** Zephyr's driver asks for the block again. \
+  After the searches 2,964 blocks went out in the middle of the window, at three clocks, and none was asked for again ([record](../evidence/board_sdcard_c16c4d8b_20261226/summary.md)).
+- **CAN.** The controller of the Zynq sends its frame again, and so the chip found its read moment in all 72 settings.
+- **OpenOCD.** After a wrong reply it sends one more reset. \
+  Over JTAG at 1.70 MHz 0 of 100 starts of OpenOCD were right with our ordinary program, and 100 of 100 after a search. \
+  A fixed earlier setting, chosen by hand, works there too (50 of 50).
+
+**Faster than waiting for the clock.** Wrong reads of 2,000 on SPI, same memory, same wires ([record](../evidence/board_selftune_c16c4d8b_20261226/README.md)):
 
 | Clock of the host | Waits for the clock to fall | Answers at the clock's rise, half a bit earlier | The same, done by a Protocol Block, a helper circuit | Searches first |
 |---|---:|---:|---:|---:|
@@ -146,7 +158,7 @@ Wrong reads of 2,000, same memory, same wires ([record](../evidence/board_selftu
 | 5.0 MHz | not run | not run | 504 | 0 |
 
 With the search the chip was right at 5.5 MHz too, the fastest that we tried. \
-The speed comes from the launcher: one setting, 80 ns before the clock falls, lies in all these windows. \
+The speed comes from the early change: one setting, 80 ns before the clock falls, lies in all these windows, so for a host that you know no search is needed. \
 The search finds such a setting by itself, if the host's clock runs evenly. \
 A hardware SPI unit is faster (up to 41 MHz), but does not tell when its host reads.
 
@@ -157,22 +169,37 @@ Wrong reads of the program that searches first: none of 1,236,000, with 60 round
 On this bench no single setting works for both hosts at all six clocks; the best one misses by 20 ns. ([record](../evidence/board_spi_phase_c16c4d8b_20261227/README.md))
 
 **What is not new.** Moving an edge until something fails is an old idea. \
-Test equipment and CAN tools do it. \
-So do two other entries to this competition: one for I2C in simulation, and one for a CAN controller on a board, as the sender of the frames and more finely than we do.
+Test equipment and CAN tools do it, and so do other entries to this competition: \
+one finds when an I2C controller reads, in simulation, and one finds when a CAN controller on a board reads, as the sender of the frames and more finely than we do.
 
-**What we found nowhere else.** A device that finds when its own host reads, on SPI, I2C or the bus of an SD card, on real hardware, and then places its answers by it ([what we searched](novelty.md)).
+**What we did not find.** Among the entries that we read, none does all five of these: \
+it stands in the device's place, on real hardware, moves its reply to both sides of the clock edge, chooses and judges each step by itself, and was checked against hidden answers ([the nearest ones, compared](novelty.md#the-measuring-idea)).
 
-**UART receivers, too.** This part is not new as an idea: another entry finds the sample point of a UART device in simulation, by changing its own bit rate. \
+**UART receivers, too.** This part is not new as an idea: in simulation one entry finds the sample point of a UART device by changing its own bit rate, and another finds how a UART receiver is built from short pulses. \
 Our chip does it on hardware. \
 It sends one low pulse and makes it longer step by step; the characters that come back tell when each bit is read, and how often the receiver looks. \
 As a check of the method, it found the reads of an STM32G474 where the manual puts them: 320 reads, an early and a late end of each, all within 40 ns. \
 The FT4232H converter of the board is a finished part whose data sheet does not say it. \
 It samples the line 10 times in each bit, and sample 5, 40 % into the bit, decides ([how](board/README.md#when-a-uart-receiver-reads-a-bit)).
 
+## Why there is no circuit for one protocol
+
+A circuit made for one protocol is of little use for the next one. \
+A program is free, but it needs three to seven instructions of 40 ns for each bit, so alone it ends near 3 MHz, and USB needs 12 Mbit/s. \
+So each core has a **Protocol Block**, and nothing in it knows a protocol. \
+The program writes the rules into registers: how long a bit is and which shape it has, one to four lines, bit stuffing, check sums and frames. \
+Then it hands over whole words, and the block moves the bits.
+
+| What it gives | What it costs |
+|---|---|
+| One block carries SPI at 25 MHz, USB at 12 Mbit/s, Ethernet and SpaceWire, in simulation | 2,346 of the chip's 5,081 flip-flops, 46 %, for the two blocks |
+| It also carries five fast protocols that did not exist when the circuit was fixed | One program of a core can use its block at a time, and the block of core 1 is a smaller copy, without frames |
+
+Slow protocols do not need it ([the block](pblock.md), [every decision and its cost](architecture.md#why-it-is-built-this-way)).
+
 ## One chip, many protocols
 
 The search is only one program. \
-No block of the chip is made for one protocol. \
 The four harts sit in two cores, and each hart runs one instruction every 40 ns, whatever the others do. \
 This is the sending half of a UART, [`firmware/uart.pe`](../firmware/uart.pe), and below it the wire:
 
@@ -204,12 +231,15 @@ A few of them ([the whole list](overview.md#5-the-instruction-set)):
 | Calculate and branch | `add` `xor` `cmp`, `crc` (any CRC of up to 16 bits), `jmp` `djnz` |
 | Change a pin at a predicted clock edge | `pelsel` (which clock pin and edge), `plaunch` (how long before or after it) |
 
-For fast buses each core has a **Protocol Block**. \
-It moves the bits of a frame by itself, and the program sets its rules for bit stuffing, line code and check sum. \
-The two blocks hold 46 % of the chip's flip-flops.
+**Several devices at once.** On one I2C bus the chip can be a thermometer, a port expander and an EEPROM at the same time. \
+While the thermometer goes on answering, the other two are replaced by a power supply. \
+In 31 simulated changes none of 365 temperature reads was lost or wrong ([the picture, and how to run it](../examples/three_devices/README.md)). \
+This works because each core has its own program memory and its own run bits, and the debug unit can send a stopped hart to the first word of a new program.
 
-In simulation the chip runs all nine protocols that the competition names, up to USB at 12 Mbit/s and Ethernet at 10 Mbit/s. \
-Three times the circuit was frozen, and a public random number chose others:
+In simulation the chip runs all nine protocols that the competition names. \
+Three times the circuit was frozen, and a public random number chose others. \
+The submitted circuit was fixed before 23 of the 31 were drawn. \
+The first eight were drawn on an earlier version; their programs use none of the four small additions made since, and pass on the submitted circuit too ([versions](revisions.md#the-steps)).
 
 - **14 protocols from our list of <!-- num:heldout_candidates -->28<!-- /num -->,** among them a pager code, the PlayStation controller and a small TCP server over Ethernet. \
   All 14 run, with new programs only ([each one](flexibility.md)).
@@ -258,13 +288,12 @@ Over real wires the chip, in an FPGA, has worked with:
 
 ## Try it
 
-- **In the browser:** [hide two numbers and let the chip find them](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/), [change a program](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/program.html) and watch the wires, or [see 48 protocols](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/protocols.html). \
+- **In the browser:** [hide two numbers and let the chip find them](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/), [change a program](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/program.html) and watch the wires, [draw your own protocol](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/draw.html), or [see 48 protocols](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/protocols.html). \
   All three run the chip's own Verilog, translated to JavaScript.
 - **The finished layout in the browser:** [run its gates, and break one](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/gates.html).
 - **On your computer:** the [README](../README.md#try-it) has the commands. \
   One counts its main numbers again from the logs. \
   [Another](claims.md) opens the 10,000 secrets and counts the trials again, in one second.
 - **With a protocol of your own:** you write a page or two of text, your coding agent writes the tests and the program, and one command says whether the chip runs it ([how](your_protocol/README.md)). \
-  In our trial an AI agent in the role of a judge made up a hard one, with four wires each way and no clock. \
-  A second agent wrote the tests, a third the program in 30 minutes, and all ten tests pass ([trial](../evidence/your_protocol_trial_8c316b21_20261227/README.md)).
+  A hard one, with four wires each way and no clock, took an AI agent 30 minutes of programming and passes all ten tests ([trial](../evidence/your_protocol_trial_8c316b21_20261227/README.md)).
 - **To check a claim:** [every claim, with its evidence](submission.md).
