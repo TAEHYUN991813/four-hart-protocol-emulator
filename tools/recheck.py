@@ -13,7 +13,8 @@ Every number is read from a text with the pattern around it in the table NUMBERS
 gives NOT FOUND, which fails: then change its pattern there. The recount runs the counting tools of the
 evidence folders where they exist.
 
-Column `text`: the number is read from README.md (README), docs/writeup.md (writeup) or heldout/invented/README.md (invented).
+Column `text`: the number is read from README.md (README), docs/writeup.md (writeup), docs/board/README.md (board) or
+heldout/invented/README.md (invented).
 Column `counted from`:
   raw lines          serial logs, board logs, simulator logs or run records, line by line
   table of results   a list with one entry per test, row or candidate; the entries are counted
@@ -38,7 +39,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 N = r"(\d+(?:,\d{3})*(?:\.\d+)?)"
 RAW, TABLE = "raw lines", "table of results"
 CHECKS = collections.OrderedDict()   # name -> function returning {key: (counted, kind, file)}
-TEXTS = {"README": "README.md", "writeup": "docs/writeup.md", "invented": "heldout/invented/README.md"}
+TEXTS = {"README": "README.md", "writeup": "docs/writeup.md", "invented": "heldout/invented/README.md", "board": "docs/board/README.md"}
 
 
 # ----------------------------------------------------------------------------- where each number stands
@@ -65,13 +66,13 @@ NUMBERS["sealed"] = [
     ("first screen, mean error, ns", "mean", "README", r"In [\d,]+ trials with a host that kept its moment secret, the answers were " + N + " ns off on average"),
     ("mean error, ns", "mean", "README", r"^\| " + _OFF + r" \| " + _OFF, 0),
     ("worst error, ns", "worst", "README", r"^\| " + _OFF + r" \| " + _OFF, 1),
-    ("false hashes in the longer text", "false", "writeup", "In " + N + " trials the hash was of false numbers, on purpose: the comparison noticed every one"),
+    ("false hashes in the longer text", "false", "writeup", "In " + N + " trials the hash was of false numbers, on purpose: the check rejected all of them, and no true one"),
     ("true hashes in the longer text", "true", "writeup", r"In the " + N + " others the chip was off by")]
 NUMBERS["sealed-near-clock"] = [
     ("trials", "n", "README", r"^\| [\d,]+ trials over real wires, the read not close to the rise of the clock \| " + N + " more, the read close to the rise of the clock"),
     ("mean error, ns", "mean", "README", r"^\| " + _OFF + r" \| " + _OFF, 2),
     ("worst error, ns", "worst", "README", r"^\| " + _OFF + r" \| " + _OFF, 3),
-    ("both sealed runs", "total", "writeup", "in all " + N + " trials the chip knew")]
+    ("both sealed runs", "total", "writeup", "In all " + N + " trials the chip knew")]
 NUMBERS["zynq-can"] = [
     ("CAN searches", "searches", "writeup", _row(_ZYNQ, N + r" searches, [\d,]+ settings")),
     ("CAN settings", "settings", "writeup", _row(_ZYNQ, r"[\d,]+ searches, " + N + " settings")),
@@ -149,9 +150,9 @@ NUMBERS["draws"] = [
 
 NUMBERS["uart-moment"] = [
     ("UART reads found, all of them within 40 ns", "reads", "writeup", N + " reads, an early and a late end of each, all within 40 ns"),
-    ("FT4232H look that decides", "which", "writeup", r"samples the line " + N + " times in each bit, and sample " + N + ", " + N + " % into the bit, decides", 1),
-    ("FT4232H looks in a bit", "looks", "writeup", r"samples the line " + N + " times in each bit, and sample " + N + ", " + N + " % into the bit, decides", 0),
-    ("FT4232H place of that sample, % of the bit", "pct", "writeup", r"samples the line " + N + " times in each bit, and sample " + N + ", " + N + " % into the bit, decides", 2)]
+    ("FT4232H look that decides", "which", "board", r"samples the line " + N + " times in each bit, and sample " + N + " decides", 1),
+    ("FT4232H looks in a bit", "looks", "board", r"samples the line " + N + " times in each bit, and sample " + N + " decides", 0),
+    ("FT4232H place of that sample, % of the bit", "pct", "board", "The earliest read of each data bit comes " + N + " % into the bit:")]
 
 
 def check(f):

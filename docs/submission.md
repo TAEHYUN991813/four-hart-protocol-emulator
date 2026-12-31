@@ -6,7 +6,9 @@ One page: what we claim, how strong the evidence is and how to check it again. \
 ## What the chip is
 
 - **A protocol is a program, not a block of logic.** It is loaded into SRAM over SPI. \
-  The same chip runs UART, SPI, I2C, CAN, USB, SWD and many more from <!-- num:fw_files -->183<!-- /num --> firmware files.
+  The same chip runs all nine protocols that the competition names, and many more, from <!-- num:fw_files -->183<!-- /num --> firmware files.
+- **It runs protocols that it was not designed for.** After the circuit was frozen, public random numbers chose 31, and 17 of them were made up for this test. \
+  All 31 run in simulation with new programs only, and 13 also ran over real wires ([claim 2](#2-a-new-protocol-is-a-new-program-not-new-hardware)).
 - **Four small processors, called harts, run the programs**, two in each of two cores. \
   Each runs one instruction every 40 ns; one instruction can drive a pin, shift a bit, or wait for a level or an exact time.
 - **Each core has a Protocol Block** (older records call it the shift unit). \
@@ -122,6 +124,8 @@ More: [flexibility.md](flexibility.md).
 - Programs of eleven protocols exchanged data over wires with the hardware units of an STM32G474, which check parity, CRC, acknowledge and edges by themselves. \
   In 55 settings the units found no error. \
   In 22 more runs something was wrong on purpose, and it showed each time ([evidence](../evidence/board_g474_units_c16c4d8b_20261226/summary.md)).
+- A PC met it too. Over USB at 12 Mbit/s it found the chip in 3 of 3 runs and read 6,003 reports, none lost ([evidence](../evidence/board_usb_kd240_f5010159_20261228/summary.md)). \
+  Over an Ethernet cable the chip answered 1,000 of 1,000 pings, and 300 of 300 TCP connections were right ([evidence](../evidence/board_kd240_tcp_8d3493e8_20261228/summary.md)).
 - Five finished parts of the FPGA board, which we did not make and cannot program, also worked with it: a USB serial converter, through which 5,636,096 bytes went with none wrong, and on I2C a memory, a power monitor, a port expander and a switch ([evidence](../evidence/board_parts_8c316b21_20261227/summary.md)).
 - In an 8-hour run the FPGA passed 52 rounds of its board tests, with no outside device connected. \
   The FPGA was loaded again for each step, so this is not one chip powered for eight hours without a break. ([evidence](../evidence/board_soak_v4_8h_20261223)).
