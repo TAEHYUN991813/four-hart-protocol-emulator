@@ -29,7 +29,7 @@ A predictive launcher learns the host's clock and places the chip's reply edge b
 Stepping that offset finds both ends of the window in which its reply may change and still be read right from the device side. \
 The launcher keeps the program for this short: on the board, in 5,000 sealed trials each, a program without it found the window as well, but it needs two harts and 751 words instead of one hart and 274 ([comparison](#with-and-without-the-launcher)).
 
-![Four copies of a two-bit reply under the host's clock, each changing from bit 1 to bit 2 at another moment. The time from the host's read of bit 1, the early end, to its read of bit 2, the late end, is shaded and called the window. The two replies that change inside the window are read right; the one that changes before it and the one that changes after it are read wrong.](fig/fig00_claim.png)
+<img src="site/assets/hero_en.png" width="667" alt="Seven tries, one below the other, under the host's clock. In each try the chip changes its reply from bit 1 to bit 2 one step later. Two red lines mark the moments when the host reads bit 1 and bit 2. The first try changes before the first line and the last one after the second line: both are read wrong. The five changes between the lines are read right.">
 
 *The chip takes the place of an SPI device and moves its reply in steps of 20 ns. \
 The host sends back what it read; where the reads turn wrong is where the host reads the line.*
@@ -156,7 +156,7 @@ Differences from the RP2040 PIO, TI's PRU and other programmable I/O engines: [d
 
 ## 2. The chip at a glance
 
-![Block diagram of the whole chip. Your PC or microcontroller reaches it through the host link, an SPI device, which loads the programs and moves bytes to and from the queues of the two cores. Each core has a program memory, a shared memory, byte queues, two harts and a Protocol Block, the one of core 1 smaller; two 4-byte queues join the cores. In green, the way out: both cores and the edge launcher, which a hart arms, meet in a wired AND, then delay lines on P0 to P3, then the eight pins. In blue, the way in: pins, delay lines, a synchronizer of two flip-flops, and from there both cores, the edge launcher and the capture, which the host link reads.](fig/chip0_full.png)
+![Block diagram of the whole chip. Your PC or microcontroller reaches it through the host link, an SPI device, which loads the programs, reads and writes part of the shared memories, and moves bytes to and from the queues of the two cores. Each core has a program memory, a shared memory, byte queues, two harts and a Protocol Block, the one of core 1 smaller; two 4-byte queues join the cores. In green, the way out: both cores and the edge launcher, which a hart arms, meet in a wired AND, then delay lines on P0 to P3, then the eight pins. In blue, the way in: pins, delay lines, a synchronizer of two flip-flops, and from there both cores, the edge launcher and the capture, which the host link reads.](fig/chip0_full.png)
 
 *The whole chip. \
 Green is the way out to the pins, blue the way in. \
@@ -188,7 +188,7 @@ The launcher, the delay line registers, the general outputs and the pins are sha
 
 ### The five memories
 
-![Five memories between the host above and the cores below: program and shared memory of core 0, the capture memory fed by pins P0 to P7, shared and program memory of core 1.](fig/fig13a_memories.png)
+![Five memories between the host above and the cores below: program and shared memory of core 0, the capture memory fed by pins P0 to P7, shared and program memory of core 1. Of the 1 KB of shared memory the host reaches 256 bytes in core 0 and 128 in core 1.](fig/fig13a_memories.png)
 
 *Each core has its own program memory and shared memory, and a fifth memory records changes on the pins (32 by default, up to 512). \
 They are drawn in their order on the die.*
@@ -236,7 +236,7 @@ Which protocol signal sits on which of P0 to P7 is a constant in each firmware f
 
 ## 4. How it runs: four harts on alternating clocks
 
-![Core 0. A red path shows one instruction: program memory, the switch that gives hart 0 and hart 1 their turns, hart 0, the pin registers, the eight pins. The host loads the program memory and shares the 1 KB memory with both harts. Core 1 is the same with harts 2 and 3. Below, four clocks of 20 ns: the harts run in turn, and in each clock the next word of the other hart is fetched.](fig/chip2_core.png)
+![Core 0. A red path shows one instruction: program memory, the switch that gives hart 0 and hart 1 their turns, hart 0, the pin registers, the eight pins. The host loads the program memory and reaches 256 bytes of the 1 KB shared memory; both harts reach all of it. Core 1 works the same way with harts 2 and 3 and drives the same pins. Below, four clocks of 20 ns: the harts run in turn, and in each clock the next word of the other hart is fetched.](fig/chip2_core.png)
 
 *Inside one core. \
 The red path is one instruction: fetched, run by the hart whose turn it is, written into the pin registers, and on the pins at the end of that 20 ns clock. \
@@ -616,7 +616,7 @@ The simulations and their controls: [evidence](../evidence/sim_without_launcher_
 
 ### Finer than a clock: calibrated delay lines
 
-![Delay lines between the chip logic and pins P0 to P3, and a waveform in which the output edge is moved inside one 20 ns clock in steps of about 1 ns](fig/fig18a_delay.png)
+![Delay lines between the chip logic and pins P0 to P3, and a waveform in which the output edge is moved by taps, about 25 in one 20 ns clock](fig/fig18a_delay.png)
 
 *A delay line between the chip logic and each of the pins P0 to P3 moves an output edge in small steps (taps); without it an edge leaves only at a clock edge, every 20 ns. \
 On an input the effect is the opposite: the chip samples the pin at an earlier instant.*

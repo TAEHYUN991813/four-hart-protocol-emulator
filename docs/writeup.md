@@ -113,10 +113,10 @@ Each time it changes the data line at another moment, in steps of 20 ns. \
 A change at a good moment is read right. \
 A change that comes too early or too late is read wrong.
 
-![Four replies of the chip under the host's clock, each changing from bit 1 to bit 2 at another moment. The time from the host's read of bit 1, the early end, to its read of bit 2, the late end, is shaded and called the window. A reply that changes inside the window is read right; one that changes before or after it is read wrong.](fig/fig00_claim.png)
+<img src="site/assets/hero_en.png" width="667" alt="Seven tries, one below the other, under the host's clock. In each try the chip changes its reply from bit 1 to bit 2 one step later. Two red lines mark the moments when the host reads bit 1 and bit 2. The first try changes before the first line and the last one after the second line: both are read wrong. The five changes between the lines are read right.">
 
 The good moments form a window. \
-It begins when the host has read one bit, and ends when it reads the next. \
+It begins when the host has read one bit (the early end), and ends when it reads the next (the late end). \
 So the two ends of the window *are* the moments that we want.
 
 The chip must learn whether an answer was read right. \

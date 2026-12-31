@@ -5,7 +5,7 @@ The chip runs serial protocols as firmware: four harts (processors) in two cores
 Each hart has fixed clocks, so a program knows when a pin changes. \
 Read this page to write firmware or a host program.
 
-![Block diagram of the whole chip. Your PC or microcontroller reaches it through the host link, an SPI device, which loads the programs and moves bytes to and from the queues of the two cores. Each core has a program memory, a shared memory, byte queues, two harts and a Protocol Block, the one of core 1 smaller; two 4-byte queues join the cores. In green, the way out: both cores and the edge launcher, which a hart arms, meet in a wired AND, then delay lines on P0 to P3, then the eight pins. In blue, the way in: pins, delay lines, a synchronizer of two flip-flops, and from there both cores, the edge launcher and the capture, which the host link reads.](fig/chip0_full.png)
+![Block diagram of the whole chip. Your PC or microcontroller reaches it through the host link, an SPI device, which loads the programs, reads and writes part of the shared memories, and moves bytes to and from the queues of the two cores. Each core has a program memory, a shared memory, byte queues, two harts and a Protocol Block, the one of core 1 smaller; two 4-byte queues join the cores. In green, the way out: both cores and the edge launcher, which a hart arms, meet in a wired AND, then delay lines on P0 to P3, then the eight pins. In blue, the way in: pins, delay lines, a synchronizer of two flip-flops, and from there both cores, the edge launcher and the capture, which the host link reads.](fig/chip0_full.png)
 
 *The whole chip. \
 Green is the way out to the pins, blue the way in. \
@@ -56,7 +56,7 @@ The first lines of `firmware/usb_fs_pb.pe` (FINE_PRE) set the delay lines of `pe
 
 Five SRAM macros hold the larger storage; everything else is flip-flops (the register files of 16 bytes per core, six 4-byte FIFOs, the state of the harts and the blocks).
 
-![Five memories between the host above and the cores below: program and shared memory of core 0, the capture memory fed by pins P0 to P7, shared and program memory of core 1.](fig/fig13a_memories.png)
+![Five memories between the host above and the cores below: program and shared memory of core 0, the capture memory fed by pins P0 to P7, shared and program memory of core 1. Of the 1 KB of shared memory the host reaches 256 bytes in core 0 and 128 in core 1.](fig/fig13a_memories.png)
 
 *Each core has its own program memory and shared memory, and a fifth memory records changes on the pins (32 by default, up to 512). \
 They are drawn in their order on the die.*
@@ -111,7 +111,7 @@ What this means for a user:
 `test/test_reset_sync.py` releases `rst_n` at 24 points of the clock period and checks the time of the internal release to the picosecond. \
 A zero-delay simulation cannot show a recovery violation, so the timing itself is for the static timing report (recovery and removal of `rst_s`).
 
-![Core 0. A red path shows one instruction: program memory, the switch that gives hart 0 and hart 1 their turns, hart 0, the pin registers, the eight pins. The host loads the program memory and shares the 1 KB memory with both harts. Core 1 is the same with harts 2 and 3. Below, four clocks of 20 ns: the harts run in turn, and in each clock the next word of the other hart is fetched.](fig/chip2_core.png)
+![Core 0. A red path shows one instruction: program memory, the switch that gives hart 0 and hart 1 their turns, hart 0, the pin registers, the eight pins. The host loads the program memory and reaches 256 bytes of the 1 KB shared memory; both harts reach all of it. Core 1 works the same way with harts 2 and 3 and drives the same pins. Below, four clocks of 20 ns: the harts run in turn, and in each clock the next word of the other hart is fetched.](fig/chip2_core.png)
 
 *Inside one core. \
 The red path is one instruction: fetched, run by the hart whose turn it is, written into the pin registers, and on the pins at the end of that 20 ns clock. \
@@ -673,7 +673,7 @@ Both cores step on the same clocks: harts 0 and 2 own the even clocks after a so
 
 ### What the harts share
 
-![Four programs, one on each hart. The two programs of a core share its memory, its Protocol Block, the event flags and the queues to the host, and in core 0 the capture unit. Two queues join the cores. All four programs share the pins, the launcher, the delays of P0 to P3 and the general outputs.](fig/fig22_shared.png)
+![Four programs, one on each hart. The two programs of a core share its memory, its Protocol Block, the event flags and the queues to the host, and in core 0 the start of a capture. Two queues join the cores. All four programs share the pins, the launcher, the delays of P0 to P3 and the general outputs.](fig/fig22_shared.png)
 
 *One program can reach another one only through the yellow and orange boxes.*
 

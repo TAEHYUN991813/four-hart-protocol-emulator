@@ -32,7 +32,7 @@ The other board runs are in [section 9 of verification.md](../verification.md#9-
 
 ## Known answer: the host hides its timing, the chip finds it
 
-![One trial: the host picks two secrets and seals them; the seal cannot change now; the chip searches without being told; then the seal is opened and must fit the chip's answer. One seal in 16 holds false values and must not fit.](fig_known_answer_how_en.png)
+![One trial in four steps. The host draws two secret times: how long a bit is, and when it reads. It shows only the seal, a SHA-256 hash of them. The chip searches and answers; it is told neither time. The host opens the seal, and the PC compares both times with the chip's answer. 15 of 16 seals hold the true times, and the answer must fit; 1 of 16 holds false times, on purpose, and the answer must not fit.](fig_known_answer_how_en.png)
 
 *How one trial runs: the host seals its two secret values before the chip searches, and opens the seal only after the chip has answered.*
 
@@ -117,7 +117,7 @@ Evidence: [`evidence/board_search_beside_c16c4d8b_20261226`](../../evidence/boar
 
 ## The same search on I2C
 
-![Left: one period of SCL, low for 12 of 22 parts and high for 10, and one bit on SDA; the controller reads at a moment in the high part, and the question is how long before the fall of SCL that is. Right: the chip's answers at 72 clock speeds, from 520 ns at a period of 2.6 µs to 1,840 ns at 9.9 µs, all on the line of 4/22 of a period.](fig_i2c_window_en.png)
+![Left: one period of SCL, low for 12 of 22 parts and high for 10, and one bit on SDA; the controller reads at a moment in the high part, and the question is how long before the fall of SCL that is. Right: the chip's answers at 72 clock speeds, from 520 ns at a period of 2.6 µs to 1,840 ns at 9.9 µs, all on the line of 4/22 of a period plus 30 ns.](fig_i2c_window_en.png)
 
 *Every square stands for 100 searches of the chip at one clock speed; they differ by one step of 20 ns at most. \
 The line is a rule that we wrote down before the run from three other speeds: 4/22 of a period, plus 30 ns.*
@@ -533,6 +533,7 @@ The 16 without a planted error came out the same; in three of the 20 with one, t
 
 Slowtail, one of the twelve, on real wires, recorded in Vivado. \
 The microcontroller asks, the chip answers, and each frame carries the time since the last reset. \
+The start of a frame, its kind and the time, runs at twice the speed of the rest. \
 The row below the waves was added: the same recording, read by the rules of the text. \
 The recording and the program that reads it are in the folder [`picture`](../../evidence/board_invented_c16c4d8b_20261227/picture) of the evidence, [the unchanged screen](src/vivado_v4/slowtail.png) is here. \
 For this picture alone the words were chosen; the test itself uses random bytes.
