@@ -36,7 +36,7 @@ The chip answers again and again, and each time it changes the data line at anot
 After each try it learns whether the host read it right: the host sends back what it read, or repeats what failed. \
 The answers that are read right form a window, and its two ends are the moments when the host reads.
 
-![Four replies of the chip under the host's clock, each changing from bit 1 to bit 2 at another moment. The time from the host's read of bit 1, the early end, to its read of bit 2, the late end, is shaded and called the window. A reply that changes inside the window is read right; one that changes before or after it is read wrong.](docs/fig/fig00_claim.png)
+<img src="docs/site/assets/hero_en.png" width="667" alt="Seven tries, one below the other, under the host's clock. In each try the chip changes its reply from bit 1 to bit 2 one step later. Two red lines mark the moments when the host reads bit 1 and bit 2. The first try changes before the first line and the last one after the second line: both are read wrong. The five changes between the lines are read right.">
 
 **In 9,388 trials with a host that kept its moment secret, the answers were 6 ns off on average;** when the host read close to the rise of the clock, as most SPI hosts do, 26 ns. \
 Two fixed delays, measured before, are subtracted. \
@@ -44,7 +44,7 @@ Two fixed delays, measured before, are subtracted. \
 
 ## How it is built
 
-![Simplified block diagram, from left to right: your PC or microcontroller, SPI, the host link, the two cores, the pin logic and the eight pins. Each core has a program memory, a shared memory and two harts. Four helpers have numbers. 1: a Protocol Block in each core, the one in core 1 a smaller copy. 2: the edge launcher and 4: the capture memory, both at the pin logic. 3: the delay lines between the pin logic and the pins.](docs/fig/chip_helpers.png)
+![Simplified block diagram, from left to right: your PC or microcontroller, SPI, the host link, the two cores, the pin logic and the eight pins. Each core has a program memory, a shared memory and two harts. Four helpers have numbers. 1: a Protocol Block in each core, the one in core 1 a smaller copy. 2: the edge launcher and 4: the capture memory, both at the pin logic. 3: the delay lines between the pin logic and the pins. Each helper names its job: the Protocol Block moves the bits of fast buses, the edge launcher predicts the next clock edge, the delay lines shift an edge in steps of about 1 ns, and the capture memory writes down pin changes.](docs/fig/chip_helpers.png)
 
 IHP sg13cmos5l, 8x4 tiles, 50 MHz; 1.72 mm by 0.71 mm, 81 % filled; each core has room for 1,024 instructions and 1 KB of data ([full description](docs/overview.md)).
 
@@ -87,7 +87,8 @@ After a search the chip was right as an SPI device up to 5.5 MHz, the fastest cl
 
 ![Two Vivado recordings of the same SPI transfer at 4.5 MHz, a few clocks each. Left, before the search: the chip changes its data 120 ns after the clock falls, just after the microcontroller reads at the rising edge, so it reads 1F CE 1F 3E instead of BF 9E 1F 7E. Right, after the search: the chip changes its data 60 ns before the clock falls, long before the next read, and C9 F6 F1 1C comes back right.](docs/board/vivado_v4_search.png)
 
-SPI at 4.5 MHz, recorded in Vivado: before the search the chip's bit (MISO) comes after the host has read, and after the search 60 ns *before* the clock falls.
+SPI at 4.5 MHz, recorded in Vivado: before the search the chip's bit (MISO) comes after the host has read, and after the search 60 ns *before* the clock falls. \
+The times are those at the pins; the logic analyzer shows MISO 20 ns later.
 
 <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/"><img src="docs/demo/search.gif" width="620" alt="A recording of the page. Two numbers are hidden. The chip moves the change of its reply through 48 positions; the page marks each one as read right or wrong. Then the chip's two answers appear beside the secret numbers, each 5 ns off."></a>
 
@@ -241,7 +242,7 @@ In the FPGA it meets 50 MHz with 4.0 ns to spare.
 The edge launcher at work: at first the program answers 100 ns after the clock edge. \
 After 35 clocks the launcher has learned the clock, aims at the edge itself, and answers within 20 ns.
 
-![The Vivado window with a recording of one SPI transfer of 40 clocks: chip select, clock and data of the host, and the data of the chip. Two parts are enlarged. In the first, the data of the chip changes 100 ns after the falling clock edge. In the second, near the end, it changes 20 ns after it.](docs/board/vivado_v4_launcher.png)
+![Two enlarged parts of one SPI transfer, recorded in Vivado: the clock of the host (SCK) and the data of the chip (MISO). Left, at first: the data changes 100 ns after the falling clock edge. Right, after 35 clocks: it changes 20 ns after it.](docs/board/vivado_v4_launcher.png)
 
 The same version talks to a microcontroller; the rows below the signals are what sigrok reads ([the files](evidence/board_recordings_c16c4d8b_20261227)).
 

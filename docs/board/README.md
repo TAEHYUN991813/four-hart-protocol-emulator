@@ -533,7 +533,7 @@ The 16 without a planted error came out the same; in three of the 20 with one, t
 
 Slowtail, one of the twelve, on real wires, recorded in Vivado. \
 The microcontroller asks, the chip answers, and each frame carries the time since the last reset. \
-The two rows below the waves were added: the same recording, read by the rules of the text. \
+The row below the waves was added: the same recording, read by the rules of the text. \
 The recording and the program that reads it are in the folder [`picture`](../../evidence/board_invented_c16c4d8b_20261227/picture) of the evidence, [the unchanged screen](src/vivado_v4/slowtail.png) is here. \
 For this picture alone the words were chosen; the test itself uses random bytes.
 
@@ -655,7 +655,7 @@ Its parts have the colors of [the layout](../fig/fig17_die.png); gray is the res
 The logic analyzer belongs to Vivado, not to the chip. \
 The timing summary covers the whole design; the 4.019 ns belong to the chip's 50 MHz clock.
 
-![The Vivado window with a recording of one SPI transfer of 40 clocks: chip select, clock and data of the host, and the data of the chip. Two parts are enlarged. In the first, the data of the chip changes 100 ns after the falling clock edge. In the second, near the end, it changes 20 ns after it.](vivado_v4_launcher.png)
+![Two enlarged parts of one SPI transfer, recorded in Vivado: the clock of the host (SCK) and the data of the chip (MISO). Left, at first: the data changes 100 ns after the falling clock edge. Right, after 35 clocks: it changes 20 ns after it.](vivado_v4_launcher.png)
 
 In the second screen the chip is an SPI device in bit `27f8cb46`. \
 The host is the SPI controller built into the Zynq chip, at 977 kHz ([the run](../../evidence/board_ps_spi_v2_27f8cb46_20261225/summary.md)). \
@@ -673,7 +673,8 @@ These are all edges of the chip during the clock:
 
 The samples are in [sck_edges.csv](../../evidence/board_ps_spi_v2_27f8cb46_20261225/run/04_capture_data/sck_edges.csv). \
 The names and colors of the four rows were set in Vivado. \
-The name tags, red boxes, titles and time marks were added by [a script](src/make_vivado_v4.py) to [the unchanged screens](src/vivado_v4).
+The name tags, red boxes, titles and time marks were added by [a script](src/make_vivado_v4.py) to [the unchanged screens](src/vivado_v4). \
+The picture shows two parts of the transfer; the [whole one](src/vivado_v4/spi_whole.png) has all 40 clocks, with the chip select and the data of the host.
 
 ### Recordings of the submitted version with an STM32G474
 

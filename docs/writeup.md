@@ -146,7 +146,8 @@ A program needs two instructions for it, `pelsel` and `plaunch`.
 
 These are two recordings from the board, with an SPI clock of 4.5 MHz (SCK). \
 Left, the simple program changes the line (MISO) 120 ns after the clock falls. The host has read by then, and gets wrong bytes. \
-Right, after the search, the launcher changes the line 60 ns *before* the clock falls, and the host reads right.
+Right, after the search, the launcher changes the line 60 ns *before* the clock falls, and the host reads right. \
+The times are those at the pins; the logic analyzer shows MISO 20 ns later.
 
 A program can also count the time between the edges itself, and on the board that was right as often. \
 But then the search takes 751 words on two harts; with the launcher it takes 274 words on one ([comparison](overview.md#with-and-without-the-launcher)).
