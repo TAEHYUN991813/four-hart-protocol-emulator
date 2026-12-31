@@ -5,7 +5,7 @@ const fs = require("fs"), path = require("path"), { execFileSync } = require("ch
 const ROOT = path.join(__dirname, "..", "..", "..", "..");
 const page = fs.readFileSync(path.join(ROOT, "docs/demo/program.html"), "utf8");
 const part = [...page.matchAll(/<script>\n([\s\S]*?)<\/script>/g)].map(m => m[1]);
-const { makeChip, assemble, makeBench, DEVICES, PROGRAMS } = new Function(part.slice(0, 4).join("\n") + ";return { makeChip, assemble, makeBench, DEVICES, PROGRAMS };")();
+const { makeChip, assemble, makeBench, DEVICES, PROGRAMS, asText, speedOf } = new Function(part.slice(0, 4).join("\n") + ";return { makeChip, assemble, makeBench, DEVICES, PROGRAMS, asText, speedOf };")();
 let bad = 0;
 const check = (name, ok, got) => { bad += !ok; console.log(ok ? "ok   " : "WRONG", name, got); };
 
@@ -39,13 +39,13 @@ function go(p, text, set) {
   while (b.clocks - c0 < p.limit && (b.send.length || b.clocks - quiet < p.quiet)) { run(b.serve()); if (b.trace.length !== n) { n = b.trace.length; quiet = b.clocks; } }
   run(b.status());
   const got = b.got.map(v => v.toString(16).padStart(2, "0")).join(" "), late = b.late.map(Number).join("");
-  if (p.id === "uart") return `${d.text} / ${String.fromCharCode(...b.got)} / ${d.wrong} / ${late}`;
+  if (p.id === "uart") return `${d.text} / ${asText(b.got)} / ${d.wrong} / ${late} / ${speedOf(b.trace, "Hello")}`;
   if (p.id === "leds") return `${d.colors.filter((c, i) => c && "" + c === "" + COLORS[i]).length} right, ${d.colors.filter(c => c).length} read / ${got} / ${d.odd} / ${late}`;
   if (p.id === "wave") return [0, 1].map(k => { const t = b.trace.filter((e, i, T) => i && (e[1] ^ T[i - 1][1]) >> k & 1).slice(1).map(e => e[0]); return t[9] - t[8]; }).join(" ") + " / " + late;
   return got + (p.late ? " / " + late : "");
 }
 const WANT = {
-  uart: ["Hello / HELLO / 0 / 00", "\u25a1\u25a1 /  / 2 / 00", "\u25a1\u25a166\u25a1 / \xa1\xa166\xa1 / 0 / 00", "\u25a1\u25a1\u25a1\u25a1 /  / 4 / 00"],
+  uart: ["Hello / HELLO / 0 / 00 / 2000", " /  / 2 / 00 / 1000", "0x12 0xA6 66 0xF6 / 0x12 0xA6 66 0xF6 / 0 / 00 / 0", " /  / 4 / 00 / 0"],
   leds: ["8 right, 8 read / 18 / 0 / 00", "2 right, 8 read / 18 / 0 / 00", "0 right, 0 read / 18 / 480 / 00", "0 right, 0 read / 18 / 200 / 10"],
   i2c: ["a0 a0 17 80", "a0 a0 17 80", "a0 a0 17 ff", "a0 a0 17 80"],
   spi: ["ff ef 40 18 / 00", "ff ff ff ff / 00", "ff ef 40 18 / 10", "ff ff ff ff / 00"],
@@ -61,6 +61,12 @@ for (const p of PROGRAMS) {
   });
 }
 const u = PROGRAMS[0], fast = u.tries[0][1].reduce((t, [x, y]) => t.replace(x, () => y), u.text), r = go(u, fast, { bit: 1000 });
-check("UART, twice as fast on both sides", r === WANT.uart[0], r);
+check("UART, twice as fast on both sides", r === WANT.uart[0].replace("2000", "1000"), r);
+
+// 3. a terminal at another speed: every byte shows as a character or as its number, and the page finds the speed of the chip
+for (const [bit, t] of [50, 25, 100, 60].flatMap(n => [1000, 2000, 4000].map(t => [n, t])).filter(([n, t]) => n * 40 !== t)) {
+  const r = go(u, u.text.replace(".equ BIT, 50 ", `.equ BIT, ${bit} `), { bit: t }), plain = r + b.device.marks.map(m => m[3]).join("");
+  check(`UART, ${bit * 40} ns per bit, terminal at ${t}`, r.endsWith(` / ${bit * 40}`) && !r.startsWith("Hello") && /^[ -~]*$/.test(plain), r);
+}
 console.log(bad ? "FAIL" : "PASS");
 process.exit(bad ? 1 : 0);

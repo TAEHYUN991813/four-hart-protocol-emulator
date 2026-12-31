@@ -65,13 +65,42 @@ function makeBench(chip) {
   return b;
 }
 
+// Bytes as text: a character as it is, any other byte as its number: "Hal 0xEF o"
+function asText(bytes) {
+  let s = "", number = false;
+  for (const v of bytes) {
+    const char = v > 31 && v < 127;
+    if (s && (number || !char)) s += " ";
+    s += char ? String.fromCharCode(v) : "0x" + v.toString(16).padStart(2, "0").toUpperCase();
+    number = !char;
+  }
+  return s;
+}
+
+// The text that a terminal at bit ns per bit reads from wires that were recorded before
+function reads(trace, bit) {
+  const b = { trace: [trace[0]], drive() {} }, d = DEVICES.terminal(b, { bit });
+  for (let i = 1; i < trace.length; i++) {
+    while (d.next < trace[i][0]) d.tick(d.next);
+    b.trace = [trace[i]];
+    if (trace[i][1] !== trace[i - 1][1]) d.edge(trace[i][0], trace[i][1], trace[i - 1][1]);
+  }
+  while (d.next < Infinity) d.tick(d.next);
+  return d.text;
+}
+
+// The time per bit, in ns, at which a terminal reads this text from the wires: the middle of all that do, to two digits. 0: none does
+function speedOf(trace, text) {
+  const fit = Array.from({ length: 300 }, (_, i) => 200 * 1.02 ** i).filter(bit => reads(trace, bit) === text);
+  return fit.length && +Math.sqrt(fit[0] * fit[fit.length - 1]).toPrecision(2);
+}
+
 // ---- the other side ----  edge(t, now, was): the wires changed; tick(t): the time in .next has come; marks: what the device read, for the drawing
 const DEVICES = {
   terminal(b, set) {                                          // UART, 8N1: reads P0, answers every character in capitals on P1
-    const d = { next: Infinity, text: "", marks: [], wrong: 0 }, T = set.bit;
+    const d = { next: Infinity, bytes: [], text: "", marks: [], wrong: 0 }, T = set.bit;
     let rx = null, tx = null, rxAt = Infinity, txAt = Infinity, line = [];
     const plan = () => { d.next = Math.min(rxAt, txAt); };
-    const show = v => v > 31 && v < 127 ? String.fromCharCode(v) : "\u25a1";
     d.edge = (t, now, was) => { if (!rx && was & 1 && !(now & 1)) { rx = { t0: t, k: 0, v: 0 }; rxAt = t + T / 2; plan(); } };
     d.tick = t => {
       if (t >= rxAt) {
@@ -80,16 +109,15 @@ const DEVICES = {
         if (k && k < 9) rx.v |= v << k - 1;
         if (k === 9 || !k && v) {
           if (k) {
-            if (!v) d.wrong++;
-            d.text += v ? show(rx.v) : "\u25a1"; d.marks.push([0, rx.t0, rx.t0 + 10 * T, v ? show(rx.v) : "no stop bit", v]);
-            if (v) line.push(show(rx.v).toUpperCase().charCodeAt(0) & 255);
+            d.marks.push([0, rx.t0, rx.t0 + 10 * T, v ? asText([rx.v]) : "no stop bit", v]);
+            if (v) { d.bytes.push(rx.v); d.text = asText(d.bytes); line.push(rx.v > 96 && rx.v < 123 ? rx.v - 32 : rx.v); } else d.wrong++;
           }
           rx = null; rxAt = Infinity;
           if (!tx && line.length) txAt = t + T / 2;
         }
       }
       if (t >= txAt) {
-        if (!tx) { const v = line.shift(); tx = { k: 0, v, bits: v << 1 | 512 }; d.marks.push([1, t, t + 10 * T, show(v), 1]); }
+        if (!tx) { const v = line.shift(); tx = { k: 0, v, bits: v << 1 | 512 }; d.marks.push([1, t, t + 10 * T, asText([v]), 1]); }
         if (tx.k < 10) { b.drive(1, tx.bits >> tx.k++ & 1); txAt += T; } else { tx = null; b.drive(1, null); txAt = line.length ? t + T / 2 : Infinity; }
       }
       plan();
@@ -166,4 +194,4 @@ const DEVICES = {
     return d;
   },
 };
-if (typeof module !== "undefined") module.exports = { makeBench, DEVICES };
+if (typeof module !== "undefined") module.exports = { makeBench, DEVICES, asText, speedOf };

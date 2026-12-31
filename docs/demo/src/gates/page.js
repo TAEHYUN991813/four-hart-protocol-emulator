@@ -44,7 +44,7 @@
       });
       for (const who in path) g += `<path d="${path[who]}" fill="none" stroke="var(--${who})" stroke-width="2"/>`;
       if (b.device) for (const [pin, m0, m1, text, ok] of b.device.marks) if (pin === p && m1 > t0 && m0 < t0 + len) {
-        const w = x(m1) - x(m0), s = String(text), fits = [s, s.split(" ")[0]].find(q => w > 7.6 * q.length + 2);
+        const w = x(m1) - x(m0), s = String(text), fits = (ok ? [s, s.split(" ")[0], s.replace("0x", "")] : [s, s.replace(" bit", ""), "?"]).find(q => w > 7.6 * q.length + 2);
         if (fits) g += `<text x="${(x(m0) + x(m1)) / 2}" y="${top + 32}" font-size="13" font-weight="700" text-anchor="middle" fill="var(--${ok ? "ink" : "badline"})">${fits.replace(/[&<>]/g, c => `&#${c.charCodeAt(0)};`)}</text>`;
       }
     });
@@ -58,7 +58,7 @@
   function result() {
     const box = $("dev"), done = run && run.phase === "done", [read, want, ok, back] = run && run.phase !== "load" ? verdict(run) : ["", "", true, ""], no = done && !ok, word = read === want;
     const big = t => make("p", { className: no ? "big no" : "big", textContent: t || "\u00a0" }), fine = t => make("p", { className: "fine", textContent: t, style: "margin:2px 0 0" });
-    if (id === "uart") box.replaceChildren(make("h3", { textContent: "The terminal reads" }), big(read || (done ? "nothing" : "")), fine("The computer gave the chip the word Hello. The terminal answers in capitals."), fine(`The computer got back: ${back || (done ? "nothing" : "")}`));
+    if (id === "uart") box.replaceChildren(make("h3", { textContent: "The terminal reads" }), big(read || (done ? "nothing" : "")), fine("The computer gave the chip the word Hello. The terminal answers in capitals."), fine(`The computer got back: ${back || (done ? "nothing" : "")}`), fine(/0x/.test(read + back) ? "0x and two digits: a byte that is not a character." : ""));
     if (id === "i2c") box.replaceChildren(make("h3", { textContent: "The computer reads" }), big(run && run.bench.got.length > 3 || done ? read || "nothing" : ""), fine("The sensor at the other end is at 23.5 \u00b0C."));
     if (id === "spi") box.replaceChildren(make("h3", { textContent: "The computer reads" }), big(read || (done ? "nothing" : "")), fine("Right is FF EF 40 18: one byte while it asks, then the name of the flash."));
     if (id === "leds") {

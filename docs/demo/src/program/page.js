@@ -50,7 +50,7 @@
         const x0 = cut(t0), x1 = cut(t1), w = x1 - x0, m = top + 32, s = Math.min(6, w / 3);
         if (w < 3) continue;
         g += `<path d="M${x0} ${m}L${x0 + s} ${m - 10}H${x1 - s}L${x1} ${m}L${x1 - s} ${m + 10}H${x0 + s}Z" fill="var(--${ok ? "page" : "bad"})" stroke="var(--${ok ? "soft" : "badline"})" stroke-width="1.2"/>`;
-        const fits = [String(text), String(text).split(" ")[0]].find(s => w > 8.5 * s.length + 6), label = (fits || "").replace(/[&<>]/g, c => `&#${c.charCodeAt(0)};`);
+        const fits = (ok ? [String(text), String(text).split(" ")[0], String(text).replace("0x", "")] : [String(text), String(text).replace(" bit", ""), "?"]).find(s => w > 8.5 * s.length + 6), label = (fits || "").replace(/[&<>]/g, c => `&#${c.charCodeAt(0)};`);
         if (fits) g += `<text x="${(x0 + x1) / 2}" y="${m + 5}" font-size="14" font-weight="700" text-anchor="middle" fill="var(--ink)">${label}</text>`;
       }
     });
@@ -96,7 +96,7 @@
     if (prog.id === "uart") {
       const speed = make("select", { id: "bit" }, ...[[1000, "1 us per bit"], [2000, "2 us per bit"], [4000, "4 us per bit"]].map(([v, t]) => make("option", { value: v, textContent: t, selected: v === set.bit })));
       speed.onchange = () => { set.bit = +speed.value; start(); };
-      d.append(make("p", { className: "big", id: "r0" }), make("label", {}, "It expects ", speed));
+      d.append(make("p", { className: "big", id: "r0" }), make("p", { id: "r2" }), make("label", {}, "It expects ", speed));
       const box = make("input", { type: "text", maxLength: 12, value: set.text, ariaLabel: "The computer sends" });
       box.oninput = () => { set.text = box.value = box.value.replace(/[^ -~]/g, ""); again(); };
       c.append(make("label", {}, "It sends (plain ASCII)", box), make("p", { textContent: "The terminal answers in capitals. The computer gets:", style: "margin:10px 0 0" }), make("p", { className: "big", id: "r1" }));
@@ -121,11 +121,12 @@
     const d = bench.device, got = bench.got, put = (id, t) => { const e = $(id); if (e) e.textContent = t; };
     let head = "", no = false;
     if (prog.id === "uart") {
-      put("r0", d.text || "\u00a0");
-      put("r1", got.map(v => v > 31 && v < 127 ? String.fromCharCode(v) : "\u25a1").join("") || "\u00a0");
-      const right = d.text === set.text, back = String.fromCharCode(...got) === set.text.toUpperCase();
+      put("r0", d.text || (done ? "nothing" : "\u00a0"));
+      put("r1", asText(got) || (done ? "nothing" : "\u00a0"));
+      const right = d.text === set.text && !d.wrong, back = asText(got) === set.text.toUpperCase(), speed = done && !right && set.text ? speedOf(bench.trace, set.text) : 0;
+      put("r2", (d.wrong ? `${d.wrong} byte${d.wrong > 1 ? "s" : ""} without a stop bit, red in the drawing. ` : "") + (!right && d.text.includes("0x") ? "0x and two digits: a byte that is not a character." : ""));
       no = !!set.text && !(right && back);
-      head = !set.text ? "Nothing to send." : !d.text ? "The terminal got nothing." : right ? `The terminal read \u201c${d.text}\u201d` + (back ? "." : ", but the computer did not get its answer.") : d.wrong ? "The terminal cannot read this: no stop bit where it looks for one." : "The terminal read something else than the computer sent.";
+      head = !set.text ? "Nothing to send." : speed ? `Two speeds: the chip sends ${speed / 1000} us per bit, the terminal expects ${set.bit / 1000} us.` : !d.text && !d.wrong ? "The terminal got nothing." : right ? `The terminal read \u201c${d.text}\u201d` + (back ? "." : ", but the computer did not get its answer.") : d.wrong ? "The terminal cannot read this: no stop bit where it looks for one." : "The terminal read something else than the computer sent.";
     } else if (prog.id === "leds") {
       [...$("r0").children].forEach((e, i) => { const c = d.colors[i]; e.style.background = c ? `rgb(${c})` : ""; });
       const same = d.colors.every((c, i) => c && "#" + c.map(v => v.toString(16).padStart(2, "0")).join("") === set.colors[i]);

@@ -11265,13 +11265,42 @@ function makeBench(chip) {
   return b;
 }
 
+// Bytes as text: a character as it is, any other byte as its number: "Hal 0xEF o"
+function asText(bytes) {
+  let s = "", number = false;
+  for (const v of bytes) {
+    const char = v > 31 && v < 127;
+    if (s && (number || !char)) s += " ";
+    s += char ? String.fromCharCode(v) : "0x" + v.toString(16).padStart(2, "0").toUpperCase();
+    number = !char;
+  }
+  return s;
+}
+
+// The text that a terminal at bit ns per bit reads from wires that were recorded before
+function reads(trace, bit) {
+  const b = { trace: [trace[0]], drive() {} }, d = DEVICES.terminal(b, { bit });
+  for (let i = 1; i < trace.length; i++) {
+    while (d.next < trace[i][0]) d.tick(d.next);
+    b.trace = [trace[i]];
+    if (trace[i][1] !== trace[i - 1][1]) d.edge(trace[i][0], trace[i][1], trace[i - 1][1]);
+  }
+  while (d.next < Infinity) d.tick(d.next);
+  return d.text;
+}
+
+// The time per bit, in ns, at which a terminal reads this text from the wires: the middle of all that do, to two digits. 0: none does
+function speedOf(trace, text) {
+  const fit = Array.from({ length: 300 }, (_, i) => 200 * 1.02 ** i).filter(bit => reads(trace, bit) === text);
+  return fit.length && +Math.sqrt(fit[0] * fit[fit.length - 1]).toPrecision(2);
+}
+
 // ---- the other side ----  edge(t, now, was): the wires changed; tick(t): the time in .next has come; marks: what the device read, for the drawing
 const DEVICES = {
   terminal(b, set) {                                          // UART, 8N1: reads P0, answers every character in capitals on P1
-    const d = { next: Infinity, text: "", marks: [], wrong: 0 }, T = set.bit;
+    const d = { next: Infinity, bytes: [], text: "", marks: [], wrong: 0 }, T = set.bit;
     let rx = null, tx = null, rxAt = Infinity, txAt = Infinity, line = [];
     const plan = () => { d.next = Math.min(rxAt, txAt); };
-    const show = v => v > 31 && v < 127 ? String.fromCharCode(v) : "\u25a1";
     d.edge = (t, now, was) => { if (!rx && was & 1 && !(now & 1)) { rx = { t0: t, k: 0, v: 0 }; rxAt = t + T / 2; plan(); } };
     d.tick = t => {
       if (t >= rxAt) {
@@ -11280,16 +11309,15 @@ const DEVICES = {
         if (k && k < 9) rx.v |= v << k - 1;
         if (k === 9 || !k && v) {
           if (k) {
-            if (!v) d.wrong++;
-            d.text += v ? show(rx.v) : "\u25a1"; d.marks.push([0, rx.t0, rx.t0 + 10 * T, v ? show(rx.v) : "no stop bit", v]);
-            if (v) line.push(show(rx.v).toUpperCase().charCodeAt(0) & 255);
+            d.marks.push([0, rx.t0, rx.t0 + 10 * T, v ? asText([rx.v]) : "no stop bit", v]);
+            if (v) { d.bytes.push(rx.v); d.text = asText(d.bytes); line.push(rx.v > 96 && rx.v < 123 ? rx.v - 32 : rx.v); } else d.wrong++;
           }
           rx = null; rxAt = Infinity;
           if (!tx && line.length) txAt = t + T / 2;
         }
       }
       if (t >= txAt) {
-        if (!tx) { const v = line.shift(); tx = { k: 0, v, bits: v << 1 | 512 }; d.marks.push([1, t, t + 10 * T, show(v), 1]); }
+        if (!tx) { const v = line.shift(); tx = { k: 0, v, bits: v << 1 | 512 }; d.marks.push([1, t, t + 10 * T, asText([v]), 1]); }
         if (tx.k < 10) { b.drive(1, tx.bits >> tx.k++ & 1); txAt += T; } else { tx = null; b.drive(1, null); txAt = line.length ? t + T / 2 : Infinity; }
       }
       plan();
@@ -11366,7 +11394,7 @@ const DEVICES = {
     return d;
   },
 };
-if (typeof module !== "undefined") module.exports = { makeBench, DEVICES };
+if (typeof module !== "undefined") module.exports = { makeBench, DEVICES, asText, speedOf };
 </script>
 <script>
 // 프로그램 시연의 예제 다섯: 프로그램, 컴퓨터가 보내는 것, 상대 장치, 바꿔 볼 것
@@ -11411,7 +11439,7 @@ rxbit:  shin.lsb r0, RX ; read a bit
 `,
     tries: [
       ["Send twice as fast", [[".equ BIT, 50 ", ".equ BIT, 25 "], ["50 x 40 ns = 2 us", "25 x 40 ns = 1 us"], [".equ BIT15, 75", ".equ BIT15, 37"]], "Now set the terminal to 1 us per bit as well."],
-      ["Highest bit first", [["shout.lsb r0, TX ; next bit, lowest first", "shout r0, TX    ; next bit, highest first"]], "The bits are the same, in another order, so the terminal reads other characters. A \u25a1 is one that it cannot print."],
+      ["Highest bit first", [["shout.lsb r0, TX ; next bit, lowest first", "shout r0, TX    ; next bit, highest first"]], "The bits are the same, in another order, so the terminal reads other bytes. A byte that is not a character shows as its number, such as 0x12."],
       ["Forget the stop bit", [["        twait\n        high TX         ; the stop bit\n        twait\n", "        twait\n"]], "The terminal finds no stop bit where it looks for one."],
     ],
   },
@@ -11697,8 +11725,9 @@ function verdict(run) {
   const { device: d, got } = run.bench, hex = v => v.toString(16).padStart(2, "0").toUpperCase();
   const list = got.slice(0, 8).map(hex).join(" ") + (got.length > 8 ? ` \u2026 (${got.length} bytes)` : "");
   if (run.id === "uart") {
-    const back = got.every(v => v > 32 && v < 127) ? String.fromCharCode(...got.slice(0, 16)) : list;
-    return [d ? d.text : "", "Hello", !!d && d.text === "Hello" && back === "HELLO", back];
+    const some = v => asText(v.slice(0, 12)) + (v.length > 12 ? ` \u2026 (${v.length} bytes)` : ""), back = some(got);
+    const lost = d && d.wrong ? `${d.wrong} byte${d.wrong > 1 ? "s" : ""} without a stop bit` : "", read = [d ? some(d.bytes) : "", lost].filter(Boolean).join(", ");
+    return [read, "Hello", read === "Hello" && back === "HELLO", back];
   }
   if (run.id === "spi") return [list, "FF EF 40 18", list === "FF EF 40 18"];
   if (run.id === "i2c") {
@@ -11757,7 +11786,7 @@ if (typeof module !== "undefined") module.exports = { CASES, COLORS, makeRun, ve
       });
       for (const who in path) g += `<path d="${path[who]}" fill="none" stroke="var(--${who})" stroke-width="2"/>`;
       if (b.device) for (const [pin, m0, m1, text, ok] of b.device.marks) if (pin === p && m1 > t0 && m0 < t0 + len) {
-        const w = x(m1) - x(m0), s = String(text), fits = [s, s.split(" ")[0]].find(q => w > 7.6 * q.length + 2);
+        const w = x(m1) - x(m0), s = String(text), fits = (ok ? [s, s.split(" ")[0], s.replace("0x", "")] : [s, s.replace(" bit", ""), "?"]).find(q => w > 7.6 * q.length + 2);
         if (fits) g += `<text x="${(x(m0) + x(m1)) / 2}" y="${top + 32}" font-size="13" font-weight="700" text-anchor="middle" fill="var(--${ok ? "ink" : "badline"})">${fits.replace(/[&<>]/g, c => `&#${c.charCodeAt(0)};`)}</text>`;
       }
     });
@@ -11771,7 +11800,7 @@ if (typeof module !== "undefined") module.exports = { CASES, COLORS, makeRun, ve
   function result() {
     const box = $("dev"), done = run && run.phase === "done", [read, want, ok, back] = run && run.phase !== "load" ? verdict(run) : ["", "", true, ""], no = done && !ok, word = read === want;
     const big = t => make("p", { className: no ? "big no" : "big", textContent: t || "\u00a0" }), fine = t => make("p", { className: "fine", textContent: t, style: "margin:2px 0 0" });
-    if (id === "uart") box.replaceChildren(make("h3", { textContent: "The terminal reads" }), big(read || (done ? "nothing" : "")), fine("The computer gave the chip the word Hello. The terminal answers in capitals."), fine(`The computer got back: ${back || (done ? "nothing" : "")}`));
+    if (id === "uart") box.replaceChildren(make("h3", { textContent: "The terminal reads" }), big(read || (done ? "nothing" : "")), fine("The computer gave the chip the word Hello. The terminal answers in capitals."), fine(`The computer got back: ${back || (done ? "nothing" : "")}`), fine(/0x/.test(read + back) ? "0x and two digits: a byte that is not a character." : ""));
     if (id === "i2c") box.replaceChildren(make("h3", { textContent: "The computer reads" }), big(run && run.bench.got.length > 3 || done ? read || "nothing" : ""), fine("The sensor at the other end is at 23.5 \u00b0C."));
     if (id === "spi") box.replaceChildren(make("h3", { textContent: "The computer reads" }), big(read || (done ? "nothing" : "")), fine("Right is FF EF 40 18: one byte while it asks, then the name of the flash."));
     if (id === "leds") {

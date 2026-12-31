@@ -40,7 +40,7 @@ rxbit:  shin.lsb r0, RX ; read a bit
 `,
     tries: [
       ["Send twice as fast", [[".equ BIT, 50 ", ".equ BIT, 25 "], ["50 x 40 ns = 2 us", "25 x 40 ns = 1 us"], [".equ BIT15, 75", ".equ BIT15, 37"]], "Now set the terminal to 1 us per bit as well."],
-      ["Highest bit first", [["shout.lsb r0, TX ; next bit, lowest first", "shout r0, TX    ; next bit, highest first"]], "The bits are the same, in another order, so the terminal reads other characters. A \u25a1 is one that it cannot print."],
+      ["Highest bit first", [["shout.lsb r0, TX ; next bit, lowest first", "shout r0, TX    ; next bit, highest first"]], "The bits are the same, in another order, so the terminal reads other bytes. A byte that is not a character shows as its number, such as 0x12."],
       ["Forget the stop bit", [["        twait\n        high TX         ; the stop bit\n        twait\n", "        twait\n"]], "The terminal finds no stop bit where it looks for one."],
     ],
   },

@@ -61,8 +61,9 @@ function verdict(run) {
   const { device: d, got } = run.bench, hex = v => v.toString(16).padStart(2, "0").toUpperCase();
   const list = got.slice(0, 8).map(hex).join(" ") + (got.length > 8 ? ` \u2026 (${got.length} bytes)` : "");
   if (run.id === "uart") {
-    const back = got.every(v => v > 32 && v < 127) ? String.fromCharCode(...got.slice(0, 16)) : list;
-    return [d ? d.text : "", "Hello", !!d && d.text === "Hello" && back === "HELLO", back];
+    const some = v => asText(v.slice(0, 12)) + (v.length > 12 ? ` \u2026 (${v.length} bytes)` : ""), back = some(got);
+    const lost = d && d.wrong ? `${d.wrong} byte${d.wrong > 1 ? "s" : ""} without a stop bit` : "", read = [d ? some(d.bytes) : "", lost].filter(Boolean).join(", ");
+    return [read, "Hello", read === "Hello" && back === "HELLO", back];
   }
   if (run.id === "spi") return [list, "FF EF 40 18", list === "FF EF 40 18"];
   if (run.id === "i2c") {
