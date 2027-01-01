@@ -11,6 +11,7 @@ We asked that question in a way a reader can check: freeze the circuit first, le
 | Twelve protocols that did not exist when the circuit was frozen: the fifth round | a public random value puts their features together, and an author who has not seen the chip writes them down | all 12 pass every test that was fixed before the firmware was written ([all twelve](../heldout/invented/README.md)) |
 | Five faster protocols that did not exist: the sixth round | the same, with bits or clocks of 120 to 340 ns | all five pass every test that was fixed before the firmware was written, in simulation ([all five](../heldout/invented_fast/README.md)) |
 | 1,000 protocols that a random number put together, learned by listening | a public random value, from a page of rules that we wrote | the chip heard eight messages of each, and a program on the PC wrote the firmware from its record: 997 learned in simulation, 997 on real wires ([how](../examples/by_ear/README.md)) |
+| Signals that are not ours: 255 recordings of sensors, memories, remote controls and other devices | the people who made the recordings, and a rule fixed before the chip read the first one | with the programs as they were, the simulated chip reads 248 exactly as sigrok does ([the recordings](../examples/recordings/README.md)) |
 
 ## The 14 protocols that a lottery chose
 

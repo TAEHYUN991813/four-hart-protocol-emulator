@@ -1,0 +1,52 @@
+# 녹음 경로 규칙마다 분류, 선, 설정, 그 설정이 적힌 곳. 위에서부터 처음 맞는 줄을 쓴다. Wires: role=name stored in the recording (first line of the name, any case) or role=#n (wire number counted from 0, from the README); "a|b" = both are data wires; a value starting with "!" is a reason to leave the recording out
+# pattern	class	wires	settings	where the settings stand
+uart/amulet_lcd/*	uart	#0|#1	115200 8n1	README of the folder
+uart/counter/*_9n1.sr	uart	tx	!the program has 5 to 8 data bits, not 9	README, file name
+uart/counter/*_19200_(?P<f>[5-8]n1).sr	uart	tx	19200 {f}	README, file name
+uart/cyrustek_es51978/*	uart	rx	2400 7e1	README
+uart/errors/ampel64_4800_*	uart	tx	4800 8n1	file name (8n1 or 8n2; both decoders check one stop bit)
+uart/gps/mtk3339/*	uart	tx	9600 8n1	README
+uart/hello_world/*hello_world_(?P<f>\d[noe]\d)_(?P<b>\d+).sr	uart	tx	{b} {f}	README, file name
+uart/kern_ew_6200-2nm/*_9600_8o2.sr	uart	#0	9600 8o1	README, file name (two stop bits; both decoders check one)
+uart/kern_ew_6200-2nm/*	uart	#0	1200 8n1	README (two stop bits; both decoders check one)
+uart/lin/lin_generated/*	uart	#0	19200 8n1	README
+uart/maxim_max3232e/*	uart	maxim max3232e din1|max3232e din1	57600 8n1	README (DOUT1 is the same data inverted)
+uart/midi/*	uart	#0	31250 8n1	README of artifically_generated; the rate of the MIDI standard
+uart/nfc/pn532/*	uart	rx|tx	106000 8n1	README
+uart/panasonic_pan1321/sender_and_receiver/*	uart	recv pan1321/ftdi tx|recv pan1321/ftdi rx|sender pan1321 tx|sender pan1321 rx	115200 8n1	README of the parent folder
+uart/panasonic_pan1321/*	uart	tx|rx	115200 8n1	README
+uart/toim4243/*snippet*	uart	#2|#3	57600 8n1	README
+uart/toim4243/*	uart	#2|#3	!the rate changes inside the recording (9600, then 57600)	README
+uart/tondaj_sl-814/*	uart	rx|tx	9600 8e1	README
+uart/trekstor_ebr30_a/*	uart	tx	115200 8n1	README
+uart/v_and_a_va18b_cable/*	uart	tx|rx	2400 8n1	README
+rfid/*/rdm630/*	uart	rx	9600 8n1	README
+usb/hid/serial/*	uart	#2|#3	9600 8n1	README
+lens_mounts/sony_emount/*	uart	rxd|txd	!the rate changes inside the recording (750 kbit/s, then 1.5 Mbit/s)	README
+uart/*	uart	-	!no baud rate or format in a README or in the file name	-
+dmx512/*	dmx512	#0	250000 8n1	README (wire 0 is DMX+); the rate of the DMX512 standard (two stop bits; both decoders check one)
+i2c/gigabyte_6vle-vxl_i2c/*	i2c	scl=#0,sda=#3	-	README (probe 1 SCL, probe 4 SDA)
+i2c/melexis_mlx90614/*	i2c	scl=#5,sda=#7	-	README (probe 6 SCL, probe 8 SDA)
+i2c/crypto/microchip_atsha204a/atsha*	i2c	scl=#1,sda=#0	-	README (0 SDA, 1 SCL)
+i2c/rtc_dallas_ds1307/*sqw32khz*	i2c	scl=clk,sda=data	-	wire names in the recording
+i2c/eeprom_24xx/attiny13_i2c/*	i2c	scl=pb2/scl,sda=pb1/sda	-	wire names in the recording
+i2c/*	i2c	scl=scl,sda=sda	-	wire names in the recording
+display/ssd1306/ssd1306-i2c.sr	i2c	scl=scl,sda=sda	-	wire names in the recording
+led/5050rgbset_led_strip/*	i2c	scl=scl,sda=sda	-	README
+ir/nec/hama_8in1/*	ir_nec	ir=ir toy irrx	-	folder name; the wire after the infrared receiver (no carrier)
+ir/nec/joy-it_sbc-irc01/*	ir_nec	ir=ir	!the README says that it does not decode with a tolerance of 5 %, which is fixed in the reference sigrok	README
+ir/nec/*	ir_nec	ir=ir	-	README
+ir/rc-5/*	ir_rc5	ir=ir toy irrx|irtoy irrx	-	folder name; the wire after the infrared receiver (no carrier)
+ir/rc-6/kathrein/*	ir_rc6	ir=ir	!the program reads RC-6 mode 0, this remote sends mode 6	README, docs/ir2.md
+ir/rc-6/*	ir_rc6	ir=ir	-	README
+ir/other/*	-	-	!no protocol named by a README or the folder	-
+can/can_fd/*	can	-	!the program reads classical CAN, not CAN FD	docs/can.md
+can/microchip_mcp2515dm-bm/*	can	rx=can_rx	125000	README, file name
+can/nmea2000/*	can	rx=#0	250000	README
+qi/*	qi	qi=#0	-	README
+i2s/*	i2s	sck=clock,ws=frame,sd=data	-	README
+wiegand/*	wiegand	d0=#0,d1=#1	-	README
+ps2/*	ps2	clk=clock,data=data	-	README
+rc/pt2262/*	rc	data=#0	-	README
+graycode/synthetic/rotary-*	graycode	a=#0,b=#1	-	README
+graycode/*	graycode	-	!the program reads the two wires of a rotary encoder, this is a Gray code of eight wires	docs/abz.md

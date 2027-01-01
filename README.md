@@ -13,7 +13,8 @@ The circuit runs in an FPGA at 50 MHz.
 
 Besides the nine protocols that the competition names, the chip runs 31 others. \
 Each time the circuit was frozen first. \
-A public random number then chose 14 of them from a list, and the features of the 17 that did not exist before. \
+Then a public random number picked 14 protocols from our list. \
+It also picked the features of 17 new ones that did not exist before. \
 All 31 pass their tests in simulation, with new programs only.
 
 | Protocols | Pass in simulation | Ran over real wires |
@@ -39,7 +40,7 @@ Then the chip speaks to the device and understands it:
 
 The program knows the bytes inside the eight messages and a [list of possible rules](examples/by_ear/rules.md). It is not told which of them this device uses. \
 A public random number drew 1,000 protocols from that list after our programs were frozen. \
-In simulation the chip learned **997 of 1,000**. On real wires, against a microcontroller, it learned **997 of 1,000** ([119 of them only to understand](examples/by_ear/README.md#on-real-wires)). \
+This worked for **997 of 1,000** in simulation, and for **997 of 1,000** on real wires, against a microcontroller ([119 of them only to understand](examples/by_ear/README.md#on-real-wires)). \
 For the others it answered "not sure" (3 in simulation and 3 on the wires); it was never wrong. \
 [See how it works](examples/by_ear/README.md), or [make up your own rules in the browser](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/by_ear.html) and watch the chip find them.
 
@@ -209,6 +210,7 @@ The microcontroller also met the chip in [nine more known protocols](docs/board/
 | Would the tests see a mistake? | We changed the circuit at random in <!-- num:mut5v4_valid -->1,650<!-- /num --> ways, one at a time.<br>The tests caught 1,563; 79 change nothing, and <!-- num:mut5v4_open -->8<!-- /num --> are open ([record](docs/mutation.md#fifth-campaign-v4-src-8c316b21)).<br>All <!-- num:sub_controls_caught -->477<!-- /num --> mistakes that we planted ourselves were found ([evidence](evidence/controls_e80d7aa8_20261225)) |
 | Do the tests pass? | <!-- num:sub_reg_tests -->1,473<!-- /num --> tests in <!-- num:sub_reg_runs -->239<!-- /num --> simulation runs: none fails, <!-- num:sub_reg_skip -->38<!-- /num --> are skipped, with reasons ([evidence](evidence/regression_r6_8c316b21_20261225), [238 of the runs again on GitHub](evidence/ci_test_all_51777783606)) |
 | Do others understand the chip? | 48 of the 60 wire decoders of [sigrok](https://sigrok.org), a public program for logic analyzers, read what the chip sends ([all 60](heldout/sigrok_list/README.md)) |
+| Does the chip understand others? | Other people recorded the wires of sensors, memories, remote controls and other devices.<br>Of 255 such recordings the simulated chip reads 248 exactly as sigrok does ([how, and the other seven](examples/recordings/README.md)) |
 | Does the circuit work in hardware? | We played 340 simulated tests into an FPGA.<br>335 gave the right outputs; in the other five both sides drive one pin, which a replay cannot show ([evidence](docs/submission.md#8-the-design-runs-on-an-fpga-at-50-mhz)) |
 | Does it fit? | Yes: 81 % of the area is filled, and the timing holds at 50 MHz ([layout](docs/overview.md#11-physical-implementation)).<br>The Tiny Tapeout flow passes ([official](evidence/official_ci_submission_20261226/README.md)) |
 

@@ -64,6 +64,7 @@ The SD card and CAN need no such program: their hosts ask again when something w
   The first draw (2026-12-13) was on v1, an earlier version of the circuit; what was added since is in [revisions.md](revisions.md#the-steps).
 - Five of the 14 also ran over real wires, against the hardware units of an STM32G474 or against other people's public code ([evidence](../evidence/board_g474_lottery_c16c4d8b_20261226/summary.md)).
 - From a list that is not ours, the 60 decoders of sigrok that read wires directly, 48 read what the chip sends ([the 60 decoders](../heldout/sigrok_list/README.md)).
+- It also reads signals that are not ours: of 255 recordings of sensors, memories, remote controls and other devices, made by other people, the simulated chip reads 248 exactly as sigrok does ([examples/recordings](../examples/recordings/README.md)).
 - Seven of these 48 do not run at the protocol's own speed: six run slower and one with its time shortened.
 - A public lottery put together twelve protocols that did not exist when the circuit was frozen, and AI agents that had not seen the chip wrote them down: with firmware alone, all 12 pass all their tests, and eight also worked with a microcontroller over real wires ([all twelve](../heldout/invented/README.md)).
 - Five faster ones, with bits or clocks of 120 to 340 ns, came from a later draw of the same kind. \

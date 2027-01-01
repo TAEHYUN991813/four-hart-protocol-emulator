@@ -1,6 +1,6 @@
 # The chip learns a protocol by listening
 
-A device speaks on a wire, and we do not tell the chip how.\
+A device speaks on a wire. We do not say which rules it uses.\
 The chip listens to eight of its messages.\
 Then it speaks the same protocol with new messages, and understands new messages of the device:
 
@@ -36,7 +36,7 @@ Each protocol uses one of these nine shapes. The figure shows one example of eac
 
 ![The same two bytes in nine shapes, one row each. word: a start, eight bits and a stop. level: 1 is high, 0 is low. toggle: a 1 changes the level. halves: a 1 falls in the middle, a 0 rises. edges: a 1 changes twice, a 0 once. pulse: a 1 is long, a 0 is short. pairs: two bits pick one of four places. clock2: a clock marks each bit. clock3: a third wire frames the message.](by_ear_nine.png)
 
-The random number also draws everything else: the time of a bit (0.6 to 30 µs), the order of the bits, bytes at the head, a length, a mask on every byte, parity, extra bits, a start signal, and one of five checks with its own numbers.\
+The random number also draws everything else: the time of a bit (0.6 to 30 µs), the order of the bits, bytes at the head, a length, a mask on every byte, parity, extra bits, a start signal, and a check of one of five kinds with its own numbers, or none.\
 The page [rules.md](rules.md) fixes all choices and their chances. We wrote that page; which 1,000 protocols come out of it was not ours to choose.
 
 ## Try it
@@ -86,7 +86,8 @@ On this bench the chip can drive two of the wires. So it learned 878 protocols t
 | New messages that it understood, or refused because one bit was damaged, all right | 11,344 | 11,344 |
 | Protocols learned from eight messages heard once each | 852 | 842 |
 
-For the others it asked to hear a message again, at most four times, to measure the time of a bit better.
+For the others it asked to hear some messages again, each at most four times in all, to measure the time of a bit better.\
+In 155 of the 1,000 protocols a message has no check, so nothing in it can show a damaged bit. These got no damaged messages.
 
 `python3 examples/by_ear/replay.py examples/by_ear/results/draw.json examples/by_ear/results/wires_*` needs no board: it learns and judges again from what was recorded on the wires, and gets the same result.
 

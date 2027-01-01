@@ -1,0 +1,51 @@
+name: recordings
+
+# The chip reads the selected recordings of sigrok-dumps again (examples/recordings), in ten parts, on the circuit in src/, and sigrok
+# reads them, too. Every recording must give what examples/recordings/results holds: both lists, each verdict, each counter.
+# Two more machines repeat the selection from all 1,018 recordings and the controls with one wrong bit.
+
+on:
+  push:
+    paths: ['examples/recordings/**', 'src/**', 'firmware/**', '.github/workflows/recordings.yaml']
+  workflow_dispatch:
+
+env:
+  SUITE: https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-09-29/oss-cad-suite-linux-x64-20260929.tgz
+  SUITE_SHA256: eba89154b46ca9829e90d4238ed28e85b25d6ce9b8eb331076a32f10c81d0aff
+  DUMPS: https://github.com/sigrokproject/sigrok-dumps
+  DUMPS_COMMIT: 0ad13477abc959d37fc9a5acbd23901c371c9c76
+
+jobs:
+  recordings:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [selection, controls, 0/10, 1/10, 2/10, 3/10, 4/10, 5/10, 6/10, 7/10, 8/10, 9/10]
+    steps:
+      - uses: actions/checkout@v6
+      - name: sigrok-cli from Ubuntu, and its versions
+        run: |
+          sudo apt-get update && sudo apt-get install -y sigrok-cli
+          dpkg-query -W sigrok-cli 'libsigrok*'
+          sigrok-cli --version
+      - name: The recordings, at the fixed commit
+        run: |
+          git init -q "$RUNNER_TEMP/dumps" && cd "$RUNNER_TEMP/dumps"
+          git fetch -q --depth 1 "$DUMPS" "$DUMPS_COMMIT" && git checkout -q FETCH_HEAD && git log -1 --format=%H
+      - name: Verilator 5 from the OSS CAD Suite of 2026-09-29
+        run: |
+          curl -sSL --retry 3 -o "$RUNNER_TEMP/suite.tgz" "$SUITE"
+          echo "$SUITE_SHA256  $RUNNER_TEMP/suite.tgz" | sha256sum -c
+          tar -xzf "$RUNNER_TEMP/suite.tgz" -C "$RUNNER_TEMP" && rm "$RUNNER_TEMP/suite.tgz"
+      - name: The simulation of the chip
+        run: export PATH="$PATH:$RUNNER_TEMP/oss-cad-suite/bin"; JOBS=4 bash examples/recordings/bench/build.sh
+      - name: Run and compare
+        run: |
+          cd examples/recordings; D=$RUNNER_TEMP/dumps; O=$RUNNER_TEMP/again
+          case ${{ matrix.part }} in
+            selection) python3 census.py "$D" "$O" --jobs 4; diff "$O" census.tsv && echo "the same 1,018 lines" ;;
+            controls)  python3 controls.py "$D" --jobs 4 -o "$O"; python3 same.py results/controls.jsonl "$O" ;;
+            *)         python3 run.py "$D" --jobs 4 --part ${{ matrix.part }} -o "$O"; python3 same.py results/recordings.jsonl "$O" ;;
+          esac

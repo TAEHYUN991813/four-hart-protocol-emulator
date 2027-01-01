@@ -67,6 +67,9 @@ The tests do not look at every rule: in each of the two groups that did not exis
 A judge that is not ours is sigrok, a public program for logic analyzers. \
 It has 60 decoders that read the recorded wires directly, and 48 of them read what the chip sends ([all 60](../heldout/sigrok_list/README.md)).
 
+The other way round, the chip read 255 recordings that other people made of real devices, such as sensors, memories and remote controls. \
+In simulation it read 248 of them exactly as sigrok does ([the recordings, and the other seven](../examples/recordings/README.md)).
+
 **Several devices at once.** On one I2C bus the chip can be a thermometer, a port expander and an EEPROM at the same time. \
 While the thermometer goes on answering, the other two are replaced by a power supply. \
 In 31 simulated changes none of 365 temperature reads was lost or wrong ([the picture, and how to run it](../examples/three_devices/README.md)).
@@ -75,7 +78,7 @@ In 31 simulated changes none of 365 temperature reads was lost or wrong ([the pi
 The chip records eight messages of a device whose rules it is not told. \
 A program on the PC knows the bytes inside those messages and a list of possible rules. It finds the ones that this device uses and writes the chip's firmware. \
 Then the chip speaks to the device and understands it. \
-Of 1,000 protocols that a public random number drew from the list, it learned 997 in simulation and 997 on real wires, 119 of these only to understand ([how it works](../examples/by_ear/README.md)).
+A public random number drew 1,000 protocols from the list. This worked for 997 of them in simulation and for 997 on real wires, there 119 of them only to understand ([how it works](../examples/by_ear/README.md)).
 
 ![Four steps. 1, listen: the device sends eight messages, and the chip records the wire. 2, learn: a program finds the rules, such as the time of one bit and the check at the end. 3, speak: the chip sends eight new messages, and the device reads them all. 4, understand: the chip reads a new message of the device and refuses a damaged one.](../examples/by_ear/by_ear.png)
 

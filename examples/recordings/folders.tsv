@@ -1,0 +1,32 @@
+# 폴더마다 왜 빠지는지 (settings.tsv 에 없는 폴더; 위에서부터 처음 맞는 경로)
+# path	reason
+misc/*	no protocol (test patterns, clocks, files without a sample rate)
+pwm/*	no protocol (a pulse width signal)
+morse/*	no logic samples (analog only)
+dcc/*	no decoder for this protocol in the reference sigrok (0.7.2); our dcc.pe could listen
+sent/*	no decoder for this protocol in the reference sigrok (0.7.2); our sent.pe could listen
+sae-j1850/*	no decoder for this protocol in the reference sigrok (0.7.2); our j1850.pe could listen
+arm_trace/*	faster than the documented limit of the program (swo.pe: checked to 500 kbit/s; the recordings are 8 and 100 Mbit/s)
+dcf77/*	longer than Y (timecode.pe needs whole minutes; the shortest recording is 20 s)
+ir/sirc/*	no decoder for this protocol in the reference sigrok (0.7.2); our sirc.pe could listen
+gpib/serial/*	no program that only listens: our Commodore serial bus program is a device that answers
+spi/*	no program that only listens: ours are SPI masters and devices that answer, none reports raw bytes of a bus it does not drive
+swd/*	no program that only listens: ours are an SWD host and a target that answers
+jtag/*	no program that only listens: ours are a JTAG host and a TAP that answers
+sdcard/*	no program that only listens: ours are SD cards that answer
+onewire/*	no program that only listens: ours are a 1-Wire host and a device that answers
+usb/*	no program that only listens: ours are USB devices and a low-speed host that answer
+usb_power_delivery/*	no program that only listens: our sink answers each message (GoodCRC) on the same wire
+mdio/*	no program that only listens: ours are an MDIO host and a PHY that answers and reports nothing to its host
+cec/*	no program that only listens: our CEC device acknowledges on the same wire and reports only messages to its own address
+dali/*	no program that only listens: our DALI gear answers on the line and reports only its own state
+avr_isp/*	no program that only listens: ours are a programmer and a target that answers
+microwire/*	no program that only listens: ours is an EEPROM that answers
+nonstandard_eeproms/*	no program that only listens: ours are EEPROMs that answer
+sht7x/*	no program that only listens: ours is a host that drives the clock
+display/hd44780/*	no program that only listens: ours drives the display
+display/*	no program for this protocol
+led/*	no program that only listens: ours drive the LEDs
+spdif/*	no program that only listens: ours transmits
+xy2-100/*	no program that only listens: ours transmits
+*	no program for this protocol
