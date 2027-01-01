@@ -10,6 +10,7 @@ We asked that question in a way a reader can check: freeze the circuit first, le
 | A list that is not ours, taken whole | the authors of sigrok: its 60 decoders that read wires directly | 48 read what the chip sends ([all 60](../heldout/sigrok_list/README.md), [see the 48 in your browser](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/protocols.html)) |
 | Twelve protocols that did not exist when the circuit was frozen: the fifth round | a public random value puts their features together, and an author who has not seen the chip writes them down | all 12 pass every test that was fixed before the firmware was written ([all twelve](../heldout/invented/README.md)) |
 | Five faster protocols that did not exist: the sixth round | the same, with bits or clocks of 120 to 340 ns | all five pass every test that was fixed before the firmware was written, in simulation ([all five](../heldout/invented_fast/README.md)) |
+| 1,000 protocols that a random number put together, learned by listening | a public random value, from a page of rules that we wrote | the chip heard eight messages of each, and a program on the PC wrote the firmware from its record: 997 learned in simulation, 997 on real wires ([how](../examples/by_ear/README.md)) |
 
 ## The 14 protocols that a lottery chose
 

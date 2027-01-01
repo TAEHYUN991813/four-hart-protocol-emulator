@@ -196,7 +196,7 @@ txbit:  twait             <i>; wait for the bit's end</i>
 <p>It is the sending half of a UART. Each line is one instruction. It takes 40 ns, except the two that wait: <code>rxb</code> for a byte, and <code>twait</code> for the end of a bit. <code>twait</code> ends at an exact moment, however many instructions came before it, so all bits have the same length to the clock.</p>
 <p>Another processor runs the receiving half at the same time. The first picture below shows this program on the pins.</p>
 <p>Change a line in your browser. The page runs the program in the chip, translated from its Verilog, and shows the wires and what the other side reads: a terminal, an LED strip, a sensor or a flash memory. Or draw how a 0 and a 1 look on a wire: then the page writes the program.</p>
-<p class="go"><a class="btn first" href="demo/draw.html">Draw your own protocol</a><a class="btn" href="demo/program.html">Change a program</a><a class="btn" href="demo/protocols.html">See 48 protocols</a></p>
+<p class="go"><a class="btn first" href="demo/draw.html">Draw your own protocol</a><a class="btn" href="demo/by_ear.html">Let the chip learn a protocol</a><a class="btn" href="demo/program.html">Change a program</a><a class="btn" href="demo/protocols.html">See 48 protocols</a></p>
 </div>
 </div>
 <p class="pick">Pick one, and look at its pins. <span class="phone">Swipe the picture sideways.</span></p>
@@ -236,6 +236,15 @@ txbit:  twait             <i>; wait for the bit's end</i>
 <p>An I2C bus connects a computer with small parts, such as a thermometer or a memory. Here one chip takes the place of three such parts at the same time. Then two of them turn into another part, and the thermometer goes on answering.</p>
 <figure class="wide"><picture class="card"><source media="(max-width:760px)" srcset="assets/three_devices_n_en.png"><img src="assets/three_devices_en.png" width="1574" height="798" loading="lazy" alt="Three scenes. 1, before: the chip is a thermometer, a port expander and a memory. 2, the change, 1.7 ms: the thermometer stays, and a new program is loaded in the place of the other two. 3, after: the chip is a thermometer and a power supply. In each scene the computer on the I2C bus asks for the temperature and gets 23.5 degrees."></picture>
 <figcaption>In simulation we made this change 31 times, and all 365 temperature reads were right. <span><a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/examples/three_devices/README.md">How it works, and how to run it</a></span></figcaption></figure>
+</div>
+
+<div class="part" id="listening">
+<h2>It learns a protocol by listening</h2>
+<p>A device speaks a protocol that the chip has never met. The chip records eight of its messages. A program on the PC finds the rules in that record and writes the chip's programs. Then the chip speaks to the device and understands it.</p>
+<figure class="wide"><div class="card slide"><img src="assets/by_ear_en.png" width="1027" height="429" loading="lazy" alt="Four steps. 1, listen: the device sends eight messages, and the chip records the wire. 2, learn: a program finds the rules, such as the time of one bit and the check at the end. 3, speak: the chip sends eight new messages, and the device reads them all. 4, understand: the chip reads a new message of the device and refuses a damaged one."></div>
+<figcaption>The program knows the bytes inside the eight messages and a <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/examples/by_ear/rules.md">list of possible rules</a>. It is not told which of them this device uses.</figcaption></figure>
+<p>A public random number drew 1,000 protocols from that list after our programs were frozen. <b>In simulation the chip learned 997 of them. On real wires, against a microcontroller, it learned 997</b>, 119 of them only to understand (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/examples/by_ear/README.md">how it works, and all results</a>). For the others it answered "not sure" (3 in simulation and 3 on the wires); it was never wrong.</p>
+<p class="go"><a class="btn first" href="demo/by_ear.html">Make up your own rules</a></p>
 </div>
 
 <div class="part" id="lottery">

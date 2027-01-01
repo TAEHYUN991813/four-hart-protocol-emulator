@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<!-- 규칙을 정하면 JavaScript 로 옮긴 칩이 여덟 메시지를 듣고, 쪽 안의 프로그램이 규칙을 알아내고, 칩이 그 프로토콜로 말하고 알아듣는 시연 (tools/build_demo.py 가 파일 하나로 묶음) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Make up a protocol. The chip hears it, then speaks it.</title>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#14171c);--ink:light-dark(#000000,#eef1f4);--soft:light-dark(#4a5058,#aab3bd);--line:light-dark(#000000,#c9d1d9);
+--device:light-dark(#dae8fc,#1b3356);--learn:light-dark(#fff2cc,#4a3d14);--chip:light-dark(#d5e8d4,#1f4022);--bad:light-dark(#f8cecc,#5a2422);
+--badline:light-dark(#d00000,#ff9a90);--link:light-dark(#2f62b5,#8fb8f5);--plain:light-dark(#8a9099,#8b95a1);--bit:light-dark(#ffffffa8,#ffffff1c);--cut:light-dark(#00000055,#ffffff55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,Helvetica,sans-serif;overflow-x:clip}
+main,header,footer,.steps>div{max-width:1240px;margin:0 auto;padding:0 max(18px,3vw)}
+header{padding-top:clamp(18px,3vw,32px)}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.08;margin:0 0 10px;text-wrap:balance}
+h2{font-size:26px;line-height:1.2;margin:0}
+h3{font-size:19px;line-height:1.25;margin:0}
+p{margin:0 0 12px;max-width:76ch}
+header p,.head p{max-width:none}
+a{color:var(--link)}
+button,input,select{font:inherit;color:inherit}
+button,select{min-height:44px;padding:8px 14px;font-weight:700;border:1.5px solid var(--line);border-radius:0;background:var(--bg);cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+button.go{background:var(--ink);color:var(--bg)}
+input[type=text]{min-height:44px;padding:6px 10px;border:1.5px solid var(--line);background:var(--bg);font-size:18px;font-weight:700;width:100%}
+input[type=range]{display:block;width:100%;height:32px;margin:0;accent-color:var(--link)}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+svg{display:block;width:100%;font-family:Arial,Helvetica,sans-serif}
+.steps{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0}
+.steps>div{display:grid;grid-template-columns:repeat(4,1fr) auto;gap:10px}
+.steps a{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 12px;border:1.5px solid var(--line);color:var(--ink);font-weight:700;font-size:19px;text-decoration:none;background:var(--bg)}
+.steps a b,.no{flex:none;display:grid;place-items:center;width:34px;height:34px;border:1.5px solid var(--line);background:var(--learn);font-size:19px}
+.steps a.now{outline:4px solid var(--link);outline-offset:-1.5px}
+.steps a.done{background:var(--chip)}.steps a.not{background:var(--bad)}
+.steps button{min-width:128px;font-size:19px}
+section.step{margin:0 0 26px}
+section.step,.talk{scroll-margin:84px 0 16px}
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.head p{margin:0;flex:1 1 320px;font-size:17px}
+.panel{border:1.5px solid var(--line);padding:12px 14px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;margin-bottom:8px}
+.key{margin:0 auto 0 0;font-size:15px}
+.key b{display:inline-block;width:22px;height:18px;margin-right:7px;vertical-align:-4px;border-top:3px solid var(--ink)}
+.key b.gray{border-color:var(--plain)}
+.key span{margin-right:16px;white-space:nowrap}
+.device{background:var(--device)}.learn{background:var(--learn)}.chip{background:var(--chip)}
+.secret{display:flex;align-items:center;gap:9px;margin:0;padding:7px 14px;background:var(--ink);color:var(--bg);font-weight:700;font-size:18px}
+.secret svg{width:26px;height:26px;flex:none}
+#shapes{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;margin:10px 0 12px}
+#shapes button{padding:6px 4px 4px;font-size:15px;line-height:1.2}
+#shapes button[aria-pressed=true]{outline:4px solid var(--link);outline-offset:-1.5px}
+#shapes svg{margin-bottom:4px}
+.set{display:grid;grid-template-columns:1.1fr 1fr .85fr .9fr 1.9fr;gap:8px 16px;align-items:end}
+.set b{display:block;font-size:15px;margin-bottom:3px}
+.set select{width:100%}
+.two{display:flex}
+.two button{flex:1;font-weight:400;padding:8px 4px}
+.two button+button{border-left:0}
+.two button[aria-pressed=true]{font-weight:700;background:var(--ink);color:var(--bg)}
+#rows{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:center}
+#rows code{font:700 14px/1.3 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;white-space:nowrap}
+#rows .wait{opacity:.35}
+#rows>*{border-top:1px solid var(--cut);height:100%;display:flex;align-items:center}
+#rows>.top{border:0;font-size:15px;font-weight:700}
+.result{display:flex;align-items:center;gap:12px;margin:0;border:1.5px solid var(--line);border-top:0;padding:8px 14px;min-height:46px;max-width:none;font-size:20px;font-weight:700;background:var(--bg)}
+.result.chip{background:var(--chip)}.result.device{background:var(--device)}.result.bad{background:var(--bad)}
+.result small{font-size:15px;font-weight:400}
+#same{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);border-top:1.5px solid var(--line);margin:10px -14px -12px}
+#same>*{padding:4px 14px;border-top:1px solid var(--cut)}
+#same>.top{border:0;font-weight:700;padding-top:8px}
+#same>i{font:700 20px/1.2 Arial;text-align:center;padding:4px 0}
+#same>.mine{background:var(--device)}
+#same.hide>.mine{color:transparent;background:repeating-linear-gradient(135deg,var(--device) 0 9px,var(--cut) 9px 11px)}
+.say{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px}
+.say label{font-weight:700;font-size:19px}
+.say input[type=text]{width:220px}
+.say .check{display:flex;align-items:center;gap:8px;min-height:44px;font-size:17px}
+.say .check input{width:22px;height:22px;accent-color:var(--badline)}
+.talk+.talk{margin-top:16px}
+.old{opacity:.35}
+.more{margin:36px 0}
+.more h2{font-size:21px;margin-bottom:8px}
+#hint{color:var(--soft);font-size:15px}
+@media(max-width:1000px){#shapes{grid-template-columns:repeat(5,1fr)}.set{grid-template-columns:1fr 1fr}.set>:last-child{grid-column:1/-1}}
+@media(max-width:640px){
+h2{font-size:23px}
+.steps>div{grid-template-columns:repeat(4,1fr);gap:6px}
+.steps a{min-height:44px;padding:3px 4px;gap:5px;font-size:15px;justify-content:center}
+.steps a b{width:24px;height:24px;font-size:15px}
+.steps button{grid-column:1/-1}
+section.step,.talk{scroll-margin-top:126px}
+.panel{padding:10px}
+#shapes{grid-template-columns:repeat(3,1fr)}
+.secret{font-size:16px;width:100%}
+#rows{grid-template-columns:minmax(0,1fr)}
+#rows>*{height:auto}
+#rows>code{padding-top:4px}
+#rows>code+div{border:0}
+#rows>.top+.top{display:none}
+#same{grid-template-columns:minmax(0,1fr) 34px;margin:10px -10px -10px}
+#same>*{padding:4px 10px}
+#same>.mine{display:none}
+#same>.mine.other,#same>.mine.top.other{display:block;grid-column:1/-1}
+.say label:first-child{flex:1 0 100%}
+.say input[type=text]{width:auto;flex:1 1 120px}
+.result{font-size:18px}}
+@media(prefers-reduced-motion:no-preference){
+.fresh{animation:in .35s ease-out}
+@keyframes in{from{opacity:0}}}
+</style>
+</head>
+<body>
+<header>
+<h1>Make up a protocol. The chip hears it, then speaks it.</h1>
+<p>You set the rules. The chip hears eight messages, a program in this page finds the rules, and then the chip speaks your protocol.</p>
+</header>
+<nav class="steps" aria-label="The four steps"><div>
+<a href="#make"><b>1</b>Make</a><a href="#listen"><b>2</b>Listen</a><a href="#learn"><b>3</b>Learn</a><a href="#speak"><b>4</b>Speak</a>
+<button type="button" class="go" id="go">Try it</button>
+</div></nav>
+<main>
+<section class="step" id="make">
+<div class="head"><span class="no">1</span><h2>Make a protocol</h2><p></p>
+<p class="secret" style="flex:0 1 auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M2 12c3-5 6.5-7 10-7s7 2 10 7c-3 5-6.5 7-10 7s-7-2-10-7z"/><circle cx="12" cy="12" r="3"/><path d="M4 21L20 3"/></svg>The learner does not see this.</p></div>
+<div class="panel device">
+<div class="bar"><h3>&ldquo;Hi&rdquo; on the wire</h3><p class="key"><span><b style="background:var(--bit)"></b>a 1</span><span><b class="gray"></b>no data</span></p><button type="button" id="dice">Surprise me</button></div>
+<div class="wave" id="mine"></div>
+<div id="shapes" role="group" aria-label="The shape of the bits"></div>
+<div class="set">
+<div><b><label for="slot">One step lasts</label> <output id="slotv" for="slot"></output></b><input type="range" id="slot" min="0" max="100"></div>
+<div><b>First bit of a byte</b><div class="two" role="group" aria-label="First bit of a byte" id="order"><button type="button" value="msb">highest</button><button type="button" value="lsb">lowest</button></div></div>
+<div><b><label for="mask">XOR every byte with</label></b><input type="text" id="mask" maxlength="4" spellcheck="false" autocomplete="off"></div>
+<div><b><label for="check">Check at the end</label></b><select id="check"><option value="none">none</option><option value="sum">sum</option><option value="negsum">minus the sum</option><option value="xor">XOR</option><option value="crc8">CRC-8</option><option value="crc16">CRC-16</option></select></div>
+<div><b>Start signal</b><div class="two" role="group" aria-label="Start signal" id="start"><button type="button" value="none">none</button><button type="button" value="burst">long pulse</button><button type="button" value="sync">short pulses</button></div></div>
+</div>
+</div>
+</section>
+
+<section class="step" id="listen">
+<div class="head"><span class="no">2</span><h2>Listen</h2><p>The device says eight messages. The chip records its pins.</p></div>
+<div class="panel device"><div id="rows"></div></div>
+<p class="result" id="heard" role="status"></p>
+</section>
+
+<section class="step" id="learn">
+<div class="head"><span class="no">3</span><h2>Learn</h2><p>A program in this page finds the rules. It has the recordings and the bytes of each message, nothing else.</p></div>
+<div class="panel learn">
+<h3 id="which"></h3>
+<div class="wave" id="known"></div>
+<div id="same"></div>
+</div>
+<p class="result" id="found" role="status"></p>
+</section>
+
+<section class="step" id="speak">
+<div class="head"><span class="no">4</span><h2>Speak and understand</h2><p>The chip gets a program made from the learned rules.</p></div>
+<div class="talk" id="said_">
+<div class="panel chip">
+<form class="say" id="sayit"><label for="say">The chip says</label><input type="text" id="say" maxlength="60" value="Hello" spellcheck="false" autocapitalize="off" autocomplete="off"><button>Say it</button></form>
+<div class="wave" id="said"></div>
+</div>
+<p class="result" id="read" role="status"></p>
+</div>
+<div class="talk" id="sent_">
+<div class="panel device">
+<form class="say" id="sendit"><label for="send">The device says</label><input type="text" id="send" maxlength="60" value="World" spellcheck="false" autocapitalize="off" autocomplete="off"><button>Send it</button><label class="check"><input type="checkbox" id="damage">damage one bit</label></form>
+<div class="wave" id="sent"></div>
+</div>
+<p class="result" id="got" role="status"></p>
+</div>
+<div class="talk" id="broken">
+<div class="panel device">
+<h3>With one wrong bit</h3>
+<div class="wave" id="hurt"></div>
+</div>
+<p class="result" id="refused" role="status"></p>
+</div>
+<p id="hint" style="margin-top:10px">1 to 10 letters, or bytes like 0x5F 0x21.</p>
+</section>
+
+<section class="more">
+<h2>What runs on this page</h2>
+<p>The chip is its Verilog, translated to JavaScript (<a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/blob/submission/docs/demo/README.md#is-the-model-the-chip">how it was compared with the Verilog</a>). It listens with its own recorder, and it speaks and understands with two of its cores. The program that finds the rules runs in your browser, next to the chip, as it would on a computer beside a real one.</p>
+<p>The same programs in Python and the rules of the draw: <a href="https://github.com/TAEHYUN991813/four-hart-protocol-emulator/tree/submission/examples/by_ear"><code>examples/by_ear</code></a>.</p>
+<p>The same chip on five other pages: <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/draw.html">draw your own protocol</a>, <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/program.html">change the program</a>, <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/protocols.html">one chip, 48 protocols</a>, <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/gates.html">run the finished layout, gate by gate</a>, and <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/">hide two numbers, and the chip finds them</a>. More about the chip: <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/">the project page</a>.</p>
+</section>
+</main>
+<footer><p><small>The memory models of the chip are translated from the IHP Open PDK (Copyright IHP PDK Authors, Apache License 2.0).</small></p></footer>
+<script src="chip_model.js"></script>
+<script src="asm.js"></script>
+<script src="chip.js"></script>
+<script src="device.js"></script>
+<script src="draw.js"></script>
+<script src="learn.js"></script>
+<script src="program.js"></script>
+<script src="run.js"></script>
+<script src="parts.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

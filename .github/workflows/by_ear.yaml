@@ -1,0 +1,55 @@
+name: by_ear
+
+# The chip learns every drawn protocol of examples/by_ear again, in ten parts, on the circuit in src/. Each protocol must give
+# what the main run recorded (examples/by_ear/results): the rules that were found, each verdict, each offset on the wire.
+# Before that: the locked box of the learner, the draw, and the records from the real wires, judged again. About ten minutes.
+
+on:
+  push:
+    paths: ['examples/by_ear/**', 'src/**', '.github/workflows/by_ear.yaml']
+  workflow_dispatch:
+
+env:
+  SUITE: https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-09-29/oss-cad-suite-linux-x64-20260929.tgz
+  SUITE_SHA256: eba89154b46ca9829e90d4238ed28e85b25d6ce9b8eb331076a32f10c81d0aff
+
+jobs:
+  without_the_chip:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - name: The learner cannot leave its box
+        run: python3 examples/by_ear/box_test.py
+      - name: The random number gives these protocols
+        run: python3 examples/by_ear/draw.py verify examples/by_ear/results/draw.json
+      - name: Learn and judge again from the records of the real wires
+        run: python3 examples/by_ear/replay.py examples/by_ear/results/draw.json examples/by_ear/results/wires_*
+      - name: Judge the same records with the second judge, which shares no code with the first
+        run: |   # the one disagreement is explained at the end of examples/by_ear/README.md
+          python3 examples/by_ear/second_judge.py examples/by_ear/results/draw.json examples/by_ear/results/wires_* | tee second_judge.txt || true
+          tail -n 1 second_judge.txt | grep -F "1000 protocols: right 997, not sure 3, wrong 0; disagreements 1"
+      - name: The second judge notices damaged records
+        run: python3 examples/by_ear/second_judge_controls.py examples/by_ear/results/draw.json examples/by_ear/results/wires_1
+
+  learn:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v6
+      - name: Verilator 5 from the OSS CAD Suite of 2026-09-29
+        run: |
+          curl -sSL --retry 3 -o "$RUNNER_TEMP/suite.tgz" "$SUITE"
+          echo "$SUITE_SHA256  $RUNNER_TEMP/suite.tgz" | sha256sum -c
+          tar -xzf "$RUNNER_TEMP/suite.tgz" -C "$RUNNER_TEMP" && rm "$RUNNER_TEMP/suite.tgz"
+      - name: The simulation of the chip
+        run: export PATH="$PATH:$RUNNER_TEMP/oss-cad-suite/bin"; JOBS=4 bash examples/by_ear/bench/build.sh
+      - name: Listen, learn, speak, understand
+        run: |
+          cd examples/by_ear; D=results/draw.json
+          python3 run.py $D --jobs 4 -o again.json --id $(python3 -c "import json; print(*[p['id'] for p in json.load(open('$D'))['protocols']][${{ matrix.part }}::10])")
+          python3 results/same.py results/learn.json again.json

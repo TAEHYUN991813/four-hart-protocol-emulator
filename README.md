@@ -26,7 +26,22 @@ All 31 pass their tests in simulation, with new programs only.
 The submitted circuit was fixed before 23 of the 31 were drawn. \
 The first eight were drawn on an earlier version; their programs use none of the four small additions made since, and pass on the submitted circuit too ([versions](docs/revisions.md#the-steps)).
 
-**See it change:** [three devices in one chip, and two of them change](#three-devices-in-one-chip-and-two-of-them-change) | [draw your own protocol in the browser](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/draw.html)
+**See it change:** [three devices in one chip, and two of them change](#three-devices-in-one-chip-and-two-of-them-change) | [it learns a protocol by listening](#it-learns-a-protocol-by-listening) | [draw your own protocol in the browser](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/draw.html)
+
+## It learns a protocol by listening
+
+A device speaks a protocol that the chip has never met. \
+The chip records eight of its messages. \
+A program on the PC finds the rules in that record and writes the chip's programs. \
+Then the chip speaks to the device and understands it:
+
+![Four steps. 1, listen: the device sends eight messages, and the chip records the wire. 2, learn: a program finds the rules, such as the time of one bit and the check at the end. 3, speak: the chip sends eight new messages, and the device reads them all. 4, understand: the chip reads a new message of the device and refuses a damaged one.](examples/by_ear/by_ear.png)
+
+The program knows the bytes inside the eight messages and a [list of possible rules](examples/by_ear/rules.md). It is not told which of them this device uses. \
+A public random number drew 1,000 protocols from that list after our programs were frozen. \
+In simulation the chip learned **997 of 1,000**. On real wires, against a microcontroller, it learned **997 of 1,000** ([119 of them only to understand](examples/by_ear/README.md#on-real-wires)). \
+For the others it answered "not sure" (3 in simulation and 3 on the wires); it was never wrong. \
+[See how it works](examples/by_ear/README.md), or [make up your own rules in the browser](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/by_ear.html) and watch the chip find them.
 
 ## A device that finds when its host reads
 
@@ -201,11 +216,11 @@ What a hardware run had to show was written down and time-stamped before it star
 
 ## Try it
 
-**In your browser:** [hide two numbers and let the chip find them](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/), [change a program](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/program.html), [draw your own protocol](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/draw.html), [see 48 protocols](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/protocols.html), or [run the finished layout and break a gate](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/gates.html).
+**In your browser:** [make up a protocol and let the chip learn it by listening](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/by_ear.html), [hide two numbers and let the chip find them](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/), [change a program](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/program.html), [draw your own protocol](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/draw.html), [see 48 protocols](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/protocols.html), or [run the finished layout and break a gate](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/gates.html).
 
 <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/protocols.html"><img src="docs/demo/protocols_top.png" width="620" alt="The page: a table of buttons, one for each of the 48 protocols, in six groups from chips on a board to debugging and codes. All are marked green, and a line below says that 48 of 48 ran in the browser and gave the recorded outputs."></a>
 
-The first four pages run the chip's Verilog, the last one its 45,300 cells. \
+The first five pages run the chip's Verilog, the last one its 45,300 cells. \
 Here one stored bit is held at 0, and the terminal reads "Hallo":
 
 <a href="https://taehyun991813.github.io/four-hart-protocol-emulator/demo/gates.html"><img src="docs/demo/gates.png" width="620" alt="The page after a run with one broken cell. On the left the die to scale, with five memories and the cells in the colors of their blocks; the cells that switch are bright, and a red ring marks the broken one. On the right the two wires of a UART and what the terminal read: Hallo instead of Hello."></a>

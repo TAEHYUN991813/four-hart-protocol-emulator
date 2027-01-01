@@ -1,8 +1,9 @@
-<!-- 브라우저에서 여는 시연 다섯 쪽(index.html, program.html, draw.html, protocols.html, gates.html)의 설명: 여는 법, 무엇이 들어 있는지, 모형이 칩과 같은지 확인하는 법, 다시 만드는 법 -->
+<!-- 브라우저에서 여는 시연 여섯 쪽(index.html, program.html, draw.html, protocols.html, gates.html, by_ear.html)의 설명: 여는 법, 무엇이 들어 있는지, 모형이 칩과 같은지 확인하는 법, 다시 만드는 법 -->
 # Demo: the chip in your browser
 
 | Page | What you do |
 |---|---|
+| **[Make up a protocol](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/by_ear.html)** ([by_ear.html](by_ear.html)) | you set the rules of a protocol; the chip hears eight messages, a program in the page finds the rules, and the chip then speaks and understands your protocol |
 | **[Hide two numbers](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/)** ([index.html](index.html)) | you are the host and keep two numbers secret; the chip finds them |
 | **[Change the program](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/program.html)** ([program.html](program.html)) | you change a line of a UART, LED, I2C or SPI program and see what the other side makes of it |
 | **[Draw your own protocol](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/draw.html)** ([draw.html](draw.html)) | you draw how a 0 and a 1 look on a wire; the page writes the program, the chip sends your text with it, and a reader reads the wire |
@@ -121,9 +122,22 @@ node docs/demo/src/gates/compare.js              # 15 recordings, about a minute
 node docs/demo/src/gates/compare.js --control    # the 12 changes, about 3 min
 ```
 
+## Make up a protocol
+
+![The page after a run. The device's eight messages as the chip heard them, the rules that the program found beside the rules that were set, line by line the same, and the letters of Hello in the signal that the chip then sent.](by_ear.png)
+
+You choose the shape of the bits, their time, their order, a number to XOR every byte with, a check, and a start signal. The learner gets the recordings of the chip and the bytes of the eight messages, and nothing else. A run takes about 10 seconds. [How it works, and the test with drawn protocols](../../examples/by_ear/README.md).
+
+| Part | Where it comes from |
+|---|---|
+| the chip | the same translation as on the first page. It records with its own [capture](../capture.md); one core speaks and the other understands |
+| the device, the learner, the maker of the two programs | [`device.js`](src/by_ear/device.js), [`learn.js`](src/by_ear/learn.js) and [`program.js`](src/by_ear/program.js), the files of [`examples/by_ear`](../../examples/by_ear) written again in JavaScript. For 300 drawn protocols they gave the same answers |
+| the host of the chip, and one run | [`chip.js`](src/by_ear/chip.js) and [`run.js`](src/by_ear/run.js), written by hand. The chip model is called only with its pins |
+| the page | [`page.html`](src/by_ear/page.html), [`page.js`](src/by_ear/page.js) and [`parts.js`](src/by_ear/parts.js), written by hand |
+
 ## Is the model the chip?
 
-This part is about the translation of the source, which all five pages use. Yes, as far as we could compare them. The recorded inputs of 132 tests, 190 million clocks, went into the model and into the Verilog in a simulator (Verilator). The 24 outputs (`uo_out`, `uio_out`, `uio_oe`) were the same at every half clock ([result of each test](../../evidence/demo_model_8c316b21_20261225/result.tsv)). To see that the comparison notices a wrong chip, we planted one bug in each of 6 copies of the Verilog: it reported all 6 ([how it was done](../../evidence/demo_model_8c316b21_20261225/summary.md)).
+This part is about the translation of the source, which all six pages use. Yes, as far as we could compare them. The recorded inputs of 132 tests, 190 million clocks, went into the model and into the Verilog in a simulator (Verilator). The 24 outputs (`uo_out`, `uio_out`, `uio_oe`) were the same at every half clock ([result of each test](../../evidence/demo_model_8c316b21_20261225/result.tsv)). To see that the comparison notices a wrong chip, we planted one bug in each of 6 copies of the Verilog: it reported all 6 ([how it was done](../../evidence/demo_model_8c316b21_20261225/summary.md)).
 
 You can compare it with any test of this repository. A test leaves a waveform; the tool feeds the recorded inputs into the model and compares the outputs before every edge of the clock:
 
@@ -142,13 +156,15 @@ The same trial with the Verilog itself, in the simulator of the main test: `pyth
 ## Build it again
 
 ```sh
-python3 tools/build_demo.py            # all five pages; needs yosys, about 20 s
+python3 tools/build_demo.py            # all six pages; needs yosys, about 20 s
 python3 tools/build_demo.py --check    # do the files in the repository come from these sources?
 node docs/demo/src/test.js             # first page: six settings without a browser, about 20 s
 node docs/demo/src/program/test.js     # second page: the assembler, every program and every change, about 10 s
 node docs/demo/src/draw/test.js        # third page: the generator, 60 of them on the chip, planted errors, about 25 s
 node docs/demo/src/protocols/test.js   # fourth page: every recording, and each program again with one wrong bit, about 7 min
 node docs/demo/src/gates/test.js       # fifth page: every program, and every cell to try with what is then read, about 20 s
+node docs/demo/src/by_ear/test_page.js  # sixth page: its first protocol, 18 drawn ones, planted errors, about 1.5 min
+node docs/demo/src/by_ear/test_port.js  # sixth page: its four programs against those of examples/by_ear, about 1.5 min
 ```
 
 The files were made with Yosys 0.69. Another version can order the cells in another way; `--check` then reports a difference although the model behaves the same.

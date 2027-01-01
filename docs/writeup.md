@@ -71,6 +71,14 @@ It has 60 decoders that read the recorded wires directly, and 48 of them read wh
 While the thermometer goes on answering, the other two are replaced by a power supply. \
 In 31 simulated changes none of 365 temperature reads was lost or wrong ([the picture, and how to run it](../examples/three_devices/README.md)).
 
+**It can learn a protocol by listening.** \
+The chip records eight messages of a device whose rules it is not told. \
+A program on the PC knows the bytes inside those messages and a list of possible rules. It finds the ones that this device uses and writes the chip's firmware. \
+Then the chip speaks to the device and understands it. \
+Of 1,000 protocols that a public random number drew from the list, it learned 997 in simulation and 997 on real wires, 119 of these only to understand ([how it works](../examples/by_ear/README.md)).
+
+![Four steps. 1, listen: the device sends eight messages, and the chip records the wire. 2, learn: a program finds the rules, such as the time of one bit and the check at the end. 3, speak: the chip sends eight new messages, and the device reads them all. 4, understand: the chip reads a new message of the device and refuses a damaged one.](../examples/by_ear/by_ear.png)
+
 ## Why there is no circuit for one protocol
 
 A program needs three to seven instructions of 40 ns for each bit. \
@@ -255,8 +263,8 @@ Over real wires the chip, in an FPGA, has worked with:
 
 ## Try it
 
-- **In the browser:** [hide two numbers and let the chip find them](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/), [change a program](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/program.html) and watch the wires, [draw your own protocol](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/draw.html), or [see 48 protocols](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/protocols.html). \
-  All four run the chip's own Verilog, translated to JavaScript.
+- **In the browser:** [make up a protocol and let the chip learn it by listening](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/by_ear.html), [hide two numbers and let the chip find them](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/), [change a program](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/program.html) and watch the wires, [draw your own protocol](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/draw.html), or [see 48 protocols](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/protocols.html). \
+  All five run the chip's own Verilog, translated to JavaScript.
 - **On your computer:** the [README](../README.md#try-it) has the commands. \
   One counts the main numbers again from the logs.
 - **With a protocol of your own:** you write a page or two of text, your coding agent writes the tests and the program, and one command says whether the chip runs it ([how](your_protocol/README.md)).

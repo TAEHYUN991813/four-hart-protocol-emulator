@@ -24,7 +24,7 @@ What the chip is, what is claimed and where to begin.
 | [brief.md](brief.md) | The protocols the brief names, one by one |
 | [protocols.md](protocols.md) | Protocols, one row each |
 | [info.md](info.md) | The Tiny Tapeout datasheet page |
-| [demo/README.md](demo/README.md) | Five pages to open in a browser, with the chip translated from its Verilog. In one you hide two numbers and the chip finds them; in the second you change its program and see what the other side makes of it; in the third you draw a protocol of your own and the page writes the program; in the fourth you pick one of 48 protocols and see its pins and what sigrok reads from them; in the fifth you run the gates of the final layout, see them switch, and break one |
+| [demo/README.md](demo/README.md) | Six pages to open in a browser, with the chip translated from its Verilog. In one you make up a protocol and the chip learns it by listening; in the second you hide two numbers and the chip finds them; in the third you change its program and see what the other side makes of it; in the fourth you draw a protocol of your own and the page writes the program; in the fifth you pick one of 48 protocols and see its pins and what sigrok reads from them; in the sixth you run the gates of the final layout, see them switch, and break one |
 
 ## Design
 

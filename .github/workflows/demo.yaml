@@ -1,12 +1,13 @@
 name: demo
 
-# Two pages of the browser demo without a browser, as docs/demo/README.md says. draw.html: its generator gives the words of
+# Three pages of the browser demo without a browser, as docs/demo/README.md says. draw.html: its generator gives the words of
 # tools/pegen.py, the chip model sends what was drawn, and the reader reads it back. program.html: its assembler gives the
-# words of tools/peasm.py for every .pe file. The tests take the scripts out of the pages of this repository; about a minute.
+# words of tools/peasm.py for every .pe file. by_ear.html: the chip learns drawn protocols, and its four programs answer like
+# those of examples/by_ear. The tests take the scripts out of the pages of this repository; about five minutes.
 
 on:
   push:
-    paths: ['docs/demo/**', 'tools/pegen.py', 'tools/peasm.py', 'tools/check_suffixes.py', '**.pe', '.github/workflows/demo.yaml']
+    paths: ['docs/demo/**', 'tools/pegen.py', 'tools/peasm.py', 'tools/check_suffixes.py', 'tools/heldout.py', 'examples/by_ear/**', '**.pe', '.github/workflows/demo.yaml']
   workflow_dispatch:
 
 jobs:
@@ -22,3 +23,9 @@ jobs:
 
       - name: Change the program
         run: node docs/demo/src/program/test.js
+
+      - name: Make up a protocol
+        run: node docs/demo/src/by_ear/test_page.js
+
+      - name: Make up a protocol, compared with examples/by_ear
+        run: node docs/demo/src/by_ear/test_port.js

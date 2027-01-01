@@ -69,6 +69,9 @@ The SD card and CAN need no such program: their hosts ask again when something w
 - Five faster ones, with bits or clocks of 120 to 340 ns, came from a later draw of the same kind. \
   All five pass all their tests in simulation; each program sets up a Protocol Block. \
   The tests noticed 14 of 15 mistakes planted in the programs ([all five](../heldout/invented_fast/README.md)).
+- It can also learn a protocol by listening. A public random number drew 1,000 from a page of rules that we wrote. \
+  The chip recorded eight messages of each; a program on the PC found the rules in that record and wrote the firmware. \
+  The chip then spoke and understood new messages of 997 of the 1,000 in simulation, and of 997 on real wires, 119 of these only to understand ([examples/by_ear](../examples/by_ear/README.md)).
 
 - An example of a change in firmware alone: on a bus that is never quiet our CAN program sends only when the other side pauses. \
   A changed copy of the program competes for the bus, with no change to the chip ([can.md](can.md#a-node-that-starts-first-2026-12-26)).
