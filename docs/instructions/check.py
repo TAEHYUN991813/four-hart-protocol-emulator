@@ -180,11 +180,11 @@ def code(s): return "`" + s + "`"
 
 
 def nice(text):
-    """'r0=200 r1=100' -> 'r0 = 200, r1 = 100'; text stays."""
-    text = re.sub(r"\bm(\d+)=", r"byte \1=", text)
-    text = re.sub(r"(?<=[0-9A-Fz]) (?=(?:r[0-7]|[ZC]|byte \d+|P[0-7]|gpo|gpi|sent)=)", ", ", text)
-    text = re.sub(r" (?=goes to there)", ", ", text)
-    return re.sub(r"(?<=\w)=(?=[\w])", " = ", text)
+    """'r0=200 r1=100' -> two lines, 'r0 = 200' and 'r1 = 100', that do not break inside; text stays."""
+    text = re.sub(r"\bm(\d+)=", r"byte&nbsp;\1=", text)
+    text = re.sub(r"(?<=[0-9A-Fz]),? (?=(?:r[0-7]|[ZC]|byte&nbsp;\d+|P[0-7]|gpo|gpi|sent)=)", "<br>", text)
+    text = re.sub(r"(?<=\d),? (?=goes to there|then )", "<br>", text)
+    return re.sub(r"(?<=\w)=(?=[\w])", "&nbsp;=&nbsp;", text)
 
 
 def example(c):
@@ -216,15 +216,17 @@ def table(title):
             if on and idiom:
                 out += ["| To do this | Write | Before | After |", "|---|---|---|---|"]
             elif on:
-                out += [c["text"], "", "| Instruction | What it does | Example and its word | Before | After | Use it for |", "|---|---|---|---|---|---|"]
+                out += [c["text"], "", "| Instruction | What it does | Example&nbsp;and&nbsp;its&nbsp;word | Before | After | Use it for |", "|---|---|---|---|---|---|"]
         elif on:
-            after = nice(c["after"]) + (f" ({c['note']})" if c.get("note") else "")
-            before = ", ".join(x for x in (nice(c["before"]), c.get("given")) if x)
+            after = nice(c["after"]) + (f"<br>({c['note']})" if c.get("note") else "")
+            before = "<br>".join(x for x in (nice(c["before"]), c.get("given")) if x)
             if idiom:
                 row = c["name"], "<br>".join(code(x) for x in c["example"]), before, after
             else:
                 ex = f"in [{c['see']}](../../firmware/{c['see']})" if c.get("see") else example(c)
-                row = code(c["name"]), c["does"], ex, before, after, c["use"]
+                name, _, operands = c["name"].partition(" ")       # a long name may break after the first word only
+                gap = " " if len(c["name"]) > 12 else "\u00a0"
+                row = code((name + gap + operands.replace(" ", "\u00a0")).strip()), c["does"], ex, before, after, c["use"]
             out.append("| " + " | ".join(row).replace("  ", " ") + " |")
     return "\n".join(out)
 
