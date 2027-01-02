@@ -236,7 +236,7 @@ Which protocol signal sits on which of P0 to P7 is a constant in each firmware f
 
 ## 4. How it runs: four harts on alternating clocks
 
-![Core 0. A red path shows one instruction: program memory, the switch that gives hart 0 and hart 1 their turns, hart 0, the pin registers, the eight pins. The host loads the program memory and reaches 256 bytes of the 1 KB shared memory; both harts reach all of it. Core 1 works the same way with harts 2 and 3 and drives the same pins. Below, four clocks of 20 ns: the harts run in turn, and in each clock the next word of the other hart is fetched.](fig/chip2_core.png)
+![Core 0. A red path shows one instruction: program memory, the switch that gives hart 0 and hart 1 their turns, hart 0, the pin registers, the eight pins. The host loads the program memory and reaches 256 bytes of the 1 KB shared memory; both harts reach all of it. Core 1 works the same way with harts 2 and 3 and drives the same pins. Below, four clocks of 20 ns: the harts run in turn, and in each clock the next word of the other hart is fetched. The harts change places at each rising edge of the clock.](fig/chip2_core.png)
 
 *Inside one core. \
 The red path is one instruction: fetched, run by the hart whose turn it is, written into the pin registers, and on the pins at the end of that 20 ns clock. \
@@ -259,6 +259,11 @@ So:
 - an instruction that waits (`twait`, `waitp`, `rxb` on an empty FIFO) repeats in that hart's own clocks only, so **a waiting hart never delays another**.
 
 ### The life of one instruction
+
+![Word 7 of the program memory, 0x6205, is fetched. It means djnz r1, 5: take 1 from r1 and go to word 5 if the result is not 0. The ALU computes 8 - 1 = 7, r1 becomes 7, and word 5 is asked for next. Below, the clock as a waveform and the two harts of the core: while one runs an instruction, the next word of the other arrives.](fig/core_inside.png)
+
+*The last line of a loop that runs eight times, in its first round. \
+The ALU adds, compares and shifts; the two harts of a core use it in turn.*
 
 Three clocks, of which the hart owns the first and the third:
 
@@ -300,6 +305,8 @@ A hart that waits with `waitp` looks at `pins_s` once per tick and goes on in th
 
 ## 5. The instruction set
 
+*New to assembly? [The instructions, one by one](instructions/README.md) starts with an ordinary program, a sum, and has an example that runs for every instruction.*
+
 ![Five instructions drawn as 16-bit words: the first 4 bits give the kind of work, the other 12 bits the pin, register or number](fig/fig05_isa.png)
 
 *One instruction is one 16-bit word: the first 4 bits say what kind of work it is, the other 12 bits give the details, such as the pin, the register or the number. \
@@ -316,12 +323,12 @@ The groups:
 | Wait for a level | `waitp[.to][.frz]` *pin, level* · `waitp2` | Stop until a pin (or one of two pins) has a level; `.to` gives up when the timer ends, `.frz` freezes the timer at the match so that firmware can measure a pulse |
 | Time | `tset` *ticks* · `tsetr` · `twait` · `tpre` · `tgeth` `tgetl` | A period timer per hart, see below |
 | Host and peer bytes | `rxb[.nb]` `txb[.nb]` · `rxp[.nb]` `txp[.nb]` | A byte from or to the host FIFO of the core, or the FIFOs between the two cores |
-| Data | `ldi` `mov` `add` `sub` `and` `or` `xor` `shl` `shr` `cmp` `test` `adc` `sbc` `cpc` `rlc` `rrc` `par` · `ld` `st` · `ldx` `stx` | Byte arithmetic with Z and C, parity, the 128-byte data memory, and the whole 1 KB of the shared SRAM |
+| Data | `ldi` `mov` `add` `addi` `sub` `and` `or` `xor` `shl` `shr` `cmp` `cmpi` `test` `adc` `sbc` `cpc` `rlc` `rrc` `par` · `ld` `st` · `ldx` `stx` | Byte arithmetic with Z and C, parity, the 128-byte data memory, and the whole 1 KB of the shared SRAM |
 | Control | `jmp` `jz` `jnz` `jc` `jnc` `call` `ret` `djnz` `jtab` `halt` `nop` · `ljmp` `lcall` | Branches inside a segment of 512 words, one level of call, a loop counter, a jump table; `ljmp` and `lcall` reach any of the 1024 words |
 | CRC | `crc[.lsb]` *rd, n* · `crcset` `crcpoly` `crcgh` `crcgl` | Any CRC up to 16 bits, n bits per instruction, one unit per hart |
 | Launcher | `pelsel` *pin, edge* · `plaunch` *pin, val, off* · `plaunchr` · `pelper` *rd, byte* | Change a pin at a predicted edge plus an offset; read the measured period |
 | Delay lines | `dlyw` *sel, rs* · `dlyr` *rd, sel* · `dlyr.cal` *rd* | Set and read the tap of a line; read how many taps one clock is |
-| Capture, line mode | `capon` `capoff` · `rxarm` `txframe` `rxwait` `rxbytes` | Start and stop the capture; send and receive frames or packets through the frame buffer, on the Protocol Block in line mode (core 0) |
+| Capture, line mode | `capon` `capoff` · `rxarm` `txframe` `rxwait` `rxbytes` · `pbread` `pbwrite` | Start and stop the capture; send and receive frames or packets through the frame buffer, on the Protocol Block in line mode (core 0); read and write the registers of a core's Protocol Block |
 | Added last ([docs/isa3.md](isa3.md), [docs/tickgen.md](tickgen.md)) | `low.h` `high.h` `rel.h` `shout.h` `wrp.h` `woe.h` · `twait.t` · `waitm` `waite` `evs` `evc` · `tfn` `tfk` `tfm` `twait.f` | A pin write that lands one clock later, so edges fall on every clock (20 ns); a toggle when the period ends; waits on a pin pattern or on event flags; the fractional tick generator.<br>Firmware that uses them: `waitm` in cbm_iec, i2c_target_gen_m, spi_device_mode and x10_tw523; the `.h` writes in usb_ls_h; the fractional tick in clkfollow_tx, ds1302, i2s_frac, spdif_frac and tcp_echo.<br>`twait.t`, `waite`, `evs` and `evc` are used by no protocol firmware yet |
 
 A program written for an earlier core runs unchanged: every firmware file of an earlier commit assembles to the same words with the current assembler (`test/check_asm_compat.py`, by default against the last commit before the instructions added last; `--rev f08b33c` for the 512-word core).

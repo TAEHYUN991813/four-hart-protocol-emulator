@@ -10,7 +10,7 @@ An 18-word firmware that sends bytes to a 74HC595 shift register, a test that ju
 | [`sr595_bug_lsb.pe`](sr595_bug_lsb.pe) | the firmware with a planted bug: least significant bit first |
 | [`check.sh`](check.sh) | steps 4 to 6 in one command, PASS or FAIL |
 
-Run the commands from the top of the repository, in a shell set up with the first four lines of [Try it](../../README.md#try-it). The outputs are copied from real runs, without the time and logger columns; `make` ends with an error when a test fails.
+Run the commands from the top of the repository, after the commands of [Try it](../../README.md#try-it) up to `pip install`. The outputs are copied from real runs, without the time and logger columns; `make` ends with an error when a test fails.
 
 ## 1. Pins and ticks
 
@@ -38,7 +38,7 @@ bit:    shout r0, SER           ; MSB first; r0 rotates, so after 8 bits it hold
         djnz r1, bit
 ```
 
-The - 2 is counted here: `shout` is the third instruction after a `twait` (`low`, `djnz`, `shout`), and `high` is the first after the next one. As the n-th instruction, `shout` would lead SRCLK by `HALF` - (n - 1) ticks: every instruction put before it costs 40 ns of SER set-up, `petime` does not see that, and `test_timing` does. Before the loop `rxb` waits for a byte from the host; after it the firmware pulses RCLK and answers with `txb`. All instructions are in the [architecture page](../architecture.md#instructions).
+The - 2 is counted here: `shout` is the third instruction after a `twait` (`low`, `djnz`, `shout`), and `high` is the first after the next one. As the n-th instruction, `shout` would lead SRCLK by `HALF` - (n - 1) ticks: every instruction put before it costs 40 ns of SER set-up, `petime` does not see that, and `test_timing` does. Before the loop `rxb` waits for a byte from the host; after it the firmware pulses RCLK and answers with `txb`. Each instruction with an example: [instructions](../instructions/README.md).
 
 ## 3. Assemble
 

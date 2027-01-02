@@ -1,0 +1,19 @@
+; 8비트 두 수를 shift 와 add 로 곱해 16비트 곱을 내는 예제
+; The host wrote the two numbers at addresses 0 and 1.
+; The product goes to addresses 16 (low byte) and 17 (high byte).
+        ld   r2, 0              ; the first number
+        ld   r3, 1              ; the second number
+        ldi  r0, 0              ; the product, low byte
+        ldi  r1, 0              ; the product, high byte
+        ldi  r4, 8              ; 8 bits to go
+        ldi  r5, 0              ; a zero to add the carry with
+bit:    shl  r0                 ; product x 2, low byte; its top bit goes to C
+        rlc  r1                 ; product x 2, high byte; C comes in at the bottom
+        shl  r3                 ; the next bit of the second number goes to C
+        jnc  skip               ; a 0: nothing to add
+        add  r0, r2             ; a 1: add the first number
+        adc  r1, r5             ; and the carry
+skip:   djnz r4, bit            ; 8 times
+        st   r0, 16             ; store the product
+        st   r1, 17
+        halt

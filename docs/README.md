@@ -92,6 +92,7 @@ New protocols without an RTL change, what is new, and how AI tools were used.
 | Page | What it is |
 |---|---|
 | [flexibility.md](flexibility.md) | Flexibility: frozen RTL and sealed held-out protocols |
+| [instructions/README.md](instructions/README.md) | Every instruction with an example that runs, what goes into the program memory, and three ordinary programs: a sum, a maximum, a product |
 | [first_protocol/README.md](first_protocol/README.md) | Adding a protocol yourself: a worked example (74HC595) with firmware, model, test and a planted bug; `first_protocol/check.sh` runs it |
 | [your_protocol/README.md](your_protocol/README.md) | A protocol that you make up: you write its text, your own coding agent writes the tests and the program, and `your_protocol/check.sh` says whether the submitted circuit runs it |
 | [novelty.md](novelty.md) | What is new |

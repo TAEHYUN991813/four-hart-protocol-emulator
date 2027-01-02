@@ -146,7 +146,13 @@ txbit:  twait               ; wait for the end of this bit time
 
 ![The sending half of the UART program above the letter H on the wire. The instruction low TX makes the start bit, shout.lsb makes the eight data bits 0 0 0 1 0 0 1 0, and high TX makes the stop bit. Every bit lasts 2 microseconds, the time that twait waits for.](docs/fig/wave_uart_send.png)
 
-`twait` waits for an exact moment, so all bits have the same length ([change this program in your browser](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/program.html)). \
+`twait` waits for an exact moment, so all bits have the same length ([change this program in your browser](https://taehyun991813.github.io/four-hart-protocol-emulator/demo/program.html)).
+
+The assembler turns each line into one 16-bit word, and the host writes the words into the chip's program memory. \
+Most instructions are those of any small processor, such as this addition; a few more change a pin or wait ([every instruction, with an example that runs](docs/instructions/README.md)):
+
+![The line add r0, r4 becomes the word 0x4101: 0100 means ALU, 000 is r0, 100 is r4, 001 means add. The host writes the word to address 6 of the program memory. When a hart runs it, the ALU adds 100 and 200: r0 = 44 and C = 1, which is 300.](docs/fig/word_fields.png)
+
 The whole UART takes 23 instructions, a USB device 657, and [a small web server](docs/board/README.md#a-web-page-for-chrome) 886.
 
 ## Three devices in one chip, and two of them change

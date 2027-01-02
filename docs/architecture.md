@@ -111,7 +111,7 @@ What this means for a user:
 `test/test_reset_sync.py` releases `rst_n` at 24 points of the clock period and checks the time of the internal release to the picosecond. \
 A zero-delay simulation cannot show a recovery violation, so the timing itself is for the static timing report (recovery and removal of `rst_s`).
 
-![Core 0. A red path shows one instruction: program memory, the switch that gives hart 0 and hart 1 their turns, hart 0, the pin registers, the eight pins. The host loads the program memory and reaches 256 bytes of the 1 KB shared memory; both harts reach all of it. Core 1 works the same way with harts 2 and 3 and drives the same pins. Below, four clocks of 20 ns: the harts run in turn, and in each clock the next word of the other hart is fetched.](fig/chip2_core.png)
+![Core 0. A red path shows one instruction: program memory, the switch that gives hart 0 and hart 1 their turns, hart 0, the pin registers, the eight pins. The host loads the program memory and reaches 256 bytes of the 1 KB shared memory; both harts reach all of it. Core 1 works the same way with harts 2 and 3 and drives the same pins. Below, four clocks of 20 ns: the harts run in turn, and in each clock the next word of the other hart is fetched. The harts change places at each rising edge of the clock.](fig/chip2_core.png)
 
 *Inside one core. \
 The red path is one instruction: fetched, run by the hart whose turn it is, written into the pin registers, and on the pins at the end of that 20 ns clock. \
@@ -146,6 +146,9 @@ The two harts have their own prescaler. \
 Soft reset sets n = 0, the timing of the first instruction set.
 
 ## Instructions
+
+An example that runs for every instruction, with the values before and after: [instructions/README.md](instructions/README.md). \
+This section is the reference.
 
 | Instruction | Meaning |
 |---|---|
